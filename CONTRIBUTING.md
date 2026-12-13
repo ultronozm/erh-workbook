@@ -28,10 +28,16 @@ Each sheet treats one ingredient of the argument, in its simplest setting, in th
 - Brace arguments.  Write `\hat{\Oc}`, `\mathcal{O}`, `x_{\Oc}` and `x^{\circ}`, never `\hat\Oc`, `\mathcal O` or `x_\Oc`: an unbraced macro argument can break in the HTML.  `scripts/check-braces.py check` enforces this.
 - Text after a problem appears on the next problem's page in the site's "one at a time" mode.  A comment on a problem goes in the problem or in the text before it.
 
+**Scope and order.**
+- The aim is the whole proof, from what a working analytic number theorist knows.  The inputs from the other papers ([Arithmetic], [Euclidean], [Tensor]) get proofs too, extracting only what the proof of ERH uses, not the papers in their entirety.  Classical background (Chebotarev with Lagarias–Odlyzko, Artin–Hasse integrality, \(p\)-adic basics, the prime number theorem, Hecke \(L\)-functions) may stay cited.
+- The order is top-down.  Part I deduces ERH from a few exactly stated intermediate results, with every definition needed to state them.  Each later Part proves one of them, again reduced top-down to its own sub-statements.  An intermediate result is stated with all its hypotheses where it is needed, and says in words which Part proves it.
+- The problems carry the new ideas: the reader does the key steps.
+
 **Precision.**
 - Define everything that is used, in the sheet or by a `\ref` to the sheet that defines it.  No undefined jargon: words such as tag, read, share, pressure, copy, signal or momentum are defined by a display before their first use, or not used.
 - Build step by step: each problem uses only what is defined before it, and each definition is followed by a small example with numbers before it is used in general.
 - A tensor-calculus input that the sheet does not prove is stated as a displayed statement with all hypotheses and a pinpoint in [ERH], [Tensor], [Euclidean] or [Arithmetic].  It is never used by name alone.
+- "Fact" is only for classical results with a textbook citation.  Anything from [ERH] or the input papers is a Definition (complete, listing every condition) or a Theorem, Lemma or Proposition with every hypothesis, proved somewhere in the workbook; if it is proved in a later Part, say which.
 
 **Notation.**
 - Conventions (side of actions, matrix entries, normalizations) are fixed once for the whole workbook in the Notation section of the Overview; a sheet that departs from one says so in its Prerequisites.
