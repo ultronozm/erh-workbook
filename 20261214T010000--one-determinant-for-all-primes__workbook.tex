@@ -1,0 +1,509 @@
+\documentclass[reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+
+\newcounter{chap}
+\input{chapters}\chapnumber{20261214T010000}
+\renewcommand{\thesection}{\thechap.\arabic{section}}
+\numberwithin{equation}{section}
+
+\theoremstyle{definition}
+\newtheorem{problem}{Problem}[section]
+\newtheorem{fact}{Fact}[section]
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+
+\setlength{\emergencystretch}{2em}
+
+\title{One determinant for all primes}
+\author{}
+\date{December 14, 2026}
+
+\begin{document}
+\maketitle
+\refstepcounter{chap}\label{chap}
+
+\paragraph{Prerequisites.}
+We use unique prime factorization, Fermat's
+little theorem, Legendre's formula, and Chebyshev's bound.  We state the
+prime number theorem where it is used.
+The logarithm is natural.  The notation \(o(1)\) means a quantity tending
+to zero, as \(x\to\infty\) with the prime \(q\) fixed.
+The notation \(O(1)\) means a quantity
+bounded by an absolute constant as \(M\to\infty\).
+
+\section{Divisibility and size}\label{sec:det}
+
+How can divisibility at many primes bound a sum using just one integer?
+For a prime \(p\) and a nonzero integer \(n\), its \emph{valuation}
+\(v_{p}(n)\) is the largest integer \(a\ge 0\) such that \(p^{a}\)
+divides \(n\).
+For instance, \(v_{2}(12)=2\) and \(v_{3}(12)=1\).
+
+\begin{fact}[Unique prime factorization]\label{fact:factorization}
+Every integer greater than \(1\) is a product of primes, uniquely up to
+order \cite[Theorem~1.10]{Apostol}.
+\end{fact}
+
+Taking logarithms in the prime factorization of \(\lvert n\rvert\)
+gives the product formula
+for an integer \cite[eq.~(1.4) and the discussion following it]{ERH}
+\[
+  \log\lvert n\rvert=\sum_{p}v_{p}(n)\log p .
+\]
+For \(n=12\) the sum is \(2\log 2+\log 3\).  For \(n=\pm1\), all the
+valuations and the logarithm are zero.
+
+\begin{problem}\label{pr:product}
+Let \(M\ge 2\) and \(r\ge 1\) be integers and let \(D\) be real.
+If \(p^{r}\mid n\) for every prime \(p\le M\) and
+\(\log\lvert n\rvert\le D\), then
+\(r\sum_{p\le M}\log p\le D\).
+\end{problem}
+
+For a square matrix the determinant is the signed sum of the products
+obtained by taking one entry from each row and each column.  The sign is
+positive for an even permutation of the columns and negative for an odd
+one.  For example, \(\det\begin{pmatrix}1&2\\3&4\end{pmatrix}=4-6=-2\).
+The formula is linear in each column and changes sign when two columns
+are interchanged.  It follows that adding a multiple of one column to a
+different column preserves the determinant.  The same properties hold
+for rows.  When the first row is \((1,0,\ldots,0)\), only the terms using
+the first entry contribute.  Their sum is the determinant after deleting
+the first row and first column.
+
+For integers \(M\ge 1\) and \(H\ge M\), choose distinct integers
+\(y_{0},\ldots,y_{M}\) in \([0,H]\).  Their \emph{Vandermonde matrix} has
+entry \(y_{i}^{j}\) in row \(i\), column \(j\), for \(0\le i,j\le M\).
+The column \(j=0\) evaluates the constant polynomial \(1\), also at
+\(y_{i}=0\).  Write \(n=\det(y_{i}^{j})_{0\le i,j\le M}\).  For \(M=1\)
+and \((y_{0},y_{1})=(0,2)\) the matrix is
+\(\begin{pmatrix}1&0\\1&2\end{pmatrix}\), of determinant \(2\).
+Write \(d=\binom{M+1}{2}\) for the number of pairs \(0\le i<j\le M\).
+For \(M=4\), \(d=10\).  The total degree of a nonzero polynomial is the
+largest sum of exponents in any of its terms.  For example,
+\(1+y_{0}^{2}y_{1}\) has total degree \(3\).
+
+\begin{problem}\label{pr:vandermonde}
+The Vandermonde determinant is \(\prod_{0\le i<j\le M}(y_{j}-y_{i})\).
+Consequently \(n\ne 0\), its total degree as a polynomial in the \(y_{i}\)
+is \(d\), and \(\lvert n\rvert\le H^{d}\).
+\end{problem}
+
+For a real \(t\), \(\lfloor t\rfloor\) is the greatest integer at most
+\(t\), so \(\lfloor 7/3\rfloor=2\).
+
+\begin{fact}[Fermat's little theorem]\label{fact:fermat}
+For any prime \(p\) and integer \(a\),
+\[
+  a^{p}\equiv a\pmod{p}.
+\]
+\cite[Theorem~5.19]{Apostol}
+\end{fact}
+
+For instance, \(2^{3}-2=6\) is divisible by \(3\).  For
+\(p\le M\), the columns for \(Y\) and \(Y^{p}\) agree entry by entry
+modulo \(p\).  Subtracting the first from the second exhibits one factor
+of \(p\) in \(n\).  To exhibit more, write \(j=kp+s\) with
+\(k=\lfloor j/p\rfloor\) and \(0\le s<p\), and evaluate
+\(Y^{s}(Y^{p}-Y)^{k}\) in column \(j\).  For \(p=2\), \(j=4\), this
+polynomial is \(Y^{4}-2Y^{3}+Y^{2}\).
+
+\begin{problem}\label{pr:columns}
+For \(0\le j\le M\) the replacement polynomial is \(Y^{j}\) plus an
+integer linear combination of lower powers of \(Y\).  The change is
+called \emph{unitriangular} because the coefficient matrix (rows indexed
+by powers and columns by replacement polynomials) is upper triangular
+with diagonal entries \(1\).  The determinant of the matrix of values
+stays equal to \(n\).
+\end{problem}
+
+\begin{problem}\label{pr:divisibility}
+In the changed matrix, \(p^{\lfloor j/p\rfloor}\) divides every entry of
+column \(j\).  Hence for each prime \(p\le M\),
+\[
+  v_{p}(n)\ge\sum_{j=1}^{M}\lfloor j/p\rfloor .
+\]
+\end{problem}
+
+Write \(J!=1\cdot 2\cdots J\) for \(J\ge 1\), with \(0!=1\).
+For example, \(4!=24\).
+
+\begin{fact}[Legendre's formula]\label{fact:legendre}
+For a prime \(p\) and integer \(J\ge 1\),
+\[
+  v_{p}(J!)=\sum_{a\ge 1}\lfloor J/p^{a}\rfloor .
+\]
+\cite[Theorem~3.14]{Apostol}
+\end{fact}
+
+For example, \(v_{2}(4!)=2+1=3\).
+
+\begin{problem}\label{pr:det-four}
+For \(y_{i}=i\), the determinant is \(\prod_{j=1}^{M}j!\).
+For \(M=4\) this gives \(n=288=2^{5}3^{2}\), within the size bound
+\(4^{10}\).  The lower bounds in Problem~\ref{pr:divisibility} are
+\(1+1+2=4\) at \(p=2\) and \(1+1=2\) at \(p=3\).  Check these
+against the actual valuations \(5,2\) using Fact~\ref{fact:legendre}.
+\end{problem}
+
+Combine Problems~\ref{pr:vandermonde}--\ref{pr:divisibility} with the
+product formula and divide by \(d=1+\cdots+M\) to get the bounds below.
+The determinant is the same at every prime
+\cite[Section~2.1, eqs.~(2.1) and (1.5)]{ERH}.
+
+\begin{theorem}\label{thm:det}
+For the distinct \(y_{i}\in[0,H]\) above and \(M\ge 2\), set
+\(a_{p}=\frac{1}{d}\sum_{j=1}^{M}\lfloor j/p\rfloor\) for primes
+\(p\le M\).  Then
+\begin{equation}\label{eq:det}
+  \sum_{p\le M}a_{p}\log p
+  \le \frac{\log\lvert n\rvert}{d}\le\log H .
+\end{equation}
+\end{theorem}
+
+For \(M=4\) the coefficients \(a_{2},a_{3}\) are \(4/10,2/10\).
+Counting each prime just once with \(H=M\) would give
+\(\sum_{p\le M}\log p\le d\log M\).  Counting at most \(M\) terms of
+size at most \(\log M\) gives the smaller bound \(M\log M\) for \(M\ge 2\).
+
+\section{Mertens's upper bound}\label{sec:mertens}
+
+How close is \(a_{p}\) to \(1/p\) in Theorem~\ref{thm:det}?
+
+\begin{problem}\label{pr:rounding}
+For every prime \(p\le M\), the coefficient \(a_{p}\) satisfies
+\[
+  \frac1p-\frac{M}{d}\le a_{p}\le\frac1p.
+\]
+\end{problem}
+
+For \(x>0\) write \(\theta(x)=\sum_{p\le x}\log p\).
+For instance, \(\theta(4)=\log 6\).
+
+\begin{fact}[Chebyshev's bound]\label{fact:chebyshev}
+For real \(x>0\),
+\[
+  \theta(x)\le x\log 4 .
+\]
+\cite[Proposition~11.3]{Forster}
+\end{fact}
+
+\begin{problem}\label{pr:mertens}
+The sum of the errors \((1/p-a_{p})\log p\) over \(p\le M\) is at most
+\(2\log 4\).
+\end{problem}
+
+\begin{problem}\label{pr:trivial}
+Replacing the primes \(p\le M\) by all integers from \(2\) to \(M\)
+gives the elementary comparison
+\[
+  \sum_{p\le M}\frac{\log p}{p}
+  \le \log M\sum_{a=2}^{M}\frac1a
+  \le (\log M)^{2}.
+\]
+\end{problem}
+
+For \(y_{i}=i\) take \(H=M\) in Theorem~\ref{thm:det}.
+Problem~\ref{pr:mertens} then gives Mertens's upper bound
+\(\sum_{p\le M}(\log p)/p\le\log M+O(1)\), with the constant below.
+
+\begin{theorem}\label{thm:mertens}
+For every integer \(M\ge 2\),
+\[
+  \sum_{p\le M}\frac{\log p}{p}\le\log M+2\log 4 .
+\]
+\end{theorem}
+
+\section{Why multiplicity is needed}\label{sec:multiplicity}
+
+What does \eqref{eq:det} say if we count only primes in a fixed ratio
+interval?  Fix a prime \(q\), and for real \(x\ge 1\) write
+\(S(x)=\sum_{x<p\le qx}(\log p)/p\).  For \(q=2\) and \(x=2\) this is
+\((\log 3)/3\).
+
+\begin{fact}[Prime number theorem]\label{fact:pnt}
+For real \(x\to\infty\),
+\[
+  \frac{\theta(x)}{x}\longrightarrow 1 .
+\]
+\cite[Corollary~11.6 and Theorem~13.4]{Forster}
+\end{fact}
+
+\begin{problem}\label{pr:partial-summation}
+For \(x\ge 1\),
+\[
+  S(x)=\frac{\theta(qx)}{qx}-\frac{\theta(x)}{x}
+       +\int_{x}^{qx}\frac{\theta(t)}{t^{2}}\,dt .
+\]
+\end{problem}
+
+\begin{problem}\label{pr:interval}
+Fact~\ref{fact:pnt} and Problem~\ref{pr:partial-summation} give
+\(S(x)=\log q+o(1)\) as \(x\to\infty\)
+\cite[eq.~(1.6)]{ERH}.
+\end{problem}
+
+Take \(M\ge qx\) to include the interval in \eqref{eq:det}.
+We call \(H\) the \emph{height bound} for the inputs \(y_{i}\).
+Choose an integer \(m\ge 1\) with \(q^{m}>M\), so that there are at
+least \(M+1\) integers in \([0,q^{m})\) and we may take \(H=q^{m}\).
+For \(q=2\), \(M=4\), one can take \(m=3\) and \(H=8\).
+
+\begin{problem}\label{pr:height}
+The portion of the left side of \eqref{eq:det} from \(x<p\le qx\)
+is at most \(S(x)\), which stays bounded as \(x\) grows, while
+\(\log H\ge\log M\ge\log(qx)\) tends to infinity.  With the choice
+\(H=q^{m}\) the bound is \(m\log q\).
+\end{problem}
+
+\begin{problem}\label{pr:power}
+For an integer \(L\ge 1\), \(n^{L}\) has valuation \(L v_{p}(n)\),
+logarithmic size \(L\log\lvert n\rvert\), and total degree \(Ld\)
+in the \(y_{i}\).  Show that the resulting inequality after division
+by \(Ld\) is exactly \eqref{eq:det}.
+\end{problem}
+
+To match \(m\log q\) with a prime sum tending to \(\log q\), we seek
+the factor \(m\) \emph{after} division by the degree.  By
+\emph{multiplicity \(m\)} here we mean a normalized contribution of
+at least \(m(\log p)/p\) from each prime counted.  For example, for
+\(m=3\) a counted prime \(p=3\) would contribute at least \(\log 3\).
+
+Stepanov's method counts points on a curve by constructing a nonzero
+function with zeros of order at least \(r\) at the counted points.
+For a polynomial a zero at \(a\) has order at least \(r\) when the
+polynomial contains the factor \((Y-a)^{r}\).  For instance,
+\(Y^{2}(Y-1)^{2}\) has order two at both \(0\) and \(1\), and its
+degree \(4\) bounds twice the number of distinct zeros.  The following
+bound, in Bombieri's form of the method, supplies the numerical comparison.
+Bombieri gives a strict upper bound with an added \(1\), which can be
+removed on passing to a weak inequality between integers
+\cite[\S II, Theorem~1, p.~236]{Bombieri}.
+Here the field size is \(Q\), and the genus \(g\) of the curve is the
+dimension over that field of its space of differentials without poles.  The
+characteristic is the least positive number of copies of \(1\) whose
+sum is zero in the field.  For example, the field of four elements
+has characteristic two.  Its projective line has genus zero and five
+points, the four field elements and the point at infinity.
+
+\begin{fact}[Bombieri's upper bound]\label{fact:bombieri}
+Let \(N_{\mathrm{tot}}\) count the points with coordinates in the field
+of \(Q\) elements on a smooth projective geometrically integral curve
+of genus \(g\) over that field.  Suppose \(Q=r^{2}\), where \(r\) is a
+power of the characteristic of the field and \(r>(g+1)^{2}\).
+Writing \(\Delta=N_{\mathrm{tot}}-Q\), one has
+\[
+  r(Q+\Delta)\le rQ+(2g+1)Q .
+\]
+\end{fact}
+
+For the projective line just described, \(Q=4\), \(r=2\), and
+\(\Delta=1\).  Only the numerical inequality enters the comparison.
+For primes, suppose \(S(x)=\log q+\varepsilon\) with \(\varepsilon>0\).
+Allow \(H=q^{m+A}\), where the integer \(A\ge 1\) gives \(A\) more
+powers of \(q\) in the height bound.  For \(q=2\), \(m=3\), \(A=1\),
+the height bound is \(16\) in place of \(8\).
+
+\begin{problem}\label{pr:excess}
+In Fact~\ref{fact:bombieri} the two terms \(rQ\) cancel, giving
+\(\Delta\le (2g+1)r\).  If a bound with multiplicity \(m\) and height
+\(H=q^{m+A}\) were available, the corresponding calculation
+\cite[eqs.~(1.9)--(1.10)]{ERH} would be
+\[
+  m(\log q+\varepsilon)\le m\log q+A\log q
+  \quad\Longrightarrow\quad m\varepsilon\le A\log q .
+\]
+Thus \(m\varepsilon>A\log q\) would contradict that bound.
+\end{problem}
+
+Achieving multiplicity \(m\) at this height is the whole difficulty
+in the proposed prime bound.  It remains to be done beyond this sheet.
+
+\section{An increase in rank}\label{sec:rank}
+
+What plays the role of the nonzero function in Stepanov's method?
+The \emph{rank} of a rational matrix is the largest number of its rows
+that are linearly independent over \(\mathbb{Q}\).  That means a rational
+linear combination of those rows can be zero only with all
+coefficients zero.  For example, the rows \((1,0),(2,0)\) give rank
+one.  A square matrix of nonzero determinant has full rank, since a
+row that is a linear combination of the others gives determinant zero
+by linearity and alternation in the rows.
+
+For an integer \(y\) and a positive integer \(K\), write
+\(y\bmod K\) for its least nonnegative residue, the unique integer
+in \([0,K)\) congruent to \(y\) modulo \(K\).  For instance,
+\(7\bmod 3=1\).  In the Vandermonde matrix we can first replace each
+input \(y\) by \(y\bmod q^{m}\), and then still form a matrix of
+integers whose rank is taken over \(\mathbb{Q}\).
+
+\begin{problem}\label{pr:two-rows}
+For the inputs \(0,q^{m}\), compare the matrices with columns \(1,Y\)
+evaluated at the residues and at the exact integers, respectively
+\cite[eq.~(1.11)]{ERH}.
+\[
+  \begin{pmatrix}1&0\\1&0\end{pmatrix},
+  \qquad
+  \begin{pmatrix}1&0\\1&q^{m}\end{pmatrix}.
+\]
+Their ranks are \(1\) and \(2\), and the second determinant is \(q^{m}\).
+In particular no prime \(p\ne q\) divides it.
+\end{problem}
+
+An \emph{increase in rank} is the increase from the first matrix to
+the second, for example from \(1\) to \(2\) in
+Problem~\ref{pr:two-rows}.  This increase supplies a nonzero
+determinant in the role of the nonzero function.
+
+A base-\(q\) \emph{digit} is an integer from \(0\) to \(q-1\).
+Use \(y=q^{m}v\) with \(v\) a digit.  For \(q=3\), \(m=1\) these
+inputs are \(0,3,6\), all with residue zero modulo \(3\).
+
+\begin{problem}\label{pr:q-rows}
+Use the \(q\) columns for \(1,Y,\ldots,Y^{q-1}\), with one row per
+digit \(v\).  The matrices of values at \(q^{m}v\bmod q^{m}\) and
+at \(q^{m}v\) have ranks \(1\) and \(q\), respectively.
+For \(q=3\), \(m=1\), check the ranks \(1,3\) directly in
+\[
+  \begin{pmatrix}1&0&0\\1&0&0\\1&0&0\end{pmatrix},
+  \qquad
+  \begin{pmatrix}1&0&0\\1&3&9\\1&6&36\end{pmatrix}.
+\]
+The second determinant is \(54\).
+\end{problem}
+
+\begin{problem}\label{pr:rank-subset}
+If we retain rows for any \(h\) distinct digits with \(1\le h\le q\),
+the ranks are \(1\) and \(h\).  The columns for \(1,\ldots,Y^{h-1}\)
+suffice to verify the second rank.
+\end{problem}
+
+Let \(b\) be a second digit, chosen independently of \(v\), and write
+\begin{equation}\label{eq:split}
+  y=q^{m}(v-b)+q^{m}b,\qquad c=(v-b)\bmod q .
+\end{equation}
+For \(q=3\), \(m=1\), \(v=0\), \(b=2\) the two summands are \(-6,6\)
+and \(c=1\).  The residue of the first summand modulo \(q^{m+1}\) is
+\(q^{m}c\), which is \(3\) in this example
+\cite[eq.~(1.13) and the discussion following it]{ERH}.
+
+\begin{problem}\label{pr:digit-choices}
+For each fixed \(c\), every digit \(v\) occurs for one choice of \(b\).
+For example, when \(q=3\) and \(c=1\), the values \(v=0,1,2\) occur
+with \(b=2,0,1\), respectively.  Given both \(c\) and \(b\), the sole
+possible \(v\) is \((c+b)\bmod q\).  Thus the two matrices in
+Problem~\ref{pr:q-rows} have ranks \(1,q\) when only \(c\) is specified
+and \(1,1\) when both \(c\) and \(b\) are specified.
+\end{problem}
+
+\begin{problem}\label{pr:digit-power}
+When \(m=q^{e}\) for an integer \(e\ge 0\), repeated application of
+Fact~\ref{fact:fermat} gives \(b^{m}\equiv b\pmod q\).  In
+\eqref{eq:split} we can therefore use
+\[
+  y=q^{m}(v-b^{m})+(qb)^{m},\qquad
+  q^{m}(v-b^{m})\equiv q^{m}c\pmod{q^{m+1}}.
+\]
+For \(q=m=3\), \(v=0\), \(b=2\), the summands are \(-216,216\);
+the first has residue \(27\) modulo \(81\).
+\end{problem}
+
+The residue of the first summand still gives only \(c\), so the
+increase from rank \(1\) to rank \(q\) persists
+\cite[eq.~(1.14)]{ERH}.
+
+\paragraph{In the Lean formalization.}
+The invertibility of a square Vandermonde matrix at distinct inputs is
+used in \texttt{Tally.badge} through
+\texttt{Matrix.det\_vandermonde\_ne\_zero\_iff} \cite{OL}.
+
+The proposed prime bound needs multiplicity \(m\) at every prime
+counted while keeping an increase in rank.  The rest of the workbook
+must supply both within the same height bound.
+
+\section{Looking back}\label{sec:back}
+
+The main results are the normalized determinant bound
+(Theorem~\ref{thm:det}), Mertens's upper bound
+(Theorem~\ref{thm:mertens}), and the rank comparison with a prescribed
+residue (Problem~\ref{pr:digit-choices}).  Attempt these problems without
+consulting the chapter.
+
+\begin{problem}\label{pr:back-det-mertens}
+\emph{Reconstruct.}  Starting from the Vandermonde matrix on
+\(0,\ldots,M\), outline the proof that
+\(\sum_{p\le M}(\log p)/p\le\log M+O(1)\).
+Use Fermat's little theorem (Fact~\ref{fact:fermat}) and Chebyshev's
+bound (Fact~\ref{fact:chebyshev}).
+\end{problem}
+
+\begin{problem}\label{pr:back-det-reveal}
+\emph{Vary it.}  In \eqref{eq:split}, suppose the residue given is
+\((v-b)\bmod q\) and \(b\) is required to lie in \(\{0,1\}\).
+Show that the matrix of exact values has rank \(2\) for each residue,
+while the matrix formed using \(y\bmod q^{m}\) has rank \(1\).
+Which part of the proof of Problem~\ref{pr:digit-choices} changes?
+\end{problem}
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:det}}
+\begin{description}
+\item[\ref{pr:vandermonde}] Subtract \(y_{0}\) times the preceding
+  column in descending order, then expand along the first row.
+\item[\ref{pr:columns}] Make the replacements in descending order.
+\item[\ref{pr:det-four}] Group the differences by their upper index.
+\end{description}
+
+\subsection*{\S\ref{sec:mertens}}
+\begin{description}
+\item[\ref{pr:mertens}] Use Fact~\ref{fact:chebyshev} on the sum of
+  the rounding errors.
+\item[\ref{pr:trivial}] Compare \(1/a\) with the integral of \(1/t\)
+  over \([a-1,a]\).
+\end{description}
+
+\subsection*{\S\ref{sec:multiplicity}}
+\begin{description}
+\item[\ref{pr:partial-summation}] Sum
+  \(1/p=1/(qx)+\int_{p}^{qx}dt/t^{2}\) over the interval.
+\item[\ref{pr:interval}] Write \(\theta(t)/t=1+o(1)\) throughout
+  \([x,qx]\).
+\end{description}
+
+\subsection*{\S\ref{sec:rank}}
+\begin{description}
+\item[\ref{pr:q-rows}] Use the product of differences.
+\item[\ref{pr:digit-choices}] Solve \(v-b\equiv c\pmod q\) for one
+  digit at a time.
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-det-mertens}] Change columns for each prime, apply
+  prime factorization, and divide by the total degree before estimating
+  the rounding.
+\item[\ref{pr:back-det-reveal}] List the remaining possibilities for
+  \(v\), then use the corresponding rows of the two matrices.
+\end{description}
+
+\begin{thebibliography}{ABCDE}
+\bibitem{Apostol} T. M. Apostol, \emph{Introduction to Analytic Number
+  Theory}, Undergraduate Texts in Mathematics, Springer, New York, 1976.
+\bibitem{Bombieri} E. Bombieri, \emph{Counting points on curves over
+  finite fields (d'apr\`es S. A. Stepanov)}, S\'eminaire Bourbaki,
+  1972/73, expos\'e 430, Lecture Notes in Mathematics 383,
+  Springer, 1974, 234--241.
+  \url{https://numdam.org/item/SB_1972-1973__15__234_0/}
+\bibitem{Forster} O. Forster, \emph{Analytic Number Theory},
+  lecture notes, LMU Munich, 2001/02.
+  \url{https://www.math.lmu.de/~forster/v/ann/annth_11.pdf},
+  \url{https://www.math.lmu.de/~forster/v/ann/annth_13.pdf}.
+\bibitem{ERH} OpenAI, \emph{The extended Riemann hypothesis for Dedekind zeta functions}, preprint, 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem{OL} OpenAI, Lean formalization accompanying [ERH], \url{https://github.com/openai/math/tree/0a7d702/lean}.
+\end{thebibliography}
+
+\end{document}
