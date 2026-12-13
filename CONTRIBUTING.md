@@ -46,7 +46,7 @@ Each sheet treats one ingredient of the argument, in its simplest setting, in th
 
 **Sources.**
 - The proof is OpenAI, *The extended Riemann hypothesis for Dedekind zeta functions* (11 December 2026), cited as `[ERH]` with the same `\bibitem` text in every sheet: repository `openai/math`, commit `0a7d702`.  Cite it by its printed numbers (Theorem 4.2, Section 14), never by its `\label` names.  The input papers *Arithmetic tensor geometry*, *Euclidean geometry in the asymptotic spectrum of tensors* and *Adelic comparison for tensors and Hodge filtrations* are cited the same way as `[Tensor]`, `[Euclidean]` and `[Arithmetic]`.
-- The sheets may follow the papers closely, including their wording, where that is clearest.  The index says once that the exercises were developed with the help of the papers.  Precision and self-containedness still come first: where the paper is vague, the sheet is exact.
+- Write in our own words by default: do not copy passages from the papers.  Quoting an exact statement with a citation is fine.  There is no separate check or audit for this, and it never holds up a revision or release.  The index says once that the exercises were developed with the help of the papers.
 - The paper is the primary source; the Lean formalization in the same repository is the check.  Each sheet has one remark "In the Lean formalization" that names declarations at commit `0a7d702`; only there may the text say "the Lean proof".
 - In running text the proof is "the proof" or "the argument".  OpenAI is credited once, on the first page of the index.
 - Prefer published sources for background.  Every citation is checked to exist, and every numerical claim is checked by computation.
