@@ -97,14 +97,16 @@ Picture two dots, one at \(O\) for row indices and one at \(D\) for
 column indices.  Expanding \(\sum_{i,j} M_{ij}(Ae_i)\otimes(Be_j)\)
 shows that local maps \(A,B\) send \(M\) to \(AMB^{\mathsf{T}}\).  For
 \(M=\left(\begin{smallmatrix}1&1\\0&1\end{smallmatrix}\right)\),
-the map \((1\ \ 0)\) at \(O\) leaves the row \((1\ \ 1)\) at \(D\).
+applying \((1\ \ 0)\) at \(O\) gives \(1\otimes(e_1+e_2)\).
+Removing the trivial leg at \(O\) leaves \(e_1+e_2\) at \(D\).
 The tensor product of two copies of \(M\) has dimension \(4\) at each
 point and entry \(1\) at row \((1,2)\), column \((2,2)\).
 
 The tensor \(e_1\otimes e_1\otimes e_1+e_2\otimes e_2\otimes e_2\)
 in \((k^2)^{\otimes3}\) can sit on three dots at \(O,D,(0,1)\).
-Placing its last two legs at \(D\) and grouping gives one leg there
-of dimension \(4\), indexed by pairs in \(\{1,2\}^2\).
+With the alternative placement \((O,D,D)\), grouping the last two
+legs gives one leg at \(D\) of dimension \(4\), with basis indexed
+by pairs in \(\{1,2\}^2\).
 
 \newpage
 \begin{definition}\label{def:directsum}
@@ -220,9 +222,11 @@ its length, and a point as one of perimeter \(0\).  For instance,
 
 \section{The axioms and their consequences}\label{sec:gtf}
 
-How can one function account for tensor operations and distances?
-Use the width, which agrees with distance on a pair by
-Problem~\ref{pr:width-segment}, in the rule for direct sums.
+Can a function on placed tensors be additive under tensor products
+and extend the formula for block diagonal sums to more than two points?
+For a direct sum on \(S\) we require the value to be the soft maximum
+of the summands' values with parameter \(W(S)\).  For a pair of points
+this parameter is their distance by Problem~\ref{pr:width-segment}.
 
 \begin{definition}\label{def:gtf}
   A \emph{geometric tensor functional over \(k\)} is a function \(p\)
@@ -246,8 +250,10 @@ have value \(\log 2\) by (G4).
 
 \begin{leanremark}
   For our tensors \texttt{ColdPrice} encodes Definition~\ref{def:gtf}
-  with invariance under nonzero scalars explicit.  In its version of (G4)
-  the summands have common coordinates on \(S\).  At each point of
+  with invariance under nonzero scalars explicit.  In Lean's version of
+  (G4) the summands are arrays with the same index set at each point
+  of \(S\).  For our direct sum, embed each summand in its block at
+  every point and set its entries outside that block to zero.  At each point of
   \(S\) the nonzero entries of different summands use disjoint sets
   of indices.
   For nonempty finite sets the width \texttt{Flat.width} uses the
@@ -323,7 +329,10 @@ Dilation scales the distance and preserves the rank, giving (G6).
   \(O,D\) has value \(\log 6\).
 \end{problem}
 
-The wire value in Problem~\ref{pr:ghz-value} determines the value on every matrix.
+By (G5), to compute the value of a nonzero matrix from the wire value
+in Problem~\ref{pr:ghz-value}, it suffices to show that the matrix and
+the wire of the same rank at the same two points are restrictions of
+each other.  For the zero matrix use (G1).
 
 \begin{theorem}\label{thm:two-points}
   Every geometric tensor functional \(p\) over \(k\) agrees with
@@ -344,8 +353,10 @@ The wire value in Problem~\ref{pr:ghz-value} determines the value on every matri
 \newpage
 \section{Reduction of coefficients and of labels}\label{sec:reduction}
 
-What changes when we reduce the indices of a matrix as well as its
-entries?  Let \(q\) be a prime.  For a placed tensor \(T\) over
+After reducing the entries of an integer matrix modulo a prime,
+how can the rank change if we add together columns whose integer
+labels are congruent modulo the same prime?
+Let \(q\) be a prime.  For a placed tensor \(T\) over
 \(\Q\) with integer entries, write
 \(\bar{T}\) for its \emph{coefficient reduction} to
 \(\F_q=\mathbb{Z}/q\), keeping all basis indices and positions.
@@ -416,8 +427,10 @@ Attempt these problems without consulting the chapter.
 \begin{description}
 \item[\ref{pr:width-hull}] Pair opposite directions.
 \item[\ref{pr:width-segment}] Integrate \(\max(0,\cos\theta)\).
-\item[\ref{pr:width-perimeter}] Count the edges projecting over a typical
-  point of the projected polygon.  Approximate \(\conv S\) by the hull
+\item[\ref{pr:width-perimeter}] Project a convex polygon orthogonally
+  onto a line and count the edges whose projections contain a given
+  interior point of the projected interval other than a projected
+  vertex.  Approximate \(\conv S\) by the hull
   of a finite \(\varepsilon\)-net in it.
 \item[\ref{pr:width-gaussian}] Use polar coordinates.
 \end{description}
@@ -438,7 +451,8 @@ Attempt these problems without consulting the chapter.
 
 \subsection*{\S\ref{sec:back}}
 \begin{description}
-\item[\ref{pr:back-movement}] Consider a single move and bound the increase first.
+\item[\ref{pr:back-movement}] Change the position of just one leg and
+  bound the increase in \(p\) first.
 \item[\ref{pr:back-collinear-label}] Identify the summands and compare the widths.
 \end{description}
 
