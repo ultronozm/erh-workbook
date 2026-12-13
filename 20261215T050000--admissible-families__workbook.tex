@@ -1,1 +1,383 @@
-% stub
+\documentclass[reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+
+\newcounter{chap}
+\input{chapters}\chapnumber{20261215T050000}
+\renewcommand{\thesection}{\thechap.\arabic{section}}
+\numberwithin{equation}{section}
+
+\theoremstyle{definition}
+\newtheorem{problem}{Problem}[section]
+\newtheorem{definition}{Definition}[section]
+\theoremstyle{remark}
+\newtheorem*{leanremark}{In the Lean formalization}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Oc}{\mathcal{O}}
+\newcommand{\M}{\mathcal{M}}
+\newcommand{\A}{\mathcal{A}}
+\newcommand{\Frob}{\operatorname{Frob}}
+\newcommand{\spec}{\operatorname{spec}}
+\setlength{\emergencystretch}{2em}
+
+\title{The tag test and admissible families}
+\author{}
+\date{December 15, 2026}
+
+\begin{document}
+\maketitle
+\refstepcounter{chap}\label{chap}
+
+\paragraph{Prerequisites.}
+Chapter~1, \emph{Frobenius classes and regular data}, % check-numbers: ok: Chapter~1
+Chapter~3, \emph{Centered label tensors and the excess per output}, and % check-numbers: ok: Chapter~3
+Chapter~4, \emph{Momentum space and virtual spectral algebras}.  % check-numbers: ok: Chapter~4
+For the example with one output we use the value of a shared label from
+Chapter~2, \emph{Placed tensors and geometric tensor functionals}.  % check-numbers: ok: Chapter~2
+Logarithms are natural, with \(\log 0=-\infty\).  Fixed means independent of the scale \(X\).  For positive quantities, \(\asymp\) means that the ratio lies between fixed positive constants.
+
+\section{Admissibility in four stages}\label{sec:stages}
+
+What must we check about the data used to form the excess per output?
+Fix the regular data and a regular family of Chapter~1.  % check-numbers: ok: Chapter~1
+Thus \(K/\Q\) is finite Galois with ring of integers \(\Oc_K\),
+\(G=\operatorname{Gal}(K/\Q)\), \(d=\lvert G\rvert\), and \(g\in G\).
+The prime \(q\) splits completely in \(K\) with a principal prime
+\((\alpha)\) above it.  We have \(0<\delta<10^{-3}\) and \(\xi=\delta/1000\).
+A band is a finite union of closed intervals of positive length in
+\((0,\infty)\).  From the regularity conditions we use
+\[
+  X\to\infty\ \text{in }\mathcal{X},\qquad
+  m=q^u\asymp X^{1/2-\delta},\quad u\in\Z_{\ge1},\qquad
+  L^{\circ}\subset L\subset[m^{-\xi},m^{\xi}].
+\]
+Here \(\mathcal{X}\subset(0,\infty)\) is unbounded and \(L^{\circ}\) is the trimmed core of the band \(L\).  We assume no inequality for a sum over primes.
+
+Write \(O=(0,0)\), \(D=(1,0)\).  Recall the data at one scale
+\cite[Section~5.1]{ERH}.  A \emph{signal} is a function on a finite nonempty label set \(E\).  A \emph{centered label tensor} has the form
+\[
+  T=\sum_{e\in E} e_e\otimes e_{f_1(e)}\otimes\cdots\otimes e_{f_b(e)}.
+\]
+Here \(e_a\) denotes a standard basis vector with index \(a\).  The first factor (leg) is at \(O\), and each remaining leg records a signal \(f_a\) at a specified point of \(\R^2\).  A point \emph{holds} a signal in \(T\) if its value is determined by the indices there.  Thus \(O\) holds every signal.  A polytope, the convex hull of finitely many points, holds a signal if every vertex does.
+
+Choose two lists of \emph{integral signals}, that is, maps \(E\to\Oc_K\).
+\begin{itemize}
+\item Each \emph{low signal} \(x_i\), \(i\in I\) with \(I\) finite, has a polytope \(U_i\ni O\) holding it and a destination \(V_i=v_iD\), \(v_i>0\).
+\item There are \(n\ge1\) \emph{outputs} \(y_1,\ldots,y_n\), counted with repetitions.
+\end{itemize}
+For example, with \(E=\{0,1\}\) and \(T=e_0\otimes e_0+e_1\otimes e_1\) at \(O,D\), the segment \([O,D]\) holds \(e\mapsto e\).  We could take \(x_1(e)=e\), \(U_1=[O,D]\), \(V_1=2D\), and \(y_1(e)=qe\).
+
+\subsection{Sizes}\label{subsec:sizes}
+
+How large may the values be?  A \emph{log width bound} for an integral signal bounds the logarithm of its absolute value at every label and every embedding \(\sigma:K\hookrightarrow\mathbb{C}\).  The two requirements of \cite[Section~5.2, (5.2)]{ERH} are
+\[
+ \begin{aligned}
+ \text{(A1)}\quad \log\lvert\sigma(y_j(e))\rvert
+    &\le m(\log q)/d+\varepsilon(X)\log m,\\
+ \text{(A2)}\quad \log\lvert\sigma(x_i(e))\rvert&\le\eta_i,\qquad \eta_i\ge0 .
+ \end{aligned}
+\]
+In (A1) a single function \(\varepsilon(X)\to0\) works for all outputs, so a power \(y_j^a\), \(a\in\Z_{\ge1}\), has log width bounded by \(a\) times the right side.  In (A2) each \(\eta_i\) bounds just one low signal.  For \(K=\Q\), \(q=2\), \(m=4\), the bounds with \(\varepsilon=0\) and \(\eta_1=0\) allow absolute values up to \(16\) and \(1\), respectively.
+
+\begin{problem}\label{pr:adm-height}
+For \(K=\Q\), \(q=2\), \(m=2^u\), show that the constant output \(u2^m\) satisfies (A1) with \(\varepsilon(X)=(\log u)/\log m\), whereas \(m2^m\) fails (A1) for every \(\varepsilon(X)\to0\).
+\end{problem}
+
+\begin{problem}\label{pr:adm-surplus}
+Compare the right side of the prime excess inequality \cite[(3.4)]{ERH} with (A1), as in \cite[Section~5.4]{ERH}.  Prove the estimate
+\[
+  m\left(\frac{\log q}{d}+m^{-1+\xi}\right)
+   -\left(\frac{m\log q}{d}+\varepsilon(X)\log m\right)
+   \ge \tfrac{1}{2}m^{\xi}
+\]
+for all sufficiently large \(X\).
+\end{problem}
+
+Give each \(x_i\) a \emph{frequency band} \(\mathcal{F}_i\) with a lower bound \(\varphi_i>0\) for its elements, for example \([1/4,1/2]\) with \(\varphi_i=1/4\).  Write \(\operatorname{rad}(U)=\max_{w\in U}\lvert w\rvert\) for the radius about \(O\), using the Euclidean norm.  Count intervals by connected components.  A \emph{quasi-polynomial} (QP) bound is an upper bound \(\exp((\log m)^{C_{\mathrm{QP}}})\) with fixed exponent \(C_{\mathrm{QP}}>0\).  Condition (A4) controls the number of low signals per output and the sizes of their data by one QP bound on
+\[
+ \frac{\lvert I\rvert}{n},\; \eta_i,\;
+ \operatorname{rad}(U_i),\;
+ \#\text{ vertices of }U_i,\;
+ \#\text{ intervals of }\mathcal{F}_i,\;
+ \max\mathcal{F}_i,\;
+ \varphi_i^{\pm1},\; v_i^{\pm1}.
+\]
+The proof in Part~III, \emph{The arithmetic bound}, is where these size restrictions arise.
+
+\begin{problem}\label{pr:adm-qp}
+Take \(n=2^m\), \(\lvert I\rvert=nm^2\).  Show that the ratio meets (A4) with \(C_{\mathrm{QP}}=2\) for large \(m\), although \(n\) exceeds every QP bound.  Show that the choice \(v_i=2^{-m}\) would violate (A4).
+\end{problem}
+
+\subsection{Frequencies and the angular budget}\label{subsec:angular}
+
+What does it cost to use small frequencies?  Write \(\lvert S\rvert_{\log}=\int_S dt/t\).  By (A3) each frequency band must satisfy
+\[
+ \bigcup_{a\in\Z}q^a\mathcal{F}_i=(0,\infty),\qquad
+ \lvert\mathcal{F}_i\rvert_{\log}=\log q,\qquad
+ \inf\mathcal{F}_i\ge\varphi_i .
+\]
+For \(q=2\), the dilates of \([1/4,1/2]\) are consecutive intervals \([2^{a-2},2^{a-1}]\), each of logarithmic length \(\log 2\).
+For a momentum \(P=(s,r)\) in the plane write \(s(P)=D\cdot P=s\).
+We compare the frequency \(\theta s(P)\) with \(\mathcal{F}_i\), using one \(\theta\in L^{\circ}\) for all \(i\).
+
+\begin{problem}\label{pr:adm-band}
+For \(a>0\), verify (A3) for \([a,qa]\) with lower bound \(a\).
+For \(\mathcal{F}_i=[1,q]\), show that \(\theta s(P)\in\operatorname{int}\mathcal{F}_i\) exactly when \(1/\theta<s(P)<q/\theta\).  For \(q=3\) and \(2\in L^{\circ}\), taking \(\theta=2\) gives the interval \((1/2,3/2)\).
+\end{problem}
+
+For integration take \(P=(\cos t,\sin t)\) on the unit circle with half arc length \(d\mu=dt/2\).  Recall the support function \(h_U(P)=\max_{w\in U}w\cdot P\), with the Euclidean inner product.  In the \emph{angular budget} (A5) of \cite[(5.3)]{ERH} the factor \(2\) allows room to perturb the destinations.  We require
+\[
+ \sum_{i\in I}\frac{1+\eta_i}{\varphi_i}
+   \int_{\{P:\ s(P)>0,\ 2V_i\cdot P\ge h_{U_i}(P)\}}
+      s(P)\,d\mu(P)\le n m^{2+50\xi}.
+\]
+For example, let \(U_i=[O,D]\), \(\eta_i=1\), \(\varphi_i=1/4\).  On \(s>0\) the support is \(s\).  For \(v_i=1/3\) the integral is zero.  For \(v_i=1/2\) equality holds throughout the right semicircle, so the term is
+\[
+  8\cdot\tfrac{1}{2}\int_{-\pi/2}^{\pi/2}\cos t\,dt=8 .
+\]
+Recall from Chapter~3 that the \emph{residue copy} of \(x_i\) is a new leg at \(V_i\) carrying \(x_i\bmod\alpha\).  % check-numbers: ok: Chapter~3
+Writing \(t_+=\max(t,0)\), compare (A5) with the allowance for these copies,
+\[
+ \mathcal{B}_{\mathrm{low}}=(\log q)\sum_i
+      \int(V_i\cdot P-h_{U_i}(P))_+\,d\mu(P).
+\]
+
+\begin{problem}\label{pr:adm-point}
+For \(U_i=\{O\}\) show that the integral in (A5) is \(1\).  The terms in (A5) and \(\mathcal{B}_{\mathrm{low}}\) are respectively \((1+\eta_i)/\varphi_i\) and \(v_i\log q\).  In the segment example with \(v_i=1/2\), the allowance term is zero despite the cost \(8\).
+\end{problem}
+
+\begin{problem}\label{pr:adm-arc}
+Let \(U_i\) be the vertical segment joining \((0,-4)\) to \((0,4)\), and let \(v_i=3/2\).  Show that the directions counted in (A5) have \(s>0\) and \(\lvert r\rvert\le 3s/4\), giving integral \(3/5\).
+\end{problem}
+
+\begin{problem}\label{pr:adm-digits}
+Suppose \(\varphi_i\asymp 1/m\), the \(\eta_i\) are bounded and the angular integrals in (A5) are \(\asymp1\), with common constants.  Show that one term costs \(\asymp m\) and one signal for each of \(m\) base-\(q\) digits costs \(\asymp m^2\).  Check the total \(16\) for \(q=2\), \(m=4\), \(U_i=\{O\}\), \(\eta_i=0\), \(\mathcal{F}_i=[1/4,1/2]\), \(\varphi_i=1/4\).
+\end{problem}
+
+\begin{problem}\label{pr:adm-room}
+Prove the two comparisons in \cite[Section~5.4]{ERH},
+\[
+  m^2=o(m^{2+50\xi}),\qquad m^{2+50\xi}=o(X),
+\]
+by checking \((2+50\xi)(1/2-\delta)<1\).
+\end{problem}
+
+\subsection{Integral signals at a place}\label{subsec:place}
+
+How does a signal enter an algebra in characteristic \(p\)?
+Let \(p\) be an unramified rational prime and \(v\mid p\) a place of \(K\), viewed as a prime ideal of \(\Oc_K\).  Write \(k=\Oc_K/v\).  Recall that the arithmetic Frobenius satisfies
+\[
+  \Frob_v(a)\equiv a^p\pmod{v}\qquad(a\in\Oc_K).
+\]
+We use places with \(\Frob_v=g^{-1}\).
+
+Recall from Chapter~4 that the momentum space \(\M\) is the closure of the image of % check-numbers: ok: Chapter~4
+\[
+  \R^2\longrightarrow[-\infty,\infty]^{(\R^2)^*},\qquad
+  P\longmapsto(\ell(P))_{\ell\in(\R^2)^*}
+\]
+in the product topology, with \(\ell\) ranging over real linear forms.
+Thus \(w\cdot P\) denotes the coordinate for \(w\cdot(\,)\).  In particular
+\(s(P)=D\cdot P\) and \(r(P)=(0,1)\cdot P\).  On \(\M\) we use
+\(h_U(P)=\max_{w\text{ vertex of }U}w\cdot P\).
+For instance, along \((1,t)\) as \(t\to+\infty\), every linear form has a limit.  The resulting momentum has \(s=1\) and \(r=+\infty\).
+
+We use \emph{virtual spectral algebras} for \(k,E,m\) with all three axioms (V1)--(V3) of Chapter~4 % check-numbers: ok: Chapter~4
+\cite[Definition~5.1]{ERH}.  Recall the structure used here.  The commutative unital \(k\)-algebra \(\A\), possibly zero, comes with a unital \(k\)-algebra map \(\iota:k^E\to\A\) from the functions with pointwise operations.  Each \(x\in\A\) has closed spectra
+\[
+ \spec_1(x)\subseteq\cdots\subseteq\spec_m(x)\subseteq\M .
+ \qquad x\text{ passes tag }j\text{ at }P
+   \ \Longleftrightarrow\ P\notin\spec_j(x).
+\]
+Here \(1\le j\le m\).  In particular \(0\) passes all tags everywhere since \(\spec_m(0)=\varnothing\).
+
+Write \(\bar{z}(e)=z(e)\bmod v\) for reduction.  To interpret an integral signal \(z\) and its conjugate \(g(z)\) in \(\A\), use
+\[
+ z\longmapsto\iota(\bar{z}),\qquad
+ g(z)\longmapsto\iota(\overline{g(z)}),\qquad
+ \overline{g(z)}(e)=g(z(e))\bmod v .
+\]
+For \(K=\Q\), \(v=(5)\), \(E=\{0,1\}\), the values \(2,7\) of \(z\) give the constant function \(2\) in \(k^E\), hence \(2\cdot 1\) in \(\A\).  With values \(2,8\) the reduction is \((2,3)\), whose image is \(3\) if \(\A=k\) and \(\iota\) evaluates at label \(1\).
+
+\begin{problem}\label{pr:adm-frobenius}
+Show that \(g(z(e))^p\equiv z(e)\pmod{v}\) for every \(e\), and hence that
+\(\iota(\overline{g(z)})^p=\iota(\bar{z})\) in every such algebra.
+\end{problem}
+
+\begin{problem}\label{pr:adm-hold}
+If a point holds \(z\) in \(T\), it also holds \(\overline{g(z)}\).  Show that the converse can fail, using the values \(2,7\) and a point with no leg.
+\end{problem}
+
+\subsection{The two initial conditions}\label{subsec:test}
+
+When do the initial conditions force every output to pass tag \(m\)?
+At a given scale choose \(p,v\) as above with \(p\ge X/m^{5\xi}\), choose \(\theta\in L^{\circ}\), and take a virtual spectral algebra \(\A\) for \(k,E,m\).  Use the interpretation just given whenever a signal occurs in a tag statement.  We impose the two initial conditions of \cite[Definition~5.3]{ERH}.
+\begin{description}
+\item[(T1)] For every \(f\in k^E\) and every point \(u\) holding \(f\) in \(T\), \(\iota(f)\) passes tag \(m\) at every \(P\in\M\) with \(u\cdot P>3/4\).
+\item[(T2)] For each \(i\), \(g(x_i)\) passes tag \(1\) at every \(P\in\M\) with
+\[
+  s(P)\in\R,\qquad \theta s(P)\in\operatorname{int}\mathcal{F}_i,
+  \qquad V_i\cdot P>3/4 .
+\]
+\end{description}
+Call \(P\in\M\) a \emph{target} if \(s(P)=1\).  The \emph{tag test} requires that for every such choice, (T1) and (T2) together imply
+\[
+   g(y_j)\text{ passes tag }m\text{ at every target, for every }1\le j\le n .
+\]
+For example, at \(P=(1,0)\), (T1) gives tag \(m\) for a function held at \(D\).  For \(q=3\), \(\mathcal{F}_i=[1,3]\), \(\theta=2\in L^{\circ}\), \(V_i=D\), (T2) gives tag \(1\) for \(g(x_i)\) there.  Replacing \(D\) by \(3D/4\) in either comparison gives equality, so that comparison no longer applies.
+
+\begin{problem}\label{pr:adm-window}
+For \(\theta=2\), \(\mathcal{F}_i=[1,3]\) and \(V_i=D\), show that (T2) requires a tag exactly in the range \(3/4<s(P)<3/2\), with no condition on \(r(P)\).
+\end{problem}
+
+\begin{problem}\label{pr:adm-polytope}
+Prove that (T1) is equivalent to the following condition.  Whenever a polytope \(U\) holds \(f\in k^E\) in \(T\), \(\iota(f)\) passes tag \(m\) wherever \(h_U(P)>3/4\).
+\end{problem}
+
+\begin{problem}\label{pr:adm-target}
+At every target, including \(r(P)=\pm\infty\), show that
+\(h_{[O,D]}(P)=1>3/4\).  More generally, if \(D\in U\), show that
+\(h_U(P)\ge1\) there.  Deduce that the tag test is automatic if each output is held in \(T\) on some polytope containing \(D\).
+\end{problem}
+
+The tensor \(T^+\) appends to \(T\) the residue copies and the \emph{final copies}, legs carrying the exact values of \(y_j\) at \(D/100\).
+
+\begin{problem}\label{pr:adm-final}
+Give two reasons why the final copy alone cannot supply the conclusion by (T1).  Identify the tensor used in (T1) and check that \((D/100)\cdot P=1/100\) at every target.
+\end{problem}
+
+\goodbreak
+How can the single tags in (T2) add up to \(m\)?  Recall the product calculation of Chapter~4 % check-numbers: ok: Chapter~4
+at frequency \(1/m\) \cite[Example~5.2]{ERH}.  Let \(m\ge2\) and \(a_1,\ldots,a_m\in\A\).  If for every \(i\)
+\[
+ \spec_m(a_i)\subseteq\{P:s(P)\le 1/m\},\qquad
+ a_i\text{ passes tag }1\text{ wherever }s(P)=1/m,
+\]
+then \(a_1\cdots a_m\) passes tag \(m\) at every target.
+
+\begin{problem}\label{pr:adm-product}
+Let \(L=[1,q]\), \(L^{\circ}\subset(1,q)\), and let \(m\) low signals have
+\(\mathcal{F}_i=[1/m,q/m]\), \(V_i=mD\).  In any algebra satisfying (T2) and
+\(\spec_m(g(x_i))\subseteq\{P:s(P)\le1/m\}\) for all \(i\), show that
+\(g(x_1\cdots x_m)\) passes tag \(m\) at every target.  Check that the argument works for every \(\theta\in L^{\circ}\).
+\end{problem}
+
+\section{Admissible families}\label{sec:admissible}
+
+Which choices must work simultaneously?  We collect the requirements of
+\cite[Sections~5.1--5.2 and Definition~5.3]{ERH}.
+
+\begin{definition}[Admissible family]\label{def:admissible}
+Fix regular data and a regular family.  An \emph{admissible family} makes two choices at each sufficiently large \(X\in\mathcal{X}\).
+\begin{itemize}
+\item A centered label tensor \(T\) on a finite nonempty set \(E\) and integral outputs \(y_1,\ldots,y_n\), \(n\ge1\).
+\item A finite list of integral low signals \(x_i\), \(i\in I\), each with a polytope \(U_i\), a destination \(V_i=v_iD\), \(v_i>0\), a number \(\eta_i\ge0\), a band \(\mathcal{F}_i\) and a number \(\varphi_i>0\).
+\end{itemize}
+There must be a fixed exponent \(C_{\mathrm{QP}}>0\) and a single function \(\varepsilon(X)\to0\) such that at every such scale the following hold.  The bounds apply to every \(e\in E\), every embedding \(\sigma:K\hookrightarrow\mathbb{C}\), and all indices \(i,j\).
+\begin{description}
+\item[(A1)] \(\log\lvert\sigma(y_j(e))\rvert\le m(\log q)/d+\varepsilon(X)\log m\).
+\item[(A2)] \(\log\lvert\sigma(x_i(e))\rvert\le\eta_i\), with \(\log0=-\infty\).
+\item[(A3)] \(\bigcup_{a\in\Z}q^a\mathcal{F}_i=(0,\infty)\), \(\lvert\mathcal{F}_i\rvert_{\log}=\log q\), and \(\inf\mathcal{F}_i\ge\varphi_i\).
+\item[(A4)] Each of \(\lvert I\rvert/n\), \(\eta_i\), the radius and vertex count of \(U_i\), the interval count and maximum of \(\mathcal{F}_i\), and \(\varphi_i,\varphi_i^{-1},v_i,v_i^{-1}\) is at most \(\exp((\log m)^{C_{\mathrm{QP}}})\).
+\item[(A5)] With \(\mu\) half arc length on the unit circle,
+\[
+  \sum_i\frac{1+\eta_i}{\varphi_i}
+   \int_{\{P:\ s(P)>0,\ 2V_i\cdot P\ge h_{U_i}(P)\}}
+     s(P)\,d\mu(P)\le n m^{2+50\xi}.
+\]
+\item[(A6)] \(O\in U_i\) and \(U_i\) holds \(x_i\) in \(T\).
+\item[(A7)] The data pass the tag test.  Take any unramified rational prime \(p\ge X/m^{5\xi}\), any place \(v\mid p\) with \(\Frob_v=g^{-1}\), and any \(\theta\in L^{\circ}\).  Write \(k=\Oc_K/v\).  In every virtual spectral algebra \(\A\) for \(k,E,m\) with map \(\iota:k^E\to\A\), require the following implication.  Suppose both conditions hold at all \(P\in\M\).
+\begin{itemize}
+\item[(T1)] For every \(u\in\R^2\) and \(f\in k^E\) held by \(u\) in \(T\), if \(u\cdot P>3/4\) then \(\iota(f)\) passes tag \(m\) at \(P\).
+\item[(T2)] For every \(i\), if \(s(P)\) is finite, \(\theta s(P)\in\operatorname{int}\mathcal{F}_i\) and \(V_i\cdot P>3/4\), then \(\iota(\overline{g(x_i)})\) passes tag \(1\) at \(P\).
+\end{itemize}
+Then \(\iota(\overline{g(y_j)})\) passes tag \(m\) at every \(P\in\M\) with \(s(P)=1\), for every \(j\).  The bar means reduction modulo \(v\) after applying \(g\) to the values.
+\end{description}
+\end{definition}
+
+For example, take \(E=\{0,1\}\), just the leg at \(O\), no low signals and one output \(y_1=1\).  The bounds hold with \(\varepsilon=0\) and empty angular sum.  The constant \(1\) is held even at \(D\), so (T1) suffices.
+
+For a nonconstant example recall from Chapters~2 and~3 the excess per output \cite[(5.1)]{ERH}.  % check-numbers: ok: Chapters~2 and~3
+For geometric tensor functionals \(H\) over \(K\) and \(J\) over \(\mathbb{F}_q=\Oc_K/(\alpha)\) it is
+\[
+ e(T)=\frac{J(T^+)-H(T)-\mathcal{B}_{\mathrm{low}}}{n}.
+\]
+For a label with \(r\ge1\) choices shared at a finite nonempty set \(S\) of points, either functional gives the value \cite[Section~4.2]{ERH}
+\[
+  W(S)\log r,\qquad W(S)=\int h_S(P)\,d\mu(P).
+\]
+Here the tensor is \(\mathrm{GHZ}_S(r)=\sum_{a=1}^r\bigotimes_{w\in S}e_a\).  The width \(W(S)\) depends only on the convex hull, and the width of a segment is its length.
+
+\begin{problem}\label{pr:adm-toy}
+Over any regular family take \(E=\{0,1\}\),
+\(T=e_0\otimes e_0+e_1\otimes e_1\) at \(O,D\), no low signals and one output \(y_1(e)=qe\), held on \([O,D]\).  Verify (A1)--(A7) for all sufficiently large \(X\), including the budget and the universal implication.  Show that \(H(T)=J(T^+)=\log 2\) and \(e(T)=0\), even though the two output values agree modulo \(\alpha\).
+\end{problem}
+
+\begin{leanremark}
+In \cite{OL}, \texttt{Admissible} in \texttt{Comparison/Gain.lean} tests one scale.  In the notation of \texttt{Primes/Scale.lean}, \(m=b^J\), \(X=m^2b^{100}\) with \(J\) a fixed integer exponent.  The height allowance is \(C\sqrt{\log m}\) for a size parameter \(C\).
+In \texttt{Comparison/LowSignal.lean}, \texttt{Low} records the data and \texttt{Low.charge} gives one term of \(\mathcal{B}_{\mathrm{low}}\).
+\texttt{LowOK} imposes polynomial bounds on \(\lvert I\rvert/n,v_i,\varphi_i^{-1}\) and the band interval counts.  It bounds the sum of \texttt{Low.budget} by \(nm^2b^{50}\), using
+\[
+  \frac{1+\eta_i}{\varphi_i}\,
+  \frac{\int(2v_i s(P)-h_{U_i}(P))_+\,d\mu(P)}{v_i}
+\]
+per signal.  In \texttt{Label/Holds.lean}, \texttt{View.Holds} allows functions of signals held together.  It also lets a point hold a signal if it lies on a segment whose endpoints hold it.
+
+In \texttt{Comparison/CoreTest.lean}, \texttt{CoreTest} supplies a ring map \(\Oc_K\to k\) and \(\iota\).  The ring map in \texttt{CoreTest.eval} can include \(g\), and \texttt{CoreTest.Available} gives (T1) with this enlarged holding relation.  In \texttt{Comparison/TagTest.lean}, \texttt{TagTest} allows any field and such map with \(q\ne0\) in \(k\), without the place or prime cutoff.  \texttt{TagTest.Good} assumes (T1) and uses the whole closed band in (T2).
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+The main definition is that of an admissible family (Definition~\ref{def:admissible}).  Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-adm-sum}
+\emph{Reconstruct.}  Let \(E=\{0,1\}^2\).  In addition to the label \((a,b)\) at \(O\), let \(T\) record \(a\) at \(D\) and \(b\) at \(2D\).  Take no low signals.  Prove admissibility for the single output \(a+b\) over every regular family, although neither \(D\) nor \(2D\) holds the sum.  Recall that \(\spec_m(x+y)\subseteq\spec_m(x)\cup\spec_m(y)\).
+\end{problem}
+
+\begin{problem}\label{pr:back-adm-endpoints}
+\emph{Vary it.}  Replace the interior in (T2) by the closed band.  Show that every family passing the original test still passes the modified one.  In which direction does the class of algebras to be tested change?
+\end{problem}
+
+\goodbreak
+\section*{Hints}
+
+\subsection*{\S\ref{sec:stages}}
+\begin{description}
+\item[\ref{pr:adm-height}] Take logarithms and subtract \(m\log 2\).
+\item[\ref{pr:adm-surplus}] Compare a logarithm with a positive power.
+\item[\ref{pr:adm-qp}] Compare logarithms with powers of \(\log m\).
+\item[\ref{pr:adm-band}] Use logarithms to base \(q\).
+\item[\ref{pr:adm-point}] Integrate on the right semicircle.
+\item[\ref{pr:adm-arc}] Use the tangent of the endpoint angle.
+\item[\ref{pr:adm-digits}] Bound \(1+\eta_i\) on both sides.
+\item[\ref{pr:adm-room}] Substitute \(\xi=\delta/1000\).
+\item[\ref{pr:adm-frobenius}] Use arithmetic Frobenius on the conjugate.
+\item[\ref{pr:adm-hold}] Compare two labels with identical indices at the point.
+\item[\ref{pr:adm-window}] Intersect two open intervals.
+\item[\ref{pr:adm-polytope}] Use the maximum over vertices and singleton polytopes.
+\item[\ref{pr:adm-target}] Extend the support inequality from the plane by continuity.  Use Problems~\ref{pr:adm-hold} and~\ref{pr:adm-polytope}.
+\item[\ref{pr:adm-product}] Evaluate both tests in (T2) at \(s=1/m\).
+\end{description}
+
+\subsection*{\S\ref{sec:admissible}}
+\begin{description}
+\item[\ref{pr:adm-toy}] Compare \(m\) with \(d\).  Use Problem~\ref{pr:adm-target} and compare the two convex hulls.
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-adm-sum}] Check the size of the sum.  Test each summand at the same target and use the addition rule.
+\item[\ref{pr:back-adm-endpoints}] Compare the hypotheses on one algebra.  Then compare the universal implications.
+\end{description}
+
+\begin{thebibliography}{ERH}
+\bibitem[ERH]{ERH} OpenAI, \emph{The extended Riemann hypothesis for Dedekind zeta functions}, preprint, 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[OL]{OL} OpenAI, Lean formalization accompanying [ERH], \url{https://github.com/openai/math/tree/0a7d702/lean}.
+\end{thebibliography}
+
+\end{document}
