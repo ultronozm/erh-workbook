@@ -15,7 +15,6 @@
 \newtheorem{definition}{Definition}[section]
 \theoremstyle{plain}
 \newtheorem{theorem}{Theorem}[section]
-\newtheorem{lemma}[theorem]{Lemma}
 \theoremstyle{remark}
 \newtheorem*{leanremark}{In the Lean formalization}
 
@@ -40,16 +39,16 @@
 \paragraph{Prerequisites.}
 Linear algebra over a field, including tensor products and matrix rank
 \cite[Sections~10.4 and 11.1--11.2]{DF}, plane convex geometry
-\cite[Sections~1.1 and 1.7]{Sch}, and elementary integration, including
-improper integrals and polar coordinates \cite[Vol.~2, Section~3.7, and Vol.~3, Section~5.3]{SH}.
-For the terminology of number fields in the existence statement,
+\cite[Sections~1.1 and 1.7]{Sch}, and elementary integration.
+For the number field terminology in the comparison of functionals,
 see \cite[Sections~14.1 and 15.3]{DF}.
 
 \section{Placed tensors}\label{sec:placed}
 
-What changes when different indices of an array are available at
-different points?  Write \(O=(0,0)\), \(D=(1,0)\), and let \(k\) be a
-field.
+Let \((a,b)\) run through \((0,0),(0,1),(1,0),(1,1)\).
+Together the two bits determine \(c=(a+b)\bmod 2\).  If \(a\) is available
+at \(O=(0,0)\) and \(b\) at \(D=(1,0)\), can we append \(c\) at
+\(O\) using only the index there?  Let \(k\) be a field.
 
 \begin{definition}\label{def:placed}
   A \emph{placed tensor} is a tensor
@@ -78,6 +77,17 @@ field.
   the legs of both tensors at their assigned points and groups them
   at each point.
 \end{definition}
+
+\begin{problem}\label{pr:local-bits}
+  Index the basis of \(k^2\) by \(0,1\).  With both bits at \(O\),
+  a single local map can make the assignment
+  \[
+    e_a\otimes e_b\longmapsto e_a\otimes e_b\otimes e_c,
+    \qquad c=(a+b)\bmod 2,
+  \]
+  for all four pairs.  With the bits at \(O,D\), no local map at \(O\)
+  sends \(e_a\) to \(e_a\otimes e_c\) for all four pairs.
+\end{problem}
 
 A matrix \(M=(M_{ij})\) represents \(\sum_{i,j} M_{ij}e_i\otimes e_j\).
 Picture two dots, one at \(O\) for row indices and one at \(D\) for
@@ -113,32 +123,21 @@ of dimension \(4\), indexed by pairs in \(\{1,2\}^2\).
   is a \emph{wire}.
 \end{definition}
 
-For \(S=\{O,D\}\), a matrix
-\(\left(\begin{smallmatrix}1&1\\0&1\end{smallmatrix}\right)\) and a
-scalar \(1\) give the block matrix
-\(\left(\begin{smallmatrix}1&1&0\\0&1&0\\0&0&1\end{smallmatrix}\right)\).
+For instance, on \(S=\{O,D\}\) we have
+\[
+  \begin{pmatrix}1&1\\0&1\end{pmatrix}
+  \oplus_S 1
+  =\begin{pmatrix}1&1&0\\0&1&0\\0&0&1\end{pmatrix}.
+\]
 Two units give the vector \(e_1+e_2\) on \(\{O\}\) and the wire
 \(\GHZ_{\{O,D\}}(2)\), the two-by-two identity matrix, on \(\{O,D\}\).
 On \(\{O,D,(0,1)\}\) they give the three-leg example above.
 
 \begin{problem}\label{pr:wire-move}
   Let a leg of dimension \(r\) be at \(x\), and let \(y\in\R^2\setminus\{x\}\).
-  Take the tensor product with \(\GHZ_{\{x,y\}}(r)\).  At \(x\) apply
-  the linear map \(e_i\otimes e_j\mapsto \delta_{ij}\), where \(\delta_{ij}\) is \(1\)
-  for \(i=j\) and \(0\) otherwise, leaving any other factors there
-  alone.  The result is the original tensor with the chosen leg
-  moved to \(y\).  For \(r=2\) the map sends \(e_2\otimes e_2\) to
-  \(1\) and \(e_2\otimes e_1\) to \(0\).
-\end{problem}
-
-\begin{problem}\label{pr:label-matrix}
-  Let \(E\) be a nonempty finite set and \(f_1,f_2\) functions on
-  \(E\).  Use bases indexed by \(E,f_1(E),f_2(E)\) and place
-  \(\sum_{e\in E}e_e\otimes e_{f_1(e)}\otimes e_{f_2(e)}\) at
-  \(O,D,D\).  As a matrix it has rank
-  \(\lvert\{(f_1(e),f_2(e)):e\in E\}\rvert\).
-  For \(E=\{1,2,3\}\) and pairs \((0,0),(0,1),(0,1)\) the rank is
-  \(2\).
+  After taking the tensor product with \(\GHZ_{\{x,y\}}(r)\), find
+  a local map at \(x\) that moves the chosen leg to \(y\) and leaves
+  all other legs unchanged.
 \end{problem}
 
 \section{Width}\label{sec:width}
@@ -242,6 +241,15 @@ The unit has \(p(1)=0\) by (G1) and (G3).  Since \(W(\{O,D\})=1\)
 by Problem~\ref{pr:width-segment}, two units summed on \(\{O,D\}\)
 have value \(\log 2\) by (G4).
 
+\begin{leanremark}
+  \texttt{ColdPrice} encodes Definition~\ref{def:gtf} on finite
+  arrays, with invariance under nonzero scalars explicit and the
+  direct-sum rule stated for disjoint coordinate blocks at each point.
+  For nonempty finite sets the width \texttt{Flat.width} uses the
+  Gaussian integral in Problem~\ref{pr:width-gaussian}
+  \cite{OL}.
+\end{leanremark}
+
 \begin{problem}\label{pr:ghz-value}
   For every finite nonempty \(S\subset\R^2\) and integer \(r\ge1\),
   \(p(\GHZ_S(r))=W(S)\log r\).
@@ -277,171 +285,104 @@ have value \(\log 2\) by (G4).
   \]
 \end{problem}
 
-Convexity of \(f\colon\R\to\R\) means that
-\[
-  f((1-s)u+sv)\le(1-s)f(u)+sf(v)\qquad(u,v\in\R,\ 0\le s\le1).
-\]
-For \(f(t)=t^2\) at the midpoint of \(0,2\) this gives \(1\le2\).
-For the translation problem we use one instance of
-\cite[Lemma~4.4]{ERH}.
-
-\begin{lemma}\label{lem:translation-line-convex}
-  Let \(p\) be a geometric tensor functional, \(T\ne0\) a tensor over
-  its field, \(x=(x_1,\dots,x_b)\) its leg positions, and \(z\in\R^2\).
-  Then the function
-  \[
-    t\longmapsto p(T;x_1+tz,\dots,x_b+tz)\qquad(t\in\R)
-  \]
-  is convex.
-\end{lemma}
-
-This is proved in Part~V, \emph{The calculus of geometric tensor functionals}.
-
-\begin{problem}\label{pr:translation}
-  \begin{enumerate}
-  \item[(i)] A convex function on \(\R\) that is bounded above is constant.
-  \item[(ii)] Common translation of all legs preserves \(p(T)\).
-    For \(T\ne0\) with at least one leg, show that the function in
-    Lemma~\ref{lem:translation-line-convex} is bounded above by
-    \(\sum_a\lvert x_a-x_1\rvert\log r_a\).
-  \end{enumerate}
-\end{problem}
-
 \section{The two-point model}\label{sec:two-points}
 
 What do the axioms give when the tensor is a matrix?  Remove trivial
-legs and group at each point.  If two points \(x,y\) remain, the
-tensor is a matrix \(M\) over \(k\).  Define the
-\emph{two-point model} \(p_2\) by
+legs, group at each point and suppose at most two points remain.
+Pad to a pair of distinct points \(x,y\) if necessary and write \(M\)
+for the resulting matrix.  On these placements define the
+\emph{two-point model} by
 \[
   p_2(0)=-\infty,\qquad p_2(M)=\lvert x-y\rvert\log\rank M
     \quad(M\ne0).
 \]
-On a nonzero tensor with at most one point after removing trivial
-legs, set \(p_2=0\).
-For a nonzero tensor on at most one point, padding to a pair gives
-a matrix of rank one.  For example, the \(2\times2\)
-identity at \(O,D\) has value \(\log 2\), and at \(O,2D\) it has value
-\(2\log 2\).  The domain of \(p_2\) consists of placements on at
-most two points after removing trivial legs.
+For example, the \(2\times2\) identity at \(O,D\) has value
+\(\log 2\), and at \(O,2D\) it has value \(2\log 2\).
 
-For (G3)--(G5) all inputs and outputs are on a common pair of
-distinct points \(x,y\), up to trivial legs.  In (G4) allow any
-nonempty \(S\subseteq\{x,y\}\) containing the summands' points.
-In (G6) dilate the pair along with the tensor.
-
-Let \(S\subseteq\R^2\) be finite and nonempty with \(W(S)>0\).  Group and pad
-tensors over \(k\) placed in \(S\) to have one space at each point
-of \(S\).  A \emph{spectral point} on \(S\) assigns a nonnegative
-real \(F(T)\) to every such tensor in all positive dimensions.
-It sends zero to \(0\) and the padded unit to \(1\), multiplies
-on tensor products and adds on direct sums on \(S\).  If local maps
-at points of \(S\) take \(T\) to \(T'\), then \(F(T')\le F(T)\).
-The spectral points form Strassen's asymptotic spectrum on \(S\).
-For example, on \(\{O,D\}\) matrix rank gives a spectral point
-with value \(2\) on the two-by-two identity.
-
-By (G1)--(G5) and \(p(1)=0\), every geometric tensor functional
-\(p\) over \(k\) gives a spectral point
-\cite[Section~4.2, Connection with the asymptotic spectrum]{ERH}
-\[
-  F_S(T)=\exp\bigl(p(T)/W(S)\bigr).
-\]
-In particular \(F_S(\bigoplus_S T_j)=\sum_j F_S(T_j)\).
-On a pair \(S=\{x,y\}\), the same normalization of \(p_2\) gives
-\(\exp(p_2(M)/W(S))=\rank M\).
-
-\begin{problem}\label{pr:matrix-zero}
-  \(p_2\) satisfies (G1).
-\end{problem}
-
-\begin{problem}\label{pr:matrix-conventions}
-  \(p_2\) satisfies (G2).  In particular, adding or deleting a
-  dimension-one factor preserves the value when a placement gains
-  or loses its second point.
-\end{problem}
+Condition (G1) holds by definition.  For (G2), the moves only
+reindex rows and columns up to transposition.  If fewer than two
+points remain, every padding of a nonzero tensor gives rank one.
+Dilation scales the distance and preserves the rank, giving (G6).
 
 \begin{problem}\label{pr:matrix-product}
-  \(p_2\) satisfies (G3).  The product of two identity matrices of
-  sizes \(2\) and \(3\) at \(O,D\) has value \(\log 6\).
+  Prove (G3)--(G5) for \(p_2\) when all inputs and outputs lie on
+  a common pair \(x,y\), up to trivial legs.  In (G4) allow any
+  nonempty \(S\subseteq\{x,y\}\) containing the summands' points,
+  even when some or all summands are zero.
+  The product of identity matrices of sizes \(2\) and \(3\) at
+  \(O,D\) has value \(\log 6\).
 \end{problem}
 
-\begin{problem}\label{pr:matrix-directsum}
-  \(p_2\) satisfies (G4), including when \(S\) is a singleton and
-  when some or all summands are zero.
-\end{problem}
+The values on wires determine the values on all matrices.
 
-\begin{problem}\label{pr:matrix-map}
-  A restriction on the common pair cannot increase \(p_2\), as
-  required by (G5).
-\end{problem}
-
-\begin{problem}\label{pr:matrix-dilation}
-  \(p_2\) satisfies (G6).
-\end{problem}
-
-\section{Reduction of coefficients and of labels}\label{sec:reduction}
-
-What happens if we identify two column indices after reducing the
-integer entries modulo a prime \(q\)?  Write \(\F_q=\mathbb{Z}/q\) and
-\(\alpha=q\) as an integer.  Take the integer identity matrix of
-size two with row labels \(0,1\) at \(O\) and column labels \(0,\alpha\)
-at \(D\).  \emph{Reducing coefficients} applies \(\mathbb{Z}\to\F_q\)
-to the entries with the labels intact, giving rank two over \(\F_q\).
-\emph{Reducing labels} then replaces the column labels by their
-residues.  The local map \(\F_q^2\to\F_q\) at \(D\) has matrix
-\((1\ \ 1)\) and sends both column basis vectors to the single basis
-vector \(e_0\) of the target.  Thus over \(\F_q\) we have
-\[
-  e_0\otimes e_0+e_1\otimes e_{\alpha}
-    \longmapsto (e_0+e_1)\otimes e_0.
-\]
-The rank falls to \(1\) and the two-point value from \(\log 2\) to \(0\)
-\cite[Section~4.1]{ERH}.
-
-For arbitrary placements the existence of a functional is an input.
-Write \(\overline{\Q}\) for the field of algebraic numbers.
-
-\begin{theorem}\label{thm:gtf-existence}
-  Geometric tensor functionals on all placed tensors exist over
-  \(\overline{\Q}\) and over every finite field.  For any number
-  field \(F\) and embedding \(\iota:F\hookrightarrow\overline{\Q}\),
-  every geometric tensor functional over \(\overline{\Q}\) restricts
-  to one over \(F\) by applying \(\iota\) to the entries and keeping
-  the positions.
+\begin{theorem}\label{thm:two-points}
+  Every geometric tensor functional \(p\) over \(k\) agrees with
+  \(p_2\) on placements with at most two points after removal of
+  trivial legs.  In particular, for a nonzero matrix \(M\) over \(k\)
+  placed at distinct points \(x,y\),
+  \[
+    p(M)=\lvert x-y\rvert\log\rank M.
+  \]
 \end{theorem}
 
-This is proved in Part~III, \emph{The arithmetic bound}, from
-\cite[Theorem~A.1(1)--(3)]{Arithmetic}, via
-\cite[Theorem~4.2 and Lemma~4.3]{ERH}.  To apply the lemma, Part~III
-realizes each finite field as the residue field of a nonzero prime
-ideal in the ring of integers of a number field.
+\begin{problem}\label{pr:back-matrix-rank}
+  Prove Theorem~\ref{thm:two-points} by showing that \(M\) and the
+  identity matrix of size \(\rank M\) are restrictions of each other.
+\end{problem}
 
-For a finite Galois extension \(K/\Q\) and a prime \(q\), write \(H\)
-and \(J\) for geometric tensor functionals over \(K\) and \(\F_q\),
-respectively.  In the example above, \(H\) on the original wire over
-\(K\) and \(J\) after coefficient reduction both give \(\log 2\).
-After label reduction only one nontrivial leg remains, so \(J\) gives \(0\).
+\newpage
+\section{Reduction of coefficients and of labels}\label{sec:reduction}
 
-\begin{leanremark}
-  \texttt{ColdPrice} encodes Definition~\ref{def:gtf} on finite
-  arrays, with invariance under nonzero scalars explicit and the
-  direct-sum rule stated for disjoint coordinate blocks at each point.
-  For nonempty finite sets the width \texttt{Flat.width} uses the
-  Gaussian integral in Problem~\ref{pr:width-gaussian}
-  \cite{OL}.
-\end{leanremark}
+What changes when we reduce the indices of a matrix as well as its
+entries?  Let \(K/\Q\) be finite Galois with ring of integers
+\(\mathcal{O}_K\), and \(q\) a rational prime splitting completely
+in \(K\) with a principal prime \((\alpha)\) above it.
+For a placed tensor \(T\) with entries in \(\mathcal{O}_K\), write
+\(\bar{T}\) for its \emph{coefficient reduction} to
+\(\F_q=\mathcal{O}_K/(\alpha)\), keeping all basis indices and positions.
+
+The comparison pair statement in Chapter~6, % check-numbers: ok: Chapter~6
+\emph{The proof from four statements}, supplies geometric tensor functionals \(H\) over \(K\)
+and \(J\) over \(\F_q\), with \(J\) obtained from \(H\) by reduction
+at \((\alpha)\) so that \(J(\bar{T})\le H(T)\) for every such \(T\)
+\cite[Lemma~4.3]{ERH}.
+
+\begin{problem}\label{pr:reduce-labels}
+  As in \cite[Section~4.1]{ERH}, use row labels \(0,1\) at \(O\)
+  and column labels \(0,\alpha\) at \(D\).  Take \(K=\Q\),
+  \(\alpha=q\) and
+  \[
+    T=e_0\otimes e_0+e_1\otimes e_q.
+  \]
+  \begin{enumerate}
+  \item[(i)] Show that \(H(T)=J(\bar{T})=\log 2\).  Now reduce the
+    column labels of \(\bar{T}\) by the local map
+    \(e_j\mapsto e_{j\bmod q}\) into the space with basis indexed by
+    the residues that occur.  Write out the resulting tensor and
+    show that it has rank one and value \(0\) under \(J\).
+  \item[(ii)] For \(q=3\) repeat both operations on the identity matrix
+    with both index sets \(\{0,1,3\}\).  The ranks over \(\F_3\) are
+    \(3\) after coefficient reduction and \(2\) after reducing the
+    column labels as well.
+  \end{enumerate}
+\end{problem}
 
 \section{Looking back}\label{sec:back}
 
 The main definitions are Definitions~\ref{def:placed},
 \ref{def:directsum}, \ref{def:width}, and \ref{def:gtf}.
+Theorem~\ref{thm:two-points} gives the value on matrices.
 Attempt these problems without consulting the chapter.
 
-\begin{problem}\label{pr:back-matrix-rank}
-  \emph{Reconstruct.}  If \(p\) is a geometric tensor functional
-  over \(k\) and \(M\) is a nonzero matrix over \(k\) placed at distinct
-  points \(x,y\), then \(p(M)=\lvert x-y\rvert\log\rank M\).
+\begin{problem}\label{pr:back-movement}
+  \emph{Reconstruct.}  Let \(p\) be a geometric tensor functional.
+  For a nonzero tensor \(T\) with leg dimensions \(r_a\), prove from
+  the axioms that any two placements \(x,y\) satisfy
+  \[
+    \lvert p(T;x)-p(T;y)\rvert
+    \le \sum_a \lvert x_a-y_a\rvert\log r_a .
+  \]
+  Where does the factor \(\log r_a\) enter?
 \end{problem}
 
 \begin{problem}\label{pr:back-collinear-label}
@@ -452,18 +393,19 @@ Attempt these problems without consulting the chapter.
   calculation?
 \end{problem}
 
+\newpage
 \section*{Hints}
 
 \subsection*{\S\ref{sec:placed}}
 \begin{description}
-\item[\ref{pr:label-matrix}] Inspect the rows after grouping at \(D\).
+\item[\ref{pr:wire-move}] Expand in the basis of the chosen leg.
 \end{description}
 
 \subsection*{\S\ref{sec:width}}
 \begin{description}
 \item[\ref{pr:width-hull}] Use convex combinations and the symmetry of the circle.
 \item[\ref{pr:width-segment}] Use translation and the positive part of the cosine.
-\item[\ref{pr:width-perimeter}] Project a convex polygon so its vertices have distinct projections.  Consider both boundary paths between the extreme vertices.  Use inscribed polygons and support functions for the general case.
+\item[\ref{pr:width-perimeter}] Lengths of projections of inscribed polygons.
 \item[\ref{pr:width-gaussian}] Use polar coordinates and integrate by parts in the radial integral.
 \end{description}
 
@@ -473,28 +415,25 @@ Attempt these problems without consulting the chapter.
 \item[\ref{pr:one-point}] Use coordinate projections.
 \item[\ref{pr:movement}] Start with one leg and Problem~\ref{pr:wire-move}.
 \item[\ref{pr:folding}] Look for a restriction of the direct sum.
-\item[\ref{pr:translation}] Compare secant slopes.  Use the movement bound and Problem~\ref{pr:one-point}.
 \end{description}
 
 \subsection*{\S\ref{sec:two-points}}
 \begin{description}
-\item[\ref{pr:matrix-product}] Use row and column operations to obtain an identity block with zeros elsewhere.
-\item[\ref{pr:matrix-directsum}] Separate the two possible sizes of \(S\).
+\item[\ref{pr:matrix-product}] Use rank normal form for products and block ranks for sums.
+\item[\ref{pr:back-matrix-rank}] Use coordinate projections and inclusions in rank normal form.
 \end{description}
 
 \subsection*{\S\ref{sec:back}}
 \begin{description}
-\item[\ref{pr:back-matrix-rank}] Use rank normal form, then look for restrictions in both directions.
+\item[\ref{pr:back-movement}] Evaluate a wire, move one leg at a time and reverse the moves.
 \item[\ref{pr:back-collinear-label}] Compare the convex hulls, then use the direct-sum rule.
 \end{description}
 
-\begin{thebibliography}{Arithmetic}
+\begin{thebibliography}{ERH}
 \bibitem[ERH]{ERH} OpenAI, \emph{The extended Riemann hypothesis for Dedekind zeta functions}, preprint, 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
-\bibitem[Arithmetic]{Arithmetic} OpenAI, \emph{Adelic comparison for tensors and Hodge filtrations}, preprint, 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
 \bibitem[OL]{OL} OpenAI, Lean formalization accompanying [ERH], \url{https://github.com/openai/math/tree/0a7d702/lean}.
 \bibitem[DF]{DF} D.~S.~Dummit and R.~M.~Foote, \emph{Abstract Algebra}, 3rd ed., Wiley, 2004.
 \bibitem[Sch]{Sch} R.~Schneider, \emph{Convex Bodies: The Brunn--Minkowski Theory}, 2nd expanded ed., Cambridge University Press, 2014.
-\bibitem[SH]{SH} G.~Strang and E.~Herman, \emph{Calculus}, Vols.~2 and~3, OpenStax, 2016.
 \end{thebibliography}
 
 \end{document}
