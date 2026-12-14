@@ -3,6 +3,7 @@
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage{xr-hyper}
 \usepackage[hidelinks]{hyperref}
+\externaldocument[pf-]{20261215T060000--the-proof-from-four-statements__workbook}
 
 \newcounter{chap}
 \input{chapters}\chapnumber{20261215T010000}
@@ -15,6 +16,8 @@
 \theoremstyle{plain}
 \newtheorem{theorem}{Theorem}[section]
 \newtheorem{fact}{Fact}[section]
+\theoremstyle{definition}
+\newtheorem{example}{Example}[section]
 \theoremstyle{remark}
 \newtheorem*{leanremark}{In the Lean formalization}
 
@@ -25,9 +28,6 @@
 \newcommand{\F}{\mathbb{F}}
 \newcommand{\Frob}{\operatorname{Frob}}
 \setlength{\emergencystretch}{2em}
-
-\usepackage[usenames, dvipsnames]{xcolor}
-\newcommand{\pn}[1]{{\color{ForestGreen} \sf PN: [#1]}}
 
 \title{Frobenius classes and regular data}
 \author{}
@@ -43,6 +43,8 @@ arithmetic Frobenius, and Dirichlet's unit theorem
 \cite[Ch.~I, \S\S1--10, and Ch.~II, \S9]{Neukirch}, the Hilbert class
 field \cite[Ch.~VI, \S\S6--7]{Neukirch}, and Chebotarev's density
 theorem \cite[Ch.~VII, \S13]{Neukirch}.  We use partial summation.
+Rings are commutative with \(1\), and ring maps preserve \(1\).
+We write \(A:=B\) when the equation defines \(A\).
 Logarithms are natural.  In estimates as \(X\to\infty\), fixed quantities
 are independent of \(X\).  In estimates for powers of one ideal, implied
 constants are independent of the power.
@@ -66,13 +68,14 @@ Let \(K/\Q\) be finite Galois,
 with group \(G=\operatorname{Gal}(K/\Q)\) and degree \(d=\lvert G\rvert\).
 For a rational prime \(p\), a place \(v\mid p\) means a prime ideal of
 \(\mathcal{O}_K\) above \((p)\).  Write \(K_v,\Q_p\) for the completions
-and \(\F_p=\Z/p\).  If \(p\) is unramified in \(K\), what fraction of
-the places above \(p\) have a prescribed arithmetic Frobenius in \(G\)?
+and \(\F_p:=\Z/p\).
+A zero of a Dedekind zeta function off the critical line will produce
+an excess of primes \(p\) in a prescribed conjugacy class of Frobenius
+(Theorem~\ref{thm:S1}).  The local argument of Part~III needs more:
+a prescribed element of \(G\) as the Frobenius of a place \(v\mid p\).
+If \(p\) is unramified in \(K\), what fraction of the places above
+\(p\) have a prescribed Frobenius?
 The identity \eqref{eq:placeweight} below answers this.
-\pn{okay, cool question and answer,
-  but, feels a bit random, no?  it's like a random piece of trivia, no?
-};
-Theorem~\ref{thm:S1} links ERH to prime counts by Frobenius class.
 
 \begin{fact}[Decomposition groups]\label{fact:unramified-local}
     The group \(G\) acts transitively on the
@@ -91,7 +94,7 @@ and there are \(d/f\) places above \(p\), each with \([K_v:\Q_p]=f\)
 \end{fact}
 
 \begin{definition}[Arithmetic Frobenius and its class]\label{def:frob}
-  For an unramified rational prime \(p\) and a place \(v\mid p\) \pn{any good reason to prefer $v$ over $\mathfrak{p}$?  maybe $v$ is lighter-weight?}, the
+  For an unramified rational prime \(p\) and a place \(v\mid p\), the
   arithmetic Frobenius \(\Frob_v\in G\) is the unique element such that
   \[
    \Frob_v(a)\equiv a^p\pmod{v}\qquad(a\in\mathcal{O}_K).
@@ -110,21 +113,23 @@ conjugation, both \(\Frob_p\in C\) and \(F_C(\Frob_p)\) are independent
 of the representative.
 \end{definition}
 
-\pn{should these next two paragraphs be in example environments?  or should they maybe even be Problems?  I guess they're not totally relevant to the actual argument, but they do illustrate the definitions.}
-
+\begin{example}\label{eg:frob-gauss}
 For \(K=\Q(i)\) we have \(\mathcal{O}_K=\Z[i]\)
 \cite[Ch.~I, (1.2)]{Neukirch}.  Modulo \(3\), \(t^2+1\) is irreducible
 and \(i^3=-i\), so \(\Frob_3\) is complex conjugation \(\iota\).
 Modulo \(5\) the roots are \(\pm2\), so \(\Frob_5=1\).
 Thus \(F_{\{\iota\}}\) takes the values \(1,0\), respectively.
+\end{example}
 
-\begin{samepage}
+\begin{example}\label{eg:frob-cubic}
+Let \(K\) be the splitting field of \(t^3-2\) over \(\Q\).
 By Eisenstein at \(2\), the Galois group of \(t^3-2\) is transitive.
-It contains a transposition (complex conjugation), hence is \(S_3\).
+It contains a transposition (complex conjugation), hence is \(S_3\),
+and \(d=6\).
 For \(p>3\) the discriminant \(-108\) is a unit modulo \(p\), so the roots remain
 distinct and inertia fixes them.  The orbits of Frobenius
 \(z\mapsto z^p\) on the reduced roots are the root sets of the
-irreducible factors.
+irreducible factors of \(t^3-2\) modulo \(p\).
 \[
   \begin{array}{c|c|c|c}
     p & \text{factor degrees} & \lvert C\rvert
@@ -136,21 +141,22 @@ irreducible factors.
 \]
 Modulo \(31\) the roots are \(4,7,20\).  Modulo \(7\) the nonzero
 cubes are \(\pm1\).  Modulo \(5\) the unique root is \(3\).
-\end{samepage}
+\end{example}
 
 Fix \(p\) unramified and \(g\in G\), and
 write \(C\) for the class of \(g^{-1}\).  We count the places where
 taking the \(p\)th power of \(g(a)\) recovers \(a\bmod v\) for all
-\(a\in\mathcal{O}_K\).  With weight \([K_v:\Q_p]/d\) at each place
-\(v\mid p\) \pn{why include the first part of this sentence?  isn't the content fully captured by the equation below?  what am I missing?}, the next three problems give
+\(a\in\mathcal{O}_K\).  The next three problems prove
 \cite[Equation~(3.3)]{ERH}
 \begin{equation}\label{eq:placeweight}
    \sum_{\substack{v\mid p\\ \Frob_v=g^{-1}}}
         \frac{[K_v:\Q_p]}{d}=F_C(\Frob_p).
 \end{equation}
-For instance, in the transposition row of the table \pn{why not be a bit more specific here?  I know what you mean, but maybe the general reader won't} there are three
-places of local degree \pn{what is the ``local degree'' of a place?  why not just ``degree''?} \(2\), and each prescribed transposition gets
-weight \(2/6\).
+For instance, in Example~\ref{eg:frob-cubic} take \(p=5\).  Then
+\(\Frob_5\) is a transposition, so there are three places \(v\mid 5\),
+each with \([K_v:\Q_5]=2\).  If \(g^{-1}\) is a transposition, exactly
+one of them has \(\Frob_v=g^{-1}\), and both sides of
+\eqref{eq:placeweight} equal \(2/6=1/3\).
 
 \begin{problem}\label{pr:frob-inverse}
 \(\Frob_v=g^{-1}\) if and only if
@@ -158,18 +164,17 @@ weight \(2/6\).
 \end{problem}
 
 \begin{problem}\label{pr:frob-maps}
-Let \(\overline{\F}_p\) be an algebraic closure of \(\F_p\).
-For each \(v\mid p\) of residue degree \(f\) there are \(f\) unital \pn{do we ever consider ring maps that are not unital?}
-ring maps \(y:\mathcal{O}_K\to\overline{\F}_p\) with kernel \(v\).
-Show that the right action of \(G\) on the \(d\) maps
-\pn{``the $d$ maps'' -- which $d$ maps?  This is bundling that there are $d$ such ring maps altogether, and also omitting an antecedent}
-given by
-\(y\cdot\gamma=y\circ\gamma\) is free and transitive.
+Let \(\overline{\F}_p\) be an algebraic closure of \(\F_p\), and write
+\(Y_p\) for the set of ring maps \(y\colon\mathcal{O}_K\to\overline{\F}_p\).
+Show that for each \(v\mid p\) exactly \(f\) elements of \(Y_p\) have
+kernel \(v\), so that \(\lvert Y_p\rvert=d\).  Show that
+\(y\cdot\gamma:=y\circ\gamma\) defines a free and transitive right
+action of \(G\) on \(Y_p\).
 \end{problem}
 
 \begin{problem}\label{pr:place-weight}
-  By Problem~\ref{pr:frob-maps}, for any one map \(y\) the \(d\) maps \pn{again, which ``$d$ maps''?}
-  are the distinct \(y\circ\gamma\), \(\gamma\in G\).  \pn{also, we should probably fix things so that indent-region in AUCTeX does not change the indentation}
+  Fix \(y\in Y_p\).  By Problem~\ref{pr:frob-maps}, the elements of
+  \(Y_p\) are the distinct \(y\circ\gamma\), \(\gamma\in G\).
   If \(y\) has kernel \(v\) with \(\Frob_v=\tau\), show that the Frobenius
   at the kernel of \(y\circ\gamma\) is \(\gamma^{-1}\tau\gamma\).  It equals
   \(g^{-1}\) for \(d/\lvert C\rvert\) elements \(\gamma\) if \(\tau\in C\)
@@ -194,17 +199,18 @@ partial summation of the prime number theorem
 
 \begin{definition}\label{def:band}
 A \emph{band} is a finite union of closed intervals \([a,b]\) with
-\(0<a<b<\infty\).  Components are the maximal intervals in the union.
-\pn{maybe ``A \emph{component} of a band is a maximal interval in the union of its intervals.'' or something like that?}
+\(0<a<b<\infty\).  A \emph{component} of a band is a maximal interval
+contained in it.  For a component \([a,b]\), its \emph{ordinary length}
+is \(b-a\) and its \emph{logarithmic length} is \(\log(b/a)\).  If the
+next component is \([a',b']\) with \(a'>b\), the \emph{ordinary gap}
+between them is \(a'-b\) and the \emph{logarithmic gap} is \(\log(a'/b)\).
 The \emph{logarithmic measure} of a measurable \(Y\subseteq(0,\infty)\)
 is \(\lvert Y\rvert_{\log}=\int_Y d t/t\in[0,\infty]\).
 Write \(\log Y=\{\log t:t\in Y\}\subseteq\R\).
 \end{definition}
 
-Each component \([a,b]\) has ordinary length \(b-a\) and logarithmic
-length \(\lvert[a,b]\rvert_{\log}=\log(b/a)\).  If the next component
-starts at \(a'>b\), the ordinary gap \pn{is this a definition, or what?  if it is, then emphasize it?} is \(a'-b\) and the logarithmic
-gap \pn{ditto} is \(\log(a'/b)\).  For example, \([1,2]\cup[10,25]\)
+The logarithmic length of a component \([a,b]\) is
+\(\lvert[a,b]\rvert_{\log}\).  For example, \([1,2]\cup[10,25]\)
 has logarithmic measure \(\log 2+\log(25/10)=\log 5\) and logarithmic
 gap \(\log 5\).
 
@@ -260,10 +266,15 @@ In towers the indices multiply by extension of ideals and the degrees
 by the residue field tower law \cite[Ch.~I, (8.2) and proof of (9.3)(ii)]{Neukirch}.
 \end{fact}
 
-A prime \emph{splits completely} if all these indices and degrees are
-\(1\).  For any number field \(K\), a \emph{digit prime} \pn{is this a central definition?} for \(K\) is a
+\begin{definition}[Digit primes]\label{def:digit-prime}
+A rational prime \(q\) \emph{splits completely} in a number field \(K\)
+if all the ramification indices and residue degrees above \(q\) in
+\(K/\Q\) are \(1\).  A \emph{digit prime} for \(K\) is a
 rational prime \(q\) that splits completely in \(K\) and has a principal
-prime \((\alpha)\) above it.  Reduction of integers identifies
+prime \((\alpha)\) above it.
+\end{definition}
+
+For a digit prime \(q\), reduction of integers identifies
 \(\F_q=\Z/q\) with \(\mathcal{O}_K/(\alpha)\).
 In \(\Q(i)\), \(5=(2+i)(2-i)\) gives \(q=5\), \(\alpha=2+i\).
 
@@ -271,7 +282,7 @@ In \(\Q(i)\), \(5=(2+i)(2-i)\) gives \(q=5\), \(\alpha=2+i\).
 \emph{Regular data} consist of the finite Galois extension \(K/\Q\), a
 digit prime \(q\), a principal prime \((\alpha)\) above it, an element
 \(g\in G\), and a real number \(\delta\) with \(0<\delta<10^{-3}\).
-Write \(\xi:=\delta/1000\) \pn{let's adopt the convention of using $:=$ for definitions, if we haven't already?}.
+Write \(\xi:=\delta/1000\).
 A \emph{regular family} for these data consists of
 \begin{itemize}
 \item an unbounded set \(\mathcal{X}\subset(0,\infty)\) of \emph{scales}, and
@@ -298,10 +309,12 @@ sufficiently large \(X\in\mathcal{X}\) \cite[Definition~3.2]{ERH}.
   \(\lvert L\setminus L^{\circ}\rvert_{\log}\le m^{-3}\).
 \end{enumerate}
 \end{definition}
-\pn{just as an aside, in the above, I guess we should think of $\kappa$ as being large but finite, so the number of components of the bands should be thought of as polynomial in $X$?
-  well, there's this feature that the same quantity $m^\kappa$ that bounds from above the number of components has its inverse $m^{- \kappa}$ bounding from below the ordinary lengths and gaps.
-  it's a weird condition to see.  Okay, I guess Problem \ref{pr:regular-example} exercises it, so I should just do that and see.
-}
+
+Since \(\kappa\) does not depend on \(X\), (R2) says that the bands
+have polynomial complexity in \(m\): at most \(m^{\kappa}\) components,
+and no component or gap shorter than \(m^{-\kappa}\).  Later
+constructions are required to have size bounded polynomially in \(m\),
+and (R2) keeps the bands within such bounds.
 
 Call \(L^{\circ}\) the \emph{core} of \(L\).  By (R4) and (R5),
 \(\varnothing\ne L^{\circ}\subseteq\operatorname{int}L\) for large \(X\).
@@ -310,8 +323,10 @@ trim \(m^{-3}/4\) from each end of \(\log L\)
 and remove the open middle interval of length \(m^{-3}/2\) to get
 \(\log L^{\circ}\).  The logarithmic loss is \(m^{-3}\) and the
 ordinary gap at least \(m^{-3}/2\).
-A \emph{dilation} \(\lambda\in\mathcal{R}\) sends \(p/X\) to \(\lambda p/X\).
-We count primes with \(\lambda p/X\in L^{\circ}\) \pn{what does ``We count'' mean here?  is it saying what we will do at some point, or what our strategy will be?}
+We call the elements \(\lambda\in\mathcal{R}\) \emph{dilations}.
+For each dilation \(\lambda\), the prime excess of
+Section~\ref{sec:excess} sums over the primes \(p\) with
+\(\lambda p/X\in L^{\circ}\).
 
 For an example take \(q=5\), \(\alpha=2+i\) in \(\Q(i)\),
 \(g=1\), \(\delta=1/2000\), and, for large integers \(u\), take
@@ -326,7 +341,7 @@ for integers \(0\le n<\lceil c\log m\rceil\).
 \end{problem}
 
 \begin{problem}\label{pr:regular-prime-range}
-  At a scale \pn{``$X$''?} of a regular family, if \(\lambda\in\mathcal{R}\) and
+  At a scale \(X\) of a regular family, if \(\lambda\in\mathcal{R}\) and
   \(\lambda p/X\in L^{\circ}\), then
   \(Xm^{-2\xi}\le p\le Xm^{2\xi}\).
 \end{problem}
@@ -345,7 +360,8 @@ in Part~III.  For \(\pi\) in an algebraic closure of \(\Q_p\) with
 \(\pi^{p-1}=-p\), the coefficient of \(t^j\) in
 \(\exp(\pi(t-t^p))\) has valuation at least \(j(p-1)/p^2\)
 for \(j\ge0\), with \(p\) of valuation \(1\)
-\cite[\S\S2.6 and~9.2.3]{ERH} \pn{is this exercise-level?}.
+\cite[\S\S2.6 and~9.2.3]{ERH}.  Part~III derives this estimate of
+Dwork from the integrality of the Artin--Hasse exponential.
 
 For bounded measurable \(Y\subseteq(0,\infty)\) and a conjugacy class \(C\subseteq G\), write
 \[
@@ -429,9 +445,11 @@ and every principal prime \((\alpha)\) above it there are
 
 \section{Existence of digit primes}\label{sec:digit-primes}
 
-Does every number field \(K\) have infinitely many digit primes?
-\pn{maybe clearer to say that the above theorem motivates understanding whether digit primes exist?
-  Also, do we really need infinitude, or is it enough to have at least one?}
+Theorem~\ref{thm:S1} gives a regular family for every digit prime
+for \(K\).  The deduction of ERH in Chapter~\ref{pf-chap} needs such a
+family with \(q\) larger than a constant depending on \(K\) and
+\(\delta\).  Does every number field \(K\) have infinitely many digit
+primes?
 Write \(K^{\mathrm{hilb}}\) for its Hilbert class field, with all real
 places split completely.
 
@@ -471,9 +489,13 @@ prime and fix a generator \(\alpha\) of a prime above it.  For integers \(j\ge0\
 every class in \(\mathcal{O}_K/(\alpha^j)\) have a representative \(y\)
 with \(\lvert\sigma(y)\rvert\le C_K q^{j/d}\) at every embedding
 \(\sigma:K\hookrightarrow\C\), for a constant \(C_K\) depending only on
-\(K\)?  We shall round after division by a generator \pn{what does this last sentence even mean?}.
-Write \(\beta_j\) for a generator of \((\alpha^j)\) \pn{why not just $\beta_j := \alpha^j$?}.  In \(\Q(i)\)
-at \(\alpha=2+i\) we may take \(\beta_2=3+4i\) of absolute value \(5\).
+\(K\)?  Problem~\ref{pr:digit-two-sided} answers this: divide by a
+generator of \((\alpha^j)\), round the coordinates in an integral basis,
+and multiply back.  The generator \(\alpha^j\) does not always serve,
+since \(\lvert\sigma(\alpha^j)\rvert=\lvert\sigma(\alpha)\rvert^j\) and the
+numbers \(\lvert\sigma(\alpha)\rvert\) may differ as \(\sigma\) varies.
+In \(\Q(i)\) at \(\alpha=2+i\) they agree, and
+\((2+i)^2=3+4i\) has absolute value \(5\) at both embeddings.
 
 \begin{fact}[Integral bases and ideal norms]\label{fact:norm}
 For a number field \(K\), \(\mathcal{O}_K\) is free of rank \([K:\Q]\)
@@ -524,13 +546,13 @@ In \(\Q(i)\), \((2+i)^j\) has absolute value \(5^{j/2}\).
 Fix an integral basis \(b_1,\ldots,b_d\) of \(\mathcal{O}_K\)
 depending only on \(K\), and balanced generators as in
 Problem~\ref{pr:balanced}.
-For \(j\ge0\) and \(x\in\mathcal{O}_K\) write
-\(x/\beta_j=\sum_{h=1}^d t_h b_h\) with \(t_h\in\Q\).
-For \(1\le h\le d\) let \(n_h\) denote \pn{remember, ``be'' for universal quantifiers, ``denote/write'' for notation.  Mind the rules!} the nearest integer to \(t_h\),
-rounding ties down.  Write \(w:=\sum_{h=1}^d n_h b_h\in\mathcal{O}_K\) \pn{should be a convention that we use ``$:=$'' for definitions/notation}.
+For \(j\ge0\) and \(x\in\mathcal{O}_K\) define \(t_h\in\Q\) by
+\(x/\beta_j=\sum_{h=1}^d t_h b_h\).
+For \(1\le h\le d\) write \(n_h\) for the nearest integer to \(t_h\),
+rounding ties down, and write \(w:=\sum_{h=1}^d n_h b_h\in\mathcal{O}_K\).
 
 \begin{problem}\label{pr:digit-round}
-  Show that \(y=x-\beta_j w\) depends only on \(x\bmod\alpha^j\),
+  Show that \(y:=x-\beta_j w\) depends only on \(x\bmod\alpha^j\),
   and that \(\lvert\sigma(y)\rvert\le
   \tfrac{1}{2}\lvert\sigma(\beta_j)\rvert\sum_{h=1}^d\lvert\sigma(b_h)\rvert\)
   at each embedding.  In the basis \(1,i\), take
@@ -543,7 +565,7 @@ of its \(q\) elements.  A string of \(j\) base-\(\alpha\) digits is
 a choice of \(j\) such representatives \(a_0,\ldots,a_{j-1}\),
 taken to encode the class of \(\sum_{h=0}^{j-1}a_h\alpha^h\)
 modulo \(\alpha^j\).  For \(\Q(i)\) at \(\alpha=2+i\),
-one can use \pn{``use'' -- perhaps ``take as representatives''?} \(0,1,2,3,4\).  The digits \((1,3)\) encode
+we take the representatives \(0,1,2,3,4\).  The digits \((1,3)\) encode
 \(1+3(2+i)=7+3i\) modulo \((2+i)^2\).
 
 \begin{problem}\label{pr:digit-expansion}
@@ -596,12 +618,12 @@ splits completely and every prime above \(q\) is principal.
 \begin{problem}\label{pr:back-frob-normalization}
 \emph{Why this way?}
 Fix \(q>1\), a fundamental band \(L\) for \(q\) and a class \(C\).
-Use the prime number theorem for \(C\) as in
-Problem~\ref{pr:prime-mean} \pn{use it, but for what?  to show the next statement, perhaps?}.  If
-\(\mathbf{1}_C\) replaces \(F_C\) in \(S_C(X,\lambda;L)\), show that
-the main term as \(X/\lambda\to\infty\) becomes \(\lvert C\rvert(\log q)/d\).
-Explain which step of the place count forces division by
-\(\lvert C\rvert\) \pn{clarify this last sentence}.
+If \(\mathbf{1}_C\) replaces \(F_C\) in \(S_C(X,\lambda;L)\), use the
+prime number theorem for \(C\), as in Problem~\ref{pr:prime-mean}, to
+show that the main term as \(X/\lambda\to\infty\) becomes
+\(\lvert C\rvert(\log q)/d\).  In the proof of \eqref{eq:placeweight}
+(Problem~\ref{pr:place-weight}), which count produces the factor
+\(1/\lvert C\rvert\) in \(F_C\)?
 \end{problem}
 
 \section*{Hints}
@@ -642,8 +664,7 @@ Explain which step of the place count forces division by
 \begin{description}
 \item[\ref{pr:back-frob-splitting}] Choose one Galois extension of \(\Q\), then a Frobenius class.
 \item[\ref{pr:back-frob-normalization}] Compare the sums, then for a fixed
-  unramified prime \(p\) count the unital ring maps
-  \(y:\mathcal{O}_K\to\overline{\F}_p\) for which \(\Frob_{\ker y}\)
+  unramified prime \(p\) count the \(y\in Y_p\) for which \(\Frob_{\ker y}\)
   equals a fixed member of \(C\).
 \end{description}
 
