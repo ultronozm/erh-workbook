@@ -35,7 +35,7 @@ All logarithms are natural.
 
 \section{Labels at points}\label{sec:label-points}
 
-Let \(f,g\) be functions on a finite set \(E\).  Take the matrix with rows indexed by \(E\) whose row \(e\) has a single \(1\), in column \(f(e)\), and zeros elsewhere.  When does moving that \(1\) to column \((f(e),g(e))\), for every \(e\), increase the rank?
+Let \(f,g\) be functions on a finite set \(E\).  Form two matrices with rows indexed by \(E\) and columns indexed by \(f(E)\) and \(\{(f(e),g(e)):e\in E\}\), respectively.  Row \(e\) has a single \(1\), in column \(f(e)\) in the first matrix and column \((f(e),g(e))\) in the second, and zeros elsewhere.  When does the second matrix have larger rank?
 Write \(O=(0,0)\), \(D=(1,0)\) and \(e_j\) for a standard basis vector with index \(j\).
 
 \begin{definition}[Centered label tensor]\label{def:label}
@@ -94,7 +94,7 @@ In the four-label example, move \(f\) to \(D\) and put the \(i,j\) legs at \(O\)
 
 \section{Residue and final copies}\label{sec:label-copies}
 
-A signal \(z:E\to\mathcal{O}_K\) can be copied with basis indexed by the residues \(z(e)\bmod\alpha\) in \(\mathbb{F}_q\), or by the exact values \(z(e)\), so that values congruent modulo \(\alpha\) index different basis vectors.  How do the resulting ranks compare?
+Given a signal \(z:E\to\mathcal{O}_K\), we can copy either \(e\mapsto z(e)\bmod\alpha\) or \(z\) itself.  The latter copy distinguishes distinct values even when they are congruent modulo \(\alpha\).  Start with just the central leg at \(O\) and make one or the other copy at \(D/100\).  With rows at \(O\) and columns at \(D/100\), how do the two matrix ranks compare?
 Following \cite[Section~5.1]{ERH}, take a centered label tensor \(T\) on \(E\).  The \emph{low signals} are a finite list \(x_i:E\to\mathcal{O}_K\), held by polytopes \(U_i\ni O\), with destinations \(V_i=v_iD\), \(v_i>0\).  The \emph{outputs} are \(y_1,\dots,y_n:E\to\mathcal{O}_K\), \(n\ge1\).  Equal outputs count separately.
 
 For example, take \(K=\mathbb{Q}\), \(q=3\), \(\alpha=3\), and \(E=\{0,1,3\}\).  Let \(T\) have just one leg, at \(O\).  Take one low signal \(x_1(e)=e\) with \(U_1=\{O\}\), \(V_1=D/100\), and one output \(y_1(e)=e\).
@@ -103,7 +103,7 @@ For example, take \(K=\mathbb{Q}\), \(q=3\), \(\alpha=3\), and \(E=\{0,1,3\}\). 
 For every \(i\), copy the signal \(E\to\mathbb{F}_q,\ e\mapsto x_i(e)\bmod\alpha\) to \(V_i\), with basis indexed by all of \(\mathbb{F}_q\).  These are the \emph{residue copies}, and \(T_{\rm low}\) is the resulting tensor.  For every \(j\), copy \(y_j\) to \(D/100\) in \(T_{\rm low}\), with basis indexed by the exact values \(y_j(E)\).  These are the \emph{final copies}, and \(T^+\) is the resulting tensor.
 \end{definition}
 
-Each of \(T,T_{\rm low},T^+\) has the same \(0/1\) entries and indices over \(K\) as over \(\mathbb{F}_q\).  Distinct exact values on a final leg index different vectors even when congruent modulo \(\alpha\).  On each leg the inclusion of the span of the used basis vectors into the full space fixes each used basis vector.  The reverse projection fixes these vectors and sends every unused basis vector to zero.
+Each of \(T,T_{\rm low},T^+\) has the same \(0/1\) entries and indices over \(K\) as over \(\mathbb{F}_q\).  Distinct exact values on a final leg index different vectors even when congruent modulo \(\alpha\).  After grouping the legs at a point, we may discard basis vectors indexed by tuples that never occur there without changing the value of any geometric tensor functional.  Indeed, the inclusion of the span of the remaining vectors and the projection that kills the discarded vectors give restrictions in both directions, so (G5) gives equality.
 
 \begin{problem}\label{pr:label-exact-indices}
 In the example with \(q=3\), list the nonzero columns at \(D/100\) over \(\mathbb{F}_3\).  Show that \(T_{\rm low}\) has rank \(2\) and \(T^+\) has rank \(3\).  Reducing the final indices modulo \(3\) as well would give rank \(2\).
@@ -210,7 +210,7 @@ Express the gap as a sum of two nonnegative terms.  Which measures the unused al
 
 \section{What a final copy adds}\label{sec:label-digits}
 
-Can \(e(T)\) be positive, and is it bounded above, when the outputs \(y_j:E\to\mathcal{O}_K\) are arbitrary?
+For fixed \(q\) and \(K=\mathbb{Q}\), can \(e(T)\) with one output be positive, or even arbitrarily large, as the label set and signals vary?
 
 \begin{problem}\label{pr:label-paper-output}
 In the single-output example of \cite[Section~2.7]{ERH}, take \(T=\mathrm{GHZ}_{\{O,D\}}(q)\) indexed by \(E=\{0,\dots,q-1\}\), with \(y_1(e)=e\) and no low signals.  Show that \(H(T)=J(T^+)=\log q\), so \(e(T)=0\).  Here \(T^+\) uses three points.
@@ -266,13 +266,13 @@ In the \texttt{View} \(V\) of the signal legs \cite{OL}, labels agree at \(u\) e
 
 Pointwise holding is \texttt{V.center.Has}.  \texttt{V.center.Holds} is the least relation containing it and closed under taking functions of two signals held at one point and extending a signal held at both endpoints to the whole segment.  In the four-label example, \(i\) satisfies \texttt{Holds} at \(D/2\) but fails \texttt{Has} there.  \texttt{V.center.HoldsOn} requires \texttt{Holds} at every point of a set.  On a polytope this follows from \texttt{Has} at its vertices.
 
-The copy bound for finite sets is \texttt{Price.cost\_reveal}.  On a polytope containing \(O\), \texttt{LowOK.holds} and \texttt{Price.center\_reveal\_width} require \texttt{V.center.HoldsOn}.  \texttt{Low} includes the residue copy data.  \texttt{V.withLows} adds the residue indices to \(V\) at their destinations, and \texttt{charge} sums their allowances.  \texttt{View.withFinal} appends the exact output tuple at \texttt{finalSite}, and \texttt{gain} gives the excess per output.
+The copy bound for finite sets is \texttt{Price.cost\_reveal}.  On a polytope containing \(O\), \texttt{LowOK.holds} and \texttt{Price.center\_reveal\_width} require \texttt{V.center.HoldsOn}.  For the \(i\)-th \texttt{Low}, the residue index for label \(e\) is \(x_i(e)\bmod\alpha\), its destination is \(V_i\), and the width increase in the allowance is \(W(U_i\cup\{V_i\})-W(U_i)\).  \texttt{V.withLows} adds the residue indices to \(V\) at their destinations, and \texttt{charge} sums their allowances.  \texttt{View.withFinal} is defined by appending the exact output tuple \((y_1(e),\ldots,y_n(e))\) to \texttt{V.withLows} at \texttt{finalSite}, the point \(D/100\).  The resulting view, once centered, represents \(T^+\), and \texttt{gain} equals \(e(T)\).
 \end{leanremark}
 \end{samepage}
 
 \section{Looking back}\label{sec:back}
 
-The main definitions are Definitions~\ref{def:label}, \ref{def:Tplus}, and~\ref{def:excess}.  Attempt these problems without consulting the chapter.
+Recall the centered label tensor (Definition~\ref{def:label}), the residue and final copies (Definition~\ref{def:Tplus}), and the excess per output (Definition~\ref{def:excess}).  Attempt these problems without consulting the chapter.
 
 \begin{problem}\label{pr:back-label-allowance}
 \emph{Reconstruct.}  Prove that any finite list of residue copies increases \(J\) by at most \(\mathcal{B}_{\rm low}\), even if some destinations coincide.  You may look up the copy bound (Lemma~\ref{lem:label-copy-bound}).
