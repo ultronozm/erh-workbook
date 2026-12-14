@@ -128,15 +128,30 @@ with \(s(P)=1\).
 
 \begin{leanremark}
 \texttt{Admissible} in \cite{OL} tests one scale with \(C\in\Z_{\ge0}\).
+Each Lean band is given as a finite union of nondegenerate closed intervals
+with disjoint interiors.  Counts refer to these intervals.
 \begin{itemize}
-\item \texttt{Scale} uses \(m=b^{J_{\mathrm{Lean}}}=q^u\), \(X=m^2b^{100}\) for integers \(b\ge2\) and fixed \(J_{\mathrm{Lean}}\ge100000\).  Lean uses \(b=m^{1/J_{\mathrm{Lean}}}\) in place of \(m^{\xi}\).  Writing \(m=X^{1/2-\delta}\) for this scale gives \(\delta=25/(J_{\mathrm{Lean}}+50)\), so \(1/J_{\mathrm{Lean}}\ne\delta/1000\).  In (A1) Lean replaces \(\varepsilon(X)\log m\) by \(C\sqrt{\log m}\).
-\item \texttt{Admissible.low} uses \texttt{LowOK} with \(\lvert I\rvert\le nm^C\) and bound \(m^C\) on \(v_i,\varphi_i^{-1}\) and the number of intervals presenting \(\mathcal{F}_i\) (closed, nondegenerate, with disjoint interiors).  \texttt{Low.charge} gives one allowance term.  For the sum of \texttt{Low.budget} terms, \texttt{LowOK.budget} requires
+\item Fix an integer \(J_{\mathrm{Lean}}\ge100000\) and a real \(c>0\).
+  A \texttt{Scale} for \(q\) and these parameters consists of integers
+  \(b\ge2,\ u\ge1,\ m=b^{J_{\mathrm{Lean}}}=q^u\) and bands
+  \(L,L^{\circ},\mathcal{R}\) satisfying the following conditions.
+  Both \(L\) and \(\mathcal{R}\) lie in \([1/b,b]\).
+  The band \(L\) is fundamental for \(q\) and has at most \(m^{100}\) intervals.
+  The core \(L^{\circ}\subseteq L\) has logarithmic measure at least
+  \(\log q-m^{-3}\), with \([x-m^{-100},x+m^{-100}]\subseteq\operatorname{int}L\)
+  for every \(x\in L^{\circ}\).
+  The band \(\mathcal{R}\) has between \(c\log m\) and \(c^{-1}\log m\)
+  intervals, each of logarithmic length at least \(c\).
+
+  Write \(X=m^2b^{100}\).  Limits are taken as \(b\to\infty\) through all such scales.
+  Lean uses \(b=m^{1/J_{\mathrm{Lean}}}\) in place of \(m^{\xi}\).  Writing \(m=X^{1/2-\delta}\) for this scale gives \(\delta=25/(J_{\mathrm{Lean}}+50)\), so \(1/J_{\mathrm{Lean}}\ne\delta/1000\).  In (A1) Lean replaces \(\varepsilon(X)\log m\) by \(C\sqrt{\log m}\).
+\item \texttt{Admissible.low} uses \texttt{LowOK} with \(\lvert I\rvert\le nm^C\) and bound \(m^C\) on \(v_i,\varphi_i^{-1}\) and the number of intervals presenting \(\mathcal{F}_i\).  \texttt{Low.charge} gives one allowance term.  For the sum of \texttt{Low.budget} terms, \texttt{LowOK.budget} requires
 \[
   \sum_i\frac{1+\eta_i}{\varphi_i}
   \frac{\int(2v_i s(P)-h_{U_i}(P))_+\,d\mu(P)}{v_i}\le nm^2b^{50}.
 \]
 \item Let \(V\) be the view of \(T\) as in Chapter~\ref{ex-chap}.  Since \(\Phi_O\) is injective, \texttt{V.center} equals \(V\).  Under \texttt{V.center.Holds}, a point holding two signals also holds every function of the pair.  If both endpoints of a segment hold a signal, every point of the segment holds it.  \texttt{LowOK} requires this relation for \(x_i\) throughout \(U_i\).  \texttt{CoreTest.Available} uses the same relation for \(f\) at \(u\) in (T1).
-\item Let \(k\) be a field in which \(q\ne0\) and let \(\A\) be a \texttt{SpectralAlgebra} over \(k\) with \(m\) tags.  A \texttt{TagTest} uses a unital ring map \(\rho:\Oc_K\to k\) and a unital \(k\)-algebra map \(\iota:k^E\to\A\).  It evaluates each \(z:E\to\Oc_K\) as \(\iota(\rho\circ z)\), without a prime cutoff.  In (A7) we use \(\rho(a)=g(a)\bmod v\) and eventually \(p>q\).  In the analogue of (T2), \texttt{TagTest.Good} uses \(\theta s(P)\in\mathcal{F}_i\), including endpoints.
+\item Let \(k\) be a field in which \(q\ne0\) and let \(\A\) be a \texttt{SpectralAlgebra} over \(k\) with \(m\) tags.  For the chosen scale a \texttt{TagTest} consists of a unital ring map \(\rho\colon\Oc_K\to k\), a unital \(k\)-algebra map \(\iota\colon k^E\to\A\) and one \(\theta\in L^{\circ}\) common to all low signals.  It evaluates each \(z:E\to\Oc_K\) as \(\iota(\rho\circ z)\), without a prime cutoff.  In (A7) we use \(\rho(a)=g(a)\bmod v\) and eventually \(p>q\).  In the analogue of (T2), \texttt{TagTest.Good} uses \(\theta s(P)\in\mathcal{F}_i\), including endpoints.
 \end{itemize}
 \end{leanremark}
 
@@ -205,8 +220,8 @@ At every target, including \(r(P)=\pm\infty\), show that
 
 Recall the copies of Definition~\ref{ex-def:Tplus}.  In this display \(\overline{x_i}=x_i\bmod\alpha\).
 \[
- T_{\mathrm{low}}=T[\overline{x_i}@V_i]_{i\in I},\qquad
- T^+=T_{\mathrm{low}}[y_j@D/100]_{j\le n}.
+ T^{\mathrm{low}}=T[\overline{x_i}@V_i]_{i\in I},\qquad
+ T^+=T^{\mathrm{low}}[y_j@D/100]_{j\le n}.
 \]
 The residue copies use all of \(\mathbb{F}_q\) as indices, the final copies the exact values \(y_j(E)\) even over \(\mathbb{F}_q\).
 
@@ -280,20 +295,29 @@ by checking \((2+50\xi)(1/2-\delta)<1\).
 
 \section{Testing examples}\label{sec:examples}
 
-In which examples do (A1)--(A7) hold, and what is \(e(T)\) there?  Let \(H,J\) be geometric tensor functionals over \(K,\mathbb{F}_q\), respectively; we begin with a case in which \(J(T^+)=J(T_{\mathrm{low}})\).  Recall from Definition~\ref{ex-def:excess} and Problem~\ref{ex-pr:label-telescope} that
+In which examples do (A1)--(A7) hold, and what is \(e(T)\) there?  Let \(H,J\) be geometric tensor functionals over \(K,\mathbb{F}_q\), respectively.  We begin with a case in which \(J(T^+)=J(T^{\mathrm{low}})\).  Recall from Definition~\ref{ex-def:excess} and Problem~\ref{ex-pr:label-telescope} that
 \[
   n e(T)=J(T^+)-H(T)-\mathcal{B}_{\mathrm{low}},\qquad
-  J(T_{\mathrm{low}})\le J(T)+\mathcal{B}_{\mathrm{low}} .
+  J(T^{\mathrm{low}})\le J(T)+\mathcal{B}_{\mathrm{low}} .
 \]
-For finite nonempty \(S\subset\R^2\), write \(W(S)=\int\max_{u\in S}u\cdot P\,d\mu(P)\).  For any geometric tensor functional \(F\) and integer \(r\ge1\), Problem~\ref{gt-pr:ghz-value} gives the shared label value \(F\bigl(\sum_{a=1}^r\bigotimes_{u\in S}e_a\bigr)=W(S)\log r\) \cite[Section~6.1]{ERH}.
-Let \(B\) be a centered label tensor on \(E\).  Suppose \(f:E\to A\), with \(\lvert A\rvert=r\), is held at each point of \(S\).  For any point \(w\), write \(B'=B[f@w]\), indexing the copy by all of \(A\).  Then
+For finite nonempty \(S\subset\R^2\), write \(W(S)=\int\max_{u\in S}u\cdot P\,d\mu(P)\).  Fix a field \(k\), a geometric tensor functional \(F\) over \(k\) and an integer \(r\ge1\).
+The shared label \(\mathrm{GHZ}_S(r)\in\bigotimes_{u\in S}k^r\) with support \(S\)
+has value \(F(\mathrm{GHZ}_S(r))=W(S)\log r\)
+by Problem~\ref{gt-pr:ghz-value} \cite[Section~6.1]{ERH}.
+Let \(B\) be a centered label tensor on \(E\) and \(f\colon E\to A\)
+a signal with \(\lvert A\rvert=r\) held in \(B\) at each point of \(S\).
+For \(w\in\R^2\), write \(B'=B[f@w]\), indexing the copy by all of \(A\).
+Evaluate \(F\) after base change to \(k\).  Then
 \[
  0\le F(B')-F(B)\le\big(W(S\cup\{w\})-W(S)\big)\log r .
 \]
-For the upper bound apply the copy bound (Lemma~\ref{ex-lem:label-copy-bound}) \cite[Lemma~6.1]{ERH}, proved in Part~V, with \(S'=S\cup\{w\}\).  We have \(F(B[f@S'])=F(B')\) because each point of \(S\setminus\{w\}\) already holds \(f\) (Problem~\ref{ex-pr:label-local-copy}).  For the lower bound recover \(B\), padded at \(w\) if necessary, from \(B'\) by the local map \(e_{(b,c)}\mapsto e_b\) at \(w\).  The widths agree for \(w\in\operatorname{conv}S\) (Problem~\ref{ts-pr:width-hull}).
+For the upper bound apply the copy bound (Lemma~\ref{ex-lem:label-copy-bound}) \cite[Lemma~6.1]{ERH}, proved in Part~V, with \(S'=S\cup\{w\}\).  We have \(F(B[f@S'])=F(B')\) because each point of \(S\setminus\{w\}\) already holds \(f\) (Problem~\ref{ex-pr:label-local-copy}).  For the lower bound let \(C\) be the index set of \(B\) at \(w\), with \(C=\{*\}\) off its support.
+The local map \(k^{C\times A}\to k^C\) at \(w\) given by
+\(e_{(b,c)}\mapsto e_b\) for \(b\in C,\ c\in A\) recovers \(B_k\) from \(B'_k\).
+The widths agree for \(w\in\operatorname{conv}S\) (Problem~\ref{ts-pr:width-hull}).
 
 \begin{problem}\label{pr:adm-cost}
-Suppose each output is held in \(T\) on a polytope containing \(D\), as in Problem~\ref{pr:adm-target}.  Show that \(J(T^+)=J(T_{\mathrm{low}})\), and hence \(e(T)\le0\) if \(J(T)\le H(T)\).
+Suppose each output is held in \(T\) on a polytope containing \(D\), as in Problem~\ref{pr:adm-target}.  Show that \(J(T^+)=J(T^{\mathrm{low}})\), and hence \(e(T)\le0\) if \(J(T)\le H(T)\).
 \end{problem}
 
 \begin{problem}\label{pr:adm-toy}
@@ -358,7 +382,7 @@ The left side of (A5) is at most \((1+\log q)m^{2+\xi}\).
 By Definitions~\ref{ts-def:xtensor} and~\ref{gt-def:gtf}, \(F(B\otimes B')=F(B)+F(B')\) for placed tensors over its field.
 
 \begin{problem}\label{pr:adm-product-value}
-In Problem~\ref{pr:adm-product} show that \(J(T_{\mathrm{low}})-H(T)=\mathcal{B}_{\mathrm{low}}\) and \(J(T^+)=J(T_{\mathrm{low}})\), so \(e(T)=0\).
+In Problem~\ref{pr:adm-product} show that \(J(T^{\mathrm{low}})-H(T)=\mathcal{B}_{\mathrm{low}}\) and \(J(T^+)=J(T^{\mathrm{low}})\), so \(e(T)=0\).
 \end{problem}
 
 \section{Looking back}\label{sec:back}
@@ -373,7 +397,7 @@ Recall the seven conditions for admissibility, in particular which functions occ
 \emph{Vary it.}  Replace the interior in (T2) by the closed band.  Show that every family passing the original test still passes the modified one.  Why can the class of algebras to be tested only shrink or stay the same?
 \end{problem}
 
-\goodbreak
+\newpage
 \section*{Hints}
 
 \subsection*{\S\ref{sec:stages}}
