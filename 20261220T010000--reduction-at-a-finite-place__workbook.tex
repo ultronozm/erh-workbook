@@ -1,1 +1,631 @@
-% placeholder: drafted next
+\documentclass[reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+\externaldocument[fr-]{20261215T010000--frobenius-classes-and-regular-data__workbook}
+\externaldocument[ts-]{20261215T015000--tensors-over-a-set__workbook}
+\externaldocument[gt-]{20261215T020000--geometric-tensor-functionals__workbook}
+\externaldocument[ex-]{20261215T030000--the-excess-per-output__workbook}
+\externaldocument[pf-]{20261215T060000--the-proof-from-four-statements__workbook}
+\externaldocument[ml-]{20261220T020000--moving-all-the-legs-together__workbook}
+
+\newcounter{chap}
+\input{chapters}\chapnumber{20261220T010000}
+\renewcommand{\thesection}{\thechap.\arabic{section}}
+\numberwithin{equation}{section}
+
+\theoremstyle{definition}
+\newtheorem{problem}{Problem}[section]
+\newtheorem{definition}{Definition}[section]
+\theoremstyle{plain}
+\newtheorem{fact}{Fact}[section]
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{example}{Example}[section]
+\theoremstyle{remark}
+\newtheorem*{leanremark}{In the Lean formalization}
+\newcommand{\leansrc}[3]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1\#L#2}{#3}}
+\newcommand{\leanfile}[2]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}}
+
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\GHZ}{\mathrm{GHZ}}
+\newcommand{\soft}{\operatorname{soft}}
+\newcommand{\diag}{\operatorname{diag}}
+\setlength{\emergencystretch}{2em}
+
+\title{Reduction at a finite place}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\refstepcounter{chap}\label{chap}
+
+\paragraph{Prerequisites.}
+We use places and completions of number fields \cite[Ch.~II]{Neukirch},
+placed tensors and base change (Chapter~\ref{ts-chap}) and geometric
+tensor functionals (Chapter~\ref{gt-chap}).  In limits as \(a\downarrow0\)
+all data except the scale \(a\) are fixed.
+
+Let \(K/\Q\) be finite Galois and \(q\) a rational prime splitting
+completely in \(K\), with a principal prime \((\alpha)\) above it.
+Identify \(\mathcal{O}_K/(\alpha)\) with \(\F_q:=\mathbb{Z}/q\)
+by reduction of integers (Definition~\ref{fr-def:digit-prime} and
+the sentence following it).  The upper bound in Part~III and the
+construction in Part~IV (parts (b) and (c) of Theorem~\ref{pf-thm:pair})
+must use the same geometric tensor functionals \(H\) over \(K\) and
+\(J\) over \(\F_q\), since both enter the excess per output
+(Definition~\ref{ex-def:excess}).  The pair must satisfy the
+comparison of Lemma~\ref{ex-lem:label-reduction},
+\[
+  J(U_{\F_q})\le H(U_K)
+  \qquad\text{for every placed tensor \(U\) over \(\mathcal{O}_K\)}.
+\]
+Here the subscripts denote base change along the quotient and the
+inclusion, respectively (Definition~\ref{ts-def:base-change}).
+We prove the comparison at every finite place \(v\).  For each
+\(\beta>0\) the adelic comparison of Part~VII supplies a functional
+on coefficient arrays that measures divisibility.  Scaling a nonzero
+array by \(c\ne0\) adds \(\beta\log\lvert c\rvert_v\) to its value.
+At the place given by \((\alpha)\), lift the entries of a nonzero
+tensor \(V\) over \(\F_q\) and move each leg from \(z\) to \(az\).
+We take \(J(V)\) to be the right derivative of the lift's value
+at \(a=0\) and set \(J(0):=-\infty\).
+
+\section{Divisibility and local maps}\label{sec:local}
+
+To compare two lifts we need to measure the divisibility of their
+difference.  What value does the functional give an array with all
+legs at one point?
+
+Let \(F\subset\overline{\Q}\) be a number field with ring of integers
+\(\mathcal{O}_F\).  At a place \(v\) of \(F\) above a place \(v_0\)
+of \(\Q\), write \(F_v\) for the completion and
+\(\lvert\cdot\rvert_v\) for the absolute value extending the usual
+one on \(\Q_{v_0}\).  For finite \(v\) write
+\[
+  R_v:=\{c\in F:\lvert c\rvert_v\le1\},\qquad
+  \mathfrak{m}_v:=\{c\in F:\lvert c\rvert_v<1\},\qquad
+  k_v:=R_v/\mathfrak{m}_v .
+\]
+Write \(\mathfrak{p}_v:=\mathfrak{m}_v\cap\mathcal{O}_F\)
+and use \(v\) also for this prime ideal.
+
+\begin{fact}\label{fact:local}
+  For \(v\) above a rational prime \(p\) we have
+  \cite[Ch.~I, (11.2), Ch.~II, \S4 and \S8 after (8.5)]{Neukirch}
+  \[
+    \lvert p\rvert_v=p^{-1},\quad
+    R_v=(\mathcal{O}_F)_{\mathfrak{p}_v},\quad
+    \mathfrak{m}_v=\mathfrak{p}_v R_v,\quad
+    \mathcal{O}_F/\mathfrak{p}_v\xrightarrow{\ \sim\ } k_v,\quad
+    [c]\mapsto[c].
+  \]
+\end{fact}
+
+\begin{definition}\label{def:array}
+  An \emph{array} over a ring \(R\) with finite leg set \(I\) consists
+  of nonempty finite sets \(B_i\) and a function
+  \(t\colon\prod_{i\in I}B_i\to R\).  Its \(I\)-tensor has support \(I\)
+  and coefficients \(t\) in the standard bases of \(V_i:=R^{B_i}\)
+  (Definition~\ref{ts-def:xtensor}).  Write \(r_i:=\lvert B_i\rvert\).
+  For \(I=\varnothing\) the index set is a singleton, giving a scalar.
+  For a placement \(x\colon I\to\R^2\), write \(x_i:=x(i)\) and
+  \(T:=x_*t\) for the \emph{placed array} on \(x(I)\) obtained by
+  the regrouping (Definitions~\ref{ts-def:pushforward} and~\ref{ts-def:placed})
+  \[
+    \bigotimes_{i\in I}V_i\longrightarrow
+    \bigotimes_{z\in x(I)}\Bigl(\bigotimes_{i:x_i=z} V_i\Bigr),
+    \qquad\text{with basis indices }\prod_{i:x_i=z}B_i\text{ at }z.
+  \]
+  Padding adds a singleton basis with coefficient \(1\) at each new point.
+  Geometric functionals act on the associated placed tensor.
+
+  An array \(T\) over \(F\) is \emph{integral at \(v\)} if its entries
+  lie in \(R_v\).  For such \(T\) its \emph{reduction} \(\bar{T}\) is
+  obtained by applying \(R_v\to k_v\) entrywise, retaining every index.
+  A \emph{lift} of an array \(U\) over \(k_v\) is an array \(T\) over
+  \(R_v\) with the same indices and positions and \(\bar{T}=U\).
+\end{definition}
+
+\begin{example}\label{eg:two-lifts}
+  Take \(F=\Q\) and \(v\mid2\).  With rows at \(O:=(0,0)\) and
+  columns at \(D:=(1,0)\), the matrices
+  \(M:=\left(\begin{smallmatrix}1&1\\1&3\end{smallmatrix}\right)\)
+  and \(M':=\left(\begin{smallmatrix}1&1\\1&1\end{smallmatrix}\right)\)
+  over \(\mathbb{Z}\subset R_v\) lift the same matrix over \(\F_2\).
+  If we index the columns by \(0,2\), coefficient reduction keeps
+  these indices distinct (Definition~\ref{gt-def:reduction}).
+\end{example}
+
+Recall the width and soft maximum from Definition~\ref{ts-def:width}
+and the width of a pair from Problem~\ref{ts-pr:width-segment}.
+For \(S\subset\R^2\) finite nonempty, \(\mu\) half arc length on
+the unit circle, \(w\ge0\) and a nonempty finite list \(c:=(c_j)_j\)
+in \(\R\cup\{-\infty\}\), we have
+\begin{gather*}
+  W(S):=\int_{\lvert P\rvert=1}\max_{z\in S} z\cdot P\,d\mu(P),
+  \qquad W(\{x,y\})=\lvert x-y\rvert\quad(x,y\in\R^2),\\
+  \soft_w(c):=
+  \begin{cases}
+    w\log\sum_j\exp(c_j/w),&w>0,\\
+    \max_j c_j,&w=0.
+  \end{cases}
+\end{gather*}
+The integrand is monotone under inclusion, so \(W(S)\ge W(\{x\})=0\)
+for \(x\in S\).  We use \(\log 0:=-\infty\), \(\exp(-\infty):=0\).
+The least value \(-\infty\) is unchanged by addition of any value
+or by multiplication or division by a positive scalar.
+Products regroup by point in product bases.  For a direct sum on
+\(S\) containing all supports, pad by units, then give the summands
+disjoint basis blocks at every point of \(S\)
+(Definitions~\ref{ts-def:tensor-product} and~\ref{ts-def:directsum}).
+
+For \(A\in M_{s\times r}(F)\), testing on basis vectors gives
+\(A R_v^r\subseteq R_v^s\) if and only if \(A\in M_{s\times r}(R_v)\).
+This explains the restriction on matrices below.
+
+\begin{definition}\label{def:local}
+  Let \(v\) be finite and \(\beta>0\).  A \emph{tensor functional at
+    \((v,\beta)\)} over \(F\) is a function \(\mathcal{P}\) on all
+  placed arrays over \(F\) with values in \(\R\cup\{-\infty\}\)
+  satisfying the following conditions \cite[\S\S4.1--4.2]{ERH}.
+  \begin{itemize}
+  \item \(\mathcal{P}(T)=-\infty\) exactly for \(T=0\).  Padding by
+    units, reordering legs with their points, regrouping in product
+    bases at a point and permuting basis indices at each point preserve
+    the value.
+  \item \(\mathcal{P}(T\otimes U)=\mathcal{P}(T)+\mathcal{P}(U)\).
+    For \(n\ge1\) placed arrays \(T^{(j)}\) and any finite nonempty
+    \(S\subset\R^2\) containing their supports,
+    \[
+      \mathcal{P}\Bigl(\bigoplus_S T^{(j)}\Bigr)
+      =\soft_{W(S)}\bigl((\mathcal{P}(T^{(j)}))_{j=1}^n\bigr).
+    \]
+  \item A restriction by local matrices over \(R_v\) cannot increase
+    the value.  Each matrix acts on the grouped space at its point
+    (Definition~\ref{ts-def:restriction}).
+  \item \(\mathcal{P}(cT)=\mathcal{P}(T)+\beta\log\lvert c\rvert_v\)
+    for every \(c\in F^{\times}\).
+  \end{itemize}
+\end{definition}
+
+\begin{example}\label{eg:row}
+  For any functional at \((v,\beta)\) in Example~\ref{eg:two-lifts},
+  subtract the first row from the second in each matrix, then the
+  first column from the second.  These operations and their inverses
+  are integral, so \(M,M'\) have the values of \(\diag(1,2),\diag(1,0)\),
+  respectively.  At \(\beta=1\), acting by \(2I\) on the row factor
+  multiplies \(M\) by \(2\), lowering its value by \(\log 2\).  The
+  inverse is not integral.  Thus arbitrary changes of basis over
+  \(\Q\) need not preserve the value.
+\end{example}
+
+For an array \(T\) over \(F\) with entries \(T_j\) write
+\(F_v(T):=\max_j\lvert T_j\rvert_v\) at finite \(v\).  Fix
+\(\mathcal{P}\) as in Definition~\ref{def:local} and write
+\(\mathcal{P}(t;x):=\mathcal{P}(x_*t)\).
+
+\begin{problem}\label{pr:collapse}
+  Prove \(\mathcal{P}(1)=0\) for the scalar unit.  For every nonzero
+  \(T\) supported on at most one point prove
+  \(\mathcal{P}(T)=\beta\log F_v(T)\).
+\end{problem}
+
+\begin{problem}\label{pr:shared}
+  For finite nonempty \(S\subset\R^2\) and an integer \(r\ge1\),
+  the shared label \(\GHZ_S(r):=\sum_{j=1}^r\bigotimes_{z\in S}e_j\)
+  is the direct sum of \(r\) units on \(S\) in block bases
+  (Definition~\ref{ts-def:directsum}).  Prove
+  \(\mathcal{P}(\GHZ_S(r))=W(S)\log r\), including for a singleton.
+  In particular the wire on \(\{O,D\}\) of size \(2\) has value \(\log 2\).
+\end{problem}
+
+The next two bounds for geometric tensor functionals
+(Problems~\ref{gt-pr:movement} and~\ref{gt-pr:folding}) also hold
+at \(v\) \cite[(4.1)--(4.2)]{ERH}.  In each case check the entries
+of the local maps.
+
+\begin{problem}[Movement]\label{pr:movement}
+  Fix a nonzero array \(t\) over \(F\) with finite leg set \(I\)
+  and the same bases throughout (Definition~\ref{def:array}).
+  For placements \(x,y\colon I\to\R^2\), move each leg with
+  \(x_i\ne y_i\) by contracting it against the end at \(x_i\) of
+  a wire of size \(r_i\) from \(x_i\) to \(y_i\), using the standard
+  coordinate pairing (Problem~\ref{ts-pr:wire-move}).  Prove
+  \[
+    \lvert\mathcal{P}(t;x)-\mathcal{P}(t;y)\rvert
+    \le\sum_{i\in I}\lvert x_i-y_i\rvert\log r_i .
+  \]
+\end{problem}
+
+\begin{problem}[Folding]\label{pr:folding}
+  Let \(T^{(1)},\ldots,T^{(n)}\), \(n\ge1\), have the same support
+  and the same spaces in common bases.  For every finite nonempty
+  \(S\) containing the support, prove the bound for their ordinary sum
+  \[
+    \mathcal{P}\Bigl(\sum_{j=1}^n T^{(j)}\Bigr)
+    \le\soft_{W(S)}\bigl((\mathcal{P}(T^{(j)}))_{j=1}^n\bigr)
+    \le\max_j\mathcal{P}(T^{(j)})+W(S)\log n .
+  \]
+\end{problem}
+
+\section{One comparison for all number fields}\label{sec:adelic}
+
+Part~III chooses a nonzero tensor over \(F\) using its geometric
+value, then adjoins roots to \(F\) to estimate the values at finite
+places \cite[\S4.3 and proof of Theorem~11.2, \emph{A common sector}]{ERH}.
+How can we keep the geometric value unchanged and compare it with
+values at every finite place?
+
+Recall Definition~\ref{gt-def:gtf}.  Over a field \(k\) a
+\emph{geometric tensor functional} \(p\) on placed tensors has
+(G1) value \(-\infty\) at zero and real values elsewhere,
+(G2) invariance under isomorphism, (G3) additivity on products and
+(G4) the direct sum rule of Definition~\ref{def:local} on every
+finite nonempty \(S\) containing the supports.  Also (G5) no
+restriction over \(k\) increases \(p\), and (G6) for \(a>0\) and
+\(d_a(z):=az\) we have \(p((d_a)_*T)=a\,p(T)\).
+We impose no such dilation rule on \(\mathcal{P}\).
+
+Write \(n_v:=[F_v:\Q_{v_0}]/[F:\Q]\).  At infinity take one
+embedding \(F\hookrightarrow\mathbb{C}\) per class under complex
+conjugation and use the ordinary modulus
+\cite[Ch.~III, (1.1) and following paragraphs]{Neukirch}.
+For \(v\mid\infty\) write \(F_v(T):=(\sum_j\lvert T_j\rvert_v^2)^{1/2}\).
+View arrays over \(R_v\) or \(\mathcal{O}_F\) as arrays over \(F\)
+by inclusion.  For a geometric functional \(H_{\infty}\) over
+\(\overline{\Q}\), write \(H_{\infty}(T)\) for
+\(H_{\infty}(T_{\overline{\Q}})\).
+Base change along \(F\hookrightarrow\overline{\Q}\) preserves
+nonzero entries, restrictions and the tensor operations
+(Definition~\ref{ts-def:base-change}, Problem~\ref{ts-pr:base-change}),
+so a geometric functional restricts to one over \(F\).
+
+Part~III needs an upper bound on the supremum of local values,
+so the bound must hold for every functional entering the supremum.
+Part~VII proves the following theorem
+\cite[Theorem~4.2, (4.3)--(4.4)]{ERH}.
+
+\begin{theorem}[Adelic comparison]\label{thm:adelic}
+  There exists a geometric tensor functional \(H_{\infty}\) over
+  \(\overline{\Q}\) with the following property.  For every number
+  field \(F\subset\overline{\Q}\), every \(\beta>0\) and every finite
+  place \(v\) of \(F\), there exists a tensor functional
+  \(\mathcal{P}\) over \(F\) at \((v,\beta)\) such that for every
+  nonzero placed array \(T\) over \(F\)
+  \begin{equation}\label{eq:upper}
+    \mathcal{P}(T)\le H_{\infty}(T)+\beta\log F_v(T).
+  \end{equation}
+  Fix \(F,\beta\).  For each finite \(v\) write
+  \(B_v(T):=\sup_{\mathcal{P}}\mathcal{P}(T)\) over all functionals
+  at \((v,\beta)\) satisfying \eqref{eq:upper} on every nonzero
+  placed array over \(F\).  For every such \(T\) the finite-place
+  sum converges and
+  \begin{equation}\label{eq:adelic}
+    0\le\sum_{v\ \mathrm{finite}}n_v\bigl(B_v(T)-H_{\infty}(T)\bigr)
+    +\beta\sum_{v\mid\infty} n_v\log F_v(T).
+  \end{equation}
+\end{theorem}
+
+At each finite \(v\), for each nonzero \(T\) and \(\varepsilon>0\)
+we can choose \(\mathcal{P}\) with \(\mathcal{P}(T)>B_v(T)-\varepsilon\).
+The choice may depend on \(T\), but \eqref{eq:upper} holds for
+every nonzero array.
+
+\begin{problem}\label{pr:integral}
+  For \(F,\beta,H_{\infty}\) as in Theorem~\ref{thm:adelic} and a
+  nonzero placed array \(T\) over \(\mathcal{O}_F\), prove
+  \[
+    0\le\sum_{v\ \mathrm{finite}}n_v\bigl(H_{\infty}(T)-B_v(T)\bigr)
+    \le\beta\sum_{v\mid\infty}n_v\log F_v(T).
+  \]
+  Show that each summand on the left is nonnegative.  For \(F=\Q\)
+  and the scalar \(p^j\), \(p\) prime and \(j\ge1\) an integer,
+  check that both sums, including the factor \(\beta\) on the right,
+  equal \(\beta j\log p\).
+\end{problem}
+
+\section{The right derivative at the origin}\label{sec:lifts}
+
+Fix any \(\mathcal{P}\) as in Definition~\ref{def:local}.
+To obtain one functional on all placed arrays over \(k_v\) we must
+remove the choice of lift.  For \(a\ge0\) write \(\mathcal{P}_a(T)\) for the
+value after moving each point \(z\) to \(az\), grouping all legs
+at \(O\) for \(a=0\).  Thus for \(T:=x_*t\) in product bases,
+\(\mathcal{P}_a(T)=\mathcal{P}(t;ax)\), where \((ax)_i:=ax_i\).
+Do two lifts of the same nonzero array give the same right derivative
+at zero?
+
+\begin{example}\label{eg:slopes}
+  Over \(\Q\) at \(2\), take \(\beta=1\).
+  For \(a>0\) the diagonals in Example~\ref{eg:row} become direct
+  sums of scalars on \(\{O,aD\}\), of width \(a\).
+  The direct sum rule gives
+  \[
+    \mathcal{P}_a(M)=a\log(1+2^{-1/a}),\qquad
+    \mathcal{P}_a(M')=0 .
+  \]
+  At \(a=1\) the values differ by \(\log(3/2)\).  At \(a=0\)
+  both values vanish by Problem~\ref{pr:collapse}, and both
+  right derivatives vanish since \(2^{-1/a}\to0\).
+\end{example}
+
+Chapter~\ref{ml-chap} proves the following convexity statement
+\cite[Lemma~4.4]{ERH}.
+
+\begin{lemma}[Joint convexity]\label{lem:convex}
+  Let \(F\) be a number field, \(v\) a finite place of \(F\),
+  \(\beta>0\) and \(\mathcal{P}\) a tensor functional over \(F\)
+  at \((v,\beta)\).  Fix a nonzero array \(t\) over \(F\) with
+  finite leg set \(I\) and the same bases throughout.
+  For placements \(x,y\colon I\to\R^2\) and \(0\le u\le1\),
+  \[
+    \mathcal{P}(t;(1-u)x+uy)
+    \le(1-u)\mathcal{P}(t;x)+u\mathcal{P}(t;y).
+  \]
+\end{lemma}
+
+\begin{problem}\label{pr:rate}
+  With \(t,x\) as in Lemma~\ref{lem:convex}, write \(T:=x_*t\)
+  and suppose \(F_v(T)=1\).  Show that \(\mathcal{P}_0(T)=0\)
+  and that \(\mathcal{P}_a(T)/a\) is nondecreasing for \(a>0\),
+  with absolute value at most
+  \(\sum_{i\in I}\lvert x_i\rvert\log r_i\).
+  Deduce that its limit as \(a\downarrow0\) is finite and at most
+  \(\mathcal{P}(T)\).
+\end{problem}
+
+\begin{problem}\label{pr:gap}
+  Let \(T,T'\) be distinct lifts of the same nonzero array.
+  Prove that \(b:=-\beta\log F_v(T-T')>0\) and that for all
+  sufficiently small \(a>0\)
+  \[
+    \mathcal{P}_a(T-T')\le-3b/4,\qquad
+    \min\{\mathcal{P}_a(T),\mathcal{P}_a(T')\}\ge-b/4 .
+  \]
+  In Example~\ref{eg:two-lifts} check that \(b=\beta\log 2\).
+\end{problem}
+
+\begin{problem}\label{pr:lifts}
+  With \(T,T',b\) as in Problem~\ref{pr:gap}, let \(S\subset\R^2\)
+  be finite nonempty and contain their common support.  Write \(w:=W(S)\).
+  For \(a>0\) write \(aS:=\{az:z\in S\}\) and show that
+  \(W(aS)=aw\).  For \(w>0\) and sufficiently
+  small \(a>0\), prove
+  \[
+    \lvert\mathcal{P}_a(T)-\mathcal{P}_a(T')\rvert
+    \le aw\log\bigl(1+\exp(-b/(2aw))\bigr)=o(a).
+  \]
+  For \(w=0\) prove \(\mathcal{P}_a(T)=\mathcal{P}_a(T')=0\)
+  for every \(a\ge0\).  In both cases deduce equality of the right
+  derivatives at \(a=0\).
+\end{problem}
+
+\section{The functional over the residue field}\label{sec:residue}
+
+Part~IV uses the geometric axioms over \(\F_q\).  Does assigning
+the right derivative to nonzero arrays and \(-\infty\) to zero
+satisfy these axioms over \(k_v\), even though \(\mathcal{P}\)
+need not be homogeneous in the placement?
+
+\begin{definition}\label{def:residue}
+  For \(\mathcal{P}\) as in Definition~\ref{def:local} define
+  \(J_v\) on placed arrays over \(k_v\), suppressing its dependence
+  on \(\mathcal{P}\), by
+  \[
+    J_v(0):=-\infty,\qquad
+    J_v(U):=\lim_{a\downarrow0}\frac{\mathcal{P}_a(T)}{a}
+    \quad(U\ne0,\ T\text{ any lift of }U).
+  \]
+\end{definition}
+
+Lifts exist entry by entry and have \(F_v(T)=1\) for \(U\ne0\).
+Problems~\ref{pr:rate} and~\ref{pr:lifts} give (G1) and independence
+of the lift.
+
+\begin{example}\label{eg:wire}
+  Let \(U\) be the identity matrix of size two at \(O,D\) over
+  \(\F_2\).  Lift it to the identity \(T\) over \(\Q\).  For
+  \(v\mid2\) and \(a>0\), Problem~\ref{pr:shared} gives
+  \(\mathcal{P}_a(T)=a\log 2\), so \(J_v(U)=\log 2\).
+\end{example}
+
+For arrays \(T\) and local matrices \(A_z\) over \(R_v\) in the
+chosen bases, reduction commutes with products, direct sums and local maps
+(Problem~\ref{ts-pr:base-change}).  After padding to a common finite
+set \(S\), each output entry is a sum of products, so
+\[
+  \overline{\Bigl(\bigotimes_{z\in S} A_z\Bigr)T}
+  =\Bigl(\bigotimes_{z\in S}\bar{A}_z\Bigr)\bar{T}.
+\]
+
+\begin{problem}\label{pr:products}
+  Show that padding by units, permuting basis indices and regrouping
+  legs at the same point preserve \(J_v\).  Prove (G3) for \(J_v\),
+  including zero factors.
+\end{problem}
+
+\begin{problem}\label{pr:blocks}
+  For \(a>0\), \(w\ge0\) and a list \(c\) as in
+  Definition~\ref{ts-def:width}, write \(ac:=(ac_j)_j\).
+  Show that \(\soft_{aw}(ac)=a\soft_w(c)\).
+  Prove (G4) for \(J_v\) on every finite nonempty \(S\) containing
+  the supports, including sums with zero blocks.
+\end{problem}
+
+\begin{problem}\label{pr:maps}
+  Prove (G5) for every restriction over \(k_v\), including those
+  with zero output.  Deduce (G2) and hence independence of all
+  choices of bases over \(k_v\).
+\end{problem}
+
+\begin{problem}\label{pr:dilation}
+  Prove (G6) for \(J_v\) by changing the scale parameter in the
+  limit.  Show that \(J_v(\bar{T})\le\mathcal{P}(T)\) for every
+  placed array over \(R_v\), including when \(\bar{T}=0\).
+\end{problem}
+
+\begin{problem}\label{pr:normalize}
+  Suppose \(\mathcal{P}\) satisfies \eqref{eq:upper} for
+  \(H_{\infty}\) of Theorem~\ref{thm:adelic}.  Prove
+  \(\mathcal{P}(T)\le H_{\infty}(T)\) for \(T\) integral at \(v\).
+  For \(T\ne0\) over \(F\) and any entry \(c\) of maximal absolute
+  value at \(v\), show that \(T/c\) is integral at \(v\) and that
+  \[
+    \mathcal{P}(T/c)=\mathcal{P}(T)-\beta\log\lvert c\rvert_v,
+    \qquad H_{\infty}(T/c)=H_{\infty}(T).
+  \]
+\end{problem}
+
+Problems~\ref{pr:products}--\ref{pr:normalize} give the comparison
+of \cite[Lemma~4.3, (4.5)]{ERH}.
+
+\begin{lemma}[Reduction at a finite place]\label{lem:reduction}
+  Let \(H_{\infty}\) be as in Theorem~\ref{thm:adelic},
+  \(F\subset\overline{\Q}\) a number field, \(v\) a finite place of
+  \(F\) and \(\beta>0\).  For each functional \(\mathcal{P}\) over
+  \(F\) at \((v,\beta)\) satisfying \eqref{eq:upper}, there is a
+  geometric tensor functional \(J_v\) over \(k_v\) such that
+  \[
+    J_v(\bar{T})\le\mathcal{P}(T)\le H_{\infty}(T)
+    \qquad(T\text{ a placed array over }R_v).
+  \]
+  For every nonzero placed array \(T\) over \(F\) and every entry
+  \(c\) with \(\lvert c\rvert_v=F_v(T)\),
+  \[
+    J_v(\overline{T/c})\le\mathcal{P}(T)-\beta\log\lvert c\rvert_v
+    \le H_{\infty}(T).
+  \]
+\end{lemma}
+
+\begin{problem}\label{pr:diagonal}
+  Adapt the example in \cite[\S A1, after Theorem~A.1]{Arithmetic}.
+  For \(F=\Q\) and \(v\) above a prime \(p\), choose any \(\beta>0\)
+  and a functional \(\mathcal{P}\) as in Lemma~\ref{lem:reduction}.
+  For \(T:=\diag(1,p^j)\) at \(O,D\), \(j\ge1\) an integer,
+  show that the first comparison in that lemma reads
+  \[
+    0\le\log(1+p^{-\beta j})\le\log 2 .
+  \]
+  Thus the middle value decreases strictly with \(j\) although the
+  reduction is unchanged.
+\end{problem}
+
+\begin{problem}\label{pr:pair}
+  Return to \(K,q,(\alpha)\) of the introduction.  Fix one
+  \(H_{\infty}\) from Theorem~\ref{thm:adelic}.  Identify \(K\)
+  with its image under a chosen embedding into \(\overline{\Q}\)
+  and use compatible inclusions for subsequent extensions.
+  Write \(H\) for the restriction of \(H_{\infty}\) to \(K\).
+  At \(v=(\alpha)\) choose any \(\beta>0\) and any \(\mathcal{P}\) as in
+  Lemma~\ref{lem:reduction}, and write \(J:=J_v\).
+  Deduce Lemma~\ref{ex-lem:label-reduction} for all placed tensors
+  over \(\mathcal{O}_K\).  Explain why later uses of
+  \eqref{eq:adelic} with other fields or functionals do not require
+  a change of \(H,J\).
+\end{problem}
+
+\begin{leanremark}
+  In \cite{OL},
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Price/ProductFormula.lean}{66}{\nolinkurl{ColdPrice.Sample}}
+  uses an absolute value \(\operatorname{av}\) satisfying
+  \[
+    \operatorname{av}(i(x))=\lvert x\rvert_v^t\qquad(x\in F)
+  \]
+  for the embedding \(i\colon F\hookrightarrow\overline{\Q}\)
+  and parameter \(t=\beta>0\) used here.
+  The definition
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Price/Tangent.lean}{80}{\nolinkurl{Residue.tangent}}
+  takes the infimum of the quotients, even for lifts of zero.
+  Independence of the lift is
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Price/Tangent.lean}{193}{\nolinkurl{Residue.tangent_congr}}.
+  The construction
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Price/Tangent.lean}{291}{\nolinkurl{Residue.coldPrice}}
+  gives the functional in
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Price/Tangent.lean}{308}{\nolinkurl{Price.exists_residue}}.
+  Given the product formula for \(H_{\infty}\) along \(i\) and a
+  surjection \(\rho\colon\mathcal{O}_F\to k\) onto a field,
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Price/Residue.lean}{28}{\nolinkurl{ProductFormulaAt.exists_reduction}}
+  gives a geometric functional \(J\) over \(k\) with
+  \(J(\rho\circ T)\le H_{\infty}(T)\) for all placed arrays \(T\)
+  over \(\mathcal{O}_F\).
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall the adelic comparison (Theorem~\ref{thm:adelic}) and reduction
+at a finite place (Lemma~\ref{lem:reduction}).
+Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-residue}
+  \emph{Reconstruct.}  Let \(F\) be a number field, \(v\) a finite
+  place of \(F\) and \(\beta>0\).  Given \(\mathcal{P}\) over \(F\)
+  at \((v,\beta)\), outline the construction of a geometric
+  functional \(J_v\) over \(k_v\) with \(J_v(\bar{T})\le\mathcal{P}(T)\)
+  for every placed array \(T\) over \(R_v\).  You may look up the
+  definitions of local and geometric tensor functionals
+  (Definitions~\ref{def:local} and~\ref{gt-def:gtf}) and assume
+  movement (Problem~\ref{pr:movement}), joint convexity
+  (Lemma~\ref{lem:convex}) and folding (Problem~\ref{pr:folding}).
+\end{problem}
+
+\begin{problem}\label{pr:back-zero-lift}
+  \emph{Why this way?}  For \(T\) integral at \(v\), why is nonzero
+  reduction needed for \(\mathcal{P}_a(T)/a\) to have a finite limit
+  as \(a\downarrow0\)?  For a rational prime \(p\), take the scalar
+  \(p\) over \(\Q\) at \(p\).  Check that the quotient is
+  \(-\beta(\log p)/a\), although the right derivative is zero.
+\end{problem}
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:local}}
+\begin{description}
+\item[\ref{pr:collapse}] A maximizing coordinate and one integral column.
+\item[\ref{pr:shared}] The direct sum rule.
+\item[\ref{pr:movement}] Pairing of standard basis vectors.
+\item[\ref{pr:folding}] The map adding the blocks at each point.
+\end{description}
+
+\subsection*{\S\ref{sec:adelic}}
+\begin{description}
+\item[\ref{pr:integral}] The maximum norm at finite places.
+\end{description}
+
+\subsection*{\S\ref{sec:lifts}}
+\begin{description}
+\item[\ref{pr:rate}] Slopes of chords from the origin.
+\item[\ref{pr:gap}] Movement from the origin.
+\item[\ref{pr:lifts}] Folding in both directions with the full soft maximum.
+\end{description}
+
+\subsection*{\S\ref{sec:residue}}
+\begin{description}
+\item[\ref{pr:products}] Product bases.
+\item[\ref{pr:blocks}] The zero lift for each zero block.
+\item[\ref{pr:maps}] Entrywise lifts of the local matrices.
+\item[\ref{pr:dilation}] Composition of dilations.
+\item[\ref{pr:normalize}] Scalar multiplication by \(1/c\).
+\item[\ref{pr:diagonal}] The direct sum of two scalars.
+\item[\ref{pr:pair}] Transitivity of base change.
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-residue}] Bring the legs together, compare the two
+  lifts with their difference, then lift the tensor operations.
+\item[\ref{pr:back-zero-lift}] Evaluate at collapse, then use continuity.
+\end{description}
+
+\begin{thebibliography}{ERH}
+\bibitem[Arithmetic]{Arithmetic} OpenAI, \emph{Adelic comparison for tensors and Hodge filtrations}, preprint, 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[ERH]{ERH} OpenAI, \emph{The extended Riemann hypothesis for Dedekind zeta functions}, preprint, 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[Ne]{Neukirch} J.~Neukirch, \emph{Algebraic Number Theory}, Grundlehren Math. Wiss. 322, Springer, 1999.
+\bibitem[OL]{OL} OpenAI, Lean formalization accompanying [ERH], \url{https://github.com/openai/math/tree/0a7d702/lean}.
+\end{thebibliography}
+\end{document}

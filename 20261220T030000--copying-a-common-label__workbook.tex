@@ -1,1 +1,610 @@
-% placeholder: drafted next
+\documentclass[reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+\externaldocument[ts-]{20261215T015000--tensors-over-a-set__workbook}
+\externaldocument[gt-]{20261215T020000--geometric-tensor-functionals__workbook}
+\externaldocument[ex-]{20261215T030000--the-excess-per-output__workbook}
+\externaldocument[cf-]{20261220T040000--changing-the-field__workbook}
+
+\newcounter{chap}
+\input{chapters}\chapnumber{20261220T030000}
+\renewcommand{\thesection}{\thechap.\arabic{section}}
+\numberwithin{equation}{section}
+
+\theoremstyle{definition}
+\newtheorem{problem}{Problem}[section]
+\newtheorem{definition}{Definition}[section]
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{fact}{Fact}[section]
+\theoremstyle{definition}
+\newtheorem{example}{Example}[section]
+\theoremstyle{remark}
+\newtheorem*{leanremark}{In the Lean formalization}
+\newcommand{\leansrc}[3]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1\#L#2}{#3}}
+\newcommand{\leanfile}[2]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\GHZ}{\mathrm{GHZ}}
+\newcommand{\soft}{\operatorname{soft}}
+\setlength{\emergencystretch}{2em}
+
+\title{Copying a common label}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\refstepcounter{chap}\label{chap}
+
+\paragraph{Prerequisites.}
+Chapters~\ref{ts-chap}--\ref{ex-chap} on placed tensors, geometric tensor
+functionals and centered label tensors.  We use elementary linear algebra,
+polynomials over a field and the product topology \cite[\S\S19, 26--27]{Mu}.
+In each limit the field, functional, initial tensors and sets of
+points are fixed.
+
+\section{The cost of a copy}\label{sec:context}
+
+Recall Definitions~\ref{ex-def:label}, \ref{ex-def:label-holding}
+and~\ref{ex-def:label-copying}.  A centered label tensor on a finite
+nonempty set \(E\) has the form
+\(T:=\sum_{\omega\in E}\bigotimes_{b\in F}e_{\Phi_b(\omega)}\)
+over \(\mathbb{Z}\), with finite planar support \(F\) containing
+\(O:=(0,0)\) and \(\Phi_O\) injective.  Each \(\Phi_b\) takes values
+in a finite set, a singleton outside \(F\).
+A \emph{signal} is a map \(f\) on \(E\).  A point \(b\) holds \(f\)
+if \(f\) factors through \(\Phi_b\).  A \emph{polytope} is the convex hull of a
+nonempty finite set in \(\R^2\).  A \emph{vertex} of a convex set is a point
+in it lying in no open segment between distinct points of the set.
+A polytope \(U\) holds \(f\) if every point of its vertex set
+\(\operatorname{vert} U\) does.  For finite \(C\supseteq f(E)\) and
+finite \(S'\subset\R^2\), write \(T[f@S']\) for the result of padding
+at new points and appending \(e_{f(\omega)}\) indexed by \(C\) at
+each point of \(S'\) in term \(\omega\).  Evaluate over a field \(k\)
+by base change.
+
+In Part~III take a finite Galois number field \(K\) and a rational
+prime \(q\) splitting completely in \(K\) with a principal prime
+\((\alpha)\) above it.  Identify \(\mathbb{F}_q\) with
+\(\mathcal{O}_K/(\alpha)\) by integer residues.  For \(i\) in a finite
+set \(I\), let \(x_i\colon E\to\mathcal{O}_K\) be held on a polytope
+\(U_i\ni O\).  Write \(D:=(1,0)\) and \(V_i:=v_iD\) with \(v_i>0\)
+(Definition~\ref{ex-def:copydata}).  In the depth argument we copy
+\(x_i\bmod\alpha\) to \(V_i\) when the residue is held on
+\(\operatorname{vert} U_i\cup\{\theta V_i\}\), \(0<\theta<1\)
+\cite[\S12.4]{ERH}.  Part~IV appends a function of several signals at
+the vertices of the intersection of the polytopes holding them
+\cite[\S15.1]{ERH}.  How much can a geometric tensor functional \(p\)
+over \(k\) increase when we copy a signal to several points at once?
+
+Write \(\mu\) for half arc length on the unit circle.  For nonempty
+compact \(A\subset\R^2\) and \(x,y\in\R^2\), Definition~\ref{ts-def:width}
+and Problems~\ref{ts-pr:width-hull} and~\ref{ts-pr:width-segment} give
+\[
+  W(A):=\int\max_{b\in A} b\cdot P\,d\mu(P)=W(\operatorname{conv} A),
+  \qquad W(\{x,y\})=\lvert x-y\rvert .
+\]
+We prove Lemma~\ref{ex-lem:label-copy-bound} together with the lower
+bound from forgetting.  Write \(r:=\lvert C\rvert\).
+If every point of \(\varnothing\ne S\subseteq S'\) holds \(f\), then
+\begin{equation}\label{eq:goal}
+  0\le p(T[f@S'])-p(T)\le (W(S')-W(S))\log r .
+\end{equation}
+
+\begin{example}\label{eg:binary}
+  For a nonzero matrix \(M\) at distinct \(x,y\in\R^2\),
+  Theorem~\ref{gt-thm:two-points} gives
+  \[
+    p(M)=\lvert x-y\rvert\log\operatorname{rank} M .
+  \]
+  Copying the bit \(i\) in \(\sum_{i=0}^1 e_i\) from \(O\) to \(D\)
+  gives the identity matrix of size two, of value \(\log 2\).
+  Starting with this matrix, take \(S:=\{O,D\}\) and \(S':=S\cup\{z\}\).
+  For \(z=D/2\) or \(2D\), the upper bound in \eqref{eq:goal}
+  is \(0\) or \(\log 2\), respectively.
+\end{example}
+
+In Part~III the remaining tensor in a summand may depend on the whole
+sequence of labels \cite[\S8.3.1]{ERH}.  We prove the bound in this setting.
+
+\begin{definition}[Context]\label{def:context}
+  On a finite set \(B\) take finite nonempty sets \(E,C_b\), maps
+  \(\Phi_b\colon E\to C_b\), nonzero finite-dimensional \(k\)-spaces
+  \(V_b\) for \(b\in B\) and tensors \(A_{\omega}\in\bigotimes_{b\in B}V_b\)
+  for \(\omega\in E\).  A \emph{context} over \(k\) consists of these
+  data with
+  \[
+    U:=\sum_{\omega\in E}
+    \Bigl(\bigotimes_{b\in B} e_{\Phi_b(\omega)}\Bigr)\otimes A_{\omega}
+    \ne0,
+  \]
+  regrouped with space \(k^{C_b}\otimes V_b\) at \(b\).
+  The \emph{classical indices} \(\Phi_b(\omega)\) may be tuples, even empty.
+  A \emph{value} is a map \(f\colon E\to C\) to a finite set, its
+  \emph{alphabet}.  It is \emph{available} at \(b\in B\) if
+  \(\Phi_b(\omega)=\Phi_b(\omega')\) implies \(f(\omega)=f(\omega')\)
+  for all \(\omega,\omega'\in E\).  For \(S'\subseteq B\), write
+  \(U[f@S']\) for the result of appending a \emph{copy} of \(f\) at
+  each \(b\in S'\), keeping \(A_{\omega}\) unchanged and using
+  \[
+    \Phi_b\mapsto(\Phi_b,f),\qquad
+    k^{C_b}\otimes k^C\longrightarrow k^{C_b\times C},\quad
+    e_i\otimes e_j\longmapsto e_{(i,j)} .
+  \]
+  Before copying we may pad to any larger finite set with \(1\in k\)
+  and the empty classical tuple (Definition~\ref{ts-def:xtensor}).
+\end{definition}
+
+\begin{example}\label{eg:extra}
+  At \(O,D\) take \(e_0\otimes(1,1)+e_1\otimes(1,-1)\) over
+  \(\mathbb{Q}\), with classical bit at \(O\) and singleton classical
+  alphabet at \(D\).  The bit is available only at \(O\), although the
+  vectors at \(D\) are linearly independent.
+\end{example}
+
+Write \(U\le V\) if one linear map per point takes \(V\) to \(U\)
+after padding (Definition~\ref{ts-def:restriction}).
+
+\begin{problem}\label{pr:local}
+  Show that \(U\le U[f@S']\) for any \(S'\subseteq B\), even with
+  cancellations among terms.  Prove the reverse restriction if
+  \(f\) is available throughout \(S'\).
+\end{problem}
+
+\section{Spectral points}\label{sec:spectrum}
+
+For interpolation we may need more elements than \(k\) contains.
+To change fields, what normalization of \(p\) on a finite planar set
+\(B\) of positive width is multiplicative, monotone for restriction
+and additive on direct sums on \(B\)?  First take any finite set \(B\)
+with \(\lvert B\rvert\ge2\).
+
+Products group factors by point.  A direct sum on nonempty \(S\subseteq B\)
+puts the summands in disjoint blocks at each point of \(S\) after padding
+to \(S\), which must contain their supports.  The direct sum of \(r\ge1\)
+units on \(S\) is isomorphic to the shared label
+\(\GHZ_S(r):=\sum_{i=1}^r\bigotimes_{b\in S}e_i\) by the local maps
+\(\bigoplus_{i=1}^r k\to k^r\) taking the \(i\)-th unit to \(e_i\)
+(Definitions~\ref{ts-def:tensor-product} and~\ref{ts-def:directsum}).
+
+\begin{definition}\label{def:spectrum}
+  A \emph{spectral point} on \(B\) over \(k\) is a function \(\chi\)
+  on \(B\)-tensors over \(k\) with values in \(\R_{\ge0}\) such that
+  \[
+    \begin{gathered}
+      \chi(0)=0,\quad\chi(1)=1,\quad
+      U\le V\ \Longrightarrow\ \chi(U)\le\chi(V),\\
+      \chi(U\otimes V)=\chi(U)\chi(V),\qquad
+      \chi(U\oplus_B V)=\chi(U)+\chi(V).
+    \end{gathered}
+  \]
+  After padding to \(B\), the coefficients in the product of chosen bases
+  form an \emph{array}.  The \emph{spectrum} \(X_B(k)\) is the set of
+  spectral points with the topology of pointwise convergence, one
+  coordinate for each tuple \((n_b)_{b\in B}\) of positive dimensions
+  and each array in \(\bigotimes_{b\in B}k^{n_b}\)
+  \cite[\S2.1]{Euclidean}.
+\end{definition}
+
+\begin{example}\label{eg:cut}
+  Grouping the indices on each side of a partition of \(B\) into
+  two nonempty parts gives a matrix, the \emph{flattening} across
+  the partition.  For \(B=\{1,2,3\}\), with rows at \(1\) and column
+  pairs in lexicographic order, the flattening of \(\GHZ_B(2)\) has
+  rows \((1,0,0,0)\), \((0,0,0,1)\).
+\end{example}
+
+\begin{problem}\label{pr:rank}
+  Show that the rank of the flattening across any such partition
+  is a spectral point.
+\end{problem}
+
+\begin{problem}\label{pr:bounds}
+  Show that every spectral point is invariant under isomorphism,
+  so evaluation in bases is well defined, and that
+  \(1\le\chi(T)\le\prod_{b\in B}n_b\) for each nonzero array \(T\).
+\end{problem}
+
+The field extension argument uses compactness.
+\begin{fact}[Tychonoff]\label{fact:product}
+  For any family of real numbers \(a_i\le b_i\), every closed subspace
+  of \(\prod_i[a_i,b_i]\) is compact in the product topology
+  \cite[Theorem~26.2, Corollary~27.2 and Theorem~37.3]{Mu}.
+\end{fact}
+
+\begin{problem}\label{pr:compact}
+  Show that the spectrum is closed in the product of the intervals
+  from Problem~\ref{pr:bounds}, with \(\{0\}\) for zero arrays.
+  Deduce compactness.
+\end{problem}
+
+\begin{definition}\label{def:functional}
+  A spectral point \(\chi\) and a real \(a\ge0\) define a
+  \emph{spectral functional} \(Q\) and its \emph{width} \(w\).
+  Set \(Q(0):=-\infty\).  For \(T\ne0\) and \(\varnothing\ne S\subseteq B\) write
+  \[
+    Q(T):=a\log\chi(T),\qquad
+    w(S):=\frac{Q(\GHZ_S(2))}{\log 2}.
+  \]
+\end{definition}
+
+\begin{example}\label{eg:cutwidth}
+  Take \(a=1\) and the rank in Example~\ref{eg:cut}.  Then \(w(B)=1\)
+  and \(w(\{1\})=0\), since padding \(\GHZ_{\{1\}}(2)\) at \(2,3\)
+  gives the rank-one column \((1,1)^{\mathsf{T}}\).
+\end{example}
+
+Recall Definition~\ref{gt-def:gtf}.  On placed tensors \(p\) is
+finite off zero, \(-\infty\) at zero, invariant under isomorphism,
+additive on products, monotone for restriction and homogeneous of
+degree one under positive dilations.  For placed tensors \(T_1,\dots,T_n\)
+over \(k\), \(n\ge1\), supported in a finite nonempty planar \(B\), write
+\(c_j:=p(T_j)\) and \(w:=W(B)\).  With \(\log 0:=-\infty\) and \(\exp(-\infty):=0\),
+\[
+  p\Bigl(\bigoplus_B T_j\Bigr)=\soft_w(c_1,\dots,c_n)=
+  \begin{cases}
+    w\log\sum_j\exp(c_j/w),&w>0,\\
+    \max_j c_j,&w=0.
+  \end{cases}
+\]
+For finite nonempty \(S\subset\R^2\) and integer \(r\ge1\),
+Problems~\ref{gt-pr:ghz-value} and~\ref{gt-pr:one-point} give
+\[
+  p(\GHZ_S(r))=W(S)\log r,\qquad
+  p(T)=0\quad\text{if \(T\ne0\) has at most one support point.}
+\]
+
+\begin{problem}\label{pr:plane}
+  For finite planar \(B\) with at least two points show \(W(B)>0\)
+  and prove that \(\chi(T):=\exp(p(T)/W(B))\) is a spectral point
+  on \(B\).  Thus \(Q:=p\) has \(a=W(B)\) and \(w=W\) there.
+\end{problem}
+
+\begin{problem}\label{pr:diagonal}
+  For \(\chi\in X_B(k)\), \(\varnothing\ne S\subseteq B\) and integer
+  \(r\ge1\), show
+  \[
+    \chi(\GHZ_S(r))=r^{e_S},\qquad
+    e_S:=\frac{\log\chi(\GHZ_S(2))}{\log 2}.
+  \]
+  Deduce \(w(B)=a\) and \(Q(\GHZ_S(r))=w(S)\log r\) for every
+  spectral functional.  Only full direct sums enter the spectral point axioms.
+\end{problem}
+
+\begin{problem}\label{pr:fold}
+  For \(n\ge1\) arrays in common spaces on \(B\), show
+  \[
+    \chi\Bigl(\sum_j T_j\Bigr)\le\sum_j\chi(T_j),\qquad
+    Q\Bigl(\sum_j T_j\Bigr)\le\max_j Q(T_j)+a\log n,
+  \]
+  including \(a=0\).
+\end{problem}
+
+\section{Specialization}\label{sec:closure}
+
+To separate two labels we will interpolate an array with polynomial
+entries.  If it is a restriction of \(V\) at every nonzero parameter,
+does the upper bound \(Q(V)\) on its value persist at zero?
+
+\begin{fact}\label{fact:alg-closure}
+  Every field \(k\) has an algebraic extension \(\overline{k}\) in which
+  every nonconstant polynomial over \(\overline{k}\) has a root
+  \cite[Ch.~6, p.~85]{Mi}.
+\end{fact}
+Fix such an algebraic closure.  It is infinite, since for a finite
+field \(F\) the polynomial \(\prod_{c\in F}(z-c)-1\) has no root in \(F\).
+
+\begin{definition}\label{def:closure}
+  A \emph{format} is a tuple \((n_b)_{b\in B}\) of positive integers.
+  Over an algebraically closed field the \emph{Zariski closure}
+  \(\overline{\mathcal{A}}\) of a set of arrays in one format is
+  the common zero set of all polynomials over that field in the entries
+  vanishing on \(\mathcal{A}\).  Pad \(B\)-tensors \(U,V\) over \(k\)
+  to \(B\), choose bases and extend scalars to \(\overline{k}\), keeping
+  the entries (Definition~\ref{ts-def:base-change}).  Write
+  \(V\rightsquigarrow U\) (\emph{degeneration}) if \(U_{\overline{k}}\)
+  lies in the Zariski closure of the restrictions of \(V_{\overline{k}}\)
+  in the spaces of \(U_{\overline{k}}\).  A basis change at the source
+  is absorbed in the local maps and at the target induces an invertible
+  linear substitution in the polynomials.
+\end{definition}
+
+\begin{example}\label{eg:curve}
+  Over \(\mathbb{C}\), \(\operatorname{diag}(1,0)\) lies in the closure
+  of the matrices \(\operatorname{diag}(1,t)\) for \(t\ne0\).
+  A polynomial vanishing on them gives a polynomial in \(t\) with
+  infinitely many roots.  Left multiplication by \(\operatorname{diag}(1,t)\)
+  thus gives \(\operatorname{diag}(1,1)\rightsquigarrow\operatorname{diag}(1,0)\).
+\end{example}
+
+\begin{problem}\label{pr:span}
+  Over an algebraically closed field let \(\mathcal{A}\) be as in
+  Definition~\ref{def:closure}, with \(m_0:=\prod_{b\in B}n_b\) entries per array.
+  For each \(j\ge1\) show that the span of \(T^{\otimes j}\) for
+  \(T\in\mathcal{A}\) has dimension at most \(\binom{j+m_0-1}{m_0-1}\)
+  and contains \(U^{\otimes j}\) for every \(U\in\overline{\mathcal{A}}\).
+\end{problem}
+
+\begin{problem}\label{pr:closure}
+  In the same setting let \(c\in\R\) and let \(Q\) be a spectral
+  functional on \(B\) over the same algebraically closed field.
+  If \(Q(T)\le c\) on \(\mathcal{A}\), prove \(Q(U)\le c\)
+  on \(\overline{\mathcal{A}}\) \cite[Lemma~2.1]{Euclidean}.
+\end{problem}
+
+To work over \(\overline{k}\) we use the following theorem
+\cite[Lemma~2.3]{Euclidean}, proved in Chapter~\ref{cf-chap}.
+From the present chapter its proof uses only Section~\ref{sec:spectrum}.
+
+\begin{theorem}[Field extension]\label{thm:field}
+  For every field extension \(k\subseteq k'\), finite \(B\) with
+  \(\lvert B\rvert\ge2\) and spectral point \(\chi\) on \(B\) over \(k\),
+  there is a spectral point \(\chi'\) on \(B\) over \(k'\) such that
+  \[
+    \chi'(T_{k'})=\chi(T)\qquad\text{for every \(B\)-tensor \(T\) over \(k\)}.
+  \]
+\end{theorem}
+
+\begin{problem}\label{pr:specialize}
+  For \(B\)-tensors over \(k\) show that \(V\rightsquigarrow U\)
+  implies \(Q(U)\le Q(V)\) for every spectral functional over \(k\).
+  Deduce the same inequality for any geometric functional over \(k\)
+  on placed tensors padded to a finite planar \(B\) of at least two points.
+  Show that \(V\rightsquigarrow U\) if an array in the spaces of
+  \(U_{\overline{k}}\) with entries in \(\overline{k}[t]\) specializes
+  to \(U_{\overline{k}}\) at zero and to a restriction of \(V_{\overline{k}}\)
+  at every \(t\in\overline{k}^{\times}\).
+\end{problem}
+
+\section{Separating two labels}\label{sec:grid}
+
+The term \(-W(S)\log r\) in \eqref{eq:goal} reflects the fact that
+the signal \(f\) already factors through the index at each point of \(S\).
+Can a shared label on \(S'\) supply the new copies and still leave a
+shared label on \(S\) as a separate tensor factor?
+
+Let \(U\) be a context over \(k\) on \(B\), with
+\(\varnothing\ne S\subseteq S'\subseteq B\).
+Let \(f\colon E\to C\) be available throughout \(S\), write
+\(r:=\lvert C\rvert\) and \(U':=U[f@S']\).  For an integer \(N\ge1\) write
+\(d_*:=r^N\) and \(\ell_*:=(1+\lvert S'\rvert)d_*\).
+We seek the degeneration used in the proof of \cite[Lemma~6.1]{ERH}
+\begin{equation}\label{eq:deg}
+  U^{\otimes N}\otimes\GHZ_{S'}(\ell_*)
+  \rightsquigarrow (U')^{\otimes N}\otimes\GHZ_S(d_*).
+\end{equation}
+
+Choose and enumerate \(X,Y\subset\overline{k}\) of sizes
+\(d_*,\ell_*\), respectively.  Index the shared labels on \(S'\) and
+\(S\) by \(y\in Y\) and \(u\in X\), respectively.  Fix one bijection
+\(\iota\colon C^N\to X\).  In term \((\omega_1,\dots,\omega_N)\) of
+\(U^{\otimes N}\) write \(x:=\iota((f(\omega_j))_{j=1}^N)\).
+For \(\gamma\in\overline{k}^{\times}\) write \(t:=\gamma^{-1}\).
+The substitution \(y=u+\gamma x\) gives
+\[
+  y-\gamma x=u,\qquad y/\gamma=x+tu .
+\]
+The polynomial \(x+tu\) gives \(x\) at \(t=0\).
+How do we make the substitution when \(u+\gamma x\) need not lie in \(Y\)?
+
+\begin{problem}\label{pr:lagrange}
+  For \(y\in Y\) write
+  \(\ell_y(z):=\prod_{y'\in Y\setminus\{y\}}\frac{z-y'}{y-y'}\).
+  Show that \(\sum_{y\in Y}\ell_y(z)y^j=z^j\) for \(0\le j<\ell_*\).
+\end{problem}
+
+Choose \(o\in S\) and write \(v(z):=(z^j)_{0\le j<d_*}\).
+Keep all old factors.  Replace the basis vector \(e_y\) of the shared label by
+\begin{equation}\label{eq:maps}
+  \begin{cases}
+    \displaystyle\sum_{u\in X}\ell_y(u+\gamma x)e_u &\text{at }o,\\
+    v(y-\gamma x)&\text{on } S\setminus\{o\},\\
+    v(y/\gamma)&\text{on } S'\setminus S .
+  \end{cases}
+\end{equation}
+
+\begin{problem}\label{pr:maps}
+  Prove that \eqref{eq:maps} defines local linear maps on the
+  grouped spaces, with arbitrary extensions on unused basis vectors.
+  Bound the degree in \(y\) of each coordinate of the product of the
+  new vectors on \(S'\setminus\{o\}\) by \((\lvert S'\rvert-1)(d_*-1)<\ell_*\).
+\end{problem}
+
+\begin{example}\label{eg:grid}
+  For this example take \(k=\mathbb{Q}\), \(r=2\), \(N=1\),
+  \(\lvert S\rvert=2\), \(\lvert S'\rvert=3\), \(X=\{0,1\}\)
+  and \(Y=\{0,\dots,7\}\).  Here \(v(z)=(1,z)\).
+  For \(x=u=1\), \(\gamma=8\), the product of the last coordinates
+  of the new vectors on \(S'\setminus\{o\}\) is
+  \((y-8)y/8\).  Interpolation at \(9\) gives \(9/8\).
+\end{example}
+
+\begin{problem}\label{pr:substitute}
+  Sum over \(y\), keeping each old term unchanged.  Show that for
+  each such term the coefficient of \(e_u\) at \(o\) in the new factors
+  is the tensor product of \(v(u)\) at each other point of \(S\) and
+  \(v(x+tu)\) at each point of \(S'\setminus S\).
+  Prove that the resulting array extends polynomially to \(t=0\).
+\end{problem}
+
+\begin{problem}\label{pr:recover}
+  Show that the vectors \(v(z)\), \(z\in X\), form a basis of
+  \(\overline{k}^{d_*}\).
+  Use a change of basis independent of \(t\) and append the copies
+  of \(f\) on \(S\) to prove \eqref{eq:deg}.  At each point of
+  \(S'\setminus S\) split the tuple decoded by \(\iota^{-1}\) using the
+  inverse of the regrouping \((\overline{k}^C)^{\otimes N}\to\overline{k}^{C^N}\)
+  taking a product of basis vectors to the basis vector of their tuple.
+\end{problem}
+
+\begin{problem}\label{pr:estimate}
+  Deduce from \eqref{eq:deg} for spectral \(Q\) that
+  \[
+    N(Q(U')-Q(U))\le
+    (w(S')-w(S))\log d_*+w(S')\log(1+\lvert S'\rvert).
+  \]
+  Divide by \(N\) and pass to the limit to obtain \eqref{eq:goal}
+  for all contexts with \(U,Q,w\) in place of \(T,p,W\).  Include the
+  geometric case, treating a planar singleton separately.
+  Deduce \eqref{eq:goal} by taking \(U:=T_k\)
+  padded to \(B:=F\cup S'\) with \(A_{\omega}:=1\).
+\end{problem}
+
+Problems~\ref{pr:local}, \ref{pr:plane} and~\ref{pr:estimate}
+give the upper bound of \cite[Lemma~6.1]{ERH} and the lower bound from forgetting.
+\begin{theorem}[Copy bound]\label{thm:copy}
+  Let \(Q\) be a spectral functional on a finite set \(B\) of at
+  least two points over a field \(k\), or a geometric tensor
+  functional over \(k\) on the plane, with \(w:=W\) in the latter
+  case.  Let \(U\) be a context over \(k\) on \(B\), where in the
+  planar case \(B\) is any finite set in the plane.
+  If \(\varnothing\ne S\subseteq S'\subseteq B\) and a value
+  \(f\colon E\to C\) of the context, with \(C\) finite nonempty,
+  is available throughout \(S\), then
+  \[
+    0\le Q(U[f@S'])-Q(U)\le(w(S')-w(S))\log\lvert C\rvert .
+  \]
+\end{theorem}
+
+\section{Destinations and intersections}\label{sec:intersection}
+
+Part~III needs the cost of a single residue copy.  Part~IV uses signals
+held on polytopes.  Can we insert copies at all vertices of a nonempty
+intersection of these polytopes without changing the value?
+
+For a signal \(f\) held in \(T\) throughout a finite nonempty
+\(S\subset\R^2\), finite \(C\supseteq f(E)\) and \(V\in\R^2\),
+take \(S':=S\cup\{V\}\) in \eqref{eq:goal} and omit the copies on
+\(S\setminus\{V\}\) (Problem~\ref{ex-pr:label-one-copy}).  With indices in \(C\),
+\[
+  0\le p(T[f@V])-p(T)\le\bigl(W(S\cup\{V\})-W(S)\bigr)\log\lvert C\rvert .
+\]
+For the data of Section~\ref{sec:context}, copy each \(x_i\bmod\alpha\)
+to \(V_i\) with all \(q\) indices to form \(T^{\mathrm{low}}\).
+For every geometric \(J\) over \(\mathbb{F}_q\), Definitions~\ref{ex-def:Tplus}
+and~\ref{ex-def:excess} and Problems~\ref{ex-pr:label-width-increase}
+and~\ref{ex-pr:label-telescope} give
+\[
+  b_i:=\bigl(W(U_i\cup\{V_i\})-W(U_i)\bigr)\log q,\qquad
+  0\le J(T^{\mathrm{low}})-J(T)\le\mathcal{B}_{\mathrm{low}}=\sum_{i\in I}b_i .
+\]
+To attain \(b_i\), take the product with an independent shared label
+\(a\in\{0,\dots,q-1\}\) on \(\operatorname{vert} U_i\cup\{O\}\)
+and copy \(a\bmod\alpha\) to \(V_i\).  This gives equality by product
+additivity and the shared label formula (Problem~\ref{ex-pr:label-sharp}).
+
+To bound the width of a union we can subtract the width of a common
+subset from the sum of the widths \cite[\S16.1.1]{ERH}.
+
+\begin{problem}\label{pr:submod}
+  Take \(B_0,S'\subseteq B\) in the spectral case and finite planar
+  \(B_0,S'\) in the geometric case.  Let \(\varnothing\ne S\subseteq B_0\cap S'\).
+  Apply Theorem~\ref{thm:copy} to a binary shared label on \(B_0\),
+  padded to \(B\) or \(B_0\cup S'\), respectively, to prove
+  \emph{submodularity on intersecting sets} \cite[(6.1)]{ERH},
+  \[
+    w(B_0\cup S')-w(B_0)\le w(S')-w(S).
+  \]
+\end{problem}
+
+\begin{problem}\label{pr:vertices}
+  Show that a polytope has finitely many vertices and is their convex hull.
+  Prove that a nonempty intersection of finitely many polytopes has
+  only finitely many vertices.
+\end{problem}
+
+\begin{problem}\label{pr:intersect}
+  Let \(U\) be a planar context and \(p\) geometric, both over \(k\).
+  For \(1\le i\le n\), \(n\ge1\), let \(f_i\colon E\to C_i\) be a value
+  available at every vertex of a polytope \(R_i\).  For arbitrary
+  finite \(F_i\subseteq R_i\), prove \(p\bigl(U[f_i@F_i]_{i=1}^n\bigr)=p(U)\)
+  for simultaneous copies.
+  If \(R:=\bigcap_{i=1}^n R_i\ne\varnothing\), deduce for every
+  \(g\colon\prod_i C_i\to C\) with \(C\) finite that after discarding
+  the auxiliary copies,
+  \[
+    p\bigl(U[(g\circ(f_1,\dots,f_n))@\operatorname{vert} R]\bigr)=p(U).
+  \]
+\end{problem}
+
+\begin{leanremark}
+  For the trivial absolute value,
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/SpectralPrice/Specialization.lean}{23}{\nolinkurl{Price.val_specialize}}
+  in \cite{OL} gives the inequality for polynomial specialization over
+  an infinite extension.  The upper bound for copies assumes local determination
+  on nonzero array entries in
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/SpectralPrice/Reveal.lean}{16}{\nolinkurl{Price.val_reveal}}
+  and on all terms in
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Marginal/LocalCost.lean}{23}{\nolinkurl{Price.cost_reveal}}.
+  The lower bound follows by forgetting the copies.
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall specialization (Problem~\ref{pr:specialize}) and the copy
+bound (Theorem~\ref{thm:copy}).
+Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-retain}
+  \emph{Reconstruct.}  Assuming the inequality for polynomial
+  specialization (Problem~\ref{pr:specialize}), reconstruct the proof
+  of the copy bound for a value in an alphabet of size \(r\), available
+  throughout \(\varnothing\ne S\subseteq S'\) and copied to \(S'\).
+  How does the label retained on \(S\) account for \(-w(S)\log r\) per factor?
+\end{problem}
+
+\begin{problem}\label{pr:back-cut}
+  \emph{Extreme case.}  For log rank with rows at \(1\) and columns
+  at \(2,3\), show that \(w(\{2,3\})=0\) but adjoining \(1\)
+  increases the width by one.  Does copying a bit shared by \(2,3\)
+  to \(1\) increase log rank by \(\log 2\)?
+\end{problem}
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:spectrum}}
+\begin{description}
+\item[\ref{pr:rank}] Block matrices and Kronecker products.
+\item[\ref{pr:bounds}] Extract one entry and expand in basis tensors.
+\item[\ref{pr:diagonal}] Compare \(r^j\) with neighboring powers of two.
+\end{description}
+
+\subsection*{\S\ref{sec:closure}}
+\begin{description}
+\item[\ref{pr:span}] Degree \(j\) monomials and linear forms annihilating the span.
+\item[\ref{pr:closure}] A basis of powers and the bound for ordinary sums.
+\item[\ref{pr:specialize}] Field extension and the root bound for polynomials.
+\end{description}
+
+\subsection*{\S\ref{sec:grid}}
+\begin{description}
+\item[\ref{pr:maps}] Work on each classical basis vector separately.
+\item[\ref{pr:substitute}] Lagrange interpolation in \(y\).
+\item[\ref{pr:recover}] The Vandermonde determinant.
+\end{description}
+
+\subsection*{\S\ref{sec:intersection}}
+\begin{description}
+\item[\ref{pr:vertices}] A minimal generating set.  Compare the positive
+  supports of convex representations in each polytope.
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-retain}] Interpolate a translation, set the reciprocal
+  parameter to zero and compare the two shared labels.
+\item[\ref{pr:back-cut}] Pad the original label at the row point, then
+  compare ranks after copying.
+\end{description}
+
+\begin{thebibliography}{Euclidean}
+\bibitem[Euclidean]{Euclidean} OpenAI, \emph{Euclidean geometry in the asymptotic spectrum of tensors}, preprint, 24~November 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[ERH]{ERH} OpenAI, \emph{The extended Riemann hypothesis for Dedekind zeta functions}, preprint, 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[Mi]{Mi} J.~S.~Milne, \emph{Fields and Galois Theory}, version 4.61, \url{https://www.jmilne.org/math/CourseNotes/FT461.pdf}.
+\bibitem[Mu]{Mu} J.~R.~Munkres, \emph{Topology}, 2nd ed., Prentice Hall, 2000.
+\bibitem[OL]{OL} OpenAI, Lean formalization accompanying [ERH], \url{https://github.com/openai/math/tree/0a7d702/lean}.
+\end{thebibliography}
+\end{document}

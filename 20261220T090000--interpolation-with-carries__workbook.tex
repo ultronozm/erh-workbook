@@ -1,1 +1,539 @@
-% placeholder: drafted next
+\documentclass[reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+\externaldocument[ts-]{20261215T015000--tensors-over-a-set__workbook}
+\externaldocument[gt-]{20261215T020000--geometric-tensor-functionals__workbook}
+\externaldocument[ex-]{20261215T030000--the-excess-per-output__workbook}
+\externaldocument[cl-]{20261220T030000--copying-a-common-label__workbook}
+\externaldocument[cf-]{20261220T040000--changing-the-field__workbook}
+\externaldocument[rv-]{20261220T060000--reading-a-finite-value__workbook}
+\externaldocument[cr-]{20261220T080000--combining-reads-of-zero-increment__workbook}
+
+\newcounter{chap}
+\input{chapters}\chapnumber{20261220T090000}
+\renewcommand{\thesection}{\thechap.\arabic{section}}
+\numberwithin{equation}{section}
+
+\theoremstyle{definition}
+\newtheorem{problem}{Problem}[section]
+\newtheorem{definition}{Definition}[section]
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{example}{Example}[section]
+\theoremstyle{remark}
+\newtheorem*{leanremark}{In the Lean formalization}
+\newcommand{\leansrc}[3]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1\#L#2}{#3}}
+\newcommand{\leanfile}[2]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}}
+
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\soft}{\operatorname{soft}}
+\setlength{\emergencystretch}{2em}
+
+\title{Interpolation with carries}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\refstepcounter{chap}\label{chap}
+
+\paragraph{Prerequisites.}
+Placed tensors, geometric tensor functionals and centered label
+tensors (Chapters~\ref{ts-chap}--\ref{ex-chap}), especially copying
+(Definition~\ref{ex-def:label-copying}), specialization
+(Chapter~\ref{cl-chap}) and elementary polynomial algebra.
+As the tensor exponent \(N\to\infty\), the prime \(q\), positive
+integer \(b\), tensors and lists of forms are fixed.
+
+\section{The cost of additional copies}\label{sec:cost}
+
+Write \(M:=\Z/q^b\).  For Part~IV, Chapter~\ref{cr-chap} bounds the
+increase in a geometric tensor functional from copying the summands
+of a third decomposition of \(z\in M\) after recording two
+\cite[proof of Theorem~6.6]{ERH}.  For each old term we sum over all
+choices in \(M\) of all but the last summand of the third decomposition.
+In each of the three nonempty lists the last summand is \(z\) minus
+the others.  Thus all summands are integer linear forms in \(z\) and
+the retained summands.  How large can the increase be when these
+variables satisfy relations?
+
+Write \(O:=(0,0)\), \(D:=(1,0)\).  Let \(J\) be any geometric tensor
+functional over \(\F_q\) (Definition~\ref{gt-def:gtf}).  It takes
+value \(-\infty\) at zero, is finite elsewhere, respects isomorphisms,
+adds on products, decreases weakly under restriction and scales by
+\(r\) under dilation by \(r>0\).  Direct sums on a finite nonempty
+set \(S\) containing the supports combine values by
+\(\soft_{W(S)}\) (Definitions~\ref{ts-def:directsum}
+and~\ref{ts-def:width}).
+
+\begin{definition}\label{def:copies}
+  Let \(E\) be a finite nonempty set and \(S\subset\R^2\) finite with
+  \(O\in S\).  For \(s\in S\) take \(\Phi_s\colon E\to B_s\) with
+  finite alphabet \(B_s\) and a nonzero finite-dimensional
+  \(\F_q\)-space \(V_s\).  As in Chapter~\ref{rv-chap}, take
+  \(T_{\omega}\in\bigotimes_{s\in S}V_s\) for \(\omega\in E\).
+  A \emph{context} is the tensor
+  \[
+    U_0:=\sum_{\omega\in E}
+    \left(\bigotimes_{s\in S}e_{\Phi_s(\omega)}\right)\otimes T_{\omega}
+  \]
+  with this presentation, regrouped into \(\F_q^{B_s}\otimes V_s\)
+  at \(s\).  Off \(S\) use singleton alphabets and pad by units
+  as needed (Definition~\ref{ex-def:label}).
+
+  A \emph{signal} is a map \(E\to B\) to a set \(B\).  A point \(s\)
+  \emph{holds} it if it factors through \(\Phi_s\)
+  (Definition~\ref{ex-def:label-holding}).  To \emph{copy}
+  \(f\colon E\to M\) at \(s\), append \(e_{f(\omega)}\in\F_q^M\)
+  there in each term.
+
+  Take \(x\colon E\to M^a\) for an integer \(a\ge1\) and two finite
+  lists, old and new, of pairs \((L,s)\) with \(s\in\R^2\) and
+  \(L\colon M^a\to M\), \(L(z):=\sum_{i=1}^a n_i z_i\), \(n_i\in\Z\).
+  Allow repetitions and empty lists.  Require \(\Phi_O\) injective,
+  \(U_0\ne0\) and \(L(x):=L\circ x\) held at \(s\) for each old pair.
+  Write \(U_1\) for \(U_0\) with \(L(x)\) copied at \(s\) for each new pair.
+
+  For comparison start with just \(\sum_{z\in M^a}e_z\) at \(O\).
+  Write \(F_0\) for this tensor with \(L(z)\) copied at \(s\) for
+  each old pair, and \(F_1\) for it with both lists copied.
+\end{definition}
+
+The \(q^b\) basis labels remain distinct over \(\F_q\).
+For given \(J\) and lists of pairs, what is the maximum increase
+over all such contexts and signals \(x\)?  Our goal is the
+\emph{marginal bound} \cite[Lemma~6.5]{ERH}
+\begin{equation}\label{eq:goal}
+  J(U_1)-J(U_0)\le J(F_1)-J(F_0).
+\end{equation}
+All four tensors are nonzero since sending appended basis vectors
+to \(1\) recovers the initial tensors.  Equality holds for the
+context \(F_0\) above with \(E=M^a\) and \(x=\mathrm{id}_{M^a}\).
+
+\begin{example}\label{eg:twice}
+  Take \(M=\Z/4\), \(a=1\), \(E=\{0,1,2\}\), \(x(\omega):=\omega\),
+  \(S=\{O,D\}\), \(B_O=E\), \(B_D=M\), \(\Phi_O=\mathrm{id}_E\),
+  \(\Phi_D=2x\) and all \(T_{\omega}\) units.  The old and new forms
+  on \(M\) are \(z\mapsto2z\) and \(z\mapsto z\), both at \(D\).
+  The rows of \(U_0\) are \(e_0,e_2,e_0\).  Those of \(U_1\) are
+  \(e_{(0,0)},e_{(2,1)},e_{(0,2)}\).  The extra row for \(z=3\)
+  is \(e_2\) in \(F_0\) and \(e_{(2,3)}\) in \(F_1\).
+  Ranks count distinct nonzero rows, which are standard basis vectors
+  (Problem~\ref{ex-pr:label-rank}).  At \(O,D\) a rank-\(r\) matrix
+  and the \(r\times r\) identity restrict to each other by row and
+  column reduction, so both have value \(\log r\) for \(r>0\)
+  (Theorem~\ref{gt-thm:two-points}, \cite[\S4.2]{ERH}).
+  Thus \eqref{eq:goal} reads \(\log(3/2)\le\log 2\).
+\end{example}
+
+\section{Reduction to polynomial substitution}\label{sec:reduction}
+
+To subtract \(J(F_0)\) in \eqref{eq:goal}, can we produce the new
+\(L(x)\) copies and keep the old \(L(u)\) copies for an
+\emph{independent} tuple \(u\) ranging over all of \(M^a\)
+for each \(\omega\in E\)?
+
+Pad with units to a common finite set, including \(O,D\) in our
+application.  Regroup legs by point in products.  A restriction acts
+by one linear map per point (Definitions~\ref{ts-def:xtensor}--\ref{ts-def:tensor-product}
+and~\ref{ts-def:placed}).  Choose bases in all local spaces and
+extend them to \(k:=\overline{\F}_q\), keeping all indices
+(Definition~\ref{ts-def:base-change}).
+
+As in Chapter~\ref{cl-chap}, write \(V\rightsquigarrow U\)
+(\emph{degeneration}) for placed tensors over \(\F_q\) if every
+polynomial over \(k\) in the entries vanishing on all restrictions
+of \(V_k\) in the spaces of \(U_k\) vanishes on \(U_k\).
+That chapter proves the following lemma using field extension
+from Chapter~\ref{cf-chap} \cite[Lemmas~2.1 and~2.3]{Euclidean}.
+
+\begin{lemma}[Specialization]\label{lem:specialize}
+  Let \(V,U\) be nonzero placed tensors over \(\F_q\), padded to a
+  common finite set of at least two points.  If \(V\rightsquigarrow U\)
+  then \(J(U)\le J(V)\) for every geometric \(J\) over \(\F_q\).
+  For \(V\rightsquigarrow U\) it suffices to give an array \(A(t)\)
+  in the spaces of \(U_k\) with entries in \(k[t]\) such that
+  \[
+    A(0)=U_k,\qquad A(t)\text{ is a restriction of }V_k
+    \quad(t\in k^{\times}).
+  \]
+\end{lemma}
+
+The local maps may have poles at zero.  Only the output entries
+need to be polynomials.
+
+\begin{problem}\label{pr:reduce}
+  Suppose that for one integer \(c\ge1\) and every \(N\ge1\) we have
+  \begin{equation}\label{eq:family}
+    U_0^{\otimes N}\otimes F_1^{\otimes(N+c)}
+    \rightsquigarrow U_1^{\otimes N}\otimes F_0^{\otimes N}.
+  \end{equation}
+  Deduce \eqref{eq:goal} with \(cJ(F_1)/N\) added on the right, and
+  hence \eqref{eq:goal}.
+\end{problem}
+
+\begin{example}\label{eg:scalar}
+  For \(b=1\) use the same integer coefficients to evaluate the
+  forms on \(k^a\).  Fix \(x,u\in k^a\).  For \(t\in k^{\times}\)
+  write \(\gamma:=t^{-1}\), \(y:=u+\gamma x\).  For an old pair
+  use \(L(y)\) and \(L(x)\) to recover \(L(y)-\gamma L(x)=L(u)\).
+  For a new pair use \(L(y)\) alone to form
+  \(tL(y)=L(x)+tL(u)\), a polynomial in \(t\) with constant term
+  \(L(x)\).
+\end{example}
+
+\section{Polynomial addition with carries}\label{sec:ghost}
+
+To adapt Example~\ref{eg:scalar} to \(b>1\) we must keep the carries.
+In \(\Z/4\) we have \(1+1=2\), whereas adding the binary digits
+separately modulo two gives zero.  To encode \(M^N\), can we give
+\(k^b\) a polynomial addition law with elements of order \(q^b\)?
+
+We require certain polynomials to turn sums into ordinary sums over
+\(\Z\).  Their triangular form will determine each coordinate in turn.
+
+\begin{definition}\label{def:ghost}
+  For \(b\)-tuples of indeterminates \(X,Y,Z\) write
+  \[
+    w_j(Z):=\sum_{i=0}^j q^i Z_i^{q^{j-i}}
+    \in\Z[Z_0,\ldots,Z_{b-1}]\qquad(0\le j<b).
+  \]
+  On any commutative ring \(R\) use the same notation for the
+  \emph{ghost components} \(w_j\colon R^b\to R\) given by evaluation.
+\end{definition}
+
+\begin{example}\label{eg:ghost}
+  For \(q=b=2\) we have \(w_0(Z)=Z_0\), \(w_1(Z)=Z_0^2+2Z_1\).
+  Over \(\Z\), requiring both components to add forces the second
+  coordinate of the sum of \(X,Y\) to contain \(-X_0Y_0\), from
+  the cross term in \((X_0+Y_0)^2\).
+\end{example}
+
+Let \(R\) be a polynomial ring over \(\Z\) in finitely many variables.
+Write \(\sigma\) for the endomorphism fixing integers and raising
+each variable to its \(q\)th power.
+
+\begin{problem}\label{pr:lift}
+  If \(A,B\in R\) and \(A\equiv B\pmod q\), then
+  \(A^{q^h}\equiv B^{q^h}\pmod{q^{h+1}}\) for every integer \(h\ge0\).
+\end{problem}
+
+\begin{problem}\label{pr:criterion}
+  Let \(d_0,\ldots,d_{b-1}\in R\).  Show that there exists
+  \(Z\in R^b\) with \(w_j(Z)=d_j\) for all \(j\) if and only if
+  \[
+    d_j\equiv\sigma(d_{j-1})\pmod{q^j}\qquad(1\le j<b).
+  \]
+  Prove also uniqueness.  As an intermediate step, prove
+  \(w_j(Z)-q^jZ_j\equiv\sigma(w_{j-1}(Z))\pmod{q^j}\)
+  for \(1\le j<b\).
+\end{problem}
+
+\begin{problem}\label{pr:add}
+  Show that \(w_j(X)+w_j(Y)\) and \(-w_j(X)\) are the ghost
+  components of tuples of integral polynomials.  Prove that over
+  every field these give an abelian group law with the zero tuple
+  as identity and the indicated inverse.
+\end{problem}
+
+\begin{definition}\label{def:witt}
+  For a field \(k'\) of characteristic \(q\), the additive group of
+  \emph{Witt vectors of length \(b\)} is \(W_b(k'):=(k')^b\) with the
+  operations of Problem~\ref{pr:add}.  Over any commutative ring
+  \(R\) write \([\gamma]Z:=(\gamma^{q^i}Z_i)_{0\le i<b}\)
+  for \(\gamma\in R\), \(Z\in R^b\).
+\end{definition}
+
+\begin{example}\label{eg:carry}
+  For \(q=b=2\), Example~\ref{eg:ghost} gives
+  \[
+    X+Y=(X_0+Y_0,X_1+Y_1+X_0Y_0).
+  \]
+  Thus \((1,0)+(1,0)=(0,1)\).  The second coordinate of
+  \([\gamma]Z\) is \(\gamma^2 Z_1\).
+\end{example}
+
+\begin{problem}\label{pr:scale}
+  Verify \(w_j([\gamma]Z)=\gamma^{q^j}w_j(Z)\) over the integers
+  with \(\gamma\) indeterminate.  Deduce that \([\gamma]\) is
+  additive on \(W_b(k')\) and commutes with integer linear forms.
+  For \(\gamma,\eta\in k'\) check \([\gamma][\eta]=[\gamma\eta]\)
+  and \([1]=\mathrm{id}\).
+\end{problem}
+
+\begin{problem}\label{pr:shift}
+  Write \(qZ\) for the sum of \(q\) copies of \(Z\) under the
+  polynomial law and \(Z':=(0,Z_0^q,\ldots,Z_{b-2}^q)\)
+  (just \((0)\) if \(b=1\)).  For indeterminate \(Z\) prove over
+  \(\Z\) that
+  \[
+    w_j(qZ)-w_j(Z')=q^{j+1}Z_j.
+  \]
+  Prove successively that \((qZ)_j\equiv Z'_j\pmod q\).
+  Thus \(qZ=Z'\) in \(W_b(k')\) and \((1,0,\ldots,0)\) has
+  order \(q^b\).
+\end{problem}
+
+\section{Encoding a sequence of residues}\label{sec:encoding}
+
+For \eqref{eq:family} we need one additive bijection for all
+components and forms.  How can we encode \(N\) values of one
+\(M\)-valued component by one Witt vector?
+
+\begin{problem}\label{pr:field}
+  For \(N\ge1\) show that \(k_N:=\{z\in k:z^{q^N}=z\}\) is a field
+  of size \(q^N\).  Write \(\Gamma_N:=W_b(k_N)\).  Prove
+  \(q^b\Gamma_N=0\) and show that the first coordinate induces an
+  isomorphism \(\Gamma_N/q\Gamma_N\to k_N\) of additive groups.
+\end{problem}
+
+\begin{problem}\label{pr:encode}
+  Regard \(\Gamma_N\) as an \(M\)-module by repeated addition.
+  Lift an \(\F_q\)-basis of \(k_N\) to \(\Gamma_N\).
+  Show that the lifts generate \(\Gamma_N\) over \(M\), hence give
+  an \(M\)-module isomorphism \(\iota_N\colon M^N\to\Gamma_N\).
+\end{problem}
+
+Choose one \(\iota_N\) for each \(N\).  Regroup and relabel by
+\[
+  (k^M)^{\otimes N}\longrightarrow k^{\Gamma_N},\qquad
+  e_{z_1}\otimes\cdots\otimes e_{z_N}\longmapsto
+  e_{\iota_N(z_1,\ldots,z_N)}.
+\]
+We want polynomial vectors convertible back to basis vectors on
+the grid \(\Gamma_N=k_N^b\).  For \(z\in W_b(k)\) write
+\[
+  D_N:=\{0,\ldots,q^N-1\}^b,\qquad
+  v_N(z):=\left(\prod_{i=0}^{b-1}z_i^{d_i}\right)_{d\in D_N}\in k^{D_N}.
+\]
+
+\begin{example}\label{eg:grid}
+  For \(q=b=2\), \(N=1\), send \(1\) to \((1,0)\).
+  The residues \(0,1,2,3\) correspond to \((0,0),(1,0),(0,1),(1,1)\)
+  by Example~\ref{eg:carry}.  In the order \(1,z_0,z_1,z_0z_1\) the
+  columns \(v_1(z)\) give
+  \[
+    \begin{pmatrix}
+      1&1&1&1\\0&1&0&1\\0&0&1&1\\0&0&0&1
+    \end{pmatrix}.
+  \]
+\end{example}
+
+\begin{problem}\label{pr:inverse}
+  Show that the columns \(v_N(z)\), \(z\in\Gamma_N\), form a basis
+  of \(k^{D_N}\) by writing their matrix in product orders, up to
+  row and column permutations, as a tensor product of \(b\) copies
+  of \((s^d)_{0\le d<q^N,\,s\in k_N}\).  Write
+  \(B_N\colon k^{D_N}\to k^{\Gamma_N}\) for the linear isomorphism
+  sending \(v_N(z)\) to \(e_z\).
+\end{problem}
+
+\section{Interpolating the copies}\label{sec:interpolate}
+
+To apply Problem~\ref{pr:reduce} we need \eqref{eq:family} with
+one \(c\) for all \(N\).  Can we make the substitution of
+Example~\ref{eg:scalar} using only local maps?
+
+Work over \(k\) with \(N,c\ge1\).  Retain the indices of
+\(U_0^{\otimes N}\) on the left.  For \(\boldsymbol{\omega}\in E^N\)
+compute \(X\in\Gamma_N^a\) at \(O\) from these indices by
+\[
+  X_i:=\iota_N\big((x_i(\omega_j))_{j=1}^N\big)\qquad(1\le i\le a).
+\]
+For each old pair encode the locally determined values
+\(L(x(\omega_j))\) to obtain \(L(X)\).  In \(F_1^{\otimes(N+c)}\)
+relabel each component at \(O\) and each copy by \(\iota_{N+c}\),
+giving \(y\in\Gamma_{N+c}^a\) and \(L(y)\) by additivity.
+
+For \(t\in k^{\times}\) write \(\gamma:=t^{-1}\).  We want to
+substitute \(y=u+[\gamma]X\) componentwise for \(u\in\Gamma_N^a\),
+then set \(t=0\) once the output is proved polynomial in \(t\).
+Act on grouped basis inputs, retaining the first factor.  At \(O\)
+use the same input for all replacements before dropping any index.
+Replace each copy \(e_{L(y)}\) at its point by
+\begin{equation}\label{eq:local}
+  \begin{cases}
+    v_N\big(L(y)-[\gamma]L(X)\big)&\text{for an old pair},\\
+    v_N\big([\gamma^{-1}]L(y)\big)&\text{for a new pair}.
+  \end{cases}
+\end{equation}
+Use Witt addition and inverses, with brackets as in Definition~\ref{def:witt}.
+
+\begin{problem}\label{pr:local}
+  Show that these replacements define local linear maps even for
+  several pairs at one point, leaving the \(T_{\omega}\) untouched.
+\end{problem}
+
+\begin{problem}\label{pr:degree}
+  Regard the \(ab\) scalar coordinates of \(y\) as indeterminates
+  over \(k\) before evaluating on the grid.  Show that each entry of
+  the tensor product of \eqref{eq:local} over all occurrences is a
+  polynomial of degree at most \(C(q^N-1)\) in each variable.
+  Give such a \(C\) depending only on \(q,b,a\) and the lists, using
+  the degrees of the coordinates of the arguments of \(v_N\) before
+  specializing \(X,\gamma\).  Count zero polynomials as having degree
+  zero for this bound.
+\end{problem}
+
+\begin{example}\label{eg:degree}
+  In Example~\ref{eg:twice} we have \(a=1\).  Write \(X=(X_0,X_1)\)
+  for the sole Witt vector and similarly for \(y,u\).
+  By Problem~\ref{pr:shift} and Example~\ref{eg:carry},
+  \(2y=(0,y_0^2)\) and \(-(0,r)=(0,r)\).  Thus the arguments of
+  \(v_N\) are \((0,y_0^2+\gamma^2X_0^2)\) and
+  \((\gamma^{-1}y_0,\gamma^{-2}y_1)\).
+  Each product entry has degrees at most \(3(2^N-1)\) in \(y_0\)
+  and \(2^N-1\) in \(y_1\).  Hence \(C=3\) suffices.
+\end{example}
+
+For product Lagrange interpolation it suffices to have
+\(C(q^N-1)<q^{N+c}\).  Choose an integer \(c\ge1\) with \(q^c>C\),
+for instance \(c=2\) in Example~\ref{eg:degree}.
+Write \(Y:=\Gamma_{N+c}^a\).  For \(y\in Y\) and \(z\in W_b(k)^a\) define
+the product of Lagrange polynomials
+\[
+  \ell_y(z):=\prod_h
+  \prod_{\substack{\alpha\in k_{N+c}\\\alpha\ne y_h}}
+  \frac{z_h-\alpha}{y_h-\alpha},
+\]
+where \(h\) runs through the \(ab\) scalar coordinates of the tuples.
+At \(O\) replace the independent central index by
+\begin{equation}\label{eq:center}
+  e_y\longmapsto
+  \sum_{u\in\Gamma_N^a}\ell_y(u+[\gamma]X)e_u .
+\end{equation}
+
+\begin{problem}\label{pr:substitute}
+  Check locality of \eqref{eq:center}, including when copies occur
+  at \(O\).  For each product entry \(f\) of Problem~\ref{pr:degree},
+  show that
+  \[
+    \sum_{y\in Y}\ell_y(z)f(y)=f(z)\qquad(z\in W_b(k)^a).
+  \]
+  Deduce that summing over \(y\) evaluates \eqref{eq:local} at
+  \(z=u+[\gamma]X\) even if \(k_N\not\subseteq k_{N+c}\).
+\end{problem}
+
+\begin{problem}\label{pr:cancel}
+  Show that after substitution the outputs for each old and each
+  new occurrence are, respectively,
+  \[
+    v_N(L(u)),\qquad v_N\big(L(X)+[t]L(u)\big).
+  \]
+  Conclude that the output array after summing over \(y\) is
+  polynomial in \(t\).  In Example~\ref{eg:degree} check that the
+  second coordinate of \([t]y\) becomes \(X_1+t u_0X_0+t^2u_1\).
+\end{problem}
+
+\begin{problem}\label{pr:separate}
+  Apply \(B_N\) at each occurrence.  At \(t=0\) show that the
+  old and new copies give \(L(u)\) and \(L(X)\), respectively.
+  Undo the relabelings of \(u\) and the copies, keeping the context
+  indices.  Regroup the sum over \(E^N\times(M^a)^N\) by point to
+  obtain \eqref{eq:family}.
+\end{problem}
+
+Problem~\ref{pr:separate} proves \cite[(6.3)]{ERH}.  Since the only
+assumptions on \(J\) are its axioms, Problem~\ref{pr:reduce} then
+gives \cite[Lemma~6.5]{ERH} for every geometric \(J\) over \(\F_q\).
+
+\begin{theorem}[Marginal bound]\label{thm:marginal}
+  Let \(q\) be prime and \(b\ge1\).  For all the data of
+  Definition~\ref{def:copies} and every geometric tensor functional
+  \(J\) over \(\F_q\),
+  \[
+    J(U_1)-J(U_0)\le J(F_1)-J(F_0).
+  \]
+\end{theorem}
+
+\begin{leanremark}
+  In \cite{OL},
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Marginal/WittPacking.lean}{128}{\nolinkurl{WittPacking.galois_pack}}
+  gives the additive encoding.
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Marginal/WittInterpolation.lean}{171}{\nolinkurl{WittPacking.interpolation}}
+  and
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Marginal/Interpolation.lean}{70}{\nolinkurl{Marginal.kernels}}
+  interpolate products of polynomials that test equality of encoded
+  labels on \(\Gamma_N\) at specialization, dispensing with \(B_N\).
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Marginal/Bound.lean}{161}{\nolinkurl{Marginal.bound}}
+  gives the comparison over any field of characteristic \(q\) in
+  the form \(J(U_1)\le J(U_0)+(J(F_1)-J(F_0))\).
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall the marginal bound (Theorem~\ref{thm:marginal}).
+Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-copies}
+  \emph{Reconstruct.}
+  Outline the proof of the marginal bound, given the common additive
+  encoding by Witt vectors at each length (Problem~\ref{pr:encode})
+  and polynomial specialization (Lemma~\ref{lem:specialize}).  Why
+  does a bounded number of additional independent tuples suffice?
+\end{problem}
+
+\begin{problem}\label{pr:back-carry}
+  \emph{Extreme case.}
+  When \(b=1\), what two scalar expressions give the arguments of
+  \(v_N\) after the substitution at the center?  For \(q=b=2\),
+  which term in the addition law prevents the same argument
+  from working separately on each digit?
+\end{problem}
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:reduction}}
+\begin{description}
+\item[\ref{pr:reduce}] Additivity on products.
+\end{description}
+
+\subsection*{\S\ref{sec:ghost}}
+\begin{description}
+\item[\ref{pr:lift}] The binomial theorem and induction.
+\item[\ref{pr:criterion}] Triangular recursion,
+  \(A^q\equiv\sigma(A)\pmod q\) and Problem~\ref{pr:lift}.
+\item[\ref{pr:add}] Uniqueness over the integral polynomial ring
+  before reduction.
+\item[\ref{pr:scale}] Compare the ghosts of two sums.
+\item[\ref{pr:shift}] Problem~\ref{pr:lift} for the earlier coordinates.
+\end{description}
+
+\subsection*{\S\ref{sec:encoding}}
+\begin{description}
+\item[\ref{pr:field}] The derivative and bijectivity of Frobenius
+  on a finite field.
+\item[\ref{pr:encode}] Successive reduction modulo \(q\), then cardinalities.
+\item[\ref{pr:inverse}] The one-variable root bound in each variable.
+\end{description}
+
+\subsection*{\S\ref{sec:interpolate}}
+\begin{description}
+\item[\ref{pr:local}] The basis indices at the specified point.
+\item[\ref{pr:degree}] Sum the degrees over coordinates and occurrences.
+\item[\ref{pr:substitute}] One-variable interpolation in succession.
+\item[\ref{pr:cancel}] Additivity and composition of the scalings.
+\item[\ref{pr:separate}] The full product \(E^N\times(M^a)^N\).
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-copies}] Retain the old forms of an independent tuple,
+  compare degrees with the larger grid size, then specialize.
+\item[\ref{pr:back-carry}] Translate the independent tuple, rescale
+  the new labels, then add two units in binary.
+\end{description}
+
+\begin{thebibliography}{Euclidean}
+\bibitem[ERH]{ERH} OpenAI, \emph{The extended Riemann hypothesis for Dedekind zeta functions}, preprint, 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[Euclidean]{Euclidean} OpenAI, \emph{Euclidean geometry in the asymptotic spectrum of tensors}, preprint, 24~November 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[OL]{OL} OpenAI, Lean formalization accompanying [ERH], \url{https://github.com/openai/math/tree/0a7d702/lean}.
+\end{thebibliography}
+
+\end{document}

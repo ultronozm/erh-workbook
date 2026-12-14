@@ -1,1 +1,428 @@
-% placeholder: drafted next
+\documentclass[reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+\externaldocument[ts-]{20261215T015000--tensors-over-a-set__workbook}
+\externaldocument[ex-]{20261215T030000--the-excess-per-output__workbook}
+\externaldocument[cl-]{20261220T030000--copying-a-common-label__workbook}
+\externaldocument[sc-]{20261220T050000--strict-spectral-comparison__workbook}
+
+\newcounter{chap}
+\input{chapters}\chapnumber{20261220T040000}
+\renewcommand{\thesection}{\thechap.\arabic{section}}
+\numberwithin{equation}{section}
+
+\theoremstyle{definition}
+\newtheorem{problem}{Problem}[section]
+\newtheorem{definition}{Definition}[section]
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{fact}{Fact}[section]
+\theoremstyle{definition}
+\newtheorem{example}{Example}[section]
+\theoremstyle{remark}
+\newtheorem*{leanremark}{In the Lean formalization}
+\newcommand{\leansrc}[3]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1\#L#2}{#3}}
+\newcommand{\leanfile}[2]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}}
+
+\newcommand{\res}{\operatorname{res}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\GHZ}{\mathrm{GHZ}}
+\setlength{\emergencystretch}{2em}
+
+\title{Changing the field}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\refstepcounter{chap}\label{chap}
+
+\paragraph{Prerequisites.}
+Tensors over a set (Chapter~\ref{ts-chap}), the section on spectral
+points in Chapter~\ref{cl-chap}, the product topology and compactness
+\cite[\S\S19, 26]{Mu}.
+
+Let \(k\subseteq k'\) be a field extension and \(B\) a finite set
+with \(\lvert B\rvert\ge2\).  Given a finite sum of tensors over \(k\)
+indexed by \(\omega\in E\) and a map \(f\colon E\to C\) with \(C\)
+finite and nonempty, a \emph{copy} of \(f\) at a point \(x\) appends
+\(e_{f(\omega)}\in k^C\) to term \(\omega\) at \(x\), grouping factors
+there (Definition~\ref{ex-def:label-copying} for centered label tensors).
+The bounds on the effect of copies used in Parts~III and~IV
+\cite[Lemmas~6.1 and~6.5]{ERH} are proved using interpolation grids
+that may be larger than \(k\).  We shall extend any spectral point
+on \(B\) over \(k\) to \(k'\), preserving its value on \emph{every}
+\(B\)-tensor over \(k\) after scalar extension.
+
+\section{Detecting failure of extension}\label{sec:separate}
+
+To compare powers of two tensors we recall the operations on \(B\).
+Pad \(B\)-tensors to \(B\) by adjoining the unit at each missing point.
+Write \(U\le V\) if \(U\) is a restriction of \(V\), obtained
+by applying one linear map at each point
+(Definitions~\ref{ts-def:xtensor} and~\ref{ts-def:restriction}).
+Products group the factors at each point, and \(\oplus_B\) gives the
+summands separate blocks at every point of \(B\)
+(Definitions~\ref{ts-def:tensor-product} and~\ref{ts-def:directsum}).
+Write \(T^j:=T^{\otimes j}\), with \(T^0:=1\).  Exponents of tensor
+powers are nonnegative integers, and numbers of summands in direct
+sums are positive integers.
+
+\begin{definition}[Recalled from Chapter~\ref{cl-chap}]\label{def:spectrum}
+  A \emph{spectral point} \(\chi\) assigns nonnegative real values
+  to \(B\)-tensors over \(k\) and satisfies, for all such \(U,V\),
+  \[
+    \begin{gathered}
+      \chi(0)=0,\quad\chi(1)=1,\quad
+      U\le V\Rightarrow\chi(U)\le\chi(V),\\
+      \chi(U\otimes V)=\chi(U)\chi(V),\qquad
+      \chi(U\oplus_B V)=\chi(U)+\chi(V).
+    \end{gathered}
+  \]
+  Write \(X_B(k)\) for the \emph{spectrum}, the set of such \(\chi\)
+  with the topology of pointwise convergence, using one coordinate
+  per array in \(\bigotimes_{b\in B}k^{n_b}\) for all integers \(n_b\ge1\).
+  Isomorphic tensors restrict to one another, so these coordinates
+  determine \(\chi\).  Write
+  \[
+    \res\colon X_B(k')\to X_B(k),\qquad \res(\chi')(T):=\chi'(T_{k'}).
+  \]
+  Under the isomorphism \(k^n\otimes_k k'\to(k')^n\),
+  \(e_i\otimes c\mapsto ce_i\), base change simply views the entries
+  in \(k'\).  It preserves restrictions
+  and commutes up to isomorphism with padding, products and direct
+  sums (Definition~\ref{ts-def:base-change} and
+  Problem~\ref{ts-pr:base-change}).  We say that \(\chi'\)
+  \emph{extends} \(\chi\) if \(\res(\chi')=\chi\).
+\end{definition}
+
+For any field \(k\) and finite \(B=B_1\sqcup B_2\) with both parts
+nonempty, write \(M(T)\) for the matrix of \(T\) padded to \(B\),
+with rows indexed by tuples of basis indices on \(B_1\) and columns
+by those on \(B_2\).  Chapter~\ref{cl-chap} proves
+\cite[\S2.1]{Euclidean}
+\[
+  \bigl(T\mapsto\operatorname{rank}_k M(T)\bigr)\in X_B(k).
+\]
+
+\begin{example}\label{eg:field}
+  On two points the minors show that matrix rank is unchanged by
+  field extension.  For interpolation there are only two choices of
+  \(t\in\F_2\).  Write \(\F_4:=\F_2[X]/(X^2+X+1)\) and let \(u\)
+  denote the class of \(X\).  The matrix with rows \((1,t,t^2)\) for
+  \(t=0,1,u\) has determinant \(u(u-1)=1\).
+\end{example}
+
+To apply strict comparison over \(k'\) we need two nonzero
+\(B\)-tensors \(U,V\) over \(k\).  If \(\chi\in X_B(k)\) has no
+extension, can we choose them so that \(\chi(U)>\chi(V)\) but
+\(\chi'(U_{k'})<\chi'(V_{k'})\) for every \(\chi'\in X_B(k')\)?
+
+To pass to finitely many tensors we use the following lemma,
+proved in Chapter~\ref{cl-chap} \cite[\S2.1]{Euclidean}.
+\begin{lemma}\label{lem:compact}
+  For every field \(k\) and finite \(B\) with \(\lvert B\rvert\ge2\),
+  \(X_B(k)\) is compact.
+\end{lemma}
+
+For this extension \(k\subseteq k'\), suppose for contradiction that
+\(\chi\in X_B(k)\) lies outside the image of \(\res\).  Retain this
+hypothesis and the choices made at each step through the two limits
+in the next section.
+
+\begin{problem}\label{pr:coordinates}
+  Show that \(\res\) is continuous and its image compact.  Show that
+  for some integer \(m\ge1\) and \(B\)-tensors \(T_1,\ldots,T_m\)
+  over \(k\) we have \(z(\chi)\notin Z\), where
+  \[
+    z\colon X_B(k)\to\mathbb{R}^m,\quad
+    z(\varphi):=(\varphi(T_i))_{i=1}^{m},\qquad
+    Z:=z(\res(X_B(k'))).
+  \]
+\end{problem}
+
+\begin{problem}\label{pr:polynomial}
+  With this choice, show that there are \(c\in\Q^m\) and \(b\in\Q\)
+  such that \(P(y):=\lVert y-c\rVert_2^2-b\), \(y\in\mathbb{R}^m\),
+  is negative at \(z(\chi)\) and strictly positive throughout \(Z\).
+\end{problem}
+
+\begin{problem}\label{pr:encode}
+  Show that there are nonzero \(B\)-tensors \(U,V\) over \(k\)
+  and an integer \(h\ge1\) such that
+  \(hP(z(\varphi))=\varphi(V)-\varphi(U)\) for every
+  \(\varphi\in X_B(k)\).  Deduce
+  \begin{equation}\label{eq:opposite}
+    \chi(U)>\chi(V),\qquad
+    \chi'(U_{k'})<\chi'(V_{k'})\quad(\chi'\in X_B(k')).
+  \end{equation}
+\end{problem}
+
+\section{Bringing a restriction back to the ground field}\label{sec:descent}
+
+To rule out \eqref{eq:opposite} we use strict comparison, proved in
+Chapter~\ref{sc-chap} without field change.  Write \(C T\) for the
+sum of \(C\ge1\) copies of \(T\) under \(\oplus_B\).
+
+\begin{theorem}[Strict spectral comparison {\cite[Lemma~2.2]{Euclidean}}]\label{thm:strict}
+  Over any field, let \(A,T\) be nonzero tensors on a finite set
+  \(B\) with \(\lvert B\rvert\ge2\).  If \(\varphi(A)<\varphi(T)\)
+  for every spectral point on \(B\) over that field, then
+  \[
+    A^j\le C T^j\quad(j\ge1)
+    \qquad\text{for some integer }C\ge1.
+  \]
+\end{theorem}
+
+Since \(k\to k'\) is injective, \(U_{k'},V_{k'}\) remain nonzero.
+By \eqref{eq:opposite}, Theorem~\ref{thm:strict} applied to these
+tensors gives one \(C\) for all \(j\ge1\).  For each \(j\ge1\)
+choose local matrices over \(k'\) in bases induced from \(k\)
+taking \((C V^j)_{k'}\) to \((U^j)_{k'}\).
+How can we bound \(\chi(U)\) using matrices over \(k\)?
+
+\begin{fact}[Nullstellensatz {\cite[Tags 00E0 and 00FV]{Stacks}}]\label{fact:finite}
+  Every nonzero finitely generated algebra over a field \(k\) has
+  a maximal ideal, and the residue field at any such ideal is a
+  finite extension of \(k\).
+\end{fact}
+
+\begin{problem}\label{pr:specialize}
+  For each \(j\ge1\), use Fact~\ref{fact:finite} to show that over
+  some finite extension \(k_j/k\) we still have
+  \((U^j)_{k_j}\le (C V^j)_{k_j}\).
+\end{problem}
+
+The degree \([k_j:k]\) may depend on \(j\).  We first see how it
+enters the number of terms in an ordinary sum, then remove it from
+the bound by taking a further power \(N\).  For each \(j\) it suffices
+to bound the number of terms independently of \(N\).
+
+\begin{problem}\label{pr:expand}
+  Let \(A,T\) be \(B\)-tensors over \(k\) with \(A_{k_j}\le T_{k_j}\).
+  Write \(d:=[k_j:k]\).  Express \(A\) as an ordinary sum in its
+  tensor space of at most \(d^{\lvert B\rvert}\) restrictions of \(T\) over \(k\).
+  In the basis \(1,u\) of Example~\ref{eg:field}, check that \(u^2\)
+  has constant coefficient~\(1\).
+\end{problem}
+
+For \(m\ge1\) arrays \(A_i\in\bigotimes_{b\in B}V_b\) in common
+spaces over \(k\), the \emph{folding} maps
+\(\bigoplus_{i=1}^m V_b\to V_b\), \((v_i)_i\mapsto\sum_i v_i\),
+give
+\[
+  \sum_{i=1}^m A_i\le\bigoplus_B A_i .
+\]
+
+\begin{problem}\label{pr:power}
+  For \(N\ge1\), take the \(N\)th power of the restriction in
+  Problem~\ref{pr:specialize}.  Show that the powered map can be
+  written using one matrix per point.  Deduce
+  \[
+    \chi(U)^{jN}\le [k_j:k]^{\lvert B\rvert} C^N\chi(V)^{jN}.
+  \]
+\end{problem}
+
+\begin{problem}\label{pr:limits}
+  Let \(N\to\infty\) with \(j\) fixed to obtain
+  \(\chi(U)^j\le C\chi(V)^j\).  Deduce \(\chi(U)\le\chi(V)\)
+  and hence a contradiction.
+\end{problem}
+
+Problems~\ref{pr:coordinates}--\ref{pr:limits} prove the extension
+used in Chapter~\ref{cl-chap} \cite[Lemma~2.3]{Euclidean}.
+\begin{theorem}[Changing the field]\label{thm:extension}
+  For any extension \(k\subseteq k'\), finite set \(B\) with
+  \(\lvert B\rvert\ge2\) and \(\chi\in X_B(k)\), there exists
+  \(\chi'\in X_B(k')\) such that
+  \[
+    \chi'(T_{k'})=\chi(T)\qquad
+    (T\text{ any }B\text{-tensor over }k).
+  \]
+\end{theorem}
+
+\section{Keeping only some points}\label{sec:subset}
+
+Let \(k\) be a field, \(B\) a finite set, \(S\subseteq B\) with
+\(\lvert S\rvert\ge2\), \(\chi\in X_B(k)\) and \(a\ge0\) real.
+Over a finite field \(\F_q\), Part~IV compares normalized logarithms
+on nonzero \(S\)-tensors \(T\) and on \(T\oplus_S1\) to prove proportionality
+\cite[proof of (16.2)]{ERH}.  For nonzero \(A\) on \(B\), extracting
+a nonzero entry and rescaling gives \(1\le A\), so \(\chi(A)\ge1\).
+
+\begin{definition}\label{def:subset}
+  For an \(S\)-tensor \(T\), write \(\iota T\) for the \(B\)-tensor
+  obtained by including its support in \(B\) and padding to \(B\).
+  Recall that the shared label \(\GHZ_S(r)\) is isomorphic to the
+  direct sum of \(r\ge1\) units on \(S\) (Definition~\ref{ts-def:directsum}).
+  Write
+  \[
+    \psi(T):=\chi(\iota T),\qquad
+    e:=\frac{\log\psi(\GHZ_S(2))}{\log 2}.
+  \]
+  Recall the \emph{spectral functional} \(Q\) of scale \(a\)
+  and its \emph{width} on \(S\) from Chapter~\ref{cl-chap}.
+  \[
+    Q(0):=-\infty,\quad Q(A):=a\log\chi(A)\ (A\ne0),\quad
+    w(S):=\frac{Q(\iota\GHZ_S(2))}{\log 2}=ae.
+  \]
+\end{definition}
+
+\begin{example}\label{eg:padding}
+  Take \(B:=\{1,2,3\}\), \(S:=\{1,2\}\).  For \(\chi\) take
+  matrix rank with rows indexed at \(3\) and columns at \(1,2\)
+  together.
+  Then \(\iota(1\oplus_S1)\) has the single row \((1,0,0,1)\)
+  and rank one, whereas \(1\oplus_B1\) has rank two.  Thus \(e=0\).
+  Taking rows at \(1\) and columns at \(2,3\) gives \(e=1\).
+\end{example}
+
+Additivity of \(\chi\) is given only for sums on \(B\).  For which
+\(t>0\) is \(T\mapsto\psi(T)^t\) additive under \(\oplus_S\)?
+
+\begin{problem}\label{pr:zero}
+  Show that any nonzero \(S\)-tensor \(T\) satisfies
+  \(T\le\GHZ_S(2)^n\) for some \(n\ge1\).
+  Deduce \(e\ge0\) and, if \(e=0\), that \(\psi(T)=1\)
+  for every such \(T\).
+\end{problem}
+
+To evaluate blocks of equal summands we use the shared label formula
+proved in Chapter~\ref{cl-chap} \cite[\S2.2]{Euclidean}.  For every
+field \(k\), finite \(B\), \(S\subseteq B\) of size at least two
+and \(\chi\in X_B(k)\), taking scale one gives
+\[
+  \log\psi(\GHZ_S(r))=e\log r,\qquad
+  \psi(\GHZ_S(r))=r^e\qquad(r\in\mathbb{Z},\ r\ge1).
+\]
+
+\begin{problem}\label{pr:blocks}
+  Here and in the next two problems let \(U,V\) be arbitrary
+  nonzero \(S\)-tensors and \(N\ge1\).
+  Expand \((U\oplus_S V)^N\) as a direct sum on \(S\) indexed by
+  \(\varepsilon\in\{0,1\}^N\), choosing \(U\) at \(1\) and \(V\)
+  at \(0\).  Write \(T_j\) for the direct sum on \(S\) of the terms
+  with \(\sum_i\varepsilon_i=j\).
+  Give the local isomorphisms and show that for \(j=0,\ldots,N\)
+  \[
+    T_j\cong U^j\otimes V^{N-j}\otimes\GHZ_S\biggl(\binom{N}{j}\biggr),
+    \qquad
+    \psi(T_j)=\binom{N}{j}^{e}\psi(U)^j\psi(V)^{N-j}.
+  \]
+  As a check, take \(B:=\{1,2\}\), \(S:=B\), \(\chi\) the matrix
+  rank and \(U,V\) the identity matrices of sizes two and one.
+  Verify that \(N=3\) gives ranks \(1,6,12,8\) for \(T_0,T_1,T_2,T_3\).
+\end{problem}
+
+\begin{problem}\label{pr:largest}
+  Write \(M_N:=\max_{0\le j\le N}\psi(T_j)\).  Prove
+  \[
+    M_N\le \psi(U\oplus_S V)^N\le(N+1)M_N.
+  \]
+\end{problem}
+
+\begin{problem}\label{pr:binomial}
+  For \(e>0\), compare \(M_N^{1/e}\) with the binomial expansion of
+  \((\psi(U)^{1/e}+\psi(V)^{1/e})^N\).  Deduce that \(\psi^{1/e}\)
+  is additive on direct sums on \(S\), including zero summands,
+  and verify the other spectral point axioms.
+  For any \(e\ge0\), show that additivity of \(\psi^t\) for \(t>0\)
+  forces \(et=1\).  Deduce that for \(T\ne0\), \(Q(\iota T)\) is
+  zero if \(w(S)=0\) and \(w(S)\log(\psi(T)^{1/e})\) otherwise,
+  allowing \(a=0\).
+\end{problem}
+
+Problems~\ref{pr:zero}--\ref{pr:binomial} give the normalization
+on subsets \cite[\S2.2]{Euclidean}.
+\begin{theorem}\label{thm:subset}
+  With the notation and hypotheses of Definition~\ref{def:subset},
+  if \(w(S)=0\), then \(Q(\iota T)=0\) for every nonzero
+  \(S\)-tensor \(T\).  If \(w(S)>0\), then
+  \(\chi_S:=\psi^{1/e}\) belongs to \(X_S(k)\) and
+  \[
+    Q(\iota T)=w(S)\log\chi_S(T)\qquad(T\ne0).
+  \]
+\end{theorem}
+
+\begin{leanremark}
+  In \cite{OL},
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/TensorRate/PriceImage.lean}{123}{\nolinkurl{Full.extension}}
+  gives Theorem~\ref{thm:extension} for any field embedding.
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/TensorRate/BaseChange.lean}{231}{\nolinkurl{widthScale}}
+  identifies spectral points on a finite set of at least two points
+  with rates of prescribed positive full width and gives zero rates
+  at full width zero.  Apply this to the rates restricted to \(S\).
+  Their full width is \(w(S)\), and they equal \(Q(\iota T)/\log 2\)
+  for \(T\ne0\) and zero at zero.
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall field extension (Theorem~\ref{thm:extension}) and normalization
+on subsets (Theorem~\ref{thm:subset}).
+Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-extension}
+  \emph{Reconstruct.}  Outline the proof that every spectral
+  point on a finite set of at least two points extends to any larger
+  field.  You may use compactness (Lemma~\ref{lem:compact}), strict
+  comparison (Theorem~\ref{thm:strict}) and the Nullstellensatz
+  (Fact~\ref{fact:finite}).
+\end{problem}
+
+\begin{problem}\label{pr:back-order}
+  \emph{Why this way?}  Suppose we first express \(U^j\) as the
+  ordinary sum in Problem~\ref{pr:expand}, then distribute its
+  \(N\)th power and bound each term separately.  What upper bound
+  on the number of terms replaces \([k_j:k]^{\lvert B\rvert}\)
+  in Problem~\ref{pr:power}?  Why might taking roots no longer suffice?
+\end{problem}
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:separate}}
+\begin{description}
+\item[\ref{pr:coordinates}] A basic open neighborhood in the product topology.
+\item[\ref{pr:polynomial}] Distance to a compact set and density of \(\Q^m\).
+\item[\ref{pr:encode}] Signed coefficients and a common unit summand.
+\end{description}
+
+\subsection*{\S\ref{sec:descent}}
+\begin{description}
+\item[\ref{pr:specialize}] The \(k\)-algebra generated by the matrix
+  entries and polynomial equations over \(k\).
+\item[\ref{pr:expand}] A basis of \(k_j\) over \(k\) starting with \(1\),
+  the coordinate of \(1\) after multiplication and scalar multiplication
+  at one point.
+\item[\ref{pr:power}] Regroup tensor products by point.
+\end{description}
+
+\subsection*{\S\ref{sec:subset}}
+\begin{description}
+\item[\ref{pr:zero}] A basis expansion and powers of two.
+\item[\ref{pr:blocks}] The distributive law at each point and permutations of factors.
+\item[\ref{pr:largest}] Block projections, local inclusions and folding on \(B\).
+\item[\ref{pr:binomial}] Root limits, mutual restriction for a zero
+  block and the sum of two units.
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-extension}] Separate finitely many values, encode the
+  signs by tensors, then descend the restrictions and take roots twice.
+\item[\ref{pr:back-order}] Count the independent basis choices,
+  then take roots and examine the dependence on \(j\).
+\end{description}
+
+\begin{thebibliography}{Euclidean}
+\bibitem[Euclidean]{Euclidean} OpenAI, \emph{Euclidean geometry in the asymptotic spectrum of tensors}, preprint, 24~November 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[ERH]{ERH} OpenAI, \emph{The extended Riemann hypothesis for Dedekind zeta functions}, preprint, 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[Mu]{Mu} J.~R.~Munkres, \emph{Topology}, second edition, Prentice Hall, 2000.
+\bibitem[OL]{OL} OpenAI, Lean formalization accompanying [ERH], \url{https://github.com/openai/math/tree/0a7d702/lean}.
+\bibitem[Stacks]{Stacks} The Stacks Project Authors, \emph{The Stacks Project}, \url{https://stacks.math.columbia.edu}.
+\end{thebibliography}
+\end{document}
