@@ -1,0 +1,560 @@
+\documentclass[reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+
+\newcounter{chap}
+\input{chapters}\chapnumber{20261215T040000}
+\renewcommand{\thesection}{\thechap.\arabic{section}}
+\numberwithin{equation}{section}
+
+\theoremstyle{definition}
+\newtheorem{problem}{Problem}[section]
+\newtheorem{definition}{Definition}[section]
+\theoremstyle{plain}
+\newtheorem{proposition}{Proposition}[section]
+\theoremstyle{remark}
+\newtheorem*{leanremark}{In the Lean formalization}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\M}{\mathcal{M}}
+\newcommand{\A}{\mathcal{A}}
+\newcommand{\spec}{\operatorname{spec}}
+\newcommand{\supp}{\operatorname{supp}}
+
+\setlength{\emergencystretch}{2em}
+
+\title{Momentum space and virtual spectral algebras}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\refstepcounter{chap}\label{chap}
+
+\paragraph{Prerequisites.}
+Product topology, closure and compactness, including Tychonoff's theorem
+\cite[\S\S14, 17--19, 21, 26--27 and Theorem~37.3]{Mu}, commutative
+algebra over a field (including polynomial division and the root bound)
+and valuations \cite[Chs.~II, III (\S\S1, 5), IV (\S1) and XII (\S4)]{La}.
+From Chapter~2, \emph{Placed tensors and geometric tensor functionals}, % check-numbers: ok (Part I brief): Chapter~2
+we recall the support function.
+
+\section{Valuations of product coefficients}\label{sec:valuation}
+
+Given the valuations of the coefficients of two polynomials over a
+valued field, what lower bound holds for the valuation of each
+coefficient of their product?
+Let \(F_1=\sum_i a_i T^i\) and \(F_2=\sum_j b_j T^j\) be polynomials
+over a field with additive valuation \(\nu\) in a totally ordered
+abelian group with \(+\infty\) adjoined as greatest element.
+Reversing the order in \cite[Ch.~XII, \S4]{La}, we have
+\(\nu(a)=+\infty\) exactly for \(a=0\),
+\(\nu(ab)=\nu(a)+\nu(b)\) for \(a,b\ne0\), and
+\(\nu(a+b)\ge\min(\nu(a),\nu(b))\).
+Write \([T^n]F\) for the coefficient of \(T^n\) (zero if absent)
+and \(\supp F:=\{n\in\Z_{\ge0}:[T^n]F\ne0\}\) for the support.
+
+\begin{problem}\label{pr:spectral-convolution}
+The coefficient identity \([T^n](F_1F_2)=\sum_{i+j=n}a_i b_j\) gives
+\begin{equation}\label{eq:valuation-convolution}
+  \nu([T^n](F_1F_2))\ge
+  \min_{\substack{i+j=n\\a_i b_j\ne 0}}
+     \bigl(\nu(a_i)+\nu(b_j)\bigr),
+  \qquad \min\varnothing=+\infty.
+\end{equation}
+For the checks take the \(3\)-adic valuation \(\nu_3\) on \(\Q\) with
+\(\nu_3(3)=1\).  For \(F=1+3T+T^2\), the contributions to \([T^2]F^2\)
+have valuations \(0,2,0\), and the coefficient is \(11\), of valuation
+\(0\).  At degree \(1\) of \((1+T)(1-T)\), the bound in
+\eqref{eq:valuation-convolution} is \(0\) and the valuation is \(+\infty\).
+\end{problem}
+
+\section{Momentum space}\label{sec:momentum}
+
+In \eqref{eq:valuation-convolution} the minimum runs over the finitely
+many pairs \((i,j)\) with \(i+j=n\) and \(a_i b_j\ne0\).  If exponents
+range over the plane with no support restriction, the pairs \((P_1,P_2)\)
+with \(P_1+P_2=P\) for fixed \(P\in\R^2\) form an unbounded set.
+Take \(P_1=(t,0)\), \(P_2=P-P_1\) and let \(t\to+\infty\).
+Can we compactify the plane so that every real linear functional
+extends continuously with values in \([-\infty,\infty]\)?
+When two planar summands and their sum converge in this compactification,
+what relation holds among the three limits?
+We follow \cite[Section~5.3]{ERH}.
+Write \((\R^2)^*\) for the real linear functionals on the plane and
+equip \([-\infty,\infty]\) with its order topology.
+
+\begin{definition}[Momentum space]\label{def:momenta}
+For \(P=(s,r)\in\R^2\) write \(s(P)=s\) and \(r(P)=r\), the
+horizontal and vertical coordinates.
+Write \(\M\) for the closure of the image of
+\[
+  \R^2\longrightarrow [-\infty,\infty]^{(\R^2)^*},
+  \qquad P\longmapsto\bigl(\ell(P)\bigr)_{\ell\in(\R^2)^*}
+\]
+in the product topology.  For \(u\in\R^2\) and \(P\in\M\), write
+\(u\cdot P\) for the coordinate indexed by the Euclidean inner
+product with \(u\).  We identify a planar point with its image
+and call every \(P\in\M\) a \emph{momentum}.
+Write \(D=(1,0)\) and \(O=(0,0)\), and denote
+the image of \(O\) by \(0\).  Thus \(s(P)=D\cdot P\) and
+\(r(P)=(0,1)\cdot P\) extend to \(\M\).
+\end{definition}
+
+At \(0\) every coordinate is zero.
+
+The order isomorphism \(x\mapsto x/(1+\lvert x\rvert)\),
+\(\pm\infty\mapsto\pm1\), identifies each factor with \([-1,1]\).
+By Tychonoff's theorem the product is compact.  It is Hausdorff
+(separate points in one coordinate), so \(\M\) is compact Hausdorff.
+
+\begin{problem}\label{pr:spectral-diagonals}
+For each \(c\in\R\), the path \((t,t+c)\) as \(t\to+\infty\) has a
+limit in \(\M\).  Its \((a,b)\) coordinate is \(+\infty\) for \(a+b>0\),
+\(-\infty\) for \(a+b<0\), and \(bc\) for \(a+b=0\).  In particular
+the limits for \(c=0\) and \(c=2\) are distinct despite having the
+same horizontal and vertical coordinates.
+\end{problem}
+
+\begin{problem}\label{pr:spectral-axes}
+The paths \((t,0)\) and \((0,t)\) as \(t\to+\infty\) have limits
+\(Q_s,Q_r\in\M\).  Their \((a,b)\) coordinates are the limits of
+\(at\) and \(bt\), respectively.  In particular
+\((s(Q_s),r(Q_s))=(+\infty,0)\) and
+\((s(Q_r),r(Q_r))=(0,+\infty)\).
+\end{problem}
+
+Let \(U\subset\R^2\) be a polytope, the convex hull of a nonempty
+finite set \(V\).  Choose \(V\) minimal under inclusion.
+By the argument in the preceding chapter under ``Labels at points,''
+\(V\) is the set of vertices of \(U\).  For planar \(P\), the maximum
+\(h_U(P)=\max_{u\in U}u\cdot P\) is attained on \(V\) by linearity.
+Thus we extend \(h_U\) to \(\M\) by
+\[
+  h_U(P)=\max_{u\in V}u\cdot P.
+\]
+For the segment \(U=[O,D]\), this is \(\max(0,s(P))\), which equals
+\(2\) at \((2,-1)\).
+
+\begin{problem}\label{pr:spectral-support}
+The extended \(h_U\) is continuous on \(\M\).  For \(U=[O,D]\)
+its values at \(Q_s\) and \(Q_r\) are \(+\infty\) and \(0\),
+respectively.
+\end{problem}
+
+For \(P_1,P_2,P\in\M\), the relation \(P=P_1+P_2\) means that
+\((P_1,P_2,P)\) lies in the closure in \(\M^3\) of
+\[
+  \{(P_1',P_2',P_1'+P_2'):P_1',P_2'\in\R^2\}.
+\]
+When this relation holds, we call the ordered pair \((P_1,P_2)\)
+a \emph{splitting} of \(P\).
+For planar summands the only possible sum is their ordinary sum,
+by continuity of real addition at finite values in every coordinate.
+For example, \(D=D+0\).
+
+\begin{problem}\label{pr:spectral-opposite}
+The path \((-t,0)\) as \(t\to+\infty\) has a limit \(Q_-\in\M\).
+For every \(a\in\R\) one has \((a,0)=Q_s+Q_-\) in the sense of
+this relation.  In particular \(0\) and \((1,0)\) are both possible sums.
+\end{problem}
+
+\begin{problem}\label{pr:spectral-horizontal}
+If \(P=P_1+P_2\) and neither \(s(P_i)\) is \(+\infty\), then
+\(s(P)=s(P_1)+s(P_2)\), with \(-\infty+a=-\infty\) for
+\(a\in[-\infty,\infty)\).  In particular real upper bounds
+\(s(P_i)\le b_i\) give \(s(P)\le b_1+b_2\).
+\end{problem}
+
+Let \(f(P)=u\cdot P+c\) be a nonconstant real affine function on the
+plane, so \(u\ne O\) and \(c\in\R\).  The same formula extends \(f\)
+to \(\M\), with addition of \(c\) leaving either infinity unchanged.
+An \emph{affine cut} consists of the sides \(C_-:=\{P\in\M:f(P)\le0\}\)
+and \(C_+:=\{P\in\M:f(P)\ge0\}\), closed by continuity of \(f\).
+For \(f=s-1\), the origin belongs just to
+\(C_-\), the point \((1,2)\) to both sides, and \(Q_s\) just to \(C_+\).
+
+\section{Virtual spectral algebras}\label{sec:spectral}
+
+Fix an integer \(m\ge1\).  Suppose each element \(x\) of an algebra
+has a function \(\tau(x,\cdot):\M\to\{0,\ldots,m\}\).
+Think of \(\tau(x,P)\) as analogous to \(\min(m,\nu([T^n]F))\)
+when the nonzero coefficients of the polynomial \(F\) have nonnegative
+integer valuations.  For elements \(x,y\) and \(P\in\M\), what lower
+bound for \(\tau(xy,P)\) does \eqref{eq:valuation-convolution} suggest
+if at each splitting \((P_1,P_2)\) of \(P\) we add \(\tau(x,P_1)\)
+and \(\tau(y,P_2)\) and cap the sum at \(m\)?
+At the splitting \(0=0+0\) the definition below uses the maximum
+of the two values in place of their sum.
+We call the levels \(1,\ldots,m\) \emph{tags}.  At \(P\) we say
+that \(x\) passes the first \(\tau(x,P)\) tags.
+
+\begin{definition}[Virtual spectral algebra, {\cite[Definition~5.1]{ERH}}]
+\label{def:vsa}
+Let \(k\) be a finite field of characteristic \(p\), \(E\) a finite
+nonempty set and \(m\ge1\) an integer.  Write \(k^E\) for the algebra
+of functions \(E\to k\) with pointwise operations.
+
+A virtual spectral algebra for \(k,E,m\) is a commutative unital
+\(k\)-algebra \(\A\), possibly zero, with a unital \(k\)-algebra map
+\(\iota:k^E\to\A\) and closed \emph{spectra}
+\[
+  \spec_1(x)\subseteq\cdots\subseteq\spec_m(x)\subseteq\M
+\]
+for each \(x\in\A\).  Call \(\spec_m(x)\) the \emph{last spectrum}.
+For \(P\in\M\), write \(\tau(x,P)\) for the largest tag \(1\le j\le m\)
+with \(P\notin\spec_j(x)\), or \(0\) if there is none.  By nesting,
+\(\tau(x,P)\) counts the tags passed, where for \(1\le j\le m\)
+\[
+  x\text{ passes tag }j\text{ at }P
+  \quad\Longleftrightarrow\quad P\notin\spec_j(x)
+  \quad\Longleftrightarrow\quad j\le\tau(x,P).
+\]
+Thus \(x\) fails tag \(j\) on \(\spec_j(x)\).  We require the following.
+\begin{itemize}
+\item[(V1)]
+For every \(x\in\A\), \(\spec_m(x)=\varnothing\) if and only if \(x=0\), and
+\(\spec_m(1)\subseteq\{0\}\).  For all \(x,y\in\A\),
+\(c\in k^{\times}\), and \(1\le j\le m\),
+\[
+  \spec_j(x+y)\subseteq\spec_j(x)\cup\spec_j(y),\qquad
+  \spec_j(cx)=\spec_j(x).
+\]
+\item[(V2)]
+For each splitting \((P_1,P_2)\), write \(\oplus\) for addition,
+or maximum if \(P_1=P_2=0\).
+For all \(x,y\in\A\) and \(P\in\M\),
+\begin{equation}\label{eq:spectral-product}
+  \tau(xy,P)\ge
+  \min\left\{m,\,
+    \min_{\substack{P=P_1+P_2\\
+      P_1\in\spec_m(x),\ P_2\in\spec_m(y)}}
+      \bigl(\tau(x,P_1)\oplus\tau(y,P_2)\bigr)\right\}.
+\end{equation}
+The inner minimum runs over \emph{splittings in the last spectra} of
+\(x,y\), with \(\min\varnothing=+\infty\).  In
+\eqref{eq:valuation-convolution} the supports play the role of the
+last spectra and the valuation that of \(\tau\), which equals \(m\)
+exactly off the last spectrum.
+
+\item[(V3)]
+For every affine cut \((C_-,C_+)\) there are \(k\)-linear maps
+\(\pi_-,\pi_+:\A\to\A\) whose sum is the identity on \(\A\), with
+\[
+  \spec_j(\pi_{\pm} x)\subseteq\spec_j(x)\cap C_{\pm}
+  \qquad(x\in\A,\ 1\le j\le m).
+\]
+\end{itemize}
+\end{definition}
+
+Take \(\A=k=\F_2\), \(E=\{e\}\), \(m=2\) and \(\iota(f)=f(e)\).
+Set \(\spec_j(0)=\varnothing\) and \(\spec_j(1)=\{0\}\) for \(j=1,2\).
+Then \(\tau(1,0)=0\) and \(\tau(1,D)=2\).
+For \(1\cdot1\), (V2) uses \(\max(0,0)=0\) at \(0=0+0\).
+For (V3) choose a sign \(\epsilon\) with \(0\in C_{\epsilon}\).
+Take \(\pi_{\epsilon}=\mathrm{id}_{\A}\) and the other map zero.
+
+\begin{problem}\label{pr:spectral-vone}
+In any virtual spectral algebra, for \(x,y\in\A\), \(P\in\M\),
+and \(1\le j\le m\), one has \(\spec_j(0)=\varnothing\) and
+\(\spec_j(-x)=\spec_j(x)\).  Moreover
+\(\tau(x+y,P)\ge\min(\tau(x,P),\tau(y,P))\).  In a nonzero algebra
+the last spectrum of any nonzero scalar is \(\{0\}\).
+\end{problem}
+
+\begin{problem}\label{pr:spectral-zero}
+For any \(k,E,m\) as in Definition~\ref{def:vsa}, the zero algebra
+with all spectra empty is a virtual spectral algebra.  Its only
+element passes all \(m\) tags at every momentum.
+\end{problem}
+
+\begin{problem}\label{pr:spectral-empty}
+Let \(x,y\) belong to a virtual spectral algebra for \(k,E,m\).
+If \(P\in\M\) has no splitting in the last spectra of \(x,y\),
+then \(\tau(xy,P)=m\).  In particular this
+happens at every \(P\) if one factor's last spectrum is empty.
+\end{problem}
+
+\begin{problem}\label{pr:spectral-truncated}
+For any \(k,E\) as in Definition~\ref{def:vsa} and \(e\in E\), take
+\(m=3\), \(\A=k[t]/(t^3)\) and \(\iota(f)=f(e)\) as a constant.
+For \(1\le j\le3\) set
+\[
+  \spec_j\Bigl(\sum_{a=0}^2 c_at^a\Bigr)
+    :=\{(a/3,0):0\le a<j,\ c_a\ne0\}.
+\]
+These data give a virtual spectral algebra with
+\(\tau(t,(1/3,0))=1\), \(\tau(t^2,(2/3,0))=2\) and \(\tau(t^3,D)=3\).
+\end{problem}
+
+\section{Adding tags to reach \texorpdfstring{\(s=1\)}{s=1}}
+\label{sec:spectral-frequency}
+
+Let \(m\ge2\) elements of a virtual spectral algebra for \(k,E,m\)
+each have last spectrum in \(\{P\in\M:s(P)\le1/m\}\) and pass tag
+\(1\) wherever \(s(P)=1/m\).  Does their product pass tag \(m\)
+wherever \(s(P)=1\)?  If we raise the upper bound on \(s(P)\) in each
+last spectrum to a real number \(\beta\) with \(1/m<\beta<1/(m-1)\),
+for what interval of values of \(s(P)\) does it suffice to require each
+factor to pass tag \(1\)?
+We call \(s(P)\) the \emph{frequency} of \(P\).
+As in \cite[Example~5.2]{ERH}, let \(m\ge 2\) be an integer and
+let \(\beta\) be real with \(1/m\le\beta<1/(m-1)\).
+Write \(\{s\le b\}:=\{P\in\M:s(P)\le b\}\) for real \(b\).
+Let \(x_1,\ldots,x_m\) belong to a virtual spectral algebra for
+\(k,E,m\).  Suppose that for each \(1\le i\le m\) and \(P\in\M\),
+\[
+  \spec_m(x_i)\subseteq\{s\le\beta\},\qquad
+  \tau(x_i,P)\ge 1\quad\text{if }1-(m-1)\beta\le s(P)\le\beta .
+\]
+For \(m=2\) and \(\beta=1/2\), the second condition concerns only \(s=1/2\).
+
+\begin{problem}\label{pr:spectral-half}
+Take \(m=2\) and \(\beta=1/2\).  At every \(P\in\M\) of frequency \(1\),
+each splitting \((P_1,P_2)\) in the last spectra of \(x_1,x_2\) has
+\(s(P_1)=s(P_2)=1/2\), and \(x_1x_2\) passes tag \(2\).
+\end{problem}
+
+Write \(w_j=x_1\cdots x_j\) for \(1\le j\le m\).
+
+\begin{problem}\label{pr:spectral-product-support}
+For every \(1\le j\le m\) one has
+\(\spec_m(w_j)\subseteq\{s\le j\beta\}\).
+\end{problem}
+
+\begin{problem}\label{pr:spectral-product-tag}
+For \(2\le j\le m\) and \(s(P)\ge 1-(m-j)\beta\), every splitting
+\((P_1,P_2)\) of \(P\) in the last spectra of \(w_{j-1}\)
+and \(x_j\) satisfies
+\[
+  s(P_1)\ge 1-(m-j+1)\beta>0,\qquad
+  0<1-(m-1)\beta\le s(P_2)\le\beta .
+\]
+For every \(1\le j\le m\), \(w_j\) passes tag \(j\) wherever
+\(s(P)\ge 1-(m-j)\beta\).
+\end{problem}
+
+Problems~\ref{pr:spectral-product-support} and~\ref{pr:spectral-product-tag}
+give the following proposition.
+
+\begin{proposition}\label{prop:spectral-frequency}
+Let \(m\ge 2\) be an integer and \(\beta\) a real number with
+\(1/m\le\beta<1/(m-1)\).  Suppose \(m\) elements
+of a virtual spectral algebra for \(k,E,m\) each have last spectrum in
+\(\{s\le\beta\}\) and pass tag \(1\) wherever
+\(1-(m-1)\beta\le s(P)\le\beta\).  Then their product passes tag \(m\)
+wherever \(s(P)=1\).
+\end{proposition}
+
+\section{Series with bounded digit sum}\label{sec:spectral-series}
+
+Fix a prime \(p\), \(k=E=\F_p\) and an integer \(m\ge1\).
+In any virtual spectral algebra for these
+\(k,E,m\), the pointwise identity \(f^p=f\) for \(f\in k^E\) implies
+\(z^p=z\) for \(z=\iota(f)\).  Does this force \(z\) to pass
+tag \(m\) wherever \(s(P)=1\)?
+
+Write \(S:=\{b/p^h:b,h\in\Z_{\ge0}\}\).  The \emph{digit sum} of
+\(\gamma=b/p^h\in S\) is the sum of the digits in its finite base-\(p\)
+expansion (empty for zero).  This is the digit sum of \(b\), unchanged
+on replacing \(b/p^h\) by \(pb/p^{h+1}\).  At \(p=2\),
+\(3/2=1+2^{-1}\) has digit sum \(2\).
+
+Write a family \((a_{\gamma})_{\gamma\in S}\in k^S\) as a formal
+series \(F=\sum_{\gamma\in S}a_{\gamma}t^{\gamma}\) with
+\([t^{\gamma}]F:=a_{\gamma}\).  As in \cite[Example~5.4]{ERH}, let
+\(\A\) consist of series with bounded digit sum on
+\(\supp F:=\{\gamma:a_{\gamma}\ne0\}\), the bound depending on \(F\).
+At \(p=2\), \(1+t^{1/2}+t\) has support \(\{0,1/2,1\}\) with bound \(1\).
+
+A \emph{carry} replaces \(p\) copies of \(p^i\), \(i\in\Z\), by \(p^{i+1}\).
+A reverse carry undoes this, for instance replacing \(1\) by \(1/2+1/2\) at \(p=2\).
+
+\begin{problem}\label{pr:spectral-carries}
+For a given \(\gamma\in S\) and integer \(B\ge 0\),
+there are only finitely many unordered representations of
+\(\gamma\) as a sum of at most \(B\) powers \(p^i\), \(i\in\Z\).
+The base-\(p\) expansion is reached from each representation
+by carries.  For \(p=2\), \(\gamma=1\), \(B=2\), the only
+representations are \(1\) and \(1/2+1/2\).
+\end{problem}
+
+\begin{problem}\label{pr:spectral-series-algebra}
+For \(F_1,\ldots,F_N\in\A\) with \(N\ge1\), only finitely many
+tuples in \(\supp F_1\times\cdots\times\supp F_N\) sum to a given
+exponent.  Coefficientwise addition and scalar
+multiplication, together with the product
+\[
+  [t^{\gamma}](F_1F_2)=
+   \sum_{\substack{\gamma_1+\gamma_2=\gamma\\
+                    \gamma_i\in\supp F_i\ (i=1,2)}}
+     [t^{\gamma_1}]F_1\,[t^{\gamma_2}]F_2,
+\]
+make \(\A\) a commutative unital \(k\)-algebra with constants
+supported at exponent \(0\).  Digit sum
+bounds \(B_1,B_2\) for the factors give bound \(B_1+B_2\) for the product.
+\end{problem}
+
+For \(F\in\A\) and \(1\le j\le m\), set
+\[
+  \spec_j(F)=\overline{\{(\gamma,0):\gamma\in\supp F\}}^{\,\M}.
+\]
+For example, \(\spec_j(1+t^{1/2}+t)=\{0,(1/2,0),D\}\) for every
+\(j\) over \(\F_2\).
+
+\begin{problem}\label{pr:spectral-series-vone}
+These spectra satisfy (V1), and \(\tau(F,P)\) equals \(0\) on
+\(\spec_m(F)\) and \(m\) elsewhere.
+\end{problem}
+
+\begin{problem}\label{pr:spectral-series-vtwo}
+For \(F_1,F_2\in\A\), the momenta admitting a splitting in their last
+spectra form a closed set containing every \((\gamma,0)\) with
+\(\gamma\in\supp(F_1F_2)\).  Deduce (V2).  At \((2,0)\), \(t\) passes
+all tags and \(t^2\) none.
+\end{problem}
+
+\begin{problem}\label{pr:spectral-series-vthree}
+For each affine cut \((C_-,C_+)\), let \(\pi_-\) retain the terms with
+\((\gamma,0)\in C_-\) and \(\pi_+\) the rest.  These maps satisfy (V3).
+For \(p=2\) and \(f=s-1/2\), they split \(1+t^{1/2}+t\) into
+\(1+t^{1/2}\) and \(t\).
+\end{problem}
+
+\begin{problem}\label{pr:spectral-frobenius}
+For every \(F=\sum_{\gamma} a_{\gamma} t^{\gamma}\in\A\),
+\[
+  F^p=\sum_{\gamma} a_{\gamma} t^{p\gamma}.
+\]
+In particular the series
+\(z:=\sum_{i\in\Z}t^{p^i}\) belongs to \(\A\) and satisfies \(z^p=z\).
+\end{problem}
+
+\begin{problem}\label{pr:spectral-evaluate}
+Evaluation identifies \(k[Z]/(Z^p-Z)\) with \(k^E\).
+Its inverse followed by \(Z\mapsto z\) gives a unital \(k\)-algebra
+map \(\iota:k^E\to\A\), making \(\A\) a virtual spectral algebra for
+\(k,E,m\).  The identity function maps to \(z\) with \(D\in\spec_j(z)\)
+for every \(1\le j\le m\).
+\end{problem}
+
+\begin{leanremark}
+In \texttt{Activation/Transfer/Defs.lean} \cite{OL},
+\texttt{Momentum} and \texttt{Momentum.SumsTo} give the closure of
+the plane and the addition relation.  \texttt{SpectralAlgebra}
+allows any field.  The map \(\iota:k^E\to\A\) is supplied separately
+in \texttt{CoreTest} (\texttt{Comparison/CoreTest.lean}).
+Lean takes \(\spec_0(x)=\varnothing\) and \(\spec_j(x)=\spec_m(x)\)
+for \(j>m\).  It allows \(m=0\), forcing the zero algebra, and
+constant affine functions in (V3).  The axiom
+\(\spec_j(cx)\subseteq\spec_j(x)\) gives equality for \(c\ne0\)
+by applying it to \(c^{-1}\) and \(cx\).
+For each integer \(j\ge0\), \texttt{SpectralAlgebra.Pass} at index \(j\)
+means \(P\notin\spec_j(x)\).
+For \(0\le j\le m\) passing is equivalent to \(j\le\tau(x,P)\)
+with \(\tau\) given by \texttt{SpectralAlgebra.tau}.
+If \(P\in\spec_j(xy)\), \texttt{SpectralAlgebra.product} gives a
+splitting \((P_1,P_2)\) and integers \(0\le a,b<j\) with
+\(P_1\in\spec_{a+1}(x)\), \(P_2\in\spec_{b+1}(y)\) and
+\(a+b<j\) unless \(P_1=P_2=0\).
+Thus the splitting lies in the last spectra and
+\(\tau(x,P_1)\oplus\tau(y,P_2)<j\)
+(\texttt{spec\_mul} in \texttt{Activation/Transfer/SpectralAlgebra.lean}).
+\end{leanremark}
+
+Chapter~5, \emph{The tag test and admissible families}, % check-numbers: ok (Part I brief): Chapter~5
+considers outputs \(y_j:E\to\mathcal{O}_K\), where \(E\) is a finite
+nonempty set and \(\mathcal{O}_K\) is the ring of integers of a number
+field \(K\).  For an automorphism
+\(g\) of \(K\) and a nonzero prime ideal \(v\) of \(\mathcal{O}_K\),
+write \(k=\mathcal{O}_K/v\) and \(f_j(e)=g(y_j(e))\bmod v\) for
+\(e\in E\).  In the series example the image of the identity function
+fails tag \(m\) at \(D\), where \(s(D)=1\).  The next chapter asks when,
+in every virtual spectral algebra for \(k,E,m\), bounds on
+\(\spec_1(\iota(f))\) and \(\spec_m(\iota(f))\) for selected functions
+\(f:E\to k\) force every \(\iota(f_j)\) to pass tag \(m\) wherever \(s(P)=1\)
+\cite[Definition~5.3]{ERH}.
+
+\section{Looking back}\label{sec:back}
+
+Recall momentum space (Definition~\ref{def:momenta}), virtual spectral
+algebras (Definition~\ref{def:vsa}) and the sufficient conditions in
+Proposition~\ref{prop:spectral-frequency} for a product of \(m\) factors
+to pass tag \(m\) wherever \(s(P)=1\).
+Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-spectral-frequency}
+\emph{Reconstruct.}  Let \(m\ge2\) and \(1/m\le\beta<1/(m-1)\).
+Suppose \(m\) elements of a virtual spectral algebra for \(k,E,m\) have last spectra
+in \(\{s\le\beta\}\).  To make their product pass tag \(m\) wherever
+\(s(P)=1\), why does it suffice that each factor pass tag \(1\)
+on \(1-(m-1)\beta\le s(P)\le\beta\)?
+You may look up Definition~\ref{def:vsa}.
+\end{problem}
+
+\begin{problem}\label{pr:back-spectral-origin}
+\emph{Why this way?}  Take \(\A=k=\F_2\), \(E=\{e\}\), \(m=2\),
+and the evaluation map.  For the unit let
+\(\spec_1(1)=\varnothing\) and \(\spec_2(1)=\{0\}\), with both spectra
+empty for \(0\).  These data satisfy Definition~\ref{def:vsa}, with
+\(\tau(1,0)=1\).  If \(\oplus\) at \(0=0+0\) were addition, then
+for every \(m\ge1\) every nonzero algebra satisfying the modified
+axioms would have \(\tau(1,0)=0\).
+You may look up Definition~\ref{def:vsa}.
+\end{problem}
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:momentum}}
+\begin{description}
+\item[\ref{pr:spectral-support}] Open rays.
+\item[\ref{pr:spectral-horizontal}] Horizontal projection to
+  \([-\infty,\infty]^3\).
+\end{description}
+
+\subsection*{\S\ref{sec:spectral}}
+\begin{description}
+\item[\ref{pr:spectral-truncated}] Coefficients below degree \(3\)
+  and coordinate projections.
+\end{description}
+
+\subsection*{\S\ref{sec:spectral-frequency}}
+\begin{description}
+\item[\ref{pr:spectral-product-support}] Problem~\ref{pr:spectral-horizontal}.
+\item[\ref{pr:spectral-product-tag}] Induction on \(j\).
+\end{description}
+
+\subsection*{\S\ref{sec:spectral-series}}
+\begin{description}
+\item[\ref{pr:spectral-carries}] Length change under a reverse carry.
+\item[\ref{pr:spectral-series-algebra}] Assignments of powers to factors.
+\item[\ref{pr:spectral-series-vtwo}] Compactness of \(\M^3\).
+\item[\ref{pr:spectral-frobenius}] Cyclic permutation of the
+  ordered \(p\)-tuples.
+\item[\ref{pr:spectral-evaluate}] Euclidean division and the root bound.
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-spectral-frequency}] Bound \(s\) on the last spectrum
+  of the product of the first \(j\) factors.  For \(1\le j<m\), consider
+  a splitting \(P=P_1+P_2\) in the last spectra of this product and
+  the product of the remaining \(m-j\) factors.  If \(s(P)=1\) and
+  \(s(P_2)\le(m-j)\beta\), how small can \(s(P_1)\) be?
+\item[\ref{pr:back-spectral-origin}] Choose a side containing \(0\).
+  Apply (V2) to \(1^2\).
+\end{description}
+
+\begin{thebibliography}{ERH}
+\bibitem[ERH]{ERH} OpenAI, \emph{The extended Riemann hypothesis for Dedekind zeta functions}, preprint, 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[La]{La} S.~Lang, \emph{Algebra}, rev.\ 3rd ed., Grad.\ Texts in Math.\ 211, Springer, 2002.
+\bibitem[Mu]{Mu} J.~R.~Munkres, \emph{Topology}, 2nd ed., Prentice Hall, 2000.
+\bibitem[OL]{OL} OpenAI, Lean formalization accompanying [ERH], \url{https://github.com/openai/math/tree/0a7d702/lean}.
+\end{thebibliography}
+
+\end{document}
