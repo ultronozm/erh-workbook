@@ -1,0 +1,559 @@
+\documentclass[reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+\externaldocument[ts-]{20261215T015000--tensors-over-a-set__workbook}
+\externaldocument[gt-]{20261215T020000--geometric-tensor-functionals__workbook}
+\externaldocument[ex-]{20261215T030000--the-excess-per-output__workbook}
+\externaldocument[rf-]{20261220T010000--reduction-at-a-finite-place__workbook}
+\externaldocument[zs-]{20261220T070000--the-zero-sum-tensor__workbook}
+
+\newcounter{chap}
+\input{chapters}\chapnumber{20261220T020000}
+\renewcommand{\thesection}{\thechap.\arabic{section}}
+\numberwithin{equation}{section}
+
+\theoremstyle{definition}
+\newtheorem{problem}{Problem}[section]
+\newtheorem{definition}{Definition}[section]
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{example}{Example}[section]
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newtheorem*{leanremark}{In the Lean formalization}
+\newcommand{\leansrc}[3]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1\#L#2}{#3}}
+\newcommand{\leanfile}[2]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\GHZ}{\mathrm{GHZ}}
+\newcommand{\soft}{\operatorname{soft}}
+\setlength{\emergencystretch}{2em}
+
+\title{Moving all the legs together}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\refstepcounter{chap}\label{chap}
+
+\paragraph{Prerequisites.}
+We use placed tensors (Chapter~\ref{ts-chap}), geometric tensor
+functionals (Chapter~\ref{gt-chap}) and the rules at a finite place
+(Chapter~\ref{rf-chap}).  In limits as the positive integer \(N\)
+tends to infinity, the functional, original tensor, placements and
+real parameters are fixed.
+
+\section{Two placements}\label{sec:placements}
+
+To construct a residue field functional for Part~III,
+Problem~\ref{rf-pr:rate} uses convexity along rays.  Parts~IV and~V
+also need convexity in several scales at once.
+
+Let \(Q\) be a geometric tensor functional \(p\) on placed tensors
+over a field \(k\), or a tensor functional \(\mathcal{P}\) at \((v,\beta)\)
+on placed arrays over a number field \(k=F\), with \(v\) finite
+and \(\beta>0\).
+Let \(T\ne0\) be an \(I\)-tensor over \(k\) with finite support \(I\),
+in specified bases at \(v\).  For a placement \(x\colon I\to\R^2\)
+write
+\(x_a:=x(a)\) and \(Q(T;x):=Q(x_*T)\), using the regrouping
+\[
+  \bigotimes_{a\in I}V_a\longrightarrow
+  \bigotimes_{z\in x(I)}\Bigl(\bigotimes_{x_a=z}V_a\Bigr)
+\]
+of the leg spaces by point (Definitions~\ref{ts-def:xtensor},
+\ref{ts-def:pushforward} and~\ref{ts-def:placed}).  At \(v\),
+\(x_*T\) denotes the array in product bases.
+
+For \(T\) an integral lift of a nonzero residue array in the same
+indices, \(\mathcal{P}(T;0x)=0\).  Definition~\ref{rf-def:residue} takes the
+right derivative of \(a\mapsto\mathcal{P}(T;ax)\) at \(a=0\)
+\cite[Lemma~4.3]{ERH}.
+
+For either \(Q\) and placements \(x,y\), is \(Q(T;(x+y)/2)\) at
+most the mean of \(Q(T;x)\) and \(Q(T;y)\)?  We seek \emph{joint
+  convexity} with the same fraction on every leg \cite[Lemma~4.4]{ERH}.
+\begin{equation}\label{eq:joint}
+  Q(T;(1-u)x+uy)\le (1-u)Q(T;x)+uQ(T;y)
+  \qquad(0\le u\le1).
+\end{equation}
+
+For a partition \((I_j)_{j\in J_0}\) of \(I\) and
+\(s\in[0,\infty)^{J_0}\), write \(x(s)_a:=s_jx_a\) for \(a\in I_j\).
+By linearity of \(s\mapsto x(s)\), \eqref{eq:joint} gives convexity
+of \(s\mapsto Q(T;x(s))\).  The proof of \cite[Theorem~6.3(4)]{ERH}
+uses this convexity and subtracts a linear function of the scales.
+
+\begin{definition}[Recalled]\label{def:rules}
+  By Definitions~\ref{gt-def:gtf} and~\ref{rf-def:local}
+  \cite[\S\S4.1--4.2]{ERH}, \(Q\) is real off zero and \(-\infty\)
+  at zero.  For \(U,V,U_1,\ldots,U_n\) in its domain, \(n\ge1\),
+  and finite nonempty \(S\subset\R^2\) containing all summand supports,
+  \[
+    Q(U\otimes V)=Q(U)+Q(V),\qquad
+    Q\Bigl(\bigoplus_S U_j\Bigr)=\soft_{W(S)}\bigl((Q(U_j))_{j=1}^n\bigr).
+  \]
+  Products regroup by point.  At \(v\) take product bases for
+  products and, for direct sums, disjoint basis blocks at every
+  point of \(S\) after padding
+  (Definitions~\ref{ts-def:tensor-product} and~\ref{ts-def:directsum}).
+  For \(\mu\) half arc length on the unit circle, \(w\ge0\) and
+  \(c\in(\R\cup\{-\infty\})^n\), recall (Definition~\ref{ts-def:width})
+  \[
+    W(S):=\int_{|P|=1}\max_{z\in S}z\cdot P\,d\mu(P),\qquad
+    \soft_w(c):=
+    \begin{cases}
+      w\log\sum_j\exp(c_j/w)&w>0,\\
+      \max_j c_j&w=0.
+    \end{cases}
+  \]
+  We use \(\log 0:=-\infty\) and \(\exp(-\infty):=0\).
+  \begin{itemize}
+  \item \(p\) is invariant under isomorphisms, cannot increase under
+    local linear maps (Definition~\ref{ts-def:restriction}) and
+    satisfies \(p(T;ax)=a\,p(T;x)\) for \(a>0\).
+  \item Padding by units, reordering legs with their points, grouping
+    factors at the same point and permuting basis indices separately
+    at each point preserve \(\mathcal{P}\).  Local matrices with entries
+    \(b\) satisfying \(|b|_v\le1\) cannot increase it, and
+    \(\mathcal{P}(cU)=\mathcal{P}(U)+\beta\log|c|_v\) for \(c\in F^{\times}\).
+  \end{itemize}
+\end{definition}
+
+The following estimates are proved in
+Problems~\ref{ts-pr:width-segment}, \ref{gt-pr:ghz-value},
+\ref{gt-pr:one-point}, \ref{gt-pr:movement} and~\ref{gt-pr:folding}
+for \(p\) and in Problems~\ref{rf-pr:collapse}, \ref{rf-pr:shared},
+\ref{rf-pr:movement} and~\ref{rf-pr:folding} for \(\mathcal{P}\)
+\cite[\S4.2, (4.1)--(4.2)]{ERH}.
+
+\begin{lemma}[Recalled]\label{lem:bounds}
+  For distinct \(z,z'\in\R^2\) and an integer \(r\ge1\), the wire
+  \(\GHZ_{\{z,z'\}}(r)\) is the identity matrix \(I_r\) placed at
+  \(z,z'\), of value
+  \(W(\{z,z'\})\log r=|z-z'|\log r\).
+  For \(T\ne0\) with leg dimensions \(r_a\) and placements \(x,y\),
+  \[
+    |Q(T;x)-Q(T;y)|\le\sum_{a\in I}|x_a-y_a|\log r_a,
+  \]
+  and for \(z\in\R^2\), writing \(T_j\) for the entries of \(T\),
+  \[
+    p(T;(z)_{a\in I})=0,\qquad
+    \mathcal{P}(T;(z)_{a\in I})=\beta\log\max_j|T_j|_v
+  \]
+  in the respective cases.  Let \(A,B\) have the same support and
+  spaces, with common bases throughout at a finite place.  For every
+  finite nonempty \(S\) containing that support, folding gives
+  \[
+    Q(A+B)\le\max\{Q(A),Q(B)\}+W(S)\log 2 .
+  \]
+\end{lemma}
+
+\begin{example}\label{eg:wire}
+  Move both legs of \(I_2\) from \(O:=(0,0)\) to \(D:=(1,0)\).
+  They coincide at the midpoint, giving value zero.  Independent
+  fair endpoint choices separate them half the time, giving mean
+  value \((\log 2)/2\).
+\end{example}
+
+\section{One moving leg}\label{sec:one}
+
+To prove the midpoint bound for one leg we add two tensors, each
+built from two wires and \(T^{\otimes N}\) with that leg at one endpoint.
+Folding on \(S\) costs at most \(W(S)\log 2/N\) per copy.
+Can we choose wire dimensions so that, after subtracting the value
+of a wire between the endpoints and dividing by \(N\), both summand
+bounds tend to the mean endpoint value?
+
+Let the leg have dimension \(r>1\), endpoints \(z_0,z_1\) at distance
+\(h>0\) and midpoint \(z_*:=(z_0+z_1)/2\).  Keep the other legs in
+place.  Write \(p_0,p_1,p_*\) for the respective values on \(T\),
+using subscripted \(p\) for either \(Q\).  In \(T^{\otimes N}\)
+regroup by leg.  Number the moving leg's product basis from \(1\)
+to \(d:=r^N\), choosing bases also in the geometric case.
+The two summands use the two orders of inserting and deleting an index in a subset.  The intermediate
+subset size determines a wire dimension
+\cite[Lemma~3.2 and Proposition~3.3]{Euclidean}.
+
+\begin{definition}\label{def:operators}
+  For integers \(0\le b\le d\), the \(k\)-space of \emph{degree \(b\)}
+  has basis \(e_C\) indexed by \(b\)-element subsets of
+  \(\{1,\ldots,d\}\).  On the direct sum define linear maps
+  \emph{insertion} \(L_i\) and \emph{deletion} \(D_i\) by adding
+  or removing \(i\in\{1,\ldots,d\}\), respectively.  Each sends
+  \(e_C\) to zero if \(C\) would be unchanged, and otherwise to
+  the new basis vector times
+  \((-1)^{|\{j\in C:j<i\}|}\).  The same rules give endomorphisms
+  of the free abelian group on all subsets.
+\end{definition}
+
+\begin{example}\label{eg:sign}
+  For \(d=2\) over \(\mathbb{Q}\),
+  \(D_1 L_2 e_{\{1\}}=-e_{\{2\}}\) and
+  \(L_2 D_1 e_{\{1\}}=e_{\{2\}}\).
+\end{example}
+
+\begin{problem}\label{pr:sign}
+  Prove over \(\Z\), hence also in characteristic two, that
+  \[
+    D_jL_i+L_iD_j=\mathbf{1}_{i=j}\,\mathrm{id}
+    \qquad(1\le i,j\le d).
+  \]
+\end{problem}
+
+Take an integer \(0<\ell<d\) and write
+\(R:=\binom{d}{\ell}\), \(R_{\pm}:=\binom{d}{\ell\pm1}\).
+After regrouping, write \(T^{\otimes N}=\sum_{j=1}^d U_j\otimes e_j\)
+with \emph{slices} \(U_j\) on the other legs.  We aim to recover
+\(U_i\otimes I_R\) as a sum of two slices.
+
+\begin{samepage}
+  Use the same numbered product basis for the output leg, with
+  index \(i\).  Adjoin two legs indexed by \(\ell\)-element subsets
+  in the same order.  The matrix unit in row \(H\), column \(C\) represents
+  \(e_H\otimes e_C\) at \(z_1,z_0\), respectively.  Define \(A,B\)
+  by their output slices, using the matrices on degree \(\ell\)
+  \[
+    A_i:=\sum_j U_j\otimes D_jL_i,\qquad
+    B_i:=\sum_j U_j\otimes L_iD_j .
+  \]
+  Write \(Q_*\) for evaluation with the output leg at \(z_*\).
+\end{samepage}
+
+\begin{example}\label{eg:slices}
+  Take \(T:=2e_1+3e_2\) in \(\mathbb{Q}^2\) and \(N=\ell=1\).
+  Then \(d=R=2\), \(R_-=R_+=1\).  In the order \(\{1\},\{2\}\)
+  the first slices are
+  \[
+    A_1=\begin{pmatrix}0&-3\\0&2\end{pmatrix},\qquad
+    B_1=\begin{pmatrix}2&3\\0&0\end{pmatrix}.
+  \]
+  Indeed \(L_1\) kills \(e_{\{1\}}\) and sends \(e_{\{2\}}\) to
+  \(e_{\{1,2\}}\), while \(D_je_{\{a\}}=\mathbf{1}_{a=j}e_{\varnothing}\).
+\end{example}
+
+\begin{problem}\label{pr:split}
+  Show that \(A_i+B_i=U_i\otimes I_R\) for every \(i\).
+  Deduce \(Q_*(A+B)=Np_*+h\log R\) by identifying the wire
+  between \(z_0\) and \(z_1\) in the sum.
+\end{problem}
+
+A wire supplies the same summation index at its two ends.
+In each row below, start with the power with its old index \(j\)
+at the endpoint marked \(D_j\).  Tensor it with two wires of the
+indicated dimensions, one on each half of the segment.
+\[
+  \begin{array}{c|ccccc}
+    &z_0&&z_*&&z_1\\ \hline
+    A&\text{column}&\xrightarrow{R}&L_i&\xrightarrow{R_+}&D_j\\
+    B&D_j&\xrightarrow{R_-}&L_i&\xrightarrow{R}&\text{row}
+  \end{array}
+\]
+
+\begin{problem}\label{pr:upper}
+  In row \(A\) index the wires by subsets \(C,C'\) of sizes
+  \(\ell,\ell+1\), respectively.  Show that the local maps
+  \[
+    e_C\otimes e_{C'}\longmapsto\sum_i(L_i)_{C'C}e_i,\qquad
+    e_j\otimes e_{C'}\longmapsto D_je_{C'}
+  \]
+  at \(z_*,z_1\) give \(A\).  Deduce
+  \(Q_*(A)\le Np_1+(h/2)\log(RR_+)\).
+\end{problem}
+
+\begin{problem}\label{pr:lower}
+  Give the local maps in row \(B\) and prove
+  \(Q_*(B)\le Np_0+(h/2)\log(R_-R)\).
+  Check that all maps in both rows have entries in \(\{0,1,-1\}\).
+\end{problem}
+
+Subtracting \(h\log R\) leaves wire costs depending only on
+\(R_{\pm}/R\).  What limits can \((h/N)\log(R_{\pm}/R)\) have?
+
+\begin{problem}\label{pr:degree}
+  For a real \(c\) with \(|c|\le h\log r\), choose the degree
+  \(\ell(N)\) as follows.  Write \(s:=c/(h\log r)\).
+  For \(s>0\) take \(\ell:=\lfloor d^{1-s}\rfloor\), for \(s<0\)
+  take \(d\) minus the choice for \(-s\), and for \(s=0\) take
+  \(\ell:=\lfloor d/2\rfloor\).  Check that \(s=1\) gives \(\ell=1\).
+  Prove the estimate \cite[(4.6)]{ERH}
+  \begin{equation}\label{eq:ratios}
+    \frac{h}{N}\log(R_{\pm}/R)=\pm c+o(1).
+  \end{equation}
+\end{problem}
+
+\begin{problem}\label{pr:balance}
+  With the degree of Problem~\ref{pr:degree}, fold \(A+B\) on a set
+  independent of \(N\).  Subtract the wire value and divide by \(N\)
+  to prove \(p_*\le\max\{p_1+c/2,p_0-c/2\}\).
+  Show that the choice \(c:=p_0-p_1\) is allowed and gives
+  \(p_*\le(p_0+p_1)/2\).
+\end{problem}
+
+\section{Several moving legs}\label{sec:several}
+
+To prove \eqref{eq:joint} at the midpoint we must remove the loss
+in Example~\ref{eg:wire}.  Number each leg's endpoints \(0,1\)
+in the order \(x,y\).  Count only legs with distinct endpoints
+and dimension greater than one, since moving a one-dimensional leg
+costs nothing (Lemma~\ref{lem:bounds}).
+Suppose the midpoint bound holds for fewer than \(M\) moves,
+\(M\ge2\).  For \(M\) moves distinguish the first, using
+\(r,z_0,z_1,h\) as before.  For \(\epsilon,\eta\in\{0,1\}\)
+write \(p_{\epsilon\eta}\) for the value with the first leg at
+\(z_{\epsilon}\) and all other moving legs at their ends numbered
+\(\eta\).  Write \(p_*\) for the value at all midpoints and
+\(\Gamma:=p_{01}+p_{10}-p_{00}-p_{11}\).
+In Example~\ref{eg:wire} the table is
+\(\left(\begin{smallmatrix}0&\log 2\\ \log 2&0\end{smallmatrix}\right)\)
+and \(\Gamma=2\log 2\).
+In bounding \(p_*\) by a weighted mean of the four values, can we
+halve the weights on the mixed entries \(p_{01},p_{10}\)?
+
+\begin{problem}\label{pr:four}
+  Average first in the distinguished leg, then in the other moving
+  legs together.  Obtain for \(t=1/4\) the bound \cite[(4.7)]{ERH}
+  \begin{equation}\label{eq:four}
+    p_*\le\tfrac{1}{2}(p_{00}+p_{11})+t\Gamma .
+  \end{equation}
+\end{problem}
+
+Assume \eqref{eq:four} for some \(0<t\le1/4\) for every nonzero
+tensor with \(M\) moves, arbitrary stationary legs and any choice
+of first moving leg.  We seek the same assertion for \(t/2\).
+In \eqref{eq:four} each mixed entry has weight \(t\).
+
+\begin{problem}\label{pr:choice}
+  If \(\Gamma\le0\), prove the assertion for \(t/2\).
+  If \(\Gamma>0\), show that
+  \(c:=\tfrac{1}{2}((p_{00}-p_{10})+(p_{01}-p_{11}))\)
+  satisfies \(|c|\le h\log r\) and
+  \(p_{11}+c=p_{01}-\Gamma/2\), \(p_{00}-c=p_{10}-\Gamma/2\).
+\end{problem}
+
+Suppose \(\Gamma>0\).  Form \(A,B\) on the first leg as in
+Section~\ref{sec:one}, using Problem~\ref{pr:degree} for this \(c\).
+Keep the arrays unchanged, with row at \(z_1\) and column at \(z_0\).
+The output leg replaces the first moving leg.  Group the \(N\)
+copies of each other leg.  For \(A\ne0\) write
+\[
+  a_{\epsilon\eta}:=\frac{Q_{\epsilon\eta}(A)-h\log R}{N},\qquad
+  a_*:=\frac{Q_*(A)-h\log R}{N},
+\]
+with placements as in \(p_{\epsilon\eta},p_*\), and similarly
+\(b_{\epsilon\eta},b_*\) for \(B\ne0\).  Omit zero summands.
+For each summand it suffices to bound its four normalized endpoint
+values by the corresponding \(p_{\epsilon\eta}\), saving \(\Gamma/2\)
+at one mixed entry up to \(o(1)\).
+
+\begin{problem}\label{pr:ordinary}
+  Use the original \(R\)-dimensional wire to show
+  \(a_{\epsilon\eta}\le p_{\epsilon\eta}\) and \(b_{\epsilon\eta}\le p_{\epsilon\eta}\).
+  For each endpoint of the first move give the block of the local
+  map from input \(j\) to output \(i\) and check that its entries
+  lie in \(\{0,1,-1\}\).
+\end{problem}
+
+\begin{problem}\label{pr:cross-a}
+  Keep the other moving legs at their ends numbered \(1\).
+  Produce \(A\) with the output leg at \(z_0\) from the power with
+  input leg at \(z_1\) and one wire of dimension \(R_+\) between
+  the endpoints.  Deduce
+  \[
+    a_{01}\le p_{11}+\frac{h}{N}\log(R_+/R)
+    =p_{01}-\Gamma/2+o(1).
+  \]
+\end{problem}
+
+\begin{problem}\label{pr:cross-b}
+  Keep the other moving legs at their ends numbered \(0\).
+  With the output leg at \(z_1\), use one wire of dimension \(R_-\)
+  and the input leg at \(z_0\) to prove
+  \[
+    b_{10}\le p_{00}+\frac{h}{N}\log(R_-/R)
+    =p_{10}-\Gamma/2+o(1).
+  \]
+\end{problem}
+
+\begin{problem}\label{pr:halve}
+  Check that the number of moves is still \(M\).  Before taking a
+  limit, apply \eqref{eq:four} to each nonzero summand.  Prove
+  that each of \(a_*,b_*\) that occurs is at most
+  \[
+    \tfrac{1}{2}(p_{00}+p_{11})+(t/2)\Gamma+o(1).
+  \]
+  Fold at the midpoint and deduce \eqref{eq:four} for \(t/2\).
+\end{problem}
+
+\begin{problem}\label{pr:iterate}
+  Iterate the halving to finish the induction.  Prove
+  \eqref{eq:joint} for dyadic fractions \(u\), then for every
+  \(u\in[0,1]\).  Explain why coincidences among the points of a
+  placement cause no exception in the local maps.
+\end{problem}
+
+\section{Translating and adding placements}\label{sec:add}
+
+Part~IV translates all the points of a configuration by a common vector
+and uses that the values of both functionals are unchanged
+\cite[\S7.5.1, proof of Lemma~7.9]{ERH}.  Keep \(Q,T,I\) as in
+Section~\ref{sec:placements} and let \(x,y\) be placements.  Does \(Q(T;x)\)
+change when we add the same vector to every position?
+
+\begin{problem}\label{pr:translate}
+  For any \(z\in\R^2\), show that
+  \(s\mapsto Q(T;(x_a+sz)_{a\in I})\) is bounded above on \(\R\)
+  by comparing with all legs at one of the translated points
+  when \(I\ne\varnothing\).  Deduce that common translations
+  preserve the value.
+\end{problem}
+
+Problems~\ref{pr:balance}, \ref{pr:four}--\ref{pr:iterate}
+and~\ref{pr:translate} give the following result
+\cite[\S4.2 and Lemma~4.4]{ERH}.
+
+\begin{theorem}[Joint convexity and translation invariance]\label{thm:joint}
+  Let \(Q\) be a geometric tensor functional over a field \(k\)
+  or a tensor functional at a finite place \(v\) of a number field
+  \(k\) with parameter \(\beta>0\).  For every finite leg set \(I\)
+  and nonzero tensor \(T\) over \(k\) on these legs, in specified
+  bases at a finite place, \(x\mapsto Q(T;x)\) is convex on
+  \((\R^2)^I\).  Moreover \(Q(T;(x_a+z)_{a\in I})=Q(T;x)\)
+  for every \(z\in\R^2\).
+\end{theorem}
+
+For the arithmetic bound in Part~III and the construction in Parts~V
+and~VI, Chapter~\ref{zs-chap} uses the following bound
+\cite[Theorem~6.3, lower bound for the baseline]{ERH}.  Besides a leg
+at the origin, let a nonzero tensor have, for each \(i=1,\ldots,n\),
+legs indexed by pairs \((b,c)\), with \(b\) a vertex of a polytope
+\(R_i\ni O\) and \(c\) a vertex of a polytope \(Z\ni O\)
+(Definition~\ref{ex-def:label-holding}).  Place each such leg at
+\(b+c\).  Is the geometric value at most the sum of the values for
+the placements \((b,c)\mapsto b\) and \((b,c)\mapsto c\)?
+
+\begin{example}\label{eg:scalar}
+  For any functional over \(\mathbb{Q}\) at \(2\) with \(\beta=1\)
+  \cite[Theorem~4.2]{ERH}, take \(T:=2e_1\) on one leg of dimension
+  one.  For any \(x,y\),
+  \(\mathcal{P}(T;x+y)=-\log 2>-2\log 2=\mathcal{P}(T;x)+\mathcal{P}(T;y)\).
+\end{example}
+
+\begin{problem}\label{pr:add}
+  For a geometric tensor functional \(p\) and any placements \(x,y\),
+  prove
+  \[
+    p(T;x+y)\le p(T;x)+p(T;y).
+  \]
+\end{problem}
+
+\begin{remark}
+  Part~VIII applies the argument of this chapter to functionals on
+  other spaces.  For that purpose we record that the proof of joint
+  convexity in Theorem~\ref{thm:joint} used finiteness off zero,
+  value \(-\infty\) at zero, padding and regrouping, product additivity,
+  monotonicity for local matrices with entries \(0,1,-1\), the wire
+  value and a bound
+  for folding two terms with an additive constant depending only
+  on the set of points.  Indeed, to move
+  a leg of dimension \(r\) from \(z\) to \(z'\ne z\), adjoin an
+  \(r\)-dimensional wire between them and apply
+  \(e_i\otimes e_j\mapsto\mathbf{1}_{i=j}\) to the leg and the wire
+  end at the starting point (Problem~\ref{ts-pr:wire-move}).
+  In either direction this costs at most the wire value
+  \(|z-z'|\log r\) (Lemma~\ref{lem:bounds}).
+  Translation invariance also used the value at coincident points,
+  and subadditivity used homogeneity.
+\end{remark}
+
+\begin{leanremark}
+  In \cite{OL},
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Price/Joint/Exterior.lean}{111}{\nolinkurl{anticommutator}}
+  gives the identity of Problem~\ref{pr:sign} on each positive degree.
+  For each \(N\ge1\) and \(|c|<h\log r\),
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Price/Joint/Exterior.lean}{142}{\nolinkurl{exists_level}}
+  gives both bounds \((h/N)\log(R_{\pm}/R)\le\pm c\) for a
+  separate choice of \(1\le\ell<d\).  Take \(\ell\) to maximize
+  \(h\log\binom{d}{\ell}-Nc\ell\) over integers \(0\le\ell\le d\).
+  The halving in
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Price/Joint/Coupling.lean}{104}{\nolinkurl{Splits.joint}}
+  works directly at any common fraction \(0\le u\le1\), as used in
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Price/Joint/Split.lean}{275}{\nolinkurl{real_between}}.
+  The scalar law uses the trivial absolute value for \(p\) and
+  \(|\cdot|_v^{\beta}\) for \(\mathcal{P}\).  The real value
+  agrees with \(Q\) off zero and is zero at the zero array.
+  For nonzero arrays,
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Price/Joint/Convex.lean}{21}{\nolinkurl{convexOn_real}}
+  gives joint convexity in the plane and
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Price/Joint/Convex.lean}{59}{\nolinkurl{translation}}
+  gives invariance under a common translation.
+\end{leanremark}
+
+\pagebreak[2]
+\section{Looking back}\label{sec:back}
+
+Recall joint convexity and translation invariance (Theorem~\ref{thm:joint}).
+Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-adjacent}
+  \emph{Reconstruct.}  Outline the proof of joint midpoint convexity
+  from the wire, movement and folding bounds (Lemma~\ref{lem:bounds}).
+  If the auxiliary wire is indexed by subsets of size \(\ell\),
+  why use both adjacent degrees?  How does one halve
+  the weight on the two mixed choices of endpoints?
+  You may look up Definition~\ref{def:operators}.
+\end{problem}
+
+\begin{problem}\label{pr:back-wire}
+  \emph{Why this way?}  Both legs of \(I_r\), \(r>1\), move from
+  \(O=(0,0)\) to \(D=(1,0)\).  Show that the midpoint value is zero
+  but independent fair endpoint choices give mean \((\log r)/2\).
+  Which mixed entry has a better upper bound in each order of
+  insertion and deletion?  Starting with weight \(1/4\) on each
+  mixed entry, show that after \(n\) halvings, \(n\) a nonnegative
+  integer, the upper bound is \(2^{-n-1}\log r\).
+\end{problem}
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:one}}
+\begin{description}
+\item[\ref{pr:sign}] Compare the two signs when \(i\ne j\).
+\item[\ref{pr:lower}] Use the entries of \(D_j\) with the column
+  as an output.
+\item[\ref{pr:degree}] Take ratios of consecutive binomial coefficients.
+\item[\ref{pr:balance}] Include both endpoints in the set for folding.
+\end{description}
+
+\subsection*{\S\ref{sec:several}}
+\begin{description}
+\item[\ref{pr:ordinary}] Transpose each block \(D_jL_i\) or \(L_iD_j\)
+  at the column end.
+\item[\ref{pr:cross-a}] Use the matrix product with the intermediate
+  subset as the wire index.
+\item[\ref{pr:halve}] Write the four weights in \eqref{eq:four}.
+\item[\ref{pr:iterate}] Use continuity from movement.
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-adjacent}] Split a power times a wire, balance
+  the two bounds, then repeat the split on the first moving leg.
+\item[\ref{pr:back-wire}] Tabulate the four distances, then track
+  the weights on the nonzero entries.
+\end{description}
+
+\enlargethispage{\baselineskip}
+\begin{thebibliography}{ERH}
+\bibitem[Euclidean]{Euclidean} OpenAI, \emph{Euclidean geometry in the asymptotic spectrum of tensors}, preprint, 24~November 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[ERH]{ERH} OpenAI, \emph{The extended Riemann hypothesis for Dedekind zeta functions}, preprint, 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[OL]{OL} OpenAI, Lean formalization accompanying [ERH], \url{https://github.com/openai/math/tree/0a7d702/lean}.
+\end{thebibliography}
+
+\end{document}

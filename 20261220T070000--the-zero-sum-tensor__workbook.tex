@@ -1,0 +1,495 @@
+\documentclass[reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+\externaldocument[ts-]{20261215T015000--tensors-over-a-set__workbook}
+\externaldocument[gt-]{20261215T020000--geometric-tensor-functionals__workbook}
+\externaldocument[ex-]{20261215T030000--the-excess-per-output__workbook}
+\externaldocument[ml-]{20261220T020000--moving-all-the-legs-together__workbook}
+\externaldocument[cl-]{20261220T030000--copying-a-common-label__workbook}
+\externaldocument[rv-]{20261220T060000--reading-a-finite-value__workbook}
+
+\newcounter{chap}
+\input{chapters}\chapnumber{20261220T070000}
+\renewcommand{\thesection}{\thechap.\arabic{section}}
+\numberwithin{equation}{section}
+
+\theoremstyle{definition}
+\newtheorem{problem}{Problem}[section]
+\newtheorem{definition}{Definition}[section]
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}{Lemma}[section]
+\theoremstyle{definition}
+\newtheorem{example}{Example}[section]
+\theoremstyle{remark}
+\newtheorem*{leanremark}{In the Lean formalization}
+\newcommand{\leansrc}[3]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1\#L#2}{#3}}
+\newcommand{\leanfile}[2]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\GHZ}{\mathrm{GHZ}}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\vertices}{\operatorname{vert}}
+\setlength{\emergencystretch}{2em}
+
+\title{The zero-sum tensor}
+\author{}
+\date{}
+
+\newcommand{\at}{\mathbin{\text{@}}}
+\begin{document}
+\maketitle
+\refstepcounter{chap}\label{chap}
+
+\paragraph{Prerequisites.}
+We use placed tensors (Chapter~\ref{ts-chap}), geometric tensor
+functionals (Chapter~\ref{gt-chap}) and centered label tensors
+(Chapter~\ref{ex-chap}).  We recall the inputs from
+Chapters~\ref{ml-chap}, \ref{cl-chap} and~\ref{rv-chap} where they enter.
+
+\section{The value for sum zero}\label{sec:target}
+
+Let \(k\) be a field and \(p\) a geometric tensor functional over \(k\).
+A \emph{polytope} is the convex hull of a nonempty finite set in
+\(\R^2\).  The \emph{vertices} of a polytope \(U\) are its extreme
+points.  For \(V:=\vertices U\), the set of vertices, we have
+(Definition~\ref{ex-def:label-holding} and the paragraph following it)
+\[
+  0<\lvert V\rvert<\infty,\qquad \conv V=U,\qquad
+  \conv F=U\ \Longrightarrow\ V\subseteq F
+  \quad(F\subset\R^2\text{ finite}).
+\]
+Let \(M\) be a finite abelian group, written additively, and
+\(R=(R_1,\ldots,R_{\ell})\) a list of \(\ell\ge1\) polytopes containing
+\(O:=(0,0)\).  For nonempty compact \(U\subset\R^2\) and finite
+nonempty \(S\subset\R^2\), recall the support function and width
+(Definition~\ref{ts-def:width}, Problem~\ref{ts-pr:width-hull}),
+with \(\mu\) half arc length on the unit circle,
+\[
+  h_U(P):=\max_{z\in U}z\cdot P\quad(P\in\R^2),\qquad
+  W(U):=\int h_U\,d\mu,\qquad
+  W(\conv S)=W(S).
+\]
+
+In Parts~IV--VI a \emph{read} of \(a\in M\) sums over all ordered
+\(\ell\)-tuples in \(M\) with sum \(a\).  In each term we record the
+tuple at \(O\) and copy its \(i\)-th entry at every vertex of \(R_i\).
+These points may coincide.  Even reading zero can increase the value
+of \(p\).  From the increase for each read, Part~IV subtracts the
+value of reading zero over the unit at \(O\) \cite[\S8.3.1]{ERH}.
+How does this value depend on \(M\)?
+
+\begin{definition}[Zero-sum tensor]\label{def:zero-sum}
+  Recall the \emph{zero-sum tensor} \(Z(R;M)\) from
+  Definition~\ref{rv-def:read} \cite[Definition~6.2]{ERH}.  Its labels are
+  \[
+    \omega=(u_1,\ldots,u_{\ell})\in E:=
+    \{u\in M^{\ell}:\textstyle\sum_i u_i=0\}.
+  \]
+  Sum over \(E\), placing \(e_{\omega}\in\Z^{M^{\ell}}\) at \(O\)
+  and copying each \emph{share} \(u_i\) on \(R_i\), that is,
+  appending \(e_{u_i}\) in the basis indexed by \(M\) at each vertex
+  of \(R_i\).
+  Group all factors at each point in the product basis.
+  The \emph{baseline} is \(B_p(R;M):=p(Z(R;M))\).  We evaluate
+  centered label tensors after base change from \(\Z\) to \(k\)
+  (Definitions~\ref{ex-def:label}, \ref{ex-def:label-copying}
+  and~\ref{ts-def:base-change}).
+\end{definition}
+
+\begin{example}\label{eg:two-points}
+  Take \(M:=\Z/2\), \(D:=(1,0)\), \(R:=([O,D],\{O\},\{O\})\).
+  With nonzero rows at \(O\) ordered by \(000,011,101,110\), enlarging
+  \(R_2\) to \([O,D]\) changes the columns at \(D\) from \(u_1\) to
+  \((u_1,u_2)\).  Ordering columns lexicographically and omitting
+  zero rows gives
+  \[
+    \left(\begin{smallmatrix}1&0\\1&0\\0&1\\0&1\end{smallmatrix}\right)
+    \qquad\text{and}\qquad
+    \left(\begin{smallmatrix}1&0&0&0\\0&1&0&0\\0&0&1&0\\0&0&0&1\end{smallmatrix}\right).
+  \]
+  For a nonzero matrix \(N\) over \(k\) at \(O,D\),
+  Theorem~\ref{gt-thm:two-points} gives
+  \[
+    p(N)=\log\operatorname{rank}_k N.
+  \]
+  The baselines are \(\log 2\) and \(\log 4\).
+\end{example}
+
+Write \(h_i:=h_{R_i}\) and abbreviate \(B(R):=B_p(R;M)\).
+Our goal is \(B(R)=C(R)\), where
+\[
+  C(R):=(\log\lvert M\rvert)\int
+  \Bigl(\sum_{i=1}^{\ell}h_i-\min_{1\le i\le\ell}h_i\Bigr)\,d\mu .
+\]
+Only the order of \(M\) enters this formula.  In bounding the excess
+per output \(e(T)\) (Definition~\ref{ex-def:excess}), Part~V cancels
+the same sum of three-share baselines in the lower bound for \(J(T^+)\)
+and the upper bound for \(H(T)\), where \(J,H\) are geometric tensor
+functionals over \(\mathbb{F}_q,K\), respectively
+\cite[proof of Proposition~14.3]{ERH}.
+
+For the lower bound \(B(R)\ge C(R)\) we first add a common polytope
+to every entry, then replace the entries one by one by their common
+convex hull.
+We bound each increase in \(B\) by that in \(C\) and use equality
+at the end.  For the upper bound we separate the last share and
+induct on \(\ell\).
+
+Recall the rules for placed tensors \(T,T'\) over \(k\)
+(Definition~\ref{gt-def:gtf}, \cite[\S4.2]{ERH}).  Products regroup
+the factors at each point and restrictions apply a linear map at each
+point after padding by units
+(Definitions~\ref{ts-def:xtensor}--\ref{ts-def:tensor-product}).
+The value is real off zero and \(-\infty\) at zero.  For
+\(d_a(z):=az\) with \(a>0\),
+\[
+  \begin{gathered}
+    p(T\otimes T')=p(T)+p(T'),\qquad p((d_a)_*T)=a\,p(T),\\
+    T'\cong T\ \Longrightarrow\ p(T')=p(T),\qquad
+    T'\text{ a restriction of }T\ \Longrightarrow\ p(T')\le p(T).
+  \end{gathered}
+\]
+For finite nonempty \(S\subset\R^2\) and finite nonempty \(F\),
+the direct sum rule gives (Definition~\ref{ts-def:directsum},
+Problem~\ref{gt-pr:ghz-value})
+\[
+  \GHZ_S(F):=\sum_{a\in F}\bigotimes_{z\in S}e_a,\qquad
+  p\bigl(\GHZ_S(F)\bigr)=W(S)\log\lvert F\rvert .
+\]
+
+\begin{problem}\label{pr:equal}
+  For \(R_1=\cdots=R_{\ell}=U\), give restrictions in both directions
+  between \(Z(R;M)\) and the shared label \(\GHZ_{\{O\}\cup\vertices U}(E)\).
+  Deduce \(B(R)=C(R)=(\ell-1)W(U)\log\lvert M\rvert\), including
+  \(B(R)=0\) for \(\ell=1\).
+\end{problem}
+
+\section{Adding one polytope to every entry}\label{sec:add}
+
+For the lower bound we will add the same polytope to every entry
+to control the support functions of intersections.  Can this increase
+\(B-C\)?
+
+For polytopes \(U,V\) containing \(O\) write
+\[
+  U+V:=\{u+v:u\in U,\ v\in V\},\qquad U\vee V:=\conv(U\cup V)
+\]
+for their \emph{Minkowski sum} and the convex hull of their union.
+For a polytope \(Z\) containing \(O\), write \(R+Z:=(R_i+Z)_{i=1}^{\ell}\).
+
+\begin{example}\label{eg:square}
+  For \(U=[O,(1,0)]\) and \(V=[O,(0,1)]\), \(U+V\) is the unit
+  square and \(U\vee V\) is the part of this square with \(x+y\le1\).
+  At \(P=(1,1)\), \(\min(h_U,h_V)(P)=1\) while \(h_{U\cap V}(P)=0\).
+\end{example}
+
+\begin{problem}\label{pr:sums}
+  Show that \(U+V=\conv\{u+v:u\in\vertices U,\ v\in\vertices V\}\)
+  and that \(h_{U+V}=h_U+h_V\), \(h_{U\vee V}=\max(h_U,h_V)\).
+\end{problem}
+
+\begin{problem}\label{pr:add-c}
+  Prove \(C(R+Z)-C(R)=(\ell-1)W(Z)\log\lvert M\rvert\).
+\end{problem}
+
+For a centered label tensor \(T\) on a label set \(E\), write
+\(\Phi_z\colon E\to B_z\) for the index at \(z\), with \(B_z\) a
+singleton off the support.  A \emph{signal} is a map \(f\colon E\to F\).
+The point \(z\) \emph{holds} \(f\) in \(T\) if
+(Definitions~\ref{ex-def:label} and~\ref{ex-def:label-holding})
+\[
+  \Phi_z(\omega)=\Phi_z(\omega')\quad\Longrightarrow\quad
+  f(\omega)=f(\omega')\qquad(\omega,\omega'\in E).
+\]
+We use Lemma~\ref{ex-lem:label-copy-bound}, proved as a special case
+of Theorem~\ref{cl-thm:copy} \cite[Lemma~6.1]{ERH}.
+
+\begin{lemma}[Copy bound]\label{lem:copy}
+  Let \(T\) be a centered label tensor and \(f\) a signal in a finite
+  nonempty alphabet \(F\), held at all points of a finite nonempty
+  \(S\subset\R^2\).  For finite \(S'\supseteq S\), write \(T[f\at S']\)
+  for \(T\) with copies of \(f\) at all points of \(S'\), indexed by \(F\).
+  Then
+  \[
+    0\le p(T[f\at S'])-p(T)\le(W(S')-W(S))\log\lvert F\rvert .
+  \]
+\end{lemma}
+
+Under the hypotheses of Lemma~\ref{lem:copy} we may insert any
+finite number of copies of \(f\) in \(\conv S\) without changing \(p\).
+For finite \(A\subseteq\conv S\) take \(S':=S\cup A\), so
+\(W(S')=W(S)\).  Forget surplus copies by sending each basis
+vector to \(1\), and repeat for multiplicities.
+
+The addition inequality of Problem~\ref{ml-pr:add} follows from dilation
+by two and joint convexity at the midpoint \cite[\S4.2 and Lemma~4.4]{ERH}.
+
+\begin{lemma}[Addition of placements]\label{lem:placement}
+  Let \(t\) be a nonzero tensor over \(k\) on a finite leg set \(A\)
+  with support \(A\).  For a placement \(x\colon A\to\R^2\) write
+  \(p(t;x):=p(x_*t)\), using the regrouping along \(x\)
+  (Definitions~\ref{ts-def:pushforward} and~\ref{ts-def:placed}).
+  For any two placements \(x,y\),
+  \[
+    p(t;x+y)=2p\bigl(t;(x+y)/2\bigr)\le p(t;x)+p(t;y).
+  \]
+\end{lemma}
+
+\begin{problem}\label{pr:add-b}
+  Keep the leg for \(\omega\) at \(O\).  For each \(i\) place a leg
+  carrying \(u_i\) at \(v+z\) for each pair
+  \((v,z)\in\vertices R_i\times\vertices Z\).  Show that the value is
+  \(B(R+Z)\).  By considering the placements at \(v\) and at \(z\), prove
+  \[
+    B(R+Z)-B(R)\le(\ell-1)W(Z)\log\lvert M\rvert .
+  \]
+\end{problem}
+
+\section{Minima of support functions}\label{sec:min}
+
+For \(\ell\ge2\), all but one share of a zero-sum tuple determine
+the missing one.
+For the copy bound we will use the intersection of the polytopes of
+those other shares.  What common Minkowski summand can we add to
+the polytopes so that the support function of their intersection
+equals the minimum of their support functions?
+
+\begin{problem}\label{pr:difference}
+  Show that any nonempty finite minimum of support functions of
+  polytopes containing \(O\) has the form \(h_{A_+}-h_{A_-}\) for two
+  such polytopes.  In Example~\ref{eg:square} take \(A_+:=U+V\),
+  \(A_-:=U\vee V\).
+\end{problem}
+
+Write \(R_*:=\conv(\bigcup_i R_i)\) and \(R^{(j)}\) for the list
+obtained by replacing the first \(j\) entries of \(R\) by \(R_*\),
+\(0\le j\le\ell\).
+
+\begin{problem}\label{pr:common}
+  For each nonempty sublist of each \(R^{(j)}\), choose a representation
+  as in Problem~\ref{pr:difference}.  Take \(Z\) to be the sum of all
+  the polytopes \(A_-\) so obtained, with repetitions.  Prove that in
+  every \(R^{(j)}+Z\) the minimum for each nonempty sublist is the
+  support function of a polytope containing \(O\).
+\end{problem}
+
+\begin{problem}\label{pr:intersection}
+  For polytopes \(U,V\), prove \(U\subseteq V\) if and only if
+  \(h_U\le h_V\), by separating a point of \(U\setminus V\) from \(V\)
+  using a nearest point of \(V\).  Deduce that if
+  \(\min_i h_{U_i}=h_A\) for a nonempty finite list of polytopes
+  and a polytope \(A\), then \(A=\bigcap_i U_i\).
+\end{problem}
+
+\section{The lower bound}\label{sec:lower}
+
+Assume \(\ell\ge2\) and choose \(Z\) as in Problem~\ref{pr:common}.
+For \(1\le j\le\ell\), write \(L:=R^{(j-1)}+Z\) and \(L':=R^{(j)}+Z\).
+To work backward from equality when all entries are \(R_*+Z\),
+what upper bound on \(B(L')-B(L)\) suffices?
+
+Write \(h:=h_{L_j}\), \(h':=h_{L'_j}\), and
+\[
+  U:=\bigcap_{i\ne j}L_i,\qquad
+  g:=\min_{i\ne j}h_{L_i}=h_U .
+\]
+The last equality follows from Problems~\ref{pr:common}
+and~\ref{pr:intersection}.
+
+\begin{problem}\label{pr:recover}
+  In the zero-sum tensor for \(L\), copy each \(u_i\), \(i\ne j\),
+  at every vertex of \(U\).  Show that the value is unchanged and that
+  every point of \(S:=\vertices L_j\cup\vertices U\) now holds \(u_j\).
+  Prove \(h_S=\max(h,g)\).
+\end{problem}
+
+\begin{problem}\label{pr:step}
+  Starting with the tensor and \(S\) obtained in Problem~\ref{pr:recover},
+  copy \(u_j\) to \(S':=S\cup\vertices L'_j\).  Keep the tuple at \(O\)
+  and only the share copies prescribed by \(L'\).  Show that
+  \[
+    B(L')-B(L)\le(\log\lvert M\rvert)
+    \int\bigl(\max(h',g)-\max(h,g)\bigr)\,d\mu=C(L')-C(L).
+  \]
+\end{problem}
+
+\begin{problem}\label{pr:backward}
+  Prove \(B(R+Z)-C(R+Z)\ge0\), then \(B(R)\ge C(R)\).
+\end{problem}
+
+\section{The upper bound}\label{sec:upper}
+
+To bound \(B(R)\) above for \(\ell\ge2\), regard \(-u_{\ell}\) as the
+sum of the other shares.  If we copy each of them on \(R_{\ell}\) as well,
+can we delete their sum without changing the value?
+
+\begin{definition}[Reading a shared label]\label{def:read}
+  Take \(M\) as the label set and \(x:=\mathrm{id}_M\) as the signal.
+  For a polytope \(U\) containing \(O\), write \(T_U\) for the
+  centered label tensor with \(e_a\) at \(O\) and a copy at each
+  vertex of \(U\) in the term for \(a\in M\).
+  For a list \(L\) of \(b\ge1\) polytopes containing \(O\), the
+  read \(T_U[x;L]\) of Definition~\ref{rv-def:read}
+  \cite[Definition~6.2]{ERH} replaces the term for \(a\) by the sum
+  over \(u=(u_1,\dots,u_b)\in M^b\) with \(\sum_i u_i=a\).
+  Retain the old factors, append \(e_u\in\Z^{M^b}\) at \(O\) and
+  copy \(u_i\) on \(L_i\).  Suppressing \(U\) in the notation,
+  write the \emph{normalized increment} as
+  \[
+    I_p(x;L):=p(T_U[x;L])-p(T_U)-B(L).
+  \]
+\end{definition}
+
+\begin{example}\label{eg:one-read}
+  For \(M=\Z/2\), \(U=\{O\}\) and \(L=([O,(1,0)])\), the
+  only share is \(x\).  The read has value \(\log 2\), the starting
+  value and baseline are zero, and \(I_p(x;L)=\log 2\).
+\end{example}
+
+We use only the following special case of Problem~\ref{rv-pr:nested}.
+The proof of \cite[Theorem~6.3, p.~40]{ERH} establishes it without
+using the baseline formula \cite[(6.2)]{ERH}.
+
+\begin{lemma}[Enlargement]\label{lem:enlarge}
+  For lists \(L,L'\) each of \(b\ge1\) polytopes containing \(O\),
+  use the same \(T_U\) of Definition~\ref{def:read} on both sides.
+  Then
+  \[
+    L_i\subseteq L'_i\quad(1\le i\le b)
+    \quad\Longrightarrow\quad I_p(x;L)\le I_p(x;L').
+  \]
+\end{lemma}
+
+Assume \(\ell\ge2\) and \(B=C\) for every list of length \(\ell-1\).
+Take \(U:=R_{\ell}\), \(L:=(R_i)_{i<\ell}\),
+\(L':=(R_i\vee U)_{i<\ell}\) and \(g:=\min_{i<\ell}h_i\).
+
+\begin{problem}\label{pr:last}
+  Set \(u_{\ell}:=-x\).  Show by local maps in both directions,
+  including at \(O\), that \(p(T_U[x;L])=B(R)\).
+\end{problem}
+
+\begin{problem}\label{pr:independent}
+  In \(T_U[x;L']\), insert copies of \(u_i\) at every vertex of \(R_i\)
+  and of \(U\) for \(i<\ell\).  Show that the value is unchanged and
+  that at \(O\) and at every vertex of \(U\) the shares alone now
+  determine \(x\), so we can remove \(x\) without changing the value.
+  Show that the shares range over all of \(M^{\ell-1}\).  Using the
+  product basis \(e_u\mapsto\bigotimes_{i<\ell}e_{u_i}\) at \(O\), deduce
+  \[
+    p(T_U[x;L'])=p\Bigl(\bigotimes_{i<\ell}
+    \GHZ_{\{O\}\cup\vertices L'_i}(M)\Bigr)
+    =(\log\lvert M\rvert)\sum_{i<\ell}W(L'_i).
+  \]
+\end{problem}
+
+\begin{problem}\label{pr:subtract}
+  Subtract the baseline of the enlarged list by induction to obtain
+  \[
+    p(T_U[x;L'])-B(L')=(\log\lvert M\rvert)\int\max(g,h_{\ell})\,d\mu .
+  \]
+\end{problem}
+
+\begin{problem}\label{pr:upper}
+  Apply Lemma~\ref{lem:enlarge} and cancel the starting value to prove
+  \[
+    B(R)\le(\log\lvert M\rvert)\int
+    \Bigl(\sum_{i<\ell}h_i-g+\max(g,h_{\ell})\Bigr)\,d\mu=C(R).
+  \]
+\end{problem}
+
+Problems~\ref{pr:equal}, \ref{pr:backward} and~\ref{pr:upper} extend
+the formula for \(H,J\) in \cite[Theorem~6.3(2), (6.2)]{ERH} to every
+geometric tensor functional.
+
+\begin{theorem}[Baseline formula]\label{thm:baseline}
+  For every field \(k\), geometric tensor functional \(p\) over \(k\),
+  finite abelian group \(M\) and list \(R\) of \(\ell\ge1\) planar
+  polytopes containing \(O\),
+  \[
+    B_p(R;M)=(\log\lvert M\rvert)\int
+    \Bigl(\sum_{i=1}^{\ell}h_{R_i}-\min_{1\le i\le\ell}h_{R_i}\Bigr)\,d\mu .
+  \]
+\end{theorem}
+
+\begin{leanremark}
+  In \cite{OL},
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Read/Baseline.lean}{205}{\nolinkurl{freshCost_eq_value}}
+  first computes the normalized increment for \(T_{\{O\}}\) as
+  \((\log\lvert M\rvert)\int\min_i h_{R_i}\,d\mu\).
+  Subtracting it from \((\log\lvert M\rvert)\sum_i W(R_i)\) gives
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Read/CostBounds.lean}{34}{\nolinkurl{baseline_formula}},
+  used via
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Read/CostBounds.lean}{41}{\nolinkurl{enlarge}}
+  in the comparison of reads
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Read/CostBounds.lean}{64}{\nolinkurl{compare_masks}}.
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall the zero-sum tensor (Definition~\ref{def:zero-sum}) and the
+baseline formula (Theorem~\ref{thm:baseline}).
+Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-zero-sum}
+  \emph{Reconstruct.}  Outline both inequalities in the baseline formula
+  using the copy bound (Lemma~\ref{lem:copy}), addition of placements
+  (Lemma~\ref{lem:placement}) and comparison under entrywise enlargement
+  (Lemma~\ref{lem:enlarge}).  You may look up Definition~\ref{def:read}.
+\end{problem}
+
+\begin{problem}\label{pr:back-common-sum}
+  \emph{Why this way?}  Which direction of the estimate for \(B(R+Z)-B(R)\)
+  allows us to remove \(Z\) in the lower bound?  Would the reverse
+  inequality suffice?
+\end{problem}
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:target}}
+\begin{description}
+\item[\ref{pr:equal}] Maps on the basis vectors that occur in the sum.
+\end{description}
+
+\subsection*{\S\ref{sec:add}}
+\begin{description}
+\item[\ref{pr:sums}] Products of convex coefficients.
+\item[\ref{pr:add-b}] The copy bound and the two projections.
+\end{description}
+
+\subsection*{\S\ref{sec:min}}
+\begin{description}
+\item[\ref{pr:difference}] The identities \(\min(a,b)=a+b-\max(a,b)\)
+  and \(\max(a-b,c-d)=\max(a+d,c+b)-b-d\).
+\item[\ref{pr:common}] Additivity of support functions.
+\item[\ref{pr:intersection}] The one-sided derivative of squared distance.
+\end{description}
+
+\subsection*{\S\ref{sec:lower}}
+\begin{description}
+\item[\ref{pr:step}] The copy bound and the sum of the maximum and minimum.
+\end{description}
+
+\subsection*{\S\ref{sec:upper}}
+\begin{description}
+\item[\ref{pr:independent}] The copy bound before and after removing \(x\).
+\item[\ref{pr:subtract}] Distributivity of maximum over minimum.
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-zero-sum}] Make the minima convex and work backward
+  from equal entries.  Then separate the last share and enlarge the others.
+\item[\ref{pr:back-common-sum}] Compare the two increases, then trace
+  the sign of the difference back to the original list.
+\end{description}
+
+\begin{thebibliography}{ERH}
+\bibitem[ERH]{ERH} OpenAI, \emph{The extended Riemann hypothesis for Dedekind zeta functions}, preprint, 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[OL]{OL} OpenAI, Lean formalization accompanying [ERH], \url{https://github.com/openai/math/tree/0a7d702/lean}.
+\end{thebibliography}
+\end{document}
