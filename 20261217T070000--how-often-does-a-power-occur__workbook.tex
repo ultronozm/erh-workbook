@@ -1,1 +1,707 @@
-% placeholder: drafted next
+\documentclass[reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+\externaldocument[fr-]{20261215T010000--frobenius-classes-and-regular-data__workbook}
+\externaldocument[gt-]{20261215T020000--geometric-tensor-functionals__workbook}
+\externaldocument[ex-]{20261215T030000--the-excess-per-output__workbook}
+\externaldocument[vs-]{20261215T040000--virtual-spectral-algebras__workbook}
+\externaldocument[pf-]{20261215T060000--the-proof-from-four-statements__workbook}
+\externaldocument[a1-]{20261217T010000--one-comparison-pair__workbook}
+\externaldocument[a2-]{20261217T020000--sensors-and-the-two-estimates__workbook}
+\externaldocument[a4-]{20261217T040000--low-sensors__workbook}
+\externaldocument[a5-]{20261217T050000--tag-certificates-and-the-tag-test__workbook}
+\externaldocument[a6-]{20261217T060000--three-ranges-of-primes__workbook}
+\externaldocument[a8-]{20261217T080000--one-sector-at-every-place__workbook}
+\externaldocument[b1-]{20261218T010000--finite-sectors-and-powers__workbook}
+\externaldocument[rf-]{20261220T010000--reduction-at-a-finite-place__workbook}
+\externaldocument[sc-]{20261220T050000--strict-spectral-comparison__workbook}
+
+\newcounter{chap}
+\input{chapters}\chapnumber{20261217T070000}
+\renewcommand{\thesection}{\thechap.\arabic{section}}
+\numberwithin{equation}{section}
+
+% Use the chapter table for an unbuilt sibling, and xr once it is built.
+\newcommand{\pendingchapter}[2]{%
+  \begingroup\chapnumber{#2}%
+  \expandafter\xdef\csname r@#1-chap\endcsname{{\thechap}{}{}{Doc-Start}{#2.pdf}}%
+  \endgroup}
+\IfFileExists{20261218T020000--from-a-band-of-powers-to-a-copy__workbook.aux}{%
+  \externaldocument[b2-]{20261218T020000--from-a-band-of-powers-to-a-copy__workbook}
+}{\pendingchapter{b2}{20261218T020000--from-a-band-of-powers-to-a-copy__workbook}}
+\IfFileExists{20261218T080000--the-measure-determined-by-a-wire__workbook.aux}{%
+  \externaldocument[b8-]{20261218T080000--the-measure-determined-by-a-wire__workbook}
+}{\pendingchapter{b8}{20261218T080000--the-measure-determined-by-a-wire__workbook}}
+
+\theoremstyle{definition}
+\newtheorem{problem}{Problem}[section]
+\newtheorem{definition}{Definition}[section]
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{fact}{Fact}[section]
+\theoremstyle{definition}
+\newtheorem{example}{Example}[section]
+\theoremstyle{remark}
+\newtheorem*{leanremark}{In the Lean formalization}
+\newcommand{\leansrc}[3]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1\#L#2}{#3}}
+\newcommand{\leanfile}[2]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}}
+
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\OK}{\mathcal{O}_K}
+\setlength{\emergencystretch}{2em}
+
+\title{How often does a power occur?}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\refstepcounter{chap}\label{chap}
+
+\paragraph{Prerequisites.}
+Centered label tensors and copies (Definitions~\ref{ex-def:label}
+and~\ref{ex-def:label-copying}), comparison, sensors, activation
+and tag certificates (Chapters~\ref{a1-chap}, \ref{a2-chap},
+\ref{a4-chap} and~\ref{a5-chap}), Rademacher's theorem
+\cite[Theorem~3.1]{Hei}.  As \(t\to\infty\), the field, functional,
+tensor and finite sensor lists, including placements, intercepts
+and size bounds, are fixed.
+
+Chapter~\ref{a6-chap} needs a bound for the increase in barred
+normalized pressure with one term per added sensor, independent
+of its number of facets.  Recall Problem~\ref{pf-pr:degree-fraction}.
+If \(1\le k\le A\) are integers and \(\Gamma,\eta\) are real, then
+\[
+  k\Gamma\le k\eta+\log\binom{A}{k}
+  \le k\eta+k\log(eA/k)
+  \quad\Longrightarrow\quad k/A\le e^{1+\eta-\Gamma}.
+\]
+Given the comparison proved in Chapter~\ref{a8-chap}, we bound
+one sensor's barred activation in terms of its barred normalized
+tap degree, then the pressure increase for a list.
+For indeterminates \(z,Y\) and an integer \(0\le j\le A\),
+\([Y^j]\) extracts the coefficient of \(Y^j\).  To count the
+exponent \(A-j\) of \(z\) in \([Y^j](z+Y)^A\), change the scores
+per degree \(b,c\) by opposite amounts.  For \(b,c,u\in\R\),
+\[
+  (b+u)A+(c-u)j=bA+cj+u(A-j).
+\]
+
+\section{One bound for a whole clause}\label{sec:degrees}
+
+The binomial bound needs the total degree of the positive-slope
+taps divided by \(tN\) at scale \(t\) in \(N\) copies.  How large
+can this ratio be when the rate differs from the pressure by \(o(1)\)?
+
+Let \(K\subset\overline{\Q}\) be a number field and \(H\) a geometric
+tensor functional over \(K\) (Definition~\ref{gt-def:gtf}).
+Take a centered label tensor \(T\), viewed over \(K\), with any
+ordinary copies included.  Each label \(\omega\) in a finite nonempty
+set \(E\) gives one basis tensor, and the index at \(O:=(0,0)\)
+determines \(\omega\).
+
+Recall from Chapter~\ref{a2-chap} that a \emph{clause} is the maximum
+of a nonempty finite list of real affine functions of \(s\in\R\).
+A \emph{facet} is a piece attaining the maximum on an open interval.
+Retain each distinct facet once.
+A \emph{sensor} has an input \(z:E\to\OK\) and two clauses \(f^+,f^-\).
+Its \emph{profile} is \(W_*:=\min(f^+,f^-)\), its \emph{peak}
+\(\max W_*\).  Require positive slopes on \(f^+\), negative slopes
+on \(f^-\), \(f^+(0)<0<f^-(0)\), a unique facet \(f^-_0\) attaining
+\(f^-(0)\) at zero and a positive peak.
+
+Take a finite list of sensors indexed by \(j\), allowing repetitions.
+For each choose a \emph{logarithmic size bound} \(\eta_j\ge0\) with
+\(\lvert\sigma(z_j(\omega))\rvert\le e^{\eta_j}\) for all \(\omega\)
+and embeddings \(\sigma:K\hookrightarrow\C\).  A star denotes the
+current sensor, with \(z:=z_j\), \(\eta_z:=\eta_j\) even in sums.
+Index the disjoint union of the facet lists by \(i\).
+
+Each facet \(as+b\) gives a degree leg at \((a,0)\), indexed by
+nonnegative integers.  The \emph{row} at \(f^-_0\) selects a coefficient
+in a private variable \(Y\).  The other legs are \emph{taps} selecting
+powers of \(z+Y\) on \(f^+\) and \(Y\) on \(f^-\).
+For tap totals \(a_+,a_-\) and row index \(e\), multiply the entry
+at label \(\omega\) by \([Y^e](z(\omega)+Y)^{a_+}Y^{a_-}\) for each
+sensor, with \(0^0:=1\).  Entries off the label tuples vanish.
+
+For integers \(N\ge1\) and nonnegative integral totals \(\mathbf{d}=(d_i)_i\),
+the \emph{sector} \(T_{N,\mathbf{d}}\) keeps every word of length
+\(N\) on each ordinary leg and, separately on degree leg~\(i\), every
+word of \(N\) nonnegative integers of sum \(d_i\).  Multiply the
+entries at corresponding letters over the \(N\) copies.  At coincident
+points group legs by the product basis map
+\(\bigotimes_i e_{u_i}\mapsto e_{(u_i)_i}\).
+
+Write \(s=s(P)\) for the first coordinate of \(P\in\R^2\).
+At scale \(t>0\) a displayed profile \(F\) means \(F(tP)/t\)
+in the array.  For intercept \(a_i\) the score per degree is
+\(\rho_i:=a_i/t\) on taps and \(\rho_i:=-a_i/t\) on rows.
+Thus raising the tap and row intercepts by \(u\) adds \(u(A-j)/t\)
+to the score of \([Y^j](z+Y)^A\).
+Each \emph{dummy} uses one sensor on zero over the scalar unit \(1\)
+with no ordinary legs.  The quotient below is the sector's \emph{rate}.
+The \emph{pressure} and, for finite pressures, the \emph{normalized pressure} are
+\[
+  R_H:=\sup_{N,\mathbf{d}}
+  \frac{H(T_{N,\mathbf{d}})+\rho\cdot\mathbf{d}}{N},
+  \qquad
+  \widehat{R}_H:=R_H-\sum_{\mathrm{sensors}}R_H(\mathrm{dummy}).
+\]
+
+\begin{definition}[Recalled from Chapters~\ref{a4-chap} and~\ref{a6-chap}]\label{def:activation}
+  In a nonzero sector write \(d_+,d_-,d_0\) for one sensor's
+  totals on the \(f^+,f^-\) taps and row, respectively.
+  Its \emph{activation} and \emph{normalized tap degree} are
+  \[
+    k_*:=\frac{d_++d_--d_0}{tN},\qquad D_f:=\frac{d_+}{tN}.
+  \]
+  A \emph{cutoff} is a number \(s_0>0\) with \(f^+<\min(0,f^-)\)
+  on \(s\le s_0\).  In sums \(s_0\) refers to the current sensor.
+\end{definition}
+
+\begin{example}\label{eg:facets}
+  Take \(f^+:=\max(2s-1,3s-3)\), \(f^-:=\max(4-2s,3-s)\).
+  A cutoff is \(1/3\).  For one label with \(z=2\), \(N=1\),
+  \(t=2\) and degrees \(1,2\) on \(f^+\), \(1\) on the tap of
+  \(f^-\) and \(2\) on its row, the entry is
+  \([Y^2](2+Y)^3Y=12\), with \(k_*=1\) and \(D_f=3/2\).
+\end{example}
+
+By Chapter~\ref{a2-chap}, for \(h:=a_++a_--e\) the coefficient is
+\(\binom{a_+}{h}z(\omega)^h\) if \(0\le h\le a_+\), zero otherwise.
+In a nonzero entry \(\sum h=tNk_*\) over the copies.
+
+\begin{problem}\label{pr:exponent}
+  Deduce that all sector entries lie in \(\OK\) and that
+  \(0\le k_*\le D_f\) in every nonzero sector.
+\end{problem}
+
+Write \(u_+:=\max(u,0)\).  Integrate unscaled profiles against the
+measure of \cite[\S7.4, p.~50]{ERH}.  For Borel \(A\subseteq\R^2\setminus\{0\}\)
+write
+\(\nu_t(A):=(2/t)\sum_{h\ge1}\Pr(t\sqrt{2U}\,Z/h\in A)\),
+where \(U\) has density \(e^{-u}\) on \(u>0\) and \(Z\) is an
+independent centered planar Gaussian of covariance \(I_2\).
+
+Recall the tap rules and reads of Chapters~\ref{b1-chap}
+and~\ref{b2-chap} \cite[Lemma~7.4 and Definition~7.11]{ERH}.
+A planar \emph{profile} is a continuous real function affine on each
+cell of a finite polyhedral subdivision.  With \(Y\) now listing the
+current rows, a \emph{signal} is a map \(x:E\to K[Y]\).
+A tap of \(x\) at \((u,c)\in\R^2\times\R\) represents \(u\cdot P+c\).
+A \emph{read by taps} of \(x\) on \(G\) uses taps of \(x\) whose
+functions have maximum \(G\).  Include existing taps and those
+obtained by finitely many applications of these rules.  Tap a row at its own pair,
+zero anywhere or a label function at \((u,0)\) if it factors through
+the index at \(u\) (singleton off the support).  Tap a signal at
+any pair whose function is bounded above by a maximum of its tap functions.
+Take linear combinations at a common pair and products at a common
+point, adding intercepts for products.
+
+An \emph{actual read} of \(z\) on a profile \(G_z\) consists of signals
+\(x_{ab}\) with \(z=\sum_b x_{ab}\) in \(K[Y]\) at each label for
+each \(a\), and reads by taps of \(x_{ab}\) on \(G_{ab}\) such that
+\(G_z\le\max_a\min_b G_{ab}\).  All lists in reads are finite and
+nonempty.  Each sensor input factors through the central index,
+giving a tap at \((O,0)\) and a read on zero.
+
+A \emph{mask} on \(z\) uses convex profiles \(f_0,\ldots,f_b\)
+with \(b\ge0\) integral \cite[\S7.6, p.~54]{ERH}.  For \(j>0\)
+require \(f_j\) affine near zero with \(f_j(0)>f_0(0)\) and add a
+fresh row \(Z_j\) at that affine pair.  Write \(Z_0:=z-\sum_{j>0}Z_j\).
+Tap each \(Z_j\), including \(Z_0\), at the distinct affine pieces
+of \(f_j\) on cells with interior, omitting only each row's own pair.
+The mask profile is \(\min_j f_j\).
+
+To compare rates after score changes we use the mask and envelope
+bounds of Chapter~\ref{b2-chap} and tails of Chapter~\ref{b8-chap}
+\cite[Lemma~7.7, Theorems~7.8, 7.12, Remark~7.13 and (11.1)]{ERH}.
+For clauses \(f^+,f^-\), substituting \(Z_1=-Y\) gives \(z-Z_1=z+Y\)
+and recovers the sensor up to diagonal signs on degree indices.
+For these arrays repetition identifies the pressure of Part~IV
+with the supremum of individual rates
+(Chapter~\ref{b1-chap}, \cite[\S7.1]{ERH}).
+
+\begin{theorem}[Pressure comparison]\label{thm:pressure}
+  For each \(t>0\) and each sensor list, even with nonpositive peaks,
+  each dummy pressure \(R_{\mathrm{dum}}\) is finite.  Write
+  \(M_*:=\max(f^+,f^-)-f^-_0\).  Then
+  \[
+    R_{\mathrm{dum}}=\int M_*\,d\nu_t,\qquad
+    \nu_t\{\pm s>u\}=\frac{1}{t(e^{u/t}-1)}\le\frac{1}{u}
+    \quad(u>0)
+  \]
+  for either sign.  From one system of finite pressure with an
+  actual read of \(z\) on \(G_z\ge0\), consider adding a sensor on
+  \(z\) with a fresh row.  Thus \(W_*(0)<0\le G_z(0)\).
+  For the change \(C\) in \(\widehat{R}_H\) and the changes \(C_1,C_2\)
+  for two alternative such additions,
+  \[
+    0\le C\le\int (W_*(s)-G_z(P))_+\,d\nu_t(P),\quad
+    C_1-C_2\le\int\big((W_{*,1})_+-(W_{*,2})_+\big)_+\,d\nu_t .
+  \]
+  The second bound uses the zero read, so each \emph{envelope},
+  the maximum of the read and the added profile, is \((W_{*,j})_+\).
+  An absent addition has zero envelope and increment.
+\end{theorem}
+
+Without sensors every rate equals \(H(T)\) by regrouping and (G3)
+of Definition~\ref{gt-def:gtf}.  Each \((W_*)_+\) has compact support
+in \(s>0\), so successive additions and the positive tail bound give
+finite pressure and bounded \(\widehat{R}_H\) as \(t\to\infty\).
+
+For each integer \(t\ge1\) choose a nonzero sector \(T_t:=T_{N,\mathbf{d}}\)
+of rate at least \(R_H-\delta_t\), with \(\delta_t>0\) tending to zero.
+Keep this choice, including \(N=N(t)\), in every comparison at the
+original intercepts.  Take the next shifts sufficiently small
+independently of \(t\) to retain all facets and the row.
+
+\begin{problem}\label{pr:truncation}
+  Show that every sensor has a cutoff.  For one sensor with cutoff
+  \(s_0\), raise all its \(f^+\)-intercepts by the same sufficiently
+  small \(\epsilon>0\).  Prove that the changes satisfy
+  \[
+    0\le\Delta((W_*)_+)+\Delta M_*
+    \le\epsilon\mathbf{1}_{\{s>s_0\}} .
+  \]
+\end{problem}
+
+\begin{problem}\label{pr:cutoff}
+  Compare the rate of \(T_t\) at the raised intercepts with the new
+  pressure.  Prove
+  \[
+    \epsilon D_f\le\frac{\epsilon}{t(e^{s_0/t}-1)}+\delta_t
+    \le\frac{\epsilon}{s_0}+\delta_t .
+  \]
+\end{problem}
+
+\begin{problem}\label{pr:tails}
+  Starting again at the original scores, raise all \(f^-\)-intercepts
+  except that of the row by
+  \(\epsilon>0\).  Find \(u>0\) such that for every sufficiently
+  small \(\epsilon\) the clause is unchanged on \([-u,u]\).
+  Prove \(\epsilon d_-/(tN)\le 2\epsilon/u+\delta_t\) and
+  deduce \(d_i=O(tN)\) on every degree leg, including rows.
+\end{problem}
+
+\section{The norm of one sector}\label{sec:norm}
+
+The adelic inequality needs the norms at infinity of the same
+\(T_t\) used at the selected finite places.  At \(v\mid\infty\)
+use ordinary modulus for one embedding \(\sigma_v\) representing
+\(v\).  How large is the Euclidean norm
+\(F_v(A):=(\sum_j\lvert\sigma_v(A_j)\rvert^2)^{1/2}\)
+for \(A=T_t\) (Chapter~\ref{a1-chap})?
+
+\begin{problem}\label{pr:entries}
+  On a leg of total degree \(d'\) show that the number of words is
+  \(\binom{N-1+d'}{N-1}\le[e(1+d'/N)]^N\).
+  Including the ordinary legs, show that the logarithm of the number
+  of entries of \(T_t\) is \(O(N\log(2+t))\).
+\end{problem}
+
+Write \(L(x,y):=x\log(ey/x)\) for \(0<x\le y\) and
+\(L(0,y):=0\) for \(y\ge0\).
+
+\begin{problem}\label{pr:binomial}
+  In a nonzero entry show that the
+  product of one sensor's binomial coefficients is at most \(\binom{tND_f}{tNk_*}\).
+  Including the powers of \(z\), bound this sensor's factor in
+  absolute value at every embedding by
+  \(\exp(tN(k_*\eta_z+L(k_*,D_f)))\).
+\end{problem}
+
+To differentiate we need simultaneous limits for all intercepts
+\cite[\S11, Data and order of limits]{ERH}.  As in Chapter~\ref{a2-chap},
+take bars along one \emph{ultrafilter} on the positive integers,
+a family containing all cofinite sets, closed under supersets and
+finite intersections and containing exactly one of each set and its
+complement.  Convergence to \(a\) means that the preimage of every
+neighborhood of \(a\) belongs to this family.
+
+\begin{fact}[Fact~\ref{sc-fact:choice}]\label{fact:choice}
+  A nonempty partially ordered set in which every chain has an upper
+  bound has a maximal element.  Closed sets in a compact interval
+  with the finite intersection property have a common point.
+\end{fact}
+
+\begin{problem}\label{pr:bar}
+  Extend the cofinite family to such an ultrafilter.  Prove that
+  every bounded real sequence has a unique barred limit.
+  Recall from Chapter~\ref{a2-chap} that bars preserve eventual weak
+  inequalities, finite sums, differences and ordinary limits.
+  For bounded sequences in a closed subset of \(\R^d\), prove that bars
+  commute with every continuous real function on that subset.
+\end{problem}
+
+\begin{fact}[Fact~\ref{fr-fact:norm}]\label{fact:norm}
+  For \(0\ne c\in\OK\),
+  \(\prod_{\sigma:K\hookrightarrow\C}\lvert\sigma(c)\rvert
+  =\lvert N_{K/\Q}(c)\rvert\ge1\).
+\end{fact}
+
+\begin{problem}\label{pr:norm}
+  Show that \(L\) is continuous on \(0\le x\le y\).  Bound
+  \(\log F_v(T_t)/(tN)\) above by
+  \(\sum_{\mathrm{all}}(k_*\eta_z+L(k_*,D_f))+o(1)\),
+  summing over sensors, and below by a constant independent of \(t\).
+\end{problem}
+
+Problems~\ref{pr:exponent}--\ref{pr:tails} and
+\ref{pr:entries}--\ref{pr:norm} give the following sector bounds
+\cite[Lemma~11.1 and (11.2)]{ERH}.
+
+\begin{lemma}[Sector bounds]\label{lem:sector}
+  For any such choices of \(T_t\), the entries are integral and
+  \(d_i/(tN)\) stays bounded on each degree leg.  For each sensor
+  with cutoff \(s_0\),
+  \(0\le k_*\le D_f\) and \(0\le\bar{k}_*\le\overline{D_f}\le1/s_0\).
+  For every infinite place \(v\), \(\log F_v(T_t)/(tN)\) is bounded
+  and, with the empty sum zero,
+  \[
+    \overline{\frac{\log F_v(T_t)}{tN}}\le
+    \mathcal{U}:=\sum_{\mathrm{all}}
+    \big(\bar{k}_*\eta_z+L(\bar{k}_*,\overline{D_f})\big).
+  \]
+\end{lemma}
+
+\section{Varying the intercepts}\label{sec:variation}
+
+A certificate at one place may cover only part of the interval
+where \(W_*\ge0\).  Separate sensors would each cost a binomial
+term.  How can we divide the activation \(\bar{k}_*\) among the
+facets while retaining just one binomial term per sensor?
+
+\begin{definition}\label{def:increment}
+  Split the sensors into old and new.  Vary the vector \(\mathbf{a}\)
+  of new intercepts, retaining all slopes, facets and row choices.
+  The \emph{increment} is
+  \[
+    B(\mathbf{a}):=\overline{\widehat{R}_H(\mathrm{all})}
+    -\overline{\widehat{R}_H(\mathrm{old})}
+  \]
+  whenever the sensor conditions hold, allowing also nonpositive
+  new peaks as in Theorem~\ref{thm:pressure}.
+\end{definition}
+
+We differentiate only where all peaks are positive.
+Recall from Chapter~\ref{a6-chap} that the \emph{active set} of a
+new facet \(A_i\) in clause \(f^{\pm}\) is
+\(\{s:A_i(s)=f^{\pm}(s)=W_*(s)\ge0\}\).
+A facet is \emph{active} if this set is nonempty, \emph{inactive} otherwise.
+
+\begin{example}\label{eg:active}
+  In Example~\ref{eg:facets} the peak is \(5/3\) at \(4/3\).
+  The active sets for \(2s-1\) and \(3-s\) are
+  \([1/2,4/3]\) and \([4/3,3]\), respectively.
+  The row and \(3s-3\) are inactive.
+\end{example}
+
+\begin{fact}[Rademacher, {\cite[Theorem~3.1]{Hei}}]\label{fact:rademacher}
+  A Lipschitz real function on an open subset of a finite-dimensional
+  Euclidean space is totally differentiable Lebesgue almost everywhere.
+\end{fact}
+
+\begin{problem}\label{pr:lipschitz}
+  With slopes and row choices unchanged, show that the sensor
+  conditions, including retention of every facet, define an open
+  set of intercepts.  Show that \(B\) is coordinatewise nondecreasing
+  and locally Lipschitz there, hence differentiable almost everywhere.
+\end{problem}
+
+At a point \(\mathbf{a}\) of total differentiability write
+\(b_i:=\partial_iB(\mathbf{a})\).  Recall from Chapter~\ref{a2-chap}
+that a common shift \(u_j\in\R\) of sensor \(j\)'s intercepts
+preserves its dummy pressure and adds \(u_j k_*\) to the rate of
+\(T_t\).  The same calculation applies at nonpositive peak.
+
+\begin{problem}\label{pr:shift}
+  Let \(\mathbf{u}\) have coordinate \(u_j\) on every facet of new
+  sensor \(j\), with \(\mathbf{a}+\mathbf{u}\) in the domain of
+  Definition~\ref{def:increment}.  Using the sectors chosen at
+  \(\mathbf{a}\), prove
+  \[
+    B(\mathbf{a}+\mathbf{u})-B(\mathbf{a})
+    \ge\sum_{j\text{ new}}u_j\bar{k}_* .
+  \]
+  At a differentiability point deduce \(b_i\ge0\) and
+  \(\sum_{i\text{ on sensor }j}b_i=\bar{k}_*\) for each new sensor \(j\).
+\end{problem}
+
+\begin{problem}\label{pr:inactive}
+  Show that an inactive facet stays inactive under small perturbations.
+  Varying just its intercept, prove that a change in \((W_*)_+\)
+  would require activity at an intermediate parameter.  Deduce
+  \(b_i=0\) wherever \(B\) is differentiable and facet \(i\) inactive.
+\end{problem}
+
+By Problems~\ref{pr:shift} and~\ref{pr:inactive}, at every point
+\(\mathbf{a}\) of total differentiability and for any sectors as in
+Lemma~\ref{lem:sector} at \(\mathbf{a}\), the \(b_i\) on each new
+sensor are nonnegative, vanish on inactive facets and sum to
+\(\bar{k}_*\) \cite[\S11.2.1]{ERH}.
+
+A prior read replaces the peak in the bound for \(B\) by the
+supremum of the positive excess over that read.  This uses
+Theorem~\ref{thm:pressure} even when the lowered peak is zero.
+
+\begin{problem}\label{pr:peak}
+  Given reads on \(G_z\ge0\) in the old system, write
+  \(P_*:=\sup_{P\in\R^2}(W_*(s(P))-G_z(P))_+\) for each new sensor.
+  Prove \(P_*\le\max W_*<f^-(0)\).  Lower all intercepts of each
+  new sensor by its \(P_*\).  Show that the resulting increment
+  vanishes and deduce \(B(\mathbf{a})\le\sum_{\mathrm{new}}P_*\bar{k}_*\).
+\end{problem}
+
+Problems~\ref{pr:shift} and~\ref{pr:peak} give the following cost bound
+\cite[(11.4)]{ERH}.
+
+\begin{proposition}\label{prop:cost}
+  Given the prior reads of Problem~\ref{pr:peak}, any sectors
+  chosen as in Lemma~\ref{lem:sector} for the full list at the original
+  \(\mathbf{a}\) give \(0\le B(\mathbf{a})\le\sum_{\mathrm{new}}P_*\bar{k}_*\),
+  even without differentiability.  For \(G_z=0\), \(P_*=\max W_*\).
+\end{proposition}
+
+\section{When the gain exceeds the size bound}\label{sec:gain}
+
+Chapter~\ref{a6-chap} adds sensors in stages.  If all new sensors
+have cutoff \(S/2\) and peak at most \(CS\), with \(C,S>0\), how
+does the old contribution to the bound for \(B\) depend on \(S\)?
+
+For \(v\mid v_0\) in a number field \(F\) write
+\(n_v:=[F_v:\Q_{v_0}]/[F:\Q]\).  Extend the usual absolute values.
+Use \(F_v(A):=\max_j\lvert A_j\rvert_v\) at finite places and
+the Euclidean norm at infinity.  We recall Theorem~\ref{rf-thm:adelic}
+\cite[Theorem~4.2]{ERH}.
+
+\begin{theorem}[Adelic comparison]\label{thm:adelic}
+  There exists a geometric functional \(H_{\infty}\) over \(\overline{\Q}\)
+  with the following property for every number field
+  \(F\subset\overline{\Q}\) and \(\beta>0\).  At each finite \(v\)
+  the class of functionals \(\mathcal{P}\) at \((v,\beta)\) over \(F\)
+  (Definition~\ref{rf-def:local}) satisfying
+  \(\mathcal{P}(A)\le H_{\infty}(A)+\beta\log F_v(A)\)
+  on all nonzero placed arrays over \(F\) is nonempty.
+  Here \(H_{\infty}(A):=H_{\infty}(A_{\overline{\Q}})\).
+  For the pointwise supremum \(B_v\) of this class and every such \(A\), the
+  finite-place sum converges and
+  \[
+    0\le\sum_{v\ \mathrm{finite}}n_v(B_v(A)-H_{\infty}(A))
+    +\beta\sum_{v\mid\infty}n_v\log F_v(A).
+  \]
+\end{theorem}
+
+Take \(H\) to be the restriction to \(K\) of the same \(H_{\infty}\)
+as in Chapters~\ref{a1-chap} and~\ref{a6-chap}.
+At a point \(\mathbf{a}\) of total differentiability
+write \(B:=B(\mathbf{a})\) and take any sectors in Lemma~\ref{lem:sector}
+for this \(H\) and the full list at \(\mathbf{a}\).
+
+\begin{definition}\label{def:gains}
+  Choose an integer \(m\ge1\), a finite set \(V\) of finite places
+  of \(K\) and an integer \(\tau_i(v)\) for each new facet \(i\) and
+  \(v\in V\).  Write \(p:=p(v)\) for the rational prime below \(v\).
+  Require \(p>m\) and \(0\le\tau_i(v)\le m\).
+  The \emph{gain} of facet \(i\) is
+  \[
+    \gamma_i:=\sum_{v\in V} n_v\,\tau_i(v)d_p\log p,\qquad
+    d_p:=(p-1)/p^2 .
+  \]
+\end{definition}
+
+\begin{example}\label{eg:gain}
+  In Example~\ref{eg:facets} over \(\Q\), take \(m=1\) and just
+  the place above \(2\).  Assign tag one to both active facets
+  and zero elsewhere.  Each active facet has gain \((\log 2)/4\).
+\end{example}
+
+Recall the certificate rules of Chapter~\ref{a5-chap}
+\cite[Definition~9.1]{ERH}.
+At \(v\in V\) replace \(K\) by \(R_v:=\{x\in K:\lvert x\rvert_v\le1\}\)
+for signals \(E\to R_v[Y]\), reads and all intermediate coefficients
+and scalars.  Divisibility by \(p\) is coefficientwise in \(R_v\)
+even at ramified places.  A \emph{tag certificate} is a finite
+derivation of a profile on a signal at a tag in \(\{1,\ldots,m\}\)
+by the following rules.
+\begin{itemize}
+\item At every tag an actual read gives its profile and a multiple
+  of \(p\) admits every profile.  If \(x^p\equiv z\pmod{pR_v[Y]}\)
+  at every label and \(z\) has an actual read on \(G\), certify \(x\)
+  at tag one on \(G(pP)/p\).
+\item At a common tag take minima for sums, finite nonempty maxima
+  for alternatives on one signal, or decrease a profile pointwise.
+\item Given a tag-\(a\) certificate on \(x\) with profile \(L_x\) and a read
+  by taps of \(y\) on \(K_y\), certify \(xy\) at tag \(a\) on \(L_x*K_y\).
+  If also \(y\) has tag \(b\) on \(L_y\), \(x\) has a read by taps
+  on \(K_x\) and \(a+b\le m\), certify \(xy\) at tag \(a+b\) on
+  \[
+    \min\{(L_x*K_y)(P),(K_x*L_y)(P),K_x(0)+K_y(P)\}.
+  \]
+  Either order is allowed.  Each convolution
+  \((F*G)(P):=\inf_{Q\in\R^2}(F(Q)+G(P-Q))\)
+  must be finite throughout the plane.
+\end{itemize}
+
+A \emph{virtual program} adds finitely many integral masks in order,
+retaining earlier rows and taps \cite[\S10.1 and \S11.2.2, pp.~75--76]{ERH}.
+At step \(j\) require an actual read of the input on \(G_j\) in the
+current system and \(F_j(0)<G_j(0)\) for the mask profile \(F_j\).
+The program's \emph{integral bound} is
+\(\limsup_{t\to\infty}\sum_j\int(F_j-G_j)_+\,d\nu_t\)
+over real \(t>0\) with profiles fixed.  Its certificates are those
+in the final system.
+
+Compute convolutions on the plane before extending profiles to
+momentum space \(\mathcal{M}\), the closure of
+\(\{(u\cdot P)_{u\in\R^2}:P\in\R^2\}\) in \([-\infty,\infty]^{\R^2}\)
+(Definition~\ref{vs-def:momenta}).  Here \(s(P)\) is the
+\((1,0)\)-coordinate.  Write each profile as finite minima and maxima
+of affine functions (Chapter~\ref{a5-chap}).  Evaluate \(u\cdot P+c\)
+by adding \(c\) to the \(u\)-coordinate, then take those minima and
+maxima.  This extension to \([-\infty,\infty]\) is continuous and
+unique by density.
+
+Chapter~\ref{a8-chap} proves the following inequality
+\cite[Theorem~11.2]{ERH}.
+
+\begin{theorem}[Activation inequality]\label{thm:activation}
+  For the data above, suppose that whenever \(\tau_i(v)>0\) the
+  active set of \(i\) is nonempty and has a closed neighborhood
+  \(I_{i,v}\subset(0,\infty)\) with the following property.
+  For every \(\epsilon>0\), starting with just \(T\) and the old
+  sensors, some virtual program at \(v\) of integral bound at most
+  \(\epsilon\) gives a tag-\(\tau_i(v)\) certificate on the input
+  of this sensor with profile \(L_{i,v,\epsilon}\) satisfying
+  \[
+    L_{i,v,\epsilon}(P)>W_*(s(P))\qquad
+    (P\in\mathcal{M},\ s(P)\in I_{i,v}).
+  \]
+  Then for every such choice of sectors at \(\mathbf{a}\),
+  \[
+    \sum_{i\text{ a new facet}} b_i\gamma_i\le\mathcal{U}.
+  \]
+\end{theorem}
+
+Assume the hypotheses of Theorem~\ref{thm:activation} throughout this
+section.  On each new sensor take \(\Gamma_*\le\gamma_i\) for every
+active facet \(i\).  Write \(\mathcal{U}_{\mathrm{old}}\) for the sum
+of the old terms in \(\mathcal{U}\) for the full list and \(U\) for
+a real upper bound on this sum.
+
+\begin{problem}\label{pr:single}
+  Prove
+  \(\sum_{\mathrm{new}}\bar{k}_*\Gamma_*\le\mathcal{U}\).
+  With one new sensor and none old, deduce
+  \(\bar{k}_*\le e\overline{D_f}\exp(\eta_z-\Gamma_*)\).
+\end{problem}
+
+To bound the old terms separately we use \cite[(11.7)]{ERH}.
+
+\begin{problem}\label{pr:linear}
+  For \(R\in\R\) prove \(L(x,y)\le Rx+ye^{-R}\) for \(0\le x\le y\).
+  Deduce that \(U:=\sum_{\mathrm{old}}(1+\eta_z)/s_0\), with one
+  cutoff per old sensor, works independently of the new list.
+\end{problem}
+
+\begin{problem}[{\cite[(11.8)]{ERH}}]\label{pr:cancel}
+  For \(a>0\) and any \(U\ge\mathcal{U}_{\mathrm{old}}\), take
+  \(R:=\Gamma_*-\eta_z-a\) to cancel \(\bar{k}_*\Gamma_*\) in
+  Problem~\ref{pr:single} and prove
+  \[
+    a\sum_{\mathrm{new}}\bar{k}_*
+    \le U+\sum_{\mathrm{new}}\overline{D_f}\exp(\eta_z+a-\Gamma_*).
+  \]
+\end{problem}
+
+Call a common lower bound \(r_*>0\) for \(\Gamma_*-\eta_z\) on the
+new list a \emph{surplus}.  Problem~\ref{pr:cancel} with \(a=r_*/2\)
+gives the first bound \cite[Corollary~11.3, (11.9)]{ERH}.
+Proposition~\ref{prop:cost} and Lemma~\ref{lem:sector} give the second.
+
+\begin{corollary}[Surplus]\label{cor:surplus}
+  In Theorem~\ref{thm:activation} take \(U\ge\mathcal{U}_{\mathrm{old}}\)
+  and a nonempty new list with surplus \(r_*\) and one cutoff \(s_0\)
+  per sensor.  For prior reads as in Proposition~\ref{prop:cost},
+  \[
+    \frac{r_*}{2}\sum_{\mathrm{new}}\bar{k}_*
+    \le U+e^{-r_*/2}\sum_{\mathrm{new}}\overline{D_f},\qquad
+    0\le B\le\frac{2\max_{\mathrm{new}}P_*}{r_*}
+    \left(U+e^{-r_*/2}\sum_{\mathrm{new}}\frac{1}{s_0}\right).
+  \]
+\end{corollary}
+
+\begin{problem}[{\cite[end of \S11.3]{ERH}}]\label{pr:scale}
+  In Corollary~\ref{cor:surplus} suppose each of the \(n\ge1\)
+  new sensors has cutoff \(S/2\) and peak at most \(CS\), with
+  \(C,S>0\).  Show that \(B\le 2C(SU+2ne^{-r_*/2})/r_*\), so the
+  old contribution \(2CSU/r_*\) tends to zero with \(S\) for
+  fixed \(U,C,r_*\).
+\end{problem}
+
+\begin{leanremark}
+  In \cite{OL},
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Activation/Sensor/Defs.lean}{47}{\nolinkurl{Sensors.bar}}
+  uses
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Activation/Sensor/Defs.lean}{20}{\nolinkurl{barFilter}}
+  on real scales tending to infinity.
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Activation/Gain/Variation.lean}{231}{\nolinkurl{penalty_bound}}
+  chooses a differentiability point internally.  The bound in
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Activation/Gain/Statement.lean}{47}{\nolinkurl{Gain.Law}}
+  uses a common peak bound and a common height bound.
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall Lemma~\ref{lem:sector}, Proposition~\ref{prop:cost} and
+Corollary~\ref{cor:surplus}.  Attempt these problems without
+consulting the chapter.
+
+\begin{problem}\label{pr:back-clause}
+  \emph{Reconstruct.}  For one sensor with many facets, recover
+  the bound on \(\overline{D_f}\) from the pressure comparison
+  (Theorem~\ref{thm:pressure}) and bound the product of its binomial
+  coefficients in one nonzero entry.  You may look up the sensor
+  array (Chapter~\ref{a2-chap}) and Definition~\ref{def:activation}.
+\end{problem}
+
+\begin{problem}\label{pr:back-signs}
+  \emph{Why this way?}  At a differentiability point, how do the
+  difference quotients for common shifts of either sign determine
+  the sum of the derivatives on one sensor without differentiating
+  term by term?  Why choose the sectors before the shift?
+\end{problem}
+
+\section*{Hints}
+
+\begin{description}
+\item[\ref{pr:truncation}] Use \(\min+\max\) and monotone truncation.
+\item[\ref{pr:tails}] Use the strict gap at zero and both tails.
+\item[\ref{pr:binomial}] Use the central index and Vandermonde's identity.
+\item[\ref{pr:bar}] Use maximality, then closures of images.
+\item[\ref{pr:lipschitz}] Use strict maximizers and a common compact interval in \(s>0\).
+\item[\ref{pr:shift}] Test the new supremum on \(T_t\).
+\item[\ref{pr:linear}] Maximize the logarithmic expression minus the linear term on the positive half-line.
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-clause}] Raise one clause, combine integrands, count across copies.
+\item[\ref{pr:back-signs}] Keep the same sector, pass to bars,
+  then compare the two signs.
+\end{description}
+
+\begin{thebibliography}{ERH}
+\bibitem[ERH]{ERH} OpenAI, \emph{The extended Riemann hypothesis for Dedekind zeta functions}, preprint, 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[Hei]{Hei} J.~Heinonen, \emph{Lectures on Lipschitz Analysis}, University of Jyv\"askyl\"a, Report 100, 2005.
+\bibitem[OL]{OL} OpenAI, Lean formalization accompanying [ERH], \url{https://github.com/openai/math/tree/0a7d702/lean}.
+\end{thebibliography}
+\end{document}

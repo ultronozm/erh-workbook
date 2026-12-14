@@ -1,1 +1,505 @@
-% placeholder: drafted next
+\documentclass[reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+\externaldocument[fr-]{20261215T010000--frobenius-classes-and-regular-data__workbook}
+\externaldocument[a5-]{20261217T050000--tag-certificates-and-the-tag-test__workbook}
+\externaldocument[a11-]{20261217T110000--lowering-intercepts-at-one-prime__workbook}
+\externaldocument[a12-]{20261217T120000--eliminating-an-exponential-factor__workbook}
+
+\newcounter{chap}
+\input{chapters}\chapnumber{20261217T140000}
+\renewcommand{\thesection}{\thechap.\arabic{section}}
+\numberwithin{equation}{section}
+
+\theoremstyle{definition}
+\newtheorem{problem}{Problem}[section]
+\newtheorem{definition}{Definition}[section]
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{example}{Example}[section]
+\theoremstyle{remark}
+\newtheorem*{leanremark}{In the Lean formalization}
+\newcommand{\leansrc}[3]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1\#L#2}{#3}}
+\newcommand{\leanfile}[2]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\setlength{\emergencystretch}{2em}
+
+\title{Dwork's slope}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\refstepcounter{chap}\label{chap}
+
+\paragraph{Prerequisites.}
+We use valuations and formal power series in one indeterminate over
+a field of characteristic zero or a polynomial ring over such a field.
+The other chapters supply motivation only.  For a series \(A\) in
+\(X\), write \([X^j]A\) for the coefficient of \(X^j\) and \(A'\)
+for the derivative in \(X\).  Degree indices are nonnegative integers.
+For series \(U,V\) of constant term zero,
+the binomial theorem gives
+\(\exp(U+V)=\exp(U)\exp(V)\), and termwise differentiation gives
+\((\exp U)'=U'\exp U\).  No convergence of an exponential is required.
+
+\section{The coefficient bound}\label{sec:goal}
+
+The prime sum in \eqref{fr-eq:excess} includes the factor
+\(d_p\log p\), where \(p\) is prime and \(d_p:=(p-1)/p^2\).
+
+Let \(F\) be an extension of \(\Q\) and \(v\) an extension of the
+\(p\)-adic valuation to \(F\).  Write
+\(v_p\colon F\to\mathbb{R}\cup\{+\infty\}\) for its additive valuation
+normalized by \(v_p(p)=1\), with \(v_p(0):=+\infty\), and
+\(\lvert u\rvert_v:=p^{-v_p(u)}\) for \(u\in F\), with
+\(\lvert0\rvert_v:=0\).  Let \(\pi_p\in F\) satisfy
+\(\pi_p^{p-1}=-p\).  As in Chapter~\ref{a11-chap}, write
+\[
+  R_v:=\{u\in F:v_p(u)\ge0\},\qquad
+  e_p(Z):=\exp(\pi_p Z)=\sum_{j\ge0}c_j Z^j,\qquad
+  c_j:=\frac{\pi_p^j}{j!}.
+\]
+Write \(Y\) for a finite list of indeterminates, possibly empty.
+A \emph{scalar coefficient} of a polynomial in \(F[Y]\) is the
+coefficient of a monomial in \(Y\).  The polynomial is \emph{integral}
+if all its scalar coefficients belong to \(R_v\).
+Let \(x,z,\eta\in R_v[Y]\).  In the application \(E\) is a finite
+nonempty set of labels and \(x,z,\eta\colon E\to R_v[Y]\).
+Apply each statement separately to their values at each \(\omega\in E\).
+Congruence modulo \(p\) means a difference in \(pR_v[Y]\), even if
+\(F\) contains elements of valuation strictly between zero and one.
+
+\begin{definition}\label{def:phase}
+  The \emph{marker} \(\mathsf{S}\) is an indeterminate distinct from
+  those in \(Y\).  As in Chapter~\ref{a12-chap}, a \emph{phase} is
+  \(e_p(\mathsf{S}^b x\eta)\in F[Y][[\mathsf{S}]]\) with \(b\)
+  a positive integer.  Write
+  \[
+    C_*(\mathsf{S}):=e_p(\mathsf{S}x\eta)e_p(-\mathsf{S}^p z\eta^p)
+  \]
+  for the \emph{combined phase}.
+\end{definition}
+
+\begin{example}\label{eg:units}
+  For \(p=2\), \(x=\eta=1\) and \(z=3\), we have
+  \(\pi_2=-2\) and \(C_*(\mathsf{S})=\exp(-2\mathsf{S}+6\mathsf{S}^2)\).
+  Here \(x,z\in R_v^{\times}\) and \(x^2-z=-2\).
+\end{example}
+
+Why does \(x^p-z\in pR_v[Y]\) force every scalar coefficient of
+\([\mathsf{S}^{j_*}]C_*\) to have valuation at least \(j_*d_p\),
+even when \(x,z\in R_v^{\times}\)?  Chapter~\ref{a12-chap} needs
+the bound \cite[(9.5), p.~65]{ERH}
+\begin{equation}\label{eq:goal}
+  v_p(u)\ge j_*d_p
+  \quad\text{for every scalar coefficient }u\text{ of }
+  [\mathsf{S}^{j_*}]A,\qquad j_*\ge0,
+\end{equation}
+for \(A\in F[Y][[\mathsf{S}]]\) in two cases
+\begin{itemize}
+\item \(A:=C_*(\mathsf{S})\) and \(x^p\equiv z\pmod p\),
+\item \(A:=e_p(\mathsf{S}^b x\eta)\), \(x\in pR_v[Y]\) and \(bd_p<1\).
+\end{itemize}
+For \(\chi,t>0\), write \(\beta:=\chi/t\) and
+\(\beta_p:=\chi d_p\log p\).  At total marker degree \(j_*\),
+the \emph{charges} added to the local and geometric scores in
+Chapter~\ref{a12-chap} before division by the number of copies are,
+respectively, \cite[\S\S9.2.1--9.2.2, pp.~64--65]{ERH}
+\[
+  j_*\beta_p/t,\qquad 0.
+\]
+For \(u\ne0\) in \eqref{eq:goal} we have
+\[
+  \beta\log\lvert u\rvert_v+j_*\beta_p/t
+  =\beta\log p\,\bigl(j_*d_p-v_p(u)\bigr)\le0.
+\]
+This is the scalar estimate used to offset the local charge after
+taking products and extracting coefficients.
+
+The case \(x=z=\eta=1\) already requires \eqref{eq:goal} for
+\(e_p(\mathsf{S}-\mathsf{S}^p)\).  We prove that \(d_p\) is the
+best constant for this series.  For general \(x^p\equiv z\pmod p\)
+we will separate off the correction factor
+\(e_p(\mathsf{S}^p(x^p-z)\eta^p)\).
+
+\section{A single exponential}\label{sec:exp}
+
+Chapter~\ref{a11-chap} uses an upper bound on \(v_p(c_j)\) to limit
+the loss of valuation in a change of coordinates, since
+\(v_p(1/c_j)=-v_p(c_j)\) \cite[\S9.2.1, p.~64]{ERH}.
+Can \(v_p(c_j)\) also satisfy the lower
+bound \(v_p(c_j)\ge jd_p\) for all \(j\)?
+
+\begin{definition}\label{def:slope}
+  Let \(A\in F[Y][[Z]]\) have integral constant term in \(Z\).
+  Its \emph{slope} in \(Z\) is the infimum of \(v_p(u)/j\) over
+  \(j\ge1\) and all scalar coefficients \(u\) of \([Z^j]A\).
+\end{definition}
+
+\begin{example}\label{eg:slope}
+  At \(p=2\), with one variable \(Y\), the slope of
+  \(1+2YZ+4(1+Y)Z^3\) in \(Z\) is \(\min(1,2/3)=2/3\).
+\end{example}
+
+For \(a\in\mathbb{R}\), slope at least \(a\) is equivalent to
+\(v_p(u)\ge ja\) for all \(j\ge0\) and all scalar coefficients \(u\)
+of \([Z^j]A\), since the constant term is integral.
+
+Write \(s_p(j)\) for the sum of the base-\(p\) digits of a nonnegative
+integer \(j\), with \(s_p(0):=0\).  For instance, \(s_2(6)=2\).
+
+\begin{problem}\label{pr:digit}
+  Show that
+  \[
+    v_p(j!)=\frac{j-s_p(j)}{p-1},\qquad
+    v_p(c_j)=\frac{s_p(j)}{p-1}\qquad(j\ge0).
+  \]
+\end{problem}
+
+\begin{problem}\label{pr:zero}
+  Show that \(v_p(c_{p^a})=1/(p-1)\) for all integers \(a\ge0\).
+  Deduce that \(e_p\) has integral coefficients and slope zero.
+  Check that \(c_2=2\) at \(p=2\).
+\end{problem}
+
+\begin{problem}\label{pr:rules}
+  Let \(a\in\mathbb{R}\).  A finite product of series in \(F[Y][[Z]]\)
+  of slope at least \(a\) has slope at least \(a\).
+  If \(A\in F[Y][[Z]]\) has slope at least \(a\) and
+  \(U\in R_v[Y]\), then \(A(\mathsf{S}U)\) has slope at least \(a\)
+  in \(\mathsf{S}\).
+\end{problem}
+
+\section{The Artin--Hasse exponential}\label{sec:ah}
+
+To bound the combined phase when \(z=x^p\), we complete its exponent
+to an infinite sum and then cancel the added terms.
+
+\begin{definition}\label{def:split}
+  \emph{Dwork's splitting function} is the series
+  \(F_*(Z):=e_p(Z-Z^p)\in F[[Z]]\) \cite[\S9.2.3, p.~66]{ERH}.
+\end{definition}
+
+\begin{example}\label{eg:split}
+  At \(p=2\), \(F_*(Z)=\exp(-2Z+2Z^2)\).
+\end{example}
+
+When \(z=x^p\), \(C_*(\mathsf{S})=F_*(\mathsf{S}x\eta)\).
+Since \(\pi_p^p/p=-\pi_p\), the exponent of \(F_*(Z)\) is the sum of the first
+two terms in \(\sum_{j\ge0}(\pi_p Z)^{p^j}/p^j\).
+Does the exponential of the full sum have slope at least \(1/(p-1)\)
+in \(Z\), as the factor \(\pi_p\) suggests?
+
+\begin{definition}\label{def:ah}
+  The \emph{Artin--Hasse exponential} is the formal series
+  \[
+    E_p(T_*):=\exp\left(\sum_{j\ge0}\frac{T_*^{p^j}}{p^j}\right)
+    \in\Q[[T_*]].
+  \]
+\end{definition}
+
+\begin{example}\label{eg:ah}
+  At \(p=2\), the terms \(T_*^2/2\) in the exponent and
+  \(T_*^2/2\) from squaring its linear term and dividing by \(2!\)
+  give \([T_*^2]E_2=1\).
+\end{example}
+
+Write \(\Q_p\) for the \(p\)-adic completion of \(\Q\) and
+\(\Z_p\) for the closure of \(\Z\) in \(\Q_p\).
+We prove \(E_p\in\Z_p[[T_*]]\) by factoring it into binomial series.
+For a rational number in lowest terms, membership in \(\Z_p\)
+is equivalent to having denominator prime to \(p\).  Indeed, limits
+of integers have nonnegative valuation, and a denominator prime to
+\(p\) can be inverted modulo every power of \(p\).
+
+For \(u\in\Q_p\) and integers \(r\ge0\), write
+\(\binom{u}{r}:=\prod_{i=0}^{r-1}(u-i)/r!\).
+
+\begin{problem}\label{pr:binomial}
+  Show that \(\binom{u}{r}\in\Z_p\) for \(u\in\Z_p\) and \(r\ge0\).
+  Check that \(\binom{-1}{2}=1\).
+\end{problem}
+
+Write \(\mu_{\mathrm{ar}}\) for the M\"obius function on positive integers.
+Thus \(\mu_{\mathrm{ar}}(h)\) is zero if a prime square divides \(h\)
+and is \((-1)^r\) on a product of \(r\) distinct primes, including
+\(1\) for \(r=0\).  For \(u\in\Q\) write
+\((1-T_*)^u:=\sum_{r\ge0}\binom{u}{r}(-T_*)^r\).
+Writing \(G_u\) for this series, we see from
+\((r+1)\binom{u}{r+1}=(u-r)\binom{u}{r}\) that
+\((1-T_*)G_u'=-uG_u\).
+For a series \(G\) with \(G(0)=1\), its \emph{logarithmic derivative}
+is \(G'/G\).  Two such series with the same logarithmic derivative
+are equal, since their quotient has derivative zero in characteristic zero.
+
+\begin{problem}\label{pr:product}
+  Show that
+  \[
+    E_p(T_*)=\prod_{\substack{h\ge1\\p\nmid h}}
+    (1-T_*^h)^{-\mu_{\mathrm{ar}}(h)/h}.
+  \]
+  More precisely, writing \(P_*\) for the product, show that
+  \([T_*^r](T_*P_*'/P_*)\) for \(r\ge1\) is \(1\) if
+  \(r=p^a\) for an integer \(a\ge0\) and \(0\) otherwise.
+  Justify truncation at \(h=r\) for this calculation.
+\end{problem}
+
+Problems~\ref{pr:binomial} and~\ref{pr:product} give the following
+lemma.  The exponents in the product have denominators prime to \(p\),
+so each rational coefficient \(a_j:=[T_*^j]E_p\) belongs to \(\Z_p\).
+Thus \(v_p(a_j)\ge0\) and \(v_p(a_j\pi_p^j)\ge j/(p-1)\) in \(F\).
+
+\begin{lemma}[Artin--Hasse]\label{lem:ah}
+  We have \(E_p\in\Z_p[[T_*]]\).  Consequently \(E_p(\pi_p Z)\)
+  has slope at least \(1/(p-1)\) in \(Z\).
+\end{lemma}
+
+\section{The omitted terms}\label{sec:split}
+
+To pass from Lemma~\ref{lem:ah} to \(F_*\), we remove the terms with
+\(j\ge2\) from the exponent \(\sum_{j\ge0}(\pi_p Z)^{p^j}/p^j\).
+Which omitted term determines the slope of \(F_*\)?
+
+\begin{problem}\label{pr:split}
+  For \(j\ge2\) write
+  \(B_j(Z):=\exp\bigl(-(\pi_p Z)^{p^j}/p^j\bigr)\).
+  Prove the formal identity
+  \begin{equation}\label{eq:split}
+    F_*(Z)=E_p(\pi_p Z)\prod_{j\ge2}B_j(Z).
+  \end{equation}
+  Why do only finitely many factors affect each coefficient?
+\end{problem}
+
+\begin{problem}\label{pr:tail}
+  For \(j\ge2\) the only nonconstant terms of \(B_j\) have
+  degrees \(rp^j\) with \(r\ge1\), and
+  \[
+    v_p([Z^{rp^j}]B_j)
+    =r\left(\frac{p^j-1}{p-1}-j\right)+\frac{s_p(r)}{p-1}.
+  \]
+\end{problem}
+
+\begin{problem}\label{pr:bound}
+  Write \(D_j:=(p^j-1)/(p-1)-j-p^jd_p\) for \(j\ge2\).
+  Show that
+  \[
+    D_2=0,\qquad D_{j+1}-D_j=(2p-1)p^{j-2}-1>0.
+  \]
+  Deduce from \eqref{eq:split} that \(F_*\) has slope at least
+  \(d_p\).  Check \(d_2=1/4\) and \(d_3=2/9\).
+\end{problem}
+
+\begin{problem}\label{pr:two}
+  At \(p=2\) verify that the coefficients of \(F_*\) in degrees
+  zero through four are \(1,-2,4,-16/3,20/3\), of respective
+  valuations \(0,1,2,4,2\).
+\end{problem}
+
+Only the lower bound is needed in \cite[\S9.2.3, p.~66]{ERH}.
+Does \(B_2\) force the slope of \(F_*\) to equal \(d_p\)?  Write
+\(A_*(Z):=E_p(\pi_p Z)\prod_{j\ge3}B_j(Z)\).
+
+\begin{problem}\label{pr:gap}
+  For every positive integer \(r\) divisible by \(p^2\), show that
+  \[
+    v_p([Z^r]A_*)>r d_p+\frac{1}{p-1}.
+  \]
+\end{problem}
+
+\begin{problem}\label{pr:sharp}
+  For every integer \(a\ge2\), show that the unique summand of least
+  valuation in
+  \[
+    [Z^{p^a}]F_*=\sum_{k=0}^{p^a}([Z^k]B_2)([Z^{p^a-k}]A_*)
+  \]
+  comes from the constant term of \(A_*\).  Deduce that
+  \[
+    v_p([Z^{p^a}]F_*)=p^a d_p+\frac{1}{p-1}.
+  \]
+  Check the valuation \(17\) in degree \(64\) at \(p=2\).
+\end{problem}
+
+For the matching upper bound, divide the valuation in
+Problem~\ref{pr:sharp} by \(p^a\) and let \(a\) tend to infinity.
+Together with Problem~\ref{pr:bound} this gives the exact slope.
+
+\begin{theorem}\label{thm:dwork}
+  The slope of \(e_p(Z-Z^p)\) in \(Z\) is \((p-1)/p^2\).
+\end{theorem}
+
+\section{The two phases}\label{sec:phase}
+
+We now prove \eqref{eq:goal} for the two arithmetic cases in
+Chapter~\ref{a12-chap}.
+Recall from Chapter~\ref{a5-chap} that the \emph{tags} are the
+integers \(b\) in the range \cite[Definition~9.1, p.~62]{ERH}
+\[
+  1\le b\le m<p,\qquad m\in\Z.
+\]
+Choosing the term \(c_j(x\eta)^j\mathsf{S}^{bj}\) adds \(bj\) to
+the total marker degree and \(bj\beta_p/t\) to the local score.
+For \(x\in pR_v[Y]\) we need the estimate at every tag.
+In the Frobenius case we start at \(b=1\).  Chapter~\ref{a12-chap}
+justifies inserting \(e_p(-\mathsf{S}^p z\eta^p)\) under its
+additional hypotheses \cite[(9.4), \S9.2.3, pp.~65--66]{ERH},
+even though \(p>m\).
+
+To estimate \(C_*\) we need only integrality and \(x^p-z\in pR_v[Y]\).
+In degree \(pj\), \(j\ge0\), what lower bound do they give for the
+valuation of each scalar coefficient of the correction factor
+\(e_p(\mathsf{S}^p(x^p-z)\eta^p)\)?
+
+\begin{problem}\label{pr:correct}
+  With \(Z:=\mathsf{S}x\eta\), show that
+  \[
+    C_*(\mathsf{S})=F_*(Z)e_p\bigl(\mathsf{S}^p(x^p-z)\eta^p\bigr).
+  \]
+  If \(x^p-z\in pR_v[Y]\), every scalar coefficient in degree
+  \(pj\) of the last factor has valuation at least \(j\).
+  Under the same hypothesis, deduce that \(C_*\) has slope at least \(d_p\).
+  In Example~\ref{eg:units}, verify the terms
+  \(1-2\mathsf{S}+8\mathsf{S}^2\) through degree two.
+\end{problem}
+
+\begin{problem}\label{pr:multiple}
+  If \(x\in pR_v[Y]\), show that \(e_p(\mathsf{S}^b x\eta)\)
+  has slope at least \(1/b\) for every integer \(b\ge1\).
+  For \(p=b=x=2\) and \(\eta=1\), verify the terms
+  \(1-4\mathsf{S}^2+8\mathsf{S}^4\) through degree four.
+  Here \(b\) lies outside the tag range.
+\end{problem}
+
+The bound \(1/b\) in Problem~\ref{pr:multiple} exceeds \(d_p\)
+whenever \(bd_p<1\).  This includes every tag since
+\(bd_p\le md_p<1\) for \(b\le m<p\).  Together with
+Problem~\ref{pr:correct} this gives both estimates needed in
+Chapter~\ref{a12-chap} \cite[\S9.2.3, pp.~65--66]{ERH}.
+
+\begin{theorem}\label{thm:phases}
+  Let \(x,z,\eta\in R_v[Y]\).  Each of the following series has
+  slope at least \(d_p\) in \(\mathsf{S}\) under the indicated hypothesis.
+  \begin{enumerate}
+  \item[(i)] \(e_p(\mathsf{S}x\eta)e_p(-\mathsf{S}^p z\eta^p)\)
+    if \(x^p-z\in pR_v[Y]\).
+  \item[(ii)] \(e_p(\mathsf{S}^b x\eta)\) if \(x\in pR_v[Y]\)
+    and \(b\ge1\) is an integer with \(bd_p<1\).
+  \end{enumerate}
+\end{theorem}
+
+\begin{leanremark}
+  In \cite{OL},
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Pressure/Tag/ArtinHasse.lean}{216}{\nolinkurl{ArtinHasse.integral}}
+  applied to \(\Q\) with its \(p\)-adic absolute value gives
+  \(v_p([T_*^j]E_p)\ge0\).  Thus the denominators are prime to \(p\),
+  giving the integrality in Lemma~\ref{lem:ah}.
+  Work in a valued extension \(K\) of \(F\) containing the element
+  \(s_*\) of
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Pressure/Tag/Data.lean}{30}{\nolinkurl{LocalData}}
+  with \(s_*^{p^2}=p^{-(p-1)}\).  Since \(v_p(p)=1\), we have
+  \(v_p(s_*)=-d_p\) and
+  \[
+    v_p([Z^j]F_*(s_*Z))=v_p([Z^j]F_*)-jd_p.
+  \]
+  Thus the integrality of \(F_*(s_*Z)\) proved in
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Pressure/Tag/Dwork.lean}{146}{\nolinkurl{dwork_integral}}
+  gives the lower bound in Theorem~\ref{thm:dwork}.
+  Problem~\ref{pr:sharp} proves sharpness.
+
+  Lean uses the scalar \(s_*\) in place of the marker.
+  For a coefficient ring \(R\) take \(x,z,\eta\colon E\to R[Y]\).
+  The ring map \(\varphi\colon R\to K\) in the local data has
+  integral image for every local absolute value allowed by
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Pressure/Tag/Local.lean}{27}{\nolinkurl{Admissible}}.
+  Write \(U:=x\eta\) and \(V:=(x^p-z)\eta^p\).
+  At every label require \(U(0)=V(0)=0\) in the variables \(Y\)
+  and \(V\in pR[Y]\) before applying \(\varphi\).
+  For instance, \(\eta(0)=0\) suffices for both vanishings.
+  Apply \(\varphi\) coefficientwise at each label and write \(U,V\)
+  for the images.  For every such absolute value,
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Pressure/Tag/PhaseIntegral.lean}{53}{\nolinkurl{integral_phase_frob}}
+  and
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Pressure/Tag/PhaseIntegral.lean}{40}{\nolinkurl{integral_phase_divisible}}
+  give integrality in \(Y\) of \(e_p(s_*U)e_p(-s_*^pU^p)\)
+  and \(e_p(s_*^pV)\), respectively.  The latter result allows
+  \(e_p(s_*^bV)\) for \(0\le b\le p\) and is used here with \(b=p\).
+  In Example~\ref{eg:units}, \(U(0)=1\) precludes this substitution.
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall Artin--Hasse integrality (Lemma~\ref{lem:ah}), Dwork's slope
+(Theorem~\ref{thm:dwork}) and the two phase estimates
+(Theorem~\ref{thm:phases}).
+Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-dwork}
+  \emph{Reconstruct.}  Starting with the integral product for the
+  Artin--Hasse exponential (Problem~\ref{pr:product} and
+  Lemma~\ref{lem:ah}), recover the lower bound for the slope of
+  the combined phase in Theorem~\ref{thm:phases}(i).
+\end{problem}
+
+\begin{problem}\label{pr:back-dwork-error}
+  \emph{Vary it.}  Drop the congruence and take \(x,z\in R_v\)
+  and \(\eta=1\).
+  Show that \(C_*\) has slope at least \(d_p\) if and only if
+  \(v_p(x^p-z)\ge p d_p\).  How does one recover the necessary
+  bound on the error from the combined phase?
+\end{problem}
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:exp}}
+\begin{description}
+\item[\ref{pr:digit}] Count multiples of \(p^i\) for \(i\ge1\), then expand \(j\) in base \(p\).
+\item[\ref{pr:zero}] The digit sum of \(p^a\) and the ratio \(v_p(c_{p^a})/p^a\).
+\item[\ref{pr:rules}] The Cauchy product and the valuation inequality.
+\end{description}
+
+\subsection*{\S\ref{sec:ah}}
+\begin{description}
+\item[\ref{pr:binomial}] Approximate \(u\) by nonnegative integers
+  and use continuity.
+\item[\ref{pr:product}] Sum the M\"obius function over divisors prime to \(p\).
+\end{description}
+
+\subsection*{\S\ref{sec:split}}
+\begin{description}
+\item[\ref{pr:split}] The formal exponential law.
+\item[\ref{pr:tail}] The digit sum formula for the factorial valuation.
+\item[\ref{pr:bound}] The geometric sum \(1+p+\cdots+p^{j-1}\)
+  and \(v_p([Z^{rp^j}]B_j)\).
+\item[\ref{pr:two}] Multiply \(\exp(-2Z)\) and \(\exp(2Z^2)\).
+\item[\ref{pr:gap}] Track the \emph{excess} \(v_p(u)-nd_p\) of a term \(uZ^n\).
+  Separate contributions from \(E_p(\pi_p Z)\) alone.
+\item[\ref{pr:sharp}] Compare the term from \(B_2\) alone with the
+  rest of the Cauchy product.
+\end{description}
+
+\subsection*{\S\ref{sec:phase}}
+\begin{description}
+\item[\ref{pr:correct}] Substitution in the splitting function and \(pd_p<1\).
+\item[\ref{pr:multiple}] Integrality of \(c_j\) and powers of the ideal
+  \(pR_v[Y]\).
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-dwork}] Remove the higher powers, estimate their factorial
+  denominators, then separate the error in the congruence.
+\item[\ref{pr:back-dwork-error}] Invert the splitting function by a geometric
+  series, then test the remaining exponential at powers of \(p\).
+\end{description}
+
+\begin{thebibliography}{ERH}
+\bibitem[ERH]{ERH} OpenAI, \emph{The extended Riemann hypothesis for Dedekind zeta functions}, preprint, 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[OL]{OL} OpenAI, Lean formalization accompanying [ERH], \url{https://github.com/openai/math/tree/0a7d702/lean}.
+\end{thebibliography}
+\end{document}

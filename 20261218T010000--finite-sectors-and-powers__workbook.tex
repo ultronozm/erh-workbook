@@ -1,1 +1,601 @@
-% placeholder: drafted next
+\documentclass[reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+\externaldocument[ts-]{20261215T015000--tensors-over-a-set__workbook}
+\externaldocument[gt-]{20261215T020000--geometric-tensor-functionals__workbook}
+\externaldocument[ex-]{20261215T030000--the-excess-per-output__workbook}
+\externaldocument[a2-]{20261217T020000--sensors-and-the-two-estimates__workbook}
+\externaldocument[rf-]{20261220T010000--reduction-at-a-finite-place__workbook}
+\externaldocument[ml-]{20261220T020000--moving-all-the-legs-together__workbook}
+
+\newcounter{chap}
+\input{chapters}\chapnumber{20261218T010000}
+\renewcommand{\thesection}{\thechap.\arabic{section}}
+\numberwithin{equation}{section}
+
+\theoremstyle{definition}
+\newtheorem{problem}{Problem}[section]
+\newtheorem{definition}{Definition}[section]
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{example}{Example}[section]
+\theoremstyle{remark}
+\newtheorem*{leanremark}{In the Lean formalization}
+\newcommand{\leansrc}[3]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1\#L#2}{#3}}
+\newcommand{\leanfile}[2]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\soft}{\operatorname{soft}}
+\newcommand{\GHZ}{\mathrm{GHZ}}
+\newcommand{\conv}{\operatorname{conv}}
+\setlength{\emergencystretch}{2em}
+
+\title{Finite sectors and powers}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\refstepcounter{chap}\label{chap}
+
+\paragraph{Prerequisites.}
+Chapters~\ref{ts-chap}--\ref{ex-chap} on placed tensors,
+geometric functionals and labels, and Chapter~\ref{a2-chap} on
+unmarked arrays.  We recall the rules needed at a finite place.
+
+Let \(z\colon E\to k\) be a function from a finite label set to a field.
+For an indeterminate \(Y\) and integers \(0\le e\le n\),
+Chapter~\ref{a2-chap} counts \(n-e\) factors of \(z(\omega)\) in
+\([Y^e](z(\omega)+Y)^n=\binom{n}{e}z(\omega)^{n-e}\).
+To replace \(z(\omega)+Y\) by a sum of polynomials \(u+v\), how
+should we group the expansions of \((u+v)^n\) across \(N\) copies?
+
+\section{Finite sectors}\label{sec:sectors}
+
+To control these expansions, when does the term count at fixed width
+bound the value of a sum by the largest summand value plus \(o(N)\)?
+
+Let \(Q\) be a geometric tensor functional over a field \(k\),
+or a tensor functional at \((v,\beta)\) over a number field \(k\),
+with \(v\) finite and \(\beta>0\).  In the latter, \emph{local} case,
+normalize \(|p|_v=1/p\) for the rational prime \(p\) below \(v\).
+An element of \(k\) is \emph{integral at \(v\)} if it belongs to
+\(R_v:=\{c\in k:|c|_v\le1\}\).
+
+Write \(O:=(0,0)\), \(D:=(1,0)\).
+For a finite leg set \(I\), finite nonempty alphabets \(B_i\),
+\(U\in\bigotimes_{i\in I}k^{B_i}\) and \(x\colon I\to\R^2\), write
+\(Q(U;x)\) for the value at positions \(x_i\).  The regrouping
+at \(z\) gives the basis for the restriction matrix there
+(Definitions~\ref{rf-def:array} and~\ref{ts-def:restriction})
+\[
+  \bigotimes_{i:x_i=z} k^{B_i}\longrightarrow k^{\prod_{i:x_i=z}B_i},
+  \qquad \bigotimes_{i:x_i=z} e_{u_i}\longmapsto e_{(u_i)_{i:x_i=z}} .
+\]
+A restriction applies one matrix per point after padding by units.
+Require integral matrices locally.
+
+By Definitions~\ref{gt-def:gtf} and~\ref{rf-def:local}
+\cite[\S\S4.1--4.2]{ERH}, both functionals respect regrouping
+and padding, are finite off zero and take value \(-\infty\) at zero.
+For products and restrictions \(U\to V\), respectively,
+\[
+  Q(U\otimes V)=Q(U)+Q(V),\qquad Q(V)\le Q(U).
+\]
+Geometrically \(Q(U;ax)=aQ(U;x)\) for \(a>0\).
+Locally \(Q(cU)=Q(U)+\beta\log|c|_v\) for \(c\in k^{\times}\).
+
+The following bounds are proved in Problems~\ref{gt-pr:ghz-value},
+\ref{gt-pr:folding}, \ref{rf-pr:shared} and~\ref{rf-pr:folding},
+Lemma~\ref{ml-lem:bounds} and Theorem~\ref{ml-thm:joint}
+\cite[\S4.2, (4.1)--(4.2), Lemma~4.4]{ERH}.
+
+\begin{lemma}[Recalled]\label{lem:bounds}
+  For a finite nonempty set \(S\subset\R^2\) write
+  \(w:=W(S)=\int_{|P|=1}\max_{z\in S} z\cdot P\,d\mu(P)\)
+  with \(\mu\) half arc length on the unit circle
+  (Definition~\ref{ts-def:width}).
+  For \(M\ge1\) arrays \(U_j\) on \(S\) in common spaces and bases,
+  folding gives, with \(c_j:=Q(U_j)\),
+  \[
+    Q\Bigl(\sum_{j=1}^M U_j\Bigr)\le\soft_w((c_j)_j)
+    \le\max_j c_j+w\log M ,
+  \]
+  where \(\soft_w((c_j)_j):=w\log\sum_j e^{c_j/w}\) for \(w>0\)
+  and \(\max_j c_j\) for \(w=0\), with \(e^{-\infty}:=0\), \(\log 0:=-\infty\).
+  For integers \(r\ge1\) the shared label
+  \(\GHZ_S(r):=\sum_{i=1}^r\bigotimes_{z\in S}e_i
+  \in\bigotimes_{z\in S}k^{\{1,\ldots,r\}}\) has value \(w\log r\).
+  For a fixed nonzero \(U\) in the same bases before regrouping,
+  \(Q(U;x)\) is jointly convex in the positions, invariant under common
+  translation, and for \(x,y\colon I\to\R^2\)
+  \[
+    |Q(U;x)-Q(U;y)|\le\sum_i |x_i-y_i|\log\lvert B_i\rvert .
+  \]
+  With all legs at one point, the values for \(U\ne0\) are
+  \(0\) geometrically and \(\beta\log\max_{\mathbf{i}}|U_{\mathbf{i}}|_v\)
+  locally, where \(U_{\mathbf{i}}\) are the entries.
+  The identity matrix of size \(r\) at two points \(z,z'\) has
+  value \(|z-z'|\log r\).  For \(z=z'\) this follows from the
+  one-point formula since the largest entry norm is one.
+\end{lemma}
+
+We extend the arrays, sectors and pressure of Chapter~\ref{a2-chap}
+to count powers of a common variable.
+
+\begin{definition}[Sectors and pressure, {\cite[Definition~7.1]{ERH}}]\label{def:pressure}
+  An \emph{array} \(T\) has a finite leg set \(I\), a placement
+  \(I\to\R^2\), alphabets \(B_i\) and an entry function on
+  \(\prod_{i\in I}B_i\).  Each leg is either \emph{ordinary}, with
+  \(B_i\) finite nonempty, or a \emph{degree leg}, with
+  \(B_i=\Z_{\ge0}\) and real score \(\sigma_i\) per degree.
+  Entries lie in \(k\) for an \emph{unmarked} array and in
+  \(k[[\mathsf{S}]]\) for a \emph{marked} array with charge
+  \(\gamma\in\R\) per power of the \emph{marker} \(\mathsf{S}\).
+
+  For \(N\in\Z_{\ge1}\) a \emph{word} on leg \(i\) is a tuple in
+  \(B_i^N\).  Prescribe totals \(\mathbf{d}:=(d_i)_i\) on the degree
+  legs, with \(d_i\in\Z_{\ge0}\).  Keep all ordinary words and all
+  words of sum \(d_i\) on degree leg \(i\) as separate basis indices
+  at the original positions.  The unmarked \emph{sector} \(T_{N,\mathbf{d}}\)
+  has entry \(\prod_{h=1}^N T(w_h)\), where \(w_h\) is the tuple of
+  \(h\)th letters.  In the marked case write
+  \(T_{N,\mathbf{d}}(\mathsf{S})\) for this array of products.
+  The sector of order \(j_*\in\Z_{\ge0}\) is
+  \(T_{N,\mathbf{d},j_*}:=[\mathsf{S}^{j_*}]T_{N,\mathbf{d}}(\mathsf{S})\).
+
+  For a sector \(V\) the \emph{score} is
+  \(C:=\sum_i\sigma_i d_i\) if unmarked and
+  \(C:=\sum_i\sigma_i d_i+\gamma j_*\) if marked, summing over degree legs.
+  Write \(r_Q(N,\mathbf{d})\) or \(r_Q(N,\mathbf{d},j_*)\) for its
+  \emph{rate}.  Define the rate and \emph{pressure} by
+  \[
+    r_Q:=\frac{Q(V)+C}{N},\qquad
+    R_Q(T):=\sup\limsup_{N\to\infty} r_Q\in[-\infty,+\infty].
+  \]
+  Take sequences of sectors, allowing subsequences of lengths, with
+  each total and any marker order \(O(N)\) along the sequence.
+  Keep the alphabets, entries, positions, scores per degree, any
+  charge and \(Q\) fixed as \(N\to\infty\).
+\end{definition}
+
+\begin{example}\label{eg:marker}
+  Over \(\mathbb{F}_2\) take just the scalar \(1+\mathsf{S}\).
+  At \(N=2\) the sector with \(j_*=1\) is zero, although either
+  choice of the copy contributing \(\mathsf{S}\) gives \(1\).
+\end{example}
+
+\begin{problem}\label{pr:entry}
+  Prove \(R_Q(T)>-\infty\) for every nonzero array by repeating a
+  nonzero entry, using its lowest nonzero coefficient if marked.
+  For an unmarked array with only ordinary legs show \(R_Q(T)=Q(T)\).
+\end{problem}
+
+\begin{problem}\label{pr:repeat}
+  Given a nonzero unmarked sector at \((n,\mathbf{d})\) of rate \(r\),
+  prove that the sector at \((mn,m\mathbf{d})\) is nonzero of rate
+  at least \(r\) for every integer \(m\ge1\).  Allowing a remainder,
+  construct sectors at every \(N\ge n\) with totals \(O(N)\)
+  and rate at least \(r-O(1/N)\).  Deduce
+  \(R_Q(T)=\sup_{N,\mathbf{d}}r_Q(N,\mathbf{d})\) for unmarked
+  \(T\), as in Chapter~\ref{a2-chap}.
+  Why can one not project to separate marker degrees in Example~\ref{eg:marker}?
+\end{problem}
+
+To introduce independent variables we need additivity for products.
+To remove them by substitution we bound pressure using sums of restrictions.
+
+\begin{problem}[Products]\label{pr:product}
+  Let \(T,U\) be nonzero arrays over \(k\) with separate legs,
+  at most one marked, say \(U\) unmarked.  Multiply entries on pairs
+  of tuples, keeping all leg data and any charge.  Show by regrouping
+  that the product satisfies
+  \((T\otimes U)_{N,(\mathbf{d},\mathbf{e}),j_*}\cong
+  T_{N,\mathbf{d},j_*}\otimes U_{N,\mathbf{e}}\),
+  omitting \(j_*\) if \(T\) is unmarked.
+  Deduce \(R_Q(T\otimes U)=R_Q(T)+R_Q(U)\), even for infinite pressures.
+\end{problem}
+
+\begin{problem}[Removing a marker]\label{pr:charge}
+  Let marked \(T\) and unmarked \(U\) have the same legs, positions
+  and scores per degree \(\sigma_i\).  Suppose for all \(N,\mathbf{d}\)
+  that \(U_{N,\mathbf{d}}=0\) implies \(T_{N,\mathbf{d}}(\mathsf{S})=0\)
+  and otherwise \(T_{N,\mathbf{d}}(\mathsf{S})=\mathsf{S}^{L(\mathbf{d})}U_{N,\mathbf{d}}\)
+  with \(L(\mathbf{d})\in\Z_{\ge0}\) for one linear form
+  \(L(\mathbf{d}):=\sum_i\ell_i d_i\).  Show that \(R_Q(T)\) equals
+  the pressure of \(U\) with scores per degree \(\sigma_i+\gamma\ell_i\).
+\end{problem}
+
+\begin{problem}[Sector comparison, {\cite[Lemma~7.2]{ERH}}]\label{pr:comparison}
+  Let \(T,U\) be arrays over \(k\), and \(\epsilon\ge0\).
+  Along every sequence for \(T\) in Definition~\ref{def:pressure},
+  suppose each nonzero sector is a sum of \(\exp(o(N))\) restrictions
+  of sectors of \(U\) at the same \(N\).  Use a fixed finite nonempty
+  set containing all positions, padding scalars at \(O\) if needed.
+  Uniformly over summands require each source total and any marker
+  order to be \(O(N)\), and each source score to be at least the
+  target score minus \(N\epsilon+o(N)\), including any charges on
+  both sides.  Prove \(R_Q(T)\le R_Q(U)+\epsilon\).
+\end{problem}
+
+\begin{problem}\label{pr:convex}
+  Keep the alphabets, nonzero entry function and \(Q\) fixed.
+  Prove joint convexity of pressure in all leg positions, scores per
+  degree and any charge for interpolation parameters \(0<\theta<1\).
+  Show invariance under common translation of positions and, for
+  geometric \(Q\), homogeneity of degree one under simultaneous
+  positive dilation of all these parameters.
+\end{problem}
+
+\section{Coefficients and powers}\label{sec:powers}
+
+For finite pressures, Chapter~\ref{a2-chap} normalizes by subtracting
+the sum of the individual sensor pressures at zero over the scalar
+unit.  What is the pressure of the array with entries
+\([Y^e](z(\omega)-Y)^n\), \(e,n\ge0\), when \(z=0\)?
+
+Recall from Definitions~\ref{ex-def:label} and~\ref{ex-def:label-holding}
+that a centered label tensor over \(k\) has the form
+\(\sum_{\omega\in E}\bigotimes_{x\in S}e_{\Phi_x(\omega)}\) after
+base change.  Here \(E,S,B_x\) are finite nonempty sets,
+\(O\in S\subset\R^2\), and the index maps \(\Phi_x\colon E\to B_x\)
+have \(\Phi_O\) injective.  Retain the labeling \(\Phi\).
+Off \(S\) take \(B_x:=\{*\}\) and \(\Phi_x(\omega):=*\).
+A point \(x\) \emph{holds} a function on \(E\) if it factors through
+\(\Phi_x\).
+
+\begin{definition}[Bose system, {\cite[(7.1)]{ERH}}]\label{def:bose}
+  A \emph{pair} \(A=(x,b)\in\R^2\times\R\) represents
+  \(A(P):=x\cdot P+b\) at \(P=(s,r)\in\R^2\), with \emph{intercept}
+  \(b\).  A \emph{Bose system} is an array with the ordinary legs
+  and labeling of a centered label tensor and the following data.
+  Two finite lists of pairs specify its degree legs.
+  A \emph{row} at \((x_i,c_i)\) selects a coefficient in an
+  indeterminate \(Y_i\) at \(x_i\).  A \emph{tap} at \((y_j,b_j)\)
+  selects a power of a \emph{signal} \(u_j\colon E\to k[Y]\) at \(y_j\),
+  where \(Y:=(Y_i)_i\).  The \emph{weight} \(\Psi_{\omega}\in k[[Y]]\)
+  for each label has constant term one, by default \(\Psi_{\omega}:=1\).
+  In a marked system take weights in \(k[[Y,\mathsf{S}]]\) with
+  joint constant term one and allow signals in \(k[Y,\mathsf{S}]\)
+  when specified.
+
+  At ordinary tuple \(\Phi(\omega):=(\Phi_x(\omega))_{x\in S}\),
+  row indices \(e_i\) and tap indices \(n_j\), the entry and score
+  at \emph{scale} \(t>0\) before any marker charge are
+  \begin{equation}\label{eq:bose}
+    [Y^{\mathbf{e}}]\Bigl(\Psi_{\omega}\prod_j u_j(\omega)^{n_j}\Bigr),
+    \qquad \frac{\sum_j b_j n_j-\sum_i c_i e_i}{t},
+  \end{equation}
+  where \(Y^{\mathbf{e}}:=\prod_iY_i^{e_i}\) and \(0^0:=1\).
+  Other ordinary tuples give zero.
+\end{definition}
+
+Unless specified take \(t=1\).  Copies have separate rows and share
+the marker, whose argument we suppress.  Each coefficient is a finite
+sum since each monomial splits among the factors in finitely many ways.
+Locally require signal and weight coefficients, values of \(z\) and
+scalar multipliers in \(R_v\).
+
+\begin{example}\label{eg:power}
+  Over \(\mathbb{Q}\) take one row \(Y\) at \((-D,2)\) and a tap
+  of \(z-Y\) at \((D,1)\) for \(z\colon E\to\mathbb{Q}\).
+  At \(z(\omega)=3\) the entry \([Y](3-Y)^3=-27\) has score \(3-2=1\).
+  Replacing \(z\) by \(\mathsf{S}z\) gives \(-27\mathsf{S}^2\).
+\end{example}
+
+\begin{problem}[Marked variant of {\cite[Example~7.3]{ERH}}]\label{pr:exponent}
+  Take weight one, only the identity labeling of \(E\) at \(O\),
+  \(z\colon E\to k\), one row \(Y\) at \(B:=(-a'D,b')\) and one tap
+  of \(\mathsf{S}z-Y\) at \(A:=(aD,b)\), where \(a,a'>0\), \(b<b'\).
+  For label word \((\omega_h)\) and row and tap words \((e_h),(n_h)\)
+  of totals \(d,n\), show that the entry before marker extraction
+  vanishes unless \(e_h\le n_h\) for every \(h\), and otherwise equals
+  \[
+    (-1)^d\mathsf{S}^{n-d}
+    \prod_{h=1}^N\binom{n_h}{e_h}z(\omega_h)^{n_h-e_h}.
+  \]
+  Deduce from Problem~\ref{pr:charge} that charging \(\gamma\) gives
+  the pressure obtained by polynomial substitution \(\mathsf{S}=1\)
+  and raising both intercepts by \(\gamma\).
+\end{problem}
+
+\begin{definition}[Wire]\label{def:wire}
+  A \emph{wire} is the unmarked system over the scalar unit with
+  weight one, one row \(Y\) at \(B\) and one tap of \(Y\) at \(A\).
+  Use one label at \(O\) and drop its singleton index by the unit
+  isomorphism \(k^{\{*\}}\to k\), \(e_*\mapsto1\).
+\end{definition}
+
+\begin{problem}[Wire]\label{pr:wire}
+  Let \(A-B=(x,-\delta)\), \(\delta>0\).
+  Show that only equal totals \(d\) contribute, giving the identity
+  matrix of size \(m_{N,d}:=\binom{N+d-1}{d}\) in the word bases,
+  of score \(-\delta d\).  Check \(m_{3,2}=6\).
+  For Problem~\ref{pr:exponent} without the marker, take \(z=0\).
+  Prove equality of scores and \(Q\)-values sector by sector with the
+  wire at the same pairs, \(x=(a+a')D\), \(\delta=b'-b\), hence equality
+  of pressures despite the sign and the label at \(O\).
+\end{problem}
+
+\begin{problem}\label{pr:series}
+  For a wire with \(A-B=(x,-a)\), \(a>0\), \(x\ne O\),
+  write \(\rho:=e^{-a/|x|}\).
+  Show that
+  \(\sum_{d\ge0}m_{N,d}\rho^d=(1-\rho)^{-N}\).  Normalize the terms
+  to the law of a sum of \(N\) independent variables with masses
+  \((1-\rho)\rho^j\) at \(j\in\Z_{\ge0}\).  Show that the mean
+  of the sum is \(N\rho/(1-\rho)\).
+  Deduce that some \(d=O(N)\) contributes at least
+  \(1/(2+4N\rho/(1-\rho))\) of the sum.
+\end{problem}
+
+Part~IV seeks a positive Borel measure on \(\R^2\setminus\{O\}\)
+integrating \(\max(0,A(P)-B(P))\) to the wire pressure for every
+\(A-B=(x,-a)\), \(a>0\) \cite[\S7.4, (7.2)]{ERH}.
+
+\begin{problem}[Wire pressure]\label{pr:wire-pressure}
+  For a wire \(T\) with \(A-B=(x,-a)\), \(a>0\), write
+  \(F(x,-a):=\sup_{N,d}(|x|\log m_{N,d}-ad)/N\) over integers
+  \(N\ge1,d\ge0\).  Prove
+  \[
+    R_Q(T)=F(x,-a)=
+    \begin{cases}
+      -|x|\log(1-e^{-a/|x|})&x\ne O,\\
+      0&x=O.
+    \end{cases}
+  \]
+  Check \(F(D,-\log 2)=\log 2\).
+\end{problem}
+
+\section{Adjoining powers}\label{sec:taps}
+
+To change a decomposition such as \(z=(z-Y)+Y\), we show that
+tapping two signals at one pair lets us tap their sum there for
+\emph{free}, meaning without changing pressure at the same weight.
+Which other taps are free?  Check that all restriction matrices used
+are independent of \(\mathsf{S}\), so they commute with marker extraction,
+and integral for local \(Q\).
+
+\begin{definition}[Read by taps]\label{def:tapped}
+  A \emph{profile} is a continuous piecewise affine (PL) function
+  \(\R^2\to\R\), affine on each cell of a finite cover by convex
+  polyhedral cells meeting along common faces.  Its \emph{affine pieces}
+  are the distinct affine functions agreeing with it on a nonempty open set.
+  In a Bose system a \emph{read by taps} of \(u\) on a convex profile
+  \(G\) consists of taps of \(u\) present at a nonempty finite list
+  \(\mathcal{A}\) of pairs with \(G(P)=\max_{A\in\mathcal{A}} A(P)\).
+\end{definition}
+
+At scale \(t\) a displayed profile \(G\) means \(P\mapsto G(tP)/t\),
+dividing each intercept by \(t\) as in \eqref{eq:bose}
+\cite[\S7.4, p.~50]{ERH}.
+
+\begin{example}\label{eg:read}
+  Taps at \((O,0),(2D,-2)\) of the same signal give a read on
+  \(\max(0,2s-2)\).  At scale \(2\) the maximum becomes
+  \(\max(0,2s-1)\).
+\end{example}
+
+A \emph{duplicate} is a new tap of the same signal at the same pair.
+
+\begin{problem}\label{pr:duplicate}
+  Show that adjoining any tap cannot lower pressure and that a duplicate
+  is free.  For requested totals \(d,e\), construct the restriction
+  matrix from the word space of total \(d+e\) to the tensor product
+  of the word spaces of totals \(d,e\).
+\end{problem}
+
+\begin{problem}\label{pr:hull}
+  For a read as in Definition~\ref{def:tapped} prove, with \(\conv\)
+  denoting convex hull,
+  \[
+    A(P)\le G(P)\ \text{for all }P
+    \quad\Longleftrightarrow\quad
+    A\in\conv\mathcal{A}+\{(O,-c):c\ge0\}.
+  \]
+  Deduce that a tap of \(u\) at any such \(A\) is free.
+  Check \((D,-1)\) in Example~\ref{eg:read} at scale \(1\).
+\end{problem}
+
+\begin{problem}\label{pr:row}
+  Prove that tapping \(Y_i\) at its row pair is free.
+  Show that the sector vanishes if the tap total exceeds the row
+  total and otherwise is a restriction of an old sector of equal score.
+\end{problem}
+
+\begin{problem}\label{pr:linear}
+  Prove that a function \(f\colon E\to k\) held at \(x\) can be tapped
+  for free at \((x,0)\), including constants at every point.
+  Show that zero can be tapped for free at every pair.
+  For \(u_1,u_2\) tapped at one pair and \(\lambda,\eta\in k\),
+  show that tapping \(\lambda u_1+\eta u_2\) there is free.
+  Require \(f(E)\subset R_v\) and \(\lambda,\eta\in R_v\) locally.
+  For total \(d\) give the sector as a sum of \(d+1\) restrictions
+  with duplicate tap totals \(j,d-j\), \(0\le j\le d\).
+\end{problem}
+
+\begin{problem}\label{pr:mul}
+  Given taps of \(u_1,u_2\) at \((x,b),(x,c)\), respectively, prove
+  that tapping \(u_1u_2\) at \((x,b+c)\) is free.
+\end{problem}
+
+Problems~\ref{pr:duplicate}--\ref{pr:mul} give the following rules
+\cite[Lemma~7.4]{ERH}, including the zero signal of
+\cite[Definition~7.11]{ERH}.
+
+\begin{lemma}[Tap rules]\label{lem:taps}
+  Adding taps to a Bose system cannot lower pressure.
+  The following additions are free in any finite succession using
+  the given holdings, rows and taps or taps obtained earlier.
+  Allow extra rows and taps and any weight, the same on both sides.
+  Require integral coefficients, values and multipliers locally.
+  \begin{itemize}
+  \item For a read by taps of \(u\) on \(G\), tap \(u\) at \(A\)
+    if \(A(P)\le G(P)\) for all \(P\).
+  \item Tap a row at its pair or zero at any pair.  For \(f\colon E\to k\)
+    held at \(x\), tap \(f\) at \((x,0)\).
+  \item Tap linear combinations at a common pair and products at
+    a common point with the intercepts added.
+  \end{itemize}
+  Any sublist is free by monotonicity.
+\end{lemma}
+
+Reads by taps now include taps so obtained, even with auxiliary taps omitted.
+
+\section{Products of profiles}\label{sec:profiles}
+
+A product tap needs a common point.  Which affine functions can
+we obtain by matching points?  For profiles \(G_1,G_2\) define the
+\emph{infimal convolution}
+\[
+  (G_1*G_2)(P):=\inf_{X\in\R^2}\bigl(G_1(X)+G_2(P-X)\bigr)
+  \in\R\cup\{-\infty\}.
+\]
+A \emph{match} consists of pairs \((x,b)\le G_1\), \((x,c)\le G_2\)
+pointwise.  Adding their values at \(X,P-X\) gives the lower bound
+\(x\cdot P+b+c\).  We seek a match attaining each finite value
+\cite[Remark~7.5]{ERH}.
+
+\begin{example}\label{eg:intersection}
+  Let \(U,V\) be convex hulls of finite planar sets, both containing
+  \(O\).  Giving the generating points intercept zero yields
+  \(h_U(P):=\max_{x\in U}x\cdot P\) and \(h_V(P)\).
+\end{example}
+
+\begin{problem}\label{pr:match}
+  Let \(G_1,G_2\) be maxima of finite nonempty lists \(\mathcal{A},\mathcal{B}\)
+  of pairs.  Take the infimum of \(w\) subject to
+  \(w\ge A(X)+B(P-X)\) for all \(A\in\mathcal{A}\), \(B\in\mathcal{B}\).
+  \begin{enumerate}
+  \item[(i)] Eliminate each coordinate of \(X\) by comparing lower and upper
+    bounds and retaining constraints independent of it.  Normalize \(w\)
+    to have coefficient one.  Prove that the new bounds are convex
+    combinations of the original ones canceling \(X\).
+  \item[(ii)] If the infimum is finite at one point, prove for all \(P\)
+    \[
+      (G_1*G_2)(P)=\max\{x\cdot P+b+c:(x,b)\in\conv\mathcal{A},
+      \ (x,c)\in\conv\mathcal{B}\}.
+    \]
+    Deduce \((G_1*G_2)(O)=\max\{b+c:(x,b)\le G_1,\ (x,c)\le G_2\}\).
+  \item[(iii)] In this case, write \(x_A,x_B\) for the points of \(A,B\).
+    Consider nonnegative weights \((\lambda_A)_A,(\eta_B)_B\) with
+    \(\sum_A\lambda_A=\sum_B\eta_B=1\) and
+    \(\sum_A\lambda_A x_A=\sum_B\eta_B x_B\).
+    A \emph{vertex} of this set is a member lying in no open segment
+    between distinct members.  Prove that the vertices give a finite
+    list of matches sufficient for all \(P\).
+    Deduce that reads by taps of \(u_1,u_2\) on \(G_1,G_2\) give
+    a read by taps of \(u_1u_2\) on \(G_1*G_2\).
+  \end{enumerate}
+  Check \(h_U*h_V=h_{U\cap V}\) in Example~\ref{eg:intersection},
+  giving \(\max(0,s)\) for \(U=[O,2D]\), \(V=[O,D]\).
+\end{problem}
+
+In a decomposition of a signal, the summands' profiles are combined
+by taking their minimum \cite[Definition~7.11]{ERH}.  To convolve
+such minima we first write each profile as a finite minimum of convex ones.
+
+\begin{problem}\label{pr:min}
+  For a profile \(f\) with affine pieces \(A_1,\ldots,A_m\) show that
+  \(f+Z\) is convex for \(Z:=\sum_{i<j}|A_i-A_j|\).
+  Prove that a convex profile is the maximum of its affine pieces.
+  For the pieces \(C_j\) of \(Z\) (just zero for an empty sum), deduce
+  \(f=\min_j(f+Z-C_j)=\min_j\max_k A_{jk}\) for nonempty finite
+  lists of affine functions \(A_{jk}\).
+\end{problem}
+
+\begin{problem}\label{pr:pl}
+  Show that profiles are Lipschitz and that
+  \((\min_i F_i)*(\min_j G_j)=\min_{i,j}(F_i*G_j)\)
+  for nonempty finite lists of profiles.
+  Deduce that \(G_1*G_2\), if finite at one point, is finite everywhere
+  and PL.  For nonnegative profiles check
+  \(0\le(G_1*G_2)(P)\le G_1(O)+G_2(P)\), hence finiteness.
+\end{problem}
+
+\begin{leanremark}
+  For unmarked systems with centered labels \cite{OL} defines
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Pressure/Sector/Defs.lean}{84}{\nolinkurl{Graded.pressure}}
+  by individual nonzero sectors.
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Pressure/Sector/Product.lean}{68}{\nolinkurl{pressure_prod}}
+  gives additivity and
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Pressure/Sector/Wire.lean}{91}{\nolinkurl{pressure_wire}}
+  evaluates the wire.  For the binomial inequality in the sum rule see
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Pressure/Bose/Gates.lean}{169}{\nolinkurl{press_addTap_add}}.
+  For equality under the pricing law see
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Pressure/Bose/Defs.lean}{73}{\nolinkurl{Bose.Taps.add}}
+  and
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Pressure/Bose/API.lean}{69}{\nolinkurl{Bose.LawAt.press_addTaps}}.
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall pressure (Definition~\ref{def:pressure}), sector comparison
+(Problem~\ref{pr:comparison}), the wire formula
+(Problem~\ref{pr:wire-pressure}), the tap rules (Lemma~\ref{lem:taps})
+and convolution (Problem~\ref{pr:match}).
+Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-tap-sum}
+  \emph{Reconstruct.}  In a marked Bose system with taps of \(u_1,u_2\)
+  at one pair, prove that adding a tap of \(u_1+u_2\) there preserves
+  pressure.  You may use the bound for folding (Lemma~\ref{lem:bounds}).
+  Why does an arbitrary weight cause no change in the argument?
+\end{problem}
+
+\begin{problem}\label{pr:back-words}
+  \emph{Why this way?}  Take tap total \(N\) in \(N\) copies.
+  Fix a finite set \(S\) of positive width containing all positions.
+  Show that the count term \(W(S)\log M\) in folding is \(o(N)\)
+  for \(M=N+1\) and of order \(N\) for one term per word,
+  \(M=\binom{2N-1}{N}\).
+\end{problem}
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:sectors}}
+\begin{description}
+\item[\ref{pr:product}] Synchronize lengths by Problem~\ref{pr:repeat}.
+\item[\ref{pr:comparison}] Use the score of the source of largest value.
+\item[\ref{pr:convex}] Use the same sequence for both placements.
+\end{description}
+
+\subsection*{\S\ref{sec:powers}}
+\begin{description}
+\item[\ref{pr:wire}] Count weak compositions.
+\item[\ref{pr:series}] Compare with twice the mean.
+\end{description}
+
+\subsection*{\S\ref{sec:taps}}
+\begin{description}
+\item[\ref{pr:duplicate}] Split letters and project to the prescribed totals.
+\item[\ref{pr:hull}] Separate from a nearest point.  Tilt a horizontal normal upwards.
+\item[\ref{pr:row}] Shift the row index by the tap index.
+\item[\ref{pr:linear}] Use the ordinary index at the holding point.  Expand powers.
+\item[\ref{pr:mul}] Equate words on duplicates.
+\end{description}
+
+\subsection*{\S\ref{sec:profiles}}
+\begin{description}
+\item[\ref{pr:match}] Choose a maximizer of minimum support.
+\item[\ref{pr:min}] Compare slope jumps on a line.
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-tap-sum}] Duplicate both taps, group by one total,
+  extract coefficients.
+\item[\ref{pr:back-words}] Count weak compositions, then bound a
+  binomial coefficient below.
+\end{description}
+
+\begin{thebibliography}{ERH}
+\bibitem[ERH]{ERH} OpenAI, \emph{The extended Riemann hypothesis for Dedekind zeta functions}, preprint, 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[OL]{OL} OpenAI, Lean formalization accompanying [ERH], \url{https://github.com/openai/math/tree/0a7d702/lean}.
+\end{thebibliography}
+\end{document}

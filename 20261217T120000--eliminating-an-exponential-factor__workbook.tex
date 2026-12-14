@@ -1,1 +1,578 @@
-% placeholder: drafted next
+\documentclass[reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+\externaldocument[gt-]{20261215T020000--geometric-tensor-functionals__workbook}
+\externaldocument[ex-]{20261215T030000--the-excess-per-output__workbook}
+\externaldocument[rf-]{20261220T010000--reduction-at-a-finite-place__workbook}
+\externaldocument[a1-]{20261217T010000--one-comparison-pair__workbook}
+\externaldocument[a5-]{20261217T050000--tag-certificates-and-the-tag-test__workbook}
+\externaldocument[a11-]{20261217T110000--lowering-intercepts-at-one-prime__workbook}
+\externaldocument[a13-]{20261217T130000--adding-the-tags-of-two-factors__workbook}
+\externaldocument[a14-]{20261217T140000--dwork-s-slope__workbook}
+\externaldocument[b1-]{20261218T010000--finite-sectors-and-powers__workbook}
+\externaldocument[b5-]{20261218T050000--the-cost-of-another-decomposition__workbook}
+
+\newcounter{chap}
+\input{chapters}\chapnumber{20261217T120000}
+\renewcommand{\thesection}{\thechap.\arabic{section}}
+\numberwithin{equation}{section}
+
+% Until the other sheet is built use its entry in the chapter table.
+\IfFileExists{20261218T020000--from-a-band-of-powers-to-a-copy__workbook.aux}{%
+  \externaldocument[b2-]{20261218T020000--from-a-band-of-powers-to-a-copy__workbook}
+}{%
+  \begingroup\chapnumber{20261218T020000--from-a-band-of-powers-to-a-copy__workbook}%
+  \expandafter\xdef\csname r@b2-chap\endcsname{{\thechap}{}{}{Doc-Start}{20261218T020000--from-a-band-of-powers-to-a-copy__workbook.pdf}}%
+  \endgroup}
+
+\theoremstyle{definition}
+\newtheorem{problem}{Problem}[section]
+\newtheorem{definition}{Definition}[section]
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{example}{Example}[section]
+\theoremstyle{remark}
+\newtheorem*{leanremark}{In the Lean formalization}
+\newcommand{\leansrc}[3]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1\#L#2}{#3}}
+\newcommand{\leanfile}[2]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}}
+
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\PP}{\mathcal{P}}
+\newcommand{\Smark}{\mathsf{S}}
+\setlength{\emergencystretch}{2em}
+
+\title{Eliminating an exponential factor}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\refstepcounter{chap}\label{chap}
+
+\paragraph{Prerequisites.}
+Chapters~\ref{a1-chap}, \ref{a5-chap}, \ref{b1-chap} and~\ref{b2-chap}.
+Only copy count and degrees vary in a pressure limit.  As \(t\to\infty\)
+the system, phases, profiles, tests, derivations, field, place and \(\chi\)
+are fixed.  The local functional may vary.
+
+\section{The marker charge}\label{sec:charge}
+
+Chapter~\ref{a11-chap} exchanges a power index for a coefficient
+index in a new row \(U\).  We need to compare the local and
+geometric pressures after this exchange.
+
+Let \(p\) be prime, \(1\le m<p\) an integer and
+\(F\subset\overline{\Q}\) a number field containing a root \(\pi_p\)
+of \(X^{p-1}+p\).  At a place \(v\mid p\) use the valuation \(v_p\)
+with \(v_p(p)=1\), \(v_p(0):=+\infty\).  Write \(\lvert c\rvert_v:=p^{-v_p(c)}\).
+\emph{Integral} means in \(R_v:=\{c\in F:v_p(c)\ge0\}\).
+For \(t,\chi>0\) write \(d_p:=(p-1)/p^2,\ \beta:=\chi/t,\ \beta_p:=\chi d_p\log p\).
+
+Choose \(H_{\infty}\) as in Theorem~\ref{rf-thm:adelic}, proved in
+Part~IX.  For a placed array \(T\) over \(F\) write
+\(H(T):=H_{\infty}(T_{\overline{\Q}})\), extending scalars on its
+placed tensor (Definitions~\ref{rf-def:array} and~\ref{gt-def:gtf}).
+For each \(t,\chi>0\) and \(v\mid p\) there exists a functional
+\(\PP\) at \((v,\beta)\) (Definition~\ref{rf-def:local}) satisfying
+\cite[Theorem~4.2, (4.3)]{ERH}
+\begin{equation}\label{eq:dom}
+  \PP(T)\le H(T)+\beta\log F_v(T),\qquad
+  F_v(T):=\max_i\lvert T_i\rvert_v
+\end{equation}
+for all nonzero \(T\) with entries \(T_i\).  Take any such \(\PP\).
+Both values at zero are \(-\infty\).
+
+Recall the arrays of Chapter~\ref{b1-chap}
+\cite[Definition~7.1, (7.1) and \S9.1]{ERH}.
+
+\begin{definition}\label{def:system}
+  An \emph{integral Bose system} uses a centered label tensor
+  extended to \(R_v\) (Definition~\ref{ex-def:label}), retaining
+  the labeling \(\Phi\) of a finite nonempty set \(E\), \emph{ordinary legs}
+  indexed by \(B_u\) at \(u\) and injective \(\Phi_O\) at \(O:=(0,0)\).
+  Take independent indeterminates \(\Smark\) (the \emph{marker}) and
+  \(Y=(Y_i)_i\) (the \emph{rows}).  A \emph{signal} is a map \(E\to R_v[Y]\).
+  Take finite lists of rows and \emph{taps} of signals \(z_j\).
+  These are the \emph{degree legs}, each at a \emph{pair}
+  \((u,c)\in\R^2\times\R\) representing \(A(P):=u\cdot P+c\).
+  Choose \emph{weights} \(\Psi_{\omega}\in R_v[[Y,\Smark]]\)
+  with \(\Psi_{\omega}(0,0)=1\) for each \(\omega\in E\).
+  For nonnegative integer tuples \(\mathbf{e}=(e_i)_i,\mathbf{n}=(n_j)_j\)
+  on rows and taps respectively, the array \(T\) has entries
+  \[
+    T(\Phi(\omega),\mathbf{e},\mathbf{n}):=
+    [Y^{\mathbf{e}}]\Bigl(\Psi_{\omega}\prod_j z_j(\omega,Y)^{n_j}\Bigr)
+    \in R_v[[\Smark]],\qquad Y^{\mathbf{e}}:=\prod_iY_i^{e_i}.
+  \]
+  Other entries vanish.  Take \(0^0:=1\) and suppress label arguments.
+  Scale \(A(P)\) to \(A(tP)/t\).  At \(u\) the \emph{intercept} \(c\)
+  gives score \(-c/t\) per row degree or \(c/t\) per tap degree.
+  Write \(\sigma\) for the score list.
+\end{definition}
+
+\begin{definition}\label{def:pressure}
+  For integers \(N\ge1,\ d_i,j_*\ge0\), the \emph{sector}
+  \(T_{N,\mathbf{d},j_*}\), \(\mathbf{d}:=(d_i)_i\), keeps all words
+  of length \(N\) on each ordinary leg and all such words of sum
+  \(d_i\) on degree leg \(i\).  Multiply the \(N\) entries, extract
+  \([\Smark^{j_*}]\) and regroup by point in product bases.
+  For \(Q=\PP,H\) the \emph{score} is
+  \(\sigma\cdot\mathbf{d}+\gamma_Q j_*\), with \emph{charge}
+  \(\gamma_{\PP}:=\beta_p/t,\ \gamma_H:=0\) per marker degree.
+  At fixed \(t,Q\) the \emph{pressure} is
+  \[
+    R_Q(T):=\sup\limsup_{\ell\to\infty}
+    \frac{Q(T_{N_{\ell},\mathbf{d},j_*})+\sigma\cdot\mathbf{d}+\gamma_Q j_*}{N_{\ell}}.
+  \]
+  Take all sequences with \(N_{\ell}\to\infty\) and all totals
+  \(d_i,j_*\le C N_{\ell}\) for some \(C\) depending on the sequence.
+  In an \emph{unmarked} system omit \(\Smark\), extraction, \(j_*\)
+  and its term.  Viewing its weight as constant in \(\Smark\)
+  gives only \(j_*=0\) on nonzero sectors.
+\end{definition}
+
+Before the exchange in Chapter~\ref{a11-chap}, mark \(x^j\) by \(\Smark^{bj}\)
+for a signal \(x\) and integer \(b\ge1\).  On nonzero sectors the charge
+\(j_*\beta_p/t\) restores the score lost by lowering intercepts.
+What valuation bound on every scalar coefficient of marker degree
+\(j_*\) cancels this charge in \eqref{eq:dom}?
+
+\begin{definition}\label{def:slope}
+  A series \(B\in F[[Y,\Smark]]\) has \emph{slope at least \(d_p\)}
+  in the marker if for all nonnegative degrees \(\mathbf{e},j_*\)
+  \begin{equation}\label{eq:slope}
+    v_p\bigl([Y^{\mathbf{e}}\Smark^{j_*}]B\bigr)\ge j_*d_p .
+  \end{equation}
+\end{definition}
+
+\begin{example}\label{eg:eight}
+  For \(p=2\), \eqref{eq:slope} requires valuation at least two at degree eight.
+  Yet \([\Smark^8]\exp(-2\Smark)=2/315\) has valuation one.
+\end{example}
+
+\begin{problem}\label{pr:stable}
+  Show that \eqref{eq:slope} survives finite products (common marker,
+  possibly separate rows), unmarked integral factors and row coefficient extraction.
+\end{problem}
+
+\begin{problem}\label{pr:cancel}
+  Suppose every \(\Psi_{\omega}\) satisfies \eqref{eq:slope}.  For
+  \(V:=T_{N,\mathbf{d},j_*}\ne0\) show that
+  \(\beta\log F_v(V)\le-j_*\beta_p/t\).  Deduce \(R_{\PP}(T)\le R_H(T)\).
+\end{problem}
+
+\section{Testing a phase}\label{sec:test}
+
+The exchange introduces \(\exp(\pi_p\Smark^b xU)\) in the weight.
+Expansion alone need not give \eqref{eq:slope} (Example~\ref{eg:eight}).
+For the formal series below Chapter~\ref{a14-chap} proves the valuation
+formula \cite[\S9.2.1]{ERH}, where \(s_p(r)\) is the base-\(p\) digit sum.
+\[
+  e_p(Z):=\sum_{r\ge0}c_rZ^r,\qquad c_r:=\pi_p^r/r!,\qquad
+  v_p(c_r)=s_p(r)/(p-1)\ge0 .
+\]
+All arguments have zero joint constant term in rows and marker,
+so \(e_p(A+B)=e_p(A)e_p(B)\) by the binomial theorem.
+
+To test such factors we use reads by taps \cite[\S\S7.2 and~9.1]{ERH}.
+
+\begin{definition}\label{def:read}
+  A \emph{profile} is a continuous real function affine on each cell
+  of a finite polyhedral subdivision of \(\R^2\) (PL).
+  A \emph{read by taps} of a signal on \(G_*\) consists of a finite
+  nonempty list of its taps whose affine functions have maximum \(G_*\).
+\end{definition}
+
+Iterate these rules finitely often (Chapter~\ref{b1-chap},
+\cite[Lemma~7.4, Definition~7.11]{ERH}).
+
+\begin{lemma}\label{lem:taps}
+  Duplicate a tap or tap a signal at a pair dominated pointwise by
+  the maximum of its taps.  Tap a row at its pair, or \(h\circ\Phi_u\)
+  at \((u,0)\) for \(h:B_u\to R_v\) (singleton index off support).
+  Tap zero anywhere (only the all-zero word contributes).
+  For taps at one pair tap \(R_v\)-linear combinations there.
+  For taps at one point tap products there, adding intercepts.
+  For any common weight,
+  \[
+    R_Q(\text{enlarged})=R_Q(\text{original})\qquad(Q=\PP,H).
+  \]
+\end{lemma}
+
+\begin{definition}\label{def:test}
+  A \emph{certificate} on \(x\) at a \emph{tag} \(b\in\{1,\ldots,m\}\)
+  is a finite derivation of a profile \(L_x\) by the rules of
+  Chapter~\ref{a5-chap} \cite[Definition~9.1]{ERH}.
+  For signals \(x,\eta\) and an integer \(b\ge1\) call
+  \(e_p(\Smark^b x\eta)\) a \emph{phase}.  By the digit formula it
+  lies in \(R_v[Y][[\Smark]]\) at each label.  A \emph{test} of a
+  profile \(L_x\) at exponent \(b\) is a \emph{testing signal} \(\eta\)
+  read by taps on \(G_*\) such that
+  \begin{equation}\label{eq:test}
+    \inf_{P\in\R^2}\bigl(L_x(P)+G_*(-P)\bigr)>b\beta_p .
+  \end{equation}
+  The \emph{margin} is the left side minus \(b\beta_p\).
+\end{definition}
+
+\begin{example}\label{eg:max}
+  Take \(p=2,\ m=b=1,\ \chi=4/\log 2\), so \(\beta_p=1\).
+  For \(x:E\to R_v\) the single taps at \(((1,0),0)\) and
+  \(((-1,0),0)\) read \(x\) on \(L_1(P):=s\) and \(L_2(P):=-s\)
+  respectively for \(P=(s,r)\).  Tap a row \(\eta\) at its own
+  pair \((O,2)\) for \(G_*:=2\).  The maximum \(\lvert s\rvert\)
+  passes \eqref{eq:test} with margin one, while each separate infimum is \(-\infty\).
+\end{example}
+
+Multiply an unmarked integral weight by finitely many phases
+\(e_p(\Smark^b x\eta)\).  For each phase require in the original
+system a tag-\(b\) certificate on \(x\) with profile \(L_x\) and a test
+of \(L_x\) by \(\eta\) at \(b\).  For the resulting array \(T\)
+we seek \cite[(9.4)--(9.5), \S9.3.1]{ERH}
+\begin{equation}\label{eq:goal}
+  R_{\PP}(T)\le R_H(T)+C\log(2+t)/t\qquad(t\ge t_0)
+\end{equation}
+with \(C,t_0\) independent of \(\PP\).  At each marker degree the
+weight in \(R_v[[Y,\Smark]]\) uses finitely many exponential terms.
+We follow the derivations backwards.  Reads and certificates persist
+under adjoining rows or taps and changing the weight.
+
+How can we pass a test of a maximum to its constituents?
+
+\begin{problem}\label{pr:sum}
+  For a finite nonempty list of tag-\(b\) certificates on \(x_i\)
+  with profiles \(L_i\), the sum \(x:=\sum_i x_i\) takes
+  \(L_x:=\min_i L_i\) at \(b\) \cite[Definition~9.1(3)]{ERH}.
+  Given a test, factor the phase and verify each summand's test.
+  One may decrease a profile pointwise.  Show the test survives undoing this.
+\end{problem}
+
+Let \(\eta\) on \(G_*\) test \(L_x:=\max_i L_i\) for a finite nonempty
+list of tag-\(b\) certificates on \(x\) \cite[Definition~9.1(3)]{ERH}.
+To split \(\eta\) use the following lemma of Chapter~\ref{b1-chap}
+\cite[Remark~7.5]{ERH}.
+\begin{lemma}\label{lem:pl}
+  Every profile \(f\) is a finite minimum of finite maxima of affine
+  functions, with all lists nonempty.
+\end{lemma}
+
+\begin{problem}\label{pr:clauses}
+  Take \(\epsilon>0\) below half the margin in \eqref{eq:test}.
+  Write \(b\beta_p-L_i(-P)+\epsilon=\min_j f_{ij}(P)\) in this form.
+  Prove \(\min_{i,j}f_{ij}\le G_*-\epsilon\) and that each \(f_{ij}\)
+  in place of \(G_*\) gives margin at least \(\epsilon\) with \(L_i\).
+\end{problem}
+
+\begin{definition}[Chapter~\ref{b2-chap}, {\cite[\S7.6]{ERH}}]\label{def:mask}
+  A \emph{mask} on \(\eta\) has \emph{clauses} \(f_0,\ldots,f_k\)
+  for an integer \(k\ge0\), each a finite nonempty maximum of affine
+  functions.  For \(1\le j\le k\) require \(f_0(0)<f_j(0)\) and
+  \(f_j\) affine near zero.  Retain the old data and weight by
+  inclusion.  The \emph{shares} are fresh rows \(\eta_j\) at the pairs
+  of \(f_j\) near zero for \(j>0\), and \(\eta_0:=\eta-\sum_{j>0}\eta_j\).
+  Tap each \(\eta_j\) at the distinct affine pieces of \(f_j\)
+  active on nonempty open sets, omitting only the row's own pair
+  for \(j>0\).  The \emph{dummy mask} uses only the new rows and taps
+  with \(\eta=0\), one label, singleton ordinary indices, no marker
+  and weight one.
+\end{definition}
+
+We use the case \((\min_j f_j-G_*)_+=0\) of the mask theorem
+proved in Chapter~\ref{b5-chap} \cite[Theorems~7.8 and~7.12]{ERH},
+so the upper error vanishes.
+
+\begin{lemma}\label{lem:mask}
+  Suppose \(\eta\) is read by taps on \(G_*\) and
+  \(\min_j f_j\le G_*\) with strict inequality at zero.
+  The dummy pressure \(D_t\) is finite and the same for both
+  functionals, with \(D_t=0\) for \(k=0\).  For either functional,
+  \[
+    R_Q(\text{enlarged})=R_Q(\text{original})+D_t
+    \qquad(Q=\PP,H).
+  \]
+\end{lemma}
+
+\begin{problem}\label{pr:perturb}
+  Perturb the intercepts in Problem~\ref{pr:clauses} by less than
+  \(\epsilon/2\) to make them pairwise distinct.  Reorder the clauses,
+  retaining their original indices \(i(j)\).  Show that they give
+  one mask as in Lemma~\ref{lem:mask}, with strict inequality at zero
+  and positive margins for \(\eta_j\) against \(L_{i(j)}\).  In Example~\ref{eg:max}
+  with \(\epsilon=1/4\) check that \(\min(19/16+s,21/16-s)\) has
+  maximum \(5/4\) and the margins are \(3/16,5/16\).
+\end{problem}
+
+\begin{problem}\label{pr:split}
+  Adjoin the mask of Problem~\ref{pr:perturb} and factor the phase as
+  \(\prod_j e_p(\Smark^b x\eta_j)\).  Prove that each pressure gains
+  just \(D_t\), even with other phases.
+\end{problem}
+
+\section{Inserting a phase without changing pressure}\label{sec:insert}
+
+For signals \(x,z\) with \(x^p-z\in pR_v[Y]\) at every label,
+we need to insert an exponential at exponent \(p\).
+When does insertion preserve both pressures?
+
+Write \((L*K)(P):=\inf_{A+B=P}(L(A)+K(B))\) for the
+\emph{infimal convolution} on \(\R^2\).
+Chapter~\ref{b1-chap} proves the following results
+\cite[Remark~7.5 and Lemma~7.2]{ERH}.
+
+\begin{lemma}\label{lem:match}
+  If \(x,\eta\) are read by taps on \(L,G_*\) and \(L*G_*\) is
+  finite, their product is read by taps on \(L*G_*\), with
+  \[
+    (L*G_*)(0)=\max\{c+c':(u,c)\le L,\ (u,c')\le G_*\}.
+  \]
+  Chapter~\ref{b1-chap} maximizes over the convex hulls of the two
+  lists of pairs.  Those pairs satisfy the pointwise inequalities.
+  Conversely any match in the display gives
+  \(c+c'\le L(A)+G_*(-A)\) for every \(A\).
+\end{lemma}
+
+\begin{lemma}\label{lem:compare}
+  Compare two integral systems at scale \(t\), padding absent
+  points by units.  Along every sequence for the target pressure
+  suppose each target sector is a sum of \(\exp(o(N))\) images of
+  source sectors at the same \(N\) under tensor products of \(F\)-linear
+  maps between grouped word spaces, one per point, with matrices over
+  \(R_v\) in product bases.  If source totals are \(O(N)\) uniformly
+  over summands and each source score for \(Q\) is at least the target
+  score, then
+  \[
+    R_Q(\text{target})\le R_Q(\text{source}).
+  \]
+\end{lemma}
+
+Let \(x\) be read by taps on \(L_x\) and \(\eta\) test it on \(G_*\)
+at any integer \(b\ge1\).
+
+\begin{problem}\label{pr:match}
+  Bound the change of \(G_*\) along a segment by a constant times
+  its length.  Deduce that \(L_x*G_*\) is finite everywhere and that
+  a tap of \(x\eta\) with intercept \(c>b\beta_p\) can be
+  adjoined without changing either pressure.
+\end{problem}
+
+\begin{problem}\label{pr:contract}
+  Multiply the weight by \(e_p(\pm\Smark^b x\eta)\).  Express the
+  new sector at \(j_*\) as a sum over \(0\le J_*\le\lfloor j_*/b\rfloor\)
+  of images of old sectors at \(j_*-bJ_*\) with extra tap total
+  \(J_*\) (Problem~\ref{pr:match}) and other totals unchanged.
+  At the extra tap's point tensor the identity on retained factors
+  with the following functional on the extra leg, specified on
+  basis words.  Verify integrality.
+  \[
+    (r_1,\ldots,r_N)\longmapsto
+    \prod_{h=1}^N\frac{(\pm\pi_p)^{r_h}}{r_h!}
+    \qquad\Bigl(\sum_h r_h=J_*\Bigr).
+  \]
+\end{problem}
+
+\begin{problem}\label{pr:inverse}
+  Show that source score minus target score is \(J_*(c/t-b\gamma_Q)\ge0\).
+  Deduce equality of pressures by Lemma~\ref{lem:compare} in both directions.
+\end{problem}
+
+\begin{definition}[Chapter~\ref{b2-chap}, {\cite[Definition~7.11]{ERH}}]\label{def:actual}
+  An \emph{actual read} of \(x\) on \(L_x\) consists of decompositions
+  \(x=\sum_j x_{ij}\) for each \(i\), with \(x_{ij}\) read by taps
+  on \(K_{ij}\) and \(L_x\le\max_i\min_j K_{ij}\).
+  All lists are finite and nonempty and identities hold as polynomials
+  at each label.
+\end{definition}
+
+An actual read certifies \(L_x\) at every tag \cite[Definition~9.1(1)]{ERH}.
+
+\begin{problem}\label{pr:actual}
+  Let \(\eta\) test an actual read of \(x\) on \(L_x\) at any integer \(b\ge1\),
+  even \(b>m\).  Prove that inserting \(e_p(\pm\Smark^b x\eta)\)
+  preserves both pressures.  Show that one mask works with and
+  without the phase, so its finite dummy pressure cancels.
+\end{problem}
+
+\section{Following the certificate}\label{sec:induction}
+
+To prove \eqref{eq:goal} it remains to treat divisibility,
+Frobenius and products.  Which rule can add different amounts to
+the two pressures?
+
+Chapter~\ref{a14-chap} proves the two coefficient bounds below
+\cite[\S9.2.3]{ERH}.
+
+\begin{lemma}\label{lem:dwork}
+  For signals \(x,z,\eta\), the indicated series satisfy
+  \eqref{eq:slope} under the respective hypotheses at every label.
+  Divisibility by \(p\) is coefficientwise.
+  \[
+    \begin{array}{ll}
+      e_p(\Smark^b x\eta)
+      & x\in pR_v[Y],\quad b\in\mathbb{Z}_{\ge1},\quad bd_p<1,\\
+      e_p(\Smark x\eta)e_p(-\Smark^p z\eta^p)
+      & x^p-z\in pR_v[Y].
+    \end{array}
+  \]
+\end{lemma}
+
+\begin{problem}\label{pr:multiple}
+  A multiple of \(p\) admits any profile at any tag \cite[Definition~9.1(1)]{ERH}.
+  Prove \(bd_p<1\) for every tag \(b\), hence \eqref{eq:slope} for its phase.
+\end{problem}
+
+\begin{problem}\label{pr:power}
+  Suppose \(x^p-z\in pR_v[Y]\) at every label, with an actual read
+  of \(z\) on \(M_*\).  The Frobenius rule \cite[Definition~9.1(2)]{ERH}
+  certifies \(L_x(P):=M_*(pP)/p\) at tag one.  Let \(\eta\), read by
+  taps on \(G_*\), test \(L_x\) at exponent one.  Show that \(\eta^p\)
+  is read by taps on \(P\mapsto pG_*(P/p)\) and that
+  \[
+    \inf_P\bigl(M_*(P)+pG_*(-P/p)\bigr)>p\beta_p .
+  \]
+\end{problem}
+
+\begin{problem}\label{pr:frob}
+  In Problem~\ref{pr:power} prove that inserting \(e_p(-\Smark^p z\eta^p)\)
+  preserves both pressures and its product with \(e_p(\Smark x\eta)\)
+  satisfies \eqref{eq:slope} even for \(x\in R_v^{\times}\).
+\end{problem}
+
+\begin{problem}\label{pr:one}
+  A tag-\(a\) certificate on \(x\) with profile \(L_x\) and a read of \(y\)
+  by taps on \(K_y\) certify \(xy\) at \(a\) on \(L_x*K_y\)
+  if finite everywhere \cite[Definition~9.1(4)]{ERH}.
+  Let \(\eta\) on \(G_*\) test this profile at \(a\).
+  Prove \(K_y*G_*\) finite everywhere and
+  \(((L_x*K_y)*G_*)(0)=(L_x*(K_y*G_*))(0)\).
+  Deduce that \(y\eta\) tests \(L_x\) at \(a\).
+\end{problem}
+
+Both product rules allow either order.  For addition of tags
+Chapter~\ref{a13-chap} proves the following
+\cite[Definition~9.1(5), (9.1), Lemma~9.3 and \S9.3.1]{ERH}.
+
+\begin{lemma}\label{lem:two}
+  In an integral system with marker only in the weight,
+  suppose \(x,y\) have certificates at tags
+  \(a,b\) on \(L_x,L_y\) and reads by taps on \(K_x,K_y\),
+  respectively, with \(a+b\le m\).  Suppose both convolutions in
+  the certified profile
+  \[
+    L_{xy}(P):=\min\{(L_x*K_y)(P),(K_x*L_y)(P),K_x(0)+K_y(P)\}
+  \]
+  are finite everywhere.  Let \(\eta\) test this profile at \(a+b\).
+  In the product of any integral weight with the phase on the left,
+  make the replacement
+  \[
+    e_p(\Smark^{a+b}xy\eta)
+    \quad\longmapsto\quad
+    e_p(-uv')\,e_p(\Smark^a xv')\,e_p(\Smark^b y\eta u).
+  \]
+  One can choose fresh rows \(u,v'\) and lists of taps of each
+  once for all \(t\ge1,\PP\) so that \(v'\) tests \(L_x\) at \(a\)
+  and \(\eta u\) tests \(L_y\) at \(b\).  With other factors unchanged,
+  \[
+    R_Q(\text{new})=R_Q(\text{old})+C_Q,\qquad
+    0\le C_H-C_{\PP}\le C\log(2+t)/t,
+  \]
+  where \(C\) is independent of \(t,\PP\) and \(C_Q\) is the finite
+  pressure of the isolated new rows and taps with unmarked weight
+  \(e_p(-uv')\) and one label.
+\end{lemma}
+
+\begin{problem}\label{pr:terminate}
+  For \(T\) in \eqref{eq:goal} leave factors satisfying \eqref{eq:slope}
+  untouched.  Prove termination with a weight satisfying \eqref{eq:slope}
+  even if shares reuse a subderivation.
+\end{problem}
+
+\begin{problem}\label{pr:total}
+  Choose masks and paired rows independently of \(t,\PP\).
+  Write \(A_Q\) for the sum of all \(D_t,C_Q\).  Prove
+  \(R_{\PP}(T)+A_{\PP}\le R_H(T)+A_H\) and
+  \(A_H-A_{\PP}=\sum_{\text{pairs}}(C_H-C_{\PP})\).
+  Deduce \eqref{eq:goal} even for infinite pressures.
+\end{problem}
+
+Problems~\ref{pr:terminate} and~\ref{pr:total} give the intermediate
+bound from the proof of \cite[Theorem~9.2, \S\S9.2.2--9.3.1]{ERH}
+used after the exchange in Chapter~\ref{a11-chap}.
+
+\begin{theorem}\label{thm:phase}
+  Multiply an unmarked integral weight by finitely many phases
+  \(e_p(\Smark^b x\eta)\).  For each phase require in the original system
+  a tag-\(b\) certificate on \(x\) with profile tested by \(\eta\) at \(b\).
+  Then \eqref{eq:goal} holds with \(C,t_0\) independent of \(\PP\).
+\end{theorem}
+
+\begin{leanremark}
+  The private lemma
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Pressure/Tag/Proof.lean}{87}{\nolinkurl{LocalData.Valid.of_tag}}
+  in \cite{OL} assumes the mask and paired laws and inducts on
+  the formal tag derivation for \(0\le n\le p\), using
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Pressure/Tag/Maximum.lean}{48}{\nolinkurl{Valid.sup}}
+  for binary maxima and
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Pressure/Tag/Valid.lean}{158}{\nolinkurl{Valid.frob}}
+  for Frobenius.  Products use constant profiles and the unmarked
+  comparison has error \(o(1)\).  The general rules and rate here
+  come from \cite[\S\S9.2--9.3]{ERH}.  The formal test requires
+  \(\eta(\omega,0)=0\) at every label for substitution in the rows.
+  The field in
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Pressure/Tag/Data.lean}{30}{\nolinkurl{LocalData}}
+  contains a chosen \(s_*\) with \(s_*^{p^2}=p^{-(p-1)}\).
+  For an extension of \(v_p\), \(p^2v_p(s_*)=-(p-1)\), so \(a\Smark^j\)
+  at \(\Smark=s_*\) has valuation \(v_p(a)-jd_p\), explaining \eqref{eq:slope}.
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall the test (Definition~\ref{def:test}) and the comparison
+(Theorem~\ref{thm:phase}).  Attempt these problems without consulting
+the chapter.
+
+\begin{problem}\label{pr:back-phase-frob}
+  \emph{Reconstruct.}  Suppose \(x^p-z\in pR_v[Y]\), \(z\) has an actual
+  read on \(M_*\) and \(\eta\) tests \(M_*(pP)/p\) at tag one.  Which factor of
+  exponent \(p\) can be inserted without changing either pressure?
+  Prove \eqref{eq:slope} for its product with \(e_p(\Smark x\eta)\).
+  Use Problem~\ref{pr:actual} for insertion and Lemma~\ref{lem:dwork} for the bound.
+\end{problem}
+
+\begin{problem}\label{pr:back-phase-max}
+  \emph{Why this way?}  Why split the testing signal at a maximum?
+  Give two affine profiles whose maximum passes a test that
+  neither passes separately.  How can both shares pass their
+  respective tests at a cost of just the dummy pressure?
+\end{problem}
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:insert}}
+\begin{description}
+\item[\ref{pr:match}] Use the largest slope norm.
+\item[\ref{pr:contract}] The Cauchy product in the common marker.
+\item[\ref{pr:actual}] Pass the test to \(\max_i\min_j K_{ij}\).
+\end{description}
+
+\subsection*{\S\ref{sec:induction}}
+\begin{description}
+\item[\ref{pr:power}] Multiply taps at the same point.
+\item[\ref{pr:one}] Fix one of three vectors in \(\R^2\) with sum zero.
+\item[\ref{pr:terminate}] Induct on the height of the derivation.
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-phase-frob}] Raise to a power, rescale, then insert the correction.
+\item[\ref{pr:back-phase-max}] Take opposite slopes, compare infima, cancel the dummy pressure.
+\end{description}
+
+\begin{thebibliography}{ERH}
+\bibitem[ERH]{ERH} OpenAI, \emph{The extended Riemann hypothesis for Dedekind zeta functions}, preprint, 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[OL]{OL} OpenAI, Lean formalization accompanying [ERH], \url{https://github.com/openai/math/tree/0a7d702/lean}.
+\end{thebibliography}
+\end{document}

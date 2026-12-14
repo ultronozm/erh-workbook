@@ -1,1 +1,557 @@
-% placeholder: drafted next
+\documentclass[reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+\externaldocument[fr-]{20261215T010000--frobenius-classes-and-regular-data__workbook}
+\externaldocument[ts-]{20261215T015000--tensors-over-a-set__workbook}
+\externaldocument[ex-]{20261215T030000--the-excess-per-output__workbook}
+\externaldocument[vs-]{20261215T040000--virtual-spectral-algebras__workbook}
+\externaldocument[ad-]{20261215T050000--admissible-families__workbook}
+\externaldocument[pf-]{20261215T060000--the-proof-from-four-statements__workbook}
+\externaldocument[a2-]{20261217T020000--sensors-and-the-two-estimates__workbook}
+
+\newcounter{chap}
+\input{chapters}\chapnumber{20261217T050000}
+\renewcommand{\thesection}{\thechap.\arabic{section}}
+\numberwithin{equation}{section}
+
+% Use the chapter table for an unbuilt sibling, and xr once it is built.
+\newcommand{\pendingchapter}[2]{%
+  \begingroup\chapnumber{#2}%
+  \expandafter\xdef\csname r@#1-chap\endcsname{{\thechap}{}{}{Doc-Start}{#2.pdf}}%
+  \endgroup}
+\IfFileExists{20261217T040000--low-sensors__workbook.aux}{%
+  \externaldocument[a4-]{20261217T040000--low-sensors__workbook}
+}{\pendingchapter{a4}{20261217T040000--low-sensors__workbook}}
+\IfFileExists{20261217T090000--failure-sets-and-finite-cuts__workbook.aux}{%
+  \externaldocument[a9-]{20261217T090000--failure-sets-and-finite-cuts__workbook}
+}{\pendingchapter{a9}{20261217T090000--failure-sets-and-finite-cuts__workbook}}
+\IfFileExists{20261217T100000--a-limiting-algebra-of-counterexamples__workbook.aux}{%
+  \externaldocument[a10-]{20261217T100000--a-limiting-algebra-of-counterexamples__workbook}
+}{\pendingchapter{a10}{20261217T100000--a-limiting-algebra-of-counterexamples__workbook}}
+\IfFileExists{20261218T010000--finite-sectors-and-powers__workbook.aux}{%
+  \externaldocument[b1-]{20261218T010000--finite-sectors-and-powers__workbook}
+}{\pendingchapter{b1}{20261218T010000--finite-sectors-and-powers__workbook}}
+\IfFileExists{20261218T020000--from-a-band-of-powers-to-a-copy__workbook.aux}{%
+  \externaldocument[b2-]{20261218T020000--from-a-band-of-powers-to-a-copy__workbook}
+}{\pendingchapter{b2}{20261218T020000--from-a-band-of-powers-to-a-copy__workbook}}
+
+\theoremstyle{definition}
+\newtheorem{problem}{Problem}[section]
+\newtheorem{definition}{Definition}[section]
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{example}{Example}[section]
+\theoremstyle{remark}
+\newtheorem*{leanremark}{In the Lean formalization}
+\newcommand{\leansrc}[3]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1\#L#2}{#3}}
+\newcommand{\leanfile}[2]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\M}{\mathcal{M}}
+\newcommand{\A}{\mathcal{A}}
+\newcommand{\Frob}{\operatorname{Frob}}
+\newcommand{\spec}{\operatorname{spec}}
+\newcommand{\dist}{\operatorname{dist}}
+\setlength{\emergencystretch}{2em}
+
+\title{Tag certificates and the tag test}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\refstepcounter{chap}\label{chap}
+
+\paragraph{Prerequisites.}
+We use Chapters~\ref{fr-chap}, \ref{ts-chap} and~\ref{ex-chap}--\ref{pf-chap}.
+As \(X\to\infty\) the regular family and the admissible family over
+it are fixed (Definitions~\ref{fr-def:regular} and~\ref{ad-def:admissible}).
+
+Take a place \(v\mid p\) counted in the prime sum~\eqref{fr-eq:excess}
+at \(\lambda\in\mathcal{R}\), so \(p\lambda/X\in L^{\circ}\).
+The model of Problem~\ref{pf-pr:tag-surplus} counts this place \(m\)
+times per output.  To justify this multiplicity the next prime estimate
+needs the same place throughout a short interval around \(\lambda/X\).
+Under (T1) and (T2), the tag test (A7) says that
+\(\iota(\overline{g(y_j)})\) passes tag \(m\) at every momentum
+\(P\) of frequency \(s(P)=1\) for every output \(y_j\)
+(Definitions~\ref{vs-def:momenta}, \ref{vs-def:vsa} and~\ref{ad-def:adm-test}).
+Here \(g(y_j):=g\circ y_j\) and the bar denotes reduction modulo \(v\).
+How can we apply the test throughout the interval?
+
+\section{Certificates at one place}\label{sec:rules}
+
+We specify which polynomial calculations can certify a tag at one place.
+
+Let \(v\mid p\) be a finite place of a number field \(F\).
+Write \(R_v:=\mathcal{O}_{F,v}\) for the localization at \(v\).
+For a centered label tensor \(T\) with support \(S\) use the base
+change \(T_{R_v}\) along \(\mathbb{Z}\to R_v\), retaining the labeling
+\(\Phi\) on the finite nonempty set \(E\) (Definitions~\ref{ts-def:base-change},
+\ref{ex-def:label} and~\ref{ex-def:label-holding}).  Thus \(\Phi_O\) at
+\(O:=(0,0)\) is injective, and \(u\) holds a function if it factors
+through \(\Phi_u\) (singleton index off \(S\)).
+Write \(P=(s,r)\) and \(D:=(1,0)\).  A \emph{pair}
+\((u,c)\in\R^2\times\R\) represents \(P\mapsto u\cdot P+c\)
+with \emph{intercept} \(c\).
+
+\begin{definition}\label{def:system}
+  An \emph{integral Bose system} consists of \(T_{R_v}\), finite lists
+  of rows and taps, and weights.  The \emph{rows} are independent
+  indeterminates \(Y=(Y_i)\) at pairs \((u_i,c_i)\).
+  A \emph{signal} is a map \(E\to R_v[Y]\), a \emph{label function}
+  a map \(E\to R_v\).  The \emph{taps} are signals \(z_j\) at pairs
+  \((w_j,b_j)\).  The \emph{weight} at \(\omega\in E\) is a series
+  \(A_{\omega}\in R_v[[Y]]\).  We require \(A_{\omega}(0)=1\).
+  For nonnegative integer tuples \(d,n\) indexed by rows and taps
+  respectively, the entry at \(((\Phi_u(\omega))_{u\in S},d,n)\)
+  and its score at scale \(t>0\) are
+  \[
+    [Y^d]\Bigl(A_{\omega}\prod_j z_j(\omega,Y)^{n_j}\Bigr),
+    \qquad \frac{1}{t}\Bigl(\sum_j b_j n_j-\sum_i c_i d_i\Bigr).
+  \]
+  Here \(Y^d:=\prod_iY_i^{d_i}\) and \(0^0:=1\).  Other entries vanish.
+  Coincident points retain separate indices.
+\end{definition}
+
+We use the array of Chapter~\ref{b1-chap} with physical intercept
+\(c/t\) for displayed \(c\) \cite[(7.1), \S9.1]{ERH}.
+Scalars acting on signals also lie in \(R_v\).  Divisibility by \(p\)
+requires every coefficient in \(pR_v\), or in \(pR_w\) at \(w\mid v\).
+
+\begin{example}\label{eg:row}
+  With weight one, a row \(Y\) at \((-D,1)\) and a tap of \(z-Y\) at
+  \((D,-1)\) for a label function \(z\), the entry at \(d=1,n=3\)
+  is \(-3z(\omega)^2\), of score \(-4/t\).
+\end{example}
+
+We use the rules from Chapters~\ref{b1-chap} and~\ref{b2-chap}
+\cite[Lemma~7.4, Remark~7.5 and Definition~7.11]{ERH}.
+
+\begin{definition}\label{def:read}
+  A \emph{profile} is a continuous real function affine on each cell of
+  a finite polyhedral subdivision of the plane (PL).  Let \(z,z_{ij}\)
+  be signals and \(G\) a profile.
+  A \emph{read by taps} of \(z\) on \(K_z\) consists of taps of \(z\)
+  whose affine functions have maximum \(K_z\).  Include taps obtained
+  by finitely many of the following operations.
+  \begin{itemize}
+  \item Duplicate a tap, or tap the same signal at a pair dominated
+    pointwise by a maximum of its taps.
+  \item Tap a row at its own pair, or a label function held at \(u\)
+    at \((u,0)\).
+  \item Tap zero at any pair, since only its zeroth power contributes.
+  \item At any pair tap \(R_v\)-linear combinations of signals tapped there.
+  \item At any point tap products of signals tapped there, adding intercepts.
+  \end{itemize}
+  An \emph{actual read} of \(z\) on \(G\) consists of polynomial identities
+  \(z=\sum_j z_{ij}\) at each label, one for each \(i\), and reads by taps
+  of \(z_{ij}\) on \(K_{ij}\), such that
+  \(G\le\max_i\min_j K_{ij}\).  All lists in a read are finite and nonempty.
+\end{definition}
+
+\begin{example}\label{eg:tent}
+  In Example~\ref{eg:row}, \(z=(z-Y)+Y\) gives an actual read on
+  \(\min(s-1,1-s)=-|s-1|\), a nonconvex profile.
+\end{example}
+
+In both product rules we take infima over planar splittings, then
+extend the profiles to \(\M\).  Adding tags also uses \(P=0+P\).
+For profiles \(F_1,F_2\) the \emph{infimal convolution} is
+\[
+  (F_1*F_2)(P):=\inf_{Q\in\R^2}\bigl(F_1(Q)+F_2(P-Q)\bigr).
+\]
+We use the following properties proved in Chapter~\ref{b1-chap}
+\cite[Remark~7.5]{ERH}.
+\begin{lemma}\label{lem:pl}
+  Every profile is a finite minimum of finite maxima of affine functions.
+  A convex profile is the maximum of its affine pieces on cells with
+  interior.  If \(F_1*F_2\) is finite everywhere, it too is PL.
+\end{lemma}
+
+\begin{definition}[Tag certificates, {\cite[Definition~9.1]{ERH}}]\label{def:certificate}
+  Let \(1\le m<p\) be an integer.  A \emph{certificate} on a signal
+  \(x\) at a \emph{tag} \(j\in\{1,\ldots,m\}\) with profile \(L_x\) is a
+  finite derivation by these rules.
+  \begin{enumerate}
+  \item An actual read gives its profile at every tag.  A multiple
+    of \(p\) has every profile at every tag.
+  \item If \(x^p\equiv z\pmod{pR_v[Y]}\) at every label and \(z\) has
+    an actual read on \(G\), certify \(x\) at tag one on \(G(pP)/p\).
+  \item At a common tag take minima for sums, finite nonempty maxima
+    for alternatives on one signal, or decrease a profile pointwise.
+  \item Given a tag-\(a\) certificate on \(x\) with profile \(L_x\)
+    and a read of \(y\) by taps on \(K_y\), certify \(xy\) at tag \(a\) on \(L_x*K_y\).
+  \item Given the data of the preceding rule and also a tag-\(b\)
+    certificate on \(y\) with profile \(L_y\)
+    and a read of \(x\) by taps on \(K_x\), if \(a+b\le m\), certify
+    \(xy\) at tag \(a+b\) on
+    \begin{equation}\label{eq:product}
+      \min\{(L_x*K_y)(P),\ (K_x*L_y)(P),\ K_x(0)+K_y(P)\}.
+    \end{equation}
+  \end{enumerate}
+  Both product rules require finite convolutions and allow either
+  order of the factors.
+\end{definition}
+
+\begin{example}\label{eg:five}
+  Take \(F=\Q\), \(p=5\), \(m=2\) and the coordinate functions \(x,y\)
+  on \(E=\{2,3\}^2\) held at \(O\).  Start with four taps, of \(x\)
+  at \((\pm2D,-10)\) and of \(y\) at \((\pm D,-5)\), giving
+  \(K_x:=2|s|-10\), \(K_y:=|s|-5\).
+  Since \(2^5\equiv2\pmod{5}\) and \(3^5\equiv3\pmod{5}\), the second rule gives
+  tag one on \(L_x:=2|s|-2\), \(L_y:=|s|-1\), respectively.
+\end{example}
+
+\begin{problem}\label{pr:order}
+  In Example~\ref{eg:five} at \(P=12D\), show that the three entries
+  of \eqref{eq:product} are \(5,1,-3\).  Reversing the factors
+  improves the value given by this rule from \(-3\) to \(1\).
+\end{problem}
+
+\begin{problem}\label{pr:lower}
+  Prove that a certified profile persists at all lower positive tags.
+\end{problem}
+
+\begin{problem}\label{pr:scalar}
+  Show that any scalar in \(R_v\) has a read by taps on
+  \(C\lVert P\rVert_{\infty}\) for every \(C>0\).  For each profile \(L_x\)
+  show that convolution with this function fixes \(L_x\) for sufficiently
+  large \(C\).  Deduce that multiplying \(x\) by the scalar preserves
+  its certificates at the same tags and profiles.
+\end{problem}
+
+\section{Transfer to a finite derivation}\label{sec:transfer}
+
+For one derivation on a compact set of targets we allow low-cost
+polynomial decompositions in place of the cuts in (V3)
+(Definitions~\ref{vs-def:affine-cut} and~\ref{vs-def:vsa}).
+
+\begin{definition}[Mask, {\cite[\S7.6, p.~54]{ERH}}]\label{def:mask}
+  A \emph{mask} on a signal \(z\) has convex profiles \(f_0,\ldots,f_b\)
+  called \emph{clauses}, with \(b\ge0\) integral.  For \(1\le j\le b\)
+  require \(f_j\) affine near zero with \(f_j(0)>f_0(0)\) and adjoin
+  a fresh row \(Z_j\) at that affine pair.  Write
+  \[
+    Z_0:=z-\sum_{j=1}^b Z_j,\qquad F_*:=\min_{0\le j\le b} f_j .
+  \]
+  Tap each \(Z_j\), including \(Z_0\), at each distinct affine piece of
+  \(f_j\) on a cell with interior.  For \(j>0\) omit only \(Z_j\)'s own
+  row pair.  The \emph{mask profile} is \(F_*\).
+\end{definition}
+
+The row rule restores each omitted tap.  Thus by Lemma~\ref{lem:pl}
+each \(Z_j\) is read by taps on \(f_j\), giving an actual read of
+\(z=\sum_{j=0}^b Z_j\) on \(F_*\) (Chapter~\ref{b2-chap}).
+Example~\ref{eg:tent} is the mask with clauses \(s-1,1-s\).
+
+To measure the positive excess over a prior read, use the following
+measures \cite[\S7.4, p.~50]{ERH}.  Let \(U\) have density \(e^{-u}\)
+on \(u>0\) and \(Z\) be an independent centered planar Gaussian with
+covariance \(I_2\).  For Borel \(B\subseteq\R^2\setminus\{0\}\) write
+\[
+  \nu_t(B):=\frac{2}{t}\sum_{h\ge1}
+  \Pr\{t\sqrt{2U}\,Z/h\in B\}\qquad(t>0).
+\]
+
+\begin{definition}[Virtual program, {\cite[\S10.1]{ERH}}]\label{def:program}
+  A \emph{virtual program} adds a finite sequence of masks to an
+  integral Bose system.  At step \(i\) specify an input polynomial
+  in the current rows and an actual read on \(G_i\) before the addition.
+  Require \(F_i(0)<G_i(0)\) for the mask profile \(F_i\).
+  Retain rows, taps and weights by inclusion.  The \emph{integral bound} is
+  \[
+    \limsup_{t\to\infty}\sum_i\int (F_i-G_i)_+\,d\nu_t\in[0,+\infty],
+    \qquad a_+:=\max(a,0),
+  \]
+  with real \(t\) and all system data and displayed profiles fixed.
+  The program \emph{gives} a certificate if the certificate holds
+  in the enlarged system.
+\end{definition}
+
+\begin{example}\label{eg:zero}
+  In Example~\ref{eg:tent}, \(O\) holds \(z\), so take \(G_1:=0\).
+  The one-step program has bound zero since \(-|s-1|\le0\), strictly at zero.
+\end{example}
+
+\begin{problem}\label{pr:concatenate}
+  Adjoin rows and taps, keeping the labeling and all old rows and taps.
+  Show that inclusion of polynomial rings preserves reads and certificates.
+  Replay a program with fresh row names and unchanged bound.  Deduce
+  that two programs from the same system concatenate with at most the
+  sum of their bounds, retaining all certificates up to renaming.
+\end{problem}
+
+Targets can have infinite vertical coordinate even at finite frequency.
+Recall that \(\M\) is the compact closure of the plane in
+\([-\infty,\infty]^{\R^2}\) with coordinates \(u\cdot P\), including
+\(s(P)=D\cdot P\) (Definition~\ref{vs-def:momenta}).
+
+\begin{problem}\label{pr:extend}
+  Show that every profile extends uniquely and continuously to
+  \(\M\) with values in \([-\infty,\infty]\).  In particular a profile
+  depending only on \(s\) takes its ordinary value wherever \(s\)
+  is finite, even if \(r\) is infinite.
+\end{problem}
+
+Assume now that \(v\) is unramified.  The exponent of \(v\) in
+\(p\mathcal{O}_F\) is one, so localization gives \(vR_v=pR_v\).
+Write \(k:=R_v/pR_v\), and denote reduction by a bar.
+Recall that in a virtual spectral algebra \(\A\) for \(k,E,m\) with
+\(k\)-algebra map \(\iota:k^E\to\A\), an element \(x\) passes tag \(j\) at \(Q\) if
+\(Q\notin\spec_j(x)\) (Definition~\ref{vs-def:vsa}).
+The following input is proved in Chapters~\ref{a9-chap}
+and~\ref{a10-chap}.
+
+\begin{theorem}[Transfer, {\cite[Theorem~10.1]{ERH}}]\label{thm:transfer}
+  Start with an integral Bose system as in Definition~\ref{def:system}
+  at an unramified \(v\mid p\), with \(1\le m<p\).
+  Let \(D_0\subseteq\M\) be compact, \(g_*:D_0\to(0,\infty)\)
+  continuous, \(z:E\to R_v\) and \(1\le b\le m\) a tag.
+  For each \(P\in D_0\), consider every virtual spectral algebra
+  for \(k,E,m\) with every map \(\iota\) as above satisfying
+  \begin{equation}\label{eq:initial}
+    L_x(Q)>g_*(P)\quad\Longrightarrow\quad
+    \iota(\overline{x})\text{ passes tag }j\text{ at }Q
+  \end{equation}
+  for every \(x:E\to R_v\), every tag-\(j\) certificate on \(x\)
+  with profile \(L_x\) in the starting system and every \(Q\in\M\).
+  Suppose that in each case \(\iota(\overline{z})\) passes tag \(b\)
+  at \(P\).  Then for every \(\epsilon>0\) one virtual program
+  of integral bound at most \(\epsilon\) gives \(z\) a tag-\(b\)
+  certificate on a single profile \(L_z\) with
+  \[
+    L_z(P)>g_*(P)\qquad(P\in D_0).
+  \]
+\end{theorem}
+
+\section{The test at one frequency}\label{sec:test}
+
+To obtain the output certificates by Theorem~\ref{thm:transfer} we
+must deduce (T1) and (T2) of the tag test (Definition~\ref{ad-def:adm-test})
+after dilation from \eqref{eq:initial}.  How does the single number \(g_*(P)\)
+used at every \(Q\) become the threshold \(3/4\) in both conditions?
+
+Take a sufficiently large scale \(X\) of the admissible family.
+Recall from Definition~\ref{fr-def:regular} that \(K/\Q\) is finite Galois,
+\(g\in\operatorname{Gal}(K/\Q)\), \(0<\delta<10^{-3}\),
+\(\xi:=\delta/1000\) and \(m:=q^u\asymp X^{1/2-\delta}\) with \(q\)
+a digit prime and \(u\ge1\) integral.
+The core \(L^{\circ}\subset(0,\infty)\) is nonempty and compact.
+
+Take \(T\) with labeling \(\Phi\) on \(E\), low signals
+\(x_i:E\to\mathcal{O}_K\) for \(i\in I\) finite and outputs
+\(y_j:E\to\mathcal{O}_K\) for \(1\le j\le n\), \(n\ge1\), from
+Definition~\ref{ad-def:adm-size}.  Write \(g(z):=g\circ z\).
+Each \(x_i\) has frequency band \(\mathcal{F}_i\) and destination
+\(V_i:=v_iD\), \(v_i>0\).
+As in Chapter~\ref{a2-chap}, a sensor on \(x_i\) with affine clauses
+\(f^+,f^-:\R\to\R\) has positive slope for \(f^+\) and negative for \(f^-\).
+We require \(f^+(0)<0<f^-(0)\) and a positive maximum of the profile
+\(\min(f^+,f^-)\).  For \(s\mapsto as+b\) use the pair \((aD,b)\).
+Give the sensor its own row \(Y\) at \(f^-\) and a tap of \(x_i+Y\) at \(f^+\)
+\cite[\S11.1, (11.1)]{ERH}.
+We need just the following bound proved in Chapter~\ref{a4-chap}
+\cite[\S12.1.1]{ERH}.
+
+\begin{lemma}[Low sensors]\label{lem:low}
+  At each sufficiently large scale of an admissible family there are
+  \(\rho>0\) and, for each \(i\), a finite nonempty list of sensors on
+  \(x_i\) with affine clauses in \(s\).  The maximum \(W_i\) of their
+  profiles satisfies, for \(s>0\),
+  \[
+    \dist(\log s,\log\mathcal{F}_i)\le\rho
+    \quad\Longrightarrow\quad W_i(s)\ge v_i s .
+  \]
+\end{lemma}
+
+Choose any lists and common radius \(\rho\) satisfying Lemma~\ref{lem:low}.
+Then take an unramified prime \(p\ge X/m^{5\xi}\) and a place \(v\mid p\)
+of \(K\) with arithmetic Frobenius \(\Frob_v=g^{-1}\)
+(Definition~\ref{fr-def:frob}).  Take \(F=K\) and identify
+\(\mathcal{O}_K/v\) with \(k\) by the map induced by localization.
+Start with \(T_{R_v}\), just these sensors and weight one.
+
+\begin{problem}\label{pr:range}
+  Show that \(m<p\) for all these places.
+\end{problem}
+
+\begin{problem}\label{pr:sign}
+  Give an actual read of \(x_i\) on \(W_i\) using the taps of \(x_i+Y\).
+\end{problem}
+
+\begin{definition}\label{def:eligible}
+  For \(p,\rho\) as above, \(\sigma>0\) is \emph{eligible} if
+  \(\dist(\log(p\sigma),\log L^{\circ})\le\rho\).
+\end{definition}
+
+\begin{example}\label{eg:eligible}
+  For \(\theta:=\max L^{\circ}\), \(e^{\rho/2}\theta/p\) is eligible
+  with log distance \(\rho/2\).
+\end{example}
+
+For a compact set \(B\) of eligible frequencies write \(D_0:=s^{-1}(B)\)
+and \(g_*:=3s/4\) on \(D_0\).
+
+\begin{problem}\label{pr:compact}
+  Show that the eligible set is
+  \(\bigcup_{\theta\in L^{\circ}}[e^{-\rho}\theta/p,e^{\rho}\theta/p]\),
+  that it and \(D_0\) are compact and that \(g_*\) is positive and continuous.
+\end{problem}
+
+Recall (A7).  For any \(\theta\in L^{\circ}\) and any virtual spectral
+algebra for \(k,E,m\) with map \(\iota\), suppose that for all
+\(R\in\M\) the following hold with this one \(\theta\).
+\begin{description}
+\item[(T1)] For \(u\in\R^2\) holding \(f\in k^E\) in \(T\),
+  if \(u\cdot R>3/4\), then \(\iota(f)\) passes tag \(m\) at \(R\).
+\item[(T2)] For each \(i\), if \(s(R)\) is finite,
+  \(\theta s(R)\in\operatorname{int}\mathcal{F}_i\) and \(V_i\cdot R>3/4\),
+  then \(\iota(\overline{g(x_i)})\) passes tag one at \(R\).
+\end{description}
+Then each \(\iota(\overline{g(y_j)})\) passes tag \(m\) at every \(R\)
+of frequency one.
+
+For \(B=\varnothing\) there is no target to test.
+Take \(P\in D_0\), write \(\sigma:=s(P)\) and choose
+\(\theta\in L^{\circ}\) with \(|\log(p\sigma/\theta)|\le\rho\).
+Take any \(\A,\iota\) satisfying \eqref{eq:initial} at \(P\).
+
+\begin{problem}\label{pr:dilation}
+  Coordinatewise division by \(\sigma\), fixing both infinities,
+  is a homeomorphism of \(\M\)
+  preserving the closure of the graph of planar addition
+  (Definition~\ref{vs-def:splitting}).  For \(Q\in\M\),
+  \(u\in\R^2\setminus\{O\}\) and \(c\in\R\), the cut by \(u\cdot R+c\) at
+  \(R=Q/\sigma\) corresponds to that by \(u\cdot Q+\sigma c\).
+\end{problem}
+
+\begin{problem}\label{pr:transport}
+  Keep the algebra and \(\iota\), and replace each spectrum by
+  \(\spec'_j(x):=\{Q/\sigma:Q\in\spec_j(x)\}\).
+  Verify (V1)--(V3) of Definition~\ref{vs-def:vsa}, including the
+  maximum at the splitting \(0=0+0\) and the linear maps for cuts.
+  Passing at \(R\) now means passing at \(\sigma R\) before rescaling.
+\end{problem}
+
+\begin{problem}\label{pr:held}
+  Lift \(f\in k^E\) to \(x:E\to R_v\) retaining every holding point.
+  If \(u\) holds \(f\), certify \(x\) at tag \(m\) on \(u\cdot Q\).
+  Deduce (T1) for the new spectra from \eqref{eq:initial}.
+\end{problem}
+
+\begin{problem}\label{pr:frob}
+  By Problem~\ref{ad-pr:adm-frobenius},
+  \(g(x_i)^p\equiv x_i\pmod{v}\) pointwise.  Show that this gives
+  a certificate on \(g(x_i)\) at tag one with profile \(Q\mapsto
+  W_i(p s(Q))/p\) on the plane.  Where is unramifiedness used?
+\end{problem}
+
+\begin{problem}\label{pr:band}
+  For every \(R\) and \(i\) satisfying the hypotheses of (T2), show that
+  \[
+    p s(\sigma R)=(p\sigma/\theta)\,\theta s(R),\qquad
+    W_i(p s(\sigma R))/p\ge V_i\cdot(\sigma R)>3\sigma/4 .
+  \]
+  Deduce (T2) for the new spectra.
+\end{problem}
+
+\begin{problem}\label{pr:output}
+  Apply (A7) at \(P/\sigma\).  Deduce that each
+  \(\iota(\overline{g(y_j)})\) passes tag \(m\) at \(P\) in the
+  original algebra.
+\end{problem}
+
+For \(\epsilon>0\), Problems~\ref{pr:compact} and~\ref{pr:output}
+let us apply Theorem~\ref{thm:transfer} with tolerance \(\epsilon/n\)
+per output.  Concatenation (Problem~\ref{pr:concatenate}) gives the following.
+
+\begin{lemma}[{\cite[Lemma~12.2]{ERH}}]\label{lem:eligible}
+  At each sufficiently large scale of an admissible family choose
+  any sensor lists and radius \(\rho\) satisfying Lemma~\ref{lem:low}.
+  For every unramified
+  \(p\ge X/m^{5\xi}\), \(v\mid p\) with \(\Frob_v=g^{-1}\), compact
+  set \(B\) of eligible frequencies and \(\epsilon>0\), start from
+  \(T_{R_v}\) with just those sensors and weight one.  One virtual program
+  of integral bound at most \(\epsilon\) gives each \(g(y_j)\) a
+  tag-\(m\) certificate on a profile \(L_j\) with
+  \[
+    L_j(P)>3s(P)/4\qquad(P\in s^{-1}(B)).
+  \]
+\end{lemma}
+
+\begin{leanremark}
+  In \cite{OL},
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Activation/Low/Dilation.lean}{120}{\nolinkurl{SpectralAlgebra.normalize_pass}}
+  gives the dilation rule,
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Activation/Low/Test.lean}{105}{\nolinkurl{LowSensors.pass}}
+  applies the formal test of Chapter~\ref{ad-chap} with the enlarged
+  holding relation and the closed band, and
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Activation/Low/Final.lean}{23}{\nolinkurl{LowSensors.eligible}}
+  applies transfer on the inverse image of one closed frequency
+  interval for one output.
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall Definition~\ref{def:certificate}, Theorem~\ref{thm:transfer}
+and Lemma~\ref{lem:eligible}.
+Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-eligible}
+  \emph{Reconstruct.}  Outline the proof of Lemma~\ref{lem:eligible}
+  from the low sensor bound (Lemma~\ref{lem:low}), the tag test
+  (Definition~\ref{ad-def:adm-test}) and transfer
+  (Theorem~\ref{thm:transfer}).  You may look up the definitions of
+  a certificate and a virtual program.  Which of the dilation, core
+  point, program and output profiles may depend on \(P\in s^{-1}(B)\)?
+\end{problem}
+
+\begin{problem}\label{pr:back-band}
+  \emph{Why this way?}  Let \(\lambda>0\).  If \(\sigma=\lambda/X\) and
+  \(\theta:=p\lambda/X\in L^{\circ}\), why does \(W_i(s)\ge v_i s\)
+  on \(\mathcal{F}_i\) alone suffice at \(\sigma\)?  For an
+  eligible frequency \(\sigma'\) with \(p\sigma'\notin L^{\circ}\), why
+  does the proof use a neighborhood of each \(\mathcal{F}_i\)
+  and one \(\theta\) for all \(i\) and all test momenta?
+\end{problem}
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:rules}}
+\begin{description}
+\item[\ref{pr:order}] Use the triangle inequality.
+\item[\ref{pr:lower}] Induct on the derivation.  Try one factor first.
+\item[\ref{pr:scalar}] Use signed coordinates and a Lipschitz bound.
+\end{description}
+
+\subsection*{\S\ref{sec:transfer}}
+\begin{description}
+\item[\ref{pr:concatenate}] Induct on the rules.  Rename the rows and use subadditivity of limsup.
+\item[\ref{pr:extend}] Use finite minima and maxima, then density.
+\end{description}
+
+\subsection*{\S\ref{sec:test}}
+\begin{description}
+\item[\ref{pr:compact}] Use closed inverse images and attainment of distance.
+\item[\ref{pr:dilation}] Start on the ambient product.
+\item[\ref{pr:transport}] Transport the side maps for the corresponding cut.
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-eligible}] Normalize, test, undo the dilation and transfer.
+\item[\ref{pr:back-band}] Compare the two band arguments at an endpoint,
+  then check the quantifiers in the test.
+\end{description}
+
+\begin{thebibliography}{ERH}
+\bibitem[ERH]{ERH} OpenAI, \emph{The extended Riemann hypothesis for Dedekind zeta functions}, preprint, 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[OL]{OL} OpenAI, Lean formalization accompanying [ERH], \url{https://github.com/openai/math/tree/0a7d702/lean}.
+\end{thebibliography}
+\end{document}

@@ -1,1 +1,627 @@
-% placeholder: drafted next
+\documentclass[reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+\externaldocument[wu-]{20261214T010000--one-determinant-for-all-primes__workbook}
+\externaldocument[fr-]{20261215T010000--frobenius-classes-and-regular-data__workbook}
+\externaldocument[ts-]{20261215T015000--tensors-over-a-set__workbook}
+\externaldocument[gt-]{20261215T020000--geometric-tensor-functionals__workbook}
+\externaldocument[ex-]{20261215T030000--the-excess-per-output__workbook}
+\externaldocument[ad-]{20261215T050000--admissible-families__workbook}
+\externaldocument[pf-]{20261215T060000--the-proof-from-four-statements__workbook}
+\externaldocument[a1-]{20261217T010000--one-comparison-pair__workbook}
+\externaldocument[a2-]{20261217T020000--sensors-and-the-two-estimates__workbook}
+\externaldocument[a7-]{20261217T070000--how-often-does-a-power-occur__workbook}
+\externaldocument[b1-]{20261218T010000--finite-sectors-and-powers__workbook}
+\externaldocument[b2-]{20261218T020000--from-a-band-of-powers-to-a-copy__workbook}
+\externaldocument[b5-]{20261218T050000--the-cost-of-another-decomposition__workbook}
+\externaldocument[rf-]{20261220T010000--reduction-at-a-finite-place__workbook}
+
+\newcounter{chap}
+\input{chapters}\chapnumber{20261217T030000}
+\renewcommand{\thesection}{\thechap.\arabic{section}}
+\numberwithin{equation}{section}
+
+\theoremstyle{definition}
+\newtheorem{problem}{Problem}[section]
+\newtheorem{definition}{Definition}[section]
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{example}{Example}[section]
+\theoremstyle{remark}
+\newtheorem*{leanremark}{In the Lean formalization}
+\newcommand{\leansrc}[3]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1\#L#2}{#3}}
+\newcommand{\leanfile}[2]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}}
+
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\OK}{\mathcal{O}_K}
+\newcommand{\GHZ}{\mathrm{GHZ}}
+\newcommand{\at}{\mathbin{\text{@}}}
+\setlength{\emergencystretch}{2em}
+
+\title{Recovering an exact output}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\refstepcounter{chap}\label{chap}
+
+\paragraph{Prerequisites.}
+We use Chapters~\ref{fr-chap}--\ref{ex-chap}, the pair of geometric tensor
+functionals of Chapter~\ref{a1-chap} and the sensors and normalized
+pressure of Chapter~\ref{a2-chap}.  In estimates as \(m\to\infty\)
+the field \(K\) and bounds \(C,C'>0\) are fixed.  In limits as
+\(t\to\infty\) all other data, including \(m\), are fixed.
+A bar denotes the limit with \(t\) restricted to positive integers
+along one ultrafilter containing every cofinite set.
+We use it for all lists (Chapter~\ref{a2-chap},
+\cite[\S11]{ERH}).  For bounded real sequences
+\(a,b\), Chapter~\ref{a7-chap} gives
+\[
+  \overline{a-b}=\bar{a}-\bar{b},\quad
+  a_t\le b_t\text{ eventually}\ \Longrightarrow\ \bar{a}\le\bar{b},\quad
+  a_t\to L\ \Longrightarrow\ \bar{a}=L.
+\]
+
+\section{Two primes and two boxes}\label{sec:boxes}
+
+We prove the second estimate of Chapter~\ref{a2-chap} for the arithmetic
+bound (Theorem~\ref{pf-thm:pair}(b)).
+
+Let \(K/\Q\) be finite Galois of degree \(d\), \(g\in\operatorname{Gal}(K/\Q)\),
+and \(q\) a prime splitting completely in \(K\) with a principal prime
+\((\alpha)\) above it (Definition~\ref{fr-def:digit-prime}).
+Let \(m\) be a sufficiently large integer in terms of \(K,C,C'\) and
+\(\ell\) a prime with \(\log\ell\ge m^2\) admitting a prime \(\mathfrak{p}\)
+of residue degree one in \(K\).  Write \(\rho,\rho'\) for reduction at
+\((\alpha),\mathfrak{p}\), identifying the residue fields with
+\(\F_q,\F_{\ell}\), respectively, via reduction of integers.
+
+Take a comparison pair \(H,J\) of Chapter~\ref{a1-chap}.
+Thus \(H\) is the restriction of \(H_{\infty}\) of Theorem~\ref{rf-thm:adelic}
+to \(K\subset\overline{\Q}\), and \(J\) is an associated residue
+functional at \((\alpha)\) (Problem~\ref{rf-pr:pair}).
+For the same \(H_{\infty}\) take any \(\beta>0\) and a functional at
+\((\mathfrak{p},\beta)\) satisfying \eqref{rf-eq:upper}.
+Lemma~\ref{rf-lem:reduction} gives a geometric tensor functional \(J'\)
+over \(\F_{\ell}\) \cite[Theorem~4.2 and (4.5)]{ERH}.  For every placed tensor \(U\)
+over \(\OK\) we have, reducing coefficients only,
+\[
+  J(\rho U)\le H(U_K),\qquad J'(\rho' U)\le H(U_K).
+\]
+
+Take a centered label tensor \(T\) on a finite nonempty set \(E\)
+with labeling \(\Phi\), low signals \(x_i:E\to\OK\) for \(i\) in a
+finite set \(I\) and outputs \(y_j:E\to\OK\) for \(1\le j\le n\), \(n\ge1\)
+(Definitions~\ref{ex-def:label} and~\ref{ex-def:copydata}).
+Write \(O:=(0,0)\), \(D:=(1,0)\), \(V:=D/100\) and \(V_i:=v_iD\), \(v_i>0\).
+A point \(x\) \emph{holds} a function on \(E\) if it factors through
+\(\Phi_x:E\to B_x\), constant at padded points.
+Since \(\Phi_O\) is injective, \(O\) holds every function
+(Definition~\ref{ex-def:label-holding}).  The polytopes \(U_i\ni O\)
+holding \(x_i\) play no role here.
+Brackets append basis vectors at the indicated points.
+The \emph{alphabet} of a copy is its basis index set, by default the
+image of the signal.  Simultaneous copies at a point use the product
+of their alphabets (Definitions~\ref{ex-def:label-copying} and~\ref{ex-def:Tplus}).
+In \(T^+:=T[\rho x_i\at V_i]_{i\in I}[y_j\at V]_{1\le j\le n}\)
+these alphabets are \(\F_q\) and \(y_j(E)\), respectively.  We assume
+\begin{equation}\label{eq:height}
+  w_j:=g\circ y_j,\qquad
+  \lvert\sigma(w_j(\omega))\rvert\le e^{Cm}
+  \quad(\sigma:K\hookrightarrow\C,\ \omega\in E,\ 1\le j\le n).
+\end{equation}
+
+Let \(\mathcal{L}\) be a finite list of sensors on maps \(E\to\OK\)
+giving, in the sense of Chapter~\ref{a2-chap},
+\begin{equation}\label{eq:covers}
+  \begin{aligned}
+    &\text{a cover of each }x_i\text{ at depth }v_i\text{ modulo }q^{\Z},\\
+    &\text{a cover of each }w_j\text{ at depth }1/100\text{ modulo }\ell^{\Z}
+      \text{ with slope bound }C'.
+  \end{aligned}
+\end{equation}
+Write \(\widehat{R}_H(T,\mathcal{L})\) for the normalized pressure over
+\(T_K\), using \(\OK\hookrightarrow K\), and \(J(T^+):=J(T^+_{\F_q})\).
+Our goal is
+\begin{equation}\label{eq:goal}
+  J(T^+)\le\overline{\widehat{R}_H}(T,\mathcal{L})+O_{K,C,C'}(nm^{-2}).
+\end{equation}
+If an output takes both values \(0,\alpha\), its final copy has distinct
+basis vectors for them even over \(\F_q\), although \(\rho(0)=\rho(\alpha)\)
+(Problem~\ref{ex-pr:label-exact-indices}).  How can we append that
+copy over \(K\) before reducing the coefficients?
+
+For a geometric tensor functional \(p\) over a field \(k\) and finite
+nonempty sets \(S\subset\mathbb{R}^2\) and \(B\), recall the
+\emph{shared label} and its value (Definition~\ref{ts-def:directsum},
+Problem~\ref{gt-pr:ghz-value}, \cite[\S4.2]{ERH}).
+\[
+  \GHZ_S(B):=\sum_{b\in B}\bigotimes_{x\in S}e_b
+  \in\bigotimes_{x\in S}k^B,\qquad
+  p(\GHZ_S(B))=W(S)\log\lvert B\rvert.
+\]
+The width \(W(S)\) is the integral of \(\max_{x\in S}x\cdot P\) against
+half arc length on the unit circle.  It depends only on the convex
+hull and equals its length for a segment (Definition~\ref{ts-def:width},
+Problems~\ref{ts-pr:width-hull} and~\ref{ts-pr:width-segment}).
+An \emph{independent label} \(z\in B\) ranges with \(\omega\) over
+\(E\times B\).  Its tensor \(\GHZ_{\{O\}}(B)\) has value zero.
+Copying \(z\) to \(V\) gives, up to regrouping, \(\GHZ_{\{O,V\}}(B)\) of value
+\(\lvert V\rvert\log\lvert B\rvert\).
+For \(w_j\) we lack such a formula.  We will recover \(w_j\) from
+\(z+aw_j\) by interpolation in \(a\), with \(z\) in a box in \(\OK\).
+How large a box can we distinguish by reduction at the auxiliary place \(\mathfrak{p}\)?
+
+\begin{problem}\label{pr:height}
+  In a regular family \(m\to\infty\) as \(X\to\infty\)
+  (Definition~\ref{fr-def:regular}).  Show that (A1) of
+  Definition~\ref{ad-def:adm-size}, namely
+  \(\lvert\sigma(y_j(\omega))\rvert\le q^{m/d}m^{\varepsilon(X)}\)
+  with \(\varepsilon(X)\to0\), gives \eqref{eq:height} eventually
+  for any \(C>(\log q)/d\).
+\end{problem}
+
+Choose an integral basis \(b_1,\ldots,b_d\) depending only on \(K\)
+(Fact~\ref{fr-fact:norm}).  Write \(\|z\|_{\rm coord}\) for the largest
+absolute coordinate of \(z\in\OK\) in this basis.  Choose \(1\le j\le n\)
+and write \(w:=w_j\), \(M_*:=\lvert w(E)\rvert\).
+To divide the cost of interpolation among \(B_*:=m^3\) copies we
+use a common scalar \(a\) from \(A_*:=\{1,\ldots,B_*M_*+1\}\).
+We will interpolate a polynomial of degree at most \(B_*(M_*-1)\).
+These nodes allow coefficient extraction through the convenient
+upper bound \(B_*M_*\).
+
+Recall that \(\det(u_i^b)_{0\le i,b<r}=\prod_{i<j}(u_j-u_i)\)
+for \(r\ge1\) field elements by the polynomial identity of
+Problem~\ref{wu-pr:vandermonde}.
+
+By normality, composing one embedding \(K\hookrightarrow\C\) with
+each automorphism gives all embeddings \(\sigma\), hence \(d\) in all.
+
+\begin{problem}\label{pr:coordinates}
+  Find \(\gamma\in\OK\) with distinct images under these embeddings
+  and use \(1,\gamma,\ldots,\gamma^{d-1}\) to prove that
+  \((\sigma(b_h))_{\sigma,1\le h\le d}\) is invertible.  Deduce that for some
+  \(C_2>0\) depending only on \(K,C\),
+  \[
+    \max_{\omega\in E}\|w(\omega)\|_{\rm coord}\le e^{C_2m},
+    \qquad \lvert A_*\rvert\le e^{C_2m}.
+  \]
+\end{problem}
+
+Choose \(C_1>2C_2+1\) depending only on \(K,C\).  Write
+\(Z(r):=\{z\in\OK:\|z\|_{\rm coord}\le r\}\) for \(r\ge0\),
+\(Z:=Z(e^{C_1m})\) and \(Z':=Z(e^{C_1m}(1+e^{-m}))\).
+
+\begin{problem}\label{pr:translate}
+  Show that \(z+aw(\omega)\in Z'\) for every \(z\in Z\),
+  \(a\in A_*\) and \(\omega\in E\).
+\end{problem}
+
+By Fact~\ref{fr-fact:norm}, the index of the principal ideal of
+\(0\ne u\in\OK\) is \(\prod_{\sigma}\lvert\sigma(u)\rvert\).
+
+\begin{problem}\label{pr:inject}
+  For distinct \(z_1,z_2\in Z\) bound this product for \(u=z_1-z_2\)
+  by \((C_K e^{C_1m})^d<\ell\), with \(C_K\) depending only on \(K\).
+  Deduce that \(\rho'\) is injective on \(Z\).
+\end{problem}
+
+\section{The cost of an independent label}\label{sec:independent}
+
+To offset the cost of \(\GHZ_{\{O,V\}}(Z')\), we will recover along
+with \(w\) a system of sensors on an independent \(z\in Z\).
+What lower bound can we give for its normalized pressure?
+
+Recall the arrays of Chapters~\ref{a2-chap} and~\ref{b1-chap}
+\cite[\S7.1, (7.1)]{ERH}.  Over a field \(k\) start with a centered
+label tensor with \emph{ordinary} legs, weight one and no marker.
+A pair \((x,b)\in\mathbb{R}^2\times\mathbb{R}\) denotes the affine
+function \(x\cdot P+b\) of \(P\in\mathbb{R}^2\).  Thus \(as+b\)
+with \(s:=D\cdot P\) specifies the point \(aD\) and intercept \(b\).
+Take finite disjoint index sets for \emph{rows} \(i\) and \emph{taps} \(j\).
+Each has a pair and its own \emph{degree leg} indexed by \(\Z_{\ge0}\).
+Row \(i\) selects a coefficient in \(Y_i\) and tap \(j\) a power of
+\(u_j(\omega,Y)\in k[Y]\) for each label \(\omega\).
+The array \(\mathcal{A}\) vanishes off the labeling.  For row degrees
+\(\mathbf{e}:=(e_i)_i\) and tap degrees \(\mathbf{h}:=(h_j)_j\) write
+\[
+  \mathcal{A}(\Phi(\omega),\mathbf{e},\mathbf{h})
+  :=[Y^{\mathbf{e}}]\prod_j u_j(\omega,Y)^{h_j},\qquad
+  Y^{\mathbf{e}}:=\prod_i Y_i^{e_i},\quad 0^0:=1.
+\]
+At scale \(t>0\) the score per degree is \(-b/t\) for a row,
+\(b/t\) for a tap.  Write \(\boldsymbol{\sigma}\) for the score vector.
+For \(N\in\Z_{\ge1}\) and totals \(\mathbf{d}:=(d_i)_i\),
+\(d_i\in\Z_{\ge0}\), the \emph{sector} \(T_{N,\mathbf{d}}\) retains
+all words of length \(N\) on ordinary legs and all such words of sum
+\(d_i\) on each degree leg \(i\).  If \(\mathbf{b}_h\) is the tuple of letters
+at position \(h\), the entry is \(\prod_{h=1}^N\mathcal{A}(\mathbf{b}_h)\).
+Group all legs at each point by the product basis map
+\(\bigotimes_i e_{b_i}\mapsto e_{(b_i)_i}\), keeping degree words distinct.
+For a geometric tensor functional \(p\) over \(k\) the \emph{pressure} is
+\[
+  R_p(\mathcal{A}):=\sup_{N,\mathbf{d}}
+  \frac{p(T_{N,\mathbf{d}})+\boldsymbol{\sigma}\cdot\mathbf{d}}{N}.
+\]
+We suppress \(t\).  Recall (G3) and (G5) for placed tensors \(U,U'\)
+over \(k\) (Definitions~\ref{gt-def:gtf} and~\ref{ts-def:restriction},
+\cite[\S4.2]{ERH}).
+\[
+  p(U\otimes U')=p(U)+p(U'),\qquad
+  p(U')\le p(U)\quad\text{if \(U'\) is a restriction of \(U\)}.
+\]
+Thus \(R_p=p\) on ordinary tensors.
+
+\begin{definition}[Sensors and masks]\label{def:mask}
+  A \emph{sensor} on \(u:E\to k\) has two \emph{clauses}
+  \(f^+,f^-:\mathbb{R}\to\mathbb{R}\), each the maximum of a finite
+  nonempty list of real affine functions.  Retain distinct pieces
+  attaining the maximum on an open interval.
+  The \emph{profile} is \(W_*:=\min(f^+,f^-)\).
+  We require the following conditions.
+  \begin{enumerate}
+  \item[(i)] The slopes of \(f^+\) are positive and those of \(f^-\) negative.
+  \item[(ii)] \(f^+(0)<0<f^-(0)\) and a unique piece \(f^-_0\) attains \(f^-(0)\) at zero.
+  \item[(iii)] \(\max_s W_*(s)>0\).
+  \end{enumerate}
+  Give each sensor a separate row \(Y\) at \(f^-_0\).
+  Tap \(u+Y\) on the pieces of \(f^+\) and \(Y\) on the remaining
+  pieces of \(f^-\).
+
+  To \emph{cap} the sensor add the clause \(s/100\), a new row
+  \(U\) there, and replace \(u+Y\) by \(u+Y+U\).  The profile becomes
+  \(\min(W_*,s/100)\).  We call either construction a \emph{mask}.
+  Its \emph{dummy} uses \(u=0\) over the unit tensor alone.
+  The \emph{normalized pressure} \(\widehat{R}_p\) is \(R_p\) minus
+  the sum of the dummy pressures.
+\end{definition}
+
+Examples, comparisons and covers use the displayed profiles \(f(s)\).
+At scale \(t\) the physical profile is \(f(ts)/t\)
+\cite[\S\S7.4 and~11.1]{ERH}.
+
+\begin{example}\label{eg:cap}
+  For \(f^+(s):=2s-1\), \(f^-(s):=3-s\) the capped array contributes
+  \([Y^e U^r](u+Y+U)^h\), with rows at \(-D,V\) and tap at \(2D\).
+  The capped profile equals \(s/100\) throughout \([1,2]\).
+\end{example}
+
+\begin{definition}[Cover by masks]\label{def:cover}
+  Let \(p_0\) be prime, \(v>0\) and \(u:E\to k\).
+  A finite list of masks \emph{covers} \(u\) at depth \(v\) modulo
+  \(p_0^{\Z}\) if the maximum of the profiles of some nonempty sublist
+  on \(u\) is at least \(vs\) on a compact \(Y_*\subset(0,\infty)\)
+  with \(\bigcup_{a\in\Z}p_0^aY_*=(0,\infty)\).
+\end{definition}
+
+Thus Example~\ref{eg:cap} gives a cover modulo \(2^{\Z}\) at depth \(1/100\).
+For each \(w_j\) choose a sublist of \(\mathcal{L}\) on \(w_j\) and
+a compact set witnessing \eqref{eq:covers}.  Each original piece
+\(as+b\) of a selected sensor, including \(f^-_0\), must satisfy
+\(\lvert a\rvert\le C'\).
+
+\begin{definition}[Catalyst]\label{def:cat}
+  For \(w=w_j\) the \emph{catalyst} \(\mathcal{C}\) has ordinary tensor
+  \(\sum_{z\in Z}e_z\in K^Z\) at \(O\) and the selected sensors for
+  \(w\), capped and applied to \(z\mapsto z\).
+  Write \(C_{\rm cat}:=R_H(\mathcal{C})\) and \(C_{\rm dum}\) for
+  the sum of its dummy pressures.
+\end{definition}
+
+We will subtract its normalized pressure
+\(\widehat{R}_H(\mathcal{C})=C_{\rm cat}-C_{\rm dum}\).
+
+\begin{example}\label{eg:cat}
+  For \(K=\Q\), \(C'=1\) and a single selected sensor with
+  \(f^+(s):=s-1/2\), \(f^-(s):=2\ell-s\), use \(Y_*:=[1,\ell]\).
+  The catalyst has ordinary index \(z\) at \(O\), rows at \(-D,V\)
+  and tap of \(z+Y+U\) at \(D\).
+\end{example}
+
+\begin{problem}\label{pr:cap}
+  Check that in each cap the clause \(f^+\) is strictly lowest at zero
+  and both other clauses are affine near zero.  Show that after reduction
+  at \(\mathfrak{p}\) the caps cover \(\rho' z\) at depth \(1/100\)
+  modulo \(\ell^{\Z}\).
+\end{problem}
+
+In the mask convention of Chapters~\ref{b2-chap} and~\ref{b5-chap},
+substitute \(Z_1=-Y,Z_2=-U\) in \(u-Z_1-Z_2\) to obtain \(u+Y+U\).
+Row degrees \(e,r\) contribute the sign \((-1)^{e+r}\), and each
+tap of \(Z_1\) contributes \((-1)^h\) in degree \(h\).
+There is no separate tap of \(Z_2\).  These signs act by invertible
+diagonal maps on separate legs, also on words.  For an uncapped
+sensor omit the second row.
+
+In Chapter~\ref{b2-chap} the origin supplies a tap of \(u:E\to k\)
+at \((O,0)\), and each row supplies a tap at its own pair.
+For each selected mask on \(u\), take the minimum of the clauses
+for the summands in \(u=(u+Y+U)-Y-U\) (omit \(U\) without a cap).
+The maximum over these decompositions gives a \emph{read} of \(u\)
+on the maximum of the selected profiles
+\cite[Lemma~7.4 and Definition~7.11]{ERH}.
+Chapter~\ref{b2-chap} gives the following special cases
+\cite[Lemma~7.7, Theorems~7.8, 7.12 and Lemma~7.14]{ERH}.
+
+\begin{lemma}\label{lem:band}
+  Let \(\mathcal{A}\) be a centered label tensor over a field \(k\)
+  with finitely many masks on \(k\)-valued label functions, and \(p\)
+  a geometric tensor functional over \(k\).  At each \(t>0\) all pressures
+  are finite, dummy pressures are independent of \(k,p\), and deleting
+  any masks cannot increase normalized pressure.  For fixed data
+  \(\widehat{R}_p\) is bounded as \(t\to\infty\).  Suppose \(k=\F_{p_0}\)
+  for a prime \(p_0\), \(u:E\to k\) is held at \(O\) and the masks cover \(u\)
+  at depth \(v>0\) modulo \(p_0^{\Z}\).  Append an ordinary copy
+  indexed by the image of \(u\) or all of \(k\), retaining every
+  degree leg.  Then
+  \[
+    0\le R_p(\mathcal{A}[u\at vD])-R_p(\mathcal{A})=O(1/t).
+  \]
+\end{lemma}
+
+\begin{problem}\label{pr:reduce}
+  In a system as in Lemma~\ref{lem:band} over \(K\) with integral signals,
+  show that reducing the mask inputs at either prime reduces each
+  sector coefficientwise, keeping the ordinary indices.  Deduce
+  \[
+    \widehat{R}_J(\rho\mathcal{A})\le\widehat{R}_H(\mathcal{A}),\qquad
+    \widehat{R}_{J'}(\rho'\mathcal{A})\le\widehat{R}_H(\mathcal{A}).
+  \]
+\end{problem}
+
+\begin{problem}\label{pr:lower}
+  In \(\rho'\mathcal{C}\) append \(\rho' z\) at \(V\) with alphabet
+  \(\rho'(Z)\), then delete the masks.  Show that the remaining tensor
+  \(U\) satisfies \(U\cong\GHZ_{\{O,V\}}(Z)\) and deduce the following
+  quantitative form of \cite[(12.5)]{ERH}.
+  \begin{equation}\label{eq:lower}
+    C_{\rm cat}-C_{\rm dum}\ge\lvert V\rvert\log\lvert Z\rvert-O(1/t).
+  \end{equation}
+\end{problem}
+
+\section{One interpolation index}\label{sec:joint}
+
+We share one index \(a\) across all \(B_*\) copies so that its cost
+is divided by \(B_*\).  Can we recover both the output and the catalyst
+in every factor?
+
+Over \(K\) write \(\mathcal{A}\) for the system on \(T\) with sensors
+\(\mathcal{L}\) and copies of \(y_1,\ldots,y_{j-1}\) at \(V\), and
+\(\mathcal{A}':=\mathcal{A}[y_j\at V]\).  Write \(R,R'\) for their
+\(H\)-pressures.  Let \(S\) consist of \(O,V\) and the points of all
+rows and taps of the selected sensors for \(w\).
+Start with
+\[
+  \mathcal{D}:=\GHZ_S(A_*)\otimes
+  \left(\mathcal{A}\otimes\GHZ_{\{O,V\}}(Z')\right)^{\otimes B_*}.
+\]
+In factor \(h\), \(1\le h\le B_*\), write \(\omega_h,z'_h\) for the
+two labels and \(\widetilde{w}_h:=w(\omega_h)\).
+Products multiply entries on pairs of index tuples and keep degree
+legs separate.  At each point with finite ordinary alphabets \(B_i\)
+we use the regrouping
+\(\bigotimes_i K^{B_i}\longrightarrow K^{\prod_i B_i}\),
+\(\bigotimes_i e_{b_i}\mapsto e_{(b_i)_i}\)
+(Definition~\ref{ts-def:tensor-product}).
+
+For nonzero arrays \(\mathcal{U},\mathcal{V}\) as above over the same field,
+with separate legs and a common geometric functional \(p\), the product
+rule proved in Chapter~\ref{b1-chap} gives \cite[\S7.1]{ERH}
+\[
+  R_p(\mathcal{U}\otimes\mathcal{V})=R_p(\mathcal{U})+R_p(\mathcal{V}).
+\]
+
+\begin{problem}\label{pr:width}
+  Show that
+  \[
+    R_H(\mathcal{D})=B_*(R+\lvert V\rvert\log\lvert Z'\rvert)
+    +W(S)\log\lvert A_*\rvert.
+  \]
+  Prove \(W(S)\le 2C'+1/100\) and hence
+  \(W(S)\log\lvert A_*\rvert=O_{K,C,C'}(m)\), independently of
+  the number of pieces in the selected sensors.
+\end{problem}
+
+In each factor \(h\) add the masks of \(\mathcal{C}\) on \(z'_h-a\widetilde{w}_h\)
+with fresh rows.  Write \(\mathcal{D}_1\) for the result.
+To compute its pressure we use the following rules of
+Chapter~\ref{b1-chap} and Chapter~\ref{b5-chap}
+\cite[Lemma~7.4, Definition~7.11 and Theorem~7.12]{ERH}.
+
+\begin{lemma}\label{lem:read}
+  Let a system of rows and taps over a centered label tensor on \(E\)
+  have finite pressure at scale \(t>0\) for a geometric functional \(p\)
+  over a field \(k\).  A row variable can be tapped at its own pair.
+  Let \(x\in\mathbb{R}^2\), \(b\in\mathbb{R}\), \(c:E\to k\) and
+  \(f(\omega,Y)\in k[Y]\) for each \(\omega\in E\).
+  If \(x\) holds \(c\), tap \(c\) at \((x,0)\) and, given a tap of
+  \(f\) at \((x,b)\), tap \(cf\) there.  These rules preserve pressure
+  and may be iterated finitely while their premises persist.
+  A polynomial is \emph{read by taps} on the maximum of a finite
+  nonempty list of affine functions if it has taps at those functions.
+
+  Suppose \(u:E\to k\) has decompositions
+  \(u=\sum_i u_{ri}\) as polynomial identities for each label,
+  with \(u_{ri}\) read by taps on \(F_{ri}\), all lists finite and nonempty.
+  Write \(R_0,R_1\) for the pressures before and after adding a mask
+  on \(u\) of profile \(F\) with fresh rows and dummy pressure \(R_{\rm d}\).
+  Taps supplied to certify a read need not be retained in either system.
+  Comparing profiles pointwise, we have
+  \[
+    G:=\max_r\min_i F_{ri},\quad F\le G,\quad F(0)<G(0)
+    \quad\Longrightarrow\quad R_1=R_0+R_{\rm d}.
+  \]
+\end{lemma}
+
+\begin{problem}\label{pr:three}
+  For the row \(Y\) of each selected sensor in factor \(h\), use
+  \[
+    z'_h-a\widetilde{w}_h=-a(\widetilde{w}_h+Y)+aY+z'_h
+  \]
+  to obtain tap reads on \(f^+,f^-,s/100\), respectively.
+  Include the one-term decomposition of \(z'_h-a\widetilde{w}_h\)
+  at \(O\) to check the strict
+  inequality at zero.  Deduce
+  \(R_H(\mathcal{D}_1)=R_H(\mathcal{D})+B_* C_{\rm dum}\).
+\end{problem}
+
+\begin{problem}\label{pr:center}
+  Give a local map at \(O\) keeping just the terms with
+  \(z_h:=z'_h-a\widetilde{w}_h\in Z\) for every \(h\), replacing \(z'_h\) by \(z_h\)
+  and dropping \(a\).  At each point of \(S\setminus\{O,V\}\),
+  send each \(e_a\) to \(1\) on the shared leg.  Show that for every tuple
+  \((\omega_h,z_h)_h\in(E\times Z)^{B_*}\) the only remaining dependence
+  on \(a\), summed over all \(A_*\), is at \(V\) in
+  \[
+    \sum_{a\in A_*}e_a\otimes\bigotimes_{h=1}^{B_*}e_{z_h+a\widetilde{w}_h}.
+  \]
+\end{problem}
+
+\begin{problem}\label{pr:weights}
+  For each vector \(\boldsymbol{\lambda}\) of \(B_*\) integers \(0\le\lambda_h<M_*\),
+  show that there are unique \(c_a(\boldsymbol{\lambda})\in K\) such that
+  \[
+    \sum_{a\in A_*}c_a(\boldsymbol{\lambda})a^b
+    =\mathbf{1}_{\{b=\sum_h\lambda_h\}}\qquad(0\le b\le B_*M_*).
+  \]
+\end{problem}
+
+\begin{problem}\label{pr:coefficient}
+  At \(V\) use the matrix with entry
+  \(c_a(\boldsymbol{\lambda})\prod_h(z'_h)^{\lambda_h}\) in row \(\boldsymbol{\lambda}\),
+  column \((a,(z'_h)_h)\).  Show that its output on the displayed
+  sum in Problem~\ref{pr:center} has coordinates \(\prod_h \widetilde{w}_h^{\lambda_h}\).
+  For a check take \(M_*\ge2\) and \(\lambda_1=\lambda_2=1\), all other exponents zero.
+  Applied to the values of \((2+3a)(5+7a)\) the weights give \(21\).
+\end{problem}
+
+\begin{problem}\label{pr:labels}
+  At \(V\) invert the transposed Vandermonde matrix on \(w(E)\)
+  in each factor and permute the alphabet to \(y_j(E)\).  Show that the resulting
+  system is isomorphic by regrouping to
+  \((\mathcal{A}'\otimes\mathcal{C})^{\otimes B_*}\).
+  In particular the label tuples range over all of \(E^{B_*}\times Z^{B_*}\).
+\end{problem}
+
+\begin{problem}\label{pr:sectors}
+  Show that the maps on ordinary legs leave every degree word unchanged,
+  so for each \(N,\mathbf{d}\) the sector of
+  \((\mathcal{A}'\otimes\mathcal{C})^{\otimes B_*}\) is a restriction
+  of the corresponding sector of \(\mathcal{D}_1\) with identical score.
+  Deduce by (G5) of Definition~\ref{gt-def:gtf} that
+  \[
+    B_*(R'+C_{\rm cat})\le
+    B_*(R+\lvert V\rvert\log\lvert Z'\rvert+C_{\rm dum})
+    +W(S)\log\lvert A_*\rvert .
+  \]
+\end{problem}
+
+\section{Reduction at the digit prime}\label{sec:finish}
+
+To prove \eqref{eq:goal}, how much remains after subtracting the
+catalyst pressure and then adjoining the low residues?
+
+\begin{problem}\label{pr:cancel}
+  Use \(\lvert Z(r)\rvert=(2\lfloor r\rfloor+1)^d\) for \(r>0\) to show that
+  \(\log(\lvert Z'\rvert/\lvert Z\rvert)=O_K(e^{-m})\).
+  Deduce from \eqref{eq:lower} and Problem~\ref{pr:sectors} that
+  \[
+    0\le R'-R\le
+    \lvert V\rvert\log\frac{\lvert Z'\rvert}{\lvert Z\rvert}
+    +\frac{W(S)\log\lvert A_*\rvert}{B_*}+O(1/t).
+  \]
+  Why is \(R'-R\) bounded as \(t\to\infty\)?
+  Conclude that \(\overline{R'-R}=O_{K,C,C'}(m^{-2})\).
+\end{problem}
+
+\begin{problem}\label{pr:finish}
+  Sum the bounds for the \(n\) increments and reduce at \((\alpha)\)
+  the coefficients of the system with all final copies at \(V\).
+  Show that adjoining all \(\rho x_i\) at \(V_i\)
+  now costs \(O(1/t)\) in pressure.  Delete the sensors and verify
+  that the remaining tensor \(U\) satisfies \(U\cong T^+_{\F_q}\),
+  including the specified alphabets.  Deduce \eqref{eq:goal}.
+\end{problem}
+
+Problems~\ref{pr:coordinates}--\ref{pr:finish} give the recovery
+estimate of Chapter~\ref{a2-chap} by the argument of \cite[\S12.3]{ERH}.
+
+\begin{theorem}[Recovery]\label{thm:recovery}
+  For \(K,q,(\alpha),g,H,J\) as in Section~\ref{sec:boxes} and
+  \(C,C'>0\), let \(m\) be a sufficiently large integer in terms of \(K,C,C'\).
+  For every prime \(\ell\) with \(\log\ell\ge m^2\) and a prime of
+  residue degree one above it in \(K\), all copy data of
+  Definition~\ref{ex-def:copydata} satisfying \eqref{eq:height}
+  and all finite sensor lists \(\mathcal{L}\) satisfying \eqref{eq:covers},
+  \[
+    J(T^+)\le\overline{\widehat{R}_H}(T,\mathcal{L})
+    +O_{K,C,C'}(nm^{-2}).
+  \]
+\end{theorem}
+
+\begin{leanremark}
+  In \cite{OL},
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Activation/Extraction/Interpolate.lean}{29}{\nolinkurl{exists_decoder}}
+  combines the two interpolations by evaluating at zero from the nodes
+  \(1/a\).
+  The inequality
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Activation/Extraction/Amplify.lean}{222}{\nolinkurl{amplify}}
+  counts the shared index once.
+  Given the mask and sensor laws,
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Activation/Extraction/Final.lean}{120}{\nolinkurl{law}}
+  proves
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Activation/Extraction/Statement.lean}{28}{\nolinkurl{Law}}.
+  Under its two reduction comparisons and its height, cover and prime
+  hypotheses, the error is at most \(n\epsilon\) for every \(\epsilon>0\)
+  and all sufficiently large \(m\) in terms of \(K,C,C',\epsilon\).
+  Here the barred limit uses an ultrafilter on real scales tending to infinity.
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall the catalyst (Definition~\ref{def:cat}), its lower bound
+\eqref{eq:lower} and the recovery estimate (Theorem~\ref{thm:recovery}).
+Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-shared}
+  \emph{Reconstruct.}  Given the catalyst bound \eqref{eq:lower} and the rule for adding
+  a mask at its dummy pressure (Lemma~\ref{lem:read}), outline the
+  recovery of an exact output at limiting cost \(O(m^{-2})\).
+  Where do the two Vandermonde matrices act?
+\end{problem}
+
+\begin{problem}\label{pr:back-separate}
+  \emph{Vary it.}  Use a separate interpolation index from \(A_*\)
+  in each of the \(B_*\) factors.  Show that the resulting upper
+  bound allows \(O(m)\) per output.  Which term loses the divisor \(B_*\)?
+\end{problem}
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:boxes}}
+\begin{description}
+\item[\ref{pr:coordinates}] Avoid the roots of finitely many nonzero polynomials.
+\item[\ref{pr:inject}] Compare the two ideal indices under inclusion.
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-shared}] Translate the independent labels,
+  interpolate the product, then subtract the catalyst pressures.
+\item[\ref{pr:back-separate}] Count the shared labels, then divide by the number of copies.
+\end{description}
+
+\begin{thebibliography}{ERH}
+\bibitem[ERH]{ERH} OpenAI, \emph{The extended Riemann hypothesis for Dedekind zeta functions}, preprint, 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[OL]{OL} OpenAI, Lean formalization accompanying [ERH], \url{https://github.com/openai/math/tree/0a7d702/lean}.
+\end{thebibliography}
+\end{document}

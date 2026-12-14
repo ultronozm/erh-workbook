@@ -1,1 +1,547 @@
-% placeholder: drafted next
+\documentclass[reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+\externaldocument[ts-]{20261215T015000--tensors-over-a-set__workbook}
+\externaldocument[gt-]{20261215T020000--geometric-tensor-functionals__workbook}
+\externaldocument[b1-]{20261218T010000--finite-sectors-and-powers__workbook}
+\externaldocument[b5-]{20261218T050000--the-cost-of-another-decomposition__workbook}
+\externaldocument[b6-]{20261218T060000--the-pressure-of-a-linear-model__workbook}
+\externaldocument[b8-]{20261218T080000--the-measure-determined-by-a-wire__workbook}
+\externaldocument[ml-]{20261220T020000--moving-all-the-legs-together__workbook}
+
+\newcounter{chap}
+\input{chapters}\chapnumber{20261218T070000}
+\renewcommand{\thesection}{\thechap.\arabic{section}}
+\numberwithin{equation}{section}
+
+\theoremstyle{definition}
+\newtheorem{problem}{Problem}[section]
+\newtheorem{definition}{Definition}[section]
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{fact}{Fact}[section]
+\theoremstyle{definition}
+\newtheorem{example}{Example}[section]
+\theoremstyle{remark}
+\newtheorem*{leanremark}{In the Lean formalization}
+\newcommand{\leansrc}[3]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1\#L#2}{#3}}
+\newcommand{\leanfile}[2]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\HH}{\mathcal{H}}
+\newcommand{\ZZ}{\mathcal{Z}}
+\setlength{\emergencystretch}{2em}
+
+\title{Translating the list and pricing one row}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\refstepcounter{chap}\label{chap}
+
+\paragraph{Prerequisites.}
+Placed tensors and geometric tensor functionals
+(Chapters~\ref{ts-chap} and~\ref{gt-chap}), sectors, taps and pressure
+(Chapter~\ref{b1-chap}) and Borel integration \cite[Chs.~1--2]{RCA}.
+We take \(t=1\) throughout.
+
+\section{One variable with several power indices}\label{sec:goal}
+
+Chapter~\ref{b6-chap} bounds the pressure increase from tapping a
+linear form by treating it as an independent variable \(Y\).
+Each tap selects \(Y^n\) with \emph{power index} \(n\in\mathbb{Z}_{\ge0}\).
+Given the positions and scores per degree of several taps, how does
+the pressure law for all single taps determine their joint pressure?
+Under the strict inequalities below we integrate the maximum of
+zero and the tap values relative to the row.
+
+Let \(Q\) be a geometric tensor functional over a field \(k\)
+(Definition~\ref{gt-def:gtf}).  Write \(O:=(0,0)\),
+\(P=(s,r)\in\R^2\) and \(y_+:=\max(y,0)\) for \(y\in\R\).
+Use the Euclidean inner product and norm of Definition~\ref{ts-def:width}.
+Recall the conventions of Chapters~\ref{b1-chap} and~\ref{b6-chap}
+\cite[Definition~7.1, (7.1) and \S7.5]{ERH}.
+
+\begin{definition}[Linear model]\label{def:model}
+  A \emph{pair} \(C=(x,b)\in\R^2\times\R\) with \emph{point} \(x\)
+  and \emph{intercept} \(b\) also denotes the affine function
+  \(C(P):=x\cdot P+b\).
+  Write \(0:=(O,0)\) for the zero pair.
+  A \emph{linear model} \(T\) consists of a \emph{list} in two parts,
+  \((Y_i,B_i)_{1\le i\le r_*}\) and \((L_j,A_j)_{1\le j\le m}\)
+  for integers \(r_*,m\ge0\).  The \emph{rows} \(Y:=(Y_i)_i\) are
+  indeterminates at pairs \(B_i\).  A \emph{tap} of \(L_j\) at \(A_j\)
+  is a degree leg selecting a power of the nonzero homogeneous linear
+  form \(L_j(Y)\) over \(k\).  Brackets denote coefficient extraction.
+  The model is \emph{strict} if \(A_j(O)<B_i(O)\) whenever \([Y_i]L_j\ne0\).
+  Each row and each tap gives one leg at the point of its pair.
+  At nonnegative integer row and tap indices \(e_i,n_j\) the
+  \emph{entry} and its \emph{score} are respectively
+  \[
+    [Y_1^{e_1}\cdots Y_{r_*}^{e_{r_*}}]\prod_j L_j(Y)^{n_j},
+    \qquad \sum_j n_j A_j(O)-\sum_i e_i B_i(O).
+  \]
+\end{definition}
+
+\begin{example}\label{eg:two}
+  Take rows \(Y_1,Y_2\) at \(0\) and tap \(Y_1+2Y_2\) at
+  \(A_*:=((1,0),-\log 2)\) over \(\mathbb{Q}\).
+  For \((e_1,e_2,n_1)=(1,1,2)\) the entry is \(4\)
+  and its score is \(-2\log 2\).
+\end{example}
+
+Recall the unmarked case of Chapter~\ref{b1-chap} \cite[\S7.1]{ERH}.
+For an integer \(N\ge1\) and nonnegative integer totals
+\(\mathbf{d}:=((d_i)_i,(m_j)_j)\), the \emph{sector} \(T_{N,\mathbf{d}}\)
+has space \(k^{I_{\alpha}}\) on leg \(\alpha\), with one basis vector
+per word in \(I_{\alpha}:=\{w\in\mathbb{Z}_{\ge0}^N:\sum_h w_h=\mathbf{d}_{\alpha}\}\).
+Sector entries are products of entries at successive letters, with
+score \(\sigma(\mathbf{d}):=\sum_j m_j A_j(O)-\sum_i d_i B_i(O)\).
+For the set \(J_x\) of legs at \(x\) use the regrouping
+(Definition~\ref{ts-def:pushforward})
+\[
+  \bigotimes_{\alpha\in J_x} k^{I_{\alpha}}\longrightarrow
+  k^{\prod_{\alpha\in J_x} I_{\alpha}},\qquad
+  \bigotimes_{\alpha\in J_x} e_{w_{\alpha}}\longmapsto
+  e_{(w_{\alpha})_{\alpha\in J_x}} .
+\]
+Use \(Q(0)=-\infty\).  Zero totals give the padded unit of rate zero.
+The \emph{pressure} is
+\[
+  R(T):=R_Q(T):=\sup_{N,\mathbf{d}}
+  \frac{Q(T_{N,\mathbf{d}})+\sigma(\mathbf{d})}{N}\in[0,+\infty].
+\]
+
+\begin{example}\label{eg:infinite}
+  With one row \(Y\) at \(0\) and one tap of \(Y\) at \((O,1)\),
+  \(N=1\) and equal totals \(d\) give a single entry \(1\) and rate
+  \(d\), so \(R(T)=+\infty\).
+\end{example}
+
+Our goal for one row at \(B\) in a strict model is
+\begin{equation}\label{eq:goal}
+  R(T)=\int h(P)\,d\nu(P),\qquad
+  h:=\max(B,A_1,\ldots,A_m)-B ,
+\end{equation}
+where the maximum is pointwise and \(\nu\) is specified below.
+A \emph{wire} here is the model with one row \(Y\) at \(B\) and
+just one tap of \(Y\) at \(B+A\).
+Then \(h=A_+\).  We use two results on wires \cite[\S7.4, (7.2)]{ERH}.
+
+\begin{lemma}[Wire pressures]\label{lem:wire}
+  For every \(A=(x,-a)\), \(a>0\), and every \(B\), the wire has
+  pressure \(F(A)\) by Chapter~\ref{b1-chap}.  There is a
+  unique positive Borel measure \(\nu\) on \(\R^2\setminus\{O\}\)
+  satisfying, for all such \(A\),
+  \[
+    \int A(P)_+\,d\nu(P)=F(A),\qquad
+    F(A):=\begin{cases}
+      |x|\log(1/(1-e^{-a/|x|}))&x\ne O,\\
+      0&x=O .
+    \end{cases}
+  \]
+  Existence and uniqueness are proved in Chapter~\ref{b8-chap}.
+\end{lemma}
+
+For \(A(O)<0\) we enlarge the list to raise \(h\) by \(A_+\) and
+pressure by \(F(A)\).  We then represent pressure at a given \(h\)
+by a positive measure satisfying the wire identities.
+
+\section{Translating the list}\label{sec:extrusion}
+
+Chapter~\ref{b6-chap} compares a model before and after adding a tap.
+In both strict models tap every listed form, rows included, at its pair
+plus the same \(A\) with \(A(O)<0\).  Why is the pressure difference unchanged?
+
+\begin{definition}[Extrusion]\label{def:extrusion}
+  For \(A(O)<0\), the \emph{extrusion} of \(T\) by \(A\)
+  adds a tap of \(L\) at \(C+A\) for each \((L,C)\) in its list,
+  rows included.  For each integer \(i\ge1\), \emph{layer} \(i\)
+  consists of the taps of \(L\) at \(C+iA\) from the original list.
+  For integers \(j\ge0\) write \(T^{[j]}\) for \(T\) with layers
+  \(1,\ldots,j\) and \(R_j:=R(T^{[j]})\).
+\end{definition}
+
+\begin{example}\label{eg:layer}
+  In Example~\ref{eg:two}, extrusion by \(A_*\) adds taps of
+  \(Y_1,Y_2\) at \(A_*\) and of \(Y_1+2Y_2\) at \(2A_*\).
+  At \(A_*\) the old form is a linear combination of the new ones.
+\end{example}
+
+We recall the rules proved in Chapter~\ref{b1-chap}
+\cite[\S7.1 and Lemma~7.4]{ERH}.
+
+\begin{lemma}[Products and taps]\label{lem:taps}
+  For models on disjoint variables, multiply entries and keep separate legs.
+  Then
+  \[
+    R(T\otimes U)=R(T)+R(U).
+  \]
+  Adding taps cannot lower pressure.  The following additions preserve
+  it in any finite succession, even in extensions retaining the rows
+  and taps used.
+  \begin{itemize}
+  \item Tap a row at its own pair or a nonzero linear combination of
+    tapped forms at their common pair.
+  \item If a form has taps at \(C_1,\ldots,C_m\), \(m\ge1\),
+    tap it at any \(C\) with \(C(P)\le\max_i C_i(P)\) for all \(P\).
+  \end{itemize}
+\end{lemma}
+
+Recall Definition~\ref{gt-def:gtf} and Problem~\ref{gt-pr:one-point}.
+Part~VII proves joint convexity and translation invariance
+(Theorem~\ref{ml-thm:joint}, \cite[\S4.2 and Lemma~4.4]{ERH}).
+
+\begin{lemma}[Placements]\label{lem:placements}
+  Let \(U\) be a nonzero tensor over \(k\) on a finite leg set \(I\).
+  For placements \(z,z'\in(\R^2)^I\) write \(Q(U;z):=Q(z_*U)\).
+  Invertible \(k\)-linear maps of the grouped spaces preserve this
+  value, which is zero if all points coincide.  For \(c>0\) and
+  \(w\in\R^2\) translating every point,
+  \[
+    \begin{gathered}
+      Q(U;z+w)=Q(U;z),\qquad Q(U;cz)=cQ(U;z),\\
+      2Q(U;(z+z')/2)\le Q(U;z)+Q(U;z').
+    \end{gathered}
+  \]
+\end{lemma}
+
+\begin{problem}\label{pr:pairs}
+  Let \(\mathbf{C},\mathbf{C}'\) assign pairs to the same indexed
+  rows and tapped forms.  Without strictness, show that the pressure
+  \(R(\mathbf{C})\) is invariant under adding a common pair and that
+  \[
+    R(c\mathbf{C})=cR(\mathbf{C})\quad(c>0),\qquad
+    R(\mathbf{C}+\mathbf{C}')\le R(\mathbf{C})+R(\mathbf{C}').
+  \]
+\end{problem}
+
+\begin{problem}\label{pr:finite}
+  In a strict model prove
+  \[
+    0\le R(T)\le\sum_j\sum_{i:[Y_i]L_j\ne0}F(A_j-B_i).
+  \]
+\end{problem}
+
+\begin{problem}\label{pr:split}
+  Split the pair tuple of \(T^{[1]}\) as a sum.  In the first tuple
+  keep each old \(C\) and assign \(C\) to its new tap.  In the second
+  put the old list at \(0\) and new taps at \(A\).  Prove the pressures
+  are \(R_0\) and \(r_*F(A)\), respectively, hence \(R_1\le R_0+r_*F(A)\).
+\end{problem}
+
+To bound each increase by the first, we use the following comparison,
+proved in Chapter~\ref{b5-chap} without either result proved here
+\cite[Lemma~7.6]{ERH}.
+
+\begin{lemma}[Independent variables]\label{lem:increment}
+  For linear models \(U,M\) over \(k\), let \(z=(z_i)_i\) be a tuple of
+  linear forms in the rows of \(U\) indexed by the rows \(Z_i\) of \(M\).
+  For each \((L,C)\) in the list of \(M\), suppose \(U\)
+  has a tap of \(L(z)\ne0\) at \(C\), possibly supplied by
+  Lemma~\ref{lem:taps}.  Extend \(M,U\) to \(M',U'\) by tapping
+  finitely many linear forms \(D_j(Z)\) and \(D_j(z)\ne0\),
+  respectively, at matching pairs.
+  If \(R(M),R(M')\) are finite,
+  \[
+    R(U')+R(M)\le R(U)+R(M').
+  \]
+\end{lemma}
+
+\begin{problem}\label{pr:layer}
+  Let \(T\) be strict and \(j\ge1\).  Take \(U:=T^{[j-1]}\),
+  \(z_i:=Y_i\) and for \(M\) take \(T\) in independent variables
+  with every pair translated by \((j-1)A\).
+  Verify the hypotheses of Lemma~\ref{lem:increment} with
+  \(M'\) the extrusion of \(M\) by \(A\), including the row taps
+  for \(j=1\).  Deduce \(R_j-R_{j-1}\le R_1-R_0\).
+\end{problem}
+
+\begin{problem}\label{pr:last}
+  For strict \(T\) and \(n\ge1\) keep the original rows of \(T^{[n]}\)
+  and only the tap at \(B_i+nA\) from each \((Y_i,B_i)\).  Show that
+  \[
+    nr_*F(A)\le R_n\le R_0+n(R_1-R_0).
+  \]
+  Deduce \(R_1-R_0\ge r_*F(A)\).  Check the gain \(2\log 2\)
+  in Example~\ref{eg:layer}.
+\end{problem}
+
+Problems~\ref{pr:split}--\ref{pr:last} give the following result
+\cite[Lemma~7.9]{ERH}.
+
+\begin{lemma}[Extrusion]\label{lem:extrusion}
+  For every strict linear model and every \(A=(x,-a)\), \(a>0\),
+  extrusion gives \(R_1-R_0=r_*F(A)=r_*\int A_+\,d\nu\).
+\end{lemma}
+
+\section{One row}\label{sec:profiles}
+
+To deduce \eqref{eq:goal} from wire pressures we ask two questions.
+Does pressure respect pointwise order on \(h\)?  Does adding \(A_+\)
+cost \(F(A)\) whenever \(A(O)<0\)?
+
+\begin{definition}\label{def:profiles}
+  The \emph{profile} of a strict one-row model is
+  \(h=\max(0,A_1-B,\ldots,A_m-B)\) as in \eqref{eq:goal}.
+  A \emph{segment profile} is \(A_+\) with \(A(O)<0\).
+  Write \(\HH\) for all one-row profiles and \(\ZZ\) for finite sums
+  of segment profiles, including zero.
+\end{definition}
+
+For the one-row formula translate all pairs by \(-B\)
+(Problem~\ref{pr:pairs}).  Write \(A_j\) for the translated tap
+pairs, so \(h=\max(0,A_1,\ldots,A_m)\) with \(A_j(O)<0\).
+
+\begin{example}\label{eg:sum}
+  Take \(A(P):=s-1\), \(C(P):=r-1\).  At \(P=(2,3)\),
+  \(\max(0,A,C)\) has value \(2\), whereas \(A_++C_+\) has
+  value \(3\).  The sum is \(\max(0,A,C,A+C)\).
+\end{example}
+
+\begin{problem}\label{pr:order}
+  Remove \(c\in k^{\times}\) from a tap of \(cY\) by an invertible
+  diagonal map in each sector.  For two models with row pair \(0\)
+  and profiles \(h\le h'\), show that adding all taps of the first
+  to the second preserves its pressure.  Deduce that pressure depends
+  only on the profile.  Writing it as \(R(h)\), prove \(R(h)\le R(h')\).
+\end{problem}
+
+\begin{problem}\label{pr:sublinear}
+  Prove that for \(h,h'\in\HH\) and \(c\ge0\), \(h+h',ch\in\HH\) and
+  \[
+    R(h+h')\le R(h)+R(h'),\qquad R(ch)=cR(h).
+  \]
+\end{problem}
+
+\begin{problem}\label{pr:exact}
+  For \(h\in\HH\) and \(A(O)<0\) show that extrusion by \(A\)
+  changes \(h\) to \(h+A_+\).  Deduce for any finite sum
+  \(Z:=\sum_i(C_i)_+\) with \(C_i(O)<0\) that
+  \[
+    R(h+Z)=R(h)+R(Z),\qquad R(Z)=\sum_i F(C_i).
+  \]
+\end{problem}
+
+\section{Extending pressure to signed functions}\label{sec:extend}
+
+To represent \(R\) at a chosen profile by a linear functional using
+real Hahn--Banach, we need a sublinear bound on a vector space of
+signed functions.
+A functional is \emph{sublinear} if it is subadditive and homogeneous
+for nonnegative scalars.  Profiles can grow linearly at infinity.
+How can we represent them by compactly supported functions without
+losing their order?
+
+Write
+\[
+  X:=\{(u,v)\in\R^2\times[0,\infty):|u|^2+v^2=1\}
+  \setminus\{(O,1)\}.
+\]
+Open in the closed hemisphere, \(X\) is locally compact and Hausdorff.
+Write \(C_c(X)\) for the continuous real functions of compact support on \(X\).
+
+\begin{definition}[Homogenization]\label{def:homogeneous}
+  For a pair \(A=(x,b)\) write \(\widetilde{A}(u,v):=x\cdot u+bv\).
+  For \(h\in\HH\) choose any representation \(h=\max(0,A_1,\ldots,A_m)\)
+  with \(A_j(O)<0\).  Its \emph{homogenization} on \(X\) is
+  \(\widetilde{h}:=\max(0,\widetilde{A}_1,\ldots,\widetilde{A}_m)\).
+\end{definition}
+
+\begin{example}\label{eg:equator}
+  With \(u=(u_1,u_2)\), the segment profile \((s-1)_+\) gives
+  \((u_1-v)_+\), with value
+  \(1/5\) at \(u=(4/5,0), v=3/5\) and value \(1\) at
+  \(u=(1,0), v=0\).
+\end{example}
+
+\begin{problem}\label{pr:compact}
+  Prove \(\widetilde{h}(u,v)=v h(u/v)\) for \(v>0\) and
+  \(\widetilde{h}\in C_c(X)\).  Show that homogenization is well
+  defined, preserves sums and nonnegative multiples, and preserves
+  and reflects order.
+\end{problem}
+
+\begin{problem}\label{pr:majorize}
+  For every \(g\in C_c(X)\) prove that \(|g|\le\widetilde{Z}\)
+  for some \(Z\in\ZZ\).
+\end{problem}
+
+A linear functional \(\ell\colon C_c(X)\to\R\) is \emph{positive}
+if \(g\ge0\) implies \(\ell(g)\ge0\).  We seek a positive \(\ell\) with
+\(\ell(\widetilde{h})\le R(h)\) and \(\ell(\widetilde{Z})=R(Z)\)
+for all \(h\in\HH\), \(Z\in\ZZ\).  Then \(g\in C_c(X)\) with
+\(g\le\widetilde{h}-\widetilde{Z}\) gives \(\ell(g)\le R(h)-R(Z)\),
+suggesting the bound
+\[
+  L(g):=\inf_{\substack{h\in\HH,\ Z\in\ZZ\\
+      \widetilde{h}-\widetilde{Z}\ge g}}
+  \bigl(R(h)-R(Z)\bigr).
+\]
+
+\begin{problem}\label{pr:inf}
+  Prove that \(L\) is finite, monotone and sublinear.
+  Show that \(L(g)\ge-R(p_*)\) whenever \(p_*\in\HH\) and
+  \(\widetilde{p}_*\ge-g\).
+\end{problem}
+
+\begin{problem}\label{pr:signs}
+  For \(h_0\in\HH\) and \(Z_0\in\ZZ\) prove
+  \(L(\widetilde{h}_0)=R(h_0)\) and \(L(-\widetilde{Z}_0)=-R(Z_0)\).
+\end{problem}
+
+\section{The measure for a given profile}\label{sec:measure}
+
+For a positive Borel measure \(\lambda\) on \(X\) we will apply
+Lemma~\ref{lem:wire} by sending \(v\,d\lambda\) on
+\(X\cap\{v>0\}\) to the punctured plane by \((u,v)\mapsto u/v\).
+If \(\lambda\) integrates every \((\widetilde{A})_+\) to \(F(A)\)
+for \(A(O)<0\), can it charge the equator \(v=0\)?
+
+For a chosen \(h_0\in\HH\) we seek such a measure with
+\(\int_X\widetilde{h}_0\,d\lambda=R(h_0)\).
+
+\begin{fact}[Hahn--Banach, {\cite[Theorem~3.2]{FA}}]\label{fact:hb}
+  For sublinear \(p\colon V\to\R\) on a real vector space, any
+  linear \(f\le p\) on a subspace extends to a linear \(\ell\le p\) on \(V\).
+\end{fact}
+
+\begin{problem}\label{pr:support}
+  Find a linear \(\ell\le L\) on \(C_c(X)\) with
+  \(\ell(\widetilde{h}_0)=R(h_0)\).  Check \(\ell\le L\) on
+  \(\R\widetilde{h}_0\).
+  Prove that \(\ell\) is positive and \(\ell((\widetilde{A})_+)=F(A)\)
+  whenever \(A(O)<0\).
+\end{problem}
+
+\begin{fact}[Riesz representation, {\cite[Theorem~2.14]{RCA}}]\label{fact:riesz}
+  For locally compact Hausdorff \(X\), every positive linear functional
+  on \(C_c(X)\) is integration against a positive Borel measure
+  finite on compact sets.
+\end{fact}
+
+For the complex version in the reference, extend \(\ell\) from
+Problem~\ref{pr:support} by \(g+if\mapsto\ell(g)+i\ell(f)\) for
+\(g,f\in C_c(X)\).  Write \(\lambda\) for the restriction of the
+representing measure to the Borel sets of \(X\).
+
+\begin{problem}\label{pr:equator}
+  For \(x\in\{(\pm1,0),(0,\pm1)\}\) prove
+  \[
+    \int_{v=0}(x\cdot u)_+\,d\lambda\le F(x,-a)\qquad(a>0).
+  \]
+  Deduce \(\lambda\{v=0\}=0\).
+\end{problem}
+
+\begin{problem}\label{pr:image}
+  For Borel \(D_*\subseteq\R^2\setminus\{O\}\) write
+  \[
+    \rho(D_*):=\int_{v>0}\mathbf{1}_{D_*}(u/v)\,v\,d\lambda(u,v).
+  \]
+  Prove that \(\rho\) is a positive Borel measure with
+  \(\int A_+\,d\rho=F(A)\) for \(A(O)<0\).
+  Deduce \(\rho=\nu\) and \(R(h_0)=\int h_0\,d\nu\).
+\end{problem}
+
+Undoing the translation by \(-B\) in
+Problems~\ref{pr:order}--\ref{pr:image} gives the following result
+\cite[Lemma~7.10]{ERH}.
+
+\begin{theorem}[One row]\label{thm:one}
+  For a strict model \(T\) over \(k\) with one row at \(B\) and taps at
+  \(A_1,\ldots,A_m\), and any geometric tensor functional \(Q\) over \(k\),
+  \[
+    R_Q(T)=\int\bigl(\max(B,A_1,\ldots,A_m)-B\bigr)\,d\nu .
+  \]
+\end{theorem}
+
+\begin{leanremark}
+  In \cite{OL}, after we tap each row at its own pair for free,
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Pressure/Mask/ProofExtrusion.lean}{195}{\nolinkurl{cost_extrude}}
+  gives the increase under extrusion.
+  For taps of \(Y\) itself, including one at the row pair,
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Pressure/Mask/ProofScalar.lean}{130}{\nolinkurl{scalar_eq}}
+  verifies the upper and lower comparisons with differences of sums
+  of segment profiles required by
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Pressure/Measure/Sandwich.lean}{332}{\nolinkurl{eq_integral_bose}}
+  to identify the pressure with the integral.
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall extrusion (Lemma~\ref{lem:extrusion}) and the one-row formula
+(Theorem~\ref{thm:one}).
+Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-layers}
+  \emph{Reconstruct.}  Given the upper bound \(R_1-R_0\le r_*F(A)\)
+  for a strict model and \(A(O)<0\), recover equality using the
+  comparison with independent variables (Lemma~\ref{lem:increment}),
+  the rules for products and taps (Lemma~\ref{lem:taps}) and the
+  wire pressure (Lemma~\ref{lem:wire}).  You may look up
+  Definition~\ref{def:extrusion}.
+\end{problem}
+
+\begin{problem}\label{pr:back-coincident}
+  \emph{Extreme case.}  In a strict one-row model put all taps at
+  the row point.  Prove \(R(T)=0\) by Theorem~\ref{thm:one} and
+  directly from sector scores.  Show that for each \(N\ge1\) only
+  the all-zero totals attain the supremum.
+\end{problem}
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:extrusion}}
+\begin{description}
+\item[\ref{pr:pairs}] Degree balance.  Midpoint convexity for subadditivity.
+\item[\ref{pr:finite}] Tap each \(Y_i\) occurring in \(L_j\) at \(A_j\).
+  Factor by row and use subadditivity after translation.
+\item[\ref{pr:split}] In the second tuple keep only the new tap at \(A\)
+  from each row \(Y_i\).
+\item[\ref{pr:layer}] Translate both comparison models back.
+\item[\ref{pr:last}] Evaluate \(F(nA)\) by homogeneity, then let \(n\to\infty\).
+\end{description}
+
+\subsection*{\S\ref{sec:profiles}}
+\begin{description}
+\item[\ref{pr:order}] Use the tap total and pointwise domination.
+\item[\ref{pr:sublinear}] Pairwise sums (row at \(0+0\)), then both projections.
+\item[\ref{pr:exact}] Compare each affine function with its translate.
+\end{description}
+
+\subsection*{\S\ref{sec:extend}}
+\begin{description}
+\item[\ref{pr:compact}] Use density of \(v>0\).  At the deleted point
+  \((O,1)\), use the negative intercepts of the finitely many tap pairs.
+\item[\ref{pr:majorize}] A finite subcover of the support, including its
+  equatorial points.
+\item[\ref{pr:inf}] Majorize \(|g|\) by \(\widetilde{p}_*\).  Compare \(h+p_*\) with \(Z\).
+\item[\ref{pr:signs}] Move the subtracted sum to the other side.
+\end{description}
+
+\subsection*{\S\ref{sec:measure}}
+\begin{description}
+\item[\ref{pr:support}] Use subadditivity at opposite arguments.
+\item[\ref{pr:equator}] Let \(a\) tend to infinity.
+\item[\ref{pr:image}] Use \(v h(u/v)=\widetilde{h}(u,v)\), then Lemma~\ref{lem:wire}
+  for uniqueness.
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-layers}] Compare each step with the first, keep only
+  the last translates of the row entries as taps, then average.
+\item[\ref{pr:back-coincident}] Compare intercepts, then test for zero sector score.
+\end{description}
+
+\begin{thebibliography}{ERH}
+\bibitem[ERH]{ERH} OpenAI, \emph{The extended Riemann hypothesis for Dedekind zeta functions}, preprint, 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[FA]{FA} W.~Rudin, \emph{Functional Analysis}, second edition, McGraw--Hill, 1991.
+\bibitem[OL]{OL} OpenAI, Lean formalization accompanying [ERH], \url{https://github.com/openai/math/tree/0a7d702/lean}.
+\bibitem[RCA]{RCA} W.~Rudin, \emph{Real and Complex Analysis}, third edition, McGraw--Hill, 1987.
+\end{thebibliography}
+\end{document}

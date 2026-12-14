@@ -1,1 +1,623 @@
-% placeholder: drafted next
+\documentclass[reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+\externaldocument[fr-]{20261215T010000--frobenius-classes-and-regular-data__workbook}
+\externaldocument[ts-]{20261215T015000--tensors-over-a-set__workbook}
+\externaldocument[gt-]{20261215T020000--geometric-tensor-functionals__workbook}
+\externaldocument[ex-]{20261215T030000--the-excess-per-output__workbook}
+\externaldocument[ad-]{20261215T050000--admissible-families__workbook}
+\externaldocument[pf-]{20261215T060000--the-proof-from-four-statements__workbook}
+\externaldocument[a1-]{20261217T010000--one-comparison-pair__workbook}
+\externaldocument[a3-]{20261217T030000--recovering-an-exact-output__workbook}
+\externaldocument[a6-]{20261217T060000--three-ranges-of-primes__workbook}
+\externaldocument[a7-]{20261217T070000--how-often-does-a-power-occur__workbook}
+\externaldocument[b2-]{20261218T020000--from-a-band-of-powers-to-a-copy__workbook}
+\externaldocument[rf-]{20261220T010000--reduction-at-a-finite-place__workbook}
+
+\newcounter{chap}
+\input{chapters}\chapnumber{20261217T020000}
+\renewcommand{\thesection}{\thechap.\arabic{section}}
+\numberwithin{equation}{section}
+
+\theoremstyle{definition}
+\newtheorem{problem}{Problem}[section]
+\newtheorem{definition}{Definition}[section]
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{example}{Example}[section]
+\theoremstyle{remark}
+\newtheorem*{leanremark}{In the Lean formalization}
+\newcommand{\leansrc}[3]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1\#L#2}{#3}}
+\newcommand{\leanfile}[2]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}}
+
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\OK}{\mathcal{O}_K}
+\setlength{\emergencystretch}{2em}
+
+\title{Sensors and the two estimates}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\refstepcounter{chap}\label{chap}
+
+\paragraph{Prerequisites.}
+Chapters~\ref{fr-chap}--\ref{pf-chap} and Chapter~\ref{a1-chap}.
+In estimates as \(X\to\infty\) the regular and admissible families and
+the pair of functionals are fixed.  In limits in \(t\) all data other
+than \(t\), including \(X\), are fixed.  Write \(\log 0:=-\infty\).
+
+\section{The arithmetic bound}\label{sec:target}
+
+Under eventual prime excess, S3 bounds \(e(T)\) above for every
+admissible family.  For large digit primes S4 bounds it below for
+one family constructed for the same \(H,J\) (Theorem~\ref{pf-thm:pair}).
+Can we bound \(J(T^+)\) by first estimating powers of the outputs?
+
+Let \(K/\Q\) be finite Galois of degree \(d\) with group \(G\).
+Take a digit prime \(q\), split completely with a principal prime
+\((\alpha)\) above it (Definition~\ref{fr-def:digit-prime}).
+Fix any comparison pair \(H,J\) as in Chapter~\ref{a1-chap}
+(Problem~\ref{rf-pr:pair}, \cite[Theorem~4.2 and Lemma~4.3]{ERH}).
+Thus we choose an embedding \(K\hookrightarrow\overline{\Q}\) and
+\(H_{\infty}\) from Theorem~\ref{rf-thm:adelic}.  For each number field
+\(K\subseteq F\subset\overline{\Q}\) write
+\(H_F(U):=H_{\infty}(U_{\overline{\Q}})\) for placed tensors over
+\(F\), and \(H:=H_K\).
+At \(v:=(\alpha)\) choose \(\beta>0\) and
+\(\mathcal{P}\in\mathcal{C}_{v,\beta}\), the class of functionals at
+\((v,\beta)\) over \(K\) satisfying \eqref{rf-eq:upper}.
+Evaluate \(J\) by applying the associated \(J_v\) of Lemma~\ref{rf-lem:reduction}
+after base change along \(\F_q:=\Z/q\to\OK/(\alpha)\to k_v\),
+the maps induced by reduction and inclusion (Fact~\ref{rf-fact:local}).
+For every placed tensor \(A\) over \(\OK\) and every such \(F\),
+\[
+  J(A_{\F_q})\le H(A_K)=H_F(A_F).
+\]
+
+Recall the data of Definitions~\ref{ex-def:label}, \ref{ex-def:copydata}
+and~\ref{ex-def:Tplus}.  Write \(O:=(0,0)\), \(D:=(1,0)\).  A centered
+label tensor has the form
+\[
+  T:=\sum_{\omega\in E}\bigotimes_{x\in S}e_{\Phi_x(\omega)}
+  \in\bigotimes_{x\in S}\Z^{B_x},
+\]
+where \(E,S,B_x\) are finite nonempty sets, \(O\in S\subset\R^2\),
+\(\Phi_x:E\to B_x\) and \(\Phi_O\) is injective.  Retain the labeling
+\(\Phi\) with \(T\).
+For each low signal \(x_i:E\to\OK\), \(i\in I\) with \(I\) finite,
+take a polytope \(U_i\) containing \(O\) and holding \(x_i\), and a
+destination \(V_i:=v_iD\), \(v_i>0\).  Thus \(x_i\) factors through
+the index at each vertex of \(U_i\), with singleton indices off \(S\).
+Take outputs \(y_j:E\to\OK\), \(1\le j\le n\), \(n\ge1\),
+counting repeated outputs separately.
+To form \(T^+\), append to each term the basis vectors for
+\(x_i(\omega)\bmod\alpha\) at \(V_i\) and \(y_j(\omega)\) at \(D/100\),
+indexed by \(\F_q\) and \(y_j(E)\), respectively.  Combine old and new
+indices at each point by the product basis map
+(Definition~\ref{ex-def:label-copying}).
+Write \(H(T):=H(T_K)\), \(J(T^+):=J(T^+_{\F_q})\).
+Recall the allowance and excess per output (Definition~\ref{ex-def:excess})
+\[
+  \mathcal{B}_{\mathrm{low}}:=(\log q)\sum_i
+  \int (V_i\cdot P-h_{U_i}(P))_+\,d\mu(P),\quad
+  e(T):=\frac{J(T^+)-H(T)-\mathcal{B}_{\mathrm{low}}}{n},
+\]
+where \(a_+:=\max(a,0)\), \(h_U(P):=\max_{x\in U}x\cdot P\)
+and \(\mu\) is half arc length on the unit circle.
+
+For \(g\in G\) and \(0<\delta<10^{-3}\), take a regular family
+for \(K,q,(\alpha),g,\delta\) with eventual prime excess
+(Definition~\ref{fr-def:regular}, \eqref{fr-eq:excess}).
+At all large scales \(X\) we have multiplicity \(m=q^u\), \(u\in\Z_{\ge1}\),
+and \eqref{fr-eq:excess} at every dilation \(\lambda\in\mathcal{R}\).
+For every admissible family over it, that is, one satisfying
+(A1)--(A7) eventually (Definition~\ref{ad-def:admissible}), we seek
+\begin{equation}\label{eq:target}
+  J(T^+)\le H(T)+\mathcal{B}_{\mathrm{low}}+o(n)
+  \qquad(X\to\infty)
+\end{equation}
+as in \cite[Theorem~5.5, (5.6)]{ERH}.  Using prime excess we will
+choose a finite list of rules for scoring powers of \(x_i\) and of the conjugates
+\(w_j:=g\circ y_j\) in (A7) (Definition~\ref{ad-def:adm-test})
+with limiting value at most \(H(T)+\mathcal{B}_{\mathrm{low}}+o(n)\).
+For lists satisfying the required inequalities, a second estimate
+will bound \(J(T^+)\) by this value plus \(O(nm^{-2})\).
+
+\begin{problem}\label{pr:one-power}
+  Recall the model of Problem~\ref{pf-pr:degree-fraction}.
+  For indeterminates \(z,Y\) and integers \(1\le k\le M\),
+  the coefficient of \(Y^{M-k}\) in \((z+Y)^M\) is \(\binom{M}{k}z^k\) and
+  \(\log\binom{M}{k}\le k\log(eM/k)\).
+  Now take real \(0<k\le M\) and \(\Gamma,\eta\in\R\).  Show that
+  \[
+    k\Gamma\le k\eta+k\log(eM/k)
+    \quad\Longrightarrow\quad k/M\le e^{1+\eta-\Gamma}.
+  \]
+  If \(P_0\in[0,S_0]\) and \(M\le2/S_0\) for \(S_0>0\), deduce that
+  \(P_0k\le2e^{1+\eta-\Gamma}\) independently of \(S_0\).
+  For \(\lambda\in\mathcal{R}\) write \(S_{\lambda}\) for the left side
+  of \eqref{fr-eq:excess}.  With weight \(\Gamma:=mS_{\lambda}\) and
+  height bound \(\eta:=m(\log q)/d+\varepsilon(X)\log m\) from (A1),
+  the bound tends to zero since \(\Gamma-\eta\ge m^{\delta/1000}/2\)
+  eventually (Problem~\ref{pf-pr:tag-surplus}).
+\end{problem}
+
+\section{Sensors and covers}\label{sec:sensors}
+
+For a prime \(p\) and a copy at \(vD\), \(v>0\), we will require
+the maximum of selected functions of \(s:=D\cdot P\), \(P\in\R^2\),
+to dominate \(vs\) on a set meeting every orbit of \(p^{\Z}\)
+in \((0,\infty)\).  To confine each function's positive values to
+one interval we take the minimum of an increasing and a decreasing function.
+
+\begin{definition}[Sensor, {\cite[\S11.1]{ERH}}]\label{def:sensor}
+  A \emph{sensor} on a signal \(z:E\to\OK\) consists of two
+  \emph{clauses} \(f^+,f^-:\R\to\R\), each the maximum of a nonempty
+  finite list of real affine functions.  A \emph{facet} is a distinct
+  affine piece agreeing with its clause on a nonempty open interval.
+  The \emph{profile} is \(W_*:=\min(f^+,f^-)\).
+  We require the following conditions.
+  \begin{enumerate}
+  \item[(i)] The facets of \(f^+\) have positive slopes and those of
+    \(f^-\) negative slopes.
+  \item[(ii)] \(f^+(0)<0<f^-(0)\), and a unique facet \(f^-_0\)
+    of \(f^-\) attains \(f^-(0)\) at zero.
+  \item[(iii)] The \emph{peak} \(\max_s W_*(s)\) is positive.
+  \end{enumerate}
+\end{definition}
+
+Retain only the facets, each once.  This preserves the maximum away
+from the finitely many crossings of distinct lines, hence everywhere
+by continuity.
+
+\begin{example}\label{eg:tent}
+  For any \(z\) take \(f^+(s):=2s-1\), \(f^-(s):=2-s\).
+  The clauses meet at \(s=1\) with value \(1\).
+\end{example}
+
+\begin{problem}\label{pr:peak}
+  Prove that the clauses meet just once, at the unique maximum of
+  \(W_*\), and that \(W_*>0\) precisely between the zeros of
+  \(f^+\) and \(f^-\), both positive.  In Example~\ref{eg:tent}
+  this interval is \((1/2,2)\).
+\end{problem}
+
+For \(F:\R\to\R\) consider the dilation \(s\mapsto pF(s/p)\).
+Chapter~\ref{b2-chap} shows how taking \(p\)th powers in a polynomial
+expression for an \(\F_p\)-valued signal dilates the profile of that
+expression \cite[Lemma~7.14]{ERH}.  The signal itself, for instance
+\(x_i\bmod\alpha\) for \(p=q\), is unchanged.  Frobenius fixes \(1\), so
+\[
+  z^p=z\qquad(z\in\F_p).
+\]
+On which sets does \(F(s)\ge vs\) suffice for iterated dilations to
+reach \(vs\) at every sufficiently large \(s\)?
+
+\begin{definition}[Cover]\label{def:cover}
+  Let \(p\) be prime, \(v>0\), \(z:E\to\OK\) and \(\mathcal{L}\) a
+  finite list of sensors.  For a nonempty sublist on \(z\) write
+  \(F(s):=\max_{\text{selected sensors}} W_*(s)\) for \(s\in\R\).
+  The list \emph{covers \(z\) at depth \(v\) modulo \(p^{\Z}\)} if
+  there are such a sublist and a compact \(Y_*\subset(0,\infty)\)
+  such that
+  \[
+    \bigcup_{a\in\Z}p^aY_*=(0,\infty),\qquad
+    F(s)\ge vs\quad(s\in Y_*).
+  \]
+  A \emph{slope bound} \(C'>0\) on this cover requires
+  \(\lvert a\rvert\le C'\) for every facet \(as+b\) of every selected
+  sensor, including \(f^-_0\).
+\end{definition}
+
+\begin{problem}\label{pr:tent-cover}
+  In Example~\ref{eg:tent} show that \(W_*(s)\ge s/2\) exactly on
+  \([2/3,4/3]\).  Deduce a cover at depth \(1/2\) modulo \(2^{\Z}\)
+  with slope bound \(2\).  Show that depth \(1/2\) is impossible
+  for this sensor modulo \(3^{\Z}\).
+\end{problem}
+
+\begin{problem}\label{pr:dilate}
+  For \(B>\max Y_*\) in Definition~\ref{def:cover}, show that
+  finitely many \(p^a F(s/p^a)\), \(a\ge1\), have maximum at least
+  \(vs\) on \((\max Y_*,B]\).  Deduce this for \(p=q\),
+  \(v=v_i\) and the frequency band \(Y_*=\mathcal{F}_i\) if
+  \(F(s)\ge v_i s\) there.  By (A3) of Definition~\ref{ad-def:adm-size},
+  \(\bigcup_{a\in\Z}q^a\mathcal{F}_i=(0,\infty)\).
+\end{problem}
+
+\section{From powers to finite tensors}\label{sec:sectors}
+
+To count the factors \(z\) in Problem~\ref{pr:one-power}, we use
+degrees.  The total exponent will determine how a common shift of
+intercepts changes the scored value per copy.  How do we prescribe
+this exponent across several copies?
+Write \([Y^e]\) for extraction of the coefficient of \(Y^e\).
+
+\begin{definition}[Sensor array]\label{def:array}
+  An \emph{unmarked array} \(\mathcal{A}\) over a field has a finite
+  set of legs \(\mathcal{I}\), a placement \(\mathcal{I}\to\R^2\),
+  alphabets \(B_i\) and an entry function from
+  \(\prod_{i\in\mathcal{I}}B_i\) to the field.
+  There are two kinds of legs.
+  An \emph{ordinary leg} has a finite nonempty alphabet.
+  A \emph{degree leg} has alphabet \(\Z_{\ge0}\) and a real
+  \emph{score per degree}.
+
+  For a finite list \(\mathcal{L}\) of sensors on \(z_j:E\to\OK\),
+  form the \emph{sensor array} over \(K\) from \(T\) with its labeling
+  \(\Phi\) as in \cite[(7.1), \S7.4 and \S11.1]{ERH}.
+  Keep the legs of \(T\) as ordinary legs.  At scale \(t>0\) replace each
+  clause \(f(s)\) by \(f(ts)/t\), dividing intercepts by \(t\).
+
+  Give each sensor a separate indeterminate \(Y\) and each original
+  facet \(cs+b'\) a separate degree leg at \(cD\).
+  The \emph{row} at \(f^-_0\) indexes a coefficient in \(Y\)
+  and scores \(-b'/t\) per degree.  All other legs of the sensor are
+  \emph{taps} indexing powers and scoring \(b'/t\) per degree.
+  At ordinary indices \(\Phi(\omega):=(\Phi_x(\omega))_{x\in S}\)
+  the entry is the product over sensors \(j\) of
+  \begin{equation}\label{eq:entry}
+    [Y^e](z(\omega)+Y)^aY^b,\qquad z:=z_j,
+  \end{equation}
+  where \(e\) is the row index and \(a,b\) are the sums of
+  tap indices on \(f^+,f^-\), respectively, for that sensor.
+  Use \(0^0:=1\).  At ordinary indices outside \(\Phi(E)\) the entry is zero.
+\end{definition}
+
+The two kinds of powers in \eqref{eq:entry} come from writing
+\(z=(z+Y)-Y\).
+
+\begin{example}\label{eg:tap}
+  Take \(E:=\{\mathrm{a},\mathrm{b}\}\), just the identity labeling at \(O\),
+  and the sensor of Example~\ref{eg:tent} on
+  \(z(\mathrm{a}):=2,\ z(\mathrm{b}):=3\).
+  The tap at \(2D\) and row at \(-D\) score \(-1/t\) and \(-2/t\)
+  per degree.  At label \(\mathrm{b}\), indices \(3,1\) give \([Y](3+Y)^3=27\).
+\end{example}
+
+\begin{problem}\label{pr:coefficient}
+  Show that \eqref{eq:entry} vanishes unless \(0\le a+b-e\le a\),
+  and in that range equals
+  \(\binom{a}{a+b-e}z(\omega)^{a+b-e}\).
+  Replace \(f^-\) in Example~\ref{eg:tent} by
+  \(\max(2-s,1-s/2)\).  Check that \(a=3,b=2,e=3\) gives \(27\)
+  at \(z(\omega)=3\).
+\end{problem}
+
+\begin{definition}[Sector]\label{def:sector}
+  In \(N\in\Z_{\ge1}\) copies of \(\mathcal{A}\), prescribe a nonnegative
+  integer total \(d_i\) for each degree leg \(i\).
+  The \emph{sector} \(T_{N,\mathbf{d}}(\mathcal{A})\), \(\mathbf{d}:=(d_i)_i\),
+  keeps all words of length \(N\) on each ordinary leg.  On degree
+  leg \(i\) keep as separate indices all words
+  \[
+    (d_{i1},\ldots,d_{iN})\in\Z_{\ge0}^N,\qquad
+    \sum_{j=1}^N d_{ij}=d_i .
+  \]
+  For each \(j=1,\ldots,N\) evaluate the array at the tuple of
+  \(j\)th letters.  The sector entry is the product of those \(N\) values.
+  This finite array presents a placed tensor in the original
+  positions.  Group legs at each point by the product basis map
+  \(\bigotimes_i e_{u_i}\mapsto e_{(u_i)_i}\), retaining separate
+  coordinates (Definitions~\ref{ts-def:pushforward} and~\ref{ts-def:placed}).
+\end{definition}
+
+\begin{example}\label{eg:words}
+  In Example~\ref{eg:tap} take \(N=2\), tap total \(3\) and row
+  total \(1\).  The tap words are \((3,0),(2,1),(1,2),(0,3)\).
+  With row word \((1,0)\), tap word \((2,1)\) and label word
+  \((\mathrm{a},\mathrm{b})\), the entry is \(4\cdot3=12\).
+\end{example}
+
+\begin{problem}\label{pr:sector-degree}
+  For one sensor write \(d_+,d_-\) for its tap totals summed within
+  each clause and \(d_0\) for its row total.  In each nonzero entry
+  show that the exponents of its signal sum to
+  \(k:=d_++d_--d_0\in[0,d_+]\), even with different labels in
+  the copies.  In Example~\ref{eg:words} find the four entries for
+  row word \((1,0)\) and values \(2,3\).  Check \((12,12,9,0)\).
+\end{problem}
+
+\section{Normalized pressure}\label{sec:pressure}
+
+To bound \(J(T^+)\) we take the supremum of scored values per copy
+and subtract the corresponding suprema for individual sensors on zero.
+How can the scores measure the exponent \(k\)?
+
+\begin{definition}[Unmarked pressure]\label{def:pressure}
+  Let \(Q\) be a geometric tensor functional over the field of
+  \(\mathcal{A}\) (Definition~\ref{gt-def:gtf}) or a functional at a
+  finite place of that field with parameter \(\beta>0\), evaluated
+  in the given bases (Definition~\ref{rf-def:local}).
+  It is finite off zero and \(Q(0)=-\infty\).
+  For scores per degree \(\sigma_i\),
+  the sector \emph{score} is
+  \(\sigma\cdot\mathbf{d}:=\sum_i\sigma_i d_i\).
+  Define the sector \emph{rate} and \emph{pressure} by
+  \cite[\S7.1, after Definition~7.1]{ERH}
+  \[
+    r_Q(N,\mathbf{d}):=\frac{Q(T_{N,\mathbf{d}}(\mathcal{A}))+\sigma\cdot\mathbf{d}}{N},
+    \quad R_Q(\mathcal{A}):=\sup_{N,\mathbf{d}} r_Q(N,\mathbf{d})\in[-\infty,+\infty].
+  \]
+  The supremum runs over all positive integers \(N\) and all vectors
+  of nonnegative integer totals.  Write \(R_Q(T,\mathcal{L};t)\)
+  for the pressure of the sensor array.  For \(Q\) over a residue field
+  of \(K\), reduce the integral entries (Problem~\ref{pr:coefficient})
+  by the given residue map, keeping all indices.
+\end{definition}
+
+\begin{example}\label{eg:score}
+  For the empty list, \(R_Q(T,\varnothing;t)=Q(T)\) by additivity on
+  tensor powers (G3).  The score in Example~\ref{eg:words} is \(-5/t\).
+  Adding \(h\) to both intercepts changes it to \((-5+2h)/t\).
+  The sensor conditions hold exactly for \(-1<h<1\).
+\end{example}
+
+\begin{problem}\label{pr:reward}
+  Add \(h\in\R\) to every intercept of one sensor, preserving the sensor
+  conditions.  Show that each nonzero sector gains \(hk/(tN)\)
+  in rate.  Why would giving the row the tap sign fail even for
+  \(k=0\)?
+\end{problem}
+
+Even at \(z=0\) the tap and row of Example~\ref{eg:tap} can have
+many matching words.
+We subtract the pressure of each sensor on zero before taking limits.
+
+\begin{definition}[Dummy and normalization]\label{def:normalized}
+  The \emph{dummy} of a sensor is its array alone with \(z=0\)
+  over the unit \(1\) with no ordinary legs.  Write \(R_Q^{(j)}(t)\)
+  for the pressure of the dummy of sensor \(j\) in \(\mathcal{L}\).
+  For finite pressures define the \emph{normalized pressure} by
+  \[
+    \widehat{R}_Q(T,\mathcal{L};t):=
+    R_Q(T,\mathcal{L};t)-\sum_{j}R_Q^{(j)}(t).
+  \]
+\end{definition}
+
+For the dummy of Example~\ref{eg:tent}, the entry at tap and row
+indices \(1,1\) is \([Y]Y=1\).  Recall that for a nonzero matrix \(M\),
+any geometric \(Q\) over its field and any placement \(\iota\) with
+\(\iota(1)=x\ne y=\iota(2)\), Theorem~\ref{gt-thm:two-points} gives
+\[
+  Q(\iota_*M)=\lvert x-y\rvert\log\operatorname{rank} M.
+\]
+
+\begin{problem}\label{pr:dummy-growth}
+  For geometric \(Q\) and the dummy of Example~\ref{eg:tent}
+  take \(t\) a positive integer,
+  \(N=2\) and both totals \(t\).  Obtain the identity matrix of
+  size \(t+1\) and rate \((3\log(t+1)-3)/2\).  Deduce that even
+  this dummy has unbounded pressure as \(t\to\infty\).
+\end{problem}
+
+\begin{problem}\label{pr:dummy-shift}
+  Prove that the shift in Problem~\ref{pr:reward} leaves the dummy
+  pressure unchanged for every sensor, including those with several
+  taps of \(Y\).
+\end{problem}
+
+The index at \(O\) determines every signal, supplying the constant
+zero profile for comparison with each sensor.  Chapter~\ref{b2-chap}
+uses this comparison to prove the following bound
+\cite[Lemma~7.7, Theorems~7.8, 7.12 and (11.1)]{ERH}.
+
+\begin{lemma}\label{lem:bounded}
+  For a centered label tensor \(T\), any finite list \(\mathcal{L}\)
+  of sensors on its integral signals, \(t>0\) and any geometric \(Q\)
+  over \(K\) or a residue field, the pressures of the array and of
+  each dummy are finite.  With \(Q(T)\) taken over that field,
+  \begin{equation}\label{eq:bounded}
+    0\le\widehat{R}_Q(T,\mathcal{L};t)-Q(T)
+    \le\sum_{j}\int_0^{\infty} (W_{*,j}(s))_+\,\frac{d s}{s^2}<\infty,
+  \end{equation}
+  where \(W_{*,j}\) is the original profile of sensor \(j\).
+\end{lemma}
+
+\begin{problem}\label{pr:integral}
+  For the sensor in Example~\ref{eg:tent}, show that the intervals
+  \([1/2,1]\) and \([1,2]\) contribute \(2\log 2-1\) and \(1-\log 2\)
+  to the upper bound in \eqref{eq:bounded}, totaling \(\log 2\).
+\end{problem}
+
+We need simultaneous limits for different lists, so that differences
+pass to the limit.  We use one ultrafilter throughout
+\cite[\S11, Data and order of limits]{ERH}.
+
+\begin{definition}[Barred limit]\label{def:bar}
+  An \emph{ultrafilter} \(\mathfrak{U}\) on the positive integers is
+  a family of subsets closed under supersets and finite intersections,
+  excluding the empty set and containing exactly one of each set
+  and its complement.
+  Require it to contain every cofinite set.  For a bounded real
+  sequence \(a\) its \emph{barred limit} \(\bar{a}\) is specified by
+  \[
+    \{t:\lvert a_t-\bar{a}\rvert<\epsilon\}\in\mathfrak{U}
+    \qquad(\epsilon>0).
+  \]
+\end{definition}
+
+Chapter~\ref{a7-chap} proves the following lemma.
+
+\begin{lemma}\label{lem:bar}
+  There exists an ultrafilter on \(\Z_{>0}\) containing all cofinite
+  sets.  Along any such ultrafilter every bounded real sequence has a
+  unique limit.
+\end{lemma}
+
+Fix one such \(\mathfrak{U}\) for all lists.  For instance, \(a_t:=1\)
+gives \(\bar{a}=1\).  Under the hypotheses of Lemma~\ref{lem:bounded}
+define the \emph{barred pressure} by
+\[
+  \overline{\widehat{R}_Q}(T,\mathcal{L})
+  :=\lim_{t\to\mathfrak{U}}\widehat{R}_Q(T,\mathcal{L};t)
+  \qquad(t\in\Z_{>0}).
+\]
+Ordinary upper limits in \cite[\S8.2]{ERH} are over real \(t\).
+
+\begin{problem}\label{pr:differences}
+  Show that barred limits of bounded real sequences preserve order
+  and finite sums and agree with ordinary limits when these exist.
+  In particular \(\overline{a-b}=\bar{a}-\bar{b}\) for bounded real
+  sequences \(a,b\).
+  For \(a_t:=(-1)^t\), \(b_t:=-a_t\) show that the corresponding
+  identity for upper limits would give \(2=0\).
+\end{problem}
+
+\section{The two estimates}\label{sec:estimates}
+
+To prove \eqref{eq:target}, which covers can we construct within the
+allowance, and which suffice to bound \(J(T^+)\) by the barred pressure?
+For \(\ell\) prime and \(C'>0\) we require the list to cover
+\begin{equation}\label{eq:covers}
+  \begin{aligned}
+    &\text{each }x_i\text{ at depth }v_i\text{ modulo }q^{\Z},\\
+    &\text{each }w_j\text{ at depth }1/100\text{ modulo }\ell^{\Z}
+      \text{ with slope bound }C'.
+  \end{aligned}
+\end{equation}
+
+Chapter~\ref{a6-chap} proves the first estimate
+\cite[\S\S12.1--12.2, (12.1)--(12.4)]{ERH}.
+
+\begin{theorem}[Construction of the list]\label{thm:list}
+  For \(K,q,(\alpha),H,J\) as in Section~\ref{sec:target}, let
+  \(g\in G\), \(0<\delta<10^{-3}\).  Take a regular family for
+  \(K,q,(\alpha),g,\delta\) with eventual prime excess and an
+  admissible family over it.  There are a constant \(C'>0\) and a
+  function \(\rho(X)\ge0\) tending to zero with the following property.
+  At each sufficiently large \(X\) of multiplicity \(m\) some completely
+  split prime \(\ell\) satisfies \(m^2\le\log\ell\le 2m^2\).
+  For every such prime there exists a finite list \(\mathcal{L}\)
+  of sensors on the \(x_i,w_j\) satisfying \eqref{eq:covers} and
+  \[
+    \overline{\widehat{R}_H}(T,\mathcal{L})
+    \le H(T)+\mathcal{B}_{\mathrm{low}}+n\rho(X).
+  \]
+\end{theorem}
+
+The upper bound on \(\log\ell\) lets \(O(m^2)\) intervals of fixed
+radius cover a period in \(\log s\).  The lower bound makes reduction
+at a place above \(\ell\) injective on a box of algebraic integers
+used as auxiliary labels in recovery.  Interpolation takes place over \(K\).
+Chapter~\ref{a3-chap} proves the second estimate
+\cite[\S12.3, pp.~82--83]{ERH}.
+
+\begin{theorem}[Recovery]\label{thm:recovery}
+  Fix \(K,q,(\alpha),H,J\) as in Section~\ref{sec:target} and
+  \(C,C'>0\).  For every sufficiently large integer \(m\), let
+  \(\ell\) be any prime with \(\log\ell\ge m^2\) having a place of
+  residue degree one in \(K\).  Take any data of
+  Definitions~\ref{ex-def:label} and~\ref{ex-def:copydata} and any
+  \(g\in G\) such that, writing \(w_j:=g\circ y_j\),
+  \[
+    \log\lvert\sigma(w_j(\omega))\rvert\le Cm
+    \quad(1\le j\le n,\ \omega\in E,\ \sigma:K\hookrightarrow\C).
+  \]
+  For every finite list \(\mathcal{L}\) of sensors on maps \(E\to\OK\)
+  satisfying \eqref{eq:covers},
+  \[
+    J(T^+)\le\overline{\widehat{R}_H}(T,\mathcal{L})
+    +O_{K,C,C'}(nm^{-2}).
+  \]
+  The threshold depends only on \(K,C,C'\).
+\end{theorem}
+
+\begin{problem}\label{pr:apply}
+  In Theorem~\ref{thm:list}, (R1) of Definition~\ref{fr-def:regular}
+  gives \(m\ge c_1 X^{1/2-\delta}\), \(c_1>0\).
+  At each embedding \(\sigma\), (A1) of Definition~\ref{ad-def:adm-size}
+  gives
+  \[
+    \log\lvert\sigma(w_j(\omega))\rvert
+    =\log\lvert(\sigma\circ g)(y_j(\omega))\rvert
+    \le m(\log q)/d+o(\log m).
+  \]
+  The single \(\varepsilon(X)\) in (A1) makes the remainder uniform
+  in \(j,\omega,\sigma\).  Apply Theorem~\ref{thm:recovery} to obtain
+  \(e(T)\le\rho(X)+O_{K,C,C'}(m^{-2})\) for any fixed \(C>(\log q)/d\),
+  even for bounded \(n\).
+\end{problem}
+
+Since \(m\to\infty\), Problem~\ref{pr:apply} gives \eqref{eq:target},
+hence Theorem~\ref{pf-thm:pair}(b).
+
+\begin{theorem}[Arithmetic bound]\label{thm:arithmetic}
+  For \(K,q,(\alpha),H,J\) as in Section~\ref{sec:target}, let
+  \(g\in G\) and \(0<\delta<10^{-3}\).  Over every regular family
+  for \(K,q,(\alpha),g,\delta\) with eventual prime excess, every
+  admissible family satisfies \(\limsup_{X\to\infty} e(T)\le0\).
+\end{theorem}
+
+\begin{leanremark}
+  In \cite{OL},
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Activation/Sensor/Defs.lean}{47}{\nolinkurl{Sensors.bar}}
+  uses an ultrafilter tending to infinity on the reals.
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Activation/Extraction/Statement.lean}{28}{\nolinkurl{Extraction.Law}}
+  allows error \(n\epsilon\) for each \(\epsilon>0\) above a threshold
+  in \(m\) depending only on the number field, the height and slope
+  bounds and \(\epsilon\).  It gives no \(m^{-2}\) rate.
+  For the scales and admissibility conditions in the Lean remark
+  of Chapter~\ref{ad-chap}, the private theorem
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Activation/Theorem.lean}{65}{\nolinkurl{estimate}}
+  eventually bounds
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Comparison/Gain.lean}{62}{\nolinkurl{gain}}
+  by \(5\) under prime excess.  The proof
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Activation/Theorem.lean}{109}{\nolinkurl{arithmeticBound}}
+  uses \(5\) as the witness in
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Activation/Statement.lean}{27}{\nolinkurl{ArithmeticBound}}.
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall Definitions~\ref{def:sensor}, \ref{def:cover} and~\ref{def:normalized}
+and Theorem~\ref{thm:arithmetic}.  Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-sensor-pair}
+  \emph{Reconstruct.}  Deduce S3 from a comparison pair at the digit
+  prime (Chapter~\ref{a1-chap}), the construction of the list
+  (Theorem~\ref{thm:list}) and recovery (Theorem~\ref{thm:recovery}).
+  In what order are the choices made?  Where does prime excess enter,
+  and which errors remain after division by \(n\)?
+\end{problem}
+
+\begin{problem}\label{pr:back-sensor-field}
+  \emph{Why this way?}  For each \(t\in\Z_{>0}\) choose a nonzero sector
+  with \(H\)-rate at least \(R_H(T,\mathcal{L};t)-o_t(1)\).
+  To apply the product formula we adjoin roots \(\pi_p^{p-1}=-p\)
+  for finitely many primes \(p\).  Which value must stay unchanged?
+  Why would a pair allowed to vary with \(X\) not suffice for
+  Theorem~\ref{pf-thm:pair}?
+\end{problem}
+
+\section*{Hints}
+
+\begin{description}
+\item[\ref{pr:dilate}] The minimum of the compact set.
+\item[\ref{pr:dummy-growth}] Index by the first degree in each word.
+\item[\ref{pr:differences}] Intersect two sets of indices and use cofinite tails.
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-sensor-pair}] Choose the pair, match the covers,
+  check the height after conjugation, then divide the combined error
+  by the output count.
+\item[\ref{pr:back-sensor-field}] Check the rate under base change, then the quantifiers in S3.
+\end{description}
+
+\begin{thebibliography}{ERH}
+\bibitem[ERH]{ERH} OpenAI, \emph{The extended Riemann hypothesis for Dedekind zeta functions}, preprint, 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[OL]{OL} OpenAI, Lean formalization accompanying [ERH], \url{https://github.com/openai/math/tree/0a7d702/lean}.
+\end{thebibliography}
+\end{document}
