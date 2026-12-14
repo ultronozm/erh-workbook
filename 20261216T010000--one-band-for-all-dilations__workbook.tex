@@ -1,0 +1,573 @@
+\documentclass[reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+\externaldocument[wu-]{20261214T010000--one-determinant-for-all-primes__workbook}
+\externaldocument[fr-]{20261215T010000--frobenius-classes-and-regular-data__workbook}
+\externaldocument[pf-]{20261215T060000--the-proof-from-four-statements__workbook}
+\externaldocument[we-]{20261216T020000--weighted-excess__workbook}
+\externaldocument[of-]{20261216T040000--orders-over-a-fixed-top-field__workbook}
+
+\newcounter{chap}
+\input{chapters}\chapnumber{20261216T010000}
+\renewcommand{\thesection}{\thechap.\arabic{section}}
+\numberwithin{equation}{section}
+
+\theoremstyle{definition}
+\newtheorem{problem}{Problem}[section]
+\newtheorem{definition}{Definition}[section]
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{fact}{Fact}[section]
+\theoremstyle{definition}
+\newtheorem{example}{Example}[section]
+\theoremstyle{remark}
+\newtheorem*{leanremark}{In the Lean formalization}
+\newcommand{\leansrc}[3]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1\#L#2}{#3}}
+\newcommand{\leanfile}[2]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}}
+
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Frob}{\operatorname{Frob}}
+\setlength{\emergencystretch}{2em}
+
+\title{One band for all dilations}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\refstepcounter{chap}\label{chap}
+
+\paragraph{Prerequisites.}
+Chapter~\ref{fr-chap} on bands, digit primes and regular families
+(Definitions~\ref{fr-def:band}, \ref{fr-def:digit-prime}
+and~\ref{fr-def:regular}), prime excess \eqref{fr-eq:excess},
+Mertens's upper bound
+(Theorem~\ref{wu-thm:mertens}) and elementary probability
+(independence, conditioning and the union bound).
+As \(X\to\infty\), \emph{fixed} means independent of \(X\).
+Implied constants depend only on the fixed data.
+
+\section{The choice of a band}\label{sec:target}
+
+Suppose a Dedekind zeta function has a zero in \(0<\operatorname{Re}s<1\)
+off \(\operatorname{Re}s=1/2\).  Problem~\ref{pf-pr:after-q} asks for a
+finite Galois extension \(K/\Q\), \(0<\delta<10^{-3}\) and a regular
+family with eventual prime excess for a digit prime \(q\ge q_0(K,\delta)\)
+as in Theorem~\ref{pf-thm:pair}(c).  Can we choose \(K,\delta\) first
+and then take any digit prime for \(K\)?  Part~II proves S1
+(Theorem~\ref{fr-thm:S1}) \cite[Lemma~3.3]{ERH}.
+
+\begin{theorem}[S1, prime excess]\label{thm:S1}
+  Suppose that for some number field \(k\), its Dedekind zeta function
+  \(\zeta_k\) has a zero \(\rho\) with \(0<\operatorname{Re}\rho<1\)
+  and \(\operatorname{Re}\rho\ne\tfrac{1}{2}\).
+  There are a finite Galois extension \(K/\Q\) and
+  \(0<\delta<10^{-3}\) such that for every digit prime \(q\) for \(K\)
+  and every principal prime \((\alpha)\) above it there are
+  \(g\in\operatorname{Gal}(K/\Q)\) and a regular family for
+  \(K,q,(\alpha),g,\delta\) with eventual prime excess.
+\end{theorem}
+
+Recall that a \emph{band} is a finite union of intervals
+\([a,b]\) with \(0<a<b<\infty\).
+Its \emph{components} are its maximal intervals.  Logarithmic lengths and
+gaps are ordinary lengths and gaps after taking logarithms.
+Write \(\log Y:=\{\log y:y\in Y\}\) and
+\(\lvert Y\rvert_{\log}:=\int_Y d y/y\) for measurable \(Y\subseteq(0,\infty)\).
+
+Let \(K/\Q\) be finite Galois, \(G:=\operatorname{Gal}(K/\Q)\),
+\(d:=\lvert G\rvert\), \(0<\delta<10^{-3}\) and \(\xi:=\delta/1000\).
+Let \(q\) be a \emph{digit prime}, a rational prime splitting
+completely in \(K\) with a principal prime above it.  Choose one
+such prime \((\alpha)\).  Given these data and \(g\in G\),
+a \emph{regular family} (Definition~\ref{fr-def:regular}) assigns to
+each \(X\) in an unbounded set of \emph{scales}
+\(\mathcal{X}\subseteq(0,\infty)\) an integer \(u\ge1\),
+\(m:=q^u\) and bands
+\[
+  L^{\circ}\subseteq L\subseteq[m^{-\xi},m^{\xi}],
+  \qquad \mathcal{R}\subseteq[m^{-\xi},m^{\xi}].
+\]
+For some fixed \(c_1,c_2,\kappa>0\) and \(0<c\le1\) the following
+must hold for all sufficiently large \(X\in\mathcal{X}\).
+\begin{enumerate}
+\item[(R1)] \(c_1X^{1/2-\delta}\le m\le c_2X^{1/2-\delta}\).
+\item[(R2)] Each band has at most \(m^{\kappa}\) components,
+  with ordinary lengths and gaps at least \(m^{-\kappa}\).
+\item[(R3)] \(\mathcal{R}\) has between \(c\log m\) and \(c^{-1}\log m\)
+  components, with logarithmic lengths and gaps in \([c,c^{-1}]\).
+\item[(R4)] \(L\) is \emph{fundamental} for \(q\), that is,
+  \(\bigcup_{n\in\Z}q^nL=(0,\infty)\) and \(\lvert L\rvert_{\log}=\log q\).
+\item[(R5)] \(\operatorname{dist}(L^{\circ},\R\setminus L)\ge m^{-\kappa}\)
+  and \(\lvert L\setminus L^{\circ}\rvert_{\log}\le m^{-3}\).
+\end{enumerate}
+
+Call \(L^{\circ}\) the \emph{core} of \(L\) and the elements of
+\(\mathcal{R}\) the \emph{dilations}.  Distance in (R5) is the
+infimum of pairwise distances.
+
+Unless otherwise indicated, \(p\) runs over rational primes unramified in \(K\).
+For a place \(v\mid p\), the arithmetic Frobenius
+\(\Frob_v\) induces \(a\mapsto a^p\) on the residue field.
+Write \(\Frob_p\) for any such element (Definition~\ref{fr-def:frob}).
+For a conjugacy class \(C\) of \(G\) write
+\(F_C:=\mathbf{1}_C/\lvert C\rvert\).  For \(X,\lambda>0\) and
+bounded measurable \(Y\subseteq(0,\infty)\), recall the sum of
+Section~\ref{fr-sec:excess},
+\[
+  S_C(X,\lambda;Y):=\sum_{\lambda p/X\in Y}w_p,\qquad
+  w_p:=d_p\log p\,F_C(\Frob_p),\quad
+  d_p:=\frac{p-1}{p^2}.
+\]
+
+For \(g^{-1}\in C\), with \(K_v,\Q_p\) the completions,
+\eqref{fr-eq:placeweight} gives
+\[
+  F_C(\Frob_p)=\sum_{\substack{v\mid p\\ \Frob_v=g^{-1}}}
+  \frac{[K_v:\Q_p]}{d}.
+\]
+Thus eventual prime excess \eqref{fr-eq:excess} is the statement that
+for all large \(X\in\mathcal{X}\),
+\begin{equation}\label{eq:target}
+  S_C(X,\lambda;L^{\circ})\ge\frac{\log q}{d}+m^{-1+\xi}
+  \qquad(\lambda\in\mathcal{R}).
+\end{equation}
+
+At each scale \(X\), Problem~\ref{pf-pr:tag-surplus} uses the same
+core \(L^{\circ}\) in the sums for all \(\lambda\in\mathcal{R}\)
+\cite[\S2.3]{ERH}.  Can one subdivision of \([1,q]\) and choice of
+powers of \(q\) as in Problem~\ref{fr-pr:band-move} give a band whose
+core satisfies \eqref{eq:target} throughout \(\mathcal{R}\)?
+
+\section{The two inputs and the size of the surplus}\label{sec:inputs}
+
+The proof of Theorem~\ref{thm:S1} uses two statements proved in later
+chapters.  The first passes from \(k\) to a Galois extension of \(\Q\).
+The second replaces the indicator of \(\log L^{\circ}\) in
+\eqref{eq:target} by a Lipschitz weight in \([0,1]\) and gives the surplus
+\(X^{-1/2+7\delta}\) in place of \(m^{-1+\xi}\).  How much larger is it?
+Problem~\ref{pr:loss} answers this.
+
+Chapter~\ref{of-chap} proves the first input \eqref{of-eq:normal-zero}
+\cite[p.~21, first paragraph after the proof]{ERH}.  This is the only
+use of \cite[Proposition~3.4]{ERH} in the proof of S1.
+\begin{lemma}[Normal closure]\label{lem:normal}
+  Let \(k\) be a number field and \(K\) its \emph{normal closure}
+  over \(\Q\), the field generated by all its conjugates in an
+  algebraic closure of \(\Q\).  For \(0<\operatorname{Re}\rho<1\),
+  \[
+    \zeta_k(\rho)=0\quad\Longrightarrow\quad\zeta_K(\rho)=0.
+  \]
+\end{lemma}
+
+\begin{fact}[Reflection {\cite[VII, (5.11)(iii)]{Ne}}]\label{fact:reflection}
+  For every number field \(K\) and every \(\rho\) with \(0<\operatorname{Re}\rho<1\),
+  \[
+    \zeta_K(\rho)=0\quad\Longrightarrow\quad\zeta_K(1-\rho)=0.
+  \]
+\end{fact}
+
+\begin{problem}\label{pr:delta}
+  Under the hypothesis of Theorem~\ref{thm:S1}, obtain a finite
+  Galois \(K/\Q\) and a zero \(\rho_*\) of \(\zeta_K\) with
+  \(1/2<\operatorname{Re}\rho_*<1\).  Write \(\beta_*:=\operatorname{Re}\rho_*\).
+  Check that we may take \(\delta:=\min(1/2000,(\beta_*-1/2)/20)\)
+  before choosing \(q\), with \(0<\delta<10^{-3}\) and
+  \(10\delta<\beta_*-1/2\).
+\end{problem}
+
+\begin{problem}\label{pr:power}
+  For any digit prime \(q\), take
+  \(u:=\lfloor(1/2-\delta)\log X/\log q\rfloor\) and \(m:=q^u\).
+  Show that \(u\ge1\) eventually and
+  \(q^{-1}X^{1/2-\delta}<m\le X^{1/2-\delta}\).
+\end{problem}
+
+Neither the proof of Lemma~\ref{lem:weighted} nor the construction of
+the bands uses that \(q\) is prime or that \(m\) is a power of \(q\),
+so we allow any \(b>0\) in place of \(\log q\) and real
+\(m\asymp X^{1/2-\delta}\), meaning (R1) for all large \(X\).
+
+\begin{definition}\label{def:weighted}
+  For a conjugacy class \(C\) of \(G\), \(X,\lambda>0\) and a
+  compactly supported \(W\colon\R\to\R\)
+  define the \emph{weighted prime sum} by
+  \[
+    \mathcal{S}_C(X,\lambda;W):=\sum_p w_p W(z_p),
+    \qquad z_p:=\log(\lambda p/X).
+  \]
+\end{definition}
+
+\begin{example}\label{eg:weighted}
+  For these \(X,\lambda\) and any band \(Y\), \(\mathcal{S}_C(X,\lambda;\mathbf{1}_{\log Y})
+  =S_C(X,\lambda;Y)\).  For \(K=\Q(i)\) and \(C=\{\iota\}\) with
+  \(\iota\) complex conjugation, \(S_C(3,1;[1,2])=(2/9)\log 3\).
+  Of \(3,5\) only \(3\) has Frobenius \(\iota\)
+  (Example~\ref{fr-eg:frob-gauss}).
+\end{example}
+
+\begin{samepage}
+  Chapter~\ref{we-chap} proves the second input (Lemma~\ref{we-lem:weighted})
+  \cite[Lemma~3.5, (3.9)]{ERH}.
+  \begin{lemma}[Weighted excess]\label{lem:weighted}
+    Let \(K/\Q\) be finite Galois and let \(\rho_*\) be a zero of
+    \(\zeta_K\) with \(1/2+10\delta<\operatorname{Re}\rho_*<1\),
+    where \(0<\delta<10^{-3}\).  Let \(b>0\) and write
+    \(E_X:=X^{-1/2+7\delta}\).  There is a conjugacy class \(C\)
+    of \(G\) such that for every positive real function
+    \(m(X)\asymp X^{1/2-\delta}\) there are constants
+    \(0<c\le1\), \(\kappa,B_0>0\) and \(X_0>1\)
+    such that for every real \(X\ge X_0\) there are a band
+    \(\mathcal{R}\) and a function \(W_0\colon\R\to[0,\infty)\)
+    with the following properties.
+    \begin{itemize}
+    \item \(\mathcal{R}\subseteq[m^{-\xi},m^{\xi}]\) satisfies
+      (R2) for this band and (R3) with \(c,\kappa\).
+    \item \(W_0(x)=0\) for \(\lvert x\rvert>(\xi/2)\log m\), and
+      \(\lvert W_0(x)-W_0(y)\rvert\le B_0\lvert x-y\rvert\)
+      for all \(x,y\in\R\).
+    \end{itemize}
+    Moreover,
+    \begin{equation}\label{eq:weight}
+      \sum_{k\in\Z}W_0(x+kb)=1\quad(x\in\R),\qquad
+      \mathcal{S}_C(X,\lambda;W_0)\ge b/d+E_X\quad(\lambda\in\mathcal{R}).
+    \end{equation}
+  \end{lemma}
+\end{samepage}
+
+\begin{example}\label{eg:tent}
+  The function \(W(x):=\max(1-\lvert x\rvert/b,0)\) illustrates the
+  identity in \eqref{eq:weight}.  For \(0\le x\le b\),
+  \(W(x)+W(x-b)=1\), with all other terms zero.  At \(x=b/4\)
+  the two values are \(3/4,1/4\).
+\end{example}
+
+For the passage to bands drop the zero hypothesis.  Fix
+\(K,C,\delta,b,c_1,c_2,B_0\) as above.  For large \(X\) take
+\(c_1X^{1/2-\delta}\le m\le c_2X^{1/2-\delta}\), any band
+\(\mathcal{R}\subseteq[m^{-\xi},m^{\xi}]\) and \(W_0\) as in
+Lemma~\ref{lem:weighted}, including \eqref{eq:weight}.  We seek bands
+\(L^{\circ}\subseteq L\subseteq[m^{-\xi},m^{\xi}]\) satisfying
+(R4) for \(e^b\), both (R2) for \(L,L^{\circ}\) and (R5) with exponent \(13\), and
+\begin{equation}\label{eq:goal}
+  S_C(X,\lambda;L^{\circ})\ge b/d+m^{-1+\xi}
+  \qquad(\lambda\in\mathcal{R}).
+\end{equation}
+
+\begin{problem}\label{pr:loss}
+  Show that
+  \[
+    \frac{m^{-1+\xi}}{E_X}\ll X^{-6\delta+(1/2-\delta)\xi}\to0,
+    \qquad m^{-4}\log m=o(m^{-1+\xi}).
+  \]
+\end{problem}
+
+\section{Choosing representatives on the circle}\label{sec:mesh}
+
+For \eqref{eq:goal} we cut an interval of length \(b\) into
+\(N\asymp m^8\) cells and translate each cell by a multiple of \(b\)
+chosen at random, with the probabilities given by \(W_0\) through the
+identity in \eqref{eq:weight}.  Does every such choice give a
+fundamental band for \(e^b\) whose core satisfies (R2) and (R5) with
+exponent \(13\)?
+
+On the circle \(\R/b\Z\) write
+\(d_b(x,y):=\min_{k\in\Z}\lvert x-y+kb\rvert\) for the distance.  Write
+\[
+  N:=\lceil bm^8\rceil,\qquad h:=b/N,\qquad \varepsilon:=m^{-12}.
+\]
+We displace the grid points \(jh\) so that a given point modulo \(b\)
+is unlikely to lie within \(2\varepsilon\) of a cut.
+The probability space is \(([-h/10,h/10]\times[0,1))^N\) with normalized
+product Lebesgue measure.  Write \((D_j,V_j)\), \(0\le j<N\), for the
+coordinate pairs.
+Define the \emph{cuts} by \(x_j:=jh+D_j\) for \(0\le j<N\),
+extended by \(x_{j+N}:=x_j+b\) to \(j\in\Z\).
+The \emph{cells} are the intervals \(I_j:=[x_j,x_{j+1}]\), with midpoints
+\(a_j:=(x_j+x_{j+1})/2\).
+
+\begin{problem}\label{pr:mesh}
+  Show that \(h\asymp m^{-8}\), \(4\varepsilon=o(h)\) and
+  \(4h/5\le x_{j+1}-x_j\le6h/5\), including for \(j=N-1\).
+\end{problem}
+
+A \emph{lift} of the image of \(I_j\) on the circle is a translate
+\(I_j+kb\), \(k\in\Z\).  For \(0\le j<N\) choose a lift \(I_j+k_jb\)
+with conditional probabilities
+\[
+  \Pr(k_j=k\mid D_0,\ldots,D_{N-1})=W_0(a_j+kb).
+\]
+By compact support and \eqref{eq:weight} the positive masses form a
+finite list of sum one.  In increasing order of \(k\) use them as lengths
+to partition \([0,1)\) into intervals \([s,t)\).  Choose the index \(k_j\)
+of the interval containing \(V_j\).
+
+We shorten each lift separately, even at a shared endpoint.  The
+second shortening will allow us to change the dilation.
+For \(r=0,1,2\) define bands \(L_r\) by
+\[
+  \log L_r:=\bigcup_{0\le j<N}
+  [x_j+k_jb+r\varepsilon,x_{j+1}+k_jb-r\varepsilon],
+  \qquad L:=L_0,\quad L^{\circ}:=L_1.
+\]
+
+\begin{example}\label{eg:lift}
+  For four equal cells in \([0,b]\), the weight of Example~\ref{eg:tent}
+  gives probabilities \(1/8,7/8\) for lifting \([0,b/4]\) by \(-b,0\).
+\end{example}
+
+\begin{problem}\label{pr:fundamental}
+  Show that \(L\subseteq[m^{-\xi},m^{\xi}]\) and \(L\) is fundamental
+  for \(e^b\), including coverage at the cuts.  Give a subdivision
+  of \([1,e^b]\) whose pieces, multiplied by suitable powers of \(e^b\),
+  have union \(L\).  For consecutive components \([s,t],[s',t']\)
+  of \(\log L\) with \(t<s'\), show that \([t,s']\) contains a
+  cell \(I_j\), \(j\in\Z\).
+\end{problem}
+
+\begin{problem}\label{pr:core}
+  Show that \(\lvert L\setminus L^{\circ}\rvert_{\log}
+  =2N\varepsilon\ll m^{-4}\), and that the gaps in
+  \(\log L^{\circ}\) are at least \(2\varepsilon\).
+  Show that \(L\) has at most \(N\asymp m^8\) components and
+  \(L^{\circ}\) has exactly \(N\).  With exponent \(13\) in both
+  conditions, deduce (R2) for \(L,L^{\circ}\) and (R5).
+\end{problem}
+
+\section{The expected prime sum}\label{sec:mean}
+
+For \eqref{eq:goal} we first sum \(w_p\) over primes with \(\lambda p/X\in L_2\).
+The bands \(L_r\) do not depend on \(\lambda\).
+How close is the expected sum to the weighted sum in \eqref{eq:weight}?
+
+Write \(\mathcal{P}_X:=\{p:Xm^{-2\xi}\le p\le Xm^{2\xi}\}\)
+and for \(\lambda\in\mathcal{R}\) write
+\[
+  Z_p(\lambda):=\mathbf{1}_{\log L_2}(z_p),\qquad
+  Z(\lambda):=\sum_{p\in\mathcal{P}_X}w_pZ_p(\lambda).
+\]
+We suppress the argument for a single dilation.
+Recall Mertens's upper bound (Theorem~\ref{wu-thm:mertens}), with
+the sum here over all rational primes,
+\[
+  \sum_{p\le n}\frac{\log p}{p}\le\log n+2\log 4
+  \qquad(n\in\Z,\ n\ge2).
+\]
+
+\begin{problem}\label{pr:weights}
+  Show that \(Z=S_C(X,\lambda;L_2)\) and that only primes in
+  \(\mathcal{P}_X\) contribute to \(\mathcal{S}_C(X,\lambda;W_0)\).
+  Prove
+  \[
+    \sum_{p\in\mathcal{P}_X}w_p\ll\log m,\qquad
+    0\le w_p\ll m^{2\xi}(\log m)/X\quad(p\in\mathcal{P}_X).
+  \]
+\end{problem}
+
+\begin{problem}\label{pr:cut}
+  For any \(x\in\R\), even \(x\equiv0\bmod b\), show that
+  \[
+    \Pr\bigl(d_b(x,x_j)\le2\varepsilon
+    \text{ for some }0\le j<N\bigr)\ll\varepsilon/h\ll m^{-4}.
+  \]
+\end{problem}
+
+\begin{problem}\label{pr:conditional}
+  Let \(x\in\R\).  For each cut vector outside the event in
+  Problem~\ref{pr:cut}, show that exactly one pair \(0\le j<N,\ k\in\Z\)
+  satisfies \(x\in I_j+kb\) and that
+  \[
+    \Pr(x\in\log L_2\mid D_0,\ldots,D_{N-1})
+    =W_0(a_j+kb)=W_0(x)+O(B_0h).
+  \]
+\end{problem}
+
+\begin{problem}\label{pr:expectation}
+  Deduce
+  \[
+    \mathbb{E}Z_p=W_0(z_p)+O(m^{-4}),\qquad
+    \mathbb{E}Z=\mathcal{S}_C(X,\lambda;W_0)+O(m^{-4}\log m).
+  \]
+\end{problem}
+
+\section{One choice for all dilations}\label{sec:all}
+
+For \eqref{eq:goal} we need to bound \(\Pr(Z<\mathbb{E}Z-m^{-1+\xi})\)
+at any one dilation.  How can we group the primes so that the
+\(Z_p\) in each group are independent?
+
+\begin{problem}\label{pr:groups}
+  First check that \(1/(1/2-\delta)+2\xi<8\).
+  Group \(p\in\mathcal{P}_X\) by \(\log p\), partitioning the enclosing
+  interval \([\log X-2\xi\log m,\log X+2\xi\log m]\) into \(M\ll\log m\)
+  disjoint intervals of length at most \(b/2\).  For distinct \(p,p'\)
+  in one group show that for large \(X\)
+  \[
+    d_b(z_p,z_{p'})=\lvert\log p-\log p'\rvert\ge (Xm^{2\xi})^{-1}>6h.
+  \]
+\end{problem}
+
+\begin{problem}\label{pr:local}
+  Show that \(Z_p\) is determined by the pairs \((D_j,V_j)\)
+  with \(0\le j<N\) and \(d_b(jh,z_p)\le3h\).
+  Include the case of the cell ending at \(x_0+b\).
+  Deduce joint independence of the \(Z_p\) within each group
+  with respect to the product measure.
+\end{problem}
+
+\begin{fact}[Hoeffding's inequality]\label{fact:hoeffding}
+  Let \(Y_1,\ldots,Y_n\) be independent with
+  \(Y_i\in[s_i,t_i]\) almost surely for constants \(s_i,t_i\in\R\).
+  If \(\sum_{i=1}^n(t_i-s_i)^2>0\) and \(r>0\), then
+  \[
+    \Pr\left(\sum_{i=1}^n(Y_i-\mathbb{E}Y_i)\le-r\right)
+    \le\exp\left(-\frac{2r^2}{\sum_{i=1}^n(t_i-s_i)^2}\right).
+  \]
+  This is \cite[Theorem~2]{Hoe} applied to \(-Y_1,\ldots,-Y_n\).
+\end{fact}
+
+\begin{problem}\label{pr:tail}
+  Show that \(\sum_{p\in\mathcal{P}_X}w_p^2\ll m^{2\xi}(\log m)^2/X\).
+  Apply Fact~\ref{fact:hoeffding} at loss \(m^{-1+\xi}/M\) per group
+  of positive weight to get, for some fixed \(c_*>0\),
+  \[
+    \Pr(Z<\mathbb{E}Z-m^{-1+\xi})
+    \le M\exp\left(-c_*\frac{X}{m^2(\log m)^4}\right).
+  \]
+\end{problem}
+
+We first require \(Z\ge\mathbb{E}Z-m^{-1+\xi}\) at finitely many dilations.
+For \(r>0\), an \emph{\(r\)-net} in \(A\subseteq\R\) is a finite
+\(F\subseteq A\) such that each \(x\in A\) lies within \(r\) of some \(y\in F\).
+
+\begin{example}\label{eg:net}
+  The set \(\{0,1\}\) is a \(1/2\)-net in \([0,1]\).
+\end{example}
+
+\begin{problem}\label{pr:net}
+  Construct an \(\varepsilon\)-net in \(\log\mathcal{R}\) of size
+  \(O(m^{12}\log m)\).  Using \(X/m^2\asymp X^{2\delta}\), show that
+  with probability \(1-o(1)\), \(Z(\lambda)\ge\mathbb{E}Z(\lambda)-m^{-1+\xi}\)
+  simultaneously for every \(\lambda\) whose logarithm is in the net.
+\end{problem}
+
+\begin{problem}\label{pr:transfer}
+  On the event in Problem~\ref{pr:net}, combine \eqref{eq:weight}
+  with Problems~\ref{pr:loss} and~\ref{pr:expectation} to get
+  \(S_C(X,\lambda';L_2)\ge b/d+m^{-1+\xi}\) at each net point
+  \(\log\lambda'\).  If \(\lvert\log\lambda-\log\lambda'\rvert\le\varepsilon\),
+  show \(\lambda'p/X\in L_2\Rightarrow\lambda p/X\in L^{\circ}\).
+  Deduce \eqref{eq:goal}.
+\end{problem}
+
+Problems~\ref{pr:loss}--\ref{pr:transfer} give this result
+extracted from the proof in \cite[\S3.4]{ERH}.
+\begin{proposition}[From weights to bands]\label{prop:bands}
+  Fix \(K/\Q\) finite Galois, a conjugacy class \(C\) of \(G\),
+  \(0<\delta<10^{-3}\), \(b>0\) and \(c_1,c_2,B_0>0\).  There is
+  \(X_1\) such that the following holds for every \(X\ge X_1\).  Let
+  \(c_1X^{1/2-\delta}\le m\le c_2X^{1/2-\delta}\), let
+  \(\mathcal{R}\subseteq[m^{-\xi},m^{\xi}]\) be a band, and let
+  \(W_0\colon\R\to[0,\infty)\) vanish outside
+  \([-(\xi/2)\log m,(\xi/2)\log m]\), have Lipschitz constant \(B_0\) and
+  satisfy \eqref{eq:weight}.  There exist bands
+  \(L^{\circ}\subseteq L\subseteq[m^{-\xi},m^{\xi}]\) satisfying
+  \eqref{eq:goal}, (R4) for \(e^b\), and (R2) for \(L,L^{\circ}\) and (R5),
+  both with exponent \(13\).
+\end{proposition}
+
+\begin{problem}\label{pr:finish}
+  Prove Theorem~\ref{thm:S1}.  Given \(K,\rho_*,\delta\) from
+  Problem~\ref{pr:delta}, take any digit prime \(q\) and any principal
+  prime \((\alpha)\) above it.  Apply Lemma~\ref{lem:weighted} with
+  \(b:=\log q\) and \(m\) from Problem~\ref{pr:power} to obtain one
+  class \(C\) and, for all large \(X\), \(\mathcal{R},W_0\).
+  Apply Proposition~\ref{prop:bands} with \(X_1\ge X_0\) large enough
+  that \(u\ge1\) for \(X\ge X_1\).
+  With \(\mathcal{X}:=[X_1,\infty)\), check (R1) with \(c_1=1/q\), \(c_2=1\),
+  and (R2)--(R5) with exponent \(\max(\kappa,13)\), and deduce
+  \eqref{eq:target} for any \(g\in G\) with \(g^{-1}\in C\).
+\end{problem}
+
+\begin{leanremark}
+  In \cite{OL},
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Primes/Round/Proof.lean}{158}{\nolinkurl{round_statement}}
+  proves a variant of Proposition~\ref{prop:bands} stated in
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Primes/Round/Statement.lean}{31}{\nolinkurl{RoundStatement}}.
+  Write \(B\) for Lean's integer parameter \(b\).  The period is
+  \(\log q\), \(m=B^J\) and \(X=m^2B^{100}\) for integers \(J\ge100000\).
+  The weighted sum over \(\lvert z_p\rvert\le(\log B)/2\) must have
+  surplus at least \(2B/m\), and the core sum at least \(B/m\).
+  For the sum over translates,
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Primes/Round/Statement.lean}{20}{\nolinkurl{Smoothed}}
+  requires only that every finite subsum be at most one.
+  The Lean proof chooses cuts deterministically in
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Primes/Round/Mesh.lean}{164}{\nolinkurl{exists_dispersing_mesh}}
+  and lifts greedily in
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Primes/Round/Choice.lean}{88}{\nolinkurl{choose_options}}.
+  Each lift maximizes the weighted sum of its contributions over a net of log
+  dilations.  Each net point is weighted exponentially in the shortfall
+  from the expected sum over cells already treated.
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall weighted excess (Lemma~\ref{lem:weighted}), the passage to bands
+(Proposition~\ref{prop:bands}) and S1 (Theorem~\ref{thm:S1}).
+Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-common-band}
+  \emph{Reconstruct.}  Starting from weighted excess
+  (Lemma~\ref{lem:weighted}) and Hoeffding's inequality
+  (Fact~\ref{fact:hoeffding}), outline the construction of one
+  fundamental band and core for all dilations.  Give upper bounds for
+  the absolute error in expectation and the downward deviation on the net.
+\end{problem}
+
+\begin{problem}\label{pr:back-unmoved}
+  \emph{Why this way?}  Leave the cuts at \(jh\) and choose lifts
+  with the weight \(W(x):=\max(1-\lvert x\rvert/b,0)\).
+  Show that \(0\) has probability zero of belonging to \(\log L_2\)
+  although \(W(0)=1\).  Which probability estimate fails?
+\end{problem}
+
+\section*{Hints}
+
+\begin{description}
+\item[\ref{pr:fundamental}] The support at the midpoint and the
+  periodic subdivision of the line.  Split the cells of
+  \([x_0,x_0+b]\) at interior multiples of \(b\).
+\item[\ref{pr:core}] Compare each shortened lift with its original endpoints.
+  Bound the derivative of the exponential below between the extreme endpoints.
+\item[\ref{pr:cut}] The distance to the grid points \(jh\).
+\item[\ref{pr:groups}] The mean value theorem for the logarithm.
+\item[\ref{pr:local}] The two cuts of each possible cell, with indices
+  modulo \(N\).
+\item[\ref{pr:tail}] The largest weight times the total weight,
+  then the union bound.
+\item[\ref{pr:net}] Subdivide \([-\xi\log m,\xi\log m]\) into intervals
+  of length \(\varepsilon\) (the last may be shorter) and choose a point of
+  \(\log\mathcal{R}\) in each one that meets it.  Use the union bound.
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-common-band}] Displace the cuts, sample the lifts,
+  group the primes by logarithm and vary the dilation after trimming.
+\item[\ref{pr:back-unmoved}] Locate the origin in the periodic
+  subdivision, then shorten each lift.
+\end{description}
+
+\begin{thebibliography}{ERH}
+\bibitem[ERH]{ERH} OpenAI, \emph{The extended Riemann hypothesis for Dedekind zeta functions}, preprint, 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[Hoe]{Hoe} W.~Hoeffding, \emph{Probability inequalities for sums of bounded random variables}, J. Amer. Statist. Assoc. \textbf{58} (1963), 13--30.
+\bibitem[Ne]{Ne} J.~Neukirch, \emph{Algebraic Number Theory}, Grundlehren Math. Wiss. 322, Springer, 1999.
+\bibitem[OL]{OL} OpenAI, Lean formalization accompanying [ERH], \url{https://github.com/openai/math/tree/0a7d702/lean}.
+\end{thebibliography}
+\end{document}
