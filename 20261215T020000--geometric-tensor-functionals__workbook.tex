@@ -44,7 +44,9 @@ From Chapter~\ref{ts-chap}, \emph{Tensors over a set}, we use
 direct sums and shared labels (Definition~\ref{ts-def:directsum}),
 pushforwards and placed tensors (Definitions~\ref{ts-def:pushforward}
 and~\ref{ts-def:placed}), and width and the soft maximum
-(Definition~\ref{ts-def:width}).
+(Definition~\ref{ts-def:width}).  We also use the restriction that
+moves a leg with a wire (Problem~\ref{ts-pr:wire-move}) and
+\(W(\{x,y\})=\lvert x-y\rvert\) (Problem~\ref{ts-pr:width-segment}).
 
 \section{The axioms and their consequences}\label{sec:gtf}
 
@@ -53,8 +55,9 @@ to bound the change in value when a leg moves.
 Let \(k\) be a field.  Write \(O=(0,0)\) and \(D=(1,0)\).
 For \(a>0\) and \(z\in\R^2\) define the dilation \(d_a\) and constant
 map \(c_z\) of the plane by \(d_a(x)=ax\) and \(c_z(x)=z\).
-Pushing forward by \(c_z\) brings all legs to \(z\), since
-\((c_z)_*(\pi_*t)=(c_z\circ\pi)_*t\).
+For any presentation \((t,\pi)\), we have
+\((c_z)_*(\pi_*t)=(c_z\circ\pi)_*t\), and \(c_z\circ\pi\) assigns
+every leg to \(z\).
 
 \begin{definition}\label{def:gtf}
   A \emph{geometric tensor functional over \(k\)} is a function \(p\)
@@ -82,9 +85,11 @@ distance \(d\) apart.  How can we bound
 \(\lvert p(\pi_*t)-p(\rho_*t)\rvert\) in terms of \(d\) and \(r\)?
 
 By (G5), two placed tensors that are restrictions of each other have
-the same value under every geometric tensor functional.  This gives
-(G2) and, for any direct sum of \(X\)-tensors on \(S\) and any
-\(f\colon X\to\R^2\),
+the same value under every geometric tensor functional.  A relabeling
+and its inverse are restrictions, so (G5) implies (G2).  For any
+direct sum of \(X\)-tensors on \(S\) and any \(f\colon X\to\R^2\),
+the block maps constructed after Definition~\ref{ts-def:pushforward}
+give restrictions in both directions.  Hence
 \[
   p\Bigl(f_*\Bigl(\bigoplus_S T_i\Bigr)\Bigr)
   =p\Bigl(\bigoplus_{f(S)}f_*T_i\Bigr).
@@ -98,15 +103,26 @@ and nonempty.  Inclusion and projection show that this preserves \(p\).
   \(L\) of the Lean remark in Section~\ref{ts-sec:width} with
   \(\Omega=\prod_x B_x\) and agreement at \(x\) given by equality
   of the \(x\)-coordinates.
-  Fix a \texttt{ColdPrice} \(P\) over \(k\) \cite{OL} and set \(p(T)\)
-  equal to \texttt{P.val L T}, interpreting the bottom
-  value as \(-\infty\).  The fields \texttt{val\_eq\_bot},
-  \texttt{val\_tmul} and \texttt{hom} give (G1), (G3) and (G6),
-  respectively, using \texttt{FlexPrice.val\_equiv} to regroup product
-  indices or reindex after dilation.  For (G5), each matrix entry of a
-  restriction is a finite product of local matrix entries, so
-  \texttt{mono\_kernel} applies since the trivial absolute value of
-  each product is at most one.  Applying (G5) in both directions gives (G2).
+  In this remark we construct a geometric tensor functional from a
+  fixed \texttt{ColdPrice} \(P\) over \(k\) \cite{OL}.  For each \(T\)
+  with the layout \(L\) just described, let \(p(T)\) be
+  \texttt{P.val L T}, with the bottom value read as \(-\infty\).
+  The fields \texttt{val\_eq\_bot}, \texttt{val\_tmul} and \texttt{hom}
+  give (G1), (G3) and (G6), respectively.  For the last two,
+  \texttt{FlexPrice.val\_equiv} preserves the value under a bijection
+  of array indices that preserves entries and agreement at each point.
+  Use \((i,j)\mapsto((i_x,j_x))_x\) for the product and \(i\mapsto j\)
+  with \(j_{ax}=i_x\) for the dilated layout.
+  For (G5), let \(U\) be a restriction of \(T\) and let \(F\) be a
+  finite set containing all nontrivial points of \(T\) and all points
+  where the restriction acts.  With \(A_x\) the local matrices,
+  including identities at unchanged points of \(F\), we have
+  \[
+    U(j)=\sum_i T(i)K(i,j),\qquad K(i,j)=\prod_{x\in F}A_x(j_x,i_x).
+  \]
+  Each factor depends only on the two indices at its point, and the
+  trivial absolute value of \(K(i,j)\) is \(0\) or \(1\).  Thus
+  \texttt{mono\_kernel} gives \(p(U)\le p(T)\).
   For finite nonempty \(S\subset\R^2\) and arrays
   \(U_1,\dots,U_M\) on this layout with \(M\ge1\), \texttt{Price.direct}
   gives
@@ -115,8 +131,9 @@ and nonempty.  Inclusion and projection show that this preserves \(p\).
   \]
   if \(S\) contains all nontrivial points and, at each \(x\in S\),
   distinct summands use disjoint sets of indices in their nonzero entries.
-  For (G4), let \(\widetilde{T}_i\) be \(T_i\) extended by zero outside
-  its blocks on the index sets of the direct sum.  Block inclusion
+  For (G4), start with a direct sum \(\bigoplus_S T_i\) and take \(L\)
+  to be its layout.  On this layout let \(\widetilde{T}_i\) equal
+  \(T_i\) on its blocks and zero elsewhere.  Block inclusion
   takes \(T_i\) to \(\widetilde{T}_i\) and projection takes it back,
   so (G5) gives \(p(\widetilde{T}_i)=p(T_i)\).  Apply \texttt{Price.direct}
   to \(\sum_i\widetilde{T}_i=\bigoplus_S T_i\).
@@ -179,8 +196,8 @@ On these tensors define the \emph{two-point model} by
 For example, the \(2\times2\) identity at \(O,D\) has value
 \(\log 2\), and at \(O,2D\) it has value \(2\log 2\).
 
-For the same placed tensor, choosing \(y\) for rows and \(x\) for
-columns gives \(M^{\mathsf{T}}\), of the same rank as \(M\).
+For \(T=\iota_*M\), interchanging the roles of \(x\) and \(y\)
+replaces \(M\) by \(M^{\mathsf{T}}\) and preserves both rank and distance.
 If \(T\ne0\) has at most one nontrivial point, every pair containing
 all its nontrivial points gives a nonzero matrix with one row or one
 column, hence rank one.  Condition (G1) holds by definition, and (G2)
@@ -200,7 +217,8 @@ and preserving rank, giving (G6).
 
 For \(M\ne0\) write \(r=\rank M\) and let \(I_r\) be the identity
 matrix of size \(r\).  If \(M\) and \(I_r\) are restrictions of each
-other, (G5) gives \(p(\iota_*M)=p(\iota_*I_r)\).
+other, so are their pushforwards by \(\iota\) (Section~\ref{ts-sec:placed}).
+Hence (G5) gives \(p(\iota_*M)=p(\iota_*I_r)\).
 Problems~\ref{pr:ghz-value} and~\ref{ts-pr:width-segment} give
 \(p(\iota_*I_r)=p(\GHZ_{\{x,y\}}(r))=\lvert x-y\rvert\log r\).
 \begin{theorem}\label{thm:two-points}
@@ -226,9 +244,10 @@ have values \(0,\log 2\), respectively.
 \section{Reduction of coefficients and of labels}\label{sec:reduction}
 
 Let \(q\) be prime and write \(\F_q=\mathbb{Z}/q\).
-For a placed tensor \(T\) over \(\Q\) with integer entries, write
-\(\bar{T}\) for its \emph{coefficient reduction} to \(\F_q\), keeping
-all indices and positions.  For the identity matrix with row labels
+For a placed tensor \(T\) over \(\Q\) with integer entries, its
+\emph{coefficient reduction} \(\bar{T}\) has the same index set at
+each point and entries \(\bar{T}(j)=T(j)\bmod q\) in \(\F_q\).
+For the identity matrix with row labels
 \(0,1\) and column labels \(0,q\), does the rank drop on reducing
 coefficients modulo \(q\), or only when we then replace the two columns
 by their sum, labeled \(0\bmod q\)?
@@ -254,10 +273,8 @@ by their sum, labeled \(0\bmod q\)?
 \section{Looking back}\label{sec:back}
 
 Recall the axioms (G1)--(G6) for a geometric tensor functional
-(Definition~\ref{def:gtf}), the movement and folding bounds
-(Problems~\ref{pr:movement} and~\ref{pr:folding}) and the two-point
-formula (Theorem~\ref{thm:two-points}).
-Attempt these problems without consulting the chapter.
+(Definition~\ref{def:gtf}).
+Attempt this problem without consulting the chapter.
 
 \begin{problem}\label{pr:back-movement}
   \emph{Reconstruct.}  Let \(p\) be a geometric tensor functional.
@@ -275,7 +292,9 @@ Attempt these problems without consulting the chapter.
 
 \subsection*{\S\ref{sec:gtf}}
 \begin{description}
-\item[\ref{pr:one-point}] Use coordinate projections.
+\item[\ref{pr:one-point}] Project onto a nonzero entry of \(T\).
+  To prove \(p((c_z)_*T)\le 0\), which local map at \(z\) takes the
+  unit to \((c_z)_*T\)?
 \item[\ref{pr:movement}] First let the placements differ on just one leg
   and apply Problem~\ref{ts-pr:wire-move}.
 \item[\ref{pr:folding}] Which local maps take the direct sum to the
