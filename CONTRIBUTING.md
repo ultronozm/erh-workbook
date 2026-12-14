@@ -25,6 +25,7 @@ Each sheet treats one ingredient of the argument, in its simplest setting, in th
 - A construction says where it lives.  For example, the Young symmetrizer has integer coefficients, so S_λ(Q^n) is defined.
 - No forward references.  A chapter may name the later chapter that proves one of its inputs, but its text must make sense without following the link.
 - Mind antecedents.  Every term used with "the" or "its" (the diagram, the target, its columns) must already be defined in the chapter or recalled with a pointer.  When adding a sentence that comments on a definition, put it after the definition, or name and introduce the object first.  Reread each edited sentence as a reader meeting the term for the first time.
+- No `@` in math: the site's MathJax treats it as a commutative-diagram command ("Misplaced @").  Write the copy notation with `\at` (`\newcommand{\at}{\mathbin{\text{@}}}`), e.g. `T[f\at u]`.
 - Brace arguments.  Write `\hat{\Oc}`, `\mathcal{O}`, `x_{\Oc}` and `x^{\circ}`, never `\hat\Oc`, `\mathcal O` or `x_\Oc`: an unbraced macro argument can break in the HTML.  `scripts/check-braces.py check` enforces this.
 - Motivate before asking.  An opening question first says, in one sentence, where its answer is used, so that it does not read as a stray fact.
 - No announcements without content ("We count primes with ...", "We shall round ...").  Say literally what a named later step does, with `\ref`, or say nothing.
