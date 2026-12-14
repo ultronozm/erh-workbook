@@ -4,6 +4,7 @@
 \usepackage{xr-hyper}
 \usepackage[hidelinks]{hyperref}
 \externaldocument[ts-]{20261215T015000--tensors-over-a-set__workbook}
+\externaldocument[ex-]{20261215T030000--the-excess-per-output__workbook}
 
 % Chapter number; \ref{chap} gives it.
 \newcounter{chap}
@@ -16,6 +17,8 @@
 \newtheorem{definition}{Definition}[section]
 \theoremstyle{plain}
 \newtheorem{theorem}{Theorem}[section]
+\theoremstyle{definition}
+\newtheorem{example}{Example}[section]
 \theoremstyle{remark}
 \newtheorem*{remark}{Remark}
 \newtheorem*{leanremark}{In the Lean formalization}
@@ -44,7 +47,8 @@ From Chapter~\ref{ts-chap}, \emph{Tensors over a set}, we use
 (Definitions~\ref{ts-def:xtensor}--\ref{ts-def:tensor-product}),
 direct sums and shared labels (Definition~\ref{ts-def:directsum}),
 pushforwards and placed tensors (Definitions~\ref{ts-def:pushforward}
-and~\ref{ts-def:placed}), and width and the soft maximum
+and~\ref{ts-def:placed}), base change (Definition~\ref{ts-def:base-change}),
+and width and the soft maximum
 (Definition~\ref{ts-def:width}).  We also use the restriction that
 moves a leg with a wire (Problem~\ref{ts-pr:wire-move}) and
 \(W(\{x,y\})=\lvert x-y\rvert\) (Problem~\ref{ts-pr:width-segment}).
@@ -53,9 +57,9 @@ moves a leg with a wire (Problem~\ref{ts-pr:wire-move}) and
 
 We give axioms for assigning values to placed tensors and use them
 to bound the change in value when a leg moves.
-Let \(k\) be a field.  Write \(O=(0,0)\) and \(D=(1,0)\).
+Let \(k\) be a field.  Write \(O:=(0,0)\) and \(D:=(1,0)\).
 For \(a>0\) and \(z\in\R^2\) define the dilation \(d_a\) and constant
-map \(c_z\) of the plane by \(d_a(x)=ax\) and \(c_z(x)=z\).
+map \(c_z\) of the plane by \(d_a(x):=ax\) and \(c_z(x):=z\).
 For any presentation \((t,\pi)\), we have
 \((c_z)_*(\pi_*t)\cong (c_z\circ\pi)_*t\), and \(c_z\circ\pi\) assigns
 every leg to \(z\).
@@ -80,23 +84,32 @@ every leg to \(z\).
   \end{itemize}
 \end{definition}
 
+Let \(p\) be a geometric tensor functional over \(k\).  By (G1) and
+(G3), \(p(1)=0\).
+
+\begin{example}\label{eg:sum-units}
+  The choice of \(S\) in (G4) matters even for two units.  By (G4),
+  their direct sum has value \(\log 2\) on \(\{O,D\}\) and zero on \(\{O\}\).
+\end{example}
+
 By (G5), mutual restrictions have the same value, so (G2) is listed
 for convenience.  There exists a geometric tensor functional on all
 placed tensors over \(\overline{\Q}\) \cite[Theorem~4.2]{ERH}.
 Let \(H\) be such a functional.  For a number field \(K\), fix an
 embedding \(K\hookrightarrow\overline{\Q}\).  Then
 \(T\mapsto H(T_{\overline{\Q}})\) satisfies (G1)--(G6) over \(K\),
-since base change preserves the operations and detects zero.
+since base change preserves the operations and restrictions
+(Problem~\ref{ts-pr:base-change}) and the embedding preserves
+nonzero coefficients.
 For each finite place of \(K\) there is a geometric tensor functional
 over its residue field \cite[Theorem~4.2 and Lemma~4.3]{ERH}.
 
-Let \(p\) be a geometric tensor functional over \(k\).  By (G1) and
-(G3), \(p(1)=0\).  By (G4), the direct sum of two units has value
-\(\log 2\) on \(\{O,D\}\) and zero on \(\{O\}\).  How much can the
-value of a nonzero placed tensor change when a leg of dimension \(r\)
-moves a distance \(d\)?
+Problem~\ref{pr:collapse} bounds \(p(T)\) for a nonzero placed tensor
+\(T\) by moving all its legs to one point.  How much can \(p(T)\)
+change when one leg of dimension \(r\) moves a distance \(d\)?
 For the bound in Problem~\ref{pr:movement} we need the value of
-the wire in Problem~\ref{ts-pr:wire-move}.
+the wire \(\GHZ_{\{x,y\}}(r)\) that moves the leg from \(x\) to
+\(y\ne x\) in Problem~\ref{ts-pr:wire-move}.
 
 \begin{problem}\label{pr:ghz-value}
   For every finite nonempty \(S\subset\R^2\) and integer \(r\ge1\),
@@ -142,7 +155,7 @@ the wire in Problem~\ref{ts-pr:wire-move}.
 \begin{problem}\label{pr:movement}
   Let \(A\) be finite and \(t\) a nonzero \(A\)-tensor over \(k\)
   with support \(A\) and leg dimensions \(r_a\) for \(a\in A\).
-  Prove the movement bound \cite[(4.1)]{ERH} for any two placements
+  Prove the \emph{movement bound} \cite[(4.1)]{ERH} for any two placements
   \(\pi,\rho\colon A\to\R^2\).
   \begin{equation}\label{eq:movement}
     \lvert p(\pi_*t)-p(\rho_*t)\rvert
@@ -164,7 +177,7 @@ the wire in Problem~\ref{ts-pr:wire-move}.
   Let \(T^{(1)},\dots,T^{(n)}\), \(n\ge1\), be placed tensors over \(k\)
   with the same support and spaces.  Let \(S\subseteq\R^2\) be finite
   and nonempty and contain their support.  Prove the \emph{folding bound}
-  \cite[(4.2)]{ERH} for their sum
+  \cite[(4.2)]{ERH}
   \[
     p\Bigl(\sum_{j=1}^{n}T^{(j)}\Bigr)
     \le \soft_{W(S)}(p(T^{(1)}),\dots,p(T^{(n)}))
@@ -174,33 +187,44 @@ the wire in Problem~\ref{ts-pr:wire-move}.
 
 \section{The two-point model}\label{sec:two-points}
 
-For distinct \(x,y\in\R^2\) let
-\(\iota\colon\{1,2\}\hookrightarrow\R^2\) send \(1,2\) to \(x,y\),
-respectively.  For a matrix \(M\) over \(k\), what value do the axioms
-force for \(p(\iota_*M)\)?  We first check that the axioms are
-consistent on a pair of points.
+Chapter~\ref{ex-chap} computes values of matrices placed at two points
+by Theorem~\ref{thm:two-points}.
+For distinct \(x,y\in\R^2\) write
+\(\iota\colon\{1,2\}\hookrightarrow\R^2\) for the placement
+\(\iota(1):=x\), \(\iota(2):=y\).  For a matrix \(M\) over \(k\),
+what value do the axioms force for \(p(\iota_*M)\)?
+We first define a function \(p_2\) and check that it satisfies the
+axioms on tensors supported in a pair of points.
 
-The \emph{two-point model} \(p_2\) assigns a value in
-\(\R\cup\{-\infty\}\) to each placed tensor \(T\) over \(k\) supported
-on at most two points.  Choose distinct \(x,y\in\R^2\) with
-\(\{x,y\}\) containing the support of \(T\).  Write \(V_x,V_y\) for the
-spaces after padding to this pair and \(T\) also for the resulting
-element of \(V_x\otimes V_y\).  Let \(\rank T\) be the rank of the map
-\[
-  V_y^*\longrightarrow V_x,\qquad
-  \ell\longmapsto(\mathrm{id}\otimes\ell)(T).
-\]
-In bases this is the rank of the coefficient matrix with rows at \(x\).
-Set
-\[
-  p_2(0)=-\infty,\qquad p_2(T)=\lvert x-y\rvert\log\rank T
-    \quad(T\ne0).
-\]
-For example, the \(2\times2\) identity at \(O,D\) has value
-\(\log 2\), and at \(O,2D\) it has value \(2\log 2\).
+\begin{samepage}
+\begin{definition}\label{def:two-points}
+  The \emph{two-point model} \(p_2\) assigns a value in
+  \(\R\cup\{-\infty\}\) to each placed tensor \(T\) over \(k\) supported
+  on at most two points.  Choose distinct \(x,y\in\R^2\) with
+  \(\{x,y\}\) containing the support of \(T\).  Write \(V_x,V_y\) for the
+  spaces after padding to this pair and \(T\) also for the resulting
+  element of \(V_x\otimes V_y\).  Write \(\rank T\) for the rank of the map
+  \[
+    V_y^*\longrightarrow V_x,\qquad
+    \ell\longmapsto(\mathrm{id}\otimes\ell)(T).
+  \]
+  In bases this is the rank of the coefficient matrix with rows at \(x\).
+  Define
+  \[
+    p_2(0):=-\infty,\qquad p_2(T):=\lvert x-y\rvert\log\rank T
+      \quad(T\ne0).
+  \]
+\end{definition}
 
-Interchanging \(x,y\) transposes the matrix.  If the original support
-has fewer than two points and \(T\ne0\), the rank is one for every
+\begin{example}\label{eg:two-point-identity}
+  The \(2\times2\) identity at \(O,D\) has value \(\log 2\) under \(p_2\),
+  and at \(O,2D\) it has value \(2\log 2\).
+\end{example}
+\end{samepage}
+
+Interchanging \(x,y\) in Definition~\ref{def:two-points} transposes
+the coefficient matrix.  If the original support has fewer than
+two points and \(T\ne0\), the rank is one for every
 choice of the pair.  Hence \(p_2\) is well defined and satisfies (G1).
 
 An isomorphism preserves the set of points where the space has
@@ -208,6 +232,10 @@ dimension greater than one.  If there are two such points, it
 preserves the matrix rank there.  Otherwise a nonzero tensor has
 rank one.  This gives (G2).  Dilation by \(a>0\) multiplies the distance
 by \(a\) and preserves rank, giving (G6).
+
+To check the remaining axioms for \(p_2\), we work on a common pair
+of points, since the tensor product of two tensors supported on
+different pairs can have more than two points in its support.
 
 \begin{problem}\label{pr:matrix-product}
   Prove (G3)--(G5) for \(p_2\) when the supports of all
@@ -234,7 +262,8 @@ with (G1), (G2) and (G5), give the following theorem.
 \begin{theorem}\label{thm:two-points}
   Every geometric tensor functional \(p\) over \(k\) agrees with
   \(p_2\) on placed tensors whose support has at most two points.  In
-  particular, for \(M\ne0\) and \(\iota\) as above,
+  particular, for a nonzero matrix \(M\) and a placement \(\iota\)
+  sending \(1,2\) to distinct points \(x,y\), respectively,
   \[
     p(\iota_*M)=\lvert x-y\rvert\log\rank M.
   \]
@@ -242,41 +271,61 @@ with (G1), (G2) and (G5), give the following theorem.
 
 \section{Reduction of coefficients and of labels}\label{sec:reduction}
 
-Let \(q\) be prime and write \(\F_q=\mathbb{Z}/q\).
-For a placed tensor \(T\) over \(\mathbb{Z}\), \emph{coefficient reduction}
-is base change \(T_{\F_q}\) along \(\mathbb{Z}\to\F_q\).
-Choose a basis in each factor of \(T\).  The induced bases over
-\(\F_q\) have the same indices, and the coefficients of \(T_{\F_q}\)
-are those of \(T\) reduced modulo \(q\).
-Can the rank over \(\Q\) of an integer matrix drop on reduction
-modulo \(q\), then drop again over \(\F_q\) when we sum the columns
-in each residue class of integer column indices?
+Let \(q\) be prime and write \(\F_q:=\mathbb{Z}/q\).
+Definition~\ref{ex-def:Tplus} appends tensor factors indexed by exact
+integer values rather than by their residues, since reducing the labels
+can lower matrix rank even over \(\F_q\).
+Can the rank over \(\Q\)
+of an integer matrix drop on reduction modulo \(q\), then drop again
+over \(\F_q\) when we sum the columns in each residue class of integer
+column labels?
 
-In the arithmetic bound one compares \(H(T_K)\) with \(J(T_{\F_q})\)
-for a number field \(K\) and geometric tensor functionals \(H,J\)
-over \(K,\F_q\), respectively.  Reducing indices is a further local
-map and can lower \(J\).  Thus when the proof appends a factor
-indexed by output values, it keeps those values as exact indices.
-For a matrix with integer column indices, reducing the indices
-applies \(e_j\mapsto e_{j\bmod q}\) to the column factor.
+\begin{samepage}
+\begin{definition}\label{def:reduction}
+  For a placed tensor \(T\) over \(\mathbb{Z}\), \emph{coefficient reduction}
+  modulo \(q\) is base change \(T_{\F_q}\) along \(\mathbb{Z}\to\F_q\).
+  Choose a basis in each factor of \(T\).  The induced bases over
+  \(\F_q\) have the same indices, and the coefficients of \(T_{\F_q}\)
+  are those of \(T\) reduced modulo \(q\).
+
+  For a matrix over \(\F_q\) with integer column labels,
+  \emph{reduction of the column labels} modulo \(q\) is the local map
+  \(e_j\mapsto e_{j\bmod q}\) on the column factor, with target basis
+  indexed by the residues that occur.
+\end{definition}
+
+\begin{example}\label{eg:reduce-row}
+  With column labels \(0,2\), the row \((1\ \ 3)\) becomes
+  \((1\ \ 1)\) on reducing coefficients modulo \(2\).  Reducing
+  the labels as well gives the single entry \(0\).
+\end{example}
+\end{samepage}
+
+Lemma~\ref{ex-lem:label-reduction} supplies, for suitable \(K\) and \(q\),
+geometric tensor functionals \(H,J\) over \(K,\F_q\), respectively,
+with \(J(T_{\F_q})\le H(T_K)\) for every placed tensor \(T\)
+over \(\mathbb{Z}\).
+The arithmetic bound of Part~III uses this inequality.
+Reducing labels is a further local map and can lower \(J\).
+Problem~\ref{pr:reduce-labels} uses matrix rank to compute the change
+in value when two columns are replaced by their sum.
 
 \begin{problem}\label{pr:reduce-entries}
   For every integer matrix \(M\), show that
   \(\rank M_{\F_q}\le\rank M_{\Q}\).  For
   \(M=\left(\begin{smallmatrix}1&0&0\\0&1&0\\0&0&q\end{smallmatrix}\right)\)
-  with columns indexed by \(0,q,1\) in this order, show that the
+  with columns labeled \(0,q,1\) in this order, show that the
   rank drops from \(3\) to \(2\) on reducing the coefficients and
-  to \(1\) on reducing the column indices as well.
+  to \(1\) on reducing the column labels as well.
 \end{problem}
 
 \begin{problem}\label{pr:reduce-labels}
   Let \(H,J\) be any geometric tensor functionals over \(\Q,\F_q\),
-  respectively.  Specialize the example of \cite[Section~4.1]{ERH}
-  to row labels \(0,1\) at \(O\) and column labels \(0,q\) at \(D\),
-  so \(T=e_0\otimes e_0+e_1\otimes e_q\) over \(\mathbb{Z}\).
+  respectively.  In the example of \cite[Section~4.1]{ERH} take
+  row labels \(0,1\) at \(O\) and column labels \(0,q\) at \(D\).
+  Write \(T:=e_0\otimes e_0+e_1\otimes e_q\) over \(\mathbb{Z}\).
   Show that \(H(T_{\Q})=J(T_{\F_q})=\log 2\).  Now reduce the column
-  labels of \(T_{\F_q}\) by the local map \(e_j\mapsto e_{j\bmod q}\)
-  into the space with basis indexed by the residues that occur.
+  labels of \(T_{\F_q}\) modulo \(q\) as in Definition~\ref{def:reduction}.
   Write out the resulting tensor and show that it has rank one and
   value \(0\) under \(J\).
 \end{problem}
@@ -288,9 +337,10 @@ applies \(e_j\mapsto e_{j\bmod q}\) to the column factor.
   \texttt{P.val L t} gives \(p(T)\) for the represented tensor \(T\),
   with bottom value \(-\infty\).  The fields \texttt{val\_eq\_bot},
   \texttt{val\_tmul} and \texttt{hom} correspond to (G1), (G3) and (G6).
-  In \texttt{Price.direct}, distinct summands use disjoint sets of
-  basis indices at every point of \(S\).  Their ordinary sum in the
-  enlarged spaces then has the value in (G4).
+  For a direct sum on \(S\) as in (G4), \texttt{Price.direct} uses
+  disjoint sets of basis indices for distinct summands at every point
+  of \(S\).  Their ordinary sum in the enlarged spaces then has the
+  value in (G4).
   The matrix entries of a tensor product of local maps are products
   of local entries, all of trivial absolute value at most \(1\).
   Thus \texttt{mono\_kernel} gives (G5) and, applied in both directions,
@@ -308,10 +358,12 @@ Attempt these problems without consulting the chapter.
 
 \begin{problem}\label{pr:back-matrix-rank}
   \emph{Reconstruct.}  Prove Theorem~\ref{thm:two-points} from the
-  axioms.  For a nonzero rectangular matrix \(M\), why do restrictions
-  in both directions suffice to replace \(M\) by \(I_{\rank M}\)?
+  axioms.  For a nonzero rectangular matrix \(M\), which axiom
+  turns the mutual restrictions of \(M\) and \(I_{\rank M}\) into
+  equality of their values after placement?
 \end{problem}
 
+\begin{samepage}
 \begin{problem}\label{pr:back-moving-subspace}
   \emph{Vary it.}  Let \((t,\pi)\) present a nonzero placed tensor
   over \(k\), with leg set \(A\) and spaces \(V_b\) for \(b\in A\).
@@ -320,9 +372,12 @@ Attempt these problems without consulting the chapter.
   \(t\in U\otimes\bigotimes_{b\in A\setminus\{a\}}V_b\),
   using the identification of Problem~\ref{pr:subspace} at leg \(a\).
   Show that moving just leg \(a\) a distance \(d\) changes the value
-  under \(p\) by at most \(d\log s\).  Why does this hold when other
-  legs are at the starting point or the destination?
+  under \(p\) by at most \(d\log s\).  If other legs are at the
+  starting point or the destination, which local maps give
+  restrictions in both directions between the tensors with
+  \(V_a\) and with \(U\) at leg \(a\)?
 \end{problem}
+\end{samepage}
 
 \section*{Hints}
 
@@ -330,7 +385,8 @@ Attempt these problems without consulting the chapter.
 \begin{description}
 \item[\ref{pr:one-point}] Choose bases and project onto a nonzero
   coefficient.  Which map at \(z\) takes \(1\) to \((c_z)_*T\)?
-\item[\ref{pr:pushforward-value}] Use Problem~\ref{ts-pr:pushforward-sum}.
+\item[\ref{pr:pushforward-value}] Use Problem~\ref{ts-pr:pushforward-sum}
+  to compare the two tensors by restriction in both directions.
 \item[\ref{pr:movement}] What is the value of a wire between the two
   positions of a leg?
 \item[\ref{pr:folding}] Which local maps take the direct sum to the sum?
@@ -338,7 +394,8 @@ Attempt these problems without consulting the chapter.
 
 \subsection*{\S\ref{sec:two-points}}
 \begin{description}
-\item[\ref{pr:matrix-normal-form}] Use invertible row and column operations.
+\item[\ref{pr:matrix-normal-form}] Use invertible row and column operations
+  to isolate an identity block of size \(r\).
 \end{description}
 
 \subsection*{\S\ref{sec:back}}

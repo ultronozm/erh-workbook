@@ -26,6 +26,11 @@ Each sheet treats one ingredient of the argument, in its simplest setting, in th
 - No forward references.  A chapter may name the later chapter that proves one of its inputs, but its text must make sense without following the link.
 - Mind antecedents.  Every term used with "the" or "its" (the diagram, the target, its columns) must already be defined in the chapter or recalled with a pointer.  When adding a sentence that comments on a definition, put it after the definition, or name and introduce the object first.  Reread each edited sentence as a reader meeting the term for the first time.
 - Brace arguments.  Write `\hat{\Oc}`, `\mathcal{O}`, `x_{\Oc}` and `x^{\circ}`, never `\hat\Oc`, `\mathcal O` or `x_\Oc`: an unbraced macro argument can break in the HTML.  `scripts/check-braces.py check` enforces this.
+- Motivate before asking.  An opening question first says, in one sentence, where its answer is used, so that it does not read as a stray fact.
+- No announcements without content ("We count primes with ...", "We shall round ...").  Say literally what a named later step does, with `\ref`, or say nothing.
+- Say why the obvious choice is not made, and why a hypothesis is as strong as it is, where a reader would ask (why a balanced generator rather than \(\alpha^j\); why infinitely many digit primes rather than one).
+- "Use X" in a problem says for what.  A question in a problem asks for something specific.
+- A sentence does not restate the display that follows it.
 - Text after a problem appears on the next problem's page in the site's "one at a time" mode.  A comment on a problem goes in the problem or in the text before it.
 
 **Scope and order.**
@@ -37,6 +42,9 @@ Each sheet treats one ingredient of the argument, in its simplest setting, in th
 - Define everything that is used, in the sheet or by a `\ref` to the sheet that defines it.  No undefined jargon: words such as tag, read, share, pressure, copy, signal or momentum are defined by a display before their first use, or not used.
 - This applies to motivating questions and opening paragraphs too: a section's opening question uses only terms already defined (or names its objects explicitly, e.g. a displayed tensor), never informal stand-ins such as "available", "knows" or "information at a point".
 - A definition of an object with several components (data together with conditions) first lists the data, then says "such that the following conditions hold" and lists the conditions, with every constant quantified ("there are constants ..., independent of \(X\), such that ...").  Explanatory remarks go after the definition.
+- A term defined in prose is set in `\emph` where it is defined, by a sentence of the form "A *component* of a band is ...", not in a passing clause.  A central notion (used in a theorem statement, an opening question or a later chapter) gets a `definition` environment.
+- An illustration of a definition by a concrete case goes in an `example` environment (labels `eg:`), right after the definition.  If it asks the reader to verify something nontrivial, it can be a problem instead.
+- Mind hidden claims: "the \(d\) maps" both presupposes a set and asserts its size.  Name the set first; state the count as something shown.  Refer precisely ("in Example~\ref{...} take \(p=5\)", not "the transposition row"), and write standard quantities by formula (\([K_v:\Q_p]\)) rather than by ad hoc names ("local degree").
 - Build step by step: each problem uses only what is defined before it, and each definition is followed by a small example with numbers before it is used in general.
 - A tensor-calculus input that the sheet does not prove is stated as a displayed statement with all hypotheses and a pinpoint in [ERH], [Tensor], [Euclidean] or [Arithmetic].  It is never used by name alone.
 - "Fact" is only for classical results with a textbook citation.  Anything from [ERH] or the input papers is a Definition (complete, listing every condition) or a Theorem, Lemma or Proposition with every hypothesis, proved somewhere in the workbook; if it is proved in a later Part, say which.
@@ -45,11 +53,13 @@ Each sheet treats one ingredient of the argument, in its simplest setting, in th
 - Conventions (side of actions, matrix entries, normalizations) are fixed once for the whole workbook in the Notation section of the Overview; a sheet that departs from one says so in its Prerequisites.
 - Write the cardinality of a finite set \(S\) as \(\lvert S\rvert\), the residue ring modulo \(q\) as \(\mathbb{Z}/q\), and its unit group as \((\mathbb{Z}/q)^\times\).
 - Letters that run through a Part (such as \(H\), \(J\), \(e(T)\), \(m\), \(q\)) keep one meaning throughout it, and standard letters keep their standard meanings.  Local notation may overlap with other local notation, especially in unrelated Parts, when the meaning is clear from context: use common sense.  Avoid letters that are easily confused with each other or with standard symbols (\(l\) beside \(\ell\); \(o\) beside little-\(o\)).  Drop subscripts that are constant throughout a sheet, and say so once.
+- Rings are commutative with \(1\) and ring maps preserve \(1\) (Chapter 1, Prerequisites); do not write "unital".  An equation that defines a symbol is written with `:=`, inline or displayed; an equation that is a claim is not.
 - Introduce notation with "denote" or "write": "We denote by \(\Lambda\) the von Mangoldt function", "write \(u_+\) for \(\max(u,0)\)".  Reserve "let … be" for choices and hypotheses.
 - A sheet that uses asymptotic notation says in its Prerequisites what is *fixed*.  \(A \ll B\) means \(\lvert A\rvert \le c\lvert B\rvert\) with \(c\) fixed, and \(x \ggg 1\) means that \(x\) is large in terms of the fixed quantities.  State \(x \ggg 1\) once per setting (a definition, a section, a theorem), not in every problem.  Once these conventions are set, words like "uniformly" are not needed.  Since *fixed* has this meaning, do not use it in other senses ("when \(s\) is fixed" becomes "when \(s\) is clear from context").
 
 **Source formatting.**
 - American spelling (fiber, neighbor, labeled).
+- Indentation is what AUCTeX's `indent-region` produces with default settings, so that reindenting in Emacs changes nothing: run `emacs --batch -l scripts/auctex-indent.el FILE.tex` after editing.
 - In the `.tex` and `.md` sources, end each sentence with two spaces before the next one (as in Emacs's `sentence-end-double-space`).  A single space follows an abbreviation that does not end a sentence, such as "Thm." or "Ch.".
 
 **Sources.**

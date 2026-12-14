@@ -1,7 +1,10 @@
 \documentclass[reqno]{amsart}
 \usepackage[T1]{fontenc}
 \usepackage{amsmath,amssymb,amsthm}
+\usepackage{xr-hyper}
 \usepackage[hidelinks]{hyperref}
+\externaldocument[ex-]{20261215T030000--the-excess-per-output__workbook}
+\externaldocument[pf-]{20261215T060000--the-proof-from-four-statements__workbook}
 
 \newcounter{chap}
 \input{chapters}\chapnumber{20261214T010000}
@@ -13,6 +16,9 @@
 \theoremstyle{plain}
 \newtheorem{fact}{Fact}[section]
 \newtheorem{theorem}{Theorem}[section]
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}[section]
+\newtheorem{example}{Example}[section]
 \theoremstyle{remark}
 \newtheorem*{leanremark}{In the Lean formalization}
 
@@ -30,12 +36,15 @@
 We use elementary number theory, elementary linear algebra (including
 determinants and column operations), elementary integration, and the
 prime number theorem in the form stated below.
+We write \(A:=B\) when the equation defines \(A\).
 Logarithms are natural.  We write \(o(1)\) for a quantity tending to
 zero as \(x\to\infty\) with the prime \(q\) fixed, and \(O(1)\) for a
 quantity bounded by an absolute constant as \(M\to\infty\).
 
 \section{Divisibility and size}\label{sec:det}
 
+Theorem~\ref{thm:det} bounds a sum over primes by comparing the size of
+one integer determinant with the powers of primes dividing it.
 Let \(M\ge2\) and \(r\ge1\) be integers.  How small can \(\lvert V\rvert\)
 be for a nonzero integer \(V\) divisible by \(p^r\) for every prime
 \(p\le M\)?
@@ -45,11 +54,11 @@ largest integer \(a\ge 0\) such that \(p^{a}\) divides \(V\).
 For instance, \(v_{2}(12)=2\) and \(v_{3}(12)=1\).
 
 Taking logarithms in the prime factorization of \(\lvert V\rvert\)
-gives the product formula
+gives the \emph{product formula}
 for an integer \cite[eq.~(1.4) and the discussion following it]{ERH}
-\[
+\begin{equation}\label{eq:product}
   \log\lvert V\rvert=\sum_{p}v_{p}(V)\log p .
-\]
+\end{equation}
 For \(V=12\) the sum is \(2\log 2+\log 3\).  For \(V=\pm1\), all the
 valuations and the logarithm are zero.
 
@@ -57,20 +66,26 @@ valuations and the logarithm are zero.
 Let \(V\) be a nonzero integer and \(D\) a real number.
 If \(p^{r}\mid V\) for every prime \(p\le M\) and
 \(\log\lvert V\rvert\le D\), then
-\(r\sum_{p\le M}\log p\le D\).
+\(r\sum_{p\le M}\log p\le D\).  Equality holds for
+\(V=\prod_{p\le M}p^r\) and \(D=\log\lvert V\rvert\).
 \end{problem}
 
-We shall compare divisibility and size for a determinant.
-For an integer \(M\ge 1\) and an integer \emph{height bound} \(B\ge M\),
-choose distinct integers \(y_{0},\ldots,y_{M}\) in \([0,B]\).
-Their \emph{Vandermonde matrix} has
+\begin{definition}\label{def:vandermonde}
+For an integer \(M\ge 1\), the \emph{Vandermonde matrix} of integers
+\(y_{0},\ldots,y_{M}\), which we call the \emph{inputs}, has
 entry \(y_{i}^{j}\) in row \(i\), column \(j\), for \(0\le i,j\le M\).
 The first column consists of ones.
-Write \(V=\det(y_{i}^{j})_{0\le i,j\le M}\).  For \(M=1\)
-and \((y_{0},y_{1})=(0,2)\) the matrix is
+An integer \(B\) is a \emph{height bound} for the inputs if
+\(0\le y_i\le B\) for every \(i\).
+\end{definition}
+
+Write \(V:=\det(y_{i}^{j})_{0\le i,j\le M}\) and
+\(N:=\binom{M+1}{2}=1+\cdots+M\), the number of pairs \(0\le i<j\le M\).
+For \(M=1\) and \((y_{0},y_{1})=(0,2)\) the matrix is
 \(\begin{pmatrix}1&0\\1&2\end{pmatrix}\), of determinant \(2\).
-Write \(N=\binom{M+1}{2}=1+\cdots+M\) for the number of pairs
-\(0\le i<j\le M\).  For \(M=4\), \(N=10\).
+For \(M=4\), \(N=10\).
+Let \(B\ge M\) be an integer and choose distinct integers
+\(y_{0},\ldots,y_{M}\) in \([0,B]\).
 
 \begin{problem}\label{pr:vandermonde}
 With the \(y_{i}\) treated as indeterminates, the Vandermonde determinant
@@ -86,34 +101,30 @@ For any prime \(p\) and integer \(a\), \(a^{p}\equiv a\pmod{p}\)
 \end{fact}
 
 Write \(t\) for the polynomial variable.  For \(P\in\mathbb{Z}[t]\),
-the column for \(P\) is \((P(y_{i}))_{0\le i\le M}\in\mathbb{Z}^{M+1}\).
+the \emph{column for \(P\)} is \((P(y_{i}))_{0\le i\le M}\in\mathbb{Z}^{M+1}\).
 For \(p\le M\), the columns for \(t\)
 and \(t^{p}\) agree entry by entry modulo \(p\).
 Subtracting the first from the second exhibits one factor
-of \(p\) in \(V\).  For \(M\ge 2\) and \(B=M\) this gives
+of \(p\) in \(V\).  For \(M\ge 2\) and \(B=M\),
+Problems~\ref{pr:product} and~\ref{pr:vandermonde} then give
 \(\sum_{p\le M}\log p\le N\log M\), weaker than the bound \(M\log M\)
 from counting at most \(M\) terms.
 
 To exhibit more factors, fix a prime \(p\le M\).  For each integer
-\(0\le j\le M\), write \(j=kp+s\) with integer quotient
-\(k=\lfloor j/p\rfloor\) and remainder \(0\le s<p\).
-The~\emph{replacement polynomial} for column \(j\) is
-\(R_{p,j}(t)=t^{s}(t^{p}-t)^{k}\).  The \emph{changed matrix} is
-\((R_{p,j}(y_{i}))_{0\le i,j\le M}\).  For \(p=2\) and \(j=4\),
+\(0\le j\le M\), write \(k:=\lfloor j/p\rfloor\) and \(s:=j-kp\),
+so \(0\le s<p\).  In column \(j\) replace \(t^{j}\) by
+\(R_{p,j}(t):=t^{s}(t^{p}-t)^{k}\).  For \(p=2\) and \(j=4\),
 \(R_{2,4}(t)=t^{4}-2t^{3}+t^{2}\).
 
 \begin{problem}\label{pr:columns}
-For \(0\le j\le M\) the replacement polynomial \(R_{p,j}\) is \(t^{j}\)
-plus an integer linear combination of lower powers of \(t\).  The change is
-called \emph{unitriangular} because the coefficient matrix (rows indexed
-by powers and columns by replacement polynomials) is upper triangular
-with diagonal entries \(1\).  The determinant of the matrix of values
-stays equal to \(V\).
+For \(0\le j\le M\), show that \(R_{p,j}\) is \(t^{j}\)
+plus an integer linear combination of lower powers of \(t\).  Deduce that
+\(\det(R_{p,j}(y_{i}))_{0\le i,j\le M}=V\).
 \end{problem}
 
 \begin{problem}\label{pr:divisibility}
-In the changed matrix, \(p^{\lfloor j/p\rfloor}\) divides every entry of
-column \(j\).  Hence for each prime \(p\le M\),
+Show that \(p^{\lfloor j/p\rfloor}\) divides every entry of the column
+for \(R_{p,j}\).  Hence for each prime \(p\le M\),
 \[
   v_{p}(V)\ge\sum_{j=1}^{M}\lfloor j/p\rfloor .
 \]
@@ -134,15 +145,14 @@ division by \(N=10\).  Check the lower bounds against the actual
 valuations \(5,2\) using Fact~\ref{fact:legendre}.
 \end{problem}
 
-Fix any distinct integers \(y_0,\ldots,y_M\) in \([0,B]\).
-In the product formula for \(V\), use the valuation bounds for all
-\(p\le M\) and the bound \(\lvert V\rvert\le B^N\) from
-Problems~\ref{pr:vandermonde}--\ref{pr:divisibility}, and divide by \(N\)
+For arbitrary distinct inputs in \([0,B]\), inserting the bounds of
+Problems~\ref{pr:divisibility} and~\ref{pr:vandermonde} into the product
+formula \eqref{eq:product} and dividing by \(N\) gives the following theorem
 \cite[Section~2.1, eqs.~(2.1) and (1.5)]{ERH}.
 
 \begin{theorem}\label{thm:det}
 For \(M\ge 2\) and distinct integers \(y_{0},\ldots,y_{M}\in[0,B]\), write
-\(a_{p}=\frac{1}{N}\sum_{j=1}^{M}\lfloor j/p\rfloor\) for primes
+\(a_{p}:=\frac{1}{N}\sum_{j=1}^{M}\lfloor j/p\rfloor\) for primes
 \(p\le M\).  Then
 \begin{equation}\label{eq:det}
   \sum_{p\le M}a_{p}\log p
@@ -152,29 +162,27 @@ For \(M\ge 2\) and distinct integers \(y_{0},\ldots,y_{M}\in[0,B]\), write
 
 \section{Mertens's upper bound}\label{sec:mertens}
 
-How close is \(a_{p}\) to \(1/p\) in Theorem~\ref{thm:det}?
+Bounding \(\log p\) by \(\log M\) and summing \(1/a\) over all integers
+\(2\le a\le M\) gives \(\sum_{p\le M}(\log p)/p\le(\log M)^{2}\)
+by integral comparison.  To improve this bound, Problem~\ref{pr:mertens}
+estimates the error in replacing \(a_{p}\) by \(1/p\) in
+Theorem~\ref{thm:det}.  How close is \(a_{p}\) to \(1/p\)?
 
 \begin{problem}\label{pr:rounding}
-For every prime \(p\le M\), the coefficient \(a_{p}\) satisfies
+For every prime \(p\le M\),
 \[
   \frac{1}{p}-\frac{M}{N}\le a_{p}\le\frac{1}{p}.
 \]
 \end{problem}
 
-To estimate the total rounding error in \eqref{eq:det}, we sum
-the weights \(\log p\).
-For \(x>0\) write \(\theta(x)=\sum_{p\le x}\log p\).
+To estimate the total rounding error in \eqref{eq:det},
+write \(\theta(x):=\sum_{p\le x}\log p\) for \(x>0\).
 For instance, \(\theta(4)=\log 6\).
 
 \begin{fact}[Chebyshev's bound]\label{fact:chebyshev}
 For real \(x\ge 1\), \(\theta(x)\le x\log 4\)
 \cite[Theorem~5.6]{Shoup}.
 \end{fact}
-
-Bounding \(\log p\) by \(\log M\) and summing \(1/a\) over all integers
-\(2\le a\le M\) gives \(\sum_{p\le M}(\log p)/p\le(\log M)^{2}\)
-by integral comparison.  To improve this bound we estimate the error
-in replacing \(a_{p}\) by \(1/p\).
 
 \begin{problem}\label{pr:mertens}
 The sum of the errors \((1/p-a_{p})\log p\) over \(p\le M\) is at most
@@ -191,12 +199,20 @@ For every integer \(M\ge 2\),
 
 \section{Why multiplicity is needed}\label{sec:multiplicity}
 
-Fix a prime \(q\) and let \(x\ge 1\) be real.  For \(M\ge qx\), how
-large is the contribution of the primes in \((x,qx]\) to the left
-side of \eqref{eq:det} compared with \(\log B\)?  Problem~\ref{pr:height}
-makes the comparison using weights \(1/p\) in place of \(a_{p}\).  Write
-\(S(x)=\sum_{x<p\le qx}(\log p)/p\).  For \(q=2\) and \(x=2\) this is
-\((\log 3)/3\).
+Fix a prime \(q\) and let \(x\ge 1\) be real.  Write
+\(S(x):=\sum_{x<p\le qx}(\log p)/p\).  For \(q=2\) and \(x=2\) this is
+\((\log 3)/3\).  If the Riemann hypothesis fails, then for sufficiently
+large \(q\) a zero off the critical line gives a union of intervals
+\(E\) with \(\int_E d u/u\le\log q\) on which the sum of \((\log p)/p\)
+exceeds \(\log q\)
+\cite[the discussion following eq.~(1.6)]{ERH}.  Can \eqref{eq:det}
+detect such an excess even for a single interval?  For \(M\ge qx\),
+how large is the contribution
+of the primes in \((x,qx]\) to the left side of \eqref{eq:det} compared
+with \(\log B\)?  Problem~\ref{pr:height} bounds this contribution by
+\(S(x)\), using \(a_p\le1/p\) (Problem~\ref{pr:rounding}).
+Problem~\ref{pr:excess} asks how much divisibility at primes in a
+single interval would force \(\log\lvert V\rvert/N\) above \(\log B\).
 
 \begin{fact}[Prime number theorem]\label{fact:pnt}
 As \(x\to\infty\), \(\theta(x)/x\to 1\)
@@ -219,16 +235,15 @@ Fact~\ref{fact:pnt} and Problem~\ref{pr:partial-summation} give
 
 For each \(x\), take \(M\ge qx\) to include the interval in
 \eqref{eq:det}.  To measure \(\log B\) in units of \(\log q\),
-choose an integer \(m\ge 1\) with \(q^{m}>M\).
-We can then choose \(M+1\) distinct integers in \([0,q^{m})\)
-and take \(B=q^{m}\).
+take \(B=q^{m}\) with \(m\ge 1\) an integer.  We require \(q^{m}>M\)
+so that \([0,q^{m})\) contains \(M+1\) distinct integers.
 For \(q=2\), \(M=4\), one can take \(m=3\) and \(B=8\).
 
 \begin{problem}\label{pr:height}
 The portion of the left side of \eqref{eq:det} from \(x<p\le qx\)
 is at most \(S(x)\), which stays bounded as \(x\) grows, while
 \(\log B\ge\log M\ge\log(qx)\) tends to infinity.  With the choice
-\(B=q^{m}\) the bound is \(m\log q\).
+\(B=q^{m}\) the upper bound on \(\log\lvert V\rvert/N\) is \(m\log q\).
 \end{problem}
 
 \begin{problem}\label{pr:power}
@@ -240,8 +255,8 @@ inequality after division by \(LN\) is exactly \eqref{eq:det}.
 
 If each prime \(x<p\le qx\) contributed at least \(m(\log p)/p\)
 to \(\log\lvert V\rvert/N\), the interval would contribute at least
-\(mS(x)=m\log q+o(m)\), matching \(\log B=m\log q\) to leading order.
-We call the following
+\(mS(x)=m\log q+o(m)\) (Problem~\ref{pr:interval}), matching
+\(\log B=m\log q\) to leading order.  We call the following
 hypothetical inequality the \emph{multiplicity-\(m\) bound}.
 \begin{equation}\label{eq:multiplicity}
   \frac{v_{p}(V)\log p}{N}\ge m\frac{\log p}{p}
@@ -252,7 +267,7 @@ For \(m=3\) and \(x<3\le qx\), the contribution of \(3\) to
 
 Repeated zeros give a polynomial analogue of multiplicity.
 For a nonzero polynomial in
-\(F[t]\) over a field \(F\), the order of a zero \(a\in F\) is the
+\(F[t]\) over a field \(F\), the \emph{order} of a zero \(a\in F\) is the
 largest integer \(r\ge 0\) such that \((t-a)^{r}\) divides the polynomial
 in \(F[t]\).
 For example, \(t^{2}(t-1)^{2}\) has degree \(4\) and zeros of order
@@ -266,15 +281,19 @@ vanishes to order at least \(r\) at \(s\) distinct rational points,
 its poles have total degree at least \(rs\), since the zeros and poles
 have the same total degree \cite[eq.~(1.1)]{ERH}.
 
-Under \eqref{eq:multiplicity}, how much extra height would an
-excess in \(S(x)\) require?
-Suppose \(S(x)=\log q+\varepsilon\) with \(\varepsilon>0\).
-For \(q=2\) and \(x=3/2\), the primes are \(2,3\) and
-\(6S(x)=\log 72>\log 64=6\log 2\).
+Problem~\ref{pf-pr:tag-surplus} compares an excess in a weighted prime
+sum with an increase in the logarithm of the height bound.
+Write \(\varepsilon:=S(x)-\log q\) and suppose \(\varepsilon>0\).
 Now allow distinct inputs in \([0,B]\) with \(B=q^{m+A}\) for an
 integer \(A\ge 1\).
-For \(q=2\), \(m=3\), \(A=1\), this raises the height bound from \(8\)
-to \(16\).
+Under \eqref{eq:multiplicity}, how much larger than \(m\log q\)
+must \(\log B\) be?
+
+\begin{example}\label{eg:excess}
+For \(q=2\) and \(x=3/2\), the primes in \((x,qx]\) are \(2,3\) and
+\(6S(x)=\log 72>\log 64=6\log 2\).
+For \(m=3\), taking \(A=1\) raises the height bound from \(8\) to \(16\).
+\end{example}
 
 \begin{problem}\label{pr:excess}
 If the multiplicity-\(m\) bound \eqref{eq:multiplicity} holds with
@@ -285,79 +304,89 @@ If the multiplicity-\(m\) bound \eqref{eq:multiplicity} holds with
 \]
 Thus \(m\varepsilon>A\log q\) would give a contradiction
 \cite[eqs.~(1.7), (1.8) and (1.10)]{ERH}.
-By retaining the primes \(p\le x\) in the product formula, show that
-for fixed \(A\) and all sufficiently large \(x\) with \(S(x)\ge\log q\),
-no such determinant satisfies \eqref{eq:multiplicity}.
+Now allow \(\varepsilon=0\) as well.  By retaining the primes \(p\le x\)
+in \eqref{eq:product}, show that for fixed \(A\) and all sufficiently
+large \(x\) with \(S(x)\ge\log q\),
+no Vandermonde determinant on \(M+1\) distinct integers in
+\([0,q^{m+A}]\) satisfies \eqref{eq:multiplicity}.
 \end{problem}
 
 \section{An increase in rank}\label{sec:rank}
 
-Take any prime \(q\) and integer \(m\ge1\).  For \(q\) integer inputs
-in \([0,q^{m+1})\), how much can the rank rise when we evaluate
-\(1,t,\ldots,t^{q-1}\) at the inputs instead of at their residues
-modulo \(q^m\)?  The residues may repeat.
-Rank is the dimension of the row span over \(\mathbb{Q}\).
-
-Write \(a\bmod k\) for the least nonnegative residue of an integer
-\(a\) modulo a positive integer \(k\).  For every integer \(y\) with
+Take any prime \(q\) and integer \(m\ge1\).  A base-\(q\) \emph{digit}
+is an integer from \(0\) to \(q-1\).  Write \(a\bmod k\) for the least
+nonnegative residue of an integer \(a\) modulo a positive integer \(k\).
+Ranks of integer matrices are taken over \(\mathbb{Q}\).
+Problem~\ref{ex-pr:label-masked-ranks} compares matrix ranks before
+and after one more base-\(q\) digit is specified.
+For \(q\) integer inputs in \([0,q^{m+1})\), how much can the rank of
+the Vandermonde matrix rise when we evaluate \(1,t,\ldots,t^{q-1}\)
+at the inputs instead of at their residues modulo \(q^m\)?
+For every integer \(y\) with
 \(0\le y<q^{m}\) we have \(y\bmod q^{m}=y\).  Enlarging the
 range to \([0,q^{m+1})\) allows distinct inputs with the same residue.
 
 \begin{problem}\label{pr:two-rows}
-For the inputs \(0,q^{m}\), evaluate \(1,t\) first at the residues,
+For the inputs \(0,q^{m}\), evaluate \(1,t\) first at the residues modulo \(q^m\),
 then at the exact integers \cite[eq.~(1.11)]{ERH}.  The two matrices are
 \[
   \begin{pmatrix}1&0\\1&0\end{pmatrix},
   \qquad
   \begin{pmatrix}1&0\\1&q^{m}\end{pmatrix}.
 \]
-The ranks are \(1\) and \(2\).  The only prime divisor of the second
-determinant is \(q\).
+The ranks are \(1\) and \(2\).  The only prime divisor of the determinant
+at the exact inputs is \(q\).
 \end{problem}
 
-A base-\(q\) \emph{digit} is an integer from \(0\) to \(q-1\).
-Use \(y=q^{m}Y_{1}\) with \(Y_{1}\) a digit, so \(0\le y<q^{m+1}\).
+To obtain \(q\) distinct inputs with residue zero modulo \(q^m\),
+write \(y:=q^{m}Y_{1}\) for each digit \(Y_{1}\), so \(0\le y<q^{m+1}\).
 For \(q=3\), \(m=1\) these inputs are \(0,3,6\), all with residue zero
 modulo \(3\).
 
 \begin{problem}\label{pr:q-rows}
-Use the \(q\) columns for \(1,t,\ldots,t^{q-1}\), with one row per
-digit \(Y_{1}\).  The matrices of values at \(q^{m}Y_{1}\bmod q^{m}\) and
-at \(q^{m}Y_{1}\) have ranks \(1\) and \(q\), respectively.
-For \(q=3\), \(m=1\), check the ranks \(1,3\) directly in
+Evaluate \(1,t,\ldots,t^{q-1}\) at \(q^{m}Y_{1}\bmod q^{m}\) and at
+\(q^{m}Y_{1}\), with one row per digit \(Y_{1}\).  Show that the two
+matrices have ranks \(1\) and \(q\), respectively, and that no prime
+\(p>q\) divides the determinant at the exact inputs.
+For \(q=3\), \(m=1\), check directly that the following matrices have
+ranks \(1,3\), respectively, and that the second has determinant \(54\):
 \[
   \begin{pmatrix}1&0&0\\1&0&0\\1&0&0\end{pmatrix},
   \qquad
   \begin{pmatrix}1&0&0\\1&3&9\\1&6&36\end{pmatrix}.
 \]
-The second determinant is \(54\).  In general no prime \(p>q\) divides
-the determinant at the exact integers.
 \end{problem}
 
 \begin{problem}\label{pr:rank-subset}
-If we retain rows for any \(h\) distinct digits with \(1\le h\le q\),
-the ranks are \(1\) and \(h\).  The first \(h\) columns suffice to
+In both matrices of Problem~\ref{pr:q-rows}, retain the rows for any
+\(h\) distinct digits with \(1\le h\le q\).  The ranks are then
+\(1\) and \(h\).  The first \(h\) columns suffice to
 verify the second rank.
 \end{problem}
 
-In the decomposition below, how many digits \(Y_1\) remain possible
-if we fix the residue of the first summand modulo \(q^{m+1}\)?
 Let \((Y_{1},b)\) range over
 all pairs of digits and write
 \begin{equation}\label{eq:split}
-  y=q^{m}(Y_{1}-b)+q^{m}b,\qquad c=(Y_{1}-b)\bmod q .
+  y=q^{m}(Y_{1}-b)+q^{m}b,\qquad c:=(Y_{1}-b)\bmod q .
 \end{equation}
+The residue of the first summand modulo \(q^{m+1}\) is
+\(q^{m}c\) \cite[eq.~(1.13) and the discussion following it]{ERH}.
+
 For \(q=3\), \(m=1\), \(Y_{1}=0\), \(b=2\) the two summands are \(-6,6\)
-and \(c=1\).  The residue of the first summand modulo \(q^{m+1}\) is
-\(q^{m}c\), which is \(3\) in this example
-\cite[eq.~(1.13) and the discussion following it]{ERH}.
+and \(c=1\); the residue of \(-6\) modulo \(9\) is \(3\).
+
+By Problem~\ref{pr:rank-subset}, the rank at the exact inputs is the
+number of possible digits \(Y_1\).  How many remain possible if we
+prescribe the residue \(q^m c\) in \eqref{eq:split}?
 
 \begin{samepage}
 \begin{problem}\label{pr:digit-choices}
-For each digit \(c\), every digit \(Y_{1}\) occurs for one choice of \(b\).
+Show that for each digit \(c\), every digit \(Y_{1}\) occurs for exactly
+one choice of \(b\).
 For example, when \(q=3\) and \(c=1\), the values \(Y_{1}=0,1,2\) occur
-with \(b=2,0,1\), respectively.  Given both \(c\) and \(b\), the sole
-possible \(Y_{1}\) is \((c+b)\bmod q\).  In each case retain only the rows
+with \(b=2,0,1\), respectively.  Show that given both \(c\) and \(b\),
+exactly one digit \(Y_{1}\) is possible, namely \((c+b)\bmod q\).
+In each case retain only the rows
 of the two matrices in Problem~\ref{pr:q-rows} with a possible \(Y_{1}\),
 keeping all columns.  The ranks are \(1,q\) when only \(c\) is specified
 and \(1,1\) when both \(c\) and \(b\) are specified.
@@ -366,14 +395,18 @@ and \(1,1\) when both \(c\) and \(b\) are specified.
 
 \begin{samepage}
 \begin{problem}\label{pr:digit-power}
+Problem~\ref{ex-pr:label-digit-roles} uses a decomposition with an
+\(m\)th power as one summand when \(m\) is a power of \(q\).
 In \eqref{eq:split}, can we make the second summand an \(m\)th power
 and still have all \(q\) choices for \(Y_{1}\) at each prescribed residue
 \(q^{m}c\) of the first summand modulo \(q^{m+1}\)?
 Only the sum \(y\) has to lie in \([0,q^{m+1})\).
 
+Replacing \(q^m b\) by \((qb)^m\) need not work for arbitrary \(m\).
+For \(q=3\) and \(m=2\), \(b^m\bmod q\) never equals \(2\), so
+prescribing residue zero for the first summand would exclude \(Y_1=2\).
 When \(m=q^{u}\) for an integer \(u\ge 0\), repeated application of
-Fact~\ref{fact:fermat} gives \(b^{m}\equiv b\pmod{q}\).  In
-\eqref{eq:split} we can therefore use
+Fact~\ref{fact:fermat} gives \(b^{m}\equiv b\pmod{q}\).  Deduce that
 \[
   y=q^{m}(Y_{1}-b^{m})+(qb)^{m},\qquad
   q^{m}(Y_{1}-b^{m})\equiv q^{m}c\pmod{q^{m+1}}.
@@ -407,10 +440,9 @@ consulting the chapter.
 
 \begin{problem}\label{pr:back-det-mertens}
 \emph{Reconstruct.}  Starting from the Vandermonde matrix on
-\(0,\ldots,M\), outline the proof that
+\(0,\ldots,M\), use Fermat's little theorem (Fact~\ref{fact:fermat}) and
+Chebyshev's bound (Fact~\ref{fact:chebyshev}) to outline the proof that
 \(\sum_{p\le M}(\log p)/p\le\log M+O(1)\).
-Use Fermat's little theorem (Fact~\ref{fact:fermat}) and Chebyshev's
-bound (Fact~\ref{fact:chebyshev}).
 \end{problem}
 
 \begin{problem}\label{pr:back-det-reveal}
@@ -419,38 +451,40 @@ For each given digit \(c\), retain in both matrices of
 Problem~\ref{pr:q-rows} just the rows for the possible digits \(Y_{1}\).
 Show that the matrix of exact values has rank \(2\), while the
 matrix formed using \(y\bmod q^{m}\) has rank \(1\).
-Which part of the proof of Problem~\ref{pr:digit-choices} changes
-when \(q>2\)?  What happens at \(q=2\)?
+When \(q>2\), which digits \(Y_1\) from Problem~\ref{pr:digit-choices}
+are excluded by the restriction on \(b\)?  Why are none excluded at \(q=2\)?
 \end{problem}
 
 \section*{Hints}
 
 \subsection*{\S\ref{sec:det}}
 \begin{description}
-\item[\ref{pr:vandermonde}] Use column operations and cofactor expansion.
-\item[\ref{pr:columns}] Use the determinant of the coefficient matrix.
-\item[\ref{pr:det-four}] Use the product of differences.
+\item[\ref{pr:vandermonde}] Reduce \(M\) by column operations and cofactor expansion.
+\item[\ref{pr:columns}] The matrix \((R_{p,j}(y_i))\) is the Vandermonde
+  matrix times an upper triangular matrix with diagonal entries \(1\).
+\item[\ref{pr:det-four}] Group the factors \(y_j-y_i\) by \(j\) to get the factorials.
 \end{description}
 
 \subsection*{\S\ref{sec:mertens}}
 \begin{description}
-\item[\ref{pr:mertens}] Use Chebyshev's bound.
+\item[\ref{pr:mertens}] Apply Chebyshev's bound to estimate
+  \((M/N)\theta(M)\).
 \end{description}
 
 \subsection*{\S\ref{sec:multiplicity}}
 \begin{description}
 \item[\ref{pr:partial-summation}] Integrate the step function \(\theta(u)\)
   against \(d u/u^{2}\).
-\item[\ref{pr:interval}] Use the prime number theorem uniformly on
-  \([x,qx]\).
-\item[\ref{pr:excess}] Use the intervals \((q^{j},q^{j+1}]\) and
-  the total rounding error.
+\item[\ref{pr:interval}] Estimate \(\theta(u)/u\) uniformly on \([x,qx]\) by the prime number theorem.
+\item[\ref{pr:excess}] For a lower bound, sum over intervals
+  \((q^{j},q^{j+1}]\) below \(x\) and subtract the total rounding error.
 \end{description}
 
 \subsection*{\S\ref{sec:rank}}
 \begin{description}
-\item[\ref{pr:q-rows}] Use the product of differences.
-\item[\ref{pr:digit-choices}] Use translation modulo \(q\).
+\item[\ref{pr:q-rows}] Factor the determinant as a product of differences.
+\item[\ref{pr:digit-choices}] Translate the digits \(b\) by \(c\)
+  modulo \(q\) to find the possible \(Y_1\).
 \end{description}
 
 \subsection*{\S\ref{sec:back}}
