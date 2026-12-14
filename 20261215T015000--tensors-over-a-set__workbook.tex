@@ -79,11 +79,12 @@ single linear map may act on together.
   adjoin the unit \(1_x\) at each \(x\in F\setminus S\).
 \end{definition}
 
-Take \(\Sigma=\{1,2,3\}\).  Give \(t,t'\) supports \(\{1,2\},\Sigma\),
-respectively, one point per factor.  Padding \(t\) to \(\Sigma\) gives
-\(\sum_{a,b}e_a\otimes e_b\otimes 1\).  The coefficient of
-\(e_1\otimes e_1\otimes e_1\) in \(t'\) is zero, since
-\(1+1\equiv0\pmod{2}\).
+Take \(\Sigma=\{1,2,3\}\).  In \(t\) place the factors indexed by
+\(a,b\) at \(1,2\), respectively, and in \(t'\) those indexed by
+\(a,c,b\) at \(1,2,3\), respectively.  Padding \(t\) to \(\Sigma\)
+gives \(\sum_{a,b}e_a\otimes e_b\otimes 1\).  The coefficients of
+\(e_0\otimes e_0\otimes e_b\) for \(b=0,1\) are \(1,0\) in \(t'\),
+whereas in \((A\otimes\mathrm{id})t\) they are equal.
 
 \begin{definition}\label{def:restriction}
   Let \(T,T'\) be \(\Sigma\)-tensors over \(R\) with supports \(S,S'\).
@@ -228,8 +229,9 @@ For the triangular \(M\) of Problem~\ref{pr:matrix-maps},
 \end{problem}
 
 Over a field, \cite[Section~4.1]{ERH} calls a presentation in
-standard bases a placed tensor.  To move one leg we fix a presentation
-and change its placement.
+standard bases a placed tensor.  To move leg \(a\) of \((t,\pi)\),
+keep \(t\) fixed and replace \(\pi\) by a map \(\rho\) agreeing with
+\(\pi\) off \(a\).  We compare \(\pi_*t\) and \(\rho_*t\).
 
 \begin{problem}\label{pr:wire-move}
   Let \(t\) be an \(A\)-tensor with support \(A\) and module \(R^{B_a}\)
@@ -285,10 +287,12 @@ Place nonzero matrices \(M_1,\dots,M_n\), \(n\ge1\), over a field at two points
 a distance \(w>0\) apart.  Give \(M_j\) the value \(c_j=w\log\rank M_j\),
 with natural logarithms.  Since ranks add, the block diagonal sum
 has value \(w\log\sum_j\exp(c_j/w)\).
-For a direct sum on a finite set \(S\subset\R^2\) of more than two
-points, what replaces \(w\)?  In the direct sum axiom of
-\cite[Section~4.2]{ERH} it is the width \(W(S)\), which we shall
-identify with half the perimeter of the convex hull of \(S\).
+Given values \(c_j\) for the summands of a direct sum on a finite
+set \(S\subset\R^2\), how should we combine them?  For \(\lvert S\rvert\ge2\),
+\cite[Section~4.2]{ERH} assigns the sum the value
+\(W(S)\log\sum_j\exp(c_j/W(S))\).  We shall see that the width \(W(S)\)
+is half the perimeter of the convex hull of \(S\), hence the distance
+between the points when there are two.
 
 \begin{definition}\label{def:width}
   For \(x,P\in\R^2\) write \(x\cdot P\) for the Euclidean inner
@@ -360,13 +364,20 @@ its length, and a point as one of perimeter \(0\).  For instance,
 
 \begin{samepage}
 \begin{leanremark}
-  In \cite{OL}, a \texttt{Layout} gives an equivalence relation on the
-  array indices for each point \(x\).  Its classes index the basis at \(x\).
+  Choose bases and index the coefficient array by tuples of basis
+  indices.  At each point \(x\) the corresponding \texttt{Layout}
+  in \cite{OL} gives the equivalence relation of agreement in the
+  \(x\)-coordinate.  Its classes index the basis at \(x\), with a
+  single class outside the support.
   For nonempty arrays, \texttt{separate} and \texttt{glue} give uniqueness
   and existence of an index for each tuple of classes.  Lean also allows
-  empty arrays.  \texttt{Layout.map} is pushforward, with array unchanged.
-  \texttt{Flat.width} computes \(W(S)\) for finite nonempty \(S\) as
-  \(\sqrt{2\pi}\,\mathbb{E}h_S(Z)\) for a standard planar Gaussian \(Z\).
+  empty arrays.  For \(f\colon\Sigma\to\Sigma'\), \texttt{Layout.map}
+  keeps the array and relates two indices at \(y\) exactly when they
+  were related at every \(x\in f^{-1}(y)\).
+  For finite nonempty \(S\), \texttt{Flat.width} uses a Gaussian \(Z\)
+  of density \(e^{-\lvert z\rvert^2/2}/(2\pi)\) on \(\R^2\).
+  Polar coordinates and \(\int_0^{\infty}r^2e^{-r^2/2}\,d r=\sqrt{\pi/2}\)
+  give \(\sqrt{2\pi}\,\mathbb{E}h_S(Z)=W(S)\).
   \texttt{soft} gives the soft maximum with bottom \(-\infty\).
 \end{leanremark}
 \end{samepage}
@@ -392,8 +403,9 @@ Attempt this problem without consulting the chapter.
 \begin{description}
 \item[\ref{pr:local-bits}] Which minors of size two can be nonzero
   in an outer product of two vectors?
-\item[\ref{pr:sum-support}] For the converse, group all but the last
-  point together and compare matrix ranks after padding.
+\item[\ref{pr:sum-support}] For each reverse restriction, pad to the
+  larger set and separate its extra point from all the others.
+  Compare the two matrix ranks.
 \item[\ref{pr:wire-move}] Expand in the basis of the chosen leg.
 \item[\ref{pr:pushforward-sum}] At \(y\in f(S)\), expand the tensor
   product of the sums over \(x\in S\cap f^{-1}(y)\).  Which blocks
