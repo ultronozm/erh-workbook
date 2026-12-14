@@ -143,8 +143,10 @@ gives the index set \(\{1,2\}^2\) there.
   inserting or removing legs of dimension one and grouping or ungrouping
   legs at a point induce bijections of the index sets carrying one
   pushforward to the other.  Conversely, given such bijections, group
-  both presentations and remove legs of dimension one.  Only a relabeling
-  of the remaining bases is needed.  To move one leg separately we specify
+  both presentations and remove legs of dimension one.  Match the
+  remaining legs by their points, one leg at each nontrivial point.
+  The given bijections now relabel their indices and carry the first
+  array to the second.  To move one leg separately we specify
   the presentation.
 \end{remark}
 
@@ -195,7 +197,8 @@ Place nonzero matrices \(M_1,\dots,M_n\), \(n\ge1\), at the same pair
 of points a distance \(w>0\) apart.  Give \(M_j\) the value
 \(c_j=w\log\rank M_j\), with natural logarithms.  Since ranks add,
 the block diagonal sum has value \(w\log\sum_j\exp(c_j/w)\).
-What replaces distance on more than two points?  We use the width
+For a direct sum on a finite set \(S\) of more than two points, what
+should replace \(w\) in the formula for the value of the sum?  We use the width
 and soft maximum of \cite[Section~4.2]{ERH}.  The width will give
 half the perimeter of the convex hull.
 
@@ -277,9 +280,7 @@ its length, and a point as one of perimeter \(0\).  For instance,
 
 \section{The axioms and their consequences}\label{sec:gtf}
 
-What is the value of a shared label?  How much can moving one leg
-change a nonzero tensor's value?  We use these axioms from
-\cite[Section~4.2]{ERH}.
+We use these axioms from \cite[Section~4.2]{ERH}.
 
 \begin{definition}\label{def:gtf}
   A \emph{geometric tensor functional over \(k\)} is a function \(p\)
@@ -300,16 +301,20 @@ change a nonzero tensor's value?  We use these axioms from
 \end{definition}
 
 Let \(p\) be any such functional.  Then \(p(1)=0\) by (G1) and (G3).
+What is \(p(\GHZ_S(r))\)?  For a presentation of a nonzero tensor,
+how much can \(p\) change if we move just one leg?
 Two units summed on \(\{O,D\}\) have value \(\log 2\) by (G4) and
 Problem~\ref{pr:width-segment}.
 
 Condition (G2) follows from (G5), since a bijection and its inverse
-act by local maps.  Thus \(p\) respects the conventions on
-legs in \cite[Sections~4.1--4.2]{ERH}.
+act by local maps.  The operations on legs in the remark in
+Section~\ref{sec:placed} induce bijections at each point, so they
+leave \(p(\pi_*t)\) unchanged.
 
-We take index sets up to bijection, flatten nested tuples in order,
-drop singleton entries \(*\) and identify a one-term tuple with its
-entry.  At finitely many points we may add or discard unused indices
+We identify index sets by bijections.  In a specified product of index
+sets we flatten nested products in order, omit singleton factors and
+identify a one-factor product with its factor.  At finitely many points
+we may add or discard unused indices
 (those that occur in no nonzero entry), keeping each index set finite
 and nonempty.  Inclusion, projection and (G5) show that this preserves \(p\).
 
@@ -318,18 +323,27 @@ and nonempty.  Inclusion, projection and (G5) show that this preserves \(p\).
   equivalence relations on \(X\), one per point \(x\), with quotients
   \(B_x\) such that \(X\to\prod_x B_x\) is bijective.  Only finitely many
   \(B_x\) have size \(>1\), so \(T\colon X\to k\) gives a placed tensor.
-  For a layout \(L\) on legs and a placement
-  \(f\), equivalence at \(x\) in \texttt{L.map f} means equivalence
-  on every leg mapped to \(x\), giving the pushforward.
+  For a presentation of \(t\) on legs \(A\) with placement \(f\),
+  take \(X=\prod_{a\in A}B_a\).  In the layout \(L\) on \(X\),
+  agreement at leg \(a\) means equality of the \(a\)-coordinates.
+  In \texttt{L.map f} two tuples agree at \(x\) exactly when their
+  subtuples on \(f^{-1}(x)\) agree.  The classes at \(x\) are therefore
+  indexed by \(\prod_{f(a)=x}B_a\), as in \(f_*t\).
 
-  On these tensors a \texttt{ColdPrice} \cite{OL} satisfies (G1)--(G6).
+  For a placed tensor \(T\) take \(X=\prod_x B_x\), with agreement
+  at \(x\) given by equality of the \(x\)-coordinates.  Evaluate a
+  \texttt{ColdPrice} \cite{OL} on this layout and the function
+  \(T\colon X\to k\).  The resulting functional \(p\) satisfies (G1)--(G6).
   For finite nonempty \(S\), \texttt{Flat.width} uses the Gaussian
   integral of Problem~\ref{pr:width-gaussian}.  The rule \texttt{Price.direct}
   gives the soft maximum at width \(W(S)\) for finite pointwise sums on
   a common layout if \(S\) contains all nontrivial points and at each \(x\in S\)
   different summands use disjoint indices in their nonzero entries.
-  For (G4) extend each summand by zero outside its blocks.  Inclusion
-  and projection give restrictions both ways, hence equal values by (G5).
+  For (G4), let \(\widetilde{T}_i\) be \(T_i\) extended by zero outside
+  its blocks on the index sets of the direct sum.  Block inclusion
+  takes \(T_i\) to \(\widetilde{T}_i\) and projection takes it back,
+  so (G5) gives \(p(\widetilde{T}_i)=p(T_i)\).  Apply \texttt{Price.direct}
+  to \(\sum_i\widetilde{T}_i=\bigoplus_S T_i\).
 \end{leanremark}
 
 \begin{problem}\label{pr:ghz-value}
@@ -375,10 +389,11 @@ and nonempty.  Inclusion, projection and (G5) show that this preserves \(p\).
 What do the axioms give when the tensor is a matrix?  Suppose all
 nontrivial points of \(T\) lie in a pair of distinct points \(x,y\).
 Write \(M\colon B_x\times B_y\to k\) for \(T\) in these coordinates.
-On this domain alone we define the \emph{two-point model} by
+For placed tensors \(T\) with at most two nontrivial points, define
+the \emph{two-point model} by
 \[
-  p_2(0)=-\infty,\qquad p_2(M)=\lvert x-y\rvert\log\rank M
-    \quad(M\ne0).
+  p_2(0)=-\infty,\qquad p_2(T)=\lvert x-y\rvert\log\rank M
+    \quad(T\ne0).
 \]
 For example, the \(2\times2\) identity at \(O,D\) has value
 \(\log 2\), and at \(O,2D\) it has value \(2\log 2\).
@@ -427,12 +442,8 @@ For a placed tensor \(T\) over \(\Q\) with integer entries, write
 \(\bar{T}\) for its \emph{coefficient reduction} to \(\F_q\), keeping
 all indices and positions.  For the identity matrix with row labels
 \(0,1\) and column labels \(0,q\), does the rank drop on reducing
-coefficients, or only when we then add columns with congruent labels?
-
-The comparison pair theorem (Theorem~\ref{pf-thm:pair} in
-Chapter~\ref{pf-chap}) supplies geometric tensor functionals \(H,J\)
-on all placed tensors over \(\Q,\F_q\), respectively, with
-\(J(\bar{T})\le H(T)\) whenever \(T\) has integer entries.
+coefficients modulo \(q\), or only when we then replace the two columns
+by their sum, labeled \(0\bmod q\)?
 
 \begin{problem}\label{pr:reduce-labels}
   Let \(H,J\) be any geometric tensor functionals over \(\Q,\F_q\),
@@ -457,8 +468,6 @@ on all placed tensors over \(\Q,\F_q\), respectively, with
 Recall placed tensors and presentations by legs (Definition~\ref{def:placed}),
 direct sums (Definition~\ref{def:directsum}), width and the soft maximum
 (Definition~\ref{def:width}), and (G1)--(G6) (Definition~\ref{def:gtf}).
-By Theorem~\ref{thm:two-points}, \(p(M)=\lvert x-y\rvert\log\rank M\)
-for \(M\ne0\) at distinct \(x,y\).
 Attempt these problems without consulting the chapter.
 
 \begin{problem}\label{pr:back-movement}
@@ -485,25 +494,30 @@ Attempt these problems without consulting the chapter.
 
 \subsection*{\S\ref{sec:placed}}
 \begin{description}
-\item[\ref{pr:local-bits}] Compare the ranks of the two matrices.
+\item[\ref{pr:local-bits}] For the placement at \(O,D\), group the legs
+  at \(O\) into the row index of each matrix and compare ranks.
 \item[\ref{pr:wire-move}] Expand in the basis of the chosen leg.
 \end{description}
 
 \subsection*{\S\ref{sec:width}}
 \begin{description}
-\item[\ref{pr:width-hull}] Convex combinations of at most three points.
-  Pair opposite directions.
+\item[\ref{pr:width-hull}] Parametrize \(\conv S\) by convex combinations
+  of three points of \(S\), allowing repetitions and zero weights.
+  For translation, pair the changes in the support function at \(P\) and \(-P\).
 \item[\ref{pr:width-segment}] Translate one endpoint to \(O\).
-\item[\ref{pr:width-perimeter}] Integrate the number of projected edges
-  covering a point of the line.  Compare support functions of inscribed polygons.
+\item[\ref{pr:width-perimeter}] Project onto \(\R P\) and integrate the
+  number of projected edges covering \(sP\) with respect to \(s\).
+  In (ii) compare \(h_{\conv F}\) with \(h_C\).
 \item[\ref{pr:width-gaussian}] Use polar coordinates.
 \end{description}
 
 \subsection*{\S\ref{sec:gtf}}
 \begin{description}
 \item[\ref{pr:one-point}] Use coordinate projections.
-\item[\ref{pr:movement}] Start with one leg and Problem~\ref{pr:wire-move}.
-\item[\ref{pr:folding}] Look for a restriction of the direct sum.
+\item[\ref{pr:movement}] First let the placements differ on just one leg
+  and apply Problem~\ref{pr:wire-move}.
+\item[\ref{pr:folding}] Which local maps take the direct sum to the
+  pointwise sum?
 \end{description}
 
 \subsection*{\S\ref{sec:two-points}}
