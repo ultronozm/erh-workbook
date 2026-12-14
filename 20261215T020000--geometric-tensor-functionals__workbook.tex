@@ -3,6 +3,7 @@
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage{xr-hyper}
 \usepackage[hidelinks]{hyperref}
+\externaldocument[pf-]{20261215T060000--the-proof-from-four-statements__workbook}
 
 % Chapter number; \ref{chap} gives it.
 \newcounter{chap}
@@ -44,18 +45,19 @@ Linear algebra over a field, including tensor products and matrix rank
 
 \section{Placed tensors}\label{sec:placed}
 
-Let \(k\) be a field.  Index the basis of \(k^2\) by bits \(0,1\),
-and for bits \(a,b\) let \(c=(a+b)\bmod 2\).  Consider
+Let \(k\) be a field.  For a finite nonempty set \(B\) and \(j\in B\),
+write \(e_j\in k^B\) for the indicator of \(\{j\}\).  Index \(k^r\) by
+\(1,\dots,r\) unless otherwise specified.  In the opening example
+index \(k^2\) by bits \(0,1\).  For bits \(a,b\) write \(c=(a+b)\bmod 2\).
+Consider
 \[
   t=\sum_{a,b}e_a\otimes e_b\in k^2\otimes k^2,
   \qquad
   t'=\sum_{a,b}e_a\otimes e_c\otimes e_b\in k^2\otimes k^2\otimes k^2 .
 \]
-The linear map \(e_a\otimes e_b\mapsto e_a\otimes e_c\otimes e_b\)
-on \(k^2\otimes k^2\) takes \(t\) to \(t'\).  Is there a linear map
+Is there a linear map
 \(A:k^2\to k^2\otimes k^2\), acting on the first factor only, with
 \((A\otimes\mathrm{id})t=t'\)?
-Problem~\ref{pr:local-bits} answers this.
 
 \begin{definition}\label{def:placed}
   A \emph{placed tensor} over \(k\) consists of a family of index sets
@@ -64,32 +66,36 @@ Problem~\ref{pr:local-bits} answers this.
     T\colon\prod_{x\in\R^2}B_x\longrightarrow k .
   \]
   Each \(B_x\) is finite and nonempty, and all but finitely many are
-  the fixed singleton \(\{*\}\).  We identify every singleton with
+  the singleton \(\{*\}\).  We identify every singleton with
   \(\{*\}\) by the unique bijection.  Call \(x\) \emph{trivial} if
   \(\lvert B_x\rvert=1\) and \emph{nontrivial} otherwise.  Projection
   identifies the domain of \(T\) with the finite product over the
-  nontrivial points.  If there are none, \(T\) is a scalar.  Scalar
-  multiplication leaves the sets \(B_x\) unchanged.
+  nontrivial points.  If there are none, \(T\) is a scalar.
+  For given index sets, \(0\) denotes the array with every entry zero.
+  Scalar multiplication leaves the index sets unchanged.
 
   In the coordinate bases we regard \(T\) as a tensor in
   \(\bigotimes_{x\in S}k^{B_x}\) for any finite \(S\) containing its
   nontrivial points, with \(1\) at each trivial point of \(S\).
   A \emph{local map} at \(x\) is a matrix \(B'_x\times B_x\to k\)
   for a finite nonempty set \(B'_x\), acting from \(k^{B_x}\) to
-  \(k^{B'_x}\).  A \emph{restriction} applies the tensor product of
+  \(k^{B'_x}\) and replacing \(B_x\) by \(B'_x\).
+  A \emph{restriction} applies the tensor product of
   local maps at finitely many points and identities elsewhere.
 
   For \(T,U\) with index sets \(B_x,C_x\), the \emph{tensor product}
   \(T\otimes U\) has index sets \(B_x\times C_x\) and entry
   \(T(j)U(h)\) at \(((j_x,h_x))_x\), where \(j=(j_x)_x\) and \(h=(h_x)_x\).
-  For \(n\ge1\) the power \(T^{\otimes n}\) has index sets \(B_x^n\)
-  and entry \(\prod_{i=1}^{n}T(j^{(i)})\) at the tuple of \(n\)
-  indices \(j^{(1)},\dots,j^{(n)}\).  The zeroth power is the scalar \(1\).
+  For \(n\ge1\) the product \(T^{\otimes n}\) of \(n\) copies has
+  index sets \(B_x^n\).  The zeroth power is the scalar \(1\).
 
   A \emph{presentation by legs} consists of a finite set \(A\) of
   legs, finite nonempty sets \(B_a\) for \(a\in A\), a placement
   \(\pi\colon A\to\R^2\) and a function \(t\colon\prod_{a\in A}B_a\to k\).
-  Leg \(a\) has dimension \(\lvert B_a\rvert\).  The \emph{pushforward}
+  Numbering the legs and their indices identifies \(t\) with a tensor
+  in \(\bigotimes_{a=1}^b k^{r_a}\), where \(b=\lvert A\rvert\) and
+  \(r_a=\lvert B_a\rvert\) is the dimension of leg \(a\).
+  The \emph{pushforward}
   \(\pi_*t\) is the placed tensor obtained by grouping the indices
   of \(j=(j_a)_{a\in A}\) at each point.
   \[
@@ -101,60 +107,53 @@ Problem~\ref{pr:local-bits} answers this.
   suffices to present any placed tensor.
 \end{definition}
 
-\begin{remark}[Comparison with {\cite[Section~4.1]{ERH}}]
-  The paper calls a tensor with legs and a placement a placed tensor,
-  and allows one to reorder the legs, permute the basis of a leg,
-  insert or remove legs of dimension one, and group the legs at a
-  point.  Two presentations are related by these operations and their
-  inverses exactly when their pushforwards agree up to bijections of
-  the sets \(B_x\).  The paper's functionals are unchanged by the
-  operations, so they are functions of the pushforward, which is our
-  placed tensor.  Legs enter only where they move separately, in the
-  movement bound and in joint convexity.
-\end{remark}
-
-\begin{problem}\label{pr:local-bits}
-  Give \(t,t'\) above one leg per displayed factor \(k^2\).
-  Write \(O=(0,0)\) and \(D=(1,0)\).  Let \(\pi,\pi'\) place
-  all the legs at \(O\).  Find a local map at \(O\) taking \(\pi_*t\)
-  to \(\pi'_*t'\).  Let \(\rho,\rho'\) place the last leg of each at
-  \(D\) and the others at \(O\).  No local maps at \(O\) and \(D\)
-  take \(\rho_*t\) to \(\rho'_*t'\).
-\end{problem}
-
+Write \(O=(0,0)\) and \(D=(1,0)\).
 A matrix \(M=(M_{ij})\) represents \(\sum_{i,j} M_{ij}e_i\otimes e_j\).
-Throughout the chapter write \(O=(0,0)\) and \(D=(1,0)\).
 Place the row leg at \(O\) and the column leg at \(D\).
 Expanding \(\sum_{i,j} M_{ij}(Ae_i)\otimes(Be_j)\)
 shows that local maps \(A,B\) send \(M\) to \(AMB^{\mathsf{T}}\).  For
 \(M=\left(\begin{smallmatrix}1&1\\0&1\end{smallmatrix}\right)\),
 applying \((1\ \ 0)\) at \(O\) leaves a singleton row index set and
 the vector \(e_1+e_2\) at \(D\).
-The tensor product of two copies of \(M\) has dimension \(4\) at each
-of \(O,D\) and entry \(1\) at row \((1,2)\), column \((2,2)\).
+Here \(M^{\otimes 0}=1\), and \(M^{\otimes 2}\) has four indices at
+each of \(O,D\) and entry \(M_{12}M_{22}=1\) at row \((1,2)\), column \((2,2)\).
 
 For the three legs of
-\(t=e_1\otimes e_1\otimes e_1+e_2\otimes e_2\otimes e_2\)
+\(t''=e_1\otimes e_1\otimes e_1+e_2\otimes e_2\otimes e_2\)
 in \((k^2)^{\otimes 3}\), take placements \(\pi=(O,D,(0,1))\)
-and \(\rho=(O,D,D)\).  In \(\pi_*t\) each of the three points has
-index set \(\{1,2\}\).  In \(\rho_*t\) the index set at \(D\)
+and \(\rho=(O,D,D)\).  In \(\pi_*t''\) each of the three points has
+index set \(\{1,2\}\).  In \(\rho_*t''\) the index set at \(D\)
 is \(\{1,2\}^2\).
+
+\begin{remark}[Comparison with {\cite[Section~4.1]{ERH}}]
+  The paper calls a presentation by legs a placed tensor.
+  Reordering legs with their points, relabeling indices by bijections,
+  inserting or removing legs of dimension one and grouping or ungrouping
+  legs at a point preserve the pushforward up to bijections of the \(B_x\).
+  Conversely, if two pushforwards agree up to such bijections, group
+  both presentations and remove legs of dimension one.  Only a relabeling
+  of the remaining bases is needed.  To move one leg separately we specify
+  the presentation.
+\end{remark}
+
+\begin{problem}\label{pr:local-bits}
+  Give \(t,t'\) in the opening example one leg per factor \(k^2\).
+  Let \(\pi,\pi'\) place all the legs at \(O\).  Find a local map at
+  \(O\) taking \(\pi_*t\) to \(\pi'_*t'\).  Let \(\rho,\rho'\) place
+  the last leg of each at \(D\) and the others at \(O\).  No local maps
+  at \(O\) and \(D\) take \(\rho_*t\) to \(\rho'_*t'\).
+\end{problem}
 
 \begin{definition}\label{def:directsum}
   Let \(T_1,\dots,T_M\), \(M\ge1\), be placed tensors over \(k\),
   with \(B_x^{(i)}\) the index set of \(T_i\) at \(x\).
   Let \(S\subseteq\R^2\) be finite and nonempty
   and contain every nontrivial point of every summand.  The
-  \emph{direct sum on \(S\)}, written \(\bigoplus_S T_i\), has index sets
-  \[
-    C_x=\begin{cases}
-      \coprod_{i=1}^{M} B_x^{(i)}, & x\in S,\\
-      \{*\}, & x\notin S.
-    \end{cases}
-  \]
-  At every \(x\in S\) each summand has its own block, with one index
-  if \(x\) is trivial for that summand.  On tuples in block \(i\)
-  at every point of \(S\), the entries are those of \(T_i\).
+  \emph{direct sum on \(S\)}, written \(\bigoplus_S T_i\), has index set
+  \(\{*\}\) outside \(S\).  At each \(x\in S\) take the disjoint union
+  of the blocks \(\{i\}\times B_x^{(i)}\), \(1\le i\le M\).
+  If \(x\) is trivial for \(T_i\), its block consists of \((i,*)\).
+  The entry at \(((i,b_x))_{x\in S}\) is \(T_i((b_x)_{x\in S})\).
   All other entries are zero.
 
   The \emph{unit} is the scalar \(1\).  For any finite
@@ -163,19 +162,19 @@ is \(\{1,2\}^2\).
   \[
     \GHZ_S(r)=\sum_{j=1}^r\bigotimes_{x\in S}e_j,
   \]
-  with space \(k^r\) at each point of \(S\).  When \(\lvert S\rvert=2\) this
-  is a \emph{wire}.
+  identifying \((j,*)\) with \(j\) at each point of \(S\).
+  When \(\lvert S\rvert=2\) this is a \emph{wire}.
 \end{definition}
 
-For instance, on \(S=\{O,D\}\) we have
+For instance, listing blocks in order on \(S=\{O,D\}\) gives
 \[
   \begin{pmatrix}1&1\\0&1\end{pmatrix}
   \oplus_S 1
   =\begin{pmatrix}1&1&0\\0&1&0\\0&0&1\end{pmatrix}.
 \]
-Two units give the vector \(e_1+e_2\) on \(\{O\}\) and the wire
-\(\GHZ_{\{O,D\}}(2)\), the two-by-two identity matrix, on \(\{O,D\}\).
-On \(\{O,D,(0,1)\}\) they give the three-leg example above.
+Two units give \(e_1+e_2\) on \(\{O\}\) and the identity matrix of size
+\(2\) on \(\{O,D\}\).  On \(\{O,D,(0,1)\}\) they give \(t''\) with one
+leg at each point.
 
 \begin{samepage}
 \begin{problem}\label{pr:wire-move}
@@ -190,13 +189,13 @@ On \(\{O,D,(0,1)\}\) they give the three-leg example above.
 
 \section{Width}\label{sec:width}
 
-Place the rows of a matrix at one point and the columns at another,
-a distance \(w>0\) apart, and give a matrix of rank \(r>0\) the value
-\(w\log r\), with natural logarithms.  In a block diagonal sum ranks
-add, so values \(c_j\) combine as \(w\log\sum_j\exp(c_j/w)\).  For a
-direct sum on a finite set \(S\) of at least two points, what function
-of the convex hull of \(S\) could replace \(w\) in this rule and still
-give the distance between the points when \(S\) has just two elements?
+Place nonzero matrices \(M_1,\dots,M_n\), \(n\ge1\), at the same pair
+of points a distance \(w>0\) apart.  Give \(M_j\) the value
+\(c_j=w\log\rank M_j\), with natural logarithms.  Since ranks add,
+the block diagonal sum has value \(w\log\sum_j\exp(c_j/w)\).
+What replaces distance on more than two points?  We use the width
+and soft maximum of \cite[Section~4.2]{ERH}.  The width will give
+half the perimeter of the convex hull.
 
 \begin{definition}\label{def:width}
   Write \(x\cdot P\) for the Euclidean inner product,
@@ -230,9 +229,10 @@ For \(w\ge0\) and real \(c\), \(\soft_w(c,c)=c+w\log 2\).  Thus
 \(\soft_1(0,0)=\log 2\) and \(\soft_0(0,0)=0\).
 
 \begin{problem}\label{pr:width-hull}
-  Write \(\conv S\) for the convex hull of \(S\) and \(S+z\) for its
-  translate by \(z\in\R^2\).  For instance,
-  \(\conv\{O,D\}=[O,D]\) and \(\{O,D\}+D=\{D,2D\}\).  Prove that
+  Write \(\conv S\) for the convex hull of \(S\) and \(S+z\) for
+  the translate of \(S\) by \(z\in\R^2\).  For instance,
+  \(\conv\{O,D\}=[O,D]\) and \(\{O,D\}+D=\{D,2D\}\).
+  Show that \(\conv S\) is compact and
   \(W(\conv S)=W(S+z)=W(S)\).
 \end{problem}
 
@@ -249,10 +249,18 @@ its length, and a point as one of perimeter \(0\).  For instance,
 \([O,D]\) has perimeter \(2\).
 
 \begin{problem}\label{pr:width-perimeter}
-  Prove that \(W(S)\) is half the perimeter of \(\conv S\)
-  (Cauchy's perimeter formula).  In particular \(W(S)\ge0\).
-  For the triangle with vertices \(O,D,(0,1)\), the width is
-  \(1+1/\sqrt{2}\).
+  \begin{enumerate}
+  \item[(i)] For a convex polygon \(C\) with interior and edge vectors
+    \(v_i\), prove that \(\sum_i\lvert v_i\cdot P\rvert
+    =2(h_C(P)+h_C(-P))\) for unit \(P\).  Deduce that \(2W(C)\)
+    is its perimeter.  The triangle \(O,D,(0,1)\) has width \(1+1/\sqrt{2}\).
+  \item[(ii)] For \(C=\conv S\) and \(\varepsilon>0\), compactness gives
+    a finite \(F\subseteq C\) such that each point of \(C\) lies
+    within \(\varepsilon\) of some point of \(F\).
+    Show that \(0\le h_C-h_F\le\varepsilon\) on the unit circle.
+    Deduce that \(W(S)\) is half the perimeter of \(C\)
+    (Cauchy's perimeter formula), hence nonnegative.
+  \end{enumerate}
 \end{problem}
 
 \begin{problem}\label{pr:width-gaussian}
@@ -267,13 +275,9 @@ its length, and a point as one of perimeter \(0\).  For instance,
 
 \section{The axioms and their consequences}\label{sec:gtf}
 
-Suppose a function \(p\) on placed tensors satisfies
-\(p(T\otimes T')=p(T)+p(T')\) and, on a direct sum on \(S\), takes
-the soft maximum of the summands' values with parameter \(W(S)\);
-for a pair of points this parameter is their distance by
-Problem~\ref{pr:width-segment}.  Under the full set of axioms below,
-what value does \(p\) assign to a shared label, and by how much can
-\(p(\pi_*t)\) change when we move one leg in a presentation with \(t\ne0\)?
+What is the value of a shared label?  How much can moving one leg
+change a nonzero tensor's value?  We use these axioms from
+\cite[Section~4.2]{ERH}.
 
 \begin{definition}\label{def:gtf}
   A \emph{geometric tensor functional over \(k\)} is a function \(p\)
@@ -292,31 +296,31 @@ what value does \(p\) assign to a shared label, and by how much can
   \end{itemize}
 \end{definition}
 
-Condition (G2) follows from (G5), since a bijection and its inverse
-act by local maps.
+Let \(p\) be any such functional.  Then \(p(1)=0\) by (G1) and (G3).
+Two units summed on \(\{O,D\}\) have value \(\log 2\) by (G4) and
+Problem~\ref{pr:width-segment}.
 
-In this section let \(p\) be any geometric tensor functional over \(k\).
-The unit has \(p(1)=0\) by (G1) and (G3).  Since \(W(\{O,D\})=1\)
-by Problem~\ref{pr:width-segment}, two units summed on \(\{O,D\}\)
-have value \(\log 2\) by (G4).
+Condition (G2) follows from (G5), since a bijection and its inverse
+act by local maps.  Thus \(p(\pi_*t)\) respects the conventions on
+legs in \cite[Sections~4.1--4.2]{ERH}.
 
 \begin{leanremark}
-  For a finite nonempty index type \(X\), a \texttt{Layout} on the
-  plane together with an array \(X\to k\) gives a placed tensor.
-  For a layout \(L\) on the legs and a placement \(f\), \texttt{L.map f}
-  with the same array gives the pushforward.
-  For our tensors \texttt{ColdPrice} encodes Definition~\ref{def:gtf}
-  with invariance under nonzero scalars explicit.  In Lean's version of
-  (G4), at each fixed point of \(S\) the summands share an ambient
-  index set, and the nonzero entries of different summands must use
-  disjoint subsets of it.  For our direct sum, embed each summand in
-  its block at every point of \(S\) and set its entries outside these
-  blocks to zero.  Each summand and its image are restrictions of each
-  other by block inclusion and projection, so they have the same value
-  by (G5).
-  For nonempty finite sets the width \texttt{Flat.width} uses the
-  Gaussian integral in Problem~\ref{pr:width-gaussian}
-  \cite{OL}.
+  For a finite nonempty set \(X\), a plane \texttt{Layout} gives
+  equivalence relations on \(X\), one per point \(x\), with quotients
+  \(B_x\) such that \(X\to\prod_x B_x\) is bijective.  Only finitely many
+  \(B_x\) have size \(>1\), so \(T\colon X\to k\) gives a placed tensor.
+  For a layout \(L\) on legs and a placement
+  \(f\), equivalence at \(x\) in \texttt{L.map f} means equivalence
+  on every leg mapped to \(x\), giving the pushforward up to relabeling.
+
+  On these tensors a \texttt{ColdPrice} \cite{OL} satisfies (G1)--(G6).
+  For finite nonempty \(S\), \texttt{Flat.width} uses the Gaussian
+  integral of Problem~\ref{pr:width-gaussian}.  The rule \texttt{Price.direct}
+  gives the soft maximum at width \(W(S)\) for finite pointwise sums on
+  a common layout if \(S\) contains all nontrivial points and at each \(x\in S\)
+  different summands use disjoint indices in their nonzero entries.
+  For (G4) extend each summand by zero outside its blocks.  Inclusion
+  and projection give restrictions both ways, hence equal values by (G5).
 \end{leanremark}
 
 \begin{problem}\label{pr:ghz-value}
@@ -362,22 +366,20 @@ have value \(\log 2\) by (G4).
 What do the axioms give when the tensor is a matrix?  Suppose all
 nontrivial points of \(T\) lie in a pair of distinct points \(x,y\).
 Write \(M\colon B_x\times B_y\to k\) for \(T\) in these coordinates.
-Define the \emph{two-point model} by
+On this domain alone we define the \emph{two-point model} by
 \[
   p_2(0)=-\infty,\qquad p_2(M)=\lvert x-y\rvert\log\rank M
     \quad(M\ne0).
 \]
 For example, the \(2\times2\) identity at \(O,D\) has value
 \(\log 2\), and at \(O,2D\) it has value \(2\log 2\).
-In Problem~\ref{pr:local-bits}, \(\rho_*t\) is a matrix of rank \(1\)
-and value \(0\), while \(\rho'_*t'\) is a \(4\times2\) matrix of
-rank \(2\) and value \(\log 2\).
 
 Exchanging \(x,y\) transposes the matrix without changing its rank.
 With fewer than two nontrivial points, a nonzero tensor gives rank
 one for every choice of the pair.  Condition (G1) holds by definition,
 and (G2) holds because permuting rows or columns preserves rank.
-Dilation scales the distance and preserves the rank, giving (G6).
+Dilation sends \(x,y\) to \(ax,ay\), scaling the distance by \(a>0\)
+and preserving rank, giving (G6).
 
 \begin{problem}\label{pr:matrix-product}
   Prove (G3)--(G5) for \(p_2\) when the nontrivial points of all
@@ -388,6 +390,7 @@ Dilation scales the distance and preserves the rank, giving (G6).
   \(O,D\) has value \(\log 6\).
 \end{problem}
 
+Reduction to an identity block shows that the axioms force the rank formula.
 \begin{theorem}\label{thm:two-points}
   Every geometric tensor functional \(p\) over \(k\) agrees with
   \(p_2\) on tensors with at most two nontrivial points.  In
@@ -399,32 +402,30 @@ Dilation scales the distance and preserves the rank, giving (G6).
 \end{theorem}
 
 \begin{problem}\label{pr:back-matrix-rank}
-  Prove Theorem~\ref{thm:two-points}.  Use (G1) for zero.  For \(M\ne0\),
+  Prove Theorem~\ref{thm:two-points}.  For \(M\ne0\),
   show that \(M\) and the identity matrix of size \(\rank M\) are
   restrictions of each other.
 \end{problem}
 
-\newpage
 \section{Reduction of coefficients and of labels}\label{sec:reduction}
 
-Let \(q\) be a prime.  A matrix with integer entries and integer
-column labels can be reduced modulo \(q\) in two ways: reduce the
-entries, keeping every label, or also add together the columns whose
-labels are congruent modulo \(q\).  Take entries \(1\) in row \(0\),
-column \(0\) and in row \(1\), column \(q\), and \(0\) elsewhere:
-which of the two reductions lowers the rank?
-For a placed tensor \(T\) over
-\(\Q\) with integer entries, write
-\(\bar{T}\) for its \emph{coefficient reduction} to
-\(\F_q=\mathbb{Z}/q\), keeping all basis indices and positions.
+Let \(q\) be prime and write \(\F_q=\mathbb{Z}/q\).
+For a placed tensor \(T\) over \(\Q\) with integer entries, write
+\(\bar{T}\) for its \emph{coefficient reduction} to \(\F_q\), keeping
+all indices and positions.  For the identity matrix with row labels
+\(0,1\) and column labels \(0,q\), does the rank drop on reducing
+coefficients, or only when we then add columns with congruent labels?
+
+The comparison pair theorem (Theorem~\ref{pf-thm:pair} in
+Chapter~\ref{pf-chap}) supplies geometric tensor functionals \(H,J\)
+on all placed tensors over \(\Q,\F_q\), respectively, with
+\(J(\bar{T})\le H(T)\) whenever \(T\) has integer entries.
 
 \begin{problem}\label{pr:reduce-labels}
   Let \(H,J\) be any geometric tensor functionals over \(\Q,\F_q\),
-  respectively.  As in \cite[Section~4.1]{ERH}, use row labels \(0,1\)
-  at \(O\) and column labels \(0,q\) at \(D\).  Let
-  \[
-    T=e_0\otimes e_0+e_1\otimes e_q.
-  \]
+  respectively.  Specialize the example of \cite[Section~4.1]{ERH}
+  to row labels \(0,1\) at \(O\) and column labels \(0,q\) at \(D\),
+  so \(T=e_0\otimes e_0+e_1\otimes e_q\).
   \begin{enumerate}
   \item[(i)] Show that \(H(T)=J(\bar{T})=\log 2\).  Now reduce the
     column labels of \(\bar{T}\) by the local map
@@ -433,16 +434,18 @@ For a placed tensor \(T\) over
     show that it has rank one and value \(0\) under \(J\).
   \item[(ii)] For \(q=3\) repeat both operations on the identity matrix
     with both index sets \(\{0,1,3\}\).  The ranks over \(\F_3\) are
-    \(3\) after coefficient reduction and \(2\) after reducing the
-    column labels as well.
+    \(3\) after coefficient reduction and \(2\) for the \(3\times2\)
+    matrix obtained by reducing the column labels as well.
   \end{enumerate}
 \end{problem}
 
 \section{Looking back}\label{sec:back}
 
-Recall presentations by legs, restrictions of placed tensors, direct
-sums on \(S\), width, the soft maximum, and axioms (G1)--(G6).
-Theorem~\ref{thm:two-points} gives the value on matrices.
+Recall placed tensors and presentations by legs (Definition~\ref{def:placed}),
+direct sums (Definition~\ref{def:directsum}), width and the soft maximum
+(Definition~\ref{def:width}), and (G1)--(G6) (Definition~\ref{def:gtf}).
+By Theorem~\ref{thm:two-points}, \(p(M)=\lvert x-y\rvert\log\rank M\)
+for \(M\ne0\) at distinct \(x,y\).
 Attempt these problems without consulting the chapter.
 
 \begin{problem}\label{pr:back-movement}
@@ -465,31 +468,26 @@ Attempt these problems without consulting the chapter.
   calculation?
 \end{problem}
 
-\newpage
 \section*{Hints}
 
 \subsection*{\S\ref{sec:placed}}
 \begin{description}
-\item[\ref{pr:local-bits}] Write \(t=(e_0+e_1)\otimes(e_0+e_1)\) and
-  compare the coefficients of \(e_0\) and \(e_1\) in the last leg of \(t'\).
+\item[\ref{pr:local-bits}] Compare the ranks of the two matrices.
 \item[\ref{pr:wire-move}] Expand in the basis of the chosen leg.
 \end{description}
 
 \subsection*{\S\ref{sec:width}}
 \begin{description}
-\item[\ref{pr:width-hull}] Pair opposite directions.
-\item[\ref{pr:width-segment}] Integrate \(\max(0,\cos\theta)\).
-\item[\ref{pr:width-perimeter}] Project a convex polygon orthogonally
-  onto a line and count the edges whose projections contain a given
-  interior point of the projected interval other than a projected
-  vertex.  Approximate \(\conv S\) by the hull
-  of a finite \(\varepsilon\)-net in it.
+\item[\ref{pr:width-hull}] Convex combinations of at most three points.
+  Pair opposite directions.
+\item[\ref{pr:width-segment}] Translate one endpoint to \(O\).
+\item[\ref{pr:width-perimeter}] Integrate the number of projected edges
+  covering a point of the line.  Compare support functions of inscribed polygons.
 \item[\ref{pr:width-gaussian}] Use polar coordinates.
 \end{description}
 
 \subsection*{\S\ref{sec:gtf}}
 \begin{description}
-\item[\ref{pr:scale-entries}] Use (G5).
 \item[\ref{pr:one-point}] Use coordinate projections.
 \item[\ref{pr:movement}] Start with one leg and Problem~\ref{pr:wire-move}.
 \item[\ref{pr:folding}] Look for a restriction of the direct sum.
@@ -497,15 +495,7 @@ Attempt these problems without consulting the chapter.
 
 \subsection*{\S\ref{sec:two-points}}
 \begin{description}
-\item[\ref{pr:matrix-product}] Reduce each factor to an identity block and zeros.
 \item[\ref{pr:back-matrix-rank}] Use invertible row and column operations.
-\end{description}
-
-\subsection*{\S\ref{sec:back}}
-\begin{description}
-\item[\ref{pr:back-movement}] Change the position of just one leg and
-  bound the increase in \(p\) first.
-\item[\ref{pr:back-collinear-label}] Identify the summands and compare the widths.
 \end{description}
 
 \begin{thebibliography}{ERH}
