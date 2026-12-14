@@ -1,0 +1,466 @@
+\documentclass[reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+
+% Chapter number; \ref{chap} gives it.
+\newcounter{chap}
+\input{chapters}\chapnumber{20261215T020000}
+\renewcommand{\thesection}{\thechap.\arabic{section}}
+\numberwithin{equation}{section}
+
+\theoremstyle{definition}
+\newtheorem{problem}{Problem}[section]
+\newtheorem{definition}{Definition}[section]
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\theoremstyle{remark}
+\newtheorem*{leanremark}{In the Lean formalization}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\GHZ}{\mathrm{GHZ}}
+\newcommand{\soft}{\operatorname{soft}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\conv}{\operatorname{conv}}
+
+\setlength{\emergencystretch}{2em}
+
+\title{Placed tensors and geometric tensor functionals}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\refstepcounter{chap}\label{chap}
+
+\paragraph{Prerequisites.}
+Linear algebra over a field, including tensor products and matrix rank
+\cite[Sections~10.4 and 11.1--11.2]{DF}, plane convex geometry
+\cite[Sections~1.1 and 1.7]{Sch}, and elementary integration.
+
+\section{Placed tensors}\label{sec:placed}
+
+Let \(k\) be a field.  Index the basis of \(k^2\) by bits \(0,1\),
+and for bits \(a,b\) let \(c=(a+b)\bmod 2\).  Consider
+\[
+  T=\sum_{a,b}e_a\otimes e_b\in k^2\otimes k^2,
+  \qquad
+  T'=\sum_{a,b}e_a\otimes e_c\otimes e_b\in k^2\otimes k^2\otimes k^2 .
+\]
+The linear map \(e_a\otimes e_b\mapsto e_a\otimes e_c\otimes e_b\)
+on \(k^2\otimes k^2\) takes \(T\) to \(T'\).  Is there a linear map
+\(A:k^2\to k^2\otimes k^2\), acting on the first factor only, with
+\((A\otimes\mathrm{id})T=T'\)?
+Problem~\ref{pr:local-bits} answers this.
+
+\begin{definition}\label{def:placed}
+  A \emph{placed tensor} is a tensor
+  \(T\in\bigotimes_{a=1}^{b}k^{r_a}\), for an integer \(b\ge0\), with
+  a point \(x_a\in\R^2\) for each factor, or \emph{leg}, \(a\).
+  The dimensions \(r_a\) are positive integers, with standard basis
+  \((e_j)_{j=1}^{r_a}\) in leg \(a\).  For \(b=0\) the tensor product
+  is \(k\).  Write \(T;x\) for the tensor with placement
+  \(x=(x_1,\dots,x_b)\), or just \(T\) when the positions are
+  understood.  Scalar multiplication leaves the positions unchanged.
+
+  Two placed tensors are \emph{equivalent} if one is obtained from the
+  other by finitely many of the following moves: reordering the legs
+  together with their points; permuting the basis coordinates within one
+  leg; inserting or removing a \emph{trivial} leg \(k\) at any point, via
+  \(T\leftrightarrow T\otimes 1\); and grouping or ungrouping legs at one point.
+  Grouping replaces the legs by the tensor product of their spaces,
+  with basis indexed by tuples of their basis indices.  Ungrouping is
+  the reverse.
+
+  A \emph{local map} is a \(k\)-linear map from the grouped space at
+  one point to \(k^s\) at the same point, for a positive integer \(s\).
+  A \emph{restriction} applies the tensor product of local maps at
+  finitely many points and identities elsewhere, inserting trivial
+  legs as needed.  The \emph{tensor product} \(T\otimes T'\) keeps
+  the legs of both tensors at their assigned points and groups them
+  at each point.
+\end{definition}
+
+\begin{problem}\label{pr:local-bits}
+  Let \(T,T'\) be as above, and write \(O=(0,0)\) and \(D=(1,0)\).  With all legs of \(T\) and \(T'\) at
+  \(O\), find a local map at \(O\) taking \(T\) to \(T'\), up to
+  ungrouping.  With the last leg of each at \(D\) and the others at
+  \(O\), no local maps at \(O\) and \(D\) take \(T\) to \(T'\).
+\end{problem}
+
+A matrix \(M=(M_{ij})\) represents \(\sum_{i,j} M_{ij}e_i\otimes e_j\).
+Throughout the chapter write \(O=(0,0)\) and \(D=(1,0)\).
+Place the row leg at \(O\) and the column leg at \(D\).
+Expanding \(\sum_{i,j} M_{ij}(Ae_i)\otimes(Be_j)\)
+shows that local maps \(A,B\) send \(M\) to \(AMB^{\mathsf{T}}\).  For
+\(M=\left(\begin{smallmatrix}1&1\\0&1\end{smallmatrix}\right)\),
+applying \((1\ \ 0)\) at \(O\) gives \(1\otimes(e_1+e_2)\).
+Removing the trivial leg at \(O\) leaves \(e_1+e_2\) at \(D\).
+The tensor product of two copies of \(M\) has dimension \(4\) at each
+point and entry \(1\) at row \((1,2)\), column \((2,2)\).
+
+The tensor \(e_1\otimes e_1\otimes e_1+e_2\otimes e_2\otimes e_2\)
+in \((k^2)^{\otimes3}\) can sit on three dots at \(O,D,(0,1)\).
+With the alternative placement \((O,D,D)\), grouping the last two
+legs gives one leg at \(D\) of dimension \(4\), with basis indexed
+by pairs in \(\{1,2\}^2\).
+
+\newpage
+\begin{definition}\label{def:directsum}
+  To form the \emph{direct sum on \(S\)} of a nonempty finite list
+  \(T_1,\dots,T_M\), choose a finite nonempty \(S\subseteq\R^2\)
+  containing all their points.  Group the legs of each summand and
+  \emph{pad it to \(S\)} by inserting a trivial leg \(k\) with vector
+  \(1\) at each missing point of \(S\).  At each point
+  take the direct sum of the resulting spaces in the order of the
+  list.  Embed each \(T_j\) using block \(j\) at every point, and add
+  the embedded tensors.  Write \(\bigoplus_S T_j\) for the result.
+
+  The \emph{unit} is the scalar \(1\) with no legs.  For any finite
+  nonempty \(S\subset\R^2\) and integer \(r\ge1\), the direct sum of
+  \(r\) units on \(S\) is the \emph{shared label}
+  \[
+    \GHZ_S(r)=\sum_{j=1}^r\bigotimes_{x\in S}e_j,
+  \]
+  with space \(k^r\) at each point.  When \(\lvert S\rvert=2\) this
+  is a \emph{wire}.
+\end{definition}
+
+For instance, on \(S=\{O,D\}\) we have
+\[
+  \begin{pmatrix}1&1\\0&1\end{pmatrix}
+  \oplus_S 1
+  =\begin{pmatrix}1&1&0\\0&1&0\\0&0&1\end{pmatrix}.
+\]
+Two units give the vector \(e_1+e_2\) on \(\{O\}\) and the wire
+\(\GHZ_{\{O,D\}}(2)\), the two-by-two identity matrix, on \(\{O,D\}\).
+On \(\{O,D,(0,1)\}\) they give the three-leg example above.
+
+\begin{problem}\label{pr:wire-move}
+  Choose a leg of \(T\) of dimension \(r\) at \(x\) and a point \(y\ne x\).
+  Find a local map at \(x\), independent of the entries of \(T\), taking
+  \(T\otimes\GHZ_{\{x,y\}}(r)\) to \(T\) with only that leg moved to \(y\).
+  Allow ungrouping, reordering and removal of trivial legs.
+\end{problem}
+
+\section{Width}\label{sec:width}
+
+Place the rows of a matrix at one point and the columns at another,
+a distance \(w>0\) apart, and give a matrix of rank \(r>0\) the value
+\(w\log r\), with natural logarithms.  In a block diagonal sum ranks
+add, so values \(c_j\) combine as \(w\log\sum_j\exp(c_j/w)\).  For a
+direct sum on a finite set \(S\) of at least two points, what function
+of the convex hull of \(S\) could replace \(w\) in this rule and still
+give the distance between the points when \(S\) has just two elements?
+
+\begin{definition}\label{def:width}
+  Write \(x\cdot P\) for the Euclidean inner product,
+  \(\lvert x\rvert=\sqrt{x\cdot x}\) for the norm, and \(\mu\) for
+  half arc length on the unit circle, of total mass \(\pi\).
+  Let \(S\subset\R^2\) be nonempty and compact throughout this section.
+  The \emph{support function} and \emph{width} are
+  \[
+    h_S(P)=\max_{x\in S}x\cdot P\quad(P\in\R^2),\qquad
+    W(S)=\int_{\lvert P\rvert=1}h_S(P)\,d\mu(P).
+  \]
+  Take \(-\infty\) as the least element
+  of \(\R\cup\{-\infty\}\).  Set \(\log 0=-\infty\),
+  \(\exp(-\infty)=0\), and \(w(-\infty)=(-\infty)/w=-\infty\)
+  for \(w>0\).  For \(c\in\R\cup\{-\infty\}\) set
+  \(c+(-\infty)=(-\infty)+c=-\infty\).
+  For \(w\ge0\) and a list \(c_1,\dots,c_M\in\R\cup\{-\infty\}\), \(M\ge1\),
+  the \emph{soft maximum} is
+  \[
+    \soft_w(c_1,\dots,c_M)=
+    \begin{cases}
+      w\log\displaystyle\sum_{j=1}^{M}\exp(c_j/w),&w>0,\\
+      \displaystyle\max_j c_j,&w=0.
+    \end{cases}
+  \]
+\end{definition}
+
+For \(S=\{O,D\}\), \(h_S(\cos\theta,\sin\theta)=\max(0,\cos\theta)\).
+Also \(W(\{O\})=0\).
+For \(w\ge0\) and real \(c\), \(\soft_w(c,c)=c+w\log 2\).  Thus
+\(\soft_1(0,0)=\log 2\) and \(\soft_0(0,0)=0\).
+
+\begin{problem}\label{pr:width-hull}
+  Write \(\conv S\) for the convex hull of \(S\) and \(S+z\) for its
+  translate by \(z\in\R^2\).  For instance,
+  \(\conv\{O,D\}=[O,D]\) and \(\{O,D\}+D=\{D,2D\}\).  Prove that
+  \(W(\conv S)=W(S+z)=W(S)\).
+\end{problem}
+
+\begin{problem}\label{pr:width-segment}
+  For any \(x,y\in\R^2\), the width of \(\{x,y\}\), and of the
+  segment it spans, is \(\lvert x-y\rvert\).  In particular
+  \(W(\{O,D\})=1\).
+\end{problem}
+
+For a nonempty compact convex set \(C\) its perimeter is the
+supremum of the perimeters of convex polygons with vertices in \(C\).
+For this definition count a segment as a polygon of perimeter twice
+its length, and a point as one of perimeter \(0\).  For instance,
+\([O,D]\) has perimeter \(2\).
+
+\begin{problem}\label{pr:width-perimeter}
+  Prove that \(W(S)\) is half the perimeter of \(\conv S\)
+  (Cauchy's perimeter formula).  In particular \(W(S)\ge0\).
+  For the triangle with vertices \(O,D,(0,1)\), the width is
+  \(1+1/\sqrt{2}\).
+\end{problem}
+
+\begin{problem}\label{pr:width-gaussian}
+  Let \(\gamma\) have density \((2\pi)^{-1}\exp(-\lvert z\rvert^2/2)\)
+  with respect to area at \(z\) in the plane.  Then
+  \[
+    \sqrt{2\pi}\,\mathbb{E}h_S(\gamma)=W(S),
+  \]
+  where \(\mathbb{E}\) denotes integration against that density.
+  For the unit segment the expectation is \(1/\sqrt{2\pi}\).
+\end{problem}
+
+\section{The axioms and their consequences}\label{sec:gtf}
+
+Suppose a function \(p\) on placed tensors satisfies
+\(p(T\otimes T')=p(T)+p(T')\) and, on a direct sum on \(S\), takes
+the soft maximum of the summands' values with parameter \(W(S)\);
+for a pair of points this parameter is their distance by
+Problem~\ref{pr:width-segment}.  Under the full set of axioms below,
+what value does \(p\) assign to a shared label, and by how much can
+\(p(T)\) change when we move one leg of a nonzero tensor \(T\)?
+
+\begin{definition}\label{def:gtf}
+  A \emph{geometric tensor functional over \(k\)} is a function \(p\)
+  on placed tensors over \(k\), with values in \(\R\cup\{-\infty\}\),
+  satisfying the following conditions.
+  \begin{itemize}
+  \item[(G1)] \(p(T)=-\infty\) if and only if \(T=0\).
+  \item[(G2)] \(p\) takes the same value on equivalent placed tensors.
+  \item[(G3)] \(p(T\otimes T')=p(T)+p(T')\).
+  \item[(G4)] For each direct sum on \(S\),
+    \(p(\bigoplus_S T_j)=\soft_{W(S)}(p(T_1),\dots,p(T_M))\).
+  \item[(G5)] \(p(T')\le p(T)\) whenever \(T'\) is a restriction of \(T\).
+  \item[(G6)] For every \(a>0\), \(p(T;ax_1,\dots,ax_b)=a\,p(T;x_1,\dots,x_b)\).
+  \end{itemize}
+\end{definition}
+
+In this section let \(p\) be any geometric tensor functional over \(k\).
+The unit has \(p(1)=0\) by (G1) and (G3).  Since \(W(\{O,D\})=1\)
+by Problem~\ref{pr:width-segment}, two units summed on \(\{O,D\}\)
+have value \(\log 2\) by (G4).
+
+\begin{leanremark}
+  For our tensors \texttt{ColdPrice} encodes Definition~\ref{def:gtf}
+  with invariance under nonzero scalars explicit.  In Lean's version of
+  (G4), at each fixed point of \(S\) the summands share an ambient
+  index set, and the nonzero entries of different summands must use
+  disjoint subsets of it.  For our direct sum, embed each summand in
+  its block at every point and set its entries outside that block to
+  zero.  The blocks use disjoint indices at each point.  Grouping and
+  padding to \(S\) preserve each summand's value by (G2).  Each padded
+  summand and its image are restrictions of each other by block
+  inclusion and projection, so they have the same value by (G5).
+  For nonempty finite sets the width \texttt{Flat.width} uses the
+  Gaussian integral in Problem~\ref{pr:width-gaussian}
+  \cite{OL}.
+\end{leanremark}
+
+\begin{problem}\label{pr:ghz-value}
+  For every finite nonempty \(S\subset\R^2\) and integer \(r\ge1\),
+  \(p(\GHZ_S(r))=W(S)\log r\).
+\end{problem}
+
+\begin{problem}\label{pr:scale-entries}
+  For any \(c\in k\) with \(c\ne0\), \(p(cT)=p(T)\).
+\end{problem}
+
+\begin{problem}\label{pr:one-point}
+  For \(T\ne0\), \(p(T)\ge0\), with equality if all legs are at one point.
+\end{problem}
+
+\begin{problem}\label{pr:movement}
+  Let \(T\ne0\) have leg dimensions \(r_a\) and two tuples of
+  positions \(x=(x_a)_a\) and \(y=(y_a)_a\).  The movement bound
+  \cite[(4.1)]{ERH} is
+  \begin{equation}\label{eq:movement}
+    \lvert p(T;x)-p(T;y)\rvert
+    \le \sum_a \lvert x_a-y_a\rvert\log r_a .
+  \end{equation}
+\end{problem}
+
+\begin{problem}\label{pr:folding}
+  Let \(T_1,\dots,T_M\), \(M\ge1\), have all legs in a finite nonempty
+  \(S\subseteq\R^2\).  After grouping and padding to \(S\), suppose the
+  spaces at each point have equal dimensions and fix a matching of their
+  bases.  Prove the \emph{folding bound} \cite[(4.2)]{ERH} for the sum
+  in these coordinates
+  \[
+    p\Bigl(\sum_{j=1}^{M}T_j\Bigr)
+    \le \soft_{W(S)}(p(T_1),\dots,p(T_M))
+    \le \max_j p(T_j)+W(S)\log M .
+  \]
+\end{problem}
+
+\section{The two-point model}\label{sec:two-points}
+
+What do the axioms give when the tensor is a matrix?  Remove trivial
+legs, group at each point and suppose at most two points remain.
+Pad to a pair of distinct points \(x,y\) if necessary and write \(M\)
+for the resulting matrix.  On these placements define the
+\emph{two-point model} by
+\[
+  p_2(0)=-\infty,\qquad p_2(M)=\lvert x-y\rvert\log\rank M
+    \quad(M\ne0).
+\]
+For example, the \(2\times2\) identity at \(O,D\) has value
+\(\log 2\), and at \(O,2D\) it has value \(2\log 2\).
+In Problem~\ref{pr:local-bits} with the last legs at \(D\), the tensor
+\(T\) is a matrix of rank \(1\) and value \(0\), while grouping at
+\(O\) makes \(T'\) a \(4\times2\) matrix of rank \(2\) and value
+\(\log 2\).
+
+Condition (G1) holds by definition.  For (G2), after removing trivial
+legs the moves only reindex rows and columns up to transposition.
+If fewer than two points remain, every padding of a nonzero tensor gives rank one.
+Dilation scales the distance and preserves the rank, giving (G6).
+
+\begin{problem}\label{pr:matrix-product}
+  Prove (G3)--(G5) for \(p_2\) when all inputs and outputs lie on
+  a common pair \(x,y\), up to trivial legs.  In (G4) allow any
+  nonempty \(S\subseteq\{x,y\}\) containing the summands' points,
+  even when some or all summands are zero.
+  The tensor product of identity matrices of sizes \(2\) and \(3\) at
+  \(O,D\) has value \(\log 6\).
+\end{problem}
+
+\begin{theorem}\label{thm:two-points}
+  Every geometric tensor functional \(p\) over \(k\) agrees with
+  \(p_2\) on placements with at most two points after removal of
+  trivial legs.  In particular, for a nonzero matrix \(M\) over \(k\)
+  placed at distinct points \(x,y\),
+  \[
+    p(M)=\lvert x-y\rvert\log\rank M.
+  \]
+\end{theorem}
+
+\begin{problem}\label{pr:back-matrix-rank}
+  Prove Theorem~\ref{thm:two-points}.  Use (G1) for zero.  For \(M\ne0\),
+  show that \(M\) and the identity matrix of size \(\rank M\) are
+  restrictions of each other.
+\end{problem}
+
+\newpage
+\section{Reduction of coefficients and of labels}\label{sec:reduction}
+
+Let \(q\) be a prime.  A matrix with integer entries and integer
+column labels can be reduced modulo \(q\) in two ways: reduce the
+entries, keeping every label, or also add together the columns whose
+labels are congruent modulo \(q\).  Take entries \(1\) in row \(0\),
+column \(0\) and in row \(1\), column \(q\), and \(0\) elsewhere:
+which of the two reductions lowers the rank?
+For a placed tensor \(T\) over
+\(\Q\) with integer entries, write
+\(\bar{T}\) for its \emph{coefficient reduction} to
+\(\F_q=\mathbb{Z}/q\), keeping all basis indices and positions.
+
+\begin{problem}\label{pr:reduce-labels}
+  Let \(H,J\) be any geometric tensor functionals over \(\Q,\F_q\),
+  respectively.  As in \cite[Section~4.1]{ERH}, use row labels \(0,1\)
+  at \(O\) and column labels \(0,q\) at \(D\).  Let
+  \[
+    T=e_0\otimes e_0+e_1\otimes e_q.
+  \]
+  \begin{enumerate}
+  \item[(i)] Show that \(H(T)=J(\bar{T})=\log 2\).  Now reduce the
+    column labels of \(\bar{T}\) by the local map
+    \(e_j\mapsto e_{j\bmod q}\) into the space with basis indexed by
+    the residues that occur.  Write out the resulting tensor and
+    show that it has rank one and value \(0\) under \(J\).
+  \item[(ii)] For \(q=3\) repeat both operations on the identity matrix
+    with both index sets \(\{0,1,3\}\).  The ranks over \(\F_3\) are
+    \(3\) after coefficient reduction and \(2\) after reducing the
+    column labels as well.
+  \end{enumerate}
+\end{problem}
+
+\section{Looking back}\label{sec:back}
+
+Recall equivalence and restriction of placed tensors, direct sums on
+\(S\), width, the soft maximum, and axioms (G1)--(G6).
+Theorem~\ref{thm:two-points} gives the value on matrices.
+Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-movement}
+  \emph{Reconstruct.}  Let \(p\) be a geometric tensor functional.
+  For a nonzero tensor \(T\) with leg dimensions \(r_a\), prove from
+  the axioms that any two placements \(x,y\) satisfy
+  \[
+    \lvert p(T;x)-p(T;y)\rvert
+    \le \sum_a \lvert x_a-y_a\rvert\log r_a .
+  \]
+  Where does the factor \(\log r_a\) enter?
+\end{problem}
+
+\begin{problem}\label{pr:back-collinear-label}
+  \emph{Vary it.}  For every geometric tensor functional \(p\) over \(k\),
+  \(\GHZ_{\{O,D,D/2\}}(2)\) has the same value \(\log 2\) as
+  \(\GHZ_{\{O,D\}}(2)\), while \(\GHZ_{\{O,D,(0,1)\}}(2)\) has value
+  \((1+1/\sqrt{2})\log 2\).  Where does the third point enter the
+  calculation?
+\end{problem}
+
+\newpage
+\section*{Hints}
+
+\subsection*{\S\ref{sec:placed}}
+\begin{description}
+\item[\ref{pr:local-bits}] Write \(T=(e_0+e_1)\otimes(e_0+e_1)\) and
+  compare the coefficients of \(e_0\) and \(e_1\) in the last leg of \(T'\).
+\item[\ref{pr:wire-move}] Expand in the basis of the chosen leg.
+\end{description}
+
+\subsection*{\S\ref{sec:width}}
+\begin{description}
+\item[\ref{pr:width-hull}] Pair opposite directions.
+\item[\ref{pr:width-segment}] Integrate \(\max(0,\cos\theta)\).
+\item[\ref{pr:width-perimeter}] Project a convex polygon orthogonally
+  onto a line and count the edges whose projections contain a given
+  interior point of the projected interval other than a projected
+  vertex.  Approximate \(\conv S\) by the hull
+  of a finite \(\varepsilon\)-net in it.
+\item[\ref{pr:width-gaussian}] Use polar coordinates.
+\end{description}
+
+\subsection*{\S\ref{sec:gtf}}
+\begin{description}
+\item[\ref{pr:scale-entries}] Use (G5).
+\item[\ref{pr:one-point}] Use coordinate projections.
+\item[\ref{pr:movement}] Start with one leg and Problem~\ref{pr:wire-move}.
+\item[\ref{pr:folding}] Look for a restriction of the direct sum.
+\end{description}
+
+\subsection*{\S\ref{sec:two-points}}
+\begin{description}
+\item[\ref{pr:matrix-product}] Reduce each factor to an identity block and zeros.
+\item[\ref{pr:back-matrix-rank}] Use invertible row and column operations.
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-movement}] Change the position of just one leg and
+  bound the increase in \(p\) first.
+\item[\ref{pr:back-collinear-label}] Identify the summands and compare the widths.
+\end{description}
+
+\begin{thebibliography}{ERH}
+\bibitem[ERH]{ERH} OpenAI, \emph{The extended Riemann hypothesis for Dedekind zeta functions}, preprint, 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[OL]{OL} OpenAI, Lean formalization accompanying [ERH], \url{https://github.com/openai/math/tree/0a7d702/lean}.
+\bibitem[DF]{DF} D.~S.~Dummit and R.~M.~Foote, \emph{Abstract Algebra}, 3rd ed., Wiley, 2004.
+\bibitem[Sch]{Sch} R.~Schneider, \emph{Convex Bodies: The Brunn--Minkowski Theory}, 2nd expanded ed., Cambridge University Press, 2014.
+\end{thebibliography}
+
+\end{document}
