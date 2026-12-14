@@ -90,11 +90,17 @@ Problem~\ref{pr:local-bits} answers it.
   \(\{1,2\}\)-tensor.  For example, \(t\) above is a matrix, and \(t'\),
   with one point for each factor, is a \(\{1,2,3\}\)-tensor.
 
-  A \emph{local map} at \(x\) is a linear map \(k^{B_x}\to k^{B'_x}\)
-  replacing \(B_x\) by a finite nonempty set \(B'_x\).  For instance,
-  \(\phi\colon B_x\to B'_x\) gives \(e_b\mapsto e_{\phi(b)}\).
-  A \emph{restriction} applies the tensor product of local maps at
-  finitely many points and identities elsewhere.
+  A \emph{local map} at \(x\) is a linear map
+  \(g_x\colon k^{B_x}\to k^{B'_x}\), for a finite nonempty set \(B'_x\).
+  For instance, a map of sets \(\phi\colon B_x\to B'_x\) gives the local
+  map \(e_b\mapsto e_{\phi(b)}\).  Given local maps \(g_x\) at finitely
+  many points \(x\) (and \(g_x=\mathrm{id}\) at the others), the
+  \(X\)-tensor \((\bigotimes_x g_x)(T)\) has index set \(B'_x\) at each
+  of those points, \(B_x\) at the others, and is the image of \(T\)
+  under \(\bigotimes_{x\in S}g_x\) for any finite \(S\) containing those
+  points and the nontrivial points of \(T\).  An \(X\)-tensor \(T'\) is
+  a \emph{restriction} of \(T\) if \(T'=(\bigotimes_x g_x)(T)\) for some
+  such local maps.
 
   Bijections \(\beta_x\colon B_x\to B'_x\), all but finitely many the identity,
   give a \emph{relabeling} \(T\circ\beta^{-1}\), where
@@ -112,26 +118,40 @@ Problem~\ref{pr:local-bits} answers it.
 
 \begin{definition}\label{def:directsum}
   Let \(T_1,\dots,T_M\), \(M\ge1\), be \(X\)-tensors over \(k\),
-  with \(B_x^{(i)}\) the index set of \(T_i\) at \(x\).
-  Let \(S\subseteq X\) be finite and nonempty
-  and contain every nontrivial point of every summand.  The
-  \emph{direct sum on \(S\)}, written \(\bigoplus_S T_i\), has index set
-  \(\{*\}\) outside \(S\).  At each \(x\in S\) take the disjoint union
-  of the blocks \(\{i\}\times B_x^{(i)}\), \(1\le i\le M\).
-  If \(x\) is trivial for \(T_i\), its block consists of \((i,*)\).
-  Embed each \(T_i\) by \(e_b\mapsto e_{(i,b)}\) at every \(x\in S\)
-  and add the images.
-
-  The \emph{unit} is the scalar \(1\).  For a finite nonempty
-  \(S\subseteq X\) and a finite nonempty set \(B\), the \emph{shared
-  label} with index set \(B\) at every point of \(S\) is
+  with index sets \(B_x^{(i)}\) for \(T_i\).  Let \(S\subseteq X\) be
+  finite and nonempty and contain every nontrivial point of every
+  \(T_i\).  The \emph{direct sum on \(S\)} is the \(X\)-tensor
+  \(\bigoplus_S T_i\) with index sets
   \[
+    C_x=\coprod_{i=1}^{M}\{i\}\times B_x^{(i)}\quad(x\in S),
+    \qquad C_x=\{*\}\quad(x\notin S),
+  \]
+  and entries
+  \[
+    \Bigl(\bigoplus_S T_i\Bigr)\bigl(((i_x,b_x))_{x\in S}\bigr)
+    =\begin{cases}
+       T_i\bigl((b_x)_{x\in S}\bigr) & \text{if } i_x=i \text{ for all } x\in S,\\
+       0 & \text{otherwise.}
+     \end{cases}
+  \]
+  If \(x\in S\) is trivial for \(T_i\), the block \(\{i\}\times B_x^{(i)}\)
+  is the single index \((i,*)\).
+
+  The \emph{unit} is the \(X\)-tensor with every index set \(\{*\}\) and
+  entry \(1\).  For a finite nonempty \(S\subseteq X\) and a finite
+  nonempty set \(B\), the \emph{shared label} \(\GHZ_S(B)\) is the
+  \(X\)-tensor with index set \(B\) at each point of \(S\), \(\{*\}\)
+  elsewhere, and entries
+  \[
+    \GHZ_S(B)\bigl((b_x)_{x\in S}\bigr)
+    =\begin{cases}1&\text{if all }b_x\text{ are equal,}\\0&\text{otherwise,}\end{cases}
+    \qquad\text{that is,}\qquad
     \GHZ_S(B)=\sum_{b\in B}\bigotimes_{x\in S}e_b .
   \]
-  Write \(\GHZ_S(r)=\GHZ_S(\{1,\dots,r\})\) for an integer \(r\ge1\);
-  it is the direct sum of \(r\) units on \(S\), identifying \((j,*)\)
-  with \(j\) at each point of \(S\).
-  When \(\lvert S\rvert=2\) a shared label is a \emph{wire}.
+  Write \(\GHZ_S(r)=\GHZ_S(\{1,\dots,r\})\) for an integer \(r\ge1\).
+  It is the direct sum of \(r\) units on \(S\), after identifying
+  \((j,*)\) with \(j\) at each point of \(S\).  When \(\lvert S\rvert=2\)
+  a shared label is a \emph{wire}.
 \end{definition}
 
 For \(S=\{1,2\}\), use the labels \((1,1),(1,2),(2,*)\), in that
@@ -143,16 +163,21 @@ order, for both rows and columns on the right.  Then
 \]
 
 \begin{definition}\label{def:pushforward}
-  Let \(f\colon X\to Y\) be any map and \(T\) an \(X\)-tensor with
-  index sets \(B_x\).  The \emph{pushforward} \(f_*T\) is the
-  \(Y\)-tensor with the same entries, with indices grouped along
-  the fibers of \(f\).  For \(j=(j_x)_{x\in X}\) we have
+  Let \(f\colon X\to Y\) be a map and \(T\) an \(X\)-tensor with index
+  sets \(B_x\).  The \emph{pushforward} \(f_*T\) is the \(Y\)-tensor
+  with index sets
   \[
-    B'_y=\prod_{f(x)=y}B_x,\qquad
-    h_y=(j_x)_{f(x)=y},\qquad (f_*T)(h)=T(j).
+    B'_y=\prod_{x\in f^{-1}(y)}B_x\qquad(y\in Y)
   \]
-  No entries are summed.  Each \(B'_y\) is finite, and the nontrivial
-  points of \(f_*T\) are the images of the nontrivial points of \(T\).
+  and entries
+  \[
+    (f_*T)\bigl((j_x)_{x\in f^{-1}(y)}\bigr)_{y\in Y}=T\bigl((j_x)_{x\in X}\bigr).
+  \]
+  Thus \(f_*T\) has the same entries as \(T\), with the indices at the
+  points of each fiber \(f^{-1}(y)\) grouped into one index at \(y\); no
+  entries are summed.  Each \(B'_y\) is finite and nonempty, since all
+  but finitely many factors are \(\{*\}\), and the nontrivial points of
+  \(f_*T\) are the images of the nontrivial points of \(T\).
 \end{definition}
 
 An injection \(f\) renames each point \(x\) as \(f(x)\).
