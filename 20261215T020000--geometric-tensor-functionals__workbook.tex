@@ -16,6 +16,7 @@
 \theoremstyle{plain}
 \newtheorem{theorem}{Theorem}[section]
 \theoremstyle{remark}
+\newtheorem*{remark}{Remark}
 \newtheorem*{leanremark}{In the Lean formalization}
 
 \newcommand{\R}{\mathbb{R}}
@@ -46,49 +47,79 @@ Linear algebra over a field, including tensor products and matrix rank
 Let \(k\) be a field.  Index the basis of \(k^2\) by bits \(0,1\),
 and for bits \(a,b\) let \(c=(a+b)\bmod 2\).  Consider
 \[
-  T=\sum_{a,b}e_a\otimes e_b\in k^2\otimes k^2,
+  t=\sum_{a,b}e_a\otimes e_b\in k^2\otimes k^2,
   \qquad
-  T'=\sum_{a,b}e_a\otimes e_c\otimes e_b\in k^2\otimes k^2\otimes k^2 .
+  t'=\sum_{a,b}e_a\otimes e_c\otimes e_b\in k^2\otimes k^2\otimes k^2 .
 \]
 The linear map \(e_a\otimes e_b\mapsto e_a\otimes e_c\otimes e_b\)
-on \(k^2\otimes k^2\) takes \(T\) to \(T'\).  Is there a linear map
+on \(k^2\otimes k^2\) takes \(t\) to \(t'\).  Is there a linear map
 \(A:k^2\to k^2\otimes k^2\), acting on the first factor only, with
-\((A\otimes\mathrm{id})T=T'\)?
+\((A\otimes\mathrm{id})t=t'\)?
 Problem~\ref{pr:local-bits} answers this.
 
 \begin{definition}\label{def:placed}
-  A \emph{placed tensor} is a tensor
-  \(T\in\bigotimes_{a=1}^{b}k^{r_a}\), for an integer \(b\ge0\), with
-  a point \(x_a\in\R^2\) for each factor, or \emph{leg}, \(a\).
-  The dimensions \(r_a\) are positive integers, with standard basis
-  \((e_j)_{j=1}^{r_a}\) in leg \(a\).  For \(b=0\) the tensor product
-  is \(k\).  Write \(T;x\) for the tensor with placement
-  \(x=(x_1,\dots,x_b)\), or just \(T\) when the positions are
-  understood.  Scalar multiplication leaves the positions unchanged.
+  A \emph{placed tensor} over \(k\) consists of a family of index sets
+  \((B_x)_{x\in\R^2}\) and a function
+  \[
+    T\colon\prod_{x\in\R^2}B_x\longrightarrow k .
+  \]
+  Each \(B_x\) is finite and nonempty, and all but finitely many are
+  the fixed singleton \(\{*\}\).  We identify every singleton with
+  \(\{*\}\) by the unique bijection.  Call \(x\) \emph{trivial} if
+  \(\lvert B_x\rvert=1\) and \emph{nontrivial} otherwise.  Projection
+  identifies the domain of \(T\) with the finite product over the
+  nontrivial points.  If there are none, \(T\) is a scalar.  Scalar
+  multiplication leaves the sets \(B_x\) unchanged.
 
-  Two placed tensors are \emph{equivalent} if one is obtained from the
-  other by finitely many of the following moves: reordering the legs
-  together with their points; permuting the basis coordinates within one
-  leg; inserting or removing a \emph{trivial} leg \(k\) at any point, via
-  \(T\leftrightarrow T\otimes 1\); and grouping or ungrouping legs at one point.
-  Grouping replaces the legs by the tensor product of their spaces,
-  with basis indexed by tuples of their basis indices.  Ungrouping is
-  the reverse.
+  In the coordinate bases we regard \(T\) as a tensor in
+  \(\bigotimes_{x\in S}k^{B_x}\) for any finite \(S\) containing its
+  nontrivial points, with \(1\) at each trivial point of \(S\).
+  A \emph{local map} at \(x\) is a matrix \(B'_x\times B_x\to k\)
+  for a finite nonempty set \(B'_x\), acting from \(k^{B_x}\) to
+  \(k^{B'_x}\).  A \emph{restriction} applies the tensor product of
+  local maps at finitely many points and identities elsewhere.
 
-  A \emph{local map} is a \(k\)-linear map from the grouped space at
-  one point to \(k^s\) at the same point, for a positive integer \(s\).
-  A \emph{restriction} applies the tensor product of local maps at
-  finitely many points and identities elsewhere, inserting trivial
-  legs as needed.  The \emph{tensor product} \(T\otimes T'\) keeps
-  the legs of both tensors at their assigned points and groups them
-  at each point.
+  For \(T,U\) with index sets \(B_x,C_x\), the \emph{tensor product}
+  \(T\otimes U\) has index sets \(B_x\times C_x\) and entry
+  \(T(j)U(h)\) at \(((j_x,h_x))_x\), where \(j=(j_x)_x\) and \(h=(h_x)_x\).
+  For \(n\ge1\) the power \(T^{\otimes n}\) has index sets \(B_x^n\)
+  and entry \(\prod_{i=1}^{n}T(j^{(i)})\) at the tuple of \(n\)
+  indices \(j^{(1)},\dots,j^{(n)}\).  The zeroth power is the scalar \(1\).
+
+  A \emph{presentation by legs} consists of a finite set \(A\) of
+  legs, finite nonempty sets \(B_a\) for \(a\in A\), a placement
+  \(\pi\colon A\to\R^2\) and a function \(t\colon\prod_{a\in A}B_a\to k\).
+  Leg \(a\) has dimension \(\lvert B_a\rvert\).  The \emph{pushforward}
+  \(\pi_*t\) is the placed tensor obtained by grouping the indices
+  of \(j=(j_a)_{a\in A}\) at each point.
+  \[
+    B_x=\prod_{\pi(a)=x} B_a,\qquad
+    h_x=(j_a)_{\pi(a)=x},\qquad (\pi_*t)((h_x)_x)=t(j).
+  \]
+  An empty product of sets is a singleton.  We identify a one-factor
+  product with its factor.  Thus one leg at each nontrivial point
+  suffices to present any placed tensor.
 \end{definition}
 
+\begin{remark}[Comparison with {\cite[Section~4.1]{ERH}}]
+  The paper calls a tensor with legs and a placement a placed tensor,
+  and allows one to reorder the legs, permute the basis of a leg,
+  insert or remove legs of dimension one, and group the legs at a
+  point.  Two presentations are related by these operations and their
+  inverses exactly when their pushforwards agree up to bijections of
+  the sets \(B_x\).  The paper's functionals are unchanged by the
+  operations, so they are functions of the pushforward, which is our
+  placed tensor.  Legs enter only where they move separately, in the
+  movement bound and in joint convexity.
+\end{remark}
+
 \begin{problem}\label{pr:local-bits}
-  Let \(T,T'\) be as above, and write \(O=(0,0)\) and \(D=(1,0)\).  With all legs of \(T\) and \(T'\) at
-  \(O\), find a local map at \(O\) taking \(T\) to \(T'\), up to
-  ungrouping.  With the last leg of each at \(D\) and the others at
-  \(O\), no local maps at \(O\) and \(D\) take \(T\) to \(T'\).
+  Give \(t,t'\) above one leg per displayed factor \(k^2\).
+  Write \(O=(0,0)\) and \(D=(1,0)\).  Let \(\pi,\pi'\) place
+  all the legs at \(O\).  Find a local map at \(O\) taking \(\pi_*t\)
+  to \(\pi'_*t'\).  Let \(\rho,\rho'\) place the last leg of each at
+  \(D\) and the others at \(O\).  No local maps at \(O\) and \(D\)
+  take \(\rho_*t\) to \(\rho'_*t'\).
 \end{problem}
 
 A matrix \(M=(M_{ij})\) represents \(\sum_{i,j} M_{ij}e_i\otimes e_j\).
@@ -97,35 +128,42 @@ Place the row leg at \(O\) and the column leg at \(D\).
 Expanding \(\sum_{i,j} M_{ij}(Ae_i)\otimes(Be_j)\)
 shows that local maps \(A,B\) send \(M\) to \(AMB^{\mathsf{T}}\).  For
 \(M=\left(\begin{smallmatrix}1&1\\0&1\end{smallmatrix}\right)\),
-applying \((1\ \ 0)\) at \(O\) gives \(1\otimes(e_1+e_2)\).
-Removing the trivial leg at \(O\) leaves \(e_1+e_2\) at \(D\).
+applying \((1\ \ 0)\) at \(O\) leaves a singleton row index set and
+the vector \(e_1+e_2\) at \(D\).
 The tensor product of two copies of \(M\) has dimension \(4\) at each
-point and entry \(1\) at row \((1,2)\), column \((2,2)\).
+of \(O,D\) and entry \(1\) at row \((1,2)\), column \((2,2)\).
 
-The tensor \(e_1\otimes e_1\otimes e_1+e_2\otimes e_2\otimes e_2\)
-in \((k^2)^{\otimes3}\) can sit on three dots at \(O,D,(0,1)\).
-With the alternative placement \((O,D,D)\), grouping the last two
-legs gives one leg at \(D\) of dimension \(4\), with basis indexed
-by pairs in \(\{1,2\}^2\).
+For the three legs of
+\(t=e_1\otimes e_1\otimes e_1+e_2\otimes e_2\otimes e_2\)
+in \((k^2)^{\otimes 3}\), take placements \(\pi=(O,D,(0,1))\)
+and \(\rho=(O,D,D)\).  In \(\pi_*t\) each of the three points has
+index set \(\{1,2\}\).  In \(\rho_*t\) the index set at \(D\)
+is \(\{1,2\}^2\).
 
-\newpage
 \begin{definition}\label{def:directsum}
-  To form the \emph{direct sum on \(S\)} of a nonempty finite list
-  \(T_1,\dots,T_M\), choose a finite nonempty \(S\subseteq\R^2\)
-  containing all their points.  Group the legs of each summand and
-  \emph{pad it to \(S\)} by inserting a trivial leg \(k\) with vector
-  \(1\) at each missing point of \(S\).  At each point
-  take the direct sum of the resulting spaces in the order of the
-  list.  Embed each \(T_j\) using block \(j\) at every point, and add
-  the embedded tensors.  Write \(\bigoplus_S T_j\) for the result.
+  Let \(T_1,\dots,T_M\), \(M\ge1\), be placed tensors over \(k\),
+  with \(B_x^{(i)}\) the index set of \(T_i\) at \(x\).
+  Let \(S\subseteq\R^2\) be finite and nonempty
+  and contain every nontrivial point of every summand.  The
+  \emph{direct sum on \(S\)}, written \(\bigoplus_S T_i\), has index sets
+  \[
+    C_x=\begin{cases}
+      \coprod_{i=1}^{M} B_x^{(i)}, & x\in S,\\
+      \{*\}, & x\notin S.
+    \end{cases}
+  \]
+  At every \(x\in S\) each summand has its own block, with one index
+  if \(x\) is trivial for that summand.  On tuples in block \(i\)
+  at every point of \(S\), the entries are those of \(T_i\).
+  All other entries are zero.
 
-  The \emph{unit} is the scalar \(1\) with no legs.  For any finite
+  The \emph{unit} is the scalar \(1\).  For any finite
   nonempty \(S\subset\R^2\) and integer \(r\ge1\), the direct sum of
   \(r\) units on \(S\) is the \emph{shared label}
   \[
     \GHZ_S(r)=\sum_{j=1}^r\bigotimes_{x\in S}e_j,
   \]
-  with space \(k^r\) at each point.  When \(\lvert S\rvert=2\) this
+  with space \(k^r\) at each point of \(S\).  When \(\lvert S\rvert=2\) this
   is a \emph{wire}.
 \end{definition}
 
@@ -139,12 +177,16 @@ Two units give the vector \(e_1+e_2\) on \(\{O\}\) and the wire
 \(\GHZ_{\{O,D\}}(2)\), the two-by-two identity matrix, on \(\{O,D\}\).
 On \(\{O,D,(0,1)\}\) they give the three-leg example above.
 
+\begin{samepage}
 \begin{problem}\label{pr:wire-move}
-  Choose a leg of \(T\) of dimension \(r\) at \(x\) and a point \(y\ne x\).
-  Find a local map at \(x\), independent of the entries of \(T\), taking
-  \(T\otimes\GHZ_{\{x,y\}}(r)\) to \(T\) with only that leg moved to \(y\).
-  Allow ungrouping, reordering and removal of trivial legs.
+  Let \(\pi_*t\) be given by a presentation with legs \(A\).
+  Choose \(a\in A\) of dimension \(r\) at \(x=\pi(a)\), and let
+  \(\rho\) agree with \(\pi\) except that \(\rho(a)=y\ne x\).
+  Find a local map at \(x\), independent of the entries of \(t\), taking
+  \((\pi_*t)\otimes\GHZ_{\{x,y\}}(r)\) to \(\rho_*t\) up to
+  bijections of the index sets.
 \end{problem}
+\end{samepage}
 
 \section{Width}\label{sec:width}
 
@@ -231,7 +273,7 @@ the soft maximum of the summands' values with parameter \(W(S)\);
 for a pair of points this parameter is their distance by
 Problem~\ref{pr:width-segment}.  Under the full set of axioms below,
 what value does \(p\) assign to a shared label, and by how much can
-\(p(T)\) change when we move one leg of a nonzero tensor \(T\)?
+\(p(\pi_*t)\) change when we move one leg in a presentation with \(t\ne0\)?
 
 \begin{definition}\label{def:gtf}
   A \emph{geometric tensor functional over \(k\)} is a function \(p\)
@@ -239,14 +281,19 @@ what value does \(p\) assign to a shared label, and by how much can
   satisfying the following conditions.
   \begin{itemize}
   \item[(G1)] \(p(T)=-\infty\) if and only if \(T=0\).
-  \item[(G2)] \(p\) takes the same value on equivalent placed tensors.
+  \item[(G2)] Relabeling the index set at a point by a bijection leaves
+    \(p\) unchanged.
   \item[(G3)] \(p(T\otimes T')=p(T)+p(T')\).
   \item[(G4)] For each direct sum on \(S\),
     \(p(\bigoplus_S T_j)=\soft_{W(S)}(p(T_1),\dots,p(T_M))\).
   \item[(G5)] \(p(T')\le p(T)\) whenever \(T'\) is a restriction of \(T\).
-  \item[(G6)] For every \(a>0\), \(p(T;ax_1,\dots,ax_b)=a\,p(T;x_1,\dots,x_b)\).
+  \item[(G6)] For every \(a>0\), \(p(a_*T)=a\,p(T)\), where \(a_*T\)
+    moves \(B_x\) to \(ax\) for each \(x\), carrying the entries along.
   \end{itemize}
 \end{definition}
+
+Condition (G2) follows from (G5), since a bijection and its inverse
+act by local maps.
 
 In this section let \(p\) be any geometric tensor functional over \(k\).
 The unit has \(p(1)=0\) by (G1) and (G3).  Since \(W(\{O,D\})=1\)
@@ -254,16 +301,19 @@ by Problem~\ref{pr:width-segment}, two units summed on \(\{O,D\}\)
 have value \(\log 2\) by (G4).
 
 \begin{leanremark}
+  For a finite nonempty index type \(X\), a \texttt{Layout} on the
+  plane together with an array \(X\to k\) gives a placed tensor.
+  For a layout \(L\) on the legs and a placement \(f\), \texttt{L.map f}
+  with the same array gives the pushforward.
   For our tensors \texttt{ColdPrice} encodes Definition~\ref{def:gtf}
   with invariance under nonzero scalars explicit.  In Lean's version of
   (G4), at each fixed point of \(S\) the summands share an ambient
   index set, and the nonzero entries of different summands must use
   disjoint subsets of it.  For our direct sum, embed each summand in
-  its block at every point and set its entries outside that block to
-  zero.  The blocks use disjoint indices at each point.  Grouping and
-  padding to \(S\) preserve each summand's value by (G2).  Each padded
-  summand and its image are restrictions of each other by block
-  inclusion and projection, so they have the same value by (G5).
+  its block at every point of \(S\) and set its entries outside these
+  blocks to zero.  Each summand and its image are restrictions of each
+  other by block inclusion and projection, so they have the same value
+  by (G5).
   For nonempty finite sets the width \texttt{Flat.width} uses the
   Gaussian integral in Problem~\ref{pr:width-gaussian}
   \cite{OL}.
@@ -279,69 +329,70 @@ have value \(\log 2\) by (G4).
 \end{problem}
 
 \begin{problem}\label{pr:one-point}
-  For \(T\ne0\), \(p(T)\ge0\), with equality if all legs are at one point.
+  For \(T\ne0\), \(p(T)\ge0\), with equality if \(T\) has at most
+  one nontrivial point.
 \end{problem}
 
 \begin{problem}\label{pr:movement}
-  Let \(T\ne0\) have leg dimensions \(r_a\) and two tuples of
-  positions \(x=(x_a)_a\) and \(y=(y_a)_a\).  The movement bound
+  Let \(t\ne0\) have legs \(a\in A\) of dimensions \(r_a\).
+  For two placements \(\pi,\rho\colon A\to\R^2\), the movement bound
   \cite[(4.1)]{ERH} is
   \begin{equation}\label{eq:movement}
-    \lvert p(T;x)-p(T;y)\rvert
-    \le \sum_a \lvert x_a-y_a\rvert\log r_a .
+    \lvert p(\pi_*t)-p(\rho_*t)\rvert
+    \le \sum_{a\in A}\lvert\pi(a)-\rho(a)\rvert\log r_a .
   \end{equation}
 \end{problem}
 
+\begin{samepage}
 \begin{problem}\label{pr:folding}
-  Let \(T_1,\dots,T_M\), \(M\ge1\), have all legs in a finite nonempty
-  \(S\subseteq\R^2\).  After grouping and padding to \(S\), suppose the
-  spaces at each point have equal dimensions and fix a matching of their
-  bases.  Prove the \emph{folding bound} \cite[(4.2)]{ERH} for the sum
-  in these coordinates
+  Let \(T_1,\dots,T_M\), \(M\ge1\), have the same index sets \(B_x\).
+  Let \(S\subseteq\R^2\) be finite and nonempty and contain all their
+  nontrivial points.  Prove the \emph{folding bound} \cite[(4.2)]{ERH}
+  for their pointwise sum
   \[
     p\Bigl(\sum_{j=1}^{M}T_j\Bigr)
     \le \soft_{W(S)}(p(T_1),\dots,p(T_M))
     \le \max_j p(T_j)+W(S)\log M .
   \]
 \end{problem}
+\end{samepage}
 
 \section{The two-point model}\label{sec:two-points}
 
-What do the axioms give when the tensor is a matrix?  Remove trivial
-legs, group at each point and suppose at most two points remain.
-Pad to a pair of distinct points \(x,y\) if necessary and write \(M\)
-for the resulting matrix.  On these placements define the
-\emph{two-point model} by
+What do the axioms give when the tensor is a matrix?  Suppose all
+nontrivial points of \(T\) lie in a pair of distinct points \(x,y\).
+Write \(M\colon B_x\times B_y\to k\) for \(T\) in these coordinates.
+Define the \emph{two-point model} by
 \[
   p_2(0)=-\infty,\qquad p_2(M)=\lvert x-y\rvert\log\rank M
     \quad(M\ne0).
 \]
 For example, the \(2\times2\) identity at \(O,D\) has value
 \(\log 2\), and at \(O,2D\) it has value \(2\log 2\).
-In Problem~\ref{pr:local-bits} with the last legs at \(D\), the tensor
-\(T\) is a matrix of rank \(1\) and value \(0\), while grouping at
-\(O\) makes \(T'\) a \(4\times2\) matrix of rank \(2\) and value
-\(\log 2\).
+In Problem~\ref{pr:local-bits}, \(\rho_*t\) is a matrix of rank \(1\)
+and value \(0\), while \(\rho'_*t'\) is a \(4\times2\) matrix of
+rank \(2\) and value \(\log 2\).
 
-Condition (G1) holds by definition.  For (G2), after removing trivial
-legs the moves only reindex rows and columns up to transposition.
-If fewer than two points remain, every padding of a nonzero tensor gives rank one.
+Exchanging \(x,y\) transposes the matrix without changing its rank.
+With fewer than two nontrivial points, a nonzero tensor gives rank
+one for every choice of the pair.  Condition (G1) holds by definition,
+and (G2) holds because permuting rows or columns preserves rank.
 Dilation scales the distance and preserves the rank, giving (G6).
 
 \begin{problem}\label{pr:matrix-product}
-  Prove (G3)--(G5) for \(p_2\) when all inputs and outputs lie on
-  a common pair \(x,y\), up to trivial legs.  In (G4) allow any
-  nonempty \(S\subseteq\{x,y\}\) containing the summands' points,
-  even when some or all summands are zero.
+  Prove (G3)--(G5) for \(p_2\) when the nontrivial points of all
+  inputs and outputs lie in a common pair \(\{x,y\}\).  In (G4) allow
+  any nonempty \(S\subseteq\{x,y\}\) containing the summands'
+  nontrivial points, even when some or all summands are zero.
   The tensor product of identity matrices of sizes \(2\) and \(3\) at
   \(O,D\) has value \(\log 6\).
 \end{problem}
 
 \begin{theorem}\label{thm:two-points}
   Every geometric tensor functional \(p\) over \(k\) agrees with
-  \(p_2\) on placements with at most two points after removal of
-  trivial legs.  In particular, for a nonzero matrix \(M\) over \(k\)
-  placed at distinct points \(x,y\),
+  \(p_2\) on tensors with at most two nontrivial points.  In
+  particular, for a nonzero matrix \(M\) over \(k\) placed at
+  distinct points \(x,y\),
   \[
     p(M)=\lvert x-y\rvert\log\rank M.
   \]
@@ -389,18 +440,19 @@ For a placed tensor \(T\) over
 
 \section{Looking back}\label{sec:back}
 
-Recall equivalence and restriction of placed tensors, direct sums on
-\(S\), width, the soft maximum, and axioms (G1)--(G6).
+Recall presentations by legs, restrictions of placed tensors, direct
+sums on \(S\), width, the soft maximum, and axioms (G1)--(G6).
 Theorem~\ref{thm:two-points} gives the value on matrices.
 Attempt these problems without consulting the chapter.
 
 \begin{problem}\label{pr:back-movement}
   \emph{Reconstruct.}  Let \(p\) be a geometric tensor functional.
-  For a nonzero tensor \(T\) with leg dimensions \(r_a\), prove from
-  the axioms that any two placements \(x,y\) satisfy
+  For a nonzero tensor \(t\) with legs \(a\in A\) of dimensions \(r_a\),
+  prove from the axioms that any two placements \(\pi,\rho\colon A\to\R^2\)
+  satisfy
   \[
-    \lvert p(T;x)-p(T;y)\rvert
-    \le \sum_a \lvert x_a-y_a\rvert\log r_a .
+    \lvert p(\pi_*t)-p(\rho_*t)\rvert
+    \le \sum_{a\in A}\lvert\pi(a)-\rho(a)\rvert\log r_a .
   \]
   Where does the factor \(\log r_a\) enter?
 \end{problem}
@@ -418,8 +470,8 @@ Attempt these problems without consulting the chapter.
 
 \subsection*{\S\ref{sec:placed}}
 \begin{description}
-\item[\ref{pr:local-bits}] Write \(T=(e_0+e_1)\otimes(e_0+e_1)\) and
-  compare the coefficients of \(e_0\) and \(e_1\) in the last leg of \(T'\).
+\item[\ref{pr:local-bits}] Write \(t=(e_0+e_1)\otimes(e_0+e_1)\) and
+  compare the coefficients of \(e_0\) and \(e_1\) in the last leg of \(t'\).
 \item[\ref{pr:wire-move}] Expand in the basis of the chosen leg.
 \end{description}
 
