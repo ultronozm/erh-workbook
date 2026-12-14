@@ -1,0 +1,522 @@
+\documentclass[reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+\externaldocument[wu-]{20261214T010000--one-determinant-for-all-primes__workbook}
+\externaldocument[fr-]{20261215T010000--frobenius-classes-and-regular-data__workbook}
+\externaldocument[pf-]{20261215T060000--the-proof-from-four-statements__workbook}
+\externaldocument[ob-]{20261216T010000--one-band-for-all-dilations__workbook}
+\externaldocument[ef-]{20261216T030000--the-explicit-formula-for-a-frobenius-class__workbook}
+
+\newcounter{chap}
+\input{chapters}\chapnumber{20261216T020000}
+\renewcommand{\thesection}{\thechap.\arabic{section}}
+\numberwithin{equation}{section}
+
+\theoremstyle{definition}
+\newtheorem{problem}{Problem}[section]
+\newtheorem{definition}{Definition}[section]
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{fact}{Fact}[section]
+\theoremstyle{definition}
+\newtheorem{example}{Example}[section]
+\theoremstyle{remark}
+\newtheorem*{leanremark}{In the Lean formalization}
+\newcommand{\leansrc}[3]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1\#L#2}{#3}}
+\newcommand{\leanfile}[2]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}}
+
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Frob}{\operatorname{Frob}}
+\newcommand{\ord}{\operatorname{ord}}
+\setlength{\emergencystretch}{2em}
+
+\title{Weighted excess}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\refstepcounter{chap}\label{chap}
+
+\paragraph{Prerequisites.}
+Chapters~\ref{wu-chap} and~\ref{fr-chap}, orders of zeros
+(Section~\ref{pf-sec:cor}), integration and elementary complex analysis.
+As \(X\to\infty\), \emph{fixed} means independent of \(X\).
+Implied constants may depend on fixed choices and the comparison
+constants for \(m\), but not on the dilation \(\lambda\).
+
+\section{The weighted prime sum}\label{sec:target}
+
+For \(b>0\) and \(x\in\R\), Chapter~\ref{ob-chap} uses the values
+\(W_0(x+jb)\), \(j\in\Z\), as probabilities for choosing one of the
+translates \(x+jb\) in the proof of S1 (Theorem~\ref{fr-thm:S1}).
+Can a zero of a Dedekind zeta function give one such weight with an
+excess of primes throughout a band of dilations?
+
+Let \(K/\Q\) be finite Galois, \(G:=\operatorname{Gal}(K/\Q)\) and
+\(d:=\lvert G\rvert\).  For a conjugacy class \(C\subseteq G\) write
+\(F_C:=\mathbf{1}_C/\lvert C\rvert\).  For a rational prime \(p\)
+unramified in \(K\), write \(\Frob_p\) for any arithmetic Frobenius
+above \(p\), inducing \(x\mapsto x^p\) on the corresponding residue
+field (Definition~\ref{fr-def:frob}).
+
+\begin{definition}\label{def:weighted}
+  For \(X>1,\lambda>0\) and a compactly supported \(W\colon\R\to\R\),
+  the \emph{weighted prime sum} is
+  \[
+    \mathcal{S}_C(X,\lambda;W):=\sum_{p\ \mathrm{unramified}}w_p W(z_p),
+    \qquad z_p:=\log(\lambda p/X),
+  \]
+  where \(w_p:=d_p\log p\,F_C(\Frob_p)\) and \(d_p:=(p-1)/p^2\).
+\end{definition}
+
+\begin{example}\label{eg:weighted}
+  For \(K=\Q\), \(W=\mathbf{1}_{[0,\log 2]}\) and \(C=\{1\}\),
+  \(\mathcal{S}_C(2,1;W)=S_C(2,1;[1,2])=(\log 2)/4+(2\log 3)/9\)
+  by summing over \(2\le p\le4\) (Section~\ref{fr-sec:excess}).
+\end{example}
+
+Recall from Definition~\ref{fr-def:band} that a \emph{band} is a
+finite union of nondegenerate compact intervals in \((0,\infty)\).
+Its components are its maximal intervals.  Logarithmic lengths and
+gaps are ordinary lengths and gaps after taking logarithms.
+
+We prove the following lemma \cite[Lemma~3.5 and (3.9)]{ERH}.
+
+\begin{lemma}[Weighted excess]\label{lem:weighted}
+  Let \(K/\Q\) be finite Galois and let \(\rho_*\) be a zero of
+  \(\zeta_K\) with \(1/2+10\delta<\operatorname{Re}\rho_*<1\),
+  where \(0<\delta<10^{-3}\).  Let \(b>0\) and write
+  \(\xi:=\delta/1000\), \(E_X:=X^{-1/2+7\delta}\).
+  There is a conjugacy class \(C\) in \(G\) such that for every
+  positive real function \(m=m(X)\asymp X^{1/2-\delta}\) there are
+  constants \(0<c\le1\), \(\kappa,B_0>0\), \(X_0>1\) such that
+  for every real \(X\ge X_0\) there are
+  \begin{itemize}
+  \item a band \(\mathcal{R}\subseteq[m^{-\xi},m^{\xi}]\) satisfying
+    (R2) for \(\mathcal{R}\) and (R3) of Definition~\ref{fr-def:regular}
+    with \(c,\kappa\),
+  \item a weight \(W_0\colon\R\to[0,\infty)\) supported in
+    \([-(\xi/2)\log m,(\xi/2)\log m]\) with
+    \(\lvert W_0(x)-W_0(y)\rvert\le B_0\lvert x-y\rvert\) for all \(x,y\in\R\),
+  \end{itemize}
+  such that
+  \begin{equation}\label{eq:weighted}
+    \sum_{j\in\Z} W_0(x+jb)=1\quad(x\in\R),\qquad
+    \mathcal{S}_C(X,\lambda;W_0)\ge b/d+E_X\quad(\lambda\in\mathcal{R}).
+  \end{equation}
+\end{lemma}
+
+Recall that (R2) requires at most \(m^{\kappa}\) components, with
+ordinary lengths and gaps at least \(m^{-\kappa}\), and (R3) requires
+between \(c\log m\) and \(c^{-1}\log m\) components, with logarithmic
+lengths and gaps in \([c,c^{-1}]\).
+
+We first show that a sum over prime powers exceeds \(b/d\) by at
+least a positive constant times \(X^{-1/2+8\delta}\).
+Convolving the indicator of \([0,b]\) with a Gaussian
+makes the translates sum to one and suppresses the terms from zeros
+of large imaginary part.  We choose the variance to isolate one real
+zero or one conjugate pair.  Only then do we truncate the Gaussian
+and remove the higher powers.
+
+\section{The contribution of one zero}\label{sec:term}
+
+To choose the variance we need the size of each term in the sum
+over zeros.  How does it depend on the dilation?
+
+Write \(\mathcal{Z}_K\) for the set of distinct zeros of \(\zeta_K\)
+in the \emph{strip} \(0<\operatorname{Re}s<1\).  For \(\rho\) in the
+strip write \(m_K(\rho):=\ord_{\rho}\zeta_K\).
+As in Section~\ref{pf-sec:cor}, the order is the exponent of \(s-\rho\)
+after removing a holomorphic factor nonzero at \(\rho\).
+For \(V>0\) write \(\phi_V(x):=(2\pi V)^{-1/2}e^{-x^2/(2V)}\)
+for the centered Gaussian density of variance \(V\).
+Use the \emph{convolution} and \emph{transform} below when the integrals
+converge absolutely.
+\[
+  (F*D)(x):=\int_{\R} F(x-y)D(y)\,d y,\qquad
+  \widehat{W}(z):=\int_{\R}W(x)e^{zx}\,d x\quad(z\in\C).
+\]
+
+Chapter~\ref{ef-chap} proves the following input
+\cite[pp.~22--23, (3.6)--(3.8)]{ERH}.
+
+\begin{theorem}[Explicit formula]\label{thm:class-formula}
+  For any finite Galois \(K/\Q\) and each conjugacy class \(C\) in \(G\)
+  there are coefficients \(a_C(p^{\nu})\in[0,1]\) for all rational
+  primes \(p\) and integers \(\nu\ge1\), equal to
+  \(F_C(\Frob_p^{\nu})\) for unramified \(p\), and
+  \(r_C(\rho)\in\C\) for \(\rho\in\mathcal{Z}_K\).
+  Write
+  \[
+    P_C(W,t):=\sum_p\sum_{\nu\ge1}a_C(p^{\nu})\frac{\log p}{p^{\nu}}
+    W(\nu\log p-t)
+  \]
+  whenever the sum converges absolutely.  Let \(W\colon\R\to\C\)
+  be smooth of compact support or of the form \(\mathbf{1}_J*\phi_V\)
+  for a bounded interval \(J\) and \(V>0\).  For every \(t\in\R\),
+  both series in
+  \[
+    P_C(W,t)=\frac{\widehat{W}(0)}{d}
+    +\sum_{\rho\in\mathcal{Z}_K}r_C(\rho)\widehat{W}(\rho-1)e^{(\rho-1)t}
+    +R_C(W,t)
+  \]
+  converge absolutely, and
+  \[
+    \lvert R_C(W,t)\rvert\ll_K e^{-t}\lvert\widehat{W}(-1)\rvert
+    +e^{-3t/2}\int_{\R}(1+\lvert y\rvert)
+    \lvert\widehat{W}(-3/2+iy)\rvert\,d y.
+  \]
+  For every \(\rho\in\mathcal{Z}_K\) we have \(\overline{\rho}\in\mathcal{Z}_K\) and
+  \[
+    r_C(\overline{\rho})=\overline{r_C(\rho)},\qquad
+    \lvert r_C(\rho)\rvert\le m_K(\rho)/d,\qquad
+    r_{\{1\}}(\rho)=-m_K(\rho)/d.
+  \]
+  For real \(\rho\in\mathcal{Z}_K\),
+  \(\sum_C\lvert C\rvert r_C(\rho)=0\) and \(\max_C r_C(\rho)>0\).
+  For \(y\in\R\),
+  \[
+    \sum_{\substack{\rho\in\mathcal{Z}_K\\
+        \lvert\operatorname{Im}\rho-y\rvert\le1}}m_K(\rho)\ll_K\log(2+\lvert y\rvert).
+  \]
+\end{theorem}
+
+From now on fix \(K,\rho_*,\delta,b\) as in
+Lemma~\ref{lem:weighted}.  For \(X>1\) and \(\lambda>0\) write
+\(t:=\log X-\log\lambda\), so that \(z_p=\log p-t\), and
+\(w:=t/\log X\).  For fixed \(0<\omega<1/100\) write
+\[
+  W_{\mathrm{G}}:=\mathbf{1}_{[0,b]}*\phi_{\omega\log X},\qquad
+  I_b(z):=\int_0^b e^{zx}\,d x.
+\]
+
+\begin{problem}\label{pr:translates}
+  For any probability density \(D\) on \(\R\), show that
+  \(W:=\mathbf{1}_{[0,b]}*D\) has integral \(b\) and
+  \(\sum_{j\in\Z}W(x+jb)=1\) for every \(x\in\R\).
+  Why do shared endpoints cause no exception?
+\end{problem}
+
+\begin{problem}\label{pr:transform}
+  Prove that \(\widehat{\phi_V}(z)=e^{Vz^2/2}\) for \(V>0\), \(z\in\C\).
+  Deduce that
+  \[
+    \widehat{W_{\mathrm{G}}}(z)=I_b(z)e^{(\omega\log X)z^2/2},\qquad
+    I_b(0)=b,\quad I_b(z)=\frac{e^{bz}-1}{z}\quad(z\ne0).
+  \]
+  Show that \(I_b(\rho-1)\ne0\) for every \(\rho\in\mathcal{Z}_K\)
+  and is positive for real \(\rho\).
+\end{problem}
+
+\begin{problem}\label{pr:remainder}
+  For \(\lvert w-1\rvert<1/100\), show that the two terms bounding
+  \(\lvert R_C(W_{\mathrm{G}},t)\rvert\) are
+  \(O(X^{-0.99+\omega/2})\) and \(O(X^{-1.485+9\omega/8})\),
+  respectively, hence \(R_C(W_{\mathrm{G}},t)=O(X^{-0.9})\).
+\end{problem}
+
+\begin{problem}\label{pr:rate}
+  For \(\rho=\beta+i\gamma\in\mathcal{Z}_K\) with \(\beta,\gamma\in\R\) write
+  \[
+    f_{\rho}(w):=(\beta-1)w+
+    \frac{\omega}{2}\big((1-\beta)^2-\gamma^2\big).
+  \]
+  Show that the term of \(\rho\) in Theorem~\ref{thm:class-formula} for
+  \(W_{\mathrm{G}}\) is
+  \[
+    r_C(\rho)I_b(\rho-1)
+    \exp\big((\rho-1)t+\tfrac{1}{2}\omega(\log X)(\rho-1)^2\big)
+  \]
+  and has modulus \(\lvert r_C(\rho)I_b(\rho-1)\rvert X^{f_{\rho}(w)}\).
+\end{problem}
+
+\section{Choosing the variance}\label{sec:variance}
+
+To make one zero or conjugate pair determine the sign of
+\(P_C(W_{\mathrm{G}},t)-b/d\), we first separate the powers of \(X\)
+in Problem~\ref{pr:rate}.  Can we do so near \(w=1\) without assuming
+that any zero has largest real part?
+
+\begin{problem}\label{pr:variance}
+  Show that we can choose \(0<\omega<1/100\) with
+  \[
+    f_{\rho_*}(1)>-\tfrac{1}{2}+9\delta,\qquad
+    \frac{\xi^2(1/2-\delta)^2}{18\omega}>3
+  \]
+  such that \(f_{\rho}(1)=f_{\rho'}(1)\) for
+  \(\rho,\rho'\in\mathcal{Z}_K\) implies
+  \(\rho'=\rho\) or \(\rho'=\overline{\rho}\).
+  The second inequality will bound the mass lost in truncating the Gaussian.
+\end{problem}
+
+Fix such an \(\omega\).
+
+\begin{problem}\label{pr:maximum}
+  For \(\rho=\beta+i\gamma\in\mathcal{Z}_K\), \(\lvert w-1\rvert<1/100\) and \(\lvert\gamma\rvert\ge2\),
+  prove \(f_{\rho}(w)\le-\omega\gamma^2/4\).
+  Deduce that \(f_{\rho}(1)\) attains its maximum at some
+  \(\rho_0=\beta_0+i\gamma_0\) with \(\gamma_0\ge0\), and that for some
+  \(\eta>0\)
+  \[
+    f_{\rho}(1)\le f_{\rho_0}(1)-3\eta
+    \quad\big(\rho\in\mathcal{Z}_K\setminus\{\rho_0,\overline{\rho_0}\}\big).
+  \]
+\end{problem}
+
+Fix \(\rho_0,\eta\) as in Problem~\ref{pr:maximum} and write
+\(\epsilon:=\min(\delta,\eta)\).
+
+\begin{problem}\label{pr:gap}
+  For
+  \(\lvert w-1\rvert\le\epsilon\) show that
+  \[
+    f_{\rho_0}(w)\ge-\tfrac{1}{2}+8\delta,\qquad
+    f_{\rho}(w)\le f_{\rho_0}(w)-\eta
+    \quad\big(\rho\in\mathcal{Z}_K\setminus\{\rho_0,\overline{\rho_0}\}\big).
+  \]
+\end{problem}
+
+\begin{problem}\label{pr:sum}
+  Prove
+  \[
+    \sum_{\rho\in\mathcal{Z}_K}m_K(\rho)
+    \sup_{\lvert w-1\rvert\le\epsilon}e^{f_{\rho}(w)}<\infty.
+  \]
+  Deduce that for \(\lvert w-1\rvert\le\epsilon\) the terms of
+  Problem~\ref{pr:rate} outside \(\{\rho_0,\overline{\rho_0}\}\)
+  have sum of absolute values \(O(X^{f_{\rho_0}(w)-\eta})\).
+\end{problem}
+
+\section{The class and the dilations}\label{sec:sign}
+
+To obtain \eqref{eq:weighted} we need a positive contribution from
+\(\{\rho_0,\overline{\rho_0}\}\).  Which class \(C\) and which
+dilations give it?  First assume \(\lvert w-1\rvert\le\epsilon\).
+
+\begin{problem}\label{pr:real}
+  Suppose \(\gamma_0=0\).  Show that for some \(C\) the term of
+  \(\rho_0\) is a positive constant times \(X^{f_{\rho_0}(w)}\)
+  throughout this range.  Why would \(C=\{1\}\) give the wrong sign?
+\end{problem}
+
+\begin{problem}\label{pr:pair}
+  Suppose \(\gamma_0>0\).  Take \(C=\{1\}\) and write
+  \(A_0:=r_C(\rho_0)I_b(\rho_0-1)\).  Show that \(A_0\ne0\) and that
+  the terms of \(\rho_0\) and \(\overline{\rho_0}\) together give
+  \[
+    2\lvert A_0\rvert X^{f_{\rho_0}(w)}
+    \cos(\vartheta_X-\gamma_0\log\lambda),\qquad
+    \vartheta_X:=\arg A_0+\gamma_0(1+\omega(\beta_0-1))\log X.
+  \]
+\end{problem}
+
+Keep the class \(C\) chosen in each case.  Now let
+\(m=m(X)\asymp X^{1/2-\delta}\) be any positive real function.
+To have both \(\lambda\in[m^{-\xi},m^{\xi}]\) and
+\(\lvert w-1\rvert\le\epsilon\), restrict to
+\[
+  \lvert\log\lambda\rvert\le s_0,\qquad
+  s_0:=\min(\xi\log m,\epsilon\log X).
+\]
+For \(\gamma_0=0\) take the
+intervals \([2j,2j+1]\), \(j\in\Z\).  For \(\gamma_0>0\) take the
+components of \(\{x\in\R:\cos(\vartheta_X-\gamma_0 x)\ge1/2\}\).
+In both cases let \(\mathcal{R}\) consist of the \(e^x\) for which
+\(x\) belongs to one of these intervals lying wholly in \([-s_0,s_0]\).
+
+\begin{problem}\label{pr:spacing}
+  In the nonreal case show that the intervals have length
+  \(2\pi/(3\gamma_0)\) and gaps \(4\pi/(3\gamma_0)\).
+  In both cases prove \(s_0\asymp\log m\) and deduce that
+  \(\mathcal{R}\) satisfies (R2) and (R3) with \(\kappa=1\) and
+  some fixed \(0<c\le1\).
+\end{problem}
+
+\begin{problem}\label{pr:positive}
+  Prove that for some fixed \(c_0>0\), for all large \(X\) and
+  every \(\lambda\in\mathcal{R}\),
+  \[
+    P_C(W_{\mathrm{G}},t)-b/d\ge c_0 X^{f_{\rho_0}(w)}
+    \ge c_0 X^{-1/2+8\delta}.
+  \]
+\end{problem}
+
+\section{Truncation and the passage to primes}\label{sec:truncate}
+
+To pass from Problem~\ref{pr:positive} to \eqref{eq:weighted}, we
+truncate on the prime side of the explicit formula.  How much does
+the sum change when we cut off the Gaussian, restore its mass and
+pass from prime powers to primes?
+
+To preserve the translate identity of Problem~\ref{pr:translates}
+we truncate the density before convolution.  With \(V:=\omega\log X\)
+and \(R:=(\xi/3)\log m\), write for \(m>1\)
+\[
+  P_R:=\int_{-R}^R\phi_V(x)\,d x,\qquad
+  W_0:=\mathbf{1}_{[0,b]}*\frac{\mathbf{1}_{[-R,R]}\phi_V}{P_R}.
+\]
+
+\begin{problem}\label{pr:support}
+  Show that \(P_R\to1\), \(0\le W_0\le1\) and
+  \(\sum_{j\in\Z}W_0(x+jb)=1\) for every \(x\).
+  Show that for large \(X\)
+  \[
+    \operatorname{supp} W_0\subseteq[-R,b+R]\subseteq
+    [-(\xi/2)\log m,(\xi/2)\log m].
+  \]
+  Prove that \(2/(P_R\sqrt{2\pi V})\) is a Lipschitz constant for \(W_0\).
+\end{problem}
+
+For the truncation error and the contribution of higher powers
+we use Chebyshev's bound (Fact~\ref{wu-fact:chebyshev})
+\[
+  \theta(v):=\sum_{p\le v}\log p\le v\log 4\qquad(v\ge1).
+\]
+
+\begin{problem}\label{pr:powers}
+  Show that
+  \[
+    \sum_{\substack{p^{\nu}\le v\\ \nu\ge2}}\log p\ll\sqrt{v}
+    \quad(v\ge2),\qquad
+    \sum_{\substack{y\le\nu\log p\le y+b\\ \nu\ge1}}
+    a_C(p^{\nu})\frac{\log p}{p^{\nu}}\ll 1\quad(y\in\R).
+  \]
+\end{problem}
+
+\begin{problem}\label{pr:tail}
+  Show that
+  \[
+    \frac{R^2}{2V}=\left(\frac{\xi^2(1/2-\delta)^2}{18\omega}
+      +o(1)\right)\log X,\qquad 1-P_R\ll X^{-1}.
+  \]
+  By integrating the second sum in Problem~\ref{pr:powers}
+  with \(y=t+x\) against \(\phi_V(x)\) and against
+  \(\mathbf{1}_{[-R,R]}(x)\phi_V(x)/P_R\), prove
+  \(\lvert P_C(W_0,t)-P_C(W_{\mathrm{G}},t)\rvert\ll X^{-1}\)
+  for all \(t\in\R\).
+\end{problem}
+
+\begin{problem}\label{pr:higher}
+  For \(\lambda\in\mathcal{R}\) show that every term contributing
+  to \(P_C(W_0,t)\) has
+  \(Xm^{-2\xi}\le p^{\nu}\le Xm^{2\xi}\).
+  Deduce that the terms with \(\nu\ge2\) contribute
+  \(O(X^{-1/2}m^{\xi})=o(E_X)\).
+\end{problem}
+
+Only finitely many rational primes ramify in \(K\).
+Indeed, for each \(1\ne\sigma\in G\) choose
+\(a_{\sigma}\in\mathcal{O}_K\) moved by \(\sigma\), possible since
+\(\mathcal{O}_K\) spans \(K\) over \(\Q\) (Fact~\ref{fr-fact:norm}).
+If \(\sigma\) acts trivially on the residue field at a prime \(v\)
+of \(K\), then
+\(v\mid(\sigma(a_{\sigma})-a_{\sigma})\).
+At every \(v\) above a ramified prime some such \(\sigma\ne1\)
+acts trivially (Fact~\ref{fr-fact:unramified-local}), and each nonzero
+difference has only finitely many prime divisors.
+
+\begin{problem}\label{pr:first}
+  For \(\lambda\in\mathcal{R}\) show that the nonzero terms with \(\nu=1\)
+  in \(P_C(W_0,t)\) come from unramified primes for all large \(X\).
+  In \eqref{fr-eq:excess}, replacing \(d_p\) by \(1/p\) costs
+  \(O(X^{-1}m^{2\xi}\log X)\) in a regular family
+  (Problem~\ref{fr-pr:prime-weight-error}).  Show that replacing
+  \(1/p\) by \(d_p\) in the terms with \(\nu=1\) here changes the
+  sum by \(O(X^{-1}m^{2\xi})=o(E_X)\).
+  Deduce \eqref{eq:weighted} and complete the proof of
+  Lemma~\ref{lem:weighted}.
+\end{problem}
+
+\begin{leanremark}
+  In \cite{OL},
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Primes/Gaussian/Kernel.lean}{105}{\nolinkurl{Gaussian.weight}}
+  is \(W_{\mathrm{G}}\) at variance \(\omega\log X\), and
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Primes/Gaussian/Kernel.lean}{133}{\nolinkurl{weight_periodic_sum}}
+  bounds each finite subsum of \(\sum_{j\in\Z} W_{\mathrm{G}}(x+jb)\) by one.
+  For a finite set of complex numbers,
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Primes/Select/Dominance.lean}{51}{\nolinkurl{scores_tie}}
+  and
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Primes/Select/Dominance.lean}{74}{\nolinkurl{leading_score}}
+  separate the exponents \(f_{\rho}(w)\) up to conjugation by varying
+  \((\log\lambda)/\log X\) with \(\omega\) already chosen.
+  Problem~\ref{pr:variance} varies \(\omega\) at \(w=1\) for all strip zeros.
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall weighted excess (Lemma~\ref{lem:weighted}) and the explicit
+formula (Theorem~\ref{thm:class-formula}).
+Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-weighted}
+  \emph{Reconstruct.}  Starting from the explicit formula with its
+  coefficient bounds and zero count (Theorem~\ref{thm:class-formula}),
+  outline the proof of weighted excess.  How do we choose the variance,
+  the class, the dilation intervals and the support of the weight?
+\end{problem}
+
+\begin{problem}\label{pr:back-variance}
+  \emph{Vary it.}  Use a constant variance \(V>0\) in place of
+  \(\omega\log X\).  For \(\lambda=1\) and each fixed
+  \(\rho=\beta+i\gamma\in\mathcal{Z}_K\) with \(r_C(\rho)\ne0\),
+  write \(Z_{\rho}(X)\) for its term in the explicit formula.
+  Show that \(\log\lvert Z_{\rho}(X)\rvert/\log X\to\beta-1\).
+  For \(C=\{1\}\), if there is no rightmost zero, why can no fixed
+  zero or conjugate pair stay ahead of all the others by a positive
+  constant in these quotients?
+\end{problem}
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:term}}
+\begin{description}
+\item[\ref{pr:translates}] Tonelli's theorem.
+\item[\ref{pr:transform}] Polar coordinates, completion of the square and analytic continuation.
+\item[\ref{pr:remainder}] Gaussian decay on the vertical line.
+\end{description}
+
+\subsection*{\S\ref{sec:variance}}
+\begin{description}
+\item[\ref{pr:variance}] Affine functions of \(\omega\) and countability.
+\item[\ref{pr:maximum}] Finiteness in bounded ranges of ordinates.
+\item[\ref{pr:gap}] Differences of slopes.
+\item[\ref{pr:sum}] Unit intervals of ordinates.  Reserve one unit
+  of \(\log X\) for summability.
+\end{description}
+
+\subsection*{\S\ref{sec:sign}}
+\begin{description}
+\item[\ref{pr:pair}] The imaginary part of the exponent.
+\item[\ref{pr:spacing}] Periodicity and the mean value theorem.
+\end{description}
+
+\subsection*{\S\ref{sec:truncate}}
+\begin{description}
+\item[\ref{pr:support}] The integral over \([x-b,x]\).
+\item[\ref{pr:powers}] Separate the squares.
+\item[\ref{pr:tail}] A Gaussian tail bound and the integral of the absolute difference of the densities.
+\item[\ref{pr:higher}] Dyadic intervals.
+\item[\ref{pr:first}] Chebyshev's bound and dyadic intervals.
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-weighted}] Separate the powers of \(X\), choose the sign,
+  then estimate the losses on the prime side.
+\item[\ref{pr:back-variance}] Separate the constant factors from the
+  power of \(X\), then compare two real parts.
+\end{description}
+
+\begin{thebibliography}{ERH}
+\bibitem[ERH]{ERH} OpenAI, \emph{The extended Riemann hypothesis for Dedekind zeta functions}, preprint, 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[OL]{OL} OpenAI, Lean formalization accompanying [ERH], \url{https://github.com/openai/math/tree/0a7d702/lean}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,549 @@
+\documentclass[reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+\externaldocument[pf-]{20261215T060000--the-proof-from-four-statements__workbook}
+\externaldocument[fr-]{20261215T010000--frobenius-classes-and-regular-data__workbook}
+\externaldocument[we-]{20261216T020000--weighted-excess__workbook}
+
+\newcounter{chap}
+\input{chapters}\chapnumber{20261216T030000}
+\renewcommand{\thesection}{\thechap.\arabic{section}}
+\numberwithin{equation}{section}
+
+\theoremstyle{definition}
+\newtheorem{problem}{Problem}[section]
+\newtheorem{definition}{Definition}[section]
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{fact}{Fact}[section]
+\theoremstyle{definition}
+\newtheorem{example}{Example}[section]
+\theoremstyle{remark}
+\newtheorem*{leanremark}{In the Lean formalization}
+\newcommand{\leansrc}[3]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1\#L#2}{#3}}
+\newcommand{\leanfile}[2]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}}
+
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\Res}{\operatorname{Res}}
+\newcommand{\Frob}{\operatorname{Frob}}
+\setlength{\emergencystretch}{2em}
+
+\title{The explicit formula for a Frobenius class}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\refstepcounter{chap}\label{chap}
+
+\paragraph{Prerequisites.}
+Frobenius and prime sums (Chapter~\ref{fr-chap}), the unconditional
+facts on Artin and Hecke functions in Section~\ref{pf-sec:cor},
+induced characters \cite[\S5.9]{Et}, Fourier inversion and complex analysis
+\cite[Ch.~5]{Fourier}, \cite[Chs.~3 and~6]{Complex}.  We fix the finite Galois
+extension \(K/\Q\).  Subscripts on \(O,\ll,\gg\) indicate the
+allowed dependence of constants.
+
+\section{The explicit formula}\label{sec:formula}
+
+Chapter~\ref{we-chap} uses a zero \(\rho_*\) of the Dedekind zeta
+function \(\zeta_K\) with \(1/2<\operatorname{Re}\rho_*<1\) to make a weighted
+prime sum exceed its main term.  With what coefficient does each
+zero in \(0<\operatorname{Re}s<1\) enter the explicit formula for
+a given Frobenius class?  For a real zero, can we choose the class
+to make the coefficient positive?
+
+Write \(G:=\operatorname{Gal}(K/\Q)\),
+\(d:=\lvert G\rvert\) and \(F_C:=\mathbf{1}_C/\lvert C\rvert\) for each
+conjugacy class \(C\) in \(G\) (Definition~\ref{fr-def:frob}).
+For each rational prime \(p\) choose a place \(v\mid p\).  Its stabilizer
+in \(G\) acts on \(\mathcal{O}_K/v\) through the full Galois group
+over \(\Z/p\).  Write \(I_v\) for the kernel, the \emph{inertia group},
+and choose a lift \(\sigma_v\) of \(x\mapsto x^p\) in the stabilizer.
+The places above \(p\) are conjugate and \(\lvert I_v\rvert\)
+is the ramification index at \(v\)
+(Fact~\ref{fr-fact:unramified-local}).  To use the full Artin Euler
+products we include powers of ramified primes.
+
+\begin{definition}[Series for a class]\label{def:class-series}
+  For integers \(\nu\ge1\) and \(\operatorname{Re}s>1\) write
+  \[
+    a_C(p^{\nu}):=\frac{1}{\lvert I_v\rvert}
+    \sum_{\iota\in I_v}F_C(\sigma_v^{\nu}\iota),\qquad
+    D_C(s):=\sum_p\sum_{\nu\ge1}a_C(p^{\nu})(\log p)p^{-\nu s}.
+  \]
+\end{definition}
+
+\begin{problem}\label{pr:inertia}
+  Show that \(a_C(p^{\nu})\) is independent of the choices, lies in
+  \([0,1]\) and equals \(F_C(\Frob_p^{\nu})\) for unramified \(p\),
+  where \(\Frob_p\) is any arithmetic Frobenius above \(p\).
+  Deduce absolute convergence of \(D_C\) for \(\operatorname{Re}s>1\).
+  In Example~\ref{fr-eg:frob-gauss}, \(K=\Q(i)\), \(\Frob_3\) is
+  complex conjugation and \(\Frob_5=1\).  For the nonidentity class
+  verify \((a_C(3),a_C(9),a_C(5),a_C(2))=(1,0,0,1/2)\).
+\end{problem}
+
+\begin{definition}[Test functions]\label{def:weights}
+  A \emph{test function} \(W\colon\R\to\C\) is smooth of compact
+  support or has the form
+  \[
+    W(x)=(\mathbf{1}_J*\phi_V)(x):=\int_J\phi_V(x-u)\,d u,\qquad
+    \phi_V(x):=\frac{e^{-x^2/(2V)}}{\sqrt{2\pi V}},
+  \]
+  with \(J\) a bounded interval and \(V>0\).  For \(z\in\C\) and
+  \(t\in\R\) write, whenever the expressions converge absolutely,
+  \[
+    \widehat{W}(z):=\int_{\R}W(x)e^{zx}\,d x,\qquad
+    P_C(W,t):=\sum_p\sum_{\nu\ge1}a_C(p^{\nu})\frac{\log p}{p^{\nu}}
+    W(\nu\log p-t).
+  \]
+\end{definition}
+
+\begin{example}\label{eg:mass}
+  For \(W=\mathbf{1}_{[0,2]}*\phi_1\), integration first in \(x\)
+  gives \(\widehat{W}(0)=2\) since
+  \(\int_{\R}\phi_1(x)\,d x=1\) \cite[Ch.~5, Theorem~1.4]{Fourier}.
+\end{example}
+
+Write \(\mathcal{Z}_K\) for the set of distinct zeros of \(\zeta_K\)
+in the \emph{strip} \(0<\operatorname{Re}s<1\).  For \(\rho\) in the
+strip write \(m_K(\rho):=\ord_{\rho}\zeta_K\).  As in
+Section~\ref{pf-sec:cor}, \(\ord_{\rho}f\) is the exponent of
+\(s-\rho\) in a nonzero meromorphic germ after removing a
+holomorphic factor nonzero at \(\rho\).
+
+We prove the formula used in Chapter~\ref{we-chap}
+\cite[(3.6)--(3.8)]{ERH} by expressing \(D_C\) in terms of Hecke
+functions and moving the line of integration in Fourier inversion.
+
+\begin{theorem}[Explicit formula]\label{thm:class-formula}
+  For each conjugacy class \(C\) of \(G\), \(D_C\) continues
+  meromorphically to \(\C\).
+  Write \(r_C(\rho):=\Res_{s=\rho}D_C(s)\), zero at a regular point.
+  For every test function \(W\) and \(t\in\R\), with both series
+  absolutely convergent,
+  \begin{align}
+    P_C(W,t)&=\frac{\widehat{W}(0)}{d}+
+              \sum_{\rho\in\mathcal{Z}_K}r_C(\rho)\widehat{W}(\rho-1)e^{(\rho-1)t}
+              +R_C(W,t),\label{eq:formula}\\
+    \lvert R_C(W,t)\rvert&\ll_K e^{-t}\lvert\widehat{W}(-1)\rvert
+                           +e^{-3t/2}\int_{\R}(1+\lvert y\rvert)
+                           \lvert\widehat{W}(-3/2+iy)\rvert\,d y.\nonumber
+  \end{align}
+  For \(\rho\in\mathcal{Z}_K\),
+  \[
+    r_C(\overline{\rho})=\overline{r_C(\rho)},\qquad
+    \lvert r_C(\rho)\rvert\le m_K(\rho)/d,\qquad
+    r_{\{1\}}(\rho)=-m_K(\rho)/d.
+  \]
+  For real \(\rho\in\mathcal{Z}_K\) we have
+  \(\sum_C\lvert C\rvert r_C(\rho)=0\) and \(\max_C r_C(\rho)>0\).
+  For \(y\in\R\),
+  \[
+    \sum_{\substack{\rho\in\mathcal{Z}_K\\
+        \lvert\operatorname{Im}\rho-y\rvert\le1}}m_K(\rho)
+    \ll_K\log(2+\lvert y\rvert).
+  \]
+\end{theorem}
+
+\section{Reduction to a cyclic extension}\label{sec:cyclic}
+
+To compute the residues we need a continuation of \(D_C\).
+Which Hecke functions suffice?  Choose \(\tau\in C\) and write
+\(U:=\langle\tau\rangle\), \(K^U\) for its fixed field and
+\(\widehat{U}:=\operatorname{Hom}(U,\C^{\times})\).
+For \(\chi\in\widehat{U}\) the character induced from \(U\) to \(G\)
+is given by \cite[Theorem~5.9.1 and Remark~5.9.2]{Et}
+\[
+  (\operatorname{Ind}_U^G\chi)(\sigma)=
+  \frac{1}{\lvert U\rvert}\sum_{\substack{x\in G\\ x^{-1}\sigma x\in U}}
+  \chi(x^{-1}\sigma x)\qquad(\sigma\in G).
+\]
+
+\begin{problem}\label{pr:induce}
+  Show that \(\sum_{\chi\in\widehat{U}}\overline{\chi(\tau)}\chi
+  =\lvert U\rvert\mathbf{1}_{\{\tau\}}\) on \(U\), and that omitting
+  the bar selects \(\tau^{-1}\).  Deduce
+  \[
+    F_C=\frac{1}{d}\sum_{\chi\in\widehat{U}}\overline{\chi(\tau)}
+    \operatorname{Ind}_U^G\chi .
+  \]
+  Check that for the transpositions in \(S_3\) the nonzero value
+  is \(2/6=1/3\).
+\end{problem}
+
+Let \(\varrho\) be a finite-dimensional complex representation of \(G\)
+on \(V_{\psi}\) with character \(\psi\).  Write \(V_{\psi}^{I_v}\)
+for the subspace fixed by \(I_v\).  By Definition~\ref{pf-def:artin}
+and Fact~\ref{pf-fact:artin-product}, for \(\operatorname{Re}s>1\)
+the following product converges absolutely and is nonzero.
+\[
+  L(s,\psi,K/\Q)=\prod_p\det(1-p^{-s}\varrho(\sigma_v)
+  \mid V_{\psi}^{I_v})^{-1}.
+\]
+
+\begin{problem}\label{pr:trace}
+  Show that \(\varrho(\sigma_v)\) preserves \(V_{\psi}^{I_v}\) and
+  \[
+    \operatorname{tr}(\varrho(\sigma_v)^{\nu}\mid V_{\psi}^{I_v})
+    =\frac{1}{\lvert I_v\rvert}\sum_{\iota\in I_v}\psi(\sigma_v^{\nu}\iota).
+  \]
+\end{problem}
+
+\begin{problem}\label{pr:log-derivative}
+  Show that \(-L'/L(s,\psi,K/\Q)\) has an absolutely convergent
+  Dirichlet series for \(\operatorname{Re}s>1\), supported on prime
+  powers, with coefficient at \(p^{\nu}\) equal to \(\log p\) times
+  the trace in Problem~\ref{pr:trace}.
+\end{problem}
+
+Write \(L_{\chi}(s):=L(s,\chi,K/K^U)\) for \(\chi\in\widehat{U}\).
+By Artin formalism and abelian factorization
+(Facts~\ref{pf-fact:artin} and~\ref{pf-fact:hecke}),
+\[
+  L(s,\operatorname{Ind}_U^G\chi,K/\Q)=
+  L_{\chi}(s)\quad(\operatorname{Re}s>1),\qquad
+  \zeta_K=\prod_{\chi\in\widehat{U}}L_{\chi}.
+\]
+Each \(L_{\chi}\) is a primitive Hecke function, meromorphic on
+\(\C\) and holomorphic in the strip.  For the trivial character it
+is \(\zeta_{K^U}\).
+
+\begin{problem}\label{pr:cyclic}
+  Combine Problems~\ref{pr:induce}--\ref{pr:log-derivative} to
+  express \(D_C\) as a sum of logarithmic derivatives of the
+  \(L_{\chi}\), with coefficient \(-\overline{\chi(\tau)}/d\)
+  even when ramified factors are retained.
+\end{problem}
+
+Problem~\ref{pr:cyclic} proves Deuring's reduction in our normalization
+\cite[(3.1)--(3.6) and Lemma~4.1]{LO}, \cite[p.~22]{ERH}.
+
+\begin{lemma}\label{lem:cyclic-series}
+  For \(\tau\in C\) and \(U=\langle\tau\rangle\) the meromorphic
+  continuation is
+  \[
+    D_C(s)=-\frac{1}{d}\sum_{\chi\in\widehat{U}}
+    \overline{\chi(\tau)}\frac{L_{\chi}'}{L_{\chi}}(s).
+  \]
+\end{lemma}
+
+\section{Poles and signs}\label{sec:signs}
+
+For the zero sum in \eqref{eq:formula} we need a bound at every
+zero and a choice of sign at a real zero.  What does summing over
+the classes tell us about the signs?
+
+\begin{fact}[Completion]\label{fact:completion}
+  For \(U,\chi\) as in Section~\ref{sec:cyclic}, write \(e_{\chi}:=1\)
+  for trivial \(\chi\) and \(e_{\chi}:=0\) otherwise.  There are
+  \(A_{\chi}>0\) and nonnegative integers \(a_{\chi},b_{\chi}\)
+  summing to \([K^U:\Q]\) such that, with
+  \(\Gamma_{\R}(s):=\pi^{-s/2}\Gamma(s/2)\), the function
+  \[
+    [s(s-1)]^{e_{\chi}}A_{\chi}^{s/2}
+    \Gamma_{\R}(s)^{a_{\chi}}\Gamma_{\R}(s+1)^{b_{\chi}}L_{\chi}(s)
+  \]
+  is entire with zeros only in the strip
+  \cite[(5.4)--(5.8) and text following (5.8)]{LO}.
+  Here \(\Gamma\) has no zeros and has simple poles precisely at
+  the nonpositive integers \cite[Ch.~6, Theorem~1.6(i)]{Complex}.
+\end{fact}
+
+\begin{problem}\label{pr:residues}
+  Show that in \(\operatorname{Re}s\ge-1/2\) the only possible poles
+  of \(D_C\) are simple and lie in \(\{0,1\}\cup\mathcal{Z}_K\).
+  Show that the residue at \(1\) is \(1/d\), the residue at \(0\)
+  is \(O_K(1)\) and for \(\rho\in\mathcal{Z}_K\)
+  \begin{equation}\label{eq:residues}
+    r_C(\rho)=-\frac{1}{d}\sum_{\chi\in\widehat{U}}
+    \overline{\chi(\tau)}\ord_{\rho}L_{\chi}.
+  \end{equation}
+\end{problem}
+
+\begin{problem}\label{pr:order-bound}
+  For \(\rho\in\mathcal{Z}_K\), show that the orders in
+  \eqref{eq:residues} are nonnegative and sum to \(m_K(\rho)\).
+  Deduce \(\lvert r_C(\rho)\rvert\le m_K(\rho)/d\) and
+  \(r_{\{1\}}(\rho)=-m_K(\rho)/d\).
+\end{problem}
+
+\begin{problem}\label{pr:all-classes}
+  Show that \(\overline{\rho}\in\mathcal{Z}_K\) and
+  \(r_C(\overline{\rho})=\overline{r_C(\rho)}\) for
+  \(\rho\in\mathcal{Z}_K\).  Prove the identities
+  \[
+    \sum_C\lvert C\rvert a_C(p^{\nu})=1,\qquad
+    \sum_C\lvert C\rvert D_C=-\zeta_{\Q}'/\zeta_{\Q}
+  \]
+  for every prime power and as meromorphic functions, respectively.
+\end{problem}
+
+\begin{problem}\label{pr:alternating}
+  Show that \(\sum_{j\ge1}((2j-1)^{-s}-(2j)^{-s})\) converges locally
+  uniformly on \(\operatorname{Re}s>0\) to
+  \((1-2^{1-s})\zeta_{\Q}(s)\), with the singularity at \(1\)
+  removed.  Deduce \(\zeta_{\Q}(x)<0\) for \(0<x<1\).
+\end{problem}
+
+\begin{problem}\label{pr:positive}
+  Let \(\rho\in\mathcal{Z}_K\) be real.  Show that
+  \(\sum_C\lvert C\rvert r_C(\rho)=0\) and \(\max_C r_C(\rho)>0\).
+  In degree two the nonidentity class has residue \(m_K(\rho)/2\).
+\end{problem}
+
+\section{Moving the line of integration}\label{sec:shift}
+
+To obtain \eqref{eq:formula} we integrate \(D_C(1+z)\) against
+\(\widehat{W}(z)e^{zt}\).  What remains besides the main term and
+the sum over zeros when we move from \(\operatorname{Re}z=1\) to
+\(\operatorname{Re}z=-3/2\)?
+
+Write \(\int_{(a)}\) for upward integration on
+\(\operatorname{Re}z=a\).  For a smooth function \(f\) on \(\R\)
+whose derivatives of all orders, including zero, decay faster than
+every inverse power at both ends, Fourier inversion gives
+\cite[Ch.~5, Theorem~1.9]{Fourier}
+\[
+  f(x)=\int_{(0)}\widehat{f}(z)e^{-zx}\,\frac{d z}{2\pi i},
+  \qquad \widehat{f}(z):=\int_{\R}f(x)e^{zx}\,d x
+  \quad(\operatorname{Re}z=0).
+\]
+
+\begin{problem}\label{pr:invert}
+  Show that \(\widehat{W}\) is entire and
+  \(\widehat{W}(z)\ll_{W,N}(1+\lvert\operatorname{Im}z\rvert)^{-N}\)
+  on \(-3/2\le\operatorname{Re}z\le1\) for each integer \(N\ge0\).
+  Apply inversion to \(e^x W(x)\) to obtain
+  \[
+    W(x)=\int_{(1)}\widehat{W}(z)e^{-zx}\,\frac{d z}{2\pi i}.
+  \]
+  Deduce, with absolute convergence,
+  \[
+    P_C(W,t)=\int_{(1)}D_C(1+z)\widehat{W}(z)e^{zt}\,\frac{d z}{2\pi i}.
+  \]
+\end{problem}
+
+\begin{fact}[Local estimates]\label{fact:local}
+  For each \(L_{\chi}\) of Section~\ref{sec:cyclic} and \(y\in\R\),
+  write \(Z_{\chi}(y)\) for the multiset of its strip zeros \(\rho\)
+  with \(\lvert\operatorname{Im}\rho-y\rvert\le1\), repeated according
+  to order.  The first bound holds for every \(y\) and the second for
+  \(s=\sigma+iy\), \(-1/2\le\sigma\le2\),
+  \(\lvert s\rvert\ge1/8\), \(s\ne1\), \(L_{\chi}(s)\ne0\)
+  \cite[Lemmas~5.4 and~5.6]{LO}
+  \[
+    \lvert Z_{\chi}(y)\rvert\ll_K\log(2+\lvert y\rvert),\qquad
+    \frac{L_{\chi}'}{L_{\chi}}(s)+\frac{e_{\chi}}{s-1}
+    -\sum_{\rho\in Z_{\chi}(y)}\frac{1}{s-\rho}
+    \ll_K\log(2+\lvert y\rvert).
+  \]
+\end{fact}
+
+\begin{problem}\label{pr:count}
+  Take \(U=\{1\}\) to prove the zero count of
+  Theorem~\ref{thm:class-formula}.  Deduce absolute convergence of
+  the zero sum in \eqref{eq:formula} for every \(W,t\).
+\end{problem}
+
+\begin{problem}\label{pr:heights}
+  For every sufficiently large integer \(n\), find
+  \(T_n\in[n,n+1]\) at distance \(\gg_K1/\log n\) from all imaginary
+  parts of zeros in \(\mathcal{Z}_K\).  Deduce that
+  \(D_C(\sigma\pm iT_n)\ll_K\log^2 n\) for \(-1/2\le\sigma\le2\).
+  For fixed \(W,t\), show that the integrals of
+  \(D_C(1+z)\widehat{W}(z)e^{zt}\) from \(-3/2\pm iT_n\)
+  to \(1\pm iT_n\) tend to zero.
+\end{problem}
+
+\begin{problem}\label{pr:left}
+  Show that \(D_C(-1/2+iy)\ll_K\log(2+\lvert y\rvert)\) for
+  \(y\in\R\).  Deduce that the integral of Problem~\ref{pr:invert}
+  on the line \(\operatorname{Re}z=-3/2\) is bounded in absolute
+  value by a constant depending only on \(K\) times the second
+  term in the bound for \(R_C\).
+\end{problem}
+
+For a meromorphic function on a neighborhood of a closed rectangle
+with no poles on its boundary, the positively oriented boundary
+integral divided by \(2\pi i\) equals the sum of the interior
+residues \cite[Ch.~3, Corollary~2.3]{Complex}.
+
+\begin{problem}\label{pr:shift}
+  Move the line in Problem~\ref{pr:invert} to
+  \(\operatorname{Re}z=-3/2\).  Prove \eqref{eq:formula} with
+  \(R_C(W,t)\) equal to the integral on the new line plus
+  \(e^{-t}\widehat{W}(-1)\Res_{s=0}D_C(s)\).  Check that the
+  asserted bound holds with the same constant for all \(W,t\).
+\end{problem}
+
+Problems~\ref{pr:residues}--\ref{pr:shift} together with
+Lemma~\ref{lem:cyclic-series} prove Theorem~\ref{thm:class-formula}.
+
+\section{The converse by averaging}\label{sec:converse}
+
+To test the threshold in \eqref{fr-eq:excess}, we prove the
+converse in \cite[Theorem~3.1, (3.1) and \S3.5]{ERH}.  Suppose
+every \(\rho\in\mathcal{Z}_K\) has real part \(1/2\).  Can the
+prime excess persist on an interval of dilations of fixed positive
+logarithmic length?
+
+Fix \(0<\delta<10^{-3}\) and \(\ell,b>0\).  Write \(\xi:=\delta/1000\)
+and let \(X\to\infty\) with \(m>0\), \(m\asymp X^{1/2-\delta}\)
+with fixed comparison constants.
+Let \(E,I\subseteq[m^{-\xi},m^{\xi}]\) be a measurable set and an
+interval, respectively.  Both may vary with \(X\).
+As in Definition~\ref{fr-def:band}, write
+\(\log E:=\{\log x:x\in E\}\) and \(\lvert E\rvert_{\log}:=\int_E d x/x\),
+and similarly for \(I\).  Assume \(\lvert I\rvert_{\log}=\ell\).
+For \(\lambda>0\) recall from Section~\ref{fr-sec:excess} the sum
+\[
+  S_C(X,\lambda;E):=\sum_{\substack{p\ \mathrm{unramified}\\
+      \lambda p/X\in E}}d_p\log p\,F_C(\Frob_p),
+  \qquad d_p:=\frac{p-1}{p^2}.
+\]
+Write \(u_0\) for the midpoint of \(\log I\).  Choose a nonnegative
+smooth \(\eta\) of integral one supported in \((-\ell/2,\ell/2)\),
+depending only on \(\ell\).  Averaging in the dilation gives a
+smooth test function without any assumption on the boundary of \(E\).
+
+\begin{problem}\label{pr:average}
+  With \(t(x):=\log X+x-u_0\), prove
+  \[
+    \int_{\R} S_C(X,e^u;E)\eta(u-u_0)\,d u
+    =\int_{\log E}\sum_{p\ \mathrm{unramified}}
+    d_p\log p\,F_C(\Frob_p)\eta(t(x)-\log p)\,d x.
+  \]
+\end{problem}
+
+\begin{problem}\label{pr:majorize}
+  Write \(W(x):=\eta(-x)\).  Use \(d_p\le1/p\) and
+  \(a_C(p^{\nu})\ge0\) to bound the inner sum in
+  Problem~\ref{pr:average} by \(P_C(W,t(x))\) for \(x\in\log E\).
+  Prove \(P_C(W,t)=1/d+O_{K,\ell}(e^{-t/2})\)
+  for \(t\ge0\).
+\end{problem}
+
+\begin{problem}\label{pr:converse}
+  Deduce
+  \[
+    \inf_{\lambda\in I}S_C(X,\lambda;E)
+    \le\lvert E\rvert_{\log}\bigl(1/d+O_{K,\ell}(X^{-1/2}m^{\xi})\bigr).
+  \]
+  If \(\lvert E\rvert_{\log}\le b\), show that the infimum is strictly
+  less than \(b/d+m^{-1+\xi}\) for all sufficiently large \(X\).
+  In a regular family (Definition~\ref{fr-def:regular}), take
+  \(b=\log q\), \(E=L^{\circ}\) and \(C\) the class of \(g^{-1}\).
+  By (R3) and (R4), \(\mathcal{R}\) contains such an interval for
+  some fixed \(\ell>0\) and \(\lvert L^{\circ}\rvert_{\log}\le\log q\).
+  Use \eqref{fr-eq:placeweight}, which identifies the place weight
+  with \(F_C(\Frob_p)\), to show that at every sufficiently large
+  scale \eqref{fr-eq:excess} fails for some \(\lambda\in\mathcal{R}\).
+\end{problem}
+
+\begin{leanremark}
+  In \cite{OL},
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Primes/FrobHecke.lean}{22}{\nolinkurl{frobAnalytic}}
+  gives the continuation in
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Primes/Dirichlet.lean}{31}{\nolinkurl{HasResidues}}
+  for the series \(\sum_p w_p p^{1-s}\) on \(\operatorname{Re}s>1/2\),
+  with \(w_p:=d_p\log p\,F_C(\Frob_p)\) at unramified primes and
+  zero otherwise.  For Gaussian smoothing,
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Primes/Gaussian/Proof.lean}{107}{\nolinkurl{Gaussian.explicit}}
+  proves the lower bound
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Primes/Gaussian/Spec.lean}{49}{\nolinkurl{Gaussian.Explicit}}
+  using a rectangle of fixed height and a finite sum over poles.
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall the reduction to a cyclic extension
+(Lemma~\ref{lem:cyclic-series}), the explicit formula
+(Theorem~\ref{thm:class-formula}) and the bound under the Riemann
+hypothesis for \(\zeta_K\) (Problem~\ref{pr:converse}).
+Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-class-formula}
+  \emph{Reconstruct.}  Starting from the cyclic reduction
+  (Lemma~\ref{lem:cyclic-series}), completion and the local estimates
+  (Facts~\ref{fact:completion} and~\ref{fact:local}), outline the
+  proof of the explicit formula, including the sign at a real zero.
+  You may look up the definitions of the series and test functions.
+\end{problem}
+
+\begin{problem}\label{pr:back-ramified}
+  \emph{Why this way?}  For \(K=\Q(i)\) and the nonidentity class,
+  show that omitting all powers of \(2\) subtracts
+  \((\log 2)/(2(2^s-1))\) from \(D_C(s)\).  Why does this introduce
+  poles at \(2\pi i j/\log 2\) for all nonzero \(j\in\Z\)?
+\end{problem}
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:formula}}
+\begin{description}
+\item[\ref{pr:inertia}] Conjugacy of cosets and factorization in \(\Z[i]\).
+\end{description}
+
+\subsection*{\S\ref{sec:cyclic}}
+\begin{description}
+\item[\ref{pr:induce}] A geometric sum and orbit--stabilizer.
+\item[\ref{pr:trace}] The projector obtained by averaging over inertia.
+\item[\ref{pr:log-derivative}] Eigenvalues of finite order.
+\item[\ref{pr:cyclic}] Linearity of the inertia average.
+\end{description}
+
+\subsection*{\S\ref{sec:signs}}
+\begin{description}
+\item[\ref{pr:residues}] Logarithmic derivatives of meromorphic germs.
+\item[\ref{pr:order-bound}] Abelian factorization.
+\item[\ref{pr:all-classes}] Real coefficients and the Euler product.
+\item[\ref{pr:alternating}] Integrate the derivative of \(x^{-s}\).
+\item[\ref{pr:positive}] The identity class.
+\end{description}
+
+\subsection*{\S\ref{sec:shift}}
+\begin{description}
+\item[\ref{pr:invert}] Integration by parts and Gaussian decay.
+\item[\ref{pr:count}] Unit intervals of ordinates.
+\item[\ref{pr:heights}] Total length of excluded intervals.
+\item[\ref{pr:left}] Distance to the strip.
+\item[\ref{pr:shift}] Rectangles with horizontal sides at \(\pm T_n\).
+\end{description}
+
+\subsection*{\S\ref{sec:converse}}
+\begin{description}
+\item[\ref{pr:average}] Translate by \(\log p-\log X\).
+\item[\ref{pr:majorize}] Absolute convergence at \(t=0\).
+\item[\ref{pr:converse}] Compare \(m\) with \(\sqrt{X}\).
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-class-formula}] Locate the poles, sum over classes,
+  then move the line at heights avoiding the zeros.
+\item[\ref{pr:back-ramified}] Sum the geometric series, then compare
+  the singularities with those of the full series.
+\end{description}
+
+\begin{thebibliography}{ERH}
+\bibitem[Et]{Et} P.~Etingof et al., \emph{Introduction to Representation Theory},
+  Student Mathematical Library 59, AMS, 2011.
+\bibitem[ERH]{ERH} OpenAI, \emph{The extended Riemann hypothesis for Dedekind zeta functions}, preprint, 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[OL]{OL} OpenAI, Lean formalization accompanying [ERH], \url{https://github.com/openai/math/tree/0a7d702/lean}.
+\bibitem[LO]{LO} J.~C.~Lagarias and A.~M.~Odlyzko,
+  \emph{Effective versions of the Chebotarev density theorem},
+  in \emph{Algebraic Number Fields} (A.~Fr\"ohlich, ed.),
+  Academic Press, London, 1977, 409--464.
+\bibitem[SS1]{Fourier} E.~M.~Stein and R.~Shakarchi, \emph{Fourier Analysis: An Introduction}, Princeton University Press, 2003.
+\bibitem[SS2]{Complex} E.~M.~Stein and R.~Shakarchi, \emph{Complex Analysis}, Princeton University Press, 2003.
+\end{thebibliography}
+\end{document}
