@@ -1,0 +1,404 @@
+\documentclass[reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+
+% Chapter number; \ref{chap} gives it.
+\newcounter{chap}
+\input{chapters}\chapnumber{20261215T015000}
+\renewcommand{\thesection}{\thechap.\arabic{section}}
+\numberwithin{equation}{section}
+
+\theoremstyle{definition}
+\newtheorem{problem}{Problem}[section]
+\newtheorem{definition}{Definition}[section]
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newtheorem*{leanremark}{In the Lean formalization}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\GHZ}{\mathrm{GHZ}}
+\newcommand{\soft}{\operatorname{soft}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\conv}{\operatorname{conv}}
+
+\setlength{\emergencystretch}{2em}
+
+\title{Tensors over a set}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\refstepcounter{chap}\label{chap}
+
+\paragraph{Prerequisites.}
+Linear algebra over a field, including tensor products and matrix rank
+\cite[Sections~10.4 and 11.1--11.2]{DF}, plane convex geometry
+\cite[Sections~1.1 and 1.7]{Sch}, and elementary integration.
+
+\section{Placed tensors}\label{sec:placed}
+
+We assign the factors of a tensor to points of a set and ask which
+tensors we can obtain by acting separately at each point.
+
+Let \(k\) be a field.  For a finite nonempty set \(B\) and \(j\in B\),
+write \(e_j\in k^B\) for the indicator of \(\{j\}\).  Index \(k^r\) by
+\(1,\dots,r\) unless otherwise specified.  In the opening example
+index \(k^2\) by bits \(0,1\).  For bits \(a,b\) write \(c=(a+b)\bmod 2\).
+Consider
+\[
+  t=\sum_{a,b}e_a\otimes e_b\in k^2\otimes k^2,
+  \qquad
+  t'=\sum_{a,b}e_a\otimes e_c\otimes e_b\in k^2\otimes k^2\otimes k^2 .
+\]
+Is there a linear map
+\(A:k^2\to k^2\otimes k^2\), acting on the first factor only, with
+\((A\otimes\mathrm{id})t=t'\)?
+
+Assign each factor to a point.  At each point allow an arbitrary
+linear map on the tensor product of the factors assigned there.
+
+\begin{definition}\label{def:xtensor}
+  Let \(X\) be a set.  An \emph{\(X\)-tensor} over \(k\) consists of
+  finite nonempty index sets \((B_x)_{x\in X}\), all but finitely many
+  equal to \(\{*\}\), and a function
+  \[
+    T\colon\prod_{x\in X}B_x\longrightarrow k .
+  \]
+  We call the elements of \(X\) \emph{points}.  A point \(x\) is
+  \emph{trivial} for \(T\) if \(\lvert B_x\rvert=1\) and
+  \emph{nontrivial} otherwise.  With no nontrivial points \(T\) is a
+  scalar.  For given index sets, \(0\) denotes the array with every
+  entry zero.  Scalar multiplication leaves the index sets unchanged.
+
+  Equality means equal index sets and equal arrays.  We suppress
+  canonical bijections between products.  We identify every singleton
+  (including the empty product) with \(\{*\}\), omit singleton factors,
+  identify a one-factor product with its factor and regroup products
+  by their coordinates.  Thus for any finite \(S\subseteq X\) containing
+  all nontrivial points we write
+  \[
+    T=\sum_{b\in\prod_{x\in S}B_x}T(b)\bigotimes_{x\in S}e_{b_x}
+      \in\bigotimes_{x\in S}k^{B_x}.
+  \]
+  We write \(\bigotimes_x\) for this finite tensor product and identify
+  \(e_{(i,j)}\) with \(e_i\otimes e_j\).  A matrix is a
+  \(\{1,2\}\)-tensor.  In the opening example \(t\) is a matrix and
+  \(t'\) is a \(\{1,2,3\}\)-tensor.
+
+  A \emph{local map} at \(x\) is a linear map \(k^{B_x}\to k^{B'_x}\)
+  replacing \(B_x\) by a finite nonempty set \(B'_x\).  For instance,
+  \(\phi\colon B_x\to B'_x\) gives \(e_b\mapsto e_{\phi(b)}\).
+  A \emph{restriction} applies the tensor product of local maps at
+  finitely many points and identities elsewhere.
+
+  Bijections \(\beta_x\colon B_x\to B'_x\), all but finitely many the identity,
+  give a \emph{relabeling} \(T\circ\beta^{-1}\), where
+  \(\beta=\prod_x\beta_x\).  The two tensors are restrictions of each
+  other by the local maps induced by the bijections and their inverses.
+  They need not be equal.  Swapping the indices of \((1,0)\) gives
+  \((0,1)\).
+
+  For \(X\)-tensors \(T,U\) with index sets \(B_x,C_x\), the
+  \emph{tensor product} \(T\otimes U\) has index sets \(B_x\times C_x\)
+  and entry \(T(j)U(h)\) at \(((j_x,h_x))_x\).
+  For \(n\ge1\) the product \(T^{\otimes n}\) of \(n\) copies has
+  index sets \(B_x^n\).  The zeroth power is the scalar \(1\).
+\end{definition}
+
+\begin{definition}\label{def:directsum}
+  Let \(T_1,\dots,T_M\), \(M\ge1\), be \(X\)-tensors over \(k\),
+  with \(B_x^{(i)}\) the index set of \(T_i\) at \(x\).
+  Let \(S\subseteq X\) be finite and nonempty
+  and contain every nontrivial point of every summand.  The
+  \emph{direct sum on \(S\)}, written \(\bigoplus_S T_i\), has index set
+  \(\{*\}\) outside \(S\).  At each \(x\in S\) take the disjoint union
+  of the blocks \(\{i\}\times B_x^{(i)}\), \(1\le i\le M\).
+  If \(x\) is trivial for \(T_i\), its block consists of \((i,*)\).
+  Embed each \(T_i\) by \(e_b\mapsto e_{(i,b)}\) at every \(x\in S\)
+  and add the images.
+
+  The \emph{unit} is the scalar \(1\).  For a finite nonempty
+  \(S\subseteq X\) and a finite nonempty set \(B\), the \emph{shared
+  label} with index set \(B\) at every point of \(S\) is
+  \[
+    \GHZ_S(B)=\sum_{b\in B}\bigotimes_{x\in S}e_b .
+  \]
+  Write \(\GHZ_S(r)=\GHZ_S(\{1,\dots,r\})\) for an integer \(r\ge1\);
+  it is the direct sum of \(r\) units on \(S\), identifying \((j,*)\)
+  with \(j\) at each point of \(S\).
+  When \(\lvert S\rvert=2\) a shared label is a \emph{wire}.
+\end{definition}
+
+For \(S=\{1,2\}\), use the labels \((1,1),(1,2),(2,*)\), in that
+order, for both rows and columns on the right.  Then
+\[
+  \begin{pmatrix}1&1\\0&1\end{pmatrix}
+  \oplus_S 1
+  =\begin{pmatrix}1&1&0\\0&1&0\\0&0&1\end{pmatrix}.
+\]
+
+\begin{definition}\label{def:pushforward}
+  Let \(f\colon X\to Y\) be any map and \(T\) an \(X\)-tensor with
+  index sets \(B_x\).  The \emph{pushforward} \(f_*T\) is the
+  \(Y\)-tensor with the same entries, with indices grouped along
+  the fibers of \(f\).  For \(j=(j_x)_{x\in X}\) we have
+  \[
+    B'_y=\prod_{f(x)=y}B_x,\qquad
+    h_y=(j_x)_{f(x)=y},\qquad (f_*T)(h)=T(j).
+  \]
+  No entries are summed.  Each \(B'_y\) is finite, and the nontrivial
+  points of \(f_*T\) are the images of the nontrivial points of \(T\).
+\end{definition}
+
+An injection \(f\) renames each point \(x\) as \(f(x)\).
+For arbitrary \(f\) and \(g\colon Y\to Z\), regrouping coordinates gives
+\((g\circ f)_*T=g_*(f_*T)\) and
+\(f_*(T\otimes U)=f_*T\otimes f_*U\) up to the canonical identifications.
+If \(T'\) is a restriction of \(T\), then \(f_*T'\) is a restriction
+of \(f_*T\).  Take the tensor product of the local maps in each fiber.
+
+For a direct sum as in Definition~\ref{def:directsum}, if \(f\) is
+injective on \(S\), then
+\[
+  f_*\Bigl(\bigoplus_S T_i\Bigr)=\bigoplus_{f(S)} f_*T_i .
+\]
+If \(S\) has two points and \(f\) sends both to one point, the two
+sides for \(1\oplus_S1\) are \((1,0,0,1)\) and \((1,1)\), respectively.
+For arbitrary \(f\), at each \(y\in f(S)\) write \(F=S\cap f^{-1}(y)\).
+Send the basis vector on the right indexed by \((i,(b_x)_{x\in F})\)
+to the one on the left indexed by \(((i,b_x))_{x\in F}\), where
+\(b_x\in B_x^{(i)}\).  The tensor product of these maps takes the
+right side to the left, since entries on the left with unequal summand
+indices in a fiber vanish.  For the reverse restriction, invert each
+assignment on its image and send the remaining basis vectors to zero.
+
+\begin{definition}\label{def:placed}
+  A \emph{placed tensor} is an \(\R^2\)-tensor.  We use \(A\) for a
+  finite set of \emph{legs}.  For an \(A\)-tensor \(t\) with index sets
+  \(B_a\), leg \(a\) has \emph{dimension} \(\lvert B_a\rvert\).
+  A \emph{placement} is a map \(\pi\colon A\to\R^2\).
+  The pair \((t,\pi)\) is a \emph{presentation} of \(\pi_*t\).
+  When the placement is clear we write \(t\) for \(\pi_*t\).
+\end{definition}
+
+Every placed tensor has a presentation with one leg at each nontrivial
+point.  Take \(A\) to be the set of these points, \(\pi\) the inclusion
+and \(t\) the same array with the singleton factors omitted.
+For any presentation \((t,\pi)\), a local map at \(x\) on \(\pi_*t\)
+can be any linear map from \(\bigotimes_{\pi(a)=x} k^{B_a}\) to
+\(k^{B'_x}\) for a finite nonempty set \(B'_x\).
+
+Write \(O=(0,0)\) and \(D=(1,0)\).
+
+\begin{problem}\label{pr:local-bits}
+  Give \(t,t'\) in the opening example one leg per factor \(k^2\).
+  With all legs at \(O\), find a local map taking \(t\) to \(t'\).
+  With the last leg of each at \(D\) and the others at \(O\), show
+  that even local maps at both points cannot do this.
+\end{problem}
+
+A matrix \(M=(M_{ij})\) represents \(\sum_{i,j} M_{ij}e_i\otimes e_j\).
+Place the row leg at \(O\) and the column leg at \(D\).
+Expanding \(\sum_{i,j} M_{ij}(Ae_i)\otimes(Be_j)\)
+shows that local maps \(A,B\) send \(M\) to \(AMB^{\mathsf{T}}\).  For
+\(M=\left(\begin{smallmatrix}1&1\\0&1\end{smallmatrix}\right)\),
+applying \((1\ \ 0)\) at \(O\) leaves a singleton row index set and
+the vector \(e_1+e_2\) at \(D\).
+Here \(M^{\otimes 0}=1\), and \(M^{\otimes 2}\) has four indices at
+each of \(O,D\) and entry \(M_{12}M_{22}=1\) at row \((1,2)\), column \((2,2)\).
+
+Two units summed on \(\{O\}\) give \(e_1+e_2\), and on \(\{O,D\}\)
+they give the identity matrix of size \(2\).  On \(\{O,D,(0,1)\}\)
+they give \(e_1\otimes e_1\otimes e_1+e_2\otimes e_2\otimes e_2\)
+with one leg at each point in the order shown.  Moving the last leg
+to \(D\) gives the index set \(\{1,2\}^2\) there.
+
+\begin{remark}[Comparison with {\cite[Section~4.1]{ERH}}]
+  The paper calls a presentation a placed tensor.  Reindexing the legs
+  by a bijection \(u\colon A\to A'\) and assigning \(u(a)\) to \(\pi(a)\)
+  preserves the pushforward up to relabeling.  The same holds if we insert
+  or remove legs of dimension one, group or ungroup legs at a point or
+  relabel indices.  Conversely, if two pushforwards agree up to
+  relabeling, remove all legs of dimension one from both presentations.
+  Group the remaining legs by point, indexing the new legs in both
+  presentations by the common set of nontrivial points.  The given
+  bijections now relabel the index sets of these grouped legs.
+  To move one leg separately we specify the presentation.
+\end{remark}
+
+\begin{samepage}
+\begin{problem}\label{pr:wire-move}
+  Let \(t\) be an \(A\)-tensor with index sets \(B_a\).  Let \(\pi,\rho\)
+  be placements agreeing except at leg \(a\), where \(x=\pi(a)\ne\rho(a)=y\).
+  Find a local map at \(x\), independent of the entries of \(t\),
+  taking \(\pi_*t\otimes\GHZ_{\{x,y\}}(B_a)\) to \(\rho_*t\).
+\end{problem}
+\end{samepage}
+
+\section{Width}\label{sec:width}
+
+Place nonzero matrices \(M_1,\dots,M_n\), \(n\ge1\), at the same pair
+of points a distance \(w>0\) apart.  Give every nonzero matrix \(M\)
+at this pair the value \(w\log\rank M\), with natural logarithms.
+If \(M_j\) has value \(c_j\), the block diagonal sum has value
+\(w\log\sum_j\exp(c_j/w)\), since its rank is \(\sum_j\rank M_j\).
+Given values \(c_j\) for the summands, how should we combine them for
+a direct sum on a finite set \(S\subset\R^2\) of more than two points?
+Following \cite[Section~4.2]{ERH}, we use the same formula with \(w\)
+replaced by the width \(W(S)\) defined below.  We will show that
+\(W(S)\) is half the perimeter of the convex hull of \(S\).
+
+\begin{definition}\label{def:width}
+  Write \(x\cdot P\) for the Euclidean inner product,
+  \(\lvert x\rvert=\sqrt{x\cdot x}\) for the norm, and \(\mu\) for
+  half arc length on the unit circle, of total mass \(\pi\).
+  Let \(S\subset\R^2\) be nonempty and compact throughout this section.
+  The \emph{support function} and \emph{width} are
+  \[
+    h_S(P)=\max_{x\in S}x\cdot P\quad(P\in\R^2),\qquad
+    W(S)=\int_{\lvert P\rvert=1}h_S(P)\,d\mu(P).
+  \]
+  Take \(-\infty\) as the least element
+  of \(\R\cup\{-\infty\}\).  Set \(\log 0=-\infty\),
+  \(\exp(-\infty)=0\), and \(w(-\infty)=(-\infty)/w=-\infty\)
+  for \(w>0\).  For \(c\in\R\cup\{-\infty\}\) set
+  \(c+(-\infty)=(-\infty)+c=-\infty\).
+
+  For \(w\ge0\) and a list \(c_1,\dots,c_M\in\R\cup\{-\infty\}\), \(M\ge1\),
+  the \emph{soft maximum} is
+  \[
+    \soft_w(c_1,\dots,c_M)=
+    \begin{cases}
+      w\log\displaystyle\sum_{j=1}^{M}\exp(c_j/w),&w>0,\\
+      \displaystyle\max_j c_j,&w=0.
+    \end{cases}
+  \]
+\end{definition}
+
+For \(S=\{O,D\}\), \(h_S(\cos\theta,\sin\theta)=\max(0,\cos\theta)\).
+Also \(W(\{O\})=0\).
+For \(w\ge0\) and real \(c\), \(\soft_w(c,c)=c+w\log 2\).  Thus
+\(\soft_1(0,0)=\log 2\) and \(\soft_0(0,0)=0\).
+
+\begin{problem}\label{pr:width-hull}
+  Write \(\conv S\) for the convex hull of \(S\) and \(S+z\) for
+  the translate of \(S\) by \(z\in\R^2\).  For instance,
+  \(\conv\{O,D\}=[O,D]\) and \(\{O,D\}+D=\{D,2D\}\).
+  Show that \(\conv S\) is compact and
+  \(W(\conv S)=W(S+z)=W(S)\).
+\end{problem}
+
+\begin{problem}\label{pr:width-segment}
+  For any \(x,y\in\R^2\), the width of \(\{x,y\}\), and of the
+  segment it spans, is \(\lvert x-y\rvert\).  In particular
+  \(W(\{O,D\})=1\).
+\end{problem}
+
+For a nonempty compact convex set \(C\) its perimeter is the
+supremum of the perimeters of convex polygons with vertices in \(C\).
+For this definition count a segment as a polygon of perimeter twice
+its length, and a point as one of perimeter \(0\).  For instance,
+\([O,D]\) has perimeter \(2\).
+
+\begin{problem}\label{pr:width-perimeter}
+  \begin{enumerate}
+  \item[(i)] For a convex polygon \(C\) with interior and edge vectors
+    \(v_i\), prove that \(\sum_i\lvert v_i\cdot P\rvert
+    =2(h_C(P)+h_C(-P))\) for unit \(P\).  Deduce that \(2W(C)\)
+    is its perimeter.  The triangle \(O,D,(0,1)\) has width \(1+1/\sqrt{2}\).
+  \item[(ii)] For \(C=\conv S\) and \(\varepsilon>0\), compactness gives
+    a finite \(F\subseteq C\) such that each point of \(C\) lies
+    within \(\varepsilon\) of some point of \(F\).
+    Show that \(0\le h_C-h_F\le\varepsilon\) on the unit circle.
+    Deduce that \(W(S)\) is half the perimeter of \(C\)
+    (Cauchy's perimeter formula), hence nonnegative.
+  \end{enumerate}
+\end{problem}
+
+\begin{problem}\label{pr:width-gaussian}
+  Let \(\gamma\) have density \((2\pi)^{-1}\exp(-\lvert z\rvert^2/2)\)
+  with respect to area at \(z\) in the plane.  Then
+  \[
+    \sqrt{2\pi}\,\mathbb{E}h_S(\gamma)=W(S),
+  \]
+  where \(\mathbb{E}\) denotes integration against that density.
+  For the unit segment the expectation is \(1/\sqrt{2\pi}\).
+\end{problem}
+
+\begin{leanremark}
+  For a set \(X\) of points and a finite nonempty set \(\Omega\),
+  a \texttt{Layout} \(L\) \cite{OL} specifies an equivalence relation
+  on \(\Omega\) at each \(x\in X\), with quotient \(B_x\).  Its
+  \texttt{separate} and \texttt{glue} axioms make the map
+  \(q\colon\Omega\to\prod_x B_x\), \(q(\omega)=([\omega]_x)_x\),
+  injective and surjective, respectively.  Thus only finitely many
+  \(B_x\) have size \(>1\), and \(T\colon\Omega\to k\) represents
+  the \(X\)-tensor \(T\circ q^{-1}\).  For \(f\colon X\to Y\), keep
+  the array on \(\Omega\).  In \texttt{Layout.map L f} two indices agree at
+  \(y\) exactly when they agree at every \(x\) with \(f(x)=y\).
+  Relabeling the resulting class of \(\omega\) at \(y\) by
+  \(([\omega]_x)_{f(x)=y}\) gives the pushforward.
+
+  For finite nonempty \(S\subset\R^2\), \texttt{Flat.width} uses the
+  Gaussian integral of Problem~\ref{pr:width-gaussian} to compute \(W(S)\).
+  The definition \texttt{soft} gives the soft maximum of
+  Definition~\ref{def:width}, with bottom element \(-\infty\).
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall \(X\)-tensors, direct sums, pushforwards and presentations by legs
+(Definitions~\ref{def:xtensor}--\ref{def:placed}), and width and the soft
+maximum (Definition~\ref{def:width}).
+Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-collinear-label}
+  \emph{Vary it.}  In the direct sum of two units on \(S=\{O,D\}\),
+  give each unit the value \(0\).  Show that \(\soft_{W(S)}(0,0)=\log 2\)
+  and that adjoining \(D/2\) to \(S\) leaves this value unchanged,
+  while adjoining \((0,1)\) instead gives \((1+1/\sqrt{2})\log 2\).
+  Where does the third point enter the calculation?
+\end{problem}
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:placed}}
+\begin{description}
+\item[\ref{pr:local-bits}] For the placement at \(O,D\), group the legs
+  at \(O\) into the row index of each matrix and compare ranks.
+\item[\ref{pr:wire-move}] Expand in the basis of the chosen leg.
+\end{description}
+
+\subsection*{\S\ref{sec:width}}
+\begin{description}
+\item[\ref{pr:width-hull}] Parametrize \(\conv S\) by convex combinations
+  of three points of \(S\), allowing repetitions and zero weights.
+  For translation, pair the changes in the support function at \(P\) and \(-P\).
+\item[\ref{pr:width-segment}] Translate one endpoint to \(O\).
+\item[\ref{pr:width-perimeter}] Project onto \(\R P\) and integrate the
+  number of projected edges covering \(sP\) with respect to \(s\).
+  In (ii) compare \(h_{\conv F}\) with \(h_C\).
+\item[\ref{pr:width-gaussian}] Use polar coordinates.
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-collinear-label}] Compare the convex hulls, then
+  express the soft maximum in terms of their perimeters.
+\end{description}
+
+\begin{thebibliography}{ERH}
+\bibitem[ERH]{ERH} OpenAI, \emph{The extended Riemann hypothesis for Dedekind zeta functions}, preprint, 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[OL]{OL} OpenAI, Lean formalization accompanying [ERH], \url{https://github.com/openai/math/tree/0a7d702/lean}.
+\bibitem[DF]{DF} D.~S.~Dummit and R.~M.~Foote, \emph{Abstract Algebra}, 3rd ed., Wiley, 2004.
+\bibitem[Sch]{Sch} R.~Schneider, \emph{Convex Bodies: The Brunn--Minkowski Theory}, 2nd expanded ed., Cambridge University Press, 2014.
+\end{thebibliography}
+
+\end{document}
