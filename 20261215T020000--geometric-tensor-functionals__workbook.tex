@@ -94,15 +94,16 @@ distance \(d\) apart.  How can we bound
 Let \(X\) be a set, \(T^{(1)},\dots,T^{(M)}\) a list of \(X\)-tensors over
 \(k\), \(M\ge1\), and \(S\subseteq X\) a finite nonempty set containing
 their supports.  For any \(f\colon X\to\R^2\), the block maps constructed
-after Definition~\ref{ts-def:pushforward} give restrictions in both
-directions.  Hence
+after Definition~\ref{ts-def:pushforward} make \(f_*(\bigoplus_S T^{(i)})\)
+and \(\bigoplus_{f(S)}f_*T^{(i)}\) restrictions of each other.  Hence
 \[
   p\Bigl(f_*\Bigl(\bigoplus_S T^{(i)}\Bigr)\Bigr)
   =p\Bigl(\bigoplus_{f(S)}f_*T^{(i)}\Bigr).
 \]
-Over a field, we may also replace a factor by a nonzero subspace
-if \(T\) lies in the resulting tensor product.  Inclusion and a linear
-projection give restrictions both ways.
+If a placed tensor \(T\) over \(k\) lies in the tensor product obtained
+by replacing one space \(V\) by a nonzero subspace \(U\), the resulting
+tensor has the same \(p\)-value.  Inclusion and a projection \(V\to U\)
+fixing \(U\) give restrictions both ways.
 
 \begin{leanremark}
   Over a ring \(R\) as in Chapter~\ref{ts-chap}, an array on
@@ -111,8 +112,10 @@ projection give restrictions both ways.
   Here \(S\) is finite and each \(B_x\) is finite and nonempty.
   Take the layout \(L\) of Section~\ref{ts-sec:width} with agreement at
   \(x\in S\) given by equality of the \(x\)-coordinates.  Off \(S\)
-  all indices agree.  Padding by \(1\) leaves this layout and the
-  coefficients unchanged up to bijection.
+  all indices agree.  Padding appends singleton coordinates.  Deleting
+  them gives a bijection preserving coefficients and agreement at each
+  point.  Over a field, \texttt{FlexPrice.val\_equiv} therefore gives
+  equal values before and after padding.
 
   Fix a \texttt{ColdPrice} \(P\) over the field \(k\) \cite{OL}.
   For a placed tensor \(T\) over \(k\) choose bases as above and let
@@ -121,27 +124,32 @@ projection give restrictions both ways.
   To see that this is independent of the bases, consider a restriction
   \(U\) of \(T\).  Take \(S\) to be the common finite set in the
   definition of this restriction, using the basis \(1\) at added points.
-  Let \(A_x\) be the matrices of the local maps in these bases,
-  with rows indexed by \(C_x\) and columns by \(B_x\).
+  Choose bases indexed by \(C_x\) for the spaces of \(U\), again using
+  \(1\) at padded points.  Let \(A_x\) be the matrix of the local map
+  at \(x\) in these bases, with rows indexed by \(C_x\) and columns by \(B_x\).
   The coefficients of \(U\) are
   \[
     u(j)=\sum_{i\in\Omega}t(i)\prod_{x\in S}A_x(j_x,i_x)
     \qquad\Bigl(j\in\prod_{x\in S}C_x\Bigr).
   \]
-  The kernel is a product of local factors.  Its absolute value for
-  the trivial valuation is at most one.  Thus \texttt{mono\_kernel} gives (G5), and applying
-  it in both directions gives (G2) and independence of the bases.
+  The coefficient \(K(i,j)=\prod_{x\in S}A_x(j_x,i_x)\) is a product
+  of functions of the individual pairs \((i_x,j_x)\), and
+  \(\lvert K(i,j)\rvert\le1\) for the trivial absolute value.
+  Thus \texttt{mono\_kernel} gives \(p(U)\le p(T)\), proving (G5).
+  For an isomorphism apply this also to its inverse to obtain (G2).
+  Taking the identity in two choices of bases gives independence of the bases.
 
   The fields \texttt{val\_eq\_bot}, \texttt{val\_tmul} and \texttt{hom}
-  give (G1), (G3) and (G6).  Here \texttt{FlexPrice.val\_equiv} allows
-  any bijection preserving coefficients and agreement at each point.
+  give (G1), (G3) and (G6).
   For (G3) pad both tensors to the union of their supports and use
   \((i,j)\mapsto((i_x,j_x))_x\) in the product bases.
   For (G6) transport the coordinate at \(x\) to \(ax\).
-  For (G4) pad the summands to \(S\) and embed each in the direct sum
-  by the block inclusions of Definition~\ref{ts-def:directsum}.
-  Projection takes it back, so its value is unchanged by (G5).  The resulting
-  arrays use disjoint blocks at each \(x\in S\) and their sum represents
+  For (G4), after padding to \(S\), write
+  \(U_i=(\bigotimes_{x\in S}\iota_{i,x})(T^{(i)})\) as in
+  Definition~\ref{ts-def:directsum}.  Projecting onto block \(i\) at
+  every point takes \(U_i\) back to \(T^{(i)}\), so (G5) gives
+  \(p(U_i)=p(T^{(i)})\).  The arrays of the \(U_i\) use disjoint
+  blocks at each \(x\in S\) and their sum represents
   the direct sum.  Hence \texttt{Price.direct} gives (G4).
 \end{leanremark}
 
@@ -231,9 +239,9 @@ Dilation multiplies the distance by \(a\) and preserves rank, giving (G6).
 \end{problem}
 
 For \(M\ne0\) write \(r=\rank M\) and let \(I_r\) be the identity
-matrix of size \(r\).  If \(M\) and \(I_r\) are restrictions of each
-other, so are their pushforwards by \(\iota\) (Section~\ref{ts-sec:placed}).
-Hence (G5) gives \(p(\iota_*M)=p(\iota_*I_r)\).
+matrix of size \(r\).  To get \(p(\iota_*M)=p(\iota_*I_r)\) by (G5),
+it suffices to show that \(M\) and \(I_r\) are restrictions of each
+other, since pushforward preserves restrictions (Section~\ref{ts-sec:placed}).
 Problems~\ref{pr:ghz-value} and~\ref{ts-pr:width-segment} give
 \(p(\iota_*I_r)=p(\GHZ_{\{x,y\}}(r))=\lvert x-y\rvert\log r\).
 \begin{theorem}\label{thm:two-points}
@@ -261,11 +269,12 @@ have values \(0,\log 2\), respectively.
 Let \(q\) be prime and write \(\F_q=\mathbb{Z}/q\).
 For a placed tensor \(T\) over \(\mathbb{Z}\), \emph{coefficient reduction}
 is base change \(\bar{T}:=T_{\F_q}\) along \(\mathbb{Z}\to\F_q\).
-In bases it reduces each coefficient modulo \(q\) and keeps every label.
-For the identity matrix with row labels
-\(0,1\) and column labels \(0,q\), does the rank drop on reducing
-coefficients modulo \(q\), or only when we then replace the two columns
-by their sum, labeled \(0\bmod q\)?
+In the induced bases the coefficients are reduced modulo \(q\) and
+the basis index sets stay the same.
+For the identity matrix over \(\mathbb{Z}\) with row labels \(0,1\) and
+column labels \(0,q\), compare its rank over \(\Q\) with its rank after
+reduction to \(\F_q\).  At which step does the rank drop if we then
+replace the two columns by their sum, labeled \(0\bmod q\)?
 
 \begin{problem}\label{pr:reduce-labels}
   Let \(H,J\) be any geometric tensor functionals over \(\Q,\F_q\),

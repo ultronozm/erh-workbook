@@ -8,6 +8,7 @@
 \externaldocument[gt-]{20261215T020000--geometric-tensor-functionals__workbook}
 \externaldocument[ex-]{20261215T030000--the-excess-per-output__workbook}
 \externaldocument[vs-]{20261215T040000--virtual-spectral-algebras__workbook}
+\externaldocument[pf-]{20261215T060000--the-proof-from-four-statements__workbook}
 
 \newcounter{chap}
 \input{chapters}\chapnumber{20261215T050000}
@@ -77,7 +78,7 @@ Recall from Definition~\ref{vs-def:momenta} that the momentum space \(\M\) is th
  s(P)=D\cdot P,\qquad r(P)=(0,1)\cdot P,\qquad
  h_U(P)=\max_{u\in\operatorname{vert} U}u\cdot P
 \]
-are continuous for every polytope \(U\) (Problem~\ref{vs-pr:spectral-support}).  For a finite field \(k\), a virtual spectral algebra \(\A\) for \(k,E,m\) as in Definition~\ref{vs-def:vsa} is a commutative unital \(k\)-algebra (possibly zero) with a unital \(k\)-algebra map \(\iota:k^E\to\A\) from functions with pointwise operations and closed spectra \(\spec_1(x)\subseteq\cdots\subseteq\spec_m(x)\subseteq\M\) for \(x\in\A\), satisfying (V1)--(V3).  A tag is an integer \(j\) with \(1\le j\le m\).  Passing tag \(j\) at \(P\) means \(P\notin\spec_j(x)\).
+are continuous for every polytope \(U\) (Problem~\ref{vs-pr:spectral-support}).  For a finite field \(k\), a virtual spectral algebra \(\A\) for \(k,E,m\) as in Definition~\ref{vs-def:vsa} is a commutative unital \(k\)-algebra (possibly zero) with a unital \(k\)-algebra map \(\iota:k^E\to\A\) from functions with pointwise operations and closed spectra \(\spec_1(x)\subseteq\cdots\subseteq\spec_m(x)\subseteq\M\) for \(x\in\A\), satisfying (V1)--(V3).  A tag is an integer \(j\) with \(1\le j\le m\).  An element \(x\in\A\) passes tag \(j\) at \(P\) if \(P\notin\spec_j(x)\).
 
 \begin{definition}[Admissible family]\label{def:admissible}
 Fix regular data and a regular family.  An \emph{admissible family}
@@ -127,7 +128,7 @@ with \(s(P)=1\).
 \end{definition}
 
 \begin{leanremark}
-\texttt{Admissible} in \cite{OL} tests one scale with \(C\in\Z_{\ge0}\).
+For specified data at a single scale, \texttt{Admissible} in \cite{OL} is a predicate with size parameter \(C\in\Z_{\ge0}\).  In both bounds of Section~\ref{pf-Map}, \(C\) is fixed as the scale varies.
 Each Lean band is given as a finite union of nondegenerate closed intervals
 with disjoint interiors.  Counts refer to these intervals.
 \begin{itemize}
@@ -151,13 +152,11 @@ with disjoint interiors.  Counts refer to these intervals.
   \frac{\int(2v_i s(P)-h_{U_i}(P))_+\,d\mu(P)}{v_i}\le nm^2b^{50}.
 \]
 \item Let \(V\) be the view of \(T\) as in Chapter~\ref{ex-chap}.  Since \(\Phi_O\) is injective, \texttt{V.center} equals \(V\).  Under \texttt{V.center.Holds}, a point holding two signals also holds every function of the pair.  If both endpoints of a segment hold a signal, every point of the segment holds it.  \texttt{LowOK} requires this relation for \(x_i\) throughout \(U_i\).  \texttt{CoreTest.Available} uses the same relation for \(f\) at \(u\) in (T1).
-\item Let \(k\) be a field in which \(q\ne0\) and let \(\A\) be a \texttt{SpectralAlgebra} over \(k\) with \(m\) tags.  For the chosen scale a \texttt{TagTest} consists of a unital ring map \(\rho\colon\Oc_K\to k\), a unital \(k\)-algebra map \(\iota\colon k^E\to\A\) and one \(\theta\in L^{\circ}\) common to all low signals.  It evaluates each \(z:E\to\Oc_K\) as \(\iota(\rho\circ z)\), without a prime cutoff.  In (A7) we use \(\rho(a)=g(a)\bmod v\) and eventually \(p>q\).  In the analogue of (T2), \texttt{TagTest.Good} uses \(\theta s(P)\in\mathcal{F}_i\), including endpoints.
+\item Let \(k\) be a field in which \(q\ne0\) and let \(\A\) be a \texttt{SpectralAlgebra} over \(k\) with \(m\) tags.  Fix \texttt{DigitPrime} data for \(K,q,(\alpha)\) as in Chapter~\ref{ex-chap}.  For the chosen scale a \texttt{TagTest} consists of a unital ring map \(\rho\colon\Oc_K\to k\), a unital \(k\)-algebra map \(\iota\colon k^E\to\A\) and one \(\theta\in L^{\circ}\) common to all low signals.  It evaluates each \(z:E\to\Oc_K\) as \(\iota(\rho\circ z)\), without a prime cutoff.  In (A7) we use \(\rho(a)=g(a)\bmod v\) and eventually \(p>q\).  In the analogue of (T2), \texttt{TagTest.Good} uses \(\theta s(P)\in\mathcal{F}_i\), including endpoints.  For every such field, algebra and test satisfying \texttt{TagTest.Good}, \texttt{Admissible.tag} requires every \(\iota(\rho\circ y_j)\) to pass tag \(m\) wherever \(s(P)=1\).
 \end{itemize}
 \end{leanremark}
 
 \section{The conditions in four stages}\label{sec:stages}
-
-We examine the conditions of Definition~\ref{def:admissible} in four groups.
 
 \subsection{Integral signals at a place}\label{subsec:place}
 
@@ -189,7 +188,7 @@ If a point holds \(z\) in \(T\), it also holds \(\overline{g(z)}\).  Show that t
 
 \subsection{The two initial conditions}\label{subsec:test}
 
-Let \(\A,\iota\) be as in Section~\ref{subsec:place}.  When do tag conditions on \(\iota(f)\) for functions \(f\in k^E\) held in \(T\) and on \(\iota(\overline{g(x_i)})\) for the low signals \(x_i\) force each \(\iota(\overline{g(y_j)})\) to pass tag \(m\) wherever \(s(P)=1\)?  Call every \(P\in\M\) with \(s(P)=1\) a \emph{target}.  For \(\lambda\in\mathcal{R}\) and an unramified prime \(p\) with \(\lambda p/X\in L^{\circ}\), write \(\theta=\lambda p/X\).  For \(P\in\M\) with finite \(s(P)\) write \(\nu=\lambda s(P)/X\).  Then for each \(i\in I\), \(\theta s(P)\in\operatorname{int}\mathcal{F}_i\) is equivalent to \(p\nu\in\operatorname{int}\mathcal{F}_i\) \cite[Sections~12.1.2 and~12.2.2]{ERH}.
+Let \(\A,\iota\) be as in Section~\ref{subsec:place}.  When do (T1) for the functions \(f\in k^E\) held in \(T\) at points \(u\) with \(u\cdot P>3/4\) and (T2) for the low signals, imposed at every \(P\in\M\), force each \(\iota(\overline{g(y_j)})\) to pass tag \(m\) wherever \(s(P)=1\)?  Call every \(P\in\M\) with \(s(P)=1\) a \emph{target}.
 
 Recall (V1) of Definition~\ref{vs-def:vsa} for \(x,y\in\A,\ c\in k^{\times},\ 1\le j\le m\).
 \[
@@ -200,7 +199,7 @@ Recall (V1) of Definition~\ref{vs-def:vsa} for \(x,y\in\A,\ c\in k^{\times},\ 1\
  \end{aligned}
 \]
 The \emph{tag test} (A7) of \cite[Definition~5.3]{ERH} takes \(\theta\in L^{\circ}\) independently of \(p,v\) but common to all signals.  It requires its conclusion for every choice of \(p,v,\theta,\A,\iota\) for which (T1) and (T2) hold for all \(P\in\M\).
-In (T2), \(\operatorname{int}\) takes the real interior of the whole band, so (T2) only concerns \(s(P)>\varphi_i/\theta\).
+By (A3), \(\mathcal{F}_i\subseteq[\varphi_i,\infty)\), so membership of \(\theta s(P)\) in the real interior of the whole band in (T2) forces \(s(P)>\varphi_i/\theta\).
 
 At a target, (T1) applies to a function held at \(D\) since \(D\cdot P=1\).  At a target \(P\), \((3D/4)\cdot P=3/4\).  Thus (T1) imposes no condition at \(P\) for \(u=3D/4\), and (T2) imposes none there for an \(i\) with \(V_i=3D/4\).
 
@@ -231,7 +230,7 @@ Check that (T1) uses only holdings in \(T\), so the final copy in \(T^+\) cannot
 
 \subsection{Sizes and frequency bands}\label{subsec:sizes}
 
-For an embedding \(\sigma:K\hookrightarrow\mathbb{C}\) and large \(X\), by how much does \(m(\log q)/d+m^{\xi}\), the right side of the prime excess inequality multiplied by \(m\), exceed the bound on \(\log\lvert\sigma(y_j(e))\rvert\) in (A1)?  If the prime excess inequality holds for all sufficiently large \(X\) and all \(\lambda\in\mathcal{R}\), Part~III uses (A1)--(A7) to prove \(\limsup_{X\to\infty}e(T)\le0\) for a suitable pair of geometric tensor functionals \(H,J\) \cite[Sections~5.2, 12.1.1 and~12.3.2]{ERH}.
+For an embedding \(\sigma:K\hookrightarrow\mathbb{C}\) and large \(X\), by how much does \(m(\log q)/d+m^{\xi}\), the right side of the prime excess inequality multiplied by \(m\), exceed the bound on \(\log\lvert\sigma(y_j(e))\rvert\) in (A1)?  For each \(K,(\alpha)\) one can choose geometric tensor functionals \(H,J\) over \(K,\mathbb{F}_q\), respectively, so that for every regular family satisfying the prime excess inequality for all large \(X\) and all \(\lambda\in\mathcal{R}\), every admissible family over it satisfies \(\limsup_{X\to\infty}e(T)\le0\) \cite[Theorem~5.5 and \S12.3.2]{ERH}.  A proof is planned for Part~III.
 For \(K=\Q\), \(q=2\), \(m=4\), \(\varepsilon(X)=\eta_1=0\), the bounds in (A1) and (A2) allow absolute values up to \(16\) and \(1\), respectively.
 
 \begin{problem}\label{pr:adm-height}
@@ -266,7 +265,7 @@ Take \(n=2^m\), \(\lvert I\rvert=nm^2\).  Show that the ratio meets (A4) with \(
 Let \(\mu\) be half arc length on the unit circle \(S^1=\{P\in\R^2:\lvert P\rvert=1\}\), so \(d\mu=dt/2\) for \(P=(\cos t,\sin t)\).  Condition (A5) is the \emph{angular budget} \cite[(5.3)]{ERH}.
 For a unit vector \(P\), if \(V_i\cdot P>h_{U_i}(P)\), then \(v_i s(P)=V_i\cdot P>h_{U_i}(P)\ge0\) since \(O\in U_i\).  Thus if the integrand for \(x_i\) in the allowance (Definition~\ref{ex-def:excess}) is positive at \(P\), then \(P\) lies in the domain of the \(i\)-th integral in (A5).
 
-For \(U_i=[O,D]\), \(\eta_i=1\) and \(\varphi_i=1/4\), the support function satisfies \(h_{U_i}(P)=s(P)\) when \(s(P)>0\).  For \(v_i=1/3\) the integral is zero.  For \(v_i=1/2\), \(2V_i\cdot P=h_{U_i}(P)\) whenever \(s(P)>0\).  The integral is \(\tfrac{1}{2}\int_{-\pi/2}^{\pi/2}\cos t\,dt=1\), so the \(i\)-th summand in (A5) is \(8\).
+For \(U_i=[O,D]\), \(\eta_i=1\) and \(\varphi_i=1/4\), the support function satisfies \(h_{U_i}(P)=s(P)\) when \(s(P)>0\).  For \(v_i=1/3\) the domain in (A5) is empty.  For \(v_i=1/2\) equality \(2V_i\cdot P=h_{U_i}(P)\) holds throughout \(s(P)>0\), so (A5) integrates over that whole semicircle.  Its integral is \(\tfrac{1}{2}\int_{-\pi/2}^{\pi/2}\cos t\,dt=1\), giving the summand \(8\).
 
 Compare the allowance (Definition~\ref{ex-def:excess}), with \(t_+=\max(t,0)\) and empty sums zero.
 \[
@@ -311,9 +310,9 @@ Evaluate \(F\) after base change to \(k\).  Then
 \[
  0\le F(B')-F(B)\le\big(W(S\cup\{w\})-W(S)\big)\log r .
 \]
-For the upper bound apply the copy bound (Lemma~\ref{ex-lem:label-copy-bound}) \cite[Lemma~6.1]{ERH}, proved in Part~V, with \(S'=S\cup\{w\}\).  We have \(F(B[f@S'])=F(B')\) because each point of \(S\setminus\{w\}\) already holds \(f\) (Problem~\ref{ex-pr:label-local-copy}).  For the lower bound let \(C\) be the index set of \(B\) at \(w\), with \(C=\{*\}\) off its support.
+For the upper bound apply Lemma~\ref{ex-lem:label-copy-bound} with \(S'=S\cup\{w\}\), indexing every copy by \(A\).  Starting from \(B'\), each additional copy at \(u\in S\setminus\{w\}\) has zero cost by Problem~\ref{ex-pr:label-local-copy}, since the original index at \(u\) still determines \(f\).  For the lower bound let \(C\) be the index set of \(B\) at \(w\), with \(C=\{*\}\) off its support.
 The local map \(k^{C\times A}\to k^C\) at \(w\) given by
-\(e_{(b,c)}\mapsto e_b\) for \(b\in C,\ c\in A\) recovers \(B_k\) from \(B'_k\).
+\(e_{(b,c)}\mapsto e_b\) for \(b\in C,\ c\in A\) takes \(B'_k\) to \(B_k\) padded to \(\operatorname{supp}(B)\cup\{w\}\).
 The widths agree for \(w\in\operatorname{conv}S\) (Problem~\ref{ts-pr:width-hull}).
 
 \begin{problem}\label{pr:adm-cost}
@@ -379,7 +378,7 @@ Verify (A1)--(A7) for all sufficiently large \(X\), although no point other than
 The left side of (A5) is at most \((1+\log q)m^{2+\xi}\).
 \end{problem}
 
-By Definitions~\ref{ts-def:xtensor} and~\ref{gt-def:gtf}, \(F(B\otimes B')=F(B)+F(B')\) for placed tensors over its field.
+For any finite list of placed tensors \(T_i\) over \(\Z\) and \(F=H\) or \(J\), base change to the field \(k\) of \(F\) and (G3) give \(F((\bigotimes_i T_i)_k)=\sum_i F((T_i)_k)\), where \(k=K\) or \(\mathbb{F}_q\), respectively.
 
 \begin{problem}\label{pr:adm-product-value}
 In Problem~\ref{pr:adm-product} show that \(J(T^{\mathrm{low}})-H(T)=\mathcal{B}_{\mathrm{low}}\) and \(J(T^+)=J(T^{\mathrm{low}})\), so \(e(T)=0\).
@@ -387,7 +386,7 @@ In Problem~\ref{pr:adm-product} show that \(J(T^{\mathrm{low}})-H(T)=\mathcal{B}
 
 \section{Looking back}\label{sec:back}
 
-Recall the seven conditions for admissibility, in particular which functions occur in (T1) and which frequencies occur in (T2).  Attempt these problems without consulting the chapter.
+Recall (A1)--(A7), especially which functions (T1) tests at \(P\) and where \(\theta s(P)\) must lie in (T2).  Attempt these problems without consulting the chapter.
 
 \begin{problem}\label{pr:back-adm-sum}
 \emph{Reconstruct.}  Let \(E=\{0,1\}^2\).  Besides the leg indexed by \((a,b)\) at \(O\), let the only legs of \(T\) be \(a\) at \(D\) and \(b\) at \(2D\).  Take no low signals.  Prove admissibility for the single output \(a+b\) over every regular family, although neither \(D\) nor \(2D\) holds the sum.  You may look up Definition~\ref{def:admissible}.
@@ -411,14 +410,14 @@ Recall the seven conditions for admissibility, in particular which functions occ
 \subsection*{\S\ref{sec:examples}}
 \begin{description}
 \item[\ref{pr:adm-separate}] Expand \(\operatorname{id}_k\) in indicators of singletons of \(k\).  Use (V1) to select one whose image under \(\psi\) fails tag \(m\) at \(D\).
-\item[\ref{pr:adm-product}] The support function of \(U_i\).
+\item[\ref{pr:adm-product}] For (T1), bound \(h_{U_i}(P)\) below in terms of \(s(P)\).  When is it greater than \(3/4\)?
 \item[\ref{pr:adm-product-value}] Split the central index into digits.
 \end{description}
 
 \subsection*{\S\ref{sec:back}}
 \begin{description}
 \item[\ref{pr:back-adm-sum}] Bound \(\lvert\sigma(a+b)\rvert\) for each embedding \(\sigma:K\hookrightarrow\mathbb{C}\).  Use (V1).
-\item[\ref{pr:back-adm-endpoints}] Fix the test parameters.  Consider a failed test.
+\item[\ref{pr:back-adm-endpoints}] If a choice of \(p,v,\theta,\A,\iota\) disproves (A7) with the closed band, does the same choice disprove it with the interior?
 \end{description}
 
 \begin{thebibliography}{ERH}
