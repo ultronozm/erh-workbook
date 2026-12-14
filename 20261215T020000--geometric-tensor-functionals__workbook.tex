@@ -63,13 +63,17 @@ every leg to \(z\).
   A \emph{geometric tensor functional over \(k\)} is a function \(p\)
   on placed tensors over \(k\), with values in \(\R\cup\{-\infty\}\),
   satisfying the following conditions \cite[Section~4.2]{ERH}.
+  Here \(T,T'\) range over all placed tensors over \(k\).
   \begin{itemize}
   \item[(G1)] \(p(T)=-\infty\) if and only if \(T=0\).
-  \item[(G2)] Relabeling the index set at a point by a bijection leaves
-    \(p\) unchanged.
+  \item[(G2)] \(p(T')=p(T)\) whenever \(T'\) is a relabeling of \(T\).
   \item[(G3)] \(p(T\otimes T')=p(T)+p(T')\).
-  \item[(G4)] For each direct sum on \(S\),
-    \(p(\bigoplus_S T_j)=\soft_{W(S)}(p(T_1),\dots,p(T_M))\).
+  \item[(G4)] For every integer \(M\ge1\), every family \((T_j)_{j=1}^{M}\)
+    of placed tensors over \(k\) and every finite nonempty \(S\subset\R^2\)
+    containing all their nontrivial points,
+    \[
+      p\Bigl(\bigoplus_S T_j\Bigr)=\soft_{W(S)}(p(T_1),\dots,p(T_M)).
+    \]
   \item[(G5)] \(p(T')\le p(T)\) whenever \(T'\) is a restriction of \(T\).
   \item[(G6)] \(p((d_a)_*T)=a\,p(T)\) for every \(a>0\).
   \end{itemize}
@@ -99,30 +103,42 @@ nonzero entry) at finitely many points, keeping each index set finite
 and nonempty.  Inclusion and projection show that this preserves \(p\).
 
 \begin{leanremark}
-  For a placed tensor \(T\) with index sets \(B_x\), take the layout
+  For a placed tensor \(T\) over \(k\) with index sets \(B_x\), take the layout
   \(L\) of the Lean remark in Section~\ref{ts-sec:width} with
   \(\Omega=\prod_x B_x\) and agreement at \(x\) given by equality
   of the \(x\)-coordinates.
-  In this remark we construct a geometric tensor functional from a
-  fixed \texttt{ColdPrice} \(P\) over \(k\) \cite{OL}.  For each \(T\)
-  with the layout \(L\) just described, let \(p(T)\) be
-  \texttt{P.val L T}, with the bottom value read as \(-\infty\).
+  Fix a \texttt{ColdPrice} \(P\) over \(k\) \cite{OL}.  In this remark
+  only, let \(p\) denote the function on placed tensors over \(k\) with
+  values in \(\R\cup\{-\infty\}\) given by \(p(T)=\texttt{P.val L T}\)
+  for the layout \(L\) of \(T\), with the bottom value read as \(-\infty\).
+  We verify (G1)--(G6).
   The fields \texttt{val\_eq\_bot}, \texttt{val\_tmul} and \texttt{hom}
   give (G1), (G3) and (G6), respectively.  For the last two,
   \texttt{FlexPrice.val\_equiv} preserves the value under a bijection
   of array indices that preserves entries and agreement at each point.
-  Use \((i,j)\mapsto((i_x,j_x))_x\) for the product and \(i\mapsto j\)
-  with \(j_{ax}=i_x\) for the dilated layout.
-  For (G5), let \(U\) be a restriction of \(T\) and let \(F\) be a
-  finite set containing all nontrivial points of \(T\) and all points
-  where the restriction acts.  With \(A_x\) the local matrices,
-  including identities at unchanged points of \(F\), we have
+  For a placed tensor \(T'\) over \(k\) with index sets \(B'_x\), the
+  bijection for \(T\otimes T'\) is
   \[
-    U(j)=\sum_i T(i)K(i,j),\qquad K(i,j)=\prod_{x\in F}A_x(j_x,i_x).
+    \Omega\times\prod_x B'_x\longrightarrow\prod_x(B_x\times B'_x),
+    \qquad (i,j)\longmapsto((i_x,j_x))_x .
   \]
-  Each factor depends only on the two indices at its point, and the
-  trivial absolute value of \(K(i,j)\) is \(0\) or \(1\).  Thus
-  \texttt{mono\_kernel} gives \(p(U)\le p(T)\).
+  For \(a>0\) the bijection for \((d_a)_*T\) sends \(i\in\Omega\) to
+  \(j\in\prod_y B_{y/a}\) with \(j_{ax}=i_x\) for every \(x\in\R^2\).
+  For (G5), let \(U\) be a restriction of \(T\) with index sets \(C_x\).
+  Choose local maps giving \(U\) and a finite \(F\subset\R^2\) containing
+  all nontrivial points of \(T\) and all points where the maps differ
+  from the identity.  For \(x\in F\) let \(A_x\) be the matrix of the
+  local map at \(x\), with rows indexed by \(C_x\) and columns by \(B_x\).
+  Define \(K\colon\Omega\times\prod_x C_x\to k\) by
+  \[
+    K(i,j)=\prod_{x\in F}A_x(j_x,i_x)
+    \qquad(i\in\Omega,\ j\in\prod_x C_x).
+  \]
+  Enlarging \(F\) adds only factors \(1\).  For every \(j\in\prod_x C_x\)
+  we have \(U(j)=\sum_{i\in\Omega}T(i)K(i,j)\).
+  Each factor of \(K(i,j)\) depends only on the two indices at its point.
+  The trivial absolute value on \(k\) is \(0\) at zero and \(1\) elsewhere.
+  Thus \texttt{mono\_kernel} gives \(p(U)\le p(T)\).
   For finite nonempty \(S\subset\R^2\) and arrays
   \(U_1,\dots,U_M\) on this layout with \(M\ge1\), \texttt{Price.direct}
   gives
@@ -168,7 +184,8 @@ and nonempty.  Inclusion and projection show that this preserves \(p\).
 
 \begin{samepage}
 \begin{problem}\label{pr:folding}
-  Let \(T_1,\dots,T_M\), \(M\ge1\), have the same index sets \(B_x\).
+  Let \(T_1,\dots,T_M\), \(M\ge1\), be placed tensors over \(k\)
+  with the same index sets \(B_x\).
   Let \(S\subseteq\R^2\) be finite and nonempty and contain all their
   nontrivial points.  Prove the \emph{folding bound} \cite[(4.2)]{ERH}
   for their pointwise sum
@@ -182,25 +199,32 @@ and nonempty.  Inclusion and projection show that this preserves \(p\).
 
 \section{The two-point model}\label{sec:two-points}
 
-Let \(M\) be a matrix over \(k\) and let
+For distinct \(x,y\in\R^2\) let
 \(\iota\colon\{1,2\}\hookrightarrow\R^2\) send \(1,2\) to \(x,y\),
-respectively.  What value do the axioms force for \(p(\iota_*M)\)?
-For any placed tensor \(T\) with at most two nontrivial points, choose
-a pair \(\{x,y\}\) containing them all.  Taking the index at \(x\) as
-row and that at \(y\) as column gives a matrix \(M\) with \(T=\iota_*M\).
-On these tensors define the \emph{two-point model} by
+respectively.  For a matrix \(M\) over \(k\), what value do the axioms
+force for \(p(\iota_*M)\)?
+
+The \emph{two-point model} \(p_2\) is a function from the placed tensors
+over \(k\) with at most two nontrivial points to
+\(\R\cup\{-\infty\}\).  For such a tensor \(T\) with index sets \(B_z\),
+choose distinct \(x,y\in\R^2\) such that \(\{x,y\}\) contains all its
+nontrivial points.  Taking \(B_x\) for rows and \(B_y\) for columns
+gives the unique matrix \(M\) with \(T=\iota_*M\).  Define
 \[
-  p_2(0)=-\infty,\qquad p_2(\iota_*M)=\lvert x-y\rvert\log\rank M
-    \quad(M\ne0).
+  p_2(0)=-\infty,\qquad p_2(T)=\lvert x-y\rvert\log\rank M
+    \quad(T\ne0).
 \]
 For example, the \(2\times2\) identity at \(O,D\) has value
 \(\log 2\), and at \(O,2D\) it has value \(2\log 2\).
 
 For \(T=\iota_*M\), interchanging the roles of \(x\) and \(y\)
 replaces \(M\) by \(M^{\mathsf{T}}\) and preserves both rank and distance.
-If \(T\ne0\) has at most one nontrivial point, every pair containing
-all its nontrivial points gives a nonzero matrix with one row or one
-column, hence rank one.  Condition (G1) holds by definition, and (G2)
+If \(T\) has two nontrivial points, they determine \(\{x,y\}\).
+If \(T\ne0\) has at most one, every pair containing all its nontrivial
+points gives a nonzero matrix with one row or one column, hence of
+rank one.  Then \(p_2(T)=0\).
+Thus \(p_2(T)\) is independent of the choice of \((x,y)\).
+Condition (G1) holds by definition, and (G2)
 holds because bijections of row and column index sets act by invertible
 linear maps and preserve rank.
 Dilation sends \(x,y\) to \(ax,ay\), scaling the distance by \(a>0\)
@@ -244,9 +268,10 @@ have values \(0,\log 2\), respectively.
 \section{Reduction of coefficients and of labels}\label{sec:reduction}
 
 Let \(q\) be prime and write \(\F_q=\mathbb{Z}/q\).
-For a placed tensor \(T\) over \(\Q\) with integer entries, its
-\emph{coefficient reduction} \(\bar{T}\) has the same index set at
-each point and entries \(\bar{T}(j)=T(j)\bmod q\) in \(\F_q\).
+For a placed tensor \(T\) over \(\Q\) with index sets \(B_x\) and
+integer entries, its \emph{coefficient reduction} \(\bar{T}\) is the
+placed tensor over \(\F_q\) with the same index sets and entries
+\(\bar{T}(j)=T(j)\bmod q\) for every \(j\in\prod_x B_x\).
 For the identity matrix with row labels
 \(0,1\) and column labels \(0,q\), does the rank drop on reducing
 coefficients modulo \(q\), or only when we then replace the two columns
