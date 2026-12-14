@@ -59,7 +59,8 @@ Is there a linear map
 \(A:k^2\to k^2\otimes k^2\), acting on the first factor only, with
 \((A\otimes\mathrm{id})t=t'\)?
 
-We use points to specify which factors a single linear map may act on together.
+Assign each factor to a point.  At each point allow an arbitrary
+linear map on the tensor product of the factors assigned there.
 
 \begin{definition}\label{def:xtensor}
   Let \(X\) be a set.  An \emph{\(X\)-tensor} over \(k\) consists of
@@ -133,7 +134,8 @@ We use points to specify which factors a single linear map may act on together.
   When \(\lvert S\rvert=2\) a shared label is a \emph{wire}.
 \end{definition}
 
-For instance, listing blocks in order on \(S=\{1,2\}\) gives
+For \(S=\{1,2\}\), use the labels \((1,1),(1,2),(2,*)\), in that
+order, for both rows and columns on the right.  Then
 \[
   \begin{pmatrix}1&1\\0&1\end{pmatrix}
   \oplus_S 1
@@ -167,10 +169,13 @@ injective on \(S\), then
 \]
 If \(S\) has two points and \(f\) sends both to one point, the two
 sides for \(1\oplus_S1\) are \((1,0,0,1)\) and \((1,1)\), respectively.
-In general, at each \(y\in f(S)\) the right side uses just the blocks
-on the left whose labels \(i\) agree throughout \(S\cap f^{-1}(y)\).
-All entries with mixed labels are zero.  Inclusion of the equal-label
-blocks and projection back give restrictions both ways.
+For arbitrary \(f\), at each \(y\in f(S)\) write \(F=S\cap f^{-1}(y)\).
+Send the basis vector on the right indexed by \((i,(b_x)_{x\in F})\)
+to the one on the left indexed by \(((i,b_x))_{x\in F}\), where
+\(b_x\in B_x^{(i)}\).  The tensor product of these maps takes the
+right side to the left, since entries on the left with unequal summand
+indices in a fiber vanish.  For the reverse restriction, invert each
+assignment on its image and send the remaining basis vectors to zero.
 
 \begin{definition}\label{def:placed}
   A \emph{placed tensor} is an \(\R^2\)-tensor.  We use \(A\) for a
@@ -184,7 +189,9 @@ blocks and projection back give restrictions both ways.
 Every placed tensor has a presentation with one leg at each nontrivial
 point.  Take \(A\) to be the set of these points, \(\pi\) the inclusion
 and \(t\) the same array with the singleton factors omitted.
-When several legs meet, a local map can act on all their indices together.
+For any presentation \((t,\pi)\), a local map at \(x\) on \(\pi_*t\)
+can be any linear map from \(\bigotimes_{\pi(a)=x} k^{B_a}\) to
+\(k^{B'_x}\) for a finite nonempty set \(B'_x\).
 
 Write \(O=(0,0)\) and \(D=(1,0)\).
 
@@ -212,12 +219,15 @@ with one leg at each point in the order shown.  Moving the last leg
 to \(D\) gives the index set \(\{1,2\}^2\) there.
 
 \begin{remark}[Comparison with {\cite[Section~4.1]{ERH}}]
-  The paper calls a presentation a placed tensor.  Reordering legs with
-  their points, inserting or removing legs of dimension one, grouping
-  or ungrouping legs at a point and relabeling indices preserve the
-  pushforward up to relabeling.  Conversely, if two pushforwards agree
-  up to relabeling, remove legs of dimension one and group the rest
-  by point.  The same relabeling now matches the two presentations.
+  The paper calls a presentation a placed tensor.  Reindexing the legs
+  by a bijection \(u\colon A\to A'\) and assigning \(u(a)\) to \(\pi(a)\)
+  preserves the pushforward up to relabeling.  The same holds if we insert
+  or remove legs of dimension one, group or ungroup legs at a point or
+  relabel indices.  Conversely, if two pushforwards agree up to
+  relabeling, remove all legs of dimension one from both presentations.
+  Group the remaining legs by point, indexing the new legs in both
+  presentations by the common set of nontrivial points.  The given
+  bijections now relabel the index sets of these grouped legs.
   To move one leg separately we specify the presentation.
 \end{remark}
 
@@ -233,13 +243,15 @@ to \(D\) gives the index set \(\{1,2\}^2\) there.
 \section{Width}\label{sec:width}
 
 Place nonzero matrices \(M_1,\dots,M_n\), \(n\ge1\), at the same pair
-of points a distance \(w>0\) apart.  Give \(M_j\) the value
-\(c_j=w\log\rank M_j\), with natural logarithms.  Since ranks add,
-the block diagonal sum has value \(w\log\sum_j\exp(c_j/w)\).
-For a direct sum on a finite set \(S\subset\R^2\) of more than two points, what
-should replace \(w\) in the formula for the value of the sum?  We use the width
-and soft maximum of \cite[Section~4.2]{ERH}.  The width will give
-half the perimeter of the convex hull.
+of points a distance \(w>0\) apart.  Give every nonzero matrix \(M\)
+at this pair the value \(w\log\rank M\), with natural logarithms.
+If \(M_j\) has value \(c_j\), the block diagonal sum has value
+\(w\log\sum_j\exp(c_j/w)\), since its rank is \(\sum_j\rank M_j\).
+Given values \(c_j\) for the summands, how should we combine them for
+a direct sum on a finite set \(S\subset\R^2\) of more than two points?
+Following \cite[Section~4.2]{ERH}, we use the same formula with \(w\)
+replaced by the width \(W(S)\) defined below.  We will show that
+\(W(S)\) is half the perimeter of the convex hull of \(S\).
 
 \begin{definition}\label{def:width}
   Write \(x\cdot P\) for the Euclidean inner product,
@@ -320,11 +332,8 @@ its length, and a point as one of perimeter \(0\).  For instance,
 
 \section{The axioms and their consequences}\label{sec:gtf}
 
-For \(a>0\) and \(z\in\R^2\) write \(d_a,\tau_z,c_z\) for the dilation,
-translation and constant map of the plane given by
-\[
-  d_a(x)=ax,\qquad \tau_z(x)=x+z,\qquad c_z(x)=z .
-\]
+For \(a>0\) and \(z\in\R^2\) define the dilation \(d_a\) and constant
+map \(c_z\) of the plane by \(d_a(x)=ax\) and \(c_z(x)=z\).
 Pushing forward by \(c_z\) brings all legs to \(z\), since
 \((c_z)_*(\pi_*t)=(c_z\circ\pi)_*t\).
 
@@ -348,8 +357,10 @@ Let \(p\) be any such functional.  Then \(p(1)=0\) by (G1) and (G3).
 For finite nonempty \(S\subset\R^2\) and an integer \(r\ge1\), what is
 \(p(\GHZ_S(r))\)?  Two units summed on \(\{O,D\}\) have value
 \(\log 2\) by (G4) and Problem~\ref{pr:width-segment}.
-For a nonzero \(A\)-tensor \(t\) with placement \(\pi\), how much
-can \(p(\pi_*t)\) change if we move one leg?
+For a nonzero \(A\)-tensor \(t\), suppose the placements \(\pi,\rho\)
+differ only at a leg of dimension \(r\) whose two positions are
+distance \(d\) apart.  How can we bound
+\(\lvert p(\pi_*t)-p(\rho_*t)\rvert\) in terms of \(d\) and \(r\)?
 
 By (G5), two placed tensors that are restrictions of each other have
 the same value under every geometric tensor functional.  This gives
@@ -364,25 +375,39 @@ nonzero entry) at finitely many points, keeping each index set finite
 and nonempty.  Inclusion and projection show that this preserves \(p\).
 
 \begin{leanremark}
-  For an arbitrary site type \(X\) and a finite nonempty index set
-  \(\Omega\), a \texttt{Layout} \(L\) \cite{OL} gives an equivalence
-  relation on \(\Omega\) at each \(x\in X\).  With \(B_x\) the quotient
-  at \(x\), the map \(\Omega\to\prod_x B_x\) is bijective.  Thus only
-  finitely many \(B_x\) have size \(>1\), and \(T\colon\Omega\to k\)
-  gives an \(X\)-tensor.  For \(f\colon X\to Y\), \texttt{Layout.map}
-  implements \(f_*\).  The array on \(\Omega\) stays the same, and in
-  \texttt{L.map f} agreement at \(y\) means agreement at every \(x\)
-  with \(f(x)=y\).
+  For a set \(X\) of points and a finite nonempty set \(\Omega\),
+  a \texttt{Layout} \(L\) \cite{OL} specifies an equivalence relation
+  on \(\Omega\) at each \(x\in X\), with quotient \(B_x\).  Its
+  \texttt{separate} and \texttt{glue} axioms make the map
+  \(q\colon\Omega\to\prod_x B_x\), \(q(\omega)=([\omega]_x)_x\),
+  injective and surjective, respectively.  Thus only finitely many
+  \(B_x\) have size \(>1\), and \(T\colon\Omega\to k\) represents
+  the \(X\)-tensor \(T\circ q^{-1}\).  For \(f\colon X\to Y\), keep
+  the array on \(\Omega\).  In \texttt{L.map f} two indices agree at
+  \(y\) exactly when they agree at every \(x\) with \(f(x)=y\).
+  Relabeling the resulting class of \(\omega\) at \(y\) by
+  \(([\omega]_x)_{f(x)=y}\) gives the pushforward.
 
   For a placed tensor \(T\) take \(\Omega=\prod_x B_x\), with agreement
-  at \(x\) given by equality of the \(x\)-coordinates.  Evaluate a
-  \texttt{ColdPrice} on this layout and the function
-  \(T\colon\Omega\to k\).  The resulting functional \(p\) satisfies (G1)--(G6).
+  at \(x\) given by equality of the \(x\)-coordinates.  Fix a
+  \texttt{ColdPrice} \(P\) over \(k\) and set \(p(T)\) equal to
+  \texttt{P.val L T} for this layout \(L\), interpreting the bottom
+  value as \(-\infty\).  The fields \texttt{val\_eq\_bot},
+  \texttt{val\_tmul} and \texttt{hom} give (G1), (G3) and (G6),
+  respectively, using \texttt{FlexPrice.val\_equiv} to regroup product
+  indices or reindex after dilation.  For (G5), each matrix entry of a
+  restriction is a finite product of local matrix entries, so
+  \texttt{mono\_kernel} applies since the trivial absolute value of
+  each product is at most one.  Applying (G5) in both directions gives (G2).
   For finite nonempty \(S\), \texttt{Flat.width} uses the Gaussian
-  integral of Problem~\ref{pr:width-gaussian}.  The rule \texttt{Price.direct}
-  gives the soft maximum at width \(W(S)\) for finite pointwise sums on
-  a common layout if \(S\) contains all nontrivial points and at each \(x\in S\)
-  different summands use disjoint indices in their nonzero entries.
+  integral of Problem~\ref{pr:width-gaussian}.  For arrays
+  \(U_1,\dots,U_M\) on this layout with \(M\ge1\), \texttt{Price.direct}
+  gives
+  \[
+    p\Bigl(\sum_{i=1}^{M}U_i\Bigr)=\soft_{W(S)}(p(U_1),\dots,p(U_M))
+  \]
+  if \(S\) contains all nontrivial points and, at each \(x\in S\),
+  distinct summands use disjoint sets of indices in their nonzero entries.
   For (G4), let \(\widetilde{T}_i\) be \(T_i\) extended by zero outside
   its blocks on the index sets of the direct sum.  Block inclusion
   takes \(T_i\) to \(\widetilde{T}_i\) and projection takes it back,
@@ -436,8 +461,10 @@ and nonempty.  Inclusion and projection show that this preserves \(p\).
 Let \(M\) be a matrix over \(k\) and let
 \(\iota\colon\{1,2\}\hookrightarrow\R^2\) send \(1,2\) to \(x,y\),
 respectively.  What value do the axioms force for \(p(\iota_*M)\)?
-Every placed tensor with at most two nontrivial points has this form
-for some \(M,\iota\).  On these tensors define the \emph{two-point model} by
+For any placed tensor \(T\) with at most two nontrivial points, choose
+a pair \(\{x,y\}\) containing them all.  Taking the index at \(x\) as
+row and that at \(y\) as column gives a matrix \(M\) with \(T=\iota_*M\).
+On these tensors define the \emph{two-point model} by
 \[
   p_2(0)=-\infty,\qquad p_2(\iota_*M)=\lvert x-y\rvert\log\rank M
     \quad(M\ne0).
@@ -445,10 +472,13 @@ for some \(M,\iota\).  On these tensors define the \emph{two-point model} by
 For example, the \(2\times2\) identity at \(O,D\) has value
 \(\log 2\), and at \(O,2D\) it has value \(2\log 2\).
 
-Exchanging \(x,y\) transposes the matrix without changing its rank.
-With fewer than two nontrivial points, a nonzero tensor gives rank
-one for every choice of the pair.  Condition (G1) holds by definition,
-and (G2) holds because permuting rows or columns preserves rank.
+For the same placed tensor, choosing \(y\) for rows and \(x\) for
+columns gives \(M^{\mathsf{T}}\), of the same rank as \(M\).
+If \(T\ne0\) has at most one nontrivial point, every pair containing
+all its nontrivial points gives a nonzero matrix with one row or one
+column, hence rank one.  Condition (G1) holds by definition, and (G2)
+holds because bijections of row and column index sets act by invertible
+linear maps and preserve rank.
 Dilation sends \(x,y\) to \(ax,ay\), scaling the distance by \(a>0\)
 and preserving rank, giving (G6).
 
@@ -461,7 +491,11 @@ and preserving rank, giving (G6).
   \(O,D\) has value \(\log 6\).
 \end{problem}
 
-Reduction to an identity block shows that the axioms force the rank formula.
+For \(M\ne0\) write \(r=\rank M\) and let \(I_r\) be the identity
+matrix of size \(r\).  If \(M\) and \(I_r\) are restrictions of each
+other, (G5) gives \(p(\iota_*M)=p(\iota_*I_r)\).
+Problems~\ref{pr:ghz-value} and~\ref{pr:width-segment} give
+\(p(\iota_*I_r)=p(\GHZ_{\{x,y\}}(r))=\lvert x-y\rvert\log r\).
 \begin{theorem}\label{thm:two-points}
   Every geometric tensor functional \(p\) over \(k\) agrees with
   \(p_2\) on placed tensors with at most two nontrivial points.  In
@@ -477,9 +511,10 @@ Reduction to an identity block shows that the axioms force the rank formula.
   restrictions of each other.
 \end{problem}
 
-In Problem~\ref{pr:local-bits}, with the last leg of each tensor at
-\(D\) and the others at \(O\), the matrices \(t,t'\) have ranks
-\(1,2\) and hence values \(0,\log 2\), respectively.
+In Problem~\ref{pr:local-bits}, use the last leg of each tensor at
+\(D\) for columns and group the legs at \(O\) for rows.  The matrices
+representing \(t,t'\) then have ranks \(1,2\), so the placed tensors
+have values \(0,\log 2\), respectively.
 
 \section{Reduction of coefficients and of labels}\label{sec:reduction}
 
