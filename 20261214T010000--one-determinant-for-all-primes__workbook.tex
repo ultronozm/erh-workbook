@@ -1,9 +1,6 @@
 \documentclass[reqno]{amsart}
 \usepackage[T1]{fontenc}
 \usepackage{amsmath,amssymb,amsthm}
-\usepackage{xr-hyper}
-\externaldocument[ex-]{20261215T030000--the-excess-per-output__workbook}
-\externaldocument[ad-]{20261215T050000--admissible-families__workbook}
 \usepackage[hidelinks]{hyperref}
 
 \newcounter{chap}
@@ -13,9 +10,11 @@
 
 \theoremstyle{definition}
 \newtheorem{problem}{Problem}[section]
-\newtheorem{fact}{Fact}[section]
 \theoremstyle{plain}
+\newtheorem{fact}{Fact}[section]
 \newtheorem{theorem}{Theorem}[section]
+\theoremstyle{remark}
+\newtheorem*{leanremark}{In the Lean formalization}
 
 \setlength{\emergencystretch}{2em}
 
@@ -31,10 +30,9 @@
 We use elementary number theory, elementary linear algebra (including
 determinants and column operations), elementary integration, and the
 prime number theorem in the form stated below.
-The logarithm is natural.  The notation \(o(1)\) means a quantity tending
-to zero, as \(x\to\infty\) with the prime \(q\) fixed.
-The notation \(O(1)\) means a quantity
-bounded by an absolute constant as \(M\to\infty\).
+Logarithms are natural.  We write \(o(1)\) for a quantity tending to
+zero as \(x\to\infty\) with the prime \(q\) fixed, and \(O(1)\) for a
+quantity bounded by an absolute constant as \(M\to\infty\).
 
 \section{Divisibility and size}\label{sec:det}
 
@@ -65,8 +63,8 @@ For an integer \(M\ge 1\) and an integer \emph{height bound} \(B\ge M\),
 choose distinct integers \(y_{0},\ldots,y_{M}\) in \([0,B]\).
 Their \emph{Vandermonde matrix} has
 entry \(y_{i}^{j}\) in row \(i\), column \(j\), for \(0\le i,j\le M\).
-The column \(j=0\) evaluates the constant polynomial \(1\), also at
-\(y_{i}=0\).  Write \(V=\det(y_{i}^{j})_{0\le i,j\le M}\).  For \(M=1\)
+The first column consists of ones.
+Write \(V=\det(y_{i}^{j})_{0\le i,j\le M}\).  For \(M=1\)
 and \((y_{0},y_{1})=(0,2)\) the matrix is
 \(\begin{pmatrix}1&0\\1&2\end{pmatrix}\), of determinant \(2\).
 Write \(N=\binom{M+1}{2}=1+\cdots+M\) for the number of pairs
@@ -85,10 +83,10 @@ For any prime \(p\) and integer \(a\), \(a^{p}\equiv a\pmod{p}\)
 \cite[Theorem~5.19]{Apostol}.
 \end{fact}
 
-Write \(Y\) for the polynomial variable.  For \(P\in\mathbb{Z}[Y]\),
+Write \(t\) for the polynomial variable.  For \(P\in\mathbb{Z}[t]\),
 the column for \(P\) is \((P(y_{i}))_{0\le i\le M}\in\mathbb{Z}^{M+1}\).
-For \(p\le M\), the columns for \(Y\)
-and \(Y^{p}\) agree entry by entry modulo \(p\).
+For \(p\le M\), the columns for \(t\)
+and \(t^{p}\) agree entry by entry modulo \(p\).
 Subtracting the first from the second exhibits one factor
 of \(p\) in \(V\).  For \(M\ge 2\) and \(B=M\) this gives
 \(\sum_{p\le M}\log p\le N\log M\), weaker than the bound \(M\log M\)
@@ -98,13 +96,13 @@ To exhibit more factors, fix a prime \(p\le M\).  For each integer
 \(0\le j\le M\), write \(j=kp+s\) with integer quotient
 \(k=\lfloor j/p\rfloor\) and remainder \(0\le s<p\).
 The~\emph{replacement polynomial} for column \(j\) is
-\(R_{p,j}(Y)=Y^{s}(Y^{p}-Y)^{k}\).  The \emph{changed matrix} is
+\(R_{p,j}(t)=t^{s}(t^{p}-t)^{k}\).  The \emph{changed matrix} is
 \((R_{p,j}(y_{i}))_{0\le i,j\le M}\).  For \(p=2\) and \(j=4\),
-\(R_{2,4}(Y)=Y^{4}-2Y^{3}+Y^{2}\).
+\(R_{2,4}(t)=t^{4}-2t^{3}+t^{2}\).
 
 \begin{problem}\label{pr:columns}
-For \(0\le j\le M\) the replacement polynomial \(R_{p,j}\) is \(Y^{j}\)
-plus an integer linear combination of lower powers of \(Y\).  The change is
+For \(0\le j\le M\) the replacement polynomial \(R_{p,j}\) is \(t^{j}\)
+plus an integer linear combination of lower powers of \(t\).  The change is
 called \emph{unitriangular} because the coefficient matrix (rows indexed
 by powers and columns by replacement polynomials) is upper triangular
 with diagonal entries \(1\).  The determinant of the matrix of values
@@ -139,7 +137,7 @@ product formula for the same \(V\) and divide by \(N\)
 \cite[Section~2.1, eqs.~(2.1) and (1.5)]{ERH}.
 
 \begin{theorem}\label{thm:det}
-For the distinct \(y_{i}\in[0,B]\) above and \(M\ge 2\), set
+For \(M\ge 2\) and distinct integers \(y_{0},\ldots,y_{M}\in[0,B]\), write
 \(a_{p}=\frac{1}{N}\sum_{j=1}^{M}\lfloor j/p\rfloor\) for primes
 \(p\le M\).  Then
 \begin{equation}\label{eq:det}
@@ -174,13 +172,11 @@ in replacing \(a_{p}\) by \(1/p\).
 
 \begin{problem}\label{pr:mertens}
 The sum of the errors \((1/p-a_{p})\log p\) over \(p\le M\) is at most
-\(2\log 4\).
+\(2\log 4\).  Take \(y_i=i\) and \(B=M\) in Theorem~\ref{thm:det}
+to deduce Mertens's upper bound.
 \end{problem}
 
-Taking \(y_{i}=i\) and \(B=M\) in Theorem~\ref{thm:det}
-and using Problem~\ref{pr:mertens} gives Mertens's upper bound.
-
-\begin{theorem}\label{thm:mertens}
+\begin{theorem}[Mertens's upper bound]\label{thm:mertens}
 For every integer \(M\ge 2\),
 \[
   \sum_{p\le M}\frac{\log p}{p}\le\log M+2\log 4 .
@@ -204,7 +200,7 @@ As \(x\to\infty\), \(\theta(x)/x\to 1\)
 For \(x\ge 1\),
 \[
   S(x)=\frac{\theta(qx)}{qx}-\frac{\theta(x)}{x}
-       +\int_{x}^{qx}\frac{\theta(t)}{t^{2}}\,dt .
+       +\int_{x}^{qx}\frac{\theta(t)}{t^{2}}\,d t .
 \]
 \end{problem}
 
@@ -241,16 +237,16 @@ hypothetical inequality the \emph{multiplicity-\(m\) bound}.
   \frac{v_{p}(V)\log p}{N}\ge m\frac{\log p}{p}
   \qquad \text{for every prime }x<p\le qx .
 \end{equation}
-For \(m=3\) a counted prime \(p=3\) would contribute at least \(\log 3\)
-to \(\log\lvert V\rvert/N\).
+For \(m=3\) and \(x<3\le qx\), the contribution of \(3\) to
+\(\log\lvert V\rvert/N\) would be at least \(\log 3\).
 
 The analogy is with counting zeros.  For a nonzero polynomial in
-\(F[Y]\) over a field \(F\), the order of a zero \(a\in F\) is the
-largest integer \(r\ge 0\) such that \((Y-a)^{r}\) divides the polynomial
-in \(F[Y]\).
-For example, \(Y^{2}(Y-1)^{2}\) has degree \(4\) and zeros of order
+\(F[t]\) over a field \(F\), the order of a zero \(a\in F\) is the
+largest integer \(r\ge 0\) such that \((t-a)^{r}\) divides the polynomial
+in \(F[t]\).
+For example, \(t^{2}(t-1)^{2}\) has degree \(4\) and zeros of order
 two at \(0\) and \(1\).  If \(s\) distinct zeros have order at least
-\(r\ge 1\), the product of the pairwise coprime powers \((Y-a)^{r}\)
+\(r\ge 1\), the product of the pairwise coprime powers \((t-a)^{r}\)
 divides the polynomial, which therefore has degree at least \(rs\).
 This degree count underlies Stepanov's method for counting points
 on curves \cite[eq.~(1.1)]{ERH}.
@@ -290,18 +286,15 @@ Write \(a\bmod k\) for the least nonnegative residue of an integer
 range to \([0,q^{m+1})\) allows distinct inputs with the same residue.
 
 \begin{problem}\label{pr:two-rows}
-For the inputs \(0,q^{m}\), compare the matrices with columns \(1,Y\)
-evaluated at the residues and at the exact integers, respectively
-\cite[eq.~(1.11)]{ERH}.
+For the inputs \(0,q^{m}\), evaluate \(1,t\) first at the residues,
+then at the exact integers \cite[eq.~(1.11)]{ERH}.  The two matrices are
 \[
   \begin{pmatrix}1&0\\1&0\end{pmatrix},
   \qquad
   \begin{pmatrix}1&0\\1&q^{m}\end{pmatrix}.
 \]
-Their ranks are \(1\) and \(2\).  The rise to full rank gives a
-nonzero determinant, just as the degree count required a nonzero
-polynomial.  This determinant is \(q^{m}\), with only one prime
-divisor \(q\).
+The ranks are \(1\) and \(2\).  The only prime divisor of the second
+determinant is \(q\).
 \end{problem}
 
 A base-\(q\) \emph{digit} is an integer from \(0\) to \(q-1\).
@@ -310,7 +303,7 @@ For \(q=3\), \(m=1\) these inputs are \(0,3,6\), all with residue zero
 modulo \(3\).
 
 \begin{problem}\label{pr:q-rows}
-Use the \(q\) columns for \(1,Y,\ldots,Y^{q-1}\), with one row per
+Use the \(q\) columns for \(1,t,\ldots,t^{q-1}\), with one row per
 digit \(Y_{1}\).  The matrices of values at \(q^{m}Y_{1}\bmod q^{m}\) and
 at \(q^{m}Y_{1}\) have ranks \(1\) and \(q\), respectively.
 For \(q=3\), \(m=1\), check the ranks \(1,3\) directly in
@@ -340,6 +333,7 @@ and \(c=1\).  The residue of the first summand modulo \(q^{m+1}\) is
 \(q^{m}c\), which is \(3\) in this example
 \cite[eq.~(1.13) and the discussion following it]{ERH}.
 
+\begin{samepage}
 \begin{problem}\label{pr:digit-choices}
 For each digit \(c\), every digit \(Y_{1}\) occurs for one choice of \(b\).
 For example, when \(q=3\) and \(c=1\), the values \(Y_{1}=0,1,2\) occur
@@ -349,17 +343,15 @@ of the two matrices in Problem~\ref{pr:q-rows} with a possible \(Y_{1}\),
 keeping all columns.  The ranks are \(1,q\) when only \(c\) is specified
 and \(1,1\) when both \(c\) and \(b\) are specified.
 \end{problem}
+\end{samepage}
 
 \begin{samepage}
-In Part~I the excess per output (Chapter~\ref{ex-chap}) plays the role of the
-increase in rank, and the tag test (Chapter~\ref{ad-chap}) that of multiplicity
-at the counted primes.  Changing the decomposition of \(y\) leaves
-the determinant at the exact inputs unchanged.  Can we make the
-second summand an \(m\)th power while keeping all \(q\) choices for
-\(Y_{1}\) at a given residue of the first?  The height bound applies
-only to the sum \(y\).
-
 \begin{problem}\label{pr:digit-power}
+In \eqref{eq:split}, can we make the second summand an \(m\)th power
+and still have all \(q\) choices for \(Y_{1}\) at each prescribed residue
+\(q^{m}c\) of the first summand modulo \(q^{m+1}\)?
+Only the sum \(y\) has to lie in \([0,q^{m+1})\).
+
 When \(m=q^{u}\) for an integer \(u\ge 0\), repeated application of
 Fact~\ref{fact:fermat} gives \(b^{m}\equiv b\pmod{q}\).  In
 \eqref{eq:split} we can therefore use
@@ -375,15 +367,14 @@ so the ranks in Problem~\ref{pr:q-rows} are still \(1,q\)
 \end{problem}
 \end{samepage}
 
-\paragraph{In the Lean formalization.}
-The determinant bound and Mertens's estimate serve as motivation and
-are outside the formalization \cite{OL}.  For interpolation,
-\texttt{Tally.badge} in
-\href{https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/TensorRate/Copy/Mask.lean\#L94-L125}{\texttt{TensorRate/Copy/Mask.lean}}
-uses the inverse of a square Vandermonde matrix to recover a
-polynomial coefficient from values at distinct points of an infinite
-field.  The determinant is nonzero by
-\texttt{Matrix.det\_vandermonde\_ne\_zero\_iff}.
+\begin{leanremark}
+In \cite{OL}, \texttt{Matrix.det\_vandermonde\_ne\_zero\_iff}
+characterizes nonvanishing by distinctness of the inputs
+(Problem~\ref{pr:vandermonde}).  The proof of
+\href{https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/TensorRate/Copy/Mask.lean\#L94-L125}{\texttt{Tally.badge}}
+uses this criterion for interpolation over an infinite field.
+Theorems~\ref{thm:det} and~\ref{thm:mertens} are outside the formalization.
+\end{leanremark}
 
 \section{Looking back}\label{sec:back}
 
@@ -428,7 +419,7 @@ when \(q>2\)?  What happens at \(q=2\)?
 \subsection*{\S\ref{sec:multiplicity}}
 \begin{description}
 \item[\ref{pr:partial-summation}] Integrate the step function \(\theta(t)\)
-  against \(dt/t^{2}\).
+  against \(d t/t^{2}\).
 \item[\ref{pr:interval}] Use the prime number theorem uniformly on
   \([x,qx]\).
 \item[\ref{pr:excess}] Use the intervals \((q^{j},q^{j+1}]\) and
