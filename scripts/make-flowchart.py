@@ -13,6 +13,7 @@ Run from the workbook root.  The after hook exports flowchart.org to HTML.
 import argparse
 from collections import defaultdict
 from html import escape
+from itertools import zip_longest
 import json
 from pathlib import Path
 import re
@@ -23,6 +24,10 @@ from workbook_index import Sheet, read_index
 PLAN = Path("scripts/flowchart-parts.json")
 PROOF = (("II", "Warm-up"), ("I",), ("III", "IV"), ("V", "VI"))
 INPUTS = ("X", "IX", "VII", "VIII")
+# Stack the two branches feeding XII, with their common input XI on the
+# right.  The plan and index determine which Parts are present.
+FOUNDATION = (("XII",), ("XIII", "XVI"), ("XIV", "XV"), ("XI",))
+PROOF_PARTS = {p for parts in PROOF for p in parts}
 EXTDOC = re.compile(
     r"^[ \t]*\\externaldocument\[(?P<pre>[^\]]*)\]\{(?P<id>\d{8}T\d{6})--", re.M)
 REF = re.compile(r"\\(?:eq|auto|c|C)?ref\*?\s*\{(?P<pre>[A-Za-z0-9]+-)")
@@ -95,17 +100,28 @@ def check_outgoing(sheets, sink, edges):
         raise ValueError("No outgoing flowchart edge for " + ", ".join(missing))
 
 
+def after_x(parts):
+    keys = list(parts)
+    return keys[keys.index("X") + 1:] if "X" in keys else []
+
+
 def build_graph(sheets, titles):
     cites, theorems = read_cites(sheets)
     plan = json.loads(PLAN.read_text(encoding="utf-8"))
-    for part, info in plan.items():
-        if part not in titles:
-            sheets[part] = Sheet(part, f"Part {part}", info["title"], part)
-            cites[part] = set()
-
+    foundation = set(after_x(plan))
+    for part in after_x(titles):
+        foundation.add(part)
+        plan.setdefault(part, {"title": titles[part]})
     members = defaultdict(list)
     for i, s in sheets.items():
         members[s.part].append(i)
+    for part, info in plan.items():
+        if part not in members:
+            title = titles.get(part, info["title"])
+            sheets[part] = Sheet(part, f"Part {part}", title, part)
+            cites[part] = set()
+            members[part].append(part)
+
     sink = theorems["ERH"]
     # A citation of the final chapter is a pointer ahead, not a use.
     for refs in cites.values():
@@ -128,7 +144,8 @@ def build_graph(sheets, titles):
     for v, refs in cites.items():
         for u in refs:
             a, b = sheets[u].part, sheets[v].part
-            if a != b:
+            # Only the plan supplies inter-Part arrows for the foundation.
+            if a != b and a not in foundation and b not in foundation:
                 between[a, b].add((u, v))
     for part, info in plan.items():
         for dep in info.get("uses", []):
@@ -141,9 +158,9 @@ def build_graph(sheets, titles):
             target = sink
         else:
             target = heads[b]
-        if a in INPUTS and b in INPUTS:
+        if a not in PROOF_PARTS and b not in PROOF_PARTS:
             kind = "dep"
-        elif a in INPUTS or b in INPUTS:
+        elif a not in PROOF_PARTS or b not in PROOF_PARTS:
             kind = "inc"
         else:
             kind = "tree"
@@ -207,6 +224,13 @@ def layout(sheets, titles, sink, order, edges, labels):
     paths, captions = {}, {}
     col = {p: c for c, parts in enumerate(PROOF) for p in parts}
     col.update({p: c for c, p in enumerate(INPUTS)})
+    base = [[p for p in parts if p in order] for parts in FOUNDATION]
+    col.update({p: c for c, parts in enumerate(base) for p in parts})
+    for p in order:
+        if p not in col:
+            col[p] = min(range(len(base)), key=lambda c: len(base[c]))
+            base[col[p]].append(p)
+    row = {p: r for parts in base for r, p in enumerate(parts)}
     rank = {i: k for ids in order.values() for k, i in enumerate(ids)}
 
     def left(c):
@@ -218,10 +242,11 @@ def layout(sheets, titles, sink, order, edges, labels):
     local = defaultdict(dict)
     gutters = defaultdict(dict)
     ports = defaultdict(list)
-    bridges = {}
+    upper, above, below = [], [], []
 
     def gutter(e, g, nodes):
-        gutters[g][e] = nodes
+        # Size the foundation's lanes independently of the upper bands.
+        gutters[g, all(sheets[i].part in row for i in e)][e] = nodes
         for i in nodes:
             ports[i, g > col[sheets[i].part]].append(e)
 
@@ -248,9 +273,15 @@ def layout(sheets, titles, sink, order, edges, labels):
         elif abs(c - d) == 1:
             gutter(e, max(c, d), e)
         else:
-            # Cross intervening columns in the clear strip above the bands.
-            bridges[e] = len(bridges)
-            gutter(e, c + (c < d), [u])
+            # Keep long foundation arrows in the strips around their own
+            # columns.  Approach the second row from below.
+            if a in row and b in row:
+                (above if row[b] == 0 else below).append(e)
+                # Leave the inside gutter free for the adjacent column.
+                gutter(e, c + (c > d), [u])
+            else:
+                upper.append(e)
+                gutter(e, c + (c < d), [u])
             gutter(e, d + (d < c), [v])
 
     def place(i, x, y, w):
@@ -267,8 +298,8 @@ def layout(sheets, titles, sink, order, edges, labels):
 
     def column(part, y):
         start = y
-        x = left(col[part])
-        heading = part in titles
+        x, width = left(col[part]), bw
+        heading = part in titles and bool(sheets[order[part][0]].stem)
         margins = []
         for side in (False, True):
             lanes, count = assign_lanes(local[part, side])
@@ -277,28 +308,39 @@ def layout(sheets, titles, sink, order, edges, labels):
             for e, lane in lanes.items():
                 offset = PAD + lane * LANE
                 for i in e:
-                    track[e, i] = x + (bw - offset if side else offset)
+                    track[e, i] = x + (width - offset if side else offset)
         if heading:
             # Leave room to take a statement arrow through the heading.
             reserve = margins[1] + 30 if (order[part][0], sink) in labels else PAD
-            title = wrap(f"Part {part}. {titles[part]}", bw - PAD - reserve)
+            title = wrap(f"Part {part}. {titles[part]}", width - PAD - reserve)
             y += LH * len(title) + 2 * PAD
         for i in order[part]:
-            y = place(i, x + margins[0], y, bw - sum(margins)) + 15
+            y = place(i, x + margins[0], y, width - sum(margins)) + 15
         y -= 15 - PAD
         if heading:
-            clusters.append((title, x, start, bw, y - start, part in INPUTS))
+            clusters.append((title, x, start, width, y - start, part not in PROOF_PARTS))
         return y
 
     end = place(sink, WIDTH * .30, MARGIN, WIDTH * .40)
-    top = end + 84 + len(bridges) * LANE
+    top = end + 84 + len(upper) * LANE
+    bridges = {e: top - 18 - k * LANE for k, e in enumerate(upper)}
     bottom = top
     for parts in PROOF:
         y = top
         for part in parts:
             y = column(part, y) + 36
         bottom = max(bottom, y)
-    height = max(column(p, bottom + 12) for p in INPUTS) + MARGIN
+    foundation = max(column(p, bottom + 12) for p in INPUTS) + 18
+    y = foundation + LH + 2 * PAD
+    for e in above:
+        bridges[e] = y
+        y += LANE
+    for parts in zip_longest(*base):
+        y = max(column(p, y) for p in parts if p) + 18
+    for e in below:
+        bridges[e] = y
+        y += LANE
+    height = y + MARGIN - 18
 
     def middle(i):
         _, y, _, h = box[i]
@@ -306,11 +348,15 @@ def layout(sheets, titles, sink, order, edges, labels):
 
     # Reuse a gutter lane only for disjoint spans of boxes. Keep the
     # outer gutters within the page margins.
-    for g, group in gutters.items():
+    for (g, in_base), group in gutters.items():
         intervals = {}
         for e, nodes in group.items():
             low = min(box[i][1] for i in nodes) if len(nodes) == 2 else end
-            intervals[e] = low, max(box[i][1] + box[i][3] for i in nodes)
+            high = max(box[i][1] + box[i][3] for i in nodes)
+            if in_base and e in bridges:
+                low = min(box[nodes[0]][1], bridges[e])
+                high = max(high, bridges[e])
+            intervals[e] = low, high
         lanes, count = assign_lanes(intervals)
         start = 0 if g == 0 else left(g - 1) + bw
         stop = WIDTH if g == len(PROOF) else left(g)
@@ -332,9 +378,14 @@ def layout(sheets, titles, sink, order, edges, labels):
 
         def port_order(e):
             other = e[1] if e[0] == i else e[0]
-            target = end if e in bridges else middle(other)
+            a, b = sheets[i].part, sheets[other].part
+            if a != b and a in row and b in row and e not in bridges:
+                # Align ports by row even when head heights differ.
+                up = row[b] <= row[a]
+            else:
+                up = bridges.get(e, middle(other)) < middle(i)
             distance = abs(track[e, i] - px)
-            return (0, distance) if target < middle(i) else (1, -distance)
+            return (0, distance) if up else (1, -distance)
 
         for j, e in enumerate(sorted(group, key=port_order)):
             dy = (j - (len(group) - 1) / 2) * 11
@@ -358,7 +409,7 @@ def layout(sheets, titles, sink, order, edges, labels):
         x, z = track[e, u], track[e, v]
         route = [p, (x, p[1])]
         if e in bridges:
-            y = top - 18 - bridges[e] * LANE
+            y = bridges[e]
             route.extend([(x, y), (z, y)])
         paths[e] = route + [(z, q[1]), q]
 
@@ -387,7 +438,7 @@ def layout(sheets, titles, sink, order, edges, labels):
         route = start + [(x, level), (ex, level), (ex, end)]
         paths[e] = route[::-1] if e[0] == sink else route
 
-    return box, lines, clusters, paths, captions, bottom - 18, height
+    return box, lines, clusters, paths, captions, bottom - 18, foundation, height
 
 
 # ---------------------------------------------------------------- SVG
@@ -450,7 +501,7 @@ STYLE = """
 .fc .pending .note { font-style: italic; fill: var(--muted, #52606d); }
 .fc .sink rect { fill: var(--sink, #fde2dc); stroke: var(--red, #b4432f); stroke-width: 1.8; }
 .fc .sink text { font-size: 15px; }
-.fc .num, .fc .label { font-weight: 700; }
+.fc .num, .fc .label, .fc .band-title { font-weight: 700; }
 .fc .label, .fc #ah-main { fill: var(--red, #b4432f); }
 .fc #ah-tree { fill: var(--gold, #b7791f); }
 .fc #ah-inc, .fc #ah-dep { fill: var(--grey, #667585); }
@@ -465,7 +516,7 @@ STYLE = """
 
 
 def render_svg(sheets, titles, sink, order, edges, labels):
-    box, lines, clusters, paths, captions, split, height = layout(
+    box, lines, clusters, paths, captions, split, foundation, height = layout(
         sheets, titles, sink, order, edges, labels)
     out = [f'<svg class="fc" xmlns="http://www.w3.org/2000/svg" '
            f'viewBox="0 0 {WIDTH} {height}" width="{WIDTH}" height="{height}" '
@@ -477,6 +528,10 @@ def render_svg(sheets, titles, sink, order, edges, labels):
                    '<path d="M0,1 L10,5 L0,9 z"/></marker>')
     out.append(f'</defs><style>{STYLE}</style>')
     out.append(f'<rect class="band" x="1" y="1" width="{WIDTH - 2}" height="{split}" rx="10"/>')
+    out.append(f'<rect class="band" x="1" y="{foundation}" width="{WIDTH - 2}" '
+               f'height="{height - foundation - 18}" rx="10"/>')
+    out.append(f'<text class="band-title" x="{WIDTH / 2}" y="{foundation + 21}" '
+               'text-anchor="middle">Foundation</text>')
     headings = []
     for title, x, y, w, h, lower in clusters:
         cls = "cl input" if lower else "cl"
@@ -495,7 +550,7 @@ def render_svg(sheets, titles, sink, order, edges, labels):
     heads = {u for u, v in labels}
     for i, s in sheets.items():
         x, y, w, h = box[i]
-        cls = ("n sink" if i == sink else "n input" if s.part in INPUTS
+        cls = ("n sink" if i == sink else "n input" if s.part not in PROOF_PARTS
                else "n head" if i in heads else "n")
         tag = "a" if s.stem else "g"
         link = f' href="{escape(s.stem)}.html"' if s.stem else ""
