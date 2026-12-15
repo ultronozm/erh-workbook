@@ -1,1 +1,515 @@
-% placeholder: drafted next
+\documentclass[reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+\externaldocument[d1-]{20261219T150000--raising-the-multiplicity-of-a-high-digit__workbook}
+\externaldocument[d2-]{20261219T160000--which-terms-should-be-subtracted__workbook}
+
+\newcounter{chap}
+\input{chapters}\chapnumber{20261219T170000}
+\renewcommand{\thesection}{\thechap.\arabic{section}}
+\numberwithin{equation}{section}
+
+\theoremstyle{definition}
+\newtheorem{problem}{Problem}[section]
+\newtheorem{definition}{Definition}[section]
+\theoremstyle{plain}
+\newtheorem{lemma}{Lemma}[section]
+\theoremstyle{definition}
+\newtheorem{example}{Example}[section]
+\theoremstyle{remark}
+\newtheorem*{leanremark}{In the Lean formalization}
+\newcommand{\leansrc}[3]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1\#L#2}{#3}}
+\newcommand{\leanfile}[2]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\setlength{\emergencystretch}{2em}
+
+\title[Ordered factorization and cancellation in one slot]{Ordered factorization and\\ cancellation in one slot}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\refstepcounter{chap}\label{chap}
+
+\paragraph{Prerequisites.}
+Block multiplication, direct sums of abelian groups and the binomial
+theorem.  We recall the notation of Chapter~\ref{d2-chap}.
+Endomorphisms need not commute.  Their products act from right to left.
+
+\section{Factorization by slope}\label{sec:factor}
+
+To choose the terms to subtract, Chapter~\ref{d2-chap} uses a formal
+identity expressing multiplication by a bit as a sum of products.
+A \emph{bit} on a set \(E\) is a function \(b\colon E\to\{0,1\}\).
+On \(\Z^E\) write \(M'f:=bf\).  This operator is \emph{idempotent},
+meaning \((M')^2=M'\).
+
+\begin{definition}[Cells and paths]\label{def:cells}
+  Let \(\mathcal{C}\) be a finite set of \emph{cells}, each with a
+  \emph{time} \(t(C)\in\R\) and an abelian group \(B_C\).
+  Write \(V:=\bigoplus_{C\in\mathcal{C}}B_C\).
+  A \emph{letter} is an endomorphism of \(V\).
+  The block in row \(D\), column \(C\) maps \(B_C\) to \(B_D\).
+  Its \emph{displacement} is \(t(D)-t(C)\).
+  A \emph{path} of length \(h\in\Z_{\ge0}\) consists of cells
+  \(C_0,\ldots,C_h\) and a block \(B_{C_{j-1}}\to B_{C_j}\) for
+  each step \(1\le j\le h\).  Its value is the composite of the blocks
+  and its displacement is the sum of their displacements.  A path is
+  \emph{nonzero} if its value is nonzero.  The empty path at \(C\)
+  has value \(1_{B_C}\) and displacement zero.
+\end{definition}
+
+For an idempotent \(M'\) on \(V\), can a nonzero path in
+\((M')^h=M'\) have just one step of positive displacement even
+for arbitrarily large positive integers \(h\)?
+
+\begin{example}\label{eg:power}
+  Write \(E_{ij}\) for the matrix unit in row \(i\), column \(j\).
+  On \(\Z^2\) at times \(0,4\) take the idempotent
+  \(M'=E_{11}+E_{21}\).  Since the second column is zero, the only
+  nonzero path from cell \(1\) to cell \(2\) in \((M')^h\), \(h\ge1\),
+  moves to cell \(2\) on the last step.  One step accounts for the
+  entire displacement.
+\end{example}
+
+Why control individual steps?  Recall the model of
+Chapter~\ref{d1-chap} \cite[\S19.1]{ERH}.  In the plane assign time
+\(s/r\) to the direction of \((s,r)\) for \(r>0\).  A step from
+\((s,1)\) to \((s+x,1)\) changes time by exactly \(x\).
+Thus a restriction on the change in time can test the horizontal
+component of a single step.
+
+Let \(M'\) be any idempotent on \(V\), \(k_c\ge2\) an integer and
+\(v_0>0\).  For each block of \(M'\) of displacement at least
+\(2k_cv_0\) we seek an integral linear combination of path values.
+On each path at least \(k_c\) occurrences of \(M'\) should belong
+to disjoint groups of consecutive steps, each group having total
+displacement divided by its length at least \(v_0\).  For any one
+chosen occurrence in such a group we want an expression in which
+its displacement is at least \(v_0\).
+
+The first step is to factor a polynomial in order of decreasing
+average displacement.  We must allow noncommuting coefficients,
+as the next problem illustrates.
+
+\begin{problem}\label{pr:order}
+  \begin{enumerate}
+  \item[(i)] Check that a two-step path with successive times \(0,3,1\)
+    has displacement \(1\), although the absolute displacements sum to \(5\).
+  \item[(ii)] On \(\Z^3\) take cells \(1,2,3\) at times \(0,1,3\),
+    respectively.  In two commuting copies of \(E_{21}+E_{32}\)
+    retain only blocks of displacement \(1\) and \(2\), respectively.
+    Check that the resulting matrices have products \(0\) and
+    \(E_{31}\) in the two orders.
+  \end{enumerate}
+\end{problem}
+
+We give each occurrence of a letter its own variable so we can count
+repeated letters without dividing by factorials, even when the groups
+have torsion.
+
+\begin{definition}[Slope]\label{def:slope}
+  A \emph{slot} is an occurrence of a letter.  For an integer \(n\ge0\)
+  adjoin to \(\operatorname{End}(V)\) formal central variables
+  \(z_1,\ldots,z_n\), one per slot, subject only to \(z_i^2=0\).
+  A \emph{series} is a polynomial
+  \[
+    U:=\sum_{B\subseteq\{1,\ldots,n\}}z_B U_B,\qquad
+    z_B:=\prod_{i\in B}z_i,
+  \]
+  with \(U_B\in\operatorname{End}(V)\).
+  Write \([z_B]U:=U_B\) and \(1\) for the identity of \(V\).
+  A block of \(U_B\) from \(C\) to \(D\) in degree \(h:=\lvert B\rvert>0\)
+  has \emph{slope} \((t(D)-t(C))/h\).
+  A series is \emph{supported in} an interval \(I\) if every
+  nonzero block of positive degree has slope in \(I\).
+\end{definition}
+
+\begin{example}\label{eg:average}
+  In Problem~\ref{pr:order}(ii), the only nonzero block of the product
+  \((z_2 E_{32})(z_1 E_{21})=z_1z_2 E_{31}\) has slope \(3/2\),
+  whereas \((z_1 E_{32})(z_1 E_{21})=0\).
+\end{example}
+
+\begin{problem}\label{pr:group}
+  Show that two monomials have nonzero product only if their slot
+  sets are disjoint.  Along a path contributing to the product of
+  two terms of positive degree, show that degrees and displacements
+  add, so the resulting slope is the average of the slopes weighted
+  by degree.  Deduce that for any interval \(I\) the series supported
+  in \(I\) with constant term \(1\) form a group under multiplication.
+\end{problem}
+
+Let \(\mathcal{P}\) be a finite partition of \(\R\) into nonempty
+intervals.  We seek a factorization of a series \(U\) with
+\(U_{\varnothing}=1\) in the order
+\begin{equation}\label{eq:factor}
+  U=\prod_{I\in\mathcal{P}\ \mathrm{decreasing}} F_I
+\end{equation}
+with the highest interval on the left.  Require each \(F_I\) to have
+constant term \(1\) and to be supported in \(I\).
+
+\begin{problem}\label{pr:recursion}
+  Suppose the factors are known in degrees \(<h\), where \(1\le h\le n\).
+  For \(\lvert B\rvert=h\), subtract from \(U_B\) the contribution
+  to \([z_B]\) on the right of \eqref{eq:factor} from those degrees.
+  Show that each nonzero block of the remainder must go to the
+  unique interval containing its slope and that this assignment
+  gives existence and uniqueness.
+\end{problem}
+
+\begin{problem}\label{pr:refine}
+  Subdivide one interval of \(\mathcal{P}\) into finitely many intervals.
+  Show that the new factors there multiply in decreasing order to the
+  old factor, and all other factors are unchanged.  Deduce that
+  \(F_I\) depends only on \(U\) and \(I\).
+\end{problem}
+
+Problems~\ref{pr:group}--\ref{pr:refine} give
+\cite[Lemma~19.1]{ERH}.
+
+\begin{lemma}[Ordered factorization]\label{lem:factor}
+  For any series \(U\) with constant term \(1\) and any finite interval
+  partition of \(\R\), there is a unique factorization
+  \eqref{eq:factor} with each \(F_I\) supported in \(I\) and of
+  constant term \(1\).  Each inverse \(F_I^{-1}\) is supported in
+  \(I\).  Refining the partition factors each \(F_I\) separately
+  in decreasing order.  Thus \(F_I\) and \(F_I^{-1}\) depend only on
+  \(U\) and \(I\).
+\end{lemma}
+
+\section{Cancellation in one slot}\label{sec:cancel}
+
+In Chapter~\ref{d2-chap} we substitute a difference of two letters
+for \(M'\) in each selected slot and expand.  All letters involved
+commute pairwise.  We want to detect vanishing terms in this expansion
+from the displacements at a single slot.
+
+To see why inverses arise, partition \(\R\) into two intervals,
+\(I_+\) above \(I_-\).  Then \(U=F_{I_+}F_{I_-}\) gives
+\(F_{I_+}^{-1}U=F_{I_-}\).  Thus we can recover the lower
+factor using \(U\) and a series supported in the upper interval.
+
+\begin{definition}[Windows]\label{def:window}
+  For letters \(M_1,\ldots,M_n\) form the \emph{polarized product}
+  \[
+    \mathcal{E}:=(1+z_1 M_1)\cdots(1+z_n M_n).
+  \]
+  For a nonempty interval \(I\) factor \(\mathcal{E}\) by
+  Lemma~\ref{lem:factor} with \(I\) as one part.
+  The \emph{window} for \(I\) is \(W_I:=F_I^{-1}\).
+  Write
+  \[
+    W_I(M_1,\ldots,M_n):=[z_1\cdots z_n]W_I,\qquad
+    W_{I,n}(M'):=W_I(M',\ldots,M')
+  \]
+  for the \emph{window coefficient} and its specialization to \(n\)
+  copies of \(M'\).  The empty coefficient is \(1\).
+\end{definition}
+
+For pairwise commuting letters, does \(W_I(M_1,\ldots,M_n)\) vanish
+if all nonzero blocks of one letter have displacement strictly below
+every point of \(I\)?
+
+\begin{example}\label{eg:two}
+  Take \(M_1=M_2=E_{21}+E_{32}\) as in Problem~\ref{pr:order}(ii)
+  and \(I=[3/2,2)\).  Use the partition with other parts
+  \([2,\infty)\) and \((-\infty,3/2)\).  In degree one the factors
+  for these other parts have terms \((z_1+z_2)E_{32}\)
+  and \((z_1+z_2)E_{21}\), respectively.
+  Their product contributes \(2E_{31}\) to \([z_1z_2]\), whereas
+  \([z_1z_2]\mathcal{E}=E_{31}\).  Thus \(F_I=1-z_1z_2 E_{31}\) and
+  \(W_I(M_1,M_2)=E_{31}\).  Every nonzero path using each slot
+  once goes from cell \(1\) through \(2\) to \(3\).  Neither step has
+  displacement in \(I\).
+\end{example}
+
+\begin{problem}\label{pr:paths}
+  \begin{enumerate}
+  \item[(i)] For a subset \(B\) of slots, show that \([z_B]F_I\)
+    and \([z_B]W_I\) can be computed by omitting the slots outside
+    \(B\) before factoring.
+  \item[(ii)] Fix the order of the factors in \(\mathcal{E}\).
+    Prove that each block of either coefficient is an integral linear
+    combination of values of paths between the given cells using one
+    block from each slot in \(B\) and no others.  The slots along a
+    path may occur in any order.  Show that the integers in the
+    combination can be chosen independently of the letters.
+    Deduce multilinearity over \(\Z\) in these slots, even for
+    noncommuting letters.
+  \end{enumerate}
+\end{problem}
+
+\begin{problem}\label{pr:symmetry}
+  Suppose the letters commute pairwise.  Show that the window
+  coefficient is symmetric in the letters and that one can move
+  \(1+z_i M_i\) to either end of \(\mathcal{E}\) before factoring
+  without changing \(W_I\).
+\end{problem}
+
+The \emph{lower side} of \(I\) consists of the real numbers strictly
+below every point of \(I\), and the \emph{upper side} of those strictly
+above every point of \(I\).  For \(I=[3/2,2)\) these are
+\((-\infty,3/2)\) and \([2,\infty)\).
+
+\begin{problem}\label{pr:absorb}
+  For commuting letters choose a slot \(i\) and one side of \(I\).
+  Move its factor to the left end for the upper side and to the right
+  end for the lower side.  In this order replace \(M_i\) by the sum of
+  two matrices, one retaining just the blocks on that side and the
+  other retaining the remaining blocks.
+  \begin{enumerate}
+  \item[(i)] For a nonempty side, show that using the first matrix
+    alone leaves \(F_I\) independent of \(z_i\).
+  \item[(ii)] Deduce that the window coefficient equals the one
+    computed with just the second matrix in this order.  Deduce from
+    Problem~\ref{pr:paths} that each block of the window coefficient
+    has a path expression avoiding displacements on the chosen side
+    at slot \(i\).  Include the case of an empty side.
+  \end{enumerate}
+\end{problem}
+
+Problems~\ref{pr:paths}--\ref{pr:absorb} prove
+\cite[Lemma~19.2 and the preceding paragraph]{ERH}.
+
+\begin{lemma}[Cancellation in one slot]\label{lem:cancel}
+  For any order of the factors in \(\mathcal{E}\) and any subset \(B\)
+  of slots, \([z_B]F_I\) and \([z_B]W_I\) are multilinear over \(\Z\)
+  in the slots of \(B\).
+  Each block of either coefficient is an integral linear combination
+  of path values using each slot of \(B\) once and no others.
+
+  For pairwise commuting letters the window coefficient is symmetric.
+  Given a slot \(i\) and a side of \(I\), each block of
+  \(W_I(M_1,\ldots,M_n)\) has such an expression avoiding
+  displacements on that side at slot \(i\).
+  The paths may depend on both choices.  In particular the coefficient
+  vanishes if all nonzero blocks of \(M_i\) have displacement on that side.
+\end{lemma}
+
+\section{An identity for an idempotent}\label{sec:bit}
+
+For the substitutions in Chapter~\ref{d2-chap} we need many slots
+assigned to window coefficients for subintervals of \([v_0,\infty)\),
+where \(v_0>0\).  Given an integer \(k_c\ge2\), can we find an identity
+for an idempotent \(M'\) in which only products with at least \(k_c\)
+such slots contribute on blocks of displacement at least \(2k_cv_0\)?
+
+Write \(\nu:=2k_c-1\) and take \(n\ge\nu\) slots with a common
+letter \(M'\), for now arbitrary.  Call the intervals \([v_0,\infty)\)
+and \((-\infty,v_0)\) \emph{fast} and \emph{slow}, respectively.
+Write
+\[
+  F:=F_{[v_0,\infty)},\qquad S:=F_{(-\infty,v_0)},\qquad
+  W':=F^{-1},\qquad \mathcal{E}=F S .
+\]
+By the permutation argument of Problem~\ref{pr:symmetry}, we can write
+\(W'_i\) and \(S_h\) for the coefficients of \(W'\) and \(S\) on any
+\(i\) and \(h\) slots, respectively.  A \emph{fast slot} is a slot
+assigned to \(W_{I,r}(M')\) with \(I\subseteq[v_0,\infty)\).
+
+\begin{example}\label{eg:order}
+  In Example~\ref{eg:power} take \(v_0=1\).
+  Then \(W'_1=-E_{21}\) by factorization in degree one.
+  Thus \(W'_1 M'=-E_{21}\) but \(M'W'_1=0\).
+\end{example}
+
+\begin{problem}\label{pr:convolution}
+  From \(S=W'\mathcal{E}\) deduce
+  \[
+    S_h=\sum_{i=0}^h\binom{h}{i}W'_i(M')^{h-i}
+    \qquad(0\le h\le n).
+  \]
+\end{problem}
+
+\begin{problem}\label{pr:translate}
+  Let \(P\in\Z[X]\) have degree at most \(\nu\) and \(Y\) be a central
+  indeterminate.  With brackets denoting coefficient extraction, prove
+  \[
+    \sum_{h=0}^{\nu}([X^h]P)S_h
+    =P(M')+\sum_{i=1}^{\nu}W'_i\bigl([Y^i]P(M'+Y)\bigr).
+  \]
+  Here and below an integer acts by that multiple of the identity.
+\end{problem}
+
+To eliminate \(W'_1,\ldots,W'_{k_c-1}\) in Problem~\ref{pr:translate},
+we now assume \((M')^2=M'\).  For \(f\in\Z[X]\), checking monomials gives
+\[
+  f(M')=f(0)(1-M')+f(1)M'.
+\]
+Apply this to \(f(X):=[Y^i]P(X+Y)\).  To make the constant term of
+\(P(M'+Y)\) in \(Y\) equal to \(M'\) and the next \(k_c-1\) coefficients
+zero, it suffices to require
+\[
+  P(X)\equiv0\pmod{X^{k_c}},\qquad
+  P(X)\equiv1\pmod{(1-X)^{k_c}}.
+\]
+
+\begin{problem}\label{pr:polynomial}
+  Take the upper half of the binomial expansion of
+  \((X+(1-X))^{\nu}\),
+  \[
+    P_*(X):=\sum_{u=k_c}^{\nu}\binom{\nu}{u}X^u(1-X)^{\nu-u}.
+  \]
+  Prove the two congruences and the identity
+  \(P_*(1+Y)=1-P_*(-Y)\).  Deduce \(P_*(M')=M'\).
+\end{problem}
+
+\begin{problem}\label{pr:coefficients}
+  For \(0\le i\le\nu\) write \(a_i:=[X^i]P_*(X)\), \(c_i:=-a_i\) and
+  \(d_i:=(1+(-1)^i)a_i\).  For \(1\le i\le\nu\) show that
+  \[
+    -[Y^i]P_*(M'+Y)=c_i+d_i M',
+  \]
+  which vanishes for \(i<k_c\).  Deduce
+  \[
+    M'-\sum_{h=1}^{\nu}a_h S_h
+    =\sum_{i=k_c}^{\nu}W'_i(c_i+d_i M').
+  \]
+\end{problem}
+
+\begin{problem}\label{pr:cubic}
+  Take \(k_c=2\).
+  \begin{enumerate}
+  \item[(i)] Check \(P_*(X)=3X^2-2X^3\) and
+    \[
+      P_*(M'+Y)=M'+(3-6M')Y^2-2Y^3.
+    \]
+    Deduce \(M'=3S_2-2S_3+W'_2(6M'-3)+2W'_3\).
+  \item[(ii)] In Example~\ref{eg:order} verify \(W'_2=E_{21}\),
+    \(W'_3=-E_{21}\) and check the identity on the block of
+    displacement \(4\).
+  \end{enumerate}
+\end{problem}
+
+\begin{problem}\label{pr:bounds}
+  Show that \(\sum_{i=0}^{\nu}\lvert a_i\rvert\le3^{\nu}\), so
+  each of \(a_i,c_i,d_i\) has absolute value at most \(2\cdot3^{\nu}\).
+  Use \(d_{\nu}=0\) to show that even counting a rightmost \(M'\)
+  in \(W'_i d_i M'\), no nonzero summand in the identity of
+  Problem~\ref{pr:coefficients} uses more than \(\nu\) letters.
+\end{problem}
+
+\begin{problem}\label{pr:subdivide}
+  \begin{enumerate}
+  \item[(i)] Show that at displacement \(\ge2k_cv_0\) the blocks of
+    \(S_h\) vanish for \(1\le h\le\nu\).
+  \item[(ii)] For any finite interval partition of \([v_0,\infty)\)
+    and \(0\le i\le n\) prove
+    \begin{equation}\label{eq:subdivide}
+      W'_i=\sum_{\sum_I n_I=i}\binom{i}{(n_I)_I}
+      \prod_{I\ \mathrm{increasing}}W_{I,n_I}(M').
+    \end{equation}
+    Here \(n_I\) are nonnegative integers and
+    \(\binom{i}{(n_I)_I}:=i!/\prod_I n_I!\).
+    Explain why the window coefficient for the highest interval acts
+    first in this product.
+  \end{enumerate}
+\end{problem}
+
+Problems~\ref{pr:convolution}--\ref{pr:subdivide} prove the following
+form of the identity used in Chapter~\ref{d2-chap}
+\cite[Lemma~19.3 and (19.1)--(19.2)]{ERH}.
+
+\begin{lemma}[Bit identity]\label{lem:bit}
+  For an idempotent \(M'\), an integer \(k_c\ge2\), \(v_0>0\) and at
+  least \(\nu=2k_c-1\) slots carrying \(M'\), with the coefficients of
+  Problem~\ref{pr:coefficients},
+  \begin{equation}\label{eq:bit}
+    M'=\sum_{h=1}^{\nu}a_h S_h+
+    \sum_{i=k_c}^{\nu}W'_i(c_i+d_i M').
+  \end{equation}
+  The integers \(a_i,c_i,d_i\) have absolute value at most
+  \(2\cdot3^{\nu}\).  Each nonzero term uses at most \(\nu\) letters.
+  At displacement \(\ge2k_cv_0\) only the second sum contributes.
+  Expanding \(W'_i\) in the second sum by \eqref{eq:subdivide} gives products
+  with \(\sum_I n_I=i\ge k_c\) fast slots.
+\end{lemma}
+
+\begin{leanremark}
+  In \cite{OL},
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Clock/Window/Slope.lean}{220}{\nolinkurl{factorization}}
+  splits the polarized exponential
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Clock/Window/Series.lean}{189}{\nolinkurl{expo}}
+  at one cutoff.  For pairwise commuting letter matrices and \(a<b\),
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Clock/Window/Cancellation.lean}{166}{\nolinkurl{insertWindow_eq}}
+  computes insertion into the window for \([a,b)\) using only blocks
+  of the inserted occurrence with displacement at least \(a\).
+  The proof of
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Clock/Window/Template.lean}{157}{\nolinkurl{good_bit}}
+  uses a Pascal recurrence in place of \(P_*\).
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall the lemmas on ordered factorization, cancellation in one
+slot and the bit identity (Lemmas~\ref{lem:factor}, \ref{lem:cancel}
+and~\ref{lem:bit}).
+Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-bit}
+  \emph{Reconstruct.}  Starting from the factorization at one cutoff
+  (Lemma~\ref{lem:factor}), derive \eqref{eq:bit}.  Which two
+  polynomial congruences eliminate \(W'_1,\ldots,W'_{k_c-1}\),
+  and how does one obtain the signs in the remaining terms?
+\end{problem}
+
+\begin{problem}\label{pr:back-side}
+  \emph{Why this way?}  Why does cancellation in one slot work
+  without assuming commutation after blocks have been discarded?
+  In Example~\ref{eg:two}, with times \(0,1,3\), both letters
+  \(E_{21}+E_{32}\) and \(I=[3/2,2)\), explain why one cannot
+  exclude the lower side at both slots in a single path expression.
+\end{problem}
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:factor}}
+\begin{description}
+\item[\ref{pr:group}] Telescoping and the finite geometric series.
+\item[\ref{pr:recursion}] The constant terms in all other factors.
+\item[\ref{pr:refine}] Uniqueness and a common refinement.
+\end{description}
+
+\subsection*{\S\ref{sec:cancel}}
+\begin{description}
+\item[\ref{pr:paths}] Set variables to zero.  Induct on degree using
+  disjoint subsets of slots.
+\item[\ref{pr:symmetry}] Permute the variables and use uniqueness.
+\item[\ref{pr:absorb}] Factor the remaining product over \(I\) and
+  its nonempty sides.  Use closure under multiplication.
+\end{description}
+
+\subsection*{\S\ref{sec:bit}}
+\begin{description}
+\item[\ref{pr:convolution}] Choose the subset assigned to \(W'\).
+\item[\ref{pr:translate}] Start with a monomial.
+\item[\ref{pr:polynomial}] Exchange \(X\) and \(1-X\).
+\item[\ref{pr:coefficients}] Evaluate \([Y^i]P_*(X+Y)\) at \(0,1\).
+\item[\ref{pr:cubic}] Use slope support in the formula for \(S_h\)
+  in successive degrees.
+\item[\ref{pr:bounds}] Sum the absolute coefficients before collecting
+  powers of \(X\).  Use the parity of \(\nu\).
+\item[\ref{pr:subdivide}] Use slope support, then invert the refined
+  product and distribute the distinct slots.
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-bit}] Multiply on the left by the inverse fast
+  factor, collect coefficients with a polynomial, then evaluate
+  its translates at the two values of a bit.
+\item[\ref{pr:back-side}] Choose the order before splitting the letter,
+  then absorb one piece at the corresponding end.  Compare the two
+  possible assignments of slots to steps.
+\end{description}
+
+\begin{thebibliography}{ERH}
+\bibitem[ERH]{ERH} OpenAI, \emph{The extended Riemann hypothesis for Dedekind zeta functions}, preprint, 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[OL]{OL} OpenAI, Lean formalization accompanying [ERH], \url{https://github.com/openai/math/tree/0a7d702/lean}.
+\end{thebibliography}
+\end{document}

@@ -1,1 +1,663 @@
-% placeholder: drafted next
+\documentclass[reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+\externaldocument[fr-]{20261215T010000--frobenius-classes-and-regular-data__workbook}
+\externaldocument[ts-]{20261215T015000--tensors-over-a-set__workbook}
+\externaldocument[ex-]{20261215T030000--the-excess-per-output__workbook}
+\externaldocument[vs-]{20261215T040000--virtual-spectral-algebras__workbook}
+\externaldocument[ad-]{20261215T050000--admissible-families__workbook}
+\externaldocument[pf-]{20261215T060000--the-proof-from-four-statements__workbook}
+\externaldocument[rv-]{20261220T060000--reading-a-finite-value__workbook}
+\externaldocument[cr-]{20261220T080000--combining-reads-of-zero-increment__workbook}
+
+\newcounter{chap}
+\input{chapters}\chapnumber{20261219T040000}
+\renewcommand{\thesection}{\thechap.\arabic{section}}
+\numberwithin{equation}{section}
+
+% Use the chapter table for an unbuilt sibling, and xr once it is built.
+\newcommand{\pendingchapter}[2]{%
+  \begingroup\chapnumber{#2}%
+  \expandafter\xdef\csname r@#1-chap\endcsname{{\thechap}{}{}{Doc-Start}{#2.pdf}}%
+  \endgroup}
+\IfFileExists{20261219T010000--sharing-a-difference__workbook.aux}{%
+  \externaldocument[c1-]{20261219T010000--sharing-a-difference__workbook}
+}{\pendingchapter{c1}{20261219T010000--sharing-a-difference__workbook}}
+\IfFileExists{20261219T020000--three-choices-of-precision__workbook.aux}{%
+  \externaldocument[c2-]{20261219T020000--three-choices-of-precision__workbook}
+}{\pendingchapter{c2}{20261219T020000--three-choices-of-precision__workbook}}
+\IfFileExists{20261219T050000--the-initial-bounds-and-the-seed__workbook.aux}{%
+  \externaldocument[c5-]{20261219T050000--the-initial-bounds-and-the-seed__workbook}
+}{\pendingchapter{c5}{20261219T050000--the-initial-bounds-and-the-seed__workbook}}
+\IfFileExists{20261219T060000--splitting-an-integer-by-direction__workbook.aux}{%
+  \externaldocument[c6-]{20261219T060000--splitting-an-integer-by-direction__workbook}
+}{\pendingchapter{c6}{20261219T060000--splitting-an-integer-by-direction__workbook}}
+\IfFileExists{20261219T070000--three-inductions-on-the-same-product__workbook.aux}{%
+  \externaldocument[c7-]{20261219T070000--three-inductions-on-the-same-product__workbook}
+}{\pendingchapter{c7}{20261219T070000--three-inductions-on-the-same-product__workbook}}
+\IfFileExists{20261219T080000--the-increment-of-the-leading-coefficient__workbook.aux}{%
+  \externaldocument[c8-]{20261219T080000--the-increment-of-the-leading-coefficient__workbook}
+}{\pendingchapter{c8}{20261219T080000--the-increment-of-the-leading-coefficient__workbook}}
+\IfFileExists{20261219T150000--raising-the-multiplicity-of-a-high-digit__workbook.aux}{%
+  \externaldocument[d1-]{20261219T150000--raising-the-multiplicity-of-a-high-digit__workbook}
+}{\pendingchapter{d1}{20261219T150000--raising-the-multiplicity-of-a-high-digit__workbook}}
+
+\theoremstyle{definition}
+\newtheorem{problem}{Problem}[section]
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}[section]
+\newtheorem{example}{Example}[section]
+\theoremstyle{remark}
+\newtheorem*{leanremark}{In the Lean formalization}
+\newcommand{\leansrc}[3]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1\#L#2}{#3}}
+\newcommand{\leanfile}[2]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}}
+
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\OK}{\mathcal{O}_K}
+\newcommand{\at}{\mathbin{\text{@}}}
+\newcommand{\conv}{\operatorname{conv}}
+\setlength{\emergencystretch}{2em}
+
+\title{A product with prescribed directions}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\refstepcounter{chap}\label{chap}
+
+\paragraph{Prerequisites.}
+Chapters~\ref{fr-chap}--\ref{pf-chap} and Chapter~\ref{c1-chap}.
+Fix regular data \(K,q,(\alpha),g,\delta\), a regular family
+(Definition~\ref{fr-def:regular}), a generator \(\alpha\) and the
+geometric tensor functionals \(H,J\) of Theorem~\ref{pf-thm:pair}.
+Reduction of integers identifies \(\F_q\) with \(\OK/(\alpha)\).
+Take \(q\) sufficiently large in terms of \(K,\delta\).
+Constants depend only on these choices and the regularity constants,
+uniformly in \(X,j,F,n\), labels and lanes.
+
+\section{What one digit must supply}\label{sec:digit}
+
+For S4, Chapter~\ref{c2-chap} uses the digit theorem of
+Chapter~\ref{c1-chap} at three block starts with one profile.
+We prove it for every digit and allowed profile
+\cite[Theorem~13.2]{ERH}.  Selecting terms by both input slope
+intervals and the output interval gives the low digit circuit.
+For high digits Part~VI uses the signed sum and the two inputs
+attached to each retained term.
+
+Write \(\xi:=\delta/1000\), \(m:=q^u\asymp X^{1/2-\delta}\) as in
+(R1), \(N:=\lfloor m^{1+2\xi}\rfloor\) and \(c_q:=(\log q)/[K:\Q]\).
+Since \(j\log\lvert\sigma(\alpha)\rvert-jc_q\) can grow linearly
+in \(j\), take balanced generators \((\beta_j)=(\alpha^j)\) with
+\(\log\lvert\sigma(\beta_j)\rvert=jc_q+O_K(1)\) at every
+\(\sigma:K\hookrightarrow\mathbb{C}\) (Problem~\ref{fr-pr:balanced}).
+For integers \(m\le j<N\) use the precision of \cite[(13.1)]{ERH}
+\[
+  R:=\begin{cases}
+    m^{100}&j<N/2\quad\text{(\emph{low})},\\
+    (N-j+\log m)^{20}&j\ge N/2\quad\text{(\emph{high})},
+  \end{cases}
+  \qquad t_j:=R^{-1/2}.
+\]
+Write \(B:=R^{C_0}\) with \(C_0\ge1\) chosen once in terms of the
+regularity data alone.
+For \(P=(s,r)\in\R^2\), \(a\in\R\) write
+\(\lVert P\rVert:=\sqrt{s^2+r^2}\), \(a_+:=\max(a,0)\),
+\(O:=(0,0)\), \(D:=(1,0)\).
+A polytope \(U\) has support function \(h_U(P):=\max_{u\in U}u\cdot P\)
+and radius \(\max_{u\in U}\lVert u\rVert\).  Write \(\mu\) for half
+arc length on the unit circle (Definition~\ref{ts-def:width}).
+The \emph{sector} of an interval \(I\) is \(C(I):=\{s>0,\ r/s\in I\}\).
+For the aperture \cite[(13.1)--(13.2)]{ERH} write
+\(\Omega:=C([2,3])\), \(\Omega^+:=C([1.9,3.1])\),
+\(\Delta:=\int_{\Omega}s\,d\mu\).
+An \emph{allowed profile} is given by a list of polytopes
+\(U'_1,\dots,U'_{b_F}\) containing \(O\), \(b_F\ge1\), with
+\[
+  F:=\min_{1\le d\le b_F} h_{U'_d},\quad 0\le F\le s_+,\quad
+  F=s\text{ on }\Omega,\qquad F=0\text{ off }\Omega^+ .
+\]
+
+A centered label tensor \(T\) over \(\Z\) sums
+\(\bigotimes_{u\in S_0}e_{\Phi_u(\omega)}\) over labels \(\omega\)
+in a finite nonempty set \(E\).  Here \(O\in S_0\subset\R^2\),
+\(S_0\) is finite, the index \(\Phi_O\) is injective and off \(S_0\)
+the alphabets are singletons
+(Definitions~\ref{ex-def:label}--\ref{ex-def:label-copying}).
+Change coefficients to \(K,\F_q\) for \(H,J\), respectively.
+A \emph{signal} is a function on \(E\).  A point \emph{holds} it
+if its index determines it.  A \emph{copy} appends it to the index,
+with its image as default alphabet.  On polytopes use every vertex.
+
+A \emph{lane} is one of \(n\ge1\) coordinates.
+To read \(y:E\to\F_q^n\) at \(tF\), \(t>0\), sum each term over
+all combinations of tuples in \(\F_q^{b_F}\), one per lane \(a\)
+with sum \(y_a(\omega)\).  Record each tuple at \(O\) and copy
+entry \(d\) on \(tU'_d\), with full tuple and share alphabets.
+For the result \(T'\) and the same one-lane read \(Z_0\) of zero
+over the one-label unit at \(O\), write
+\(I_J(y;tF):=J(T')-J(T)-nJ(Z_0)\) for the \emph{joint normalized
+  increment} (Definition~\ref{rv-def:read}).
+
+A \emph{log size bound} \(h\ge0\) means absolute value at most \(e^h\)
+at every embedding, label and lane.  For \(u\ge1\) write
+\(\operatorname{poly}(u),\operatorname{polylog}(u)\) for bounds
+\(Cu^C,C(1+\log u)^C\), respectively, and QP for a bound
+\(\exp((\log m)^C)\), each with fixed \(C>0\).
+
+\begin{definition}[Full digit circuit, {\cite[Definition~13.1]{ERH}}]\label{def:digit}
+  A \emph{full digit circuit} for \(j,F\) consists of \(T,n\),
+  \(o,z:E\to\OK^n\) and low data indexed by a finite set \(I\).
+  For \(i\in I\) take \(x_i:E\to\OK\), a polytope \(U_i\ni O\),
+  \(v_i,\varphi_i>0\), \(V_i:=v_iD\), \(\eta_i\ge0\) and a band
+  \(\mathcal{F}_i\) (Definition~\ref{fr-def:band}).
+  With residue alphabet \(\F_q\) write
+  (Definitions~\ref{ex-def:Tplus} and~\ref{ex-def:excess})
+  \[
+    T^{\mathrm{low}}:=T[(x_i\bmod\alpha)\at V_i]_{i\in I},\qquad
+    \mathcal{B}_{\mathrm{low}}:=(\log q)\sum_i\int(v_i s-h_{U_i})_+\,d\mu .
+  \]
+  Require the following conditions.  Each \(x_i\) is held on \(U_i\)
+  in \(T\) with log size at most \(\eta_i\).  Require
+  \(\inf\mathcal{F}_i\ge\varphi_i\),
+  \(\lvert\mathcal{F}_i\rvert_{\log}=\log q\) and
+  \(\bigcup_{a\in\Z}q^a\mathcal{F}_i=(0,\infty)\).
+  One QP bound covers \(\lvert I\rvert/n,\eta_i,v_i^{\pm1},\varphi_i^{\pm1}\),
+  the radii and vertex counts of \(U_i\) and the component counts
+  and maxima of \(\mathcal{F}_i\) (Definition~\ref{ad-def:adm-size}).
+  The budget is
+  \[
+    \sum_{i\in I}\frac{1+\eta_i}{\varphi_i}
+    \int_{\{s>0,\ 2v_i s\ge h_{U_i}(P)\}}s\,d\mu(P)\le nm^{1+10\xi}.
+  \]
+  The log size of \(z\) is at most \(jc_q\) plus
+  \(m\operatorname{polylog}(m)\) (low) or \(\operatorname{polylog}(R)\) (high).
+  \begin{enumerate}
+  \item[(i)] Take any unramified prime \(p\ge X/m^{5\xi}\), \(v\mid p\)
+    with \(\operatorname{Frob}_v=g^{-1}\), one \(\theta\in L^{\circ}\)
+    throughout and any virtual spectral algebra \((\mathcal{A},\iota)\)
+    for \(k:=\OK/v,E,m\).  Write \([x]_v:=\iota(\overline{g(x)})\),
+    reducing modulo \(v\).  An element \(y\) passes tag \(i\) at \(P\)
+    if \(P\notin\operatorname{spec}_i(y)\) (Definition~\ref{vs-def:vsa}).
+    Assume the following at every momentum \(P\) in the compactification
+    by all extended coordinates \(u\cdot P\), with \(s:=D\cdot P\)
+    (Definitions~\ref{vs-def:momenta} and~\ref{ad-def:adm-test}).
+    \begin{description}
+    \item[(T1)] If \(u\in\R^2\) holds \(f\in k^E\) in \(T\) and
+      \(u\cdot P>3/4\), then \(\iota(f)\) passes tag \(m\).
+    \item[(T2)] For finite \(s\), \(\theta s\in\operatorname{int}\mathcal{F}_i\)
+      and \(v_i s>3/4\) imply tag \(1\) for \([x_i]_v\) (\(i\in I\)).
+    \end{description}
+    Then \([z_a]_v\) must pass tag \(m\) at every \(P\in\Omega^+\)
+    with \(s=1\), for \(1\le a\le n\).
+  \item[(ii)] \(J(T^{\mathrm{low}})\ge H(T)+\mathcal{B}_{\mathrm{low}}-O(n/R)\).
+  \item[(iii)] In \(T^{\mathrm{low}}\) each entry of
+    \((z-\beta_j o)\bmod\alpha^N\) is \emph{known} on \(F\) by a finite
+    derivation for cyclic \(q\)-groups (Definition~\ref{cr-def:known}).
+    Use the isomorphism \(\Z/q^N\to\OK/(\alpha^N)\) induced by integers
+    (Chapter~\ref{c1-chap}).
+  \item[(iv)] In \(T^{\mathrm{low}}\) alone,
+    \(I_J(o\bmod\alpha;t_j F)\ge n(t_j\Delta\log q-O(1/R))\).
+  \end{enumerate}
+\end{definition}
+
+\section{The fraction contributed by a factor}\label{sec:slopes}
+
+In \eqref{vs-eq:spectral-product} the lower bound for the number of
+tags passed by a product is the minimum over splittings in the last
+spectra, capped at \(m\) (empty minimum \(+\infty\)).  Add the factors'
+counts except at \(0=0+0\), where we take their maximum.
+For low digits we seek tag \(m\) at \(s=1\) by forcing each input
+in every such iterated splitting into \(\lvert s-1/m\rvert\le B^{-4}\),
+where it passes tag one.  For an integer \(i\ge2\) and operands with
+\(1,i-1\) input factors, which slopes force the first to supply
+\(1/i\) horizontally?
+
+\begin{problem}\label{pr:fraction}
+  Take \(P_x,P_y\in\R^2\) with positive first coordinates and \(P_w:=P_x+P_y\).
+  Write \(s_x,s_y,s_w\) for the horizontal coordinates and \(a_x,a_y,a_w\)
+  for the slopes \(r/s\).  For \(a_x<a_y\) prove
+  \(s_x/s_w=(a_y-a_w)/(a_y-a_x)\).  Check that \((-1,1,1/3)\)
+  and \((-1,3,3-4/q)\) give \(1/3\) and \(1/q\).
+  For \(a_x=a_y=a_w\) and given \(P_w\), show that every fraction
+  in \((0,1)\) occurs.
+\end{problem}
+
+For a vector \(Y\) and lane permutation \(\pi\) write
+\((\pi Y)_{\pi(a)}:=Y_a\).
+Split \(\pi Y=u^{\uparrow}+a_-\) to avoid the equal slopes of
+Problem~\ref{pr:fraction} when multiplying \(u^{\uparrow}\) by itself.
+At \(s=1\) the holding polytopes will have support below \(1\) only
+at positive slopes for \(u^{\uparrow}\) and negative slopes for \(Y,a_-\).
+Products are coordinatewise.
+
+\begin{problem}\label{pr:branches}
+  For vectors over a commutative ring prove, label by label,
+  the identity \cite[(17.1)]{ERH}
+  \(u^{\uparrow}v=\pi\big(Y(\pi^{-1}v)\big)-a_-v\)
+  for every \(v\) of the same length.
+\end{problem}
+
+High digits use just \(q\) factors to keep the log size of \(o\)
+within \(\operatorname{polylog}(R)\).
+
+\begin{definition}\label{def:packet}
+  A \emph{packet} consists of a signal \(x\), a holding polytope
+  containing \(O\) and a set of directions.  Write \(h_x\) for the
+  support function of this polytope.
+\end{definition}
+
+\begin{example}\label{eg:packet}
+  The constant \(1\) held on \([O,D]\) with directions \(C([2,3])\)
+  is a packet with support function \(s_+\).
+\end{example}
+
+\begin{definition}[High seed {\cite[Definition~15.3]{ERH}}]\label{def:seed}
+  A \emph{seed} for high \(j\) and \(F\) consists of \(T,n,o\) as in
+  Definition~\ref{def:digit}, \(M\in\R\), a finite list of first
+  packets and finitely many terms \(d\), each with sign \(\varepsilon_d\),
+  lane permutation \(\pi_d\), list index selecting \(x\), second packet
+  \(y'\) and output packet \(w_d\).  In each term write \(w\) for \(w_d\).
+  Give \(x,y',w\) directions \(C(I_x),C(I_y),C(I_w)\) for closed
+  intervals of positive length.  Require the following conditions.
+  \begin{enumerate}
+  \item[(i)] With no low signals, (ii) and (iv) of
+    Definition~\ref{def:digit} hold.  The log size of \(o\) is
+    \(\operatorname{polylog}(R)\).
+  \item[(ii)] \(o=\sum_d\varepsilon_d\pi_d w_d\) with at most
+    \(\operatorname{poly}(R)\) terms and signs independent of the label.
+    Each label-dependent \(\pi_d\) is held on a polytope containing
+    \(\pm1000D\).  All \(x,y',w\) are \(\OK^n\)-valued with log size
+    \(\operatorname{polylog}(R)\) and holding polytopes of QP radius
+    and vertex count.
+  \item[(iii)] For every \(a_x\in I_x,a_y\in I_y,a_w\in I_w\),
+    \[
+      a_x<a_w<a_y,\qquad
+      \frac{1}{2q}\le\frac{a_y-a_w}{a_y-a_x}\le\frac{2}{q}.
+    \]
+    Each length is at most \(d_{xy}/q^2\), where
+    \(d_{xy}:=\operatorname{dist}(I_x,I_y)\).  One common
+    \(1000q\le M\le\operatorname{poly}(R)\) bounds all absolute
+    endpoints and all \(1/d_{xy}\).
+  \item[(iv)] Off their respective sectors \(h_x,h_{y'}\) are at
+    least \(M^{10}\lVert P\rVert\).  On \(1/2\le s\le2\),
+    \(h_w\ge100\) outside the interior of \(C(I_w)\), and \(xy'-w\)
+    is a finite sum of \(\OK^n\)-valued signals each held on a polytope with
+    support at least \(100\) throughout this strip in \(C(I_w)\).
+  \item[(v)] Summing once per list entry, \(\sum_x\int_{C(I_x)}s\,d\mu=O(1)\).
+  \end{enumerate}
+\end{definition}
+
+\begin{example}\label{eg:seed}
+  The sample slopes \((-1,3,3-4/q)\) give input separation \(4\)
+  and fraction \(1/q\) in Definition~\ref{def:seed}(iii).
+\end{example}
+
+An \emph{extension} is a centered label tensor with a map \(f:E'\to E\)
+of label sets.  At each point its index must determine the old index
+pulled back by \(f\) (Definition~\ref{cr-def:known}).
+
+The list bound permits reuse of low signals derived from \(x\) in
+Part~VI.  Chapter~\ref{d1-chap} proves the following uniform form
+of \cite[Theorem~20.1 and \S20.8]{ERH}.
+
+\begin{theorem}[Completion of a high digit]\label{thm:upgrade}
+  Fix the seed bounds in Definition~\ref{def:seed}.  For all sufficiently
+  large \(X\), all high \(j\) and allowed \(F\), each seed's tensor extends to a
+  full circuit with the same \(n\) and signal \(o\circ f\).
+  Only the fixed data and seed bounds enter the threshold and output bounds.
+\end{theorem}
+
+\section{Where the factors are held}\label{sec:sets}
+
+In Problem~\ref{pr:branches} the inverse permutation must act at the
+vertices holding the second operand.  Where must we copy it for
+repeated products?  Write \(k_f:=m\) for low \(j\), \(k_f:=q\)
+otherwise.  Use the scales of \cite[\S\S17.2--17.3]{ERH}
+\[
+  \begin{array}{lll}
+    \chi:=B^{-12},&T_0:=B^{120},&U_0:=B^{130},\\
+    \rho_g:=B^{-200},&w_f:=B^{-250},&W_0:=B^{5000}.
+  \end{array}
+\]
+
+\begin{problem}\label{pr:scales}
+  Show \(k_f\le R\le B\) eventually and \(w_f/(\rho_g\chi)\to0\).
+  Recall \(L^{\circ}\subseteq L\subseteq[m^{-\xi},m^{\xi}]\) and
+  \(\operatorname{dist}(L^{\circ},\R\setminus L)\ge m^{-\kappa}\)
+  for fixed \(\kappa>0\) by (R5) of Definition~\ref{fr-def:regular}.
+  Choose \(C_0\) giving \(\max L\le B\) and
+  \(\operatorname{dist}(L^{\circ},\R\setminus L)\ge B^{-1}\) for low \(j\).
+\end{problem}
+
+Write \(U\vee V:=\conv(U\cup V)\).  With \(C_0\) so chosen take
+\[
+  \begin{aligned}
+    K_c&:=\conv\{O,-W_0D,W_0(-T_0,-1)\},&
+                                          K_0&:=\conv\{O,-W_0D,W_0(1,1)\},\\
+    K_{\mathrm{in}}&:=K_c\vee K_0,&
+                                    S&:=[-B^{6000},B^{6000}]\times[-B^{6000},0].
+  \end{aligned}
+\]
+A \emph{fresh label} in a finite nonempty set \(A\) replaces \(E\)
+by \(E\times A\) with projection to \(E\) and appends the label at \(O\).
+Starting from the unit, copy fresh labels \(\pi\) (all lane permutations)
+on \(S\), \(Y\in\{0,\dots,q-1\}^n\) on \(K_{\mathrm{in}}\) and, for
+low \(j\), another such vector \(A_0\) there.
+
+\begin{problem}\label{pr:input}
+  Show that for \(s>0\),
+  \(h_{K_{\mathrm{in}}}(P)=W_0\max(0,s+r,-T_0s-r)\).
+  It vanishes precisely at slopes in \([-T_0,-1]\).
+\end{problem}
+
+Before computing on a common subpolytope, copy each operand at every
+vertex.  For \(f\) held on \(U\) in \(T\), Problem~\ref{ex-pr:label-one-copy}
+\cite[Lemma~6.1]{ERH} gives
+\[
+  p(T[f\at a])=p(T)\qquad(a\in U,\ p\in\{H,J\}).
+\]
+To reorder copies we need common bounds \cite[\S13.3]{ERH}.
+
+\begin{definition}\label{def:error}
+  A \emph{split} extends \(T\) to \(T'\) and writes an input signal
+  as a sum.  With the input bounds, holdings and fresh label ranges
+  specified, it has \emph{increment error at most} \(\epsilon\ge0\) if one
+  \(b_0\in\R\) satisfies
+  \[
+    b_0\le p(T')-p(T)\le b_0+\epsilon\qquad(p=H,J)
+  \]
+  in every centered label tensor retaining those bounds and holdings.
+\end{definition}
+
+Chapter~\ref{c6-chap} proves the next lemma
+\cite[Lemma~15.1 and Corollary~15.2]{ERH}.
+
+\begin{lemma}[Integer splits]\label{lem:splits}
+  Let \(x:E\to\Z\) of log size at most \(h\ge0\) be held on
+  \(U\ni O\) in a centered label tensor.  The following extensions
+  record fresh independent labels at \(O\).  Here \(C\) is absolute.
+  \begin{enumerate}
+  \item[(i)] For polytopes \(A',B'\ni O\) and \(\ell_0\ge1\)
+    take \(x_1\) freely in \(\{0,\dots,\lceil e^{h+\ell_0}\rceil-1\}\).
+    Copy \(x_1\) and \(x_2:=x-x_1\) on \(U\vee A',U\vee B'\), respectively.
+    Log sizes are \(\le h+\ell_0+O(1)\) and the increment error is at most
+    \[
+      C(h+\ell_0)\int(\min(h_{A'},h_{B'})-h_U)_+\,d\mu
+      +Ce^{-\ell_0}\max_{a\in B'}\lVert a\rVert .
+    \]
+  \item[(ii)] A \emph{fan} covers the circle by \(b_f\ge2\) closed arcs
+    with disjoint nonempty interiors and an antipodal pair among the
+    endpoints.  For any fan, \(D_0\ge1\) and \(0<\epsilon\le1\), write
+    \(Q_0:=(2+h)b_fD_0/\epsilon\).  One can split \(x\) exactly into
+    one packet per arc with increment error \(\le\epsilon\).
+    Each has log size at most \(h+C\log(b_f+1)\log Q_0\) and is held
+    on the hull of \(U\) and at most \(C\log(b_f+1)\) points of norm
+    \(\le Q_0^C\).  These points can be chosen in common for the same
+    fan and \(h,D_0,\epsilon\).  Assign the packet the rays through
+    the arc's interior.
+    Elsewhere, including the boundary, the hull has support
+    \(\ge D_0\lVert P\rVert\).
+  \end{enumerate}
+\end{lemma}
+
+\begin{example}\label{eg:zero}
+  In Lemma~\ref{lem:splits}(i), \(x=h=0,\ell_0=\log 4\)
+  allow \(x_1=1,x_2=-1\).
+\end{example}
+
+\begin{definition}[Gap split]\label{def:gap}
+  In all splits use fresh labels per entry and the least common
+  log size bound \(h\ge0\) over lanes and coefficients.
+  The \emph{gap split} uses Lemma~\ref{lem:splits}(i) on \(K_c\)
+  with \(\ell_0:=500\log B\) \cite[\S17.4]{ERH} and segments from \(O\)
+  to \(p_{\uparrow}:=B^{210}(3\rho_g,-1)\), \(p_{\downarrow}:=B^{210}(3\rho_g,1)\).
+  The \emph{up} and \emph{down} packets have holding polytopes
+  \(K_{\uparrow}:=K_c\vee[O,p_{\uparrow}]\),
+  \(K_{\downarrow}:=K_c\vee[O,p_{\downarrow}]\) and directions
+  in \(s>0\) with \(r/s>2\rho_g\), \(r/s<-2\rho_g\), respectively.
+\end{definition}
+
+\begin{problem}\label{pr:gap}
+  For \(s>0\) show that \(h_{K_{\uparrow}}\ge B^{10}s\) for
+  \(r/s\le2\rho_g\), and \(h_{K_{\downarrow}}\ge B^{10}s\) for
+  \(r/s\ge-2\rho_g\).
+\end{problem}
+
+\begin{problem}\label{pr:controller}
+  Show that \(S\) contains \(K_c\) and \(p_{\uparrow}\).
+  Deduce that we can form \(b:=\pi Y\) on \(K_c\),
+  \(\pi^{-1}v\) on \(K_{\uparrow}\) for \(v\) held there, and
+  the outer permutation of Problem~\ref{pr:branches} on \(K_c\)
+  for a vector held on \(K_c\).
+  Why is \(\pi\) unnecessary at \(p_{\downarrow}\)?
+\end{problem}
+
+\section{The filtered power}\label{sec:filter}
+
+To select the terms of the next signed sum, how do we test the
+fraction \(1/i\) in both products of Problem~\ref{pr:branches}?
+
+\begin{definition}[Fan split]\label{def:fan}
+  Cut at both vertical directions and divide \([-U_0,U_0]\) in
+  slope for \(s>0\) into \(\lceil2U_0/w_f\rceil\) equal closed
+  intervals, the \emph{regular bins}.  Add both remaining arcs and
+  the opposite semicircle.  Every \emph{fan split} uses this fan in
+  Lemma~\ref{lem:splits}(ii) with \(D_0:=W_0\), \(\epsilon:=B^{-900}\)
+  per integer \cite[\S17.4]{ERH} and common points across lanes and
+  coefficients.
+\end{definition}
+
+\begin{definition}[Filtered gate {\cite[Definition~17.2]{ERH}}]\label{def:gate}
+  At stage \(2\le i\le k_f\) fan split two factors held on polytopes
+  containing \(K_c\).  For each pair of packets \(x,y'\) with regular bins
+  \(I_x\subseteq[-U_0,-\rho_g]\), \(I_y\subseteq[\rho_g,U_0]\),
+  fan split \(xy'\) on \(K_c\).  \emph{Retain} each output \(w\)
+  with regular bin \(I_w\) for which some
+  \((a_x,a_y,a_w)\in I_x\times I_y\times I_w\) satisfies
+  \[
+    \left|\frac{a_y-a_w}{a_y-a_x}-\frac{1}{i}\right|\le\chi .
+  \]
+\end{definition}
+
+\begin{example}\label{eg:gate}
+  At \(i=3\) take closed regular bins \(I_x,I_y,I_w\) containing
+  \(-1,1,1/3\), respectively.  Eventually \(w_f+\rho_g<1\) and
+  \(U_0>1+w_f\), so \(I_x\subseteq[-U_0,-\rho_g]\) and
+  \(I_y\subseteq[\rho_g,U_0]\).  The triple gives \(1/3\) even
+  at shared endpoints (Problem~\ref{pr:fraction}).
+\end{example}
+
+Start with \(A_0+ZY\) over \(\Z[Z]\) for low \(j\), \(Z\)
+indeterminate, and \(Y\) for high \(j\).  The \emph{assigned degree}
+starts at one, adds under products and is preserved by signs,
+permutations, equal-degree sums and splits.  For low \(j\) at
+assigned degree \(i\) split all \(i+1\) coefficients separately.
+The \emph{leading signal} is the coefficient of order \(i\) for low
+\(j\) and the vector itself for high \(j\).
+
+We give the stages on leading signals, including \(b,o\).
+The permuted low input is \(\pi A_0+Zb\), with \(b=\pi Y\).
+Gap split \(b=u^{\uparrow}+a_-\) in up, down order and write
+\(v^{(1)}:=u^{\uparrow}\).  At stages \(2\le i\le k_f\) apply
+the gate to each row on the indicated polytopes.
+\[
+  \begin{array}{c|cc|cc}
+    &\text{first}&\text{second}&\text{first polytope}&\text{second polytope}\\ \hline
+    \mathrm{I}&Y&\pi^{-1}v^{(i-1)}&K_{\mathrm{in}}&K_{\uparrow}\\
+    \mathrm{II}&a_-&v^{(i-1)}&K_{\downarrow}&K_{\uparrow}
+  \end{array}
+\]
+All these polytopes and the hulls in the fan splits contain \(K_c\).
+Use \(\pi^{-1}\) on \(K_{\uparrow}\) (Problem~\ref{pr:controller}).
+On \(K_c\) form the signed sum of retained outputs, including the
+outer permutation.  Empty sums are zero of assigned degree \(i\)
+\cite[(17.3)]{ERH}.
+\[
+  R_i:=\pi\Big(\sum_{\mathrm{I}}w\Big)-\sum_{\mathrm{II}}w .
+\]
+For \(i<k_f\) take \(v^{(i)}\) to be the up piece of \(R_i\) after
+a gap split.  The \emph{filtered power} is \(o:=v^{(k_f)}:=R_{k_f}\).
+Keep all copies, even of discarded packets.  The identity of
+Problem~\ref{pr:branches} concerns the complete products.  It gives
+no equality \(R_i=u^{\uparrow}v^{(i-1)}\) for the retained sums.
+
+\begin{problem}\label{pr:leading}
+  For low \(j\) prove the degree is at most the assigned degree and
+  the leading signals follow the integer construction on \(Y\) with
+  the bounds, points and fresh labels of the polynomial splits,
+  even for a leading coefficient split as \(0=1+(-1)\)
+  (Example~\ref{eg:zero}).
+\end{problem}
+
+For low \(j\) write the output as \(\sum_{h=0}^{k_f}C_hZ^h\).
+To place the leading signal at position \(j\) take
+\(z:=(\beta_j/\alpha^{k_f})\sum_{h=0}^{k_f} C_h\alpha^h\).
+
+\begin{problem}\label{pr:lower}
+  Prove \(C_{k_f}=o\) and
+  \(z-\beta_j o=\sum_{0\le h<k_f}\beta_j\alpha^{h-k_f}C_h\),
+  with each multiplier in \(\OK\).
+\end{problem}
+
+For low \(j\) take one low signal per lane \(a\), with
+\[
+  x_a:=(A_0+\alpha Y)_a,\quad U_a:=K_{\mathrm{in}},\quad
+  V_a:=10k_fD,\quad \mathcal{F}_a:=L/k_f,\quad
+  \varphi_a:=m^{-\xi}/k_f .
+\]
+Copy \(x_a\) on \(U_a\) with a fixed log size bound \(\eta_a\)
+since \(\alpha,q\) are fixed.  For high \(j\) take no low signals.
+Write \(T\) for the tensor before the residue copies.
+
+\section{From the product to the digit theorem}\label{sec:finish}
+
+The last difficulty is to transfer a bound for copying \(b\) to
+the residue read of Definition~\ref{def:digit}(iv).  How do we choose
+one lane count \(n\) for both bounds?
+Write \(\Gamma_+:=\{s>0,\ r>s\}\) and \(V:=(-1,1)\).
+
+\begin{lemma}[Bounds for the product]\label{lem:bounds}
+  The following hold for all sufficiently large \(X\) and all \(j,F\) as above.
+  \begin{enumerate}
+  \item[(i)] For every \(n\ge1\), Definition~\ref{def:digit}(ii)
+    holds, as do all size, band, holding and budget requirements
+    for low \(j\).  For high \(j\) the bound on \(o\) in (i) and
+    conditions (ii)--(v) of Definition~\ref{def:seed} hold with \(M=B^{210}\).
+  \item[(ii)] For \(n\) above a threshold that may depend on \(X,j,F\),
+    \begin{equation}\label{eq:reveal}
+      J(T^{\mathrm{low}}[b\at V])-J(T^{\mathrm{low}})
+      \ge n\left((\log q)\int_{\Gamma_+}(r-s)\,d\mu-O(B^{-120})\right).
+    \end{equation}
+  \item[(iii)] For low \(j\) and every \(n\ge1\),
+    both (i) and (iii) of Definition~\ref{def:digit} hold.
+  \item[(iv)] Given \eqref{eq:reveal}, in \(T^{\mathrm{low}}\) we have for all \(t>0\)
+    \[
+      \frac{I_J(o\bmod\alpha;tF)}{n}
+      \ge(\log q)\int_{\Gamma_+}\min(tF,ts)\,d\mu
+      -O(tB^{-2}+B^{-60}).
+    \]
+  \end{enumerate}
+\end{lemma}
+
+Items (i), (ii) are proved in Chapter~\ref{c5-chap}
+\cite[\S\S17.3.4--17.4, (17.4)]{ERH}, item (iii) in Chapter~\ref{c7-chap}
+\cite[\S18.1.3]{ERH} and item (iv) in Chapter~\ref{c8-chap}
+\cite[Proposition~18.3]{ERH}, taking the \(n\) coordinate forms,
+\(f_a:=tF\) for every \(a\) and \(\ell:=t\).
+
+\begin{problem}\label{pr:aperture}
+  Prove \(\int_{\Gamma_+}\min(tF,ts)\,d\mu=t\int F\,d\mu\) for \(t>0\).
+  At \(t=t_j\) deduce the lower bound \(t_j\Delta\) for the integral
+  and check the error \(O(1/R)\) in Lemma~\ref{lem:bounds}(iv).
+\end{problem}
+
+\begin{problem}\label{pr:both}
+  Choose \(n\) after \(X,j,F\).  Use Lemma~\ref{lem:bounds} and
+  Problem~\ref{pr:aperture} at that same \(n\) to obtain a full
+  circuit for low \(j\) and a seed for high \(j\).
+\end{problem}
+
+\begin{samepage}
+  Problem~\ref{pr:both} gives the following result \cite[Theorem~17.1]{ERH}.\nopagebreak
+  \begin{theorem}[Filtered powers]\label{thm:filtered}
+    Under the standing hypotheses, for all sufficiently large \(X\)
+    and all allowed \(F\), there are full circuits for low \(j\)
+    and seeds for high \(j\), with one set of bounds.
+  \end{theorem}
+\end{samepage}
+
+\begin{problem}\label{pr:uniform}
+  Apply Theorem~\ref{thm:upgrade} to Theorem~\ref{thm:filtered}.
+  Show that one threshold in \(X\) and one set of bounds, including
+  a single QP exponent, suffice for all \(j,F\).
+\end{problem}
+
+\begin{samepage}
+  Problem~\ref{pr:uniform} proves the digit theorem \cite[Theorem~13.2 and \S20.8]{ERH}.\nopagebreak
+  \begin{theorem}[Digit theorem]\label{thm:digit}
+    Under the standing hypotheses, for all sufficiently large \(X\),
+    every \(m\le j<N\) and allowed \(F\) admit a full digit circuit
+    with the uniform bounds of Definition~\ref{def:digit}.
+  \end{theorem}
+\end{samepage}
+
+\begin{leanremark}
+  In \cite{OL},
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Sig.lean}{138}{\nolinkurl{lead}}
+  and
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Sig.lean}{142}{\nolinkurl{full}}
+  project a pair to its first and second entries, \(Y\) and
+  \(A_0+\alpha Y\) at the input in the chosen representatives.
+  Here we track all coefficients for low digits.  The theorem
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Integration/Digits.lean}{223}{\nolinkurl{digits}}
+  gives low circuits and raw high seeds before further splitting,
+  assuming the mirror bound, construction, low propagation,
+  saturation and \(q\ge10^6\).  The formal construction takes \(B=R\)
+  and allows increment error \(2n/B^{5000}\) per fan split of a
+  vector of pairs.
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall the seed and the filtered gate (Definitions~\ref{def:seed}
+and~\ref{def:gate}) and Theorems~\ref{thm:filtered} and~\ref{thm:digit}.
+Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-branches}
+  \emph{Reconstruct.}  Starting from \(\pi Y=u^{\uparrow}+a_-\),
+  recover the two products for multiplying \(v\) by \(u^{\uparrow}\),
+  the test for a fraction \(1/i\) and the signed sum before the
+  next gap split.
+\end{problem}
+
+\begin{problem}\label{pr:back-high-size}
+  \emph{Why this way?}  At \(j=N-1\), why would a log size estimate
+  \(O(k_f\log^2 B)\) with \(k_f=m\) fail to give the size bound
+  required of \(o\) in a seed?
+\end{problem}
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-branches}] Transport one factor by the inverse permutation,
+  compare slopes by a weighted mean, then restore the permutation.
+\item[\ref{pr:back-high-size}] Express the precision in terms of \(m\),
+  then compare powers of its logarithm with \(m\).
+\end{description}
+
+\begin{thebibliography}{ERH}
+\bibitem[ERH]{ERH} OpenAI, \emph{The extended Riemann hypothesis for Dedekind zeta functions}, preprint, 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[OL]{OL} OpenAI, Lean formalization accompanying [ERH], \url{https://github.com/openai/math/tree/0a7d702/lean}.
+\end{thebibliography}
+\end{document}

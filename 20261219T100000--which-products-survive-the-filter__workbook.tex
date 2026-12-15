@@ -1,1 +1,562 @@
-% placeholder: drafted next
+\documentclass[reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+\externaldocument[fr-]{20261215T010000--frobenius-classes-and-regular-data__workbook}
+\externaldocument[ex-]{20261215T030000--the-excess-per-output__workbook}
+\externaldocument[pf-]{20261215T060000--the-proof-from-four-statements__workbook}
+\externaldocument[b1-]{20261218T010000--finite-sectors-and-powers__workbook}
+\externaldocument[b3-]{20261218T030000--radial-probes-and-copies-on-a-shell__workbook}
+\externaldocument[c4-]{20261219T040000--a-product-with-prescribed-directions__workbook}
+\externaldocument[c7-]{20261219T070000--three-inductions-on-the-same-product__workbook}
+\externaldocument[c8-]{20261219T080000--the-increment-of-the-leading-coefficient__workbook}
+\externaldocument[c9-]{20261219T090000--localization-at-a-line-beneath-the-depth-profile__workbook}
+
+\newcounter{chap}
+\input{chapters}\chapnumber{20261219T100000}
+\renewcommand{\thesection}{\thechap.\arabic{section}}
+\numberwithin{equation}{section}
+
+\theoremstyle{definition}
+\newtheorem{problem}{Problem}[section]
+\newtheorem{definition}{Definition}[section]
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{example}{Example}[section]
+\theoremstyle{remark}
+\newtheorem*{leanremark}{In the Lean formalization}
+\newcommand{\leansrc}[3]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1\#L#2}{#3}}
+\newcommand{\leanfile}[2]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}}
+
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\cp}{c_{\mathrm{pr}}}
+\newcommand{\LY}{\mathcal{L}_Y}
+\newcommand{\Di}{\mathcal{D}}
+\newcommand{\Ni}{\mathcal{N}}
+\newcommand{\remn}{\mathrm{rem}}
+\setlength{\emergencystretch}{2em}
+
+\title{Which products survive the filter?}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\refstepcounter{chap}\label{chap}
+
+\paragraph{Prerequisites.}
+Chapters~\ref{c4-chap} and~\ref{c7-chap}--\ref{c9-chap},
+depth (Definition~\ref{b3-def:probe-depth}).
+Fix regular data \(K,q,(\alpha),g,\delta\), a regular family
+(Definition~\ref{fr-def:regular}), a generator \(\alpha\), the pair
+\(H,J\) of Theorem~\ref{pf-thm:pair} used in (c) and the circuit
+exponent \(C_0\).  Take \(q\) sufficiently large in terms of
+\(K,\delta\) and a sufficiently large scale \(X\) with multiplicity \(m=q^u\).
+
+\section{The difference to be estimated}\label{sec:target}
+
+Chapter~\ref{c8-chap} uses our depth estimate to bound below the normalized
+increment of \(J\) per lane from reading the final leading coefficients
+modulo \(q\) \cite[Lemma~18.2]{ERH}.
+
+Write \(N:=\lfloor m^{1+2\delta/1000}\rfloor\).  Take the filtered
+power of Chapter~\ref{c4-chap} for any integer \(m\le j<N\) on
+\(n\ge1\) \emph{lanes} (coordinates).  For \emph{low} \(j<N/2\) use
+\(A_0+ZY\) with indeterminate \(Z\) and final degree \(k_f:=m\).
+For \emph{high} \(j\ge N/2\) use \(Y\) and \(k_f:=q\).
+The circuit parameter \(B\ge k_f\) grows with \(X\), so take \(B\ge10q\).
+The \emph{assigned degree} starts at one, adds under coordinatewise
+products and is preserved by permutations, equal-degree signed sums
+and splits.  In degree \(i\) the \emph{leading coefficient} is the
+coefficient of \(Z^i\) (even if zero) for low \(j\), the entry itself
+otherwise.  Use only these coefficients modulo \(q\).
+
+Work in the circuit tensor \(T^{\mathrm{low}}\) by base change to
+\(\F_q\) (Definitions~\ref{ex-def:label} and~\ref{ex-def:Tplus}).
+For low \(j\) alone it includes copies of \(A_0\) at \((10m,0)\)
+with alphabet \(\F_q\), since \(A_0+\alpha Y\) reduces to \(\bar{A}_0\)
+via the residue isomorphism induced by integers.
+The index at \(O:=(0,0)\) distinguishes all labels \(\omega\) in
+the finite nonempty set \(E\).  A \emph{genuine signal} is a map
+\(E\to\F_q\).  The joint image of \(Y,A_0:E\to\F_q^n\) and
+\(\pi:E\to\operatorname{Sym}(\{1,\ldots,n\})\) is the full product
+(omit \(A_0\) for high \(j\)).  Use digits \(0,\ldots,q-1\) before reduction and omit bars thereafter.
+For vectors \(v\) over \(\F_q^E\) or its polynomial extensions write
+\[
+  C_{ab'}(\omega):=\mathbf{1}_{\{a=\pi(\omega)(b')\}},\quad
+  \pi v:=Cv,\quad \pi^{-1}v:=C^{\mathsf{T}}v\quad(1\le a,b'\le n).
+\]
+Write \(o\) for the output's leading coefficients.  Both \(o\) and
+\(b:=\pi Y\) are vectors of genuine signals.
+
+A \emph{depth bound} is a nonnegative continuous function on the plane
+affine on a finite polyhedral subdivision.  A \emph{probe} pairs a
+genuine signal with such a function bounded and zero near \(O\).
+Each listed probe gives its signal that bound.  Depth at least \(G\)
+on \(D\) after a list requires one bound per lane derived in finitely
+many steps after that list and dominating \(G\) throughout \(D\)
+(Definition~\ref{b3-def:probe-depth}).
+
+Write \(P=(s,r)\in\R^2\), \(\eta:=B^{-2}\), \(\cp:=B^{-60}\),
+\(\sigma_0:=B^{-45}\), \(T_0:=B^{120}\).
+Write \(\psi\) for the linear interpolant of \(Q(t):=(1-3q\eta)t+\eta t^2\)
+on a uniform mesh of \([1,q]\) with both endpoints, closed cells and
+step \(\le B^{-50}\).  The list \(\LY\) probes each lane of \(Y\)
+at \(\cp\psi(s)\) for \(1\le s\le q\), tapered linearly to zero over
+length \(\cp\) on either side and zero beyond \cite[\S18.2.1]{ERH}.
+Our goal after \(\LY\) is
+\begin{equation}\label{eq:goal}
+  \begin{aligned}
+    \text{depth of }o-b&\ \ge\cp(1+\sigma_0)k_f\psi(s/k_f)\\
+                       &\text{for }1+2\eta\le s/k_f\le q-2\eta,\quad
+                         1+2\cp\le r/s\le T_0 .
+  \end{aligned}
+\end{equation}
+
+With \(o\) also probed, Chapter~\ref{c8-chap} uses \(b=o-(o-b)\)
+and the minimum rule to give \(b\) the common bound for \(o\) and \(o-b\).
+Does \eqref{eq:goal} survive filtering with only \(Y\) probed?
+We check one product, iterate and use that \(k_f\) is a power of \(q\).
+
+\section{The two branches}\label{sec:branches}
+
+To track the effect of filtering, recall the splits of
+Chapter~\ref{c4-chap} \cite[\S\S17.2--17.3]{ERH}.
+A \emph{split} writes a vector as a sum of \emph{packets}.
+Split each lane separately and, for low \(j\) in degree \(i\),
+each coefficient of order \(0,\ldots,i\), even zeros, with fresh labels.
+Which pairs does the circuit multiply and which packets does it keep?
+
+A polytope \(U\ni O\) \emph{holds} \(z\) if each vertex index determines
+\(z\) (Definition~\ref{ex-def:label-holding}).  Write
+\(h_U(P):=\max_{V\in U}V\cdot P\), \(h_z:=h_{U_z}\) for the support
+of the specified holding polytope \(U_z\) of node \(z\), \(t_+:=\max(t,0)\) and
+\[
+  \rho_g:=B^{-200},\quad U_0:=B^{130},\quad w_f:=B^{-250},
+  \quad W_0:=B^{5000},\quad\chi:=B^{-12}.
+\]
+A \emph{gap split} gives \emph{up} and \emph{down} packets with supports
+\[
+  h_{\uparrow}(P)\ge B^{210}(3\rho_gs-r)_+,\qquad
+  h_{\downarrow}(P)\ge B^{210}(3\rho_gs+r)_+ .
+\]
+A \emph{fan split} gives a packet per closed arc of a cover of the
+circle with disjoint interiors.  In \(s>0\) the \emph{regular bins}
+divide \([-U_0,U_0]\) in slope \(r/s\) into \(\lceil2U_0/w_f\rceil\) equal
+closed intervals.  Add the two remaining arcs and the opposite
+semicircle.  The \emph{open sector} of an arc consists of positive
+multiples of interior points.  Each fan packet \(z\) has \(U_z\)
+containing the input polytope, so its support can only increase.
+Off its open sector \(h_z(P)\ge W_0\lVert P\rVert\) (Euclidean norm).
+
+Gap split \(b=u^{\uparrow}+a_-\) in up, down order and write
+\(v^{(1)}:=u^{\uparrow}\).  At stage \(2\le i\le k_f\) the
+\emph{branches} I and II use respectively
+\((Y,\pi^{-1}v^{(i-1)})\) and \((a_-,v^{(i-1)})\) in degrees \(1,i-1\).
+Indeed \(\pi(Y(\pi^{-1}v))-a_-v=u^{\uparrow}v\) for vectors of genuine signals
+before filtering \cite[(17.1)]{ERH}.  Squaring \(u^{\uparrow}\) directly allows equal slopes, which do not determine
+the first factor's share of \(s\).  To test signs we use the holding polytopes.
+The circuit holds \(\pi\) on \(S:=[-B^{6000},B^{6000}]\times[-B^{6000},0]\)
+and copies it at the vertices of the up polytope \(K_{\uparrow}\subseteq S\)
+for \(\pi^{-1}\).  Thus both second factors are held on \(K_{\uparrow}\).
+For \(Y\), \(W_0(1,1)\in U_Y\) gives \(h_Y(P)\ge W_0(s+r)\).
+
+\begin{definition}[Filter, {\cite[\S17.3.3, Definition~17.2 and (17.3)]{ERH}}]\label{def:filter}
+  Fan split both factors in each branch.  First and second packets
+  are \emph{accepted} for regular bins \(I_x\subseteq[-U_0,-\rho_g]\)
+  and \(I_y\subseteq[\rho_g,U_0]\), respectively, and \emph{rejected}
+  otherwise.  In each branch fan split \(xy'\) for every accepted pair
+  \(x,y'\).  A packet \(w\) of this split is \emph{retained} if its
+  bin \(I_w\) is regular and some \((a_x,a_y,a_w)\in I_x\times I_y\times I_w\)
+  satisfies
+  \[
+    \left|\frac{a_y-a_w}{a_y-a_x}-\frac{1}{i}\right|\le\chi .
+  \]
+  All other packets of this product are \emph{discarded}.
+\end{definition}
+
+\begin{example}\label{eg:boundary}
+  At \(i=2\) take integer \(B\) and input bins containing
+  \(-2,2\), respectively.  There are \(2B^{380}\) regular bins,
+  so \(0\) is a common endpoint.  Both adjacent output bins are
+  retained since \((2-0)/(2-(-2))=1/2\).
+\end{example}
+
+Write \(R_i:=\pi(\sum_{\mathrm{I}}w)-\sum_{\mathrm{II}}w\), counting
+every retained occurrence over all accepted pairs of the indicated
+branch at stage \(i\).  Empty sums are zero of degree \(i\).
+For \(i<k_f\) gap split \(R_i=v^{(i)}+d_i\) in up, down order.
+Write \(v^{(k_f)}:=R_{k_f}\), so \(o=v^{(k_f)}\).
+The \emph{main nodes} are \(Y\), signed sums, permutation outputs,
+gap and factor packets and retained product packets
+(Chapter~\ref{c7-chap}, \cite[\S18.1, before \S18.1.1]{ERH}).
+Copies of discarded packets remain in the tensor.
+
+\section{Replacing the factors}\label{sec:linear}
+
+To compare branches we must control errors in sums and permutations
+as in Chapter~\ref{c9-chap}.  Measure depth after \(\LY\) in units
+of \(\cp\).  A \emph{profile} for \(x\) is a depth bound \(f\) with
+\(\cp f\) derived for \(x\).  Use identities in the current algebra,
+initially \(\F_q^E\) with pointwise operations
+(Definition~\ref{b3-def:probe-depth}, \cite[Definition~8.1]{ERH}).
+A genuine entry held on \(U\ni O\) gets profile \(h_U\) since
+\(\cp<1\).  Zero admits every profile.  One may decrease profiles.
+Given profiles \(f,g\) for \(x,y\), \(\lambda,\mu\in\F_q\) and
+\(h=q^a\), \(a\in\mathbb{Z}_{\ge0}\), use
+\[
+  \begin{aligned}
+    x&:\ \max(f,g)\ \text{if }x=y,&
+                                    \lambda x+\mu y&:\ \min(f,g),\\
+    x^h&:\ h f(P/h),&
+                      xy&:\ (f*g)(P):=\inf_{P_1+P_2=P}(f(P_1)+g(P_2)).
+  \end{aligned}
+\]
+The \emph{infimal convolution} \(f*g\) is a depth bound
+(Problem~\ref{b1-pr:pl}, \cite[Remark~7.5]{ERH}).
+A \emph{symbolic split} adjoins a fresh indeterminate \(u_1\),
+retains old bounds and gives \(u_1,x-u_1\) profiles \(f_1,f_2\)
+if these depth bounds satisfy \(\min(f_1,f_2)\le f\) everywhere.
+
+Choose \(t_0\in[1+2\eta,q-2\eta]\) and a mesh cell containing it.
+Write \(A_1t+C_1\) for the affine extension of \(\psi\) from this cell,
+\(w_0:=B^{-15}\), \(\zeta:=B^{-40}\), \(\nu:=\sigma_0/T_0\).
+For a bound additive in degree and momentum use
+\(\ell_i(P):=A_1s+iC_1-\nu(2T_0s+r)\) for \(i\ge0\).
+On \([1,q]\) the chord slopes give a convex \(2\)-Lipschitz
+\(\psi\) with \(0\le\psi(t)\le t\).  Thus for every \(n\ge1\)
+Chapter~\ref{c7-chap} propagates the input bound from \(\LY\)
+with loss at each endpoint at most \(7k_f B^{-8}<\eta/2\)
+\cite[Lemma~18.1, (18.2)--(18.3)]{ERH}.  In each lane of each
+main node \(z\) of degree \(i\) this gives a depth bound \(g_z\) with
+\[
+  g_z(P)\ge\cp i\psi(s/i)\quad(1+\eta/2\le s/i\le q-\eta/2),
+  \qquad f_z:=\max\{h_z,g_z/\cp\}.
+\]
+
+To replace factors near \(s/i=t_0\), give the errors large depth there.
+\begin{definition}\label{def:split}
+  For this cell fix one symbolic split of each lane of each
+  main node \(z\) of degree \(i\), using \(f_z\).  Its fresh variable
+  \(z^*\) is the \emph{representative} and \(z^{\remn}:=z-z^*\) the
+  \emph{remainder}.  Use only these splits with the assigned profiles
+  \begin{equation}\label{eq:split}
+    \begin{aligned}
+      f_z^*(P)&:=f_z(P)+B^{20}(\lvert s/i-t_0\rvert-B^{-3})_+,\\
+      f_z^{\remn}(P)&:=f_z(P)+B^{20}(B^{-3}-\lvert s/i-t_0\rvert)_+ .
+    \end{aligned}
+  \end{equation}
+\end{definition}
+Their minimum is \(f_z\).  At \(s/i=t_0\) the additions are \(0,B^{17}\).
+
+\begin{definition}\label{def:ideal}
+  For \(i\in\mathbb{Z}_{\ge0}\) write \(\Di_i,\Ni_i\) for the elements
+  of this polynomial algebra admitting profiles at least
+  \(\ell_i,\ell_i+\zeta\), respectively, everywhere.  Write \(x\equiv y\)
+  \emph{in degree \(i\)} if
+  \(x,y\in\Di_i\) and \(x-y\in\Ni_i\), entrywise for vectors.
+  A chosen profile \(f\ge\ell_i\) is \emph{shallow} at \(P\) if
+  \(f(P)<\ell_i(P)+\zeta\).
+\end{definition}
+
+\begin{example}\label{eg:margin}
+  If \(f\ge\ell_1,g\ge\ell_2\) everywhere with excesses
+  \(\zeta/3,\zeta/2\) at \(P_1,P_2\), then \(f*g\) is shallow at
+  \(P_1+P_2\) since the affine bounds add and \(5\zeta/6<\zeta\).
+\end{example}
+
+Is \(o^*\equiv((u^{\uparrow})^*)^{k_f}\) in degree \(k_f\) with
+margin \(\zeta\) throughout?  Chapter~\ref{c9-chap} proves the next lemma
+\cite[\S\S18.3.1--2, (18.11)--(18.13), Claim~18.4]{ERH}.
+
+\begin{lemma}[Localization]\label{lem:local}
+  For either circuit and any such cell and \(t_0\), congruences
+  multiply with degrees adding.  For a fresh variable \(\mathsf{z}\)
+  the \(\F_q\)-spaces \(\Ni_i,\Di_i\) give the graded ideal
+  \[
+    \bigoplus_{i\ge0}\Ni_i\mathsf{z}^i\triangleleft
+    \bigoplus_{i\ge0}\Di_i\mathsf{z}^i .
+  \]
+
+  For profiles \(f\ge\ell_i,g\ge\ell_{j'}\) with \(f*g\) shallow at \(P\)
+  in degree \(i+j'\), some \(P_1+P_2=P\) has \(f,g\) shallow at
+  \(P_1,P_2\), respectively.  A nonempty finite sum with summand
+  profiles \(f_a\ge\ell_i\) lies in \(\Ni_i\) if one profile of the
+  sum is at least \(\ell_i+\zeta\) wherever some \(f_a\) is shallow.
+
+  For every main node \(z\) of degree \(i\), \(f_z^*\ge\ell_i\)
+  everywhere.  Wherever \(f_z^*\) is shallow,
+  \[
+    \lvert s/i-t_0\rvert<w_0,\quad s\ge1,\quad
+    \lvert r/s\rvert<U_0,\quad h_z(P)<\ell_i(P)+\zeta\le B^2 .
+  \]
+  Also \(f_z^{\remn}(P)\ge B^4\) if \(\lvert s/i-t_0\rvert\le B^{-3}/2\).
+  The permutation matrix entries \(C_{ab'}\) have profile
+  \(h_S(P):=B^{6000}(\lvert s\rvert+(-r)_+)\) with
+  \[
+    h_S(P)-\ell_0(P)\ge
+    (B^{6000}-3)\lvert s\rvert+(B^{6000}-\nu)(-r)_+ .
+  \]
+\end{lemma}
+
+\begin{problem}\label{pr:linear}
+  Prove that any \(\F_q\)-linear relation among entries of main nodes
+  of the same degree holds as a congruence among their representatives.
+\end{problem}
+
+Take a degree \(i\) gate \(z=Cx\), allowing \(C^{\mathsf{T}}\) in place of \(C\).
+
+\begin{problem}\label{pr:controller}
+  Show that if \(h_S\) is shallow at \(P\) in degree zero then
+  \(\lvert s\rvert\le B^{-5000}\) and \(\ell_0(P)\le1\).
+  If \(f_z^*\) is shallow at \(P\) in some output lane or
+  \(h_S*f_x^*\) is shallow there for some input lane, deduce
+  \(\lvert s/i-t_0\rvert<2w_0\) and \(\ell_i(P)+\zeta\le2B^2\).
+\end{problem}
+
+\begin{problem}\label{pr:permute}
+  Where \(\lvert s/i-t_0\rvert<2w_0\), give \(Cx^{\remn}-z^{\remn}\)
+  depth at least \(B^4\) in our units.  In a decomposition
+  \(P=P_1+P_2\) with \(h_S(P_1)\le B^4\), show that the horizontal
+  coordinate of \(P_2\) differs from \(s\) by at most \(B^{-5996}\).
+  Deduce \(z^*\equiv Cx^*\).
+\end{problem}
+
+\begin{problem}\label{pr:factors}
+  If \(f_z^*\) is shallow, prove \(r/s<-2\rho_g\) for packets \(z\)
+  from the first factor and \(r/s>2\rho_g\) for those from the second.
+  Deduce \(z^*\equiv0\) for rejected packets.  Show that each factor's
+  representative is congruent to the sum of the accepted representatives
+  in its fan.
+\end{problem}
+
+\section{One multiplication}\label{sec:product}
+
+To iterate the filter we need, for each accepted pair \(x,y'\)
+in either branch at stage \(i\), the congruence for its own split \cite[(18.14)]{ERH}
+\begin{equation}\label{eq:product}
+  \sum_{w\ \mathrm{retained}}w^*\equiv x^*(y')^*
+  \qquad\text{in degree }i .
+\end{equation}
+Use \(\lvert s/i-t_0\rvert<w_0\) to locate a retained bin and
+\(\lvert s/i-t_0\rvert\le B^{-3}/2\) to replace factors.
+Where can \(f_x^*\mathbin{*}f_{y'}^*\) or \(f_w^*\) for a retained
+\(w\) be shallow?  In one lane,
+write \(P=P_x+P_y\), \(P_x=(s_x,r_x)\), \(P_y=(s_y,r_y)\),
+\(t_x:=s_x\), \(t_y:=s_y/(i-1)\) and \(\bar{t}:=s/i\).
+
+\begin{problem}\label{pr:narrow}
+  Suppose \(f_x^*\mathbin{*}f_{y'}^*\) is shallow at \(P\).  Choose a
+  decomposition with both factor profiles shallow.  Prove that
+  \(\lvert\bar{t}-t_0\rvert<w_0\), \(\bar{t}\ge1\) and
+  \[
+    \left|\frac{s_x}{s}-\frac{1}{i}\right|
+    =\frac{(i-1)\lvert t_x-t_y\rvert}{i^2\bar{t}}
+    \le w_0/2<\chi .
+  \]
+\end{problem}
+
+\begin{problem}\label{pr:where}
+  In Problem~\ref{pr:narrow} show \(r/s\in[-U_0,U_0]\) and retention
+  of every bin containing it.  Deduce that if this convolution or
+  \(f_w^*\) for a retained \(w\) is shallow, then \cite[(18.15)]{ERH}
+  \begin{equation}\label{eq:region}
+    \lvert\bar{t}-t_0\rvert<w_0,\quad
+    \ell_i(P)+\zeta\le2B^2,\quad
+    r/s\in I_w\text{ for some retained }w .
+  \end{equation}
+\end{problem}
+
+\begin{problem}\label{pr:expand}
+  Prove the polynomial identity
+  \[
+    \sum_{w\ \mathrm{retained}}w^*-x^*(y')^*
+    =-\sum_{w\ \mathrm{retained}}w^{\remn}
+    -\sum_{w\ \mathrm{discarded}}w
+    +x^{\remn}y'+x^*(y')^{\remn}.
+  \]
+\end{problem}
+
+\begin{problem}\label{pr:discarded}
+  On \eqref{eq:region} give both sums on the right in
+  Problem~\ref{pr:expand} depth at least \(B^4\), including at
+  shared endpoints.  Which copies suffice for the second sum?
+\end{problem}
+
+To bound both products on the right in Problem~\ref{pr:expand},
+consider every \(P_x+P_y=P\).  For any retained \(w\) from
+\(xy'\), Chapter~\ref{c7-chap} proves \cite[(18.1)]{ERH}
+\begin{equation}\label{eq:fraction}
+  s\ge B^{-2},\quad r/s\in I_w,\quad h_x(P_x),h_{y'}(P_y)\le B^4
+  \quad\Longrightarrow\quad
+  \left|\frac{s_x}{s}-\frac{1}{i}\right|\le3\chi .
+\end{equation}
+
+\begin{problem}\label{pr:wide}
+  In \eqref{eq:region} prove for all \(P_x+P_y=P\) with
+  \(h_x(P_x),h_{y'}(P_y)\le B^4\)
+  \[
+    \max(\lvert t_x-t_0\rvert,\lvert t_y-t_0\rvert)
+    \le w_0+3\chi s\le w_0+3qB^{-11}<B^{-3}/2 .
+  \]
+  Account also for larger supports to give both products on the right
+  in Problem~\ref{pr:expand} depth at least \(B^4\) throughout
+  \eqref{eq:region}.  Deduce \eqref{eq:product}.
+\end{problem}
+
+\section{Recovering the power}\label{sec:power}
+
+To apply Frobenius at degree \(k_f\), we must show that keeping
+only the up packet at each intermediate stage preserves the power
+modulo the ideal.
+
+\begin{problem}\label{pr:branches}
+  For each \(2\le i\le k_f\) return to vectors and write
+  \(V:=(v^{(i-1)})^*\).  Sum \eqref{eq:product} over all accepted
+  pairs in each branch.  Using \(C\), prove in degree \(i\)
+  \[
+    R_i^*\equiv\pi\big(Y^*(\pi^{-1}V)\big)-a_-^*V
+    \equiv (u^{\uparrow})^*V .
+  \]
+  Why does \(\pi\) still preserve coordinatewise products of
+  polynomials?
+\end{problem}
+
+\begin{problem}\label{pr:down}
+  Suppose \(2\le i<k_f\) and \(R_i^*\equiv((u^{\uparrow})^*)^i\).
+  Where \(f_{d_i}^*\) is shallow, show that neither \(f_{v^{(i)}}^*\)
+  nor the \(i\)-fold convolution of \(f_{u^{\uparrow}}^*\) is shallow.
+  Use \(R_i=v^{(i)}+d_i\) to prove \(d_i^*\equiv0\).
+  Deduce \((v^{(i)})^*\equiv((u^{\uparrow})^*)^i\) by induction
+  using Problem~\ref{pr:branches},
+  with \(v^{(1)}=u^{\uparrow}\) and \(v^{(k_f)}=R_{k_f}\).
+\end{problem}
+
+To return to genuine signals write \(u':=u^{\uparrow}\) and use
+Problem~\ref{pr:down} \cite[(18.16)]{ERH}
+\begin{equation}\label{eq:power}
+  (v^{(i)})^*\equiv((u^{\uparrow})^*)^i\qquad(1\le i\le k_f).
+\end{equation}
+
+\begin{problem}\label{pr:frobenius}
+  Show that \(((u')^*)^{k_f}
+  =u'-((u')^{\remn})^{k_f}\) and deduce
+  \[
+    o-b=\big(o^*-((u')^*)^{k_f}\big)
+    +o^{\remn}-((u')^{\remn})^{k_f}-a_- .
+  \]
+\end{problem}
+
+For the next two problems impose both ranges of \eqref{eq:goal}
+with \(s/k_f\) in our cell.
+
+\begin{problem}\label{pr:remainders}
+  Derive profiles at least \(B^4\) at \(P\) for the last three
+  terms of Problem~\ref{pr:frobenius}, using \eqref{eq:split} at
+  \(P\) and \(P/k_f\) and the power rule.
+\end{problem}
+
+\begin{problem}\label{pr:gain}
+  Bound the tilt \(\nu(2T_0s+r)\) plus the gain
+  \(\sigma_0 k_f\psi(s/k_f)\) by \(4qk_f\sigma_0<\zeta\).
+  Deduce \eqref{eq:goal} on this cell from \eqref{eq:power},
+  restoring the unit \(\cp\).
+\end{problem}
+
+\begin{problem}\label{pr:cells}
+  Choose \(t_0\) in each cell meeting \([1+2\eta,q-2\eta]\), within
+  that interval.  Obtain one depth bound per lane throughout \eqref{eq:goal}.
+\end{problem}
+
+Problems~\ref{pr:frobenius}--\ref{pr:cells} prove the input to
+Chapter~\ref{c8-chap}.\nopagebreak
+\begin{lemma}[Depth transfer, {\cite[Lemma~18.2]{ERH}}]\label{lem:transfer}
+  For either filtered power of Section~\ref{sec:target}, \(o-b\)
+  satisfies \eqref{eq:goal} in every lane of \(T^{\mathrm{low}}\)
+  after \(\LY\).
+\end{lemma}
+
+\begin{leanremark}
+  In \cite{OL},
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Tangent/Multiply.lean}{145}{\nolinkurl{multiply}}
+  and
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Tangent/Power.lean}{230}{\nolinkurl{power}}
+  give the product and power congruences.  The profile is a finite
+  maximum of tangents to \(Q\).  For slopes in \([1,T_0]\),
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Tangent/Boost.lean}{76}{\nolinkurl{Context.local_boost}}
+  treats the set where a given tangent attains the maximum and
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Tangent/Boost.lean}{101}{\nolinkurl{Context.boost}}
+  combines the bounds over a finite cover.  With the holding and
+  propagation hypotheses on a depth model this gives
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Tangent/Transfer.lean}{48}{\nolinkurl{depthTransfer}}.
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall the filter (Definition~\ref{def:filter}), the congruences
+\eqref{eq:product} and \eqref{eq:power}, and depth transfer
+(Lemma~\ref{lem:transfer}).
+Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-windows}
+  \emph{Reconstruct.}  Prove the congruence for a retained sum
+  \eqref{eq:product} from localization (Lemma~\ref{lem:local}) and
+  the horizontal fraction bound for a retained bin with small operand
+  supports \eqref{eq:fraction}.
+  Where do the widths \(B^{-15}\) and \(B^{-3}\) enter?
+  You may look up the definitions of the filter and the representatives.
+\end{problem}
+
+\begin{problem}\label{pr:back-formal}
+  \emph{Why this way?}  Why does the proof keep the power of the
+  remainder of \(u^{\uparrow}\)?  Which identity for genuine signals
+  fails for \((u^{\uparrow})^*\)?  Where must we evaluate the
+  remainder profile to bound the power at \(P\)?
+\end{problem}
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:linear}}
+\begin{description}
+\item[\ref{pr:linear}] The split identity and the maximum rule.
+\item[\ref{pr:controller}] Additivity of the affine bounds.
+\item[\ref{pr:permute}] The horizontal term in \(h_S\).
+\item[\ref{pr:factors}] Inherited supports and the bin width.
+\end{description}
+
+\subsection*{\S\ref{sec:product}}
+\begin{description}
+\item[\ref{pr:narrow}] The weighted mean of \(t_x,t_y\).
+\item[\ref{pr:where}] The weighted mean of the slopes.
+\item[\ref{pr:expand}] The product fan and the two split identities.
+\item[\ref{pr:discarded}] Open sectors.
+\item[\ref{pr:wide}] The relation \(s_y=s-s_x\) and the maximum rule.
+\end{description}
+
+\subsection*{\S\ref{sec:power}}
+\begin{description}
+\item[\ref{pr:branches}] Orthogonal idempotents in each row.
+\item[\ref{pr:down}] Weighted means of slopes and the maximum rule.
+\item[\ref{pr:frobenius}] Additivity of Frobenius.
+\item[\ref{pr:remainders}] Mesh width and the down support.
+\item[\ref{pr:gain}] The affine extension on its own cell.
+\item[\ref{pr:cells}] Disjoint indeterminates.
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-windows}] Locate shallow profiles, expand the
+  difference, then bound all decompositions of the products.
+\item[\ref{pr:back-formal}] Distinguish functions from polynomials,
+  then compare the arguments of the two remainder profiles.
+\end{description}
+
+\begin{thebibliography}{ERH}
+\bibitem[ERH]{ERH} OpenAI, \emph{The extended Riemann hypothesis for Dedekind zeta functions}, preprint, 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[OL]{OL} OpenAI, Lean formalization accompanying [ERH], \url{https://github.com/openai/math/tree/0a7d702/lean}.
+\end{thebibliography}
+\end{document}

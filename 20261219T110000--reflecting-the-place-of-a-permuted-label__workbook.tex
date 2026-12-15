@@ -1,1 +1,598 @@
-% placeholder: drafted next
+\documentclass[reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+\externaldocument[ts-]{20261215T015000--tensors-over-a-set__workbook}
+\externaldocument[gt-]{20261215T020000--geometric-tensor-functionals__workbook}
+\externaldocument[ex-]{20261215T030000--the-excess-per-output__workbook}
+\externaldocument[pf-]{20261215T060000--the-proof-from-four-statements__workbook}
+\externaldocument[c5-]{20261219T050000--the-initial-bounds-and-the-seed__workbook}
+\externaldocument[c8-]{20261219T080000--the-increment-of-the-leading-coefficient__workbook}
+\externaldocument[c12-]{20261219T120000--unfolding-two-pages__workbook}
+\externaldocument[cl-]{20261220T030000--copying-a-common-label__workbook}
+
+\newcounter{chap}
+\input{chapters}\chapnumber{20261219T110000}
+\renewcommand{\thesection}{\thechap.\arabic{section}}
+\numberwithin{equation}{section}
+
+\theoremstyle{definition}
+\newtheorem{problem}{Problem}[section]
+\newtheorem{definition}{Definition}[section]
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{example}{Example}[section]
+\theoremstyle{remark}
+\newtheorem*{leanremark}{In the Lean formalization}
+\newcommand{\leansrc}[3]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1\#L#2}{#3}}
+\newcommand{\leanfile}[2]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\GHZ}{\mathrm{GHZ}}
+\newcommand{\at}{\mathbin{\text{@}}}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\CAT}{\operatorname{CAT}}
+\setlength{\emergencystretch}{2em}
+
+\title{Reflecting the place of a permuted label}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\refstepcounter{chap}\label{chap}
+
+\paragraph{Prerequisites.}
+Chapters~\ref{ts-chap}--\ref{ex-chap} on tensors, geometric tensor
+functionals and copies.  We recall the results of Parts~VII and~VIII
+that we need.  Let \(q\) be prime and \(J\) a geometric tensor
+functional over \(k:=\F_q\) (Definition~\ref{gt-def:gtf}).
+For S4, the construction in Theorem~\ref{pf-thm:pair}(c),
+we take \(J\) from the pair in that theorem.
+Only the number \(n\) of coordinates varies in the limit.
+
+\section{A copy at the same point}\label{sec:target}
+
+Chapter~\ref{c5-chap} uses the limit below to give a lower bound,
+for sufficiently large finite \(n\), on the increase in \(J\) from
+copying a permuted vector to \(V:=(-1,1)\) after splitting
+\cite[(17.4)]{ERH}.  Chapter~\ref{c8-chap} uses this bound to
+estimate the increase in \(J\) from reading the leading coefficient
+of the output polynomial modulo \(q\).
+
+Write \(O:=(0,0)\), \(P:=(s,r)\in\R^2\), \(\conv\) for convex hull
+and \(\mu\) for half arc length on the unit circle.
+For a finite nonempty planar set \(L\) and a finite nonempty
+alphabet \(B\) recall (Definitions~\ref{ts-def:width}
+and~\ref{ts-def:directsum}, Problem~\ref{gt-pr:ghz-value},
+\cite[\S\S4.1--4.2]{ERH})
+\[
+  h_L(P):=\max_{z\in L}z\cdot P,\qquad W(L):=\int h_L\,d\mu,\qquad
+  J(\GHZ_L(B))=W(L)\log\lvert B\rvert .
+\]
+The \emph{diagonal} \(\GHZ_L(B)\) sums over \(b\in B\), with
+\(e_b\) at every point of \(L\) in term \(b\).  For \(B=\{1,\ldots,d_w\}\) write \(\GHZ_L(d_w)\).
+All label tensors here denote their base changes to \(k\)
+(Definition~\ref{ex-def:label}).  For finite alphabets \(B,C\)
+we use the basis isomorphism
+\[
+  k^B\otimes k^C\longrightarrow k^{B\times C},\qquad
+  e_b\otimes e_c\longmapsto e_{(b,c)} .
+\]
+
+\begin{definition}\label{def:data}
+  Let \(T_0\ge1\) be real and \(K_0\subseteq K_1\), \(S\) finite
+  sets in the plane such that the following conditions hold.
+  \begin{enumerate}
+  \item[(i)] \(K_0\) contains \(O\), lies in the closed upper half-plane
+    and satisfies \(h_{K_0}(P)=0\) for \(s>0,\ r\le-s\).
+  \item[(ii)] \(h_{K_1}(P)=h_{K_0}(P)\) for \(s>0,\ r\ge-T_0s\).
+  \item[(iii)] \(S\) contains \(O\) and lies in the closed lower
+    half-plane.  The interval \(I_S:=\conv\{x:(x,0)\in S\}\)
+    contains \([-T_0,T_0]\) and the horizontal projection of \(K_0\).
+  \end{enumerate}
+  For each integer \(n\ge1\) take the product
+  \(T_n:=\GHZ_{K_1}(\F_q^n)\otimes\GHZ_S(\mathfrak{S}_n)\).
+  Thus the label \(\omega:=(Y,\pi)\) runs over
+  \(E:=\F_q^n\times\mathfrak{S}_n\), with \(\pi\) any permutation
+  of the \(n\) coordinates.  Define \((\pi Y)_{\pi i}:=Y_i\)
+  for \(1\le i\le n\).  Appending \(e_{\pi Y}\) at \(V\)
+  (Definition~\ref{ex-def:label-copying}) gives the \emph{increment}
+  \[
+    C_n:=J(T_n[\pi Y\at V])-J(T_n).
+  \]
+\end{definition}
+
+The index at \(O\in K_1\cap S\) is \((Y,\pi)\), so the labeling
+is centered.  The copied alphabet is all of \(k^n\) since \(\pi\)
+can be the identity.  By additivity on products
+(Definition~\ref{gt-def:gtf}),
+\(J(T_n)=nW(K_1)\log q+W(S)\log(n!)\).
+
+\begin{example}\label{eg:outside}
+  Take \(T_0:=2\), \(S:=\{(-2,0),O,(2,0)\}\),
+  \(K_0:=\{O,V\}\) and \(K_1:=K_0\cup\{(-4,-2)\}\).
+  Here \(h_{K_0}(P)=\max(0,r-s)\) and \(-4s-2r\le0\) for
+  \(r\ge-2s\).  For \(q=3\), \(Y=(1,2)\) and \(\pi=(1\,2)\),
+  the index at \(V\) changes from \((1,2)\) to \(((1,2),(2,1))\).
+\end{example}
+
+If \(V\in K_1\), the index at \(V\) determines \(Y\).  For prescribed
+\(\sigma\in\mathfrak{S}_n\), appending \(e_{\sigma Y}\) and forgetting
+it are local maps at \(V\), so \(J(T_n[\sigma Y\at V])=J(T_n)\)
+(Problem~\ref{ex-pr:label-local-copy}, \cite[\S6.1]{ERH}).
+When \((Y,\pi)\) ranges over \(E\), how large an increase in \(J\)
+can we guarantee from copying \(\pi Y\) to \(V\)?
+Our goal is the existence of the limit and the bound
+\cite[Theorem~16.1, (16.1)]{ERH}
+\begin{equation}\label{eq:goal}
+  \lim_{n\to\infty}\frac{C_n}{n\log q}
+  \ge \int_{s>0,\ s<r\le T_0s}(r-s)\,d\mu
+  =\frac{1}{2}\left(\sqrt{2}-\frac{T_0+1}{\sqrt{T_0^2+1}}\right).
+\end{equation}
+\section{One diagonal on two planes}\label{sec:pages}
+
+To bound the limit in \eqref{eq:goal} we place \(Y\) and \(\pi Y\)
+on separate planes and reflect the second of the two half-strips
+\(I_S\times[0,\infty)\) across the axis.  Since \((-4,-2)\) in
+Example~\ref{eg:outside} lies outside \(I_S\times\R\), we need a
+comparison that leaves \(K_1\) in the first plane.  How can one
+diagonal on the two planes account for all \(n\) coordinates?
+
+For now take any finite \(S\ni O\) of positive diameter in the closed
+lower half-plane.  Keep \(I_S\) as in Definition~\ref{def:data}(iii)
+without either containment.
+
+\begin{definition}[Pages and twist]\label{def:twist}
+  Form \(\Sigma\) from two copies of \(\R^2\), called \emph{pages},
+  by identifying the two copies of each point of \(S\).
+  Write \(j_i\colon\R^2\to\Sigma\) for the inclusions (\(i=1,2\))
+  and \(\rho\colon\Sigma\to\R^2\) for the coordinate map, so
+  \(\rho\circ j_i=\mathrm{id}_{\R^2}\).
+  For a nonzero \(\Sigma\)-tensor \(U\) over \(\F_q\)
+  (Definition~\ref{ts-def:xtensor}), an integer \(n\ge1\) and
+  \(\pi\in\mathfrak{S}_n\), write \(U_{\pi,n}\) for \(U^{\otimes n}\)
+  with copy \(i\) sent to position \(\pi i\) at the points of
+  \(j_2(\R^2\setminus S)\) only.  At each shared point
+  \(j_1(z)=j_2(z)\), \(z\in S\), adjoin a factor
+  \(\F_q^{\mathfrak{S}_n}\).  Define the \emph{twist} of \(U\)
+  and its \emph{normalized value} by
+  \[
+    \mathcal{T}_n(U):=\rho_*\left(\sum_{\pi\in\mathfrak{S}_n}
+      U_{\pi,n}\otimes\bigotimes_{z\in S}e_{\pi}\right),
+    \qquad t_n(U):=J(\mathcal{T}_n(U))-W(S)\log(n!).
+  \]
+  Here \(\rho_*\) tensors together factors at equal coordinates
+  (Definition~\ref{ts-def:pushforward}).
+\end{definition}
+
+\begin{example}\label{eg:twist}
+  For the two-point diagonal (\emph{wire}) \(\GHZ_{\{j_1(V),j_2(V)\}}(3)\) and \(n=2\), the
+  transposition summand has at \(V\) the sum of
+  \(e_i\otimes e_j\otimes e_j\otimes e_i\) over \(1\le i,j\le3\).
+  In the identity summand the sum is over
+  \(e_i\otimes e_j\otimes e_i\otimes e_j\) instead.
+\end{example}
+
+Projecting the new factor at \(O\) onto coordinate \(\pi\)
+selects a nonzero summand, since the permutation acts invertibly
+on the nonzero tensor power.  Thus the twist is nonzero.  We subtract
+the value of the permutation diagonal \(\GHZ_S(\mathfrak{S}_n)\) alone.
+
+The argument of Chapter~\ref{c12-chap} for the following limit
+\cite[Lemma~16.6]{ERH} uses only the geometric axioms for \(J\).
+\begin{lemma}\label{lem:limit}
+  For finite \(S\ni O\) of positive diameter in the closed lower
+  half-plane and nonzero \(\Sigma\)-tensor \(U\) over \(\F_q\),
+  the limit exists and
+  \[
+    t(U):=\lim_{n\to\infty}t_n(U)/n=\sup_{n\ge1}t_n(U)/n<\infty .
+  \]
+\end{lemma}
+
+\begin{problem}\label{pr:diagonal}
+  Under Definition~\ref{def:data} take
+  \(U:=\GHZ_{j_1(K_1)\cup\{j_2(V)\}}(\F_q)\).
+  Show that \(\mathcal{T}_n(U)\cong T_n[\pi Y\at V]\), using the
+  basis regrouping \((\F_q^{\F_q})^{\otimes n}\to\F_q^{\F_q^n}\),
+  \(\bigotimes_i e_{Y_i}\mapsto e_Y\).  Deduce
+  \[
+    \lim_{n\to\infty}\frac{C_n}{n\log q}
+    =\frac{t(U)}{\log q}-W(K_1).
+  \]
+\end{problem}
+
+\section{The reflected strip}\label{sec:strip}
+
+To bound \(t(U)\) from below we need a Euclidean formula for
+distances between the two half-strips \(I_S\times[0,\infty)\).
+
+\begin{definition}[Spectral space]\label{def:space}
+  Recall Definitions~\ref{cl-def:spectrum} and~\ref{cl-def:functional}.
+  On a finite set \(B\) of at least two points a \emph{spectral point}
+  \(\chi\) takes nonnegative real values on \(B\)-tensors over \(\F_q\).
+  It preserves zero and unit, is monotone under restriction,
+  multiplicative on tensor products and additive on direct sums on \(B\).
+  A \emph{spectral functional} is \(Q:=w\log\chi\) off zero for
+  \(w\ge0\), with \(Q(0):=-\infty\).
+
+  A \emph{spectral space} over \(\F_q\) is a metric space \((M,d)\)
+  with an evaluation \(Q\) on \(M\)-tensors such that the following
+  conditions hold.
+  \begin{enumerate}
+  \item[(i)] On each finite subset of at least two points \(Q\) is
+    a spectral functional.  Padding preserves \(Q\), with \(Q(0)=-\infty\)
+    and \(Q=0\) on nonzero tensors supported on at most one point.
+  \item[(ii)] For finite nonempty \(L\subseteq M\) write
+    \(W_M(L):=Q(\GHZ_L(2))/\log 2\) for its \emph{width}.
+    Then \(d(x,y)=W_M(\{x,y\})\) for \(x,y\in M\).
+  \end{enumerate}
+\end{definition}
+
+For a nonzero \(B\)-tensor \(X\), restriction to the unit gives
+\(\chi(X)\ge1\).
+The full direct sum rule gives \(\chi(\GHZ_B(2))=2\), hence
+\(w=W_M(B)\).  In the base-two convention of
+\cite[\S2.1]{Euclidean} the value off zero is \(Q/\log 2\).
+
+\begin{example}\label{eg:plane}
+  The plane with \(J\) is a spectral space
+  (Problem~\ref{cl-pr:plane}, \cite[\S4.2]{ERH}).
+  For finite planar \(B\) of positive diameter the spectral point
+  on \(B\)-tensors \(X\) and the widths of finite nonempty
+  \(L\subseteq\R^2\) are
+  \[
+    \chi_B(X):=\exp(J(X)/W(B)),\qquad W_{\R^2}(L)=W(L).
+  \]
+  In particular \(W(\{O,V\})=\sqrt{2}\)
+  (Problem~\ref{ts-pr:width-segment}).
+\end{example}
+
+A \emph{geodesic} of speed \(c\ge0\) on an interval \(I\) is a map
+\(z\colon I\to M\) with \(d(z(u),z(v))=c\lvert u-v\rvert\) for all
+\(u,v\in I\).  A \emph{segment} from \(x\) to \(y\) is a geodesic
+on \([0,1]\) with \(z(0)=x\) and \(z(1)=y\).
+A space is \emph{geodesic} if every pair of points is joined by such
+a segment.  It is \emph{\(\CAT(0)\)} if it is geodesic and distances
+between points on sides of a geodesic triangle are at most the
+distances at the same fractions along the corresponding sides of a
+Euclidean triangle with the same side lengths.
+
+We use the following results proved in Part~VIII
+\cite[\S16.1.1, Lemma~16.2]{ERH},
+\cite[\S\S2.1--2.3, Proposition~3.3, Corollary~3.4 and Theorem~4.3]{Euclidean}.
+For the whole plane see \cite[Theorem~5.3]{Euclidean}.
+
+\begin{theorem}\label{thm:geometry}
+  Let \(M\) be a spectral space over \(\F_q\).
+  \begin{enumerate}
+  \item[(i)] \(M\) embeds isometrically, preserving every tensor value,
+    in a complete geodesic \(\CAT(0)\) spectral space.  If \(M\) is
+    geodesic and \(\CAT(0)\), each ordered pair of points determines
+    a unique segment.  In this case let \(A\) be finite, \(X\) a
+    nonzero \(A\)-tensor over \(\F_q\) and \(z_i\colon I\to M\)
+    geodesics on a common interval, indexed by \(i\in A\).
+    For \(f_u\colon A\to M\) given by \(f_u(i):=z_i(u)\),
+    \[
+      u\longmapsto Q((f_u)_*X)\quad\text{is convex on } I .
+    \]
+    Also, for any \(b\in M\) and unit-speed geodesic \(z\),
+    \[
+      u\longmapsto d(b,z(u))^2-u^2\quad\text{is convex}.
+    \]
+  \item[(ii)] If \(R\subseteq\R^2\) is convex and
+    \(f\colon R\to M\) preserves distances, then for every finite
+    nonempty \(L\subseteq R\),
+    \[
+      W_M(f(L))=W(L)=\tfrac{1}{2}\operatorname{perimeter}(\conv L),
+    \]
+    counting a segment twice and a point with perimeter zero.
+  \end{enumerate}
+\end{theorem}
+
+The argument of Chapter~\ref{c12-chap} separates the two copies of
+\(a:=(0,1)\) by estimating a wire between them \cite[Lemma~16.8]{ERH}.
+Both the wire estimate and the construction of the spectral space
+use only the geometric axioms for \(J\).
+The space may depend on the one tensor whose value we bound.
+
+\begin{lemma}[Unfolding]\label{lem:unfold}
+  Let \(S\) be finite of positive diameter in the closed lower
+  half-plane with \(O\in S\).  For each nonzero \(\Sigma\)-tensor
+  \(U\) of Definition~\ref{def:twist} there are a geodesic \(\CAT(0)\)
+  spectral space \(M\) over \(\F_q\) and a map \(\iota\colon\Sigma\to M\)
+  such that \(\iota_i:=\iota\circ j_i\) are isometric embeddings and
+  \[
+    Q((\iota_i)_*X)=J(X)\quad(i=1,2),\qquad
+    Q(\iota_*U)\le t(U),\qquad d(\iota_1(a),\iota_2(a))=2
+  \]
+  for every placed tensor \(X\) over \(\F_q\).
+\end{lemma}
+
+Assume also \(0\in\operatorname{int} I_S\).  In the space of
+Lemma~\ref{lem:unfold} write \(\iota_i(x,y)\) for \(\iota_i((x,y))\).
+Does reflecting the second half-strip across the axis give the
+Euclidean distances between the two half-strips?
+
+\begin{problem}\label{pr:axis}
+  Show that \(\iota_1(x,0)=\iota_2(x,0)\) for every \(x\in I_S\),
+  including when \((x,0)\notin S\).
+\end{problem}
+
+To use convexity when legs coincide, note that \(m\ge1\) copies
+of the same basis vector at a point can be replaced by one without
+changing \(Q\).  The local map \(e_i\mapsto e_i^{\otimes m}\) and
+its left inverse give both restrictions.  Thus pushing both ends of
+a binary wire to one point gives value zero.
+
+\begin{problem}\label{pr:maximum}
+  On \(I_S\times[0,\infty)\) show that
+  \[
+    (x,y)\longmapsto d(\iota_1(x,y),\iota_2(x,y))-2y
+  \]
+  is convex, nonpositive and zero at \(a\).  Deduce that it vanishes
+  everywhere on this half-strip.
+\end{problem}
+
+\begin{problem}\label{pr:line}
+  For \(x\in I_S\) prove that the following map is a unit-speed
+  geodesic on \(\R\), including between parameters of opposite sign.
+  \[
+    z_x(u):=
+    \begin{cases}
+      \iota_1(x,u),&u\ge0,\\
+      \iota_2(x,-u),&u\le0 .
+    \end{cases}
+  \]
+\end{problem}
+
+\begin{problem}\label{pr:strip}
+  Let \(x,x_0\in I_S\), \(y_0\ge0\) and \(b:=\iota_1(x_0,y_0)\).
+  Show that
+  \[
+    d(b,z_x(u))^2-(x-x_0)^2-(u-y_0)^2
+  \]
+  is convex in \(u\) and zero for \(u\ge0\), hence nonnegative
+  for \(u<0\).  Prove the reverse inequality by crossing the axis.
+  Conclude that \((x,u)\mapsto z_x(u)\) embeds \(I_S\times\R\)
+  isometrically in \(M\).
+\end{problem}
+
+\section{Comparing two increments}\label{sec:comparison}
+
+For the data of Definition~\ref{def:data}, apply
+Lemma~\ref{lem:unfold} to the diagonal \(U\) of
+Problem~\ref{pr:diagonal}.
+We cannot assume \(\iota_1(K_1)\) lies in the strip of
+Problem~\ref{pr:strip}.  We therefore compare width increments
+at a point on the common axis interval.
+
+For finite nonempty sets \(L,Z\subseteq M\) write
+\(W_M(Z\mid L):=W_M(L\cup Z)-W_M(L)\), using points for singletons
+and commas for unions.  For integers \(d_w\ge1\) and finite
+\(L'\supseteq L\) we have
+\[
+  Q(\GHZ_L(d_w))=W_M(L)\log d_w,\qquad
+  0\le W_M(Z\mid L')\le W_M(Z\mid L).
+\]
+Apply Problem~\ref{cl-pr:diagonal} \cite[\S6.1, before Lemma~6.1]{ERH}
+and Corollary~\ref{cl-cor:submod} \cite[(6.1)]{ERH} on a finite
+subset of \(M\) containing \(L'\cup Z\) and at least two points.
+Forgetting copies is a restriction, and submodularity applies to
+\(L'\) and \(L\cup Z\) with common subset \(L\).
+
+Write \(L_i:=\iota_1(K_i)\) for \(i=0,1\) and \(\widehat{V}:=\iota_2(V)\).
+Since \(-1\in I_S\) by Definition~\ref{def:data}(iii),
+\(\widehat{V}\) has coordinates
+\(V':=(-1,-1)\) in the strip.
+For an axis point whose pairing with \(P\) agrees with
+\(V'\cdot P=-s-r\) at \(r=-T_0s\), take \(D_*:=(T_0-1,0)\) and
+\(\widehat{D}:=\iota_1(D_*)=\iota_2(D_*)\).
+How much does adding \(\widehat{V}\) to \(L_1\) reduce the width
+increment at \(\widehat{D}\)?  How can we bound this saving from
+below using \(L_0\)?
+
+\begin{problem}\label{pr:cross}
+  Show that \(Q(\iota_*U)=W_M(L_1\cup\{\widehat{V}\})\log q\), allowing
+  for coincident points.  Deduce \cite[(16.3)]{ERH}
+  \[
+    \begin{aligned}
+      \frac{t(U)}{\log q}-W(K_1)
+      &\ge W_M(\widehat{V}\mid L_1)\\
+      &\ge W_M(\widehat{D}\mid L_1)-W_M(\widehat{D}\mid L_1,\widehat{V})\\
+      &\ge W_M(\widehat{D}\mid L_1)-W_M(\widehat{D}\mid L_0,\widehat{V}).
+    \end{aligned}
+  \]
+\end{problem}
+
+\begin{problem}\label{pr:charts}
+  Compute \(W_M(\widehat{D}\mid L_1)\) in the first plane and
+  \(W_M(\widehat{D}\mid L_0,\widehat{V})\) in the reflected strip.
+  Show that their difference is \(\int g\,d\mu\), where
+  \(c_+:=\max(c,0)\) for \(c\in\R\) and
+  \[
+    g(P):=((T_0-1)s-h_{K_1}(P))_+
+    -((T_0-1)s-\max\{h_{K_0}(P),-s-r\})_+ .
+  \]
+  Identify where the horizontal projection hypothesis is used.
+\end{problem}
+
+\begin{problem}\label{pr:arc}
+  Show \(g(P)=0\) for \(s\le0\).  For \(s>0\) prove
+  \[
+    g(P)=0\ (r\ge-s),\quad
+    g(P)=-s-r\ (-T_0s\le r<-s),\quad
+    g(P)\ge0\ (r<-T_0s).
+  \]
+\end{problem}
+
+\begin{problem}\label{pr:integrate}
+  Reflect \(r\mapsto-r\) to deduce \eqref{eq:goal}, evaluating
+  \[
+    \frac{1}{2}\int_1^{T_0}\frac{u-1}{(1+u^2)^{3/2}}\,d u .
+  \]
+  Show that extending the integral to infinity adds at most
+  \(1/(2T_0)\).
+\end{problem}
+
+Problems~\ref{pr:diagonal}--\ref{pr:integrate} give
+\cite[Theorem~16.1]{ERH}.
+\begin{theorem}[Mirror bound]\label{thm:mirror}
+  For the data of Definition~\ref{def:data}, the limit in
+  \eqref{eq:goal} exists and satisfies
+  \[
+    \lim_{n\to\infty}\frac{C_n}{n\log q}
+    \ge\frac{1}{2}\left(\sqrt{2}-\frac{T_0+1}{\sqrt{T_0^2+1}}\right)
+    \ge \int_{s>0,\ r>s}(r-s)\,d\mu-\frac{1}{2T_0}.
+  \]
+\end{theorem}
+
+\section{An exact value inside the strip}\label{sec:exact}
+
+For a sharp estimate when \(V\in K_1\), what is the exact limit in
+\eqref{eq:goal} if \(K_1\subseteq I_S\times[0,\infty)\)?
+
+For the upper bound we use Part~VII
+(Definition~\ref{cl-def:context}, Theorem~\ref{cl-thm:copy},
+\cite[Lemma~6.1]{ERH}).  Let \(X\) be a nonzero placed tensor over
+\(\F_q\) presented as a sum of basis tensors indexed by a finite
+set \(E\).  A map \(f\colon E\to C\) to a finite nonempty alphabet
+is \emph{held} at a point if any two summands with the same local
+basis index there have the same \(f\)-value.  If \(f\) is held
+throughout a finite nonempty planar set \(L\), then for every
+finite \(L'\supseteq L\),
+\[
+  0\le J(X[f\at L'])-J(X)\le(W(L')-W(L))\log\lvert C\rvert .
+\]
+A copy appends \(e_{f(\omega)}\) in term \(\omega\in E\), padding
+with unit factors as needed.  In particular copies in \(\conv L\) cost zero since
+they do not change the support function.
+
+\begin{problem}\label{pr:exact}
+  \emph{Optional.}  Take \(S\) as in Lemma~\ref{lem:unfold} with
+  \(0\in\operatorname{int} I_S\).  Let \(A,B\) be finite nonempty
+  subsets of \(I_S\times[0,\infty)\), \(B'\) the reflection of \(B\)
+  across the axis and \(U:=\GHZ_{j_1(A)\cup j_2(B)}(d_w)\), where
+  \(d_w\ge1\) is an integer.  Prove \cite[Corollary~16.9]{ERH}
+  \[
+    t(U)=W(A\cup B')\log d_w .
+  \]
+  \begin{enumerate}
+  \item[(i)] Obtain the lower bound in the reflected strip.
+  \item[(ii)] Write \(F\) for the endpoints of the intersection of
+    \(\conv(A\cup B')\) with the axis, possibly a singleton.
+    Start independent diagonals with labels
+    \(Y\in\{1,\ldots,d_w\}^n\) on \(A\cup F\) and
+    \(\pi\in\mathfrak{S}_n\) on \(S\).  Copy \(\pi\) from \(S\)
+    to \(S\cup F\), then \(\pi Y\) from \(F\) to \(F\cup B\).
+    Explain how to obtain the twist by local maps, forgetting
+    surplus copies and treating \(B\cap S\) explicitly.  Deduce
+    \[
+      t_n(U)\le n\big(W(A\cup F)+W(B\cup F)-W(F)\big)\log d_w .
+    \]
+  \item[(iii)] Cut the hull along the axis to prove equality in the
+    limit, allowing degenerate pieces.  For the data of
+    Definition~\ref{def:data} with \(K_1\subseteq I_S\times[0,\infty)\),
+    take \(A:=K_1\), \(B:=\{V\}\), \(d_w:=q\) and relabel the \(q\) symbols
+    by \(\F_q\) to deduce
+    \[
+      \lim_{n\to\infty}\frac{C_n}{n\log q}
+      =W(K_1\cup\{(-1,-1)\})-W(K_1).
+    \]
+    Check that for \(K_0=K_1=\{O,V\}\),
+    with \(T_0,S\) as in Example~\ref{eg:outside},
+    \(\lim_{n\to\infty} C_n/n=\log q\).
+  \end{enumerate}
+\end{problem}
+
+\begin{leanremark}
+  In \cite{OL},
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Reflection/Mirror/Strip.lean}{109}{\nolinkurl{strip_chart}}
+  gives the isometry of Problem~\ref{pr:strip} and
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Reflection/Mirror/Cross.lean}{101}{\nolinkurl{mixed_le}}
+  bounds \(W_M(\widehat{V}\mid L_1)\) below by the difference
+  of the two planar increments in Problem~\ref{pr:charts}.
+  Given the width law, the \(\CAT(0)\) extension, unfolding
+  and the twist limit with its laws,
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Reflection/Mirror/Bound.lean}{65}{\nolinkurl{mirror_limit}}
+  gives the limit and the lower bound by the truncated integral
+  in \eqref{eq:goal}, converting from bits without evaluating the integral.
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall the twist (Definition~\ref{def:twist}), the unfolding
+(Lemma~\ref{lem:unfold}) and the mirror bound (Theorem~\ref{thm:mirror}).
+Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-strip}
+  \emph{Reconstruct.}  Given the spectral geometry
+  (Theorem~\ref{thm:geometry}), unfolding (Lemma~\ref{lem:unfold})
+  and decreasing width increments (Corollary~\ref{cl-cor:submod}),
+  outline the proof that the two upper half-strips form a Euclidean
+  strip.  Give a lower bound for the width increment of the
+  second copy of \(V\) over the first copy of \(K_1\) as a
+  difference of two increments at \(D_*=(T_0-1,0)\).
+  You may look up Definition~\ref{def:data}.
+\end{problem}
+
+\begin{problem}\label{pr:back-extra}
+  \emph{Why this way?}  Take \(K_0=\{O,V\}\), \(T_0=2\) and
+  \(S=\{(-2,0),O,(2,0)\}\).  Show that adjoining any \((-2h,-h)\), \(h>1\),
+  to \(K_0\) gives a \(K_1\) satisfying condition~(ii) of
+  Definition~\ref{def:data}.  Why does the proof discard this
+  extra point in only one of the two increments?
+\end{problem}
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:pages}}
+\begin{description}
+\item[\ref{pr:diagonal}] Pushforward at a repeated coordinate.
+\end{description}
+
+\subsection*{\S\ref{sec:strip}}
+\begin{description}
+\item[\ref{pr:axis}] Uniqueness of the segment between the extreme
+  axis points.
+\item[\ref{pr:maximum}] Joint convexity for a binary wire and the
+  interior maximum of a convex function.
+\item[\ref{pr:line}] Triangle inequality at a common greater height
+  for the lower bound.
+\item[\ref{pr:strip}] Convexity of squared distance minus \(u^2\)
+  and the straight segment in the coordinate plane.
+\end{description}
+
+\subsection*{\S\ref{sec:comparison}}
+\begin{description}
+\item[\ref{pr:cross}] Telescoping increments and submodularity.
+\item[\ref{pr:charts}] Support function of a union.
+\item[\ref{pr:arc}] Compare \(-s-r\) with \(0\) and \((T_0-1)s\).
+\item[\ref{pr:integrate}] Use \(u=r/s\) and differentiate
+  \((u+1)/\sqrt{1+u^2}\).
+\end{description}
+
+\subsection*{\S\ref{sec:exact}}
+\begin{description}
+\item[\ref{pr:exact}] Local restrictions retaining the labels on
+  \(A\) and \(S\), and the perimeter convention for segments.
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-strip}] Propagate the maximal separation, join
+  vertical rays, compare squared distances and then compare widths.
+\item[\ref{pr:back-extra}] Test the added linear form on the prescribed
+  sector, then locate the two sets in their respective planes.
+\end{description}
+
+\begin{thebibliography}{Euclidean}
+\bibitem[Euclidean]{Euclidean} OpenAI, \emph{Euclidean geometry in the asymptotic spectrum of tensors}, preprint, 24~November 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[ERH]{ERH} OpenAI, \emph{The extended Riemann hypothesis for Dedekind zeta functions}, preprint, 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[OL]{OL} OpenAI, Lean formalization accompanying [ERH], \url{https://github.com/openai/math/tree/0a7d702/lean}.
+\end{thebibliography}
+\end{document}

@@ -1,1 +1,550 @@
-% placeholder: drafted next
+\documentclass[reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+\externaldocument[fr-]{20261215T010000--frobenius-classes-and-regular-data__workbook}
+\externaldocument[ts-]{20261215T015000--tensors-over-a-set__workbook}
+\externaldocument[gt-]{20261215T020000--geometric-tensor-functionals__workbook}
+\externaldocument[ex-]{20261215T030000--the-excess-per-output__workbook}
+\externaldocument[vs-]{20261215T040000--virtual-spectral-algebras__workbook}
+\externaldocument[ad-]{20261215T050000--admissible-families__workbook}
+\externaldocument[pf-]{20261215T060000--the-proof-from-four-statements__workbook}
+\externaldocument[a1-]{20261217T010000--one-comparison-pair__workbook}
+\externaldocument[c1-]{20261219T010000--sharing-a-difference__workbook}
+\externaldocument[c3-]{20261219T030000--a-digit-read-after-a-carry__workbook}
+\externaldocument[c4-]{20261219T040000--a-product-with-prescribed-directions__workbook}
+\externaldocument[rv-]{20261220T060000--reading-a-finite-value__workbook}
+\externaldocument[cr-]{20261220T080000--combining-reads-of-zero-increment__workbook}
+
+\newcounter{chap}
+\input{chapters}\chapnumber{20261219T020000}
+\renewcommand{\thesection}{\thechap.\arabic{section}}
+\numberwithin{equation}{section}
+
+\theoremstyle{definition}
+\newtheorem{problem}{Problem}[section]
+\newtheorem{definition}{Definition}[section]
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{example}{Example}[section]
+\theoremstyle{remark}
+\newtheorem*{leanremark}{In the Lean formalization}
+\newcommand{\leansrc}[3]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1\#L#2}{#3}}
+\newcommand{\leanfile}[2]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}}
+
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\OK}{\mathcal{O}_K}
+\newcommand{\polylog}{\operatorname{polylog}}
+\newcommand{\Blow}{\mathcal{B}_{\mathrm{low}}}
+\setlength{\emergencystretch}{2em}
+
+\title{Three choices of precision}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\refstepcounter{chap}\label{chap}
+
+\paragraph{Prerequisites.}
+Chapters~\ref{fr-chap}--\ref{pf-chap}, comparison pairs
+(Definition~\ref{a1-def:pair}) and the digit circuits of Chapter~\ref{c1-chap}.
+As \(X\to\infty\), constants may depend only on the regular data,
+regularity constants, \(\alpha\) and \(H,J\).  Write \(\polylog(u)\)
+for a bound \(C(1+\log u)^C\), \(u\ge1\), with \(C>0\) fixed
+but possibly different at each occurrence.
+
+\section{The lower bound for the excess}\label{sec:goal}
+
+We prove S4 (Theorem~\ref{pf-thm:pair}(c)), which under eventual prime
+excess contradicts S3, \(\limsup_{X\to\infty}e(T)\le0\)
+(Theorem~\ref{pf-thm:pair}(b)).
+Let \(K/\Q\) be finite Galois of degree \(d\),
+\(q\) a digit prime for \(K\) and \((\alpha)\) a principal prime
+above it (Definition~\ref{fr-def:digit-prime}).  Use the reduction
+isomorphism \(\F_q=\Z/q\longrightarrow\OK/(\alpha)\).
+Choose a comparison pair \(H,J\) for \(K,(\alpha)\) as in
+Problem~\ref{a1-pr:order}.  These geometric tensor functionals over
+\(K,\F_q\) (Definition~\ref{gt-def:gtf}) are the ones used in S3.
+Let \(g\in\operatorname{Gal}(K/\Q)\),
+\(0<\delta<10^{-3}\) and take any regular family for
+\(K,q,(\alpha),g,\delta\) (Definition~\ref{fr-def:regular}).
+At scale \(X\in\mathcal{X}\) its multiplicity satisfies
+\(m=q^u\asymp X^{1/2-\delta}\) with \(u\ge1\) integral.  Write \(\xi:=\delta/1000\) and
+\[
+  c_q:=\frac{\log q}{d},\quad
+  A:=\lfloor\sqrt{\log m}\rfloor,\quad N:=\lfloor m^{1+2\xi}\rfloor,\quad
+  \Delta:=\frac{1}{2}\int_2^3\frac{d t}{(1+t^2)^{3/2}}.
+\]
+For \(q\ge q_0(K,\delta)\) we seek an admissible family
+(Definition~\ref{ad-def:admissible}) with
+\begin{equation}\label{eq:goal}
+  e(T)\ge \frac{\Delta\log q}{100}A-o(A).
+\end{equation}
+Work at sufficiently large \(X\).  For each integer \(h\ge1\), reduction
+gives \(\Z/q^h\longrightarrow G_h:=\OK/(\alpha^h)\), an isomorphism
+(Chapter~\ref{c1-chap}, \cite[\S13.1]{ERH}).  Use the generators
+\((\beta_h)=(\alpha^h)\) and representatives \(\rho_h(x)\), \(x\in G_h\),
+of that chapter.  At every embedding \(\sigma:K\hookrightarrow\mathbb{C}\)
+(Problems~\ref{fr-pr:balanced}, \ref{fr-pr:digit-round}
+and~\ref{fr-pr:digit-two-sided}, \cite[\S3.6, (3.10)]{ERH})
+\[
+  \lvert\sigma(\beta_h)\rvert\asymp_K e^{hc_q},
+  \qquad \lvert\sigma(\rho_h(x))\rvert\ll_K e^{hc_q}.
+\]
+To recover a difference shared modulo \(\alpha^N\), Chapter~\ref{c1-chap}
+records the difference minus the three lifted shares, divided by
+\(\beta_N\).  We need \(\lvert\sigma(\beta_N)\rvert\asymp_K e^{Nc_q}\)
+at every embedding, which can fail for \(\alpha^N\).
+A \emph{log size bound} \(B\ge0\) means absolute value at most
+\(e^B\) for all entries, labels and embeddings.
+
+\section{What is required at each position?}\label{sec:inputs}
+
+To reuse a digit circuit we separate the requirements for assembly
+from the bounds for a new digit.  As in Chapter~\ref{c1-chap}
+\cite[\S14.1, (14.1)]{ERH},
+write \(O:=(0,0)\), \(D:=(1,0)\), \(a:=m^{10}(2,-1)\),
+\(b:=m^{10}(-3,1)\), \(K_y:=\operatorname{conv}\{O,a,b\}\).
+Use the segments from \(O\) to \(d_1:=D,d_2:=2D-a,d_3:=2D-b\).
+At \(P=(s,r)\) write \(h_U(P):=\max_{u\in U}u\cdot P\) for the
+support function of a polytope \(U\) (Definition~\ref{ts-def:width})
+and \(x_+:=\max(x,0)\).
+The \emph{profile} is the minimum of the three support functions
+\[
+  F(P):=\min\{s_+,(2s-a\cdot P)_+,(2s-b\cdot P)_+\}.
+\]
+Write \(\Omega,\Omega^+\) for the sectors \(s>0\) with \(r/s\)
+in \([2,3],[1.9,3.1]\), respectively.  For half arc length \(\mu\)
+on the unit circle, integration in \(r/s\) and the two intervals
+of slopes outside \([2,3]\) where \(F>0\), each of length \(2m^{-10}\),
+give (Chapter~\ref{c1-chap})
+\[
+  F=s\text{ on }\Omega,\qquad F=0\text{ off }\Omega^+,\qquad
+  I_F:=\int F\,d\mu\le1,\qquad 0\le I_F-\Delta\le 2m^{-10}.
+\]
+
+In a centered label tensor \(T\) over \(\Z\) the index at \(O\)
+determines the label \(\omega\in E\).  A polytope \emph{holds} a
+signal \(x:E\to B\) if each vertex index determines it
+(Definitions~\ref{ex-def:label} and~\ref{ex-def:label-holding}).
+We evaluate \(H,J\) after base change to \(K,\F_q\).
+
+For a finite abelian group \(M\) and \(x:E\to M^n\), \(n\ge1\), call
+each coordinate a \emph{lane}.  A \emph{read} of \(x\) on \(tF\),
+\(t>0\), sums each term over all choices of \emph{shares} \(u_{\ell h}\)
+with new label set
+\[
+  E':=\{(\omega,u)\in E\times(M^3)^n:
+  \textstyle\sum_{h=1}^3 u_{\ell h}=x_{\ell}(\omega)
+  \text{ for }1\le\ell\le n\}.
+\]
+To form \(T'\), append \(u\) at \(O\) and \(u_{\ell h}\) at \(td_h\)
+for each \(\ell,h\), using full alphabets \((M^3)^n,M\).
+Pull old signals back by projection to \(E\).  The \emph{baseline}
+\(B_J(tF;M)\) is \(J\) of the read of one zero coordinate over the
+unit padded at \(O\) with one label.  The \emph{joint normalized
+  increment} is (Definition~\ref{rv-def:read}, \cite[Definition~6.2]{ERH})
+\[
+  I_J^T(x;tF):=J(T')-J(T)-n B_J(tF;M).
+\]
+
+Let \(M,M'\) be finite cyclic \(q\)-groups.  In \(T\), a signal
+\(x:E\to M\) is \emph{known on} \(F\) if the rules of
+Definition~\ref{cr-def:known} certify this in finitely many steps.
+For \(c\in M\) and an additive map \(\phi:M\to M'\) we use
+\cite[Theorem~6.6(1)--(2)]{ERH}
+\[
+  \omega\mapsto c\text{ is known on }F,\qquad
+  x\text{ known on }F\ \Longrightarrow\ \phi\circ x\text{ known on }F.
+\]
+
+For a finite list \(x_i:E\to\OK\), \(i\in I\), of low signals held on
+\(U_i\ni O\) in \(T\), form \(T^{\mathrm{low}}\) by copying
+\(x_i\bmod\alpha\) at \(V_i:=v_iD\), \(v_i>0\), with alphabet \(\F_q\).
+For outputs \(y:E\to\OK^n\), \(n\ge1\), form \(T^+_{v_*}\) by further
+copying each exact output at \(v_*D\), \(v_*>0\), indexed by its image.
+Recall the allowance and excess
+(Definitions~\ref{ex-def:Tplus} and~\ref{ex-def:excess})
+\[
+  \Blow:=(\log q)\sum_{i\in I}\int(v_i s-h_{U_i})_+\,d\mu,\qquad
+  e_{v_*}(T):=\frac{J(T^+_{v_*})-H(T)-\Blow}{n}.
+\]
+Thus \(e(T)=e_{1/100}(T)\).
+
+For a momentum \(P\) write \(s:=D\cdot P\).
+In a virtual spectral algebra \(\mathcal{A}\), \(x\in\mathcal{A}\) \emph{passes tag} \(h\)
+at \(P\) if \(P\notin\operatorname{spec}_h(x)\), \(1\le h\le m\)
+(Definitions~\ref{vs-def:momenta} and~\ref{vs-def:vsa}).
+
+\begin{definition}[Digit data for assembly]\label{def:digit}
+  Fix \(C_{\mathrm{QP}}>0\).  For \(X\in\mathcal{X}\), \(m\le j<N\)
+  integral, \emph{digit data for assembly} consist of a centered
+  label tensor \(T_j\) on \(E_j\), \(n\ge1\) lanes, a finite list
+  of low signals \(x_{ji}:E_j\to\OK\), \(i\in I_j\), with data
+  \((U_{ji},V_{ji},\eta_{ji},\mathcal{F}_{ji},\varphi_{ji})\)
+  as in Definition~\ref{ad-def:adm-size}, vectors
+  \(o_j,z_j:E_j\to\OK^n\) and numbers \(0<t_j\le1\),
+  \(b_j,\varepsilon_j\ge0\), such that the following conditions hold
+  \cite[\S14.1, (14.2)--(14.3)]{ERH}.
+  Suppress \(j\) within the list.  Require (A2)--(A4), (A6) of that
+  definition with exponent \(C_{\mathrm{QP}}\) in (A4), in particular
+  \(\lvert I_j\rvert/n\le\exp((\log m)^{C_{\mathrm{QP}}})\), and
+  \[
+    \sum_{i\in I_j}\frac{1+\eta_i}{\varphi_i}
+    \int_{\{s>0,\ 2v_i s\ge h_{U_i}\}}s\,d\mu\le nm^{1+10\xi}.
+  \]
+  \begin{enumerate}
+  \item[(i)] A \emph{test} consists of an unramified prime \(p\ge X/m^{5\xi}\),
+    \(v\mid p\) with \(\operatorname{Frob}_v=g^{-1}\), \(\theta\in L^{\circ}\)
+    and a virtual spectral algebra \((\mathcal{A},\iota)\) for
+    \(k:=\OK/v,E_j,m\) satisfying (T1), (T2) of Definition~\ref{ad-def:adm-test}.
+    Use bars for reduction at \(v\).  Thus at every momentum \(P\), with
+    the same \(\theta\) for all \(P,i\),
+    \(\iota(f)\) passes tag \(m\) for each \(f\in k^{E_j}\) held
+    in \(T_j\) at a point pairing above \(3/4\) with \(P\), and
+    \(\iota(\overline{g(x_i)})\) passes tag \(1\) if \(s\) is finite,
+    \(\theta s\in\operatorname{int}\mathcal{F}_i\) and \(v_i s>3/4\).
+    Require in every test for every entry \(z\) of \(z_j\)
+    \[
+      P\notin\operatorname{spec}_m(\iota(\overline{g(z)}))
+      \qquad(P\in\Omega^+,\ s=1).
+    \]
+  \item[(ii)] For the allowance \(B_j\) of these low data require
+    \(J(T_j^{\mathrm{low}})\ge H(T_j)+B_j-nb_j\).
+  \item[(iii)] In \(T_j^{\mathrm{low}}\) each entry of
+    \(z_j-\beta_j o_j\bmod\alpha^N\) is known on \(F\).
+  \item[(iv)] In this tensor alone require
+    \(I_J^{T_j^{\mathrm{low}}}(o_j\bmod\alpha;t_j F)
+    \ge n(t_j\Delta\log q-\varepsilon_j)\).
+  \end{enumerate}
+\end{definition}
+
+\begin{example}\label{eg:zero}
+  Take one label at \(O\) alone, no low signals, \(n=t_j=1\),
+  \(o_j=z_j=0\), \(b_j=0\).  Zero passes all tags by (V1) and nesting
+  and is known on \(F\).  The empty list and Problem~\ref{gt-pr:one-point}
+  give \(H(T_j)=J(T_j^{\mathrm{low}})=B_j=0\).
+  The read gives the baseline, so \(\varepsilon_j=\Delta\log q\)
+  suffices.  Using this throughout gives
+  \(\sum_{j=m}^{N-1}\varepsilon_j/t_j=(N-m)\Delta\log q\).
+\end{example}
+
+Chapter~\ref{c4-chap} proves the digit theorem using Part~VI.
+We state it for our three segments \cite[(13.1), Definition~13.1 and Theorem~13.2]{ERH}.
+
+\begin{theorem}[Digit theorem]\label{thm:digit}
+  There exists \(q_0(K,\delta)\) such that for all data of
+  Section~\ref{sec:goal} with \(q\ge q_0(K,\delta)\) there are fixed
+  bounds, including one \(C_{\mathrm{QP}}\), with the following property.
+  For every sufficiently large \(X\in\mathcal{X}\) and every integer \(m\le j<N\)
+  there exist data of Definition~\ref{def:digit} for some \(n\) with
+  \(t_j=R^{-1/2}\), \(b_j,\varepsilon_j\ll R^{-1}\) and
+  \[
+    \begin{array}{c|c|c}
+      &\text{precision }R&\text{log size bound for }z_j\\ \hline
+      j<N/2&m^{100}&jc_q+m\polylog(m)\\
+      j\ge N/2&(N-j+\log m)^{20}&jc_q+\polylog(R).
+    \end{array}
+  \]
+\end{theorem}
+
+We recall how the sizes of the \(z_j\) enter the excess.  Take
+independent data of Definition~\ref{def:digit} for every \(m\le j<N\)
+with common \(n=n(X)\) and \(C_{\mathrm{QP}}\).  Take the tensor product
+on \(\prod_j E_j\), each factor depending only on its own label.
+At each point use the regrouping
+\(\bigotimes_i\Z^{S_i}\longrightarrow\Z^{\prod_i S_i}\),
+\(\bigotimes_i e_{u_i}\mapsto e_{(u_i)_i}\) for the local alphabets
+\(S_i\) (Definition~\ref{ts-def:tensor-product}).
+Adjoin in each lane independent
+labels \(Y_0,Y_1\) ranging over the representatives for \(G_m,G_A\),
+respectively, recorded at all vertices of \(K_y\).  Write
+\[
+  y:=Y_0+\beta_m Y_1,\qquad w:=y-\sum_{j=m}^{N-1}z_j .
+\]
+Read \(w\bmod\alpha^N\) on \(F\).  Lift the shares by
+\(U^{(h)}_{\ell}:=\rho_N(u_{\ell h})\), \(1\le h\le3\).
+Finish \(T\) by copying at \(D\) the \emph{integer carry}
+\begin{equation}\label{eq:carry}
+  C_{\mathrm{int}}:=\frac{w-U^{(1)}-U^{(2)}-U^{(3)}}{\beta_N}\in\OK^n.
+\end{equation}
+
+The share congruence gives integrality since \((\beta_N)=(\alpha^N)\).
+The next two results separate admissibility from the cost of this
+carry \cite[\S14.1 and Lemma~14.1]{ERH}.
+
+\begin{lemma}[Proved in Chapter~\ref{c1-chap}]\label{lem:admit}
+  For finitely many circuits of Theorem~\ref{thm:digit}, concatenating
+  lanes and low lists of independent copies gives any positive common
+  multiple of the lane counts with unchanged bounds per lane.
+  Given independent data of Definition~\ref{def:digit} for
+  all \(m\le j<N\) at every sufficiently large \(X\in\mathcal{X}\),
+  with common \(n=n(X)\) and one \(C_{\mathrm{QP}}\) throughout,
+  \(T\) with the disjoint union of the low lists and outputs \(y\)
+  forms an admissible family.
+\end{lemma}
+
+\begin{proposition}[Proved in Chapter~\ref{c3-chap}]\label{prop:assembly}
+  The bound of \cite[Proposition~14.3, (14.6)]{ERH} extends to any
+  integer \(A\ge1\) in the choice of \(Y_1\).
+  Let \(\mathcal{C}\subset\OK\) be finite and contain every entry of
+  \(C_{\mathrm{int}}\) for every label.  For every \(v_*>0\),
+  \[
+    e_{v_*}(T)\ge v_* A\Delta\log q
+    -N(I_F-\Delta)\log q-\log\lvert\mathcal{C}\rvert
+    -\sum_{j=m}^{N-1}\left(b_j+\frac{\varepsilon_j}{t_j}
+      +t_j I_F\log q\right).
+  \]
+\end{proposition}
+
+\section{One precision per block}\label{sec:blocks}
+
+We use Theorem~\ref{thm:digit} three times to make the sum in
+Proposition~\ref{prop:assembly} and \(\log\lvert\mathcal{C}\rvert\)
+both \(o(A)\) for a suitable \(\mathcal{C}\) \cite[\S14.4]{ERH}.
+With \(R\) prescribed at a block start, each copy costs
+\(O(R^{-1/2})\) in the sum.  Division gives little saving near \(N\)
+since \(e^{jc_q}/\lvert\sigma(\beta_N)\rvert\asymp_K e^{-(N-j)c_q}\).
+Where should the blocks start to give \(z_j\) log size bound
+\(jc_q+o(A)\) in the last block?
+
+\begin{problem}\label{pr:cuts}
+  Write
+  \[
+    L_*:=\left\lceil\exp((\log\log m)^2)\right\rceil,\qquad
+    j_1:=m,\quad j_2:=\lceil N/2\rceil,\quad j_3:=N-L_*,\quad j_4:=N.
+  \]
+  Show that \((\log m)^B=o(L_*)\) and \(L_*=o(m^B)\) for every
+  fixed \(B>0\).  Deduce \(j_1<j_2<j_3<j_4\) eventually.
+\end{problem}
+
+Assume \(q\ge q_0(K,\delta)\).  Apply Theorem~\ref{thm:digit}
+at \(j_1,j_2,j_3\) and equalize the lane counts by
+Lemma~\ref{lem:admit}.  For \(i=1,2,3\), \(j_i\le j<j_{i+1}\), take
+an independent copy of the data at \(j_i\) with vectors \(o,z\).  Retain
+\(t_j,b_j,\varepsilon_j\) from \(j_i\) and rescale only \(z\), writing
+\[
+  \gamma_j:=\beta_j/\beta_{j_i},\qquad o_j:=o,\qquad z_j:=\gamma_j z.
+\]
+
+\begin{example}\label{eg:scale}
+  For the arithmetic of the replacement alone, take \(K=\Q\),
+  \(\beta_h=3^h\).  Moving from position \(2\) to \(4\) with
+  \(o=2,\ z=20\) gives \(o_4=2,\ z_4=180\).
+  The difference \(20-9\cdot2=2\) becomes \(180-81\cdot2=18\).
+\end{example}
+
+In every test, (V1) of Definition~\ref{vs-def:vsa} gives
+\cite[Definition~5.1(1)]{ERH}
+\[
+  \operatorname{spec}_m(c x)=\operatorname{spec}_m(x)
+  \quad(x\in\mathcal{A},\ c\in k^{\times}),\qquad
+  \operatorname{spec}_m(0)=\varnothing.
+\]
+
+\begin{problem}\label{pr:scale}
+  Prove \(\gamma_j\in\OK\) with log size bound
+  \((j-j_i)c_q+O_K(1)\).  Check the tag and knowledge conditions
+  of Definition~\ref{def:digit} at \(j\), using
+  \[
+    z_j-\beta_j o_j=\gamma_j(z-\beta_{j_i}o).
+  \]
+  Why do items (ii) and (iv) retain their original errors?
+\end{problem}
+
+\begin{problem}\label{pr:table}
+  With \(R\) taken at \(j_i\), verify \(b_j,\varepsilon_j\ll t_j^2\)
+  and the following bounds for some fixed \(C_0\ge2\).
+  \[
+    \begin{array}{c|c|c}
+      j&t_j&\text{log size bound for }z_j\\ \hline
+      {}[j_1,j_2)&m^{-50}&jc_q+m\polylog(m)\\
+      {}[j_2,j_3)&O(N^{-10})&jc_q+\polylog(m)\\
+      {}[j_3,N)&O(L_*^{-10})&jc_q+O((1+\log\log m)^{C_0})
+    \end{array}
+  \]
+  Which of these bounds uses \(\log(L_*+\log m)=O((\log\log m)^2)\)?
+\end{problem}
+
+\begin{problem}\label{pr:errors}
+  Bound each summand in Proposition~\ref{prop:assembly} by \(O(t_j)\)
+  and the sum by \(O(Nm^{-50}+N^{-9}+L_*^{-9})=o(1)\).
+  Show also that \(N(I_F-\Delta)\log q=O(Nm^{-10})=o(1)\).
+\end{problem}
+
+\section{Counting the possible carries}\label{sec:carry}
+
+To finish \eqref{eq:goal} we must choose a common set of carry entries
+\(\mathcal{C}=\mathcal{C}_X\) with \(\log\lvert\mathcal{C}\rvert=o(A)\).
+How large can one entry of \eqref{eq:carry} be?  In any lane, at any
+label and embedding \(\sigma\), write
+\(\lvert x\rvert_N:=e^{-Nc_q}\lvert\sigma(x)\rvert\).
+
+\begin{problem}\label{pr:early}
+  Show that \(\lvert y\rvert_N\ll e^{-(N-m-A)c_q}=o(1)\) and
+  \[
+    \sum_{j_1\le j<j_2}\lvert z_j\rvert_N
+    \le N\exp\bigl(-c_q N/2+m\polylog(m)\bigr)=o(1).
+  \]
+\end{problem}
+
+\begin{problem}\label{pr:late}
+  Sum in order of increasing \(h:=N-j\) to prove
+  \[
+    \begin{aligned}
+      \sum_{j_2\le j<j_3}\lvert z_j\rvert_N
+      &\le \exp(\polylog(m))\sum_{h\ge L_*} e^{-hc_q}=o(1),\\
+      \sum_{j_3\le j<N}\lvert z_j\rvert_N
+      &\le \exp\bigl(O((1+\log\log m)^{C_0})\bigr).
+    \end{aligned}
+  \]
+  Why can the last exponential absorb a factor \(L_*\) but not \(N\)?
+\end{problem}
+
+\begin{problem}\label{pr:box}
+  Include the three lifts and divide by \(\beta_N\) to give \(C_{\mathrm{int}}\)
+  a log size bound \(B=O((1+\log\log m)^{C_0})\).  Bound each entry's coordinates
+  in an integral basis chosen in terms of \(K\) (Fact~\ref{fr-fact:norm})
+  by \(O_K(e^B)\).  Deduce that independently of \(n\) one can take
+  \[
+    \log\lvert\mathcal{C}\rvert\ll (1+\log\log m)^{C_0}=o(A).
+  \]
+\end{problem}
+
+\begin{problem}\label{pr:finish}
+  Apply Lemma~\ref{lem:admit} and Proposition~\ref{prop:assembly}
+  at \(v_*=1/100\) to prove \eqref{eq:goal}.  Why can \(q_0\) be
+  chosen before the regular family?
+\end{problem}
+
+Problems~\ref{pr:cuts}--\ref{pr:finish} give
+\cite[Theorem~5.6 and \S14.4]{ERH}.
+\begin{theorem}[S4]\label{thm:S4}
+  Take \(K,q,(\alpha),g,\delta\) and a comparison pair \(H,J\)
+  as in Section~\ref{sec:goal}, with \(q\ge q_0(K,\delta)\).
+  For this pair, over every regular family for \(K,q,(\alpha),g,\delta\)
+  there is an admissible family with
+  \(e(T)\ge A\Delta(\log q)/100-o(A)\).
+\end{theorem}
+
+\section{Before and after the final copies}\label{sec:loss}
+
+To recover \(ne(T)\) from the increase due to final copies, subtract the loss
+under reduction and the unused allowance.  How large are they?
+For centered \(T\) with low data we use (Theorem~\ref{a1-thm:pair},
+Problem~\ref{ex-pr:label-telescope}, \cite[(4.5) and \S5.1]{ERH})
+\[
+  J(T)\le H(T),\qquad 0\le J(T^{\mathrm{low}})-J(T)\le\Blow .
+\]
+In a centered label tensor \(U\), copy a signal at \(v_*D\) with
+its \(r\) values as alphabet to get \(U'\).  Forget the copy for the
+lower bound and use \(W(\{O,v_*D\})-W(\{O\})=v_*\) for the upper bound
+(Problems~\ref{ex-pr:label-one-copy} and~\ref{ts-pr:width-segment},
+\cite[Lemma~6.1]{ERH})
+\[
+  0\le J(U')-J(U)\le v_*\log r\qquad(v_*>0).
+\]
+
+\begin{problem}\label{pr:loss}
+  For the family constructed above, let \(v_*\downarrow0\) at
+  each scale in Proposition~\ref{prop:assembly}.  Prove that
+  \cite[\S14.4, p.~94]{ERH}
+  \[
+    H(T)-J(T)=o(nA),\qquad
+    \Blow-\bigl(J(T^{\mathrm{low}})-J(T)\bigr)=o(nA).
+  \]
+\end{problem}
+
+\begin{problem}\label{pr:any}
+  Show that the same family gives, for every fixed \(v_*>0\),
+  \[
+    e_{v_*}(T)\ge v_* A\Delta\log q-O((1+\log\log m)^{C_0}).
+  \]
+  Prove the same estimate with any positive integer \(A=A(X)=o(\log m)\)
+  for \(Y_1\) \cite[\S14.4, p.~94]{ERH}.  Check (A1), the log size
+  bound \(mc_q+o(\log m)\) for \(y\) (Definition~\ref{ad-def:adm-size}).
+  Where did the original \(A\) make the error \(o(A)\)?
+\end{problem}
+
+\begin{leanremark}
+  In \cite{OL},
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Comparison/DigitIndex.lean}{20}{\nolinkurl{Primes.Scale.N}}
+  uses \(N=mb^2\) for an integer scale parameter \(b\).
+  The proof of
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/DigitSum/UnboundedGain.lean}{22}{\nolinkurl{unboundedGain_of_digitCircuits}}
+  chooses a common lane count and inducts on the number of digits,
+  using a circuit for each position.
+  The lemma
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/DigitSum/Carry.lean}{76}{\nolinkurl{exists_carry}}
+  places the carry in a box, and
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/DigitSum/Carry.lean}{191}{\nolinkurl{eventually_margin}}
+  accounts for its log cardinality in the gain estimate with log size
+  allowance \((\log m)^{1/4}\)
+  (\leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/DigitSum/Estimates.lean}{36}{\nolinkurl{slack}}).
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall the digit data (Definition~\ref{def:digit}), the assembly
+estimate (Proposition~\ref{prop:assembly}) and S4 (Theorem~\ref{thm:S4}).
+Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-precisions}
+  \emph{Reconstruct.}  Outline the proof of S4 from the digit theorem
+  (Theorem~\ref{thm:digit}), admissibility (Lemma~\ref{lem:admit})
+  and the assembly estimate (Proposition~\ref{prop:assembly}).
+  Give the three starting indices and the reason for each change
+  in precision.  You may look up Definition~\ref{def:digit}.
+\end{problem}
+
+\begin{problem}\label{pr:back-precision-length}
+  \emph{Why this way?}  Which error in the assembly estimate is
+  multiplied by \(N\)?  Keeping only the original log size bound
+  \(mc_q+m\polylog(m)\) for \(z_m\), what saving would division
+  by \(\beta_{m+A}\) give if one shared only \(m+A\) digits?
+\end{problem}
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:blocks}}
+\begin{description}
+\item[\ref{pr:cuts}] Compare logarithms.
+\item[\ref{pr:scale}] Ideal inclusion, (V1) and the additive map rule.
+\item[\ref{pr:table}] Evaluate the precision at the left endpoint.
+\item[\ref{pr:errors}] Count the positions in each block.
+\end{description}
+
+\subsection*{\S\ref{sec:carry}}
+\begin{description}
+\item[\ref{pr:early}] Compare \(N/m\) with powers of \(\log m\).
+\item[\ref{pr:late}] A geometric series with ratio \(q^{-1/d}\).
+\item[\ref{pr:box}] The trace dual basis and an integer box.
+\item[\ref{pr:finish}] Separate the three losses.
+\end{description}
+
+\subsection*{\S\ref{sec:loss}}
+\begin{description}
+\item[\ref{pr:loss}] The one-copy bound and nonnegativity of both losses.
+\item[\ref{pr:any}] The dependence of the carry on \(y\).
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-precisions}] Rescale only \(z\), sum errors by
+  block, then count the carry entries.
+\item[\ref{pr:back-precision-length}] Count positions, then compare \(z_m\)
+  with the divisor.
+\end{description}
+
+\begin{thebibliography}{ERH}
+\bibitem[ERH]{ERH} OpenAI, \emph{The extended Riemann hypothesis for Dedekind zeta functions}, preprint, 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[OL]{OL} OpenAI, Lean formalization accompanying [ERH], \url{https://github.com/openai/math/tree/0a7d702/lean}.
+\end{thebibliography}
+\end{document}

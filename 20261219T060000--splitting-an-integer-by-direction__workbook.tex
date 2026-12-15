@@ -1,1 +1,532 @@
-% placeholder: drafted next
+\documentclass[reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+\externaldocument[fr-]{20261215T010000--frobenius-classes-and-regular-data__workbook}
+\externaldocument[ts-]{20261215T015000--tensors-over-a-set__workbook}
+\externaldocument[gt-]{20261215T020000--geometric-tensor-functionals__workbook}
+\externaldocument[ex-]{20261215T030000--the-excess-per-output__workbook}
+\externaldocument[ad-]{20261215T050000--admissible-families__workbook}
+\externaldocument[pf-]{20261215T060000--the-proof-from-four-statements__workbook}
+\externaldocument[a3-]{20261217T030000--recovering-an-exact-output__workbook}
+\externaldocument[cl-]{20261220T030000--copying-a-common-label__workbook}
+\externaldocument[rv-]{20261220T060000--reading-a-finite-value__workbook}
+\externaldocument[zs-]{20261220T070000--the-zero-sum-tensor__workbook}
+
+\newcounter{chap}
+\input{chapters}\chapnumber{20261219T060000}
+\renewcommand{\thesection}{\thechap.\arabic{section}}
+\numberwithin{equation}{section}
+
+\theoremstyle{definition}
+\newtheorem{problem}{Problem}[section]
+\newtheorem{definition}{Definition}[section]
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{example}{Example}[section]
+\theoremstyle{remark}
+\newtheorem*{leanremark}{In the Lean formalization}
+\newcommand{\leansrc}[3]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1\#L#2}{#3}}
+\newcommand{\leanfile}[2]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}}
+
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\OK}{\mathcal{O}_K}
+\newcommand{\GHZ}{\mathrm{GHZ}}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\rad}{\operatorname{rad}}
+\newcommand{\at}{\mathbin{\text{@}}}
+\setlength{\emergencystretch}{2em}
+
+\title{Splitting an integer by direction}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\refstepcounter{chap}\label{chap}
+
+\paragraph{Prerequisites.}
+Chapters~\ref{fr-chap}--\ref{ex-chap}, the geometric tensor functionals
+\(H,J\) of Theorem~\ref{pf-thm:pair}, and the bounds on copies and finite reads
+from Part~VII, recalled below.  Let \(K/\Q\) be finite Galois,
+\(q\) a digit prime and \((\alpha)\) a principal prime above it
+(Definition~\ref{fr-def:digit-prime}).  Write \(p\) for either \(H\)
+over \(K\) or \(J\) over \(\F_q:=\Z/q\), identified with
+\(\OK/(\alpha)\) by reduction of integers.
+All constants \(C\) and implied constants depend only on the chosen
+ring \(\Z\) or \(\OK\) and its fixed integral basis.
+
+\section{Where to copy each summand}\label{sec:target}
+
+In Parts~V and~VI we split factors and products in \(\Z\) or \(\OK\)
+and choose where to copy each summand \cite[\S\S17.3 and~20.4]{ERH}.
+
+Recall the centered label tensor
+(Definitions~\ref{ex-def:label}--\ref{ex-def:label-copying})
+\[
+  T:=\sum_{\omega\in E}\bigotimes_{z\in S}e_{\Phi_z(\omega)}
+  \in\bigotimes_{z\in S}\Z^{B_z}.
+\]
+Here \(E,B_z\) are finite nonempty sets and \(S\subset\R^2\) is finite
+with \(O:=(0,0)\in S\).  Of the maps \(\Phi_z\colon E\to B_z\),
+\(\Phi_O\) must be injective.  Off \(S\) use singleton indices.
+Evaluate \(p\) after base change, retaining the indices.
+A \emph{signal} is a map \(f\colon E\to B\).  A point \(z\) \emph{holds}
+it if \(\Phi_z(\omega)=\Phi_z(\omega')\) implies \(f(\omega)=f(\omega')\).
+To \emph{copy} it at \(z\) is to append its value to the index there,
+using the alphabet \(f(E)\) unless otherwise specified.
+Holding and copying on a polytope refer to all its vertices.
+Holding polytopes contain \(O\).
+
+For a nonempty compact \(U\subset\R^2\) recall the support function
+and width (Definition~\ref{ts-def:width})
+\[
+  h_U(P):=\max_{z\in U}z\cdot P,\qquad W(U):=\int h_U\,d\mu ,
+\]
+where \(P\in\R^2\), \(\lvert P\rvert\) is its Euclidean norm and
+\(\mu\) is half arc length on the unit circle.
+For polytopes \(U,V\) write \(U\vee V:=\conv(U\cup V)\), so
+\(h_{U\vee V}=\max(h_U,h_V)\).
+
+\begin{definition}\label{def:packet}
+  A \emph{fan} is a finite list of \(b_f\ge2\) closed arcs of the unit
+  circle such that they cover the circle, their interiors are nonempty
+  and pairwise disjoint, and their endpoints include an antipodal pair.
+  The \emph{open sector} of an arc consists of
+  the positive multiples of its interior points.
+  An \emph{integer signal} takes values in \(\Z\) or \(\OK\).
+  A \emph{packet} for arc \(i\) consists of such a signal, the open sector
+  of arc \(i\) and a polytope containing \(O\) whose vertices hold the signal.
+\end{definition}
+
+\begin{example}\label{eg:half}
+  Cut at \((0,\pm1)\).  For the sector \(s>0\), with \(P=(s,r)\),
+  copy an integer signal at \((-8,\pm6)\).  The hull with \(O\) has support
+  \((-8s+6\lvert r\rvert)_+\), where \(c_+:=\max(c,0)\).
+  At either endpoint the support is \(6\).  The point \((-8,0)\) alone
+  would give zero there.
+\end{example}
+
+Given a fan, an integer signal \(x\) on \(E\), \(D_0\ge1\) and
+\(0<\epsilon\le1\), can we obtain one packet per arc in a centered
+extension \(T'\) of \(T\)?  On its label set \(E'\), \(T'\) must retain
+the old indices by projection \(\pi\colon E'\to E\).  We require \(x\circ\pi=\sum_i x_i\)
+in the ring, with \(x_i\) held on \(U_i\) and
+\[
+  \begin{gathered}
+    h_{U_i}(P)\ge D_0\lvert P\rvert
+    \quad\text{off the assigned open sector, including its boundary},\\
+    \bigl\lvert(H(T')-H(T))-(J(T')-J(T))\bigr\rvert\le\epsilon .
+  \end{gathered}
+\]
+For \(\lvert P\rvert>3/(4D_0)\), all but at most one \(U_i\) then
+have a vertex \(z\) with \(z\cdot P>3/4\).  This is the geometric
+hypothesis of (T1) in Definition~\ref{ad-def:adm-test}.  The same
+vertex holds every reduction of \(x_i\) to the test residue field,
+since each is a function of \(x_i\).  To iterate a split in two,
+we need the same bounds on the increases in \(p\) with and without
+prior copies of old signals.
+
+\section{Moving a read past a split}\label{sec:error}
+
+To estimate the cost of copying a function of the original label
+after a sequence of splits, we compare its cost before and after them.
+How closely must we bound each increase to justify changing the order?
+
+\begin{definition}[{\cite[\S13.3]{ERH}}]\label{def:error}
+  Specify input signals with size bounds and required holdings.
+  A \emph{context} is a centered label tensor \(T\) on \(E\) with
+  inputs satisfying these conditions.  A \emph{step} specifies a finite
+  nonempty set \(B\) and a finite list of functions of the inputs and
+  a \emph{fresh label} \(u\in B\), each with a copy site and alphabet
+  convention.  Use these data in every context.  Replace \(E\) by
+  \(E\times B\), pull back old indices and signals by projection,
+  record \(u\) at \(O\) and append the listed copies.  Write \(T'\)
+  for the result.
+
+  The step has \emph{increment error at most} \(\epsilon\ge0\) if
+  some common \emph{nominal increment} \(b_0\in\R\) satisfies
+  in every context
+  \[
+    b_0\le p(T')-p(T)\le b_0+\epsilon
+    \qquad(p=H,J).
+  \]
+  In a finite sequence each step must meet its input conditions.
+  The \emph{total increment error} is at most \(\epsilon\) if the
+  steps admit error bounds \(\epsilon_j\) with \(\sum_j\epsilon_j\le\epsilon\).
+\end{definition}
+
+An \emph{independent diagonal} records a fresh label on a finite
+set \(S\ni O\), once per point, with no other new copies.
+For \(d_0:=\lvert B\rvert\) it has error zero by additivity on products
+and the diagonal formula (Definition~\ref{gt-def:gtf},
+Problem~\ref{gt-pr:ghz-value}, \cite[\S\S4.1--4.2, \S13.3]{ERH})
+\[
+  T'\cong T\otimes\GHZ_S(B),\qquad
+  p(T')-p(T)=W(S)\log d_0 .
+\]
+Regroup by \(e_i\otimes e_u\mapsto e_{(i,u)}\) after padding by units.
+For the value formula reindex \(B\) by any bijection to \(\{1,\ldots,d_0\}\).
+
+Pad placed tensors \(A,A'\) over the field of \(p\) to a common finite
+set \(F\).  For linear maps \(g_z\) over this field between their
+respective local spaces, (G5) gives
+(Definitions~\ref{ts-def:restriction} and~\ref{gt-def:gtf},
+\cite[\S\S4.1--4.2]{ERH})
+\[
+  A'=\Bigl(\bigotimes_{z\in F}g_z\Bigr)(A)
+  \quad\text{in the target module}\quad\Longrightarrow\quad p(A')\le p(A).
+\]
+Thus appending a locally determined index preserves \(p\)
+(Problem~\ref{ex-pr:label-local-copy}).
+
+\begin{example}\label{eg:bit}
+  A fresh bit copied at \((1,0)\) adds \(\log 2\) in every context,
+  since the segment from \(O\) has width \(1\)
+  (Problem~\ref{ts-pr:width-segment}).
+\end{example}
+
+\begin{definition}[Finite read, Definition~\ref{rv-def:read}, {\cite[Definition~6.2]{ERH}}]\label{def:read}
+  Let \(y\colon E\to M\) take values in a finite abelian group \(M\)
+  and let \(R=(R_i)_{i=1}^{k}\) list \(k\ge1\) polytopes containing \(O\).
+  The \emph{read} \(T[y;R]\) has label set
+  \[
+    \{(\omega,u)\in E\times M^k:\textstyle\sum_i u_i=y(\omega)\}.
+  \]
+  Retain old indices and signals by projection, record \(u\) at \(O\)
+  and copy each \emph{share} \(u_i\) on \(R_i\).  Use the full alphabets
+  \(M^k\) and \(M\), respectively, even for \(y=0\).
+  Present the unit \(1_O\) at \(O\) with one label and alphabet
+  \(\{*\}\) via \(1\mapsto e_*\) (Definition~\ref{ts-def:xtensor}).
+  The \emph{baseline} and \emph{normalized increment} are
+  \[
+    B_p(R;M):=p(1_O[0;R]),\qquad
+    I_p^T(y;R):=p(T[y;R])-p(T)-B_p(R;M).
+  \]
+\end{definition}
+
+\begin{example}\label{eg:one-share}
+  For \(k=1\) and \(R_1=[O,z]\), the only share is \(y\).
+  The tuple and copy at \(O\) are locally determined, and reading
+  zero costs zero.  Thus \(I_p^T(y;R)=p(T[y\at z])-p(T)\)
+  with copy alphabet \(M\).
+\end{example}
+
+\begin{problem}\label{pr:order}
+  For a finite sequence of steps with nominal increments \(b_j\) and
+  errors at most \(\epsilon_j\), write \(T'\) for the final tensor.
+  Show that \(p(T')-p(T)\) lies in
+  \([\sum_j b_j,\sum_j b_j+\sum_j\epsilon_j]\).
+  Repeat the steps on \(T[y;R]\) for \(y\colon E\to M\), pulling back
+  inputs by forgetting the shares.  Show that the result is isomorphic
+  to \(T'[y;R]\) with \(y\) pulled back from \(E\) and \(R\) unchanged, and that
+  \[
+    \bigl\lvert I_p^{T'}(y;R)-I_p^T(y;R)\bigr\rvert
+    \le\sum_j\epsilon_j .
+  \]
+\end{problem}
+
+\section{Two summands in the ring}\label{sec:box}
+
+To iterate a cut we need a sum of two terms that stays exact modulo
+every test prime.  How can a read modulo an auxiliary integer help?
+We choose one summand freely and subtract in the ring.  The error
+bound involves the excess of the smaller new support over the old one.
+
+Write \(\Lambda\) for \(\Z\) or \(\OK\) and
+\(a:=\operatorname{rank}_{\Z}\Lambda\), respectively \(1\) or
+\([K:\Q]\).  Choose an integral basis \(b_1,\ldots,b_a\)
+(Fact~\ref{fr-fact:norm}).
+
+\begin{definition}[{\cite[\S3.6]{ERH}}]\label{def:log-size}
+  A \emph{log size bound} for \(x\colon E\to\Lambda\) is a number
+  \(h\ge0\) such that \(\lvert\sigma(x(\omega))\rvert\le e^h\)
+  for every \(\omega\in E\) and embedding \(\sigma\colon K\hookrightarrow\C\).
+\end{definition}
+
+For \(\Lambda=\OK\), Problem~\ref{a3-pr:coordinates} gives
+\[
+  \det(\sigma(b_i))_{\sigma,1\le i\le a}\ne0 .
+\]
+Thus for \(z=\sum_i z_i b_i\in\Lambda\) with \(z_i\in\Z\),
+\(\max_i\lvert z_i\rvert\asymp\max_{\sigma}\lvert\sigma(z)\rvert\)
+\cite[\S3.6]{ERH}.
+
+Let \(U\) hold \(x\) of log size at most \(h\).  For polytopes \(A_1,A_2\)
+and \(\ell_0\ge1\) write
+\[
+  U_i:=U\vee A_i,\qquad N_0:=\lceil e^{h+\ell_0}\rceil,\qquad
+  M:=(\Z/N_0)^a .
+\]
+
+For a fresh label \(u\in\{0,\ldots,N_0-1\}^a\), write
+\(x_1:=\sum_i u_i b_i\), \(x_2:=x-x_1\).
+For reduction use the additive map
+\(\rho\colon\Lambda\to M\), \(\rho(\sum_i z_i b_i):=(z_i\bmod N_0)_i\).
+
+\begin{example}\label{eg:box}
+  Take \(x\) ranging over \(\{-2,2\}\) in \(\Z\) with basis \(1\),
+  \(h=\log 2\), \(\ell_0=\log 4\).
+  Then \(N_0=8\).  At \(x=2\), \(x_1=7\) gives \(x_2=-5\).
+  Replacing \(x_2=-5\) by \(3\equiv-5\pmod{8}\) would change the sum modulo \(5\).
+\end{example}
+
+\begin{problem}\label{pr:box}
+  Show that both summands have log size at most \(h+\ell_0+O(1)\).
+\end{problem}
+
+Copy \(x_i\) on \(U_i\), including also copies of \(x_1\) at any
+vertices of \(U\) lost on passing to \(U_1\).  Write \(T'\) for the result.
+For any centered label tensor \(T\), any finite abelian group \(M\),
+\(y\colon E\to M\) and any two polytopes \(U_1,U_2\ni O\),
+Theorems~\ref{rv-thm:read} and~\ref{zs-thm:baseline} give
+\cite[Theorem~6.3(1)--(2)]{ERH}
+\[
+  I_p^T(y;(U_1,U_2))\ge0,\qquad
+  B_p((U_1,U_2);M)=(\log\lvert M\rvert)W(U_1\vee U_2).
+\]
+For the baseline use
+\(h_{U_1}+h_{U_2}-\min(h_{U_1},h_{U_2})=\max(h_{U_1},h_{U_2})\).
+
+\begin{problem}\label{pr:lower}
+  Discard the extra copies on \(U\) and reduce the copies on \(U_i\)
+  coordinatewise modulo \(N_0\).
+  Give local linear maps, including the map at \(O\), producing
+  \(T[\rho\circ x;(U_1,U_2)]\) from \(T'\).  Deduce
+  \[
+    p(T')-p(T)\ge b_0,\qquad
+    b_0:=a\log N_0\, W(U_1\vee U_2).
+  \]
+\end{problem}
+
+For the upper bound on the split increment recall Theorem~\ref{cl-thm:copy}
+\cite[Lemma~6.1]{ERH}.  In any centered label tensor \(T\), suppose
+a signal \(y\colon E\to C_0\), \(\lvert C_0\rvert=d_0\ge1\), is held throughout
+\(S\), where \(\varnothing\ne S\subseteq S'\subset\R^2\) and \(S'\)
+is finite.  Copying \(y\) with alphabet \(C_0\) at every point of \(S'\) gives
+\[
+  0\le p(T[y\at S'])-p(T)\le (W(S')-W(S))\log d_0 .
+\]
+Write \(V(U)\) for the vertices of \(U\).  For \(S=V(U_1)\) and
+\(S'=S\cup V(U)\) the two hulls are \(U_1\).  Thus the extra copies
+of \(x_1\) at lost vertices leave \(p\) unchanged in every context.
+
+\begin{problem}\label{pr:alphabet}
+  After copying only \(x_1\), including at the lost vertices,
+  show that \(U\) holds \(x_2\) and
+  that the number \(d_2\) of possible values of \(x_2\) satisfies
+  \[
+    \log d_2\le a\log N_0+O(e^{-\ell_0}).
+  \]
+  In Example~\ref{eg:box} check that \(d_2=12\).
+\end{problem}
+
+\begin{problem}\label{pr:upper}
+  Bound \(p(T')-p(T)\) above by
+  \[
+    a\log N_0\,W(U_1)+(\log d_2)(W(U_2)-W(U)).
+  \]
+  With \(\rad(V):=\max_{z\in V}\lvert z\rvert\), show that
+  \(W(U_2)-W(U)\le\pi\rad(A_2)\) and
+  \[
+    W(U_1)+W(U_2)-W(U)-W(U_1\vee U_2)
+    =\int(\min(h_{A_1},h_{A_2})-h_U)_+\,d\mu .
+  \]
+  Subtract \(b_0\) and use \(\log N_0\le h+\ell_0+\log 2\) to bound
+  the error by \(C(h+\ell_0)\) times this integral plus \(Ce^{-\ell_0}\rad(A_2)\).
+\end{problem}
+
+Problems~\ref{pr:box}--\ref{pr:upper} give the estimate for one cut
+\cite[Lemma~15.1, (15.1)]{ERH}.
+
+\begin{lemma}[Exact split]\label{lem:split}
+  Let \(x\colon E\to\Lambda\) of log size at most \(h\ge0\) be
+  held on \(U\ni O\).  For any polytopes \(A_1,A_2\) and \(\ell_0\ge1\)
+  the box construction above, with or without the extra copies at
+  lost vertices, gives \(x=x_1+x_2\) in \(\Lambda\) with \(x_i\)
+  held on \(U_i=U\vee A_i\) and of log size at most \(h+\ell_0+C\).
+  Its nominal increment is \(a\log N_0\,W(U_1\vee U_2)\)
+  and its increment error is at most
+  \begin{equation}\label{eq:error}
+    C(h+\ell_0)\int(\min(h_{A_1},h_{A_2})-h_U)_+\,d\mu
+    +C e^{-\ell_0}\rad(A_2).
+  \end{equation}
+\end{lemma}
+
+\section{One summand per sector}\label{sec:fan}
+
+For the packet sizes we need short paths.  Can we bound the cuts per
+path and the total increment error independently of the smallest angle?
+
+\begin{problem}\label{pr:tree}
+  Cut at antipodal endpoints of the fan.  In each semicircle
+  divide the list of arcs, if of length at least two, into consecutive
+  halves of lengths differing by at most one.  Repeat on each list.
+  Show that each subdivision is made by a line through \(O\) and
+  that each final open sector is the intersection of the open
+  half-planes chosen along its path.  Show that there are \(b_f-1\)
+  cuts in all and at most \(1+\lceil\log_2(b_f-1)\rceil\) on a path.
+\end{problem}
+
+At each cut take a unit normal \(\nu\) and a unit tangent \(t\).
+To make the support large even along the cut, displace the new
+points in both tangent directions as in Example~\ref{eg:half}.
+For \(L_0\ge2D_0\) use the polytopes
+\[
+  A_1:=\conv\{O,-L_0\nu\pm2D_0t\},\qquad
+  A_2:=\conv\{O,L_0\nu\pm2D_0t\}.
+\]
+The two nonzero vertices of each triangle are called \emph{walls}.
+Give \(x_1\) to the child in the open half-plane \(\nu\cdot P>0\)
+and \(x_2\) to the child in \(\nu\cdot P<0\).
+
+\begin{problem}\label{pr:wall}
+  Show that for \(\nu\cdot P\le0\),
+  \[
+    h_{A_1}(P)=L_0\lvert\nu\cdot P\rvert+2D_0\lvert t\cdot P\rvert
+    \ge D_0\lvert P\rvert ,
+  \]
+  with the same bound for \(h_{A_2}\) when \(\nu\cdot P\ge0\).
+  Deduce \(h_{U_i}(P)\ge D_0\lvert P\rvert\) off each final open
+  sector for the holding polytopes obtained by iterating Lemma~\ref{lem:split}.
+\end{problem}
+
+For the integral in \eqref{eq:error} use
+\((\min(h_{A_1},h_{A_2})-h_U)_+\le\min(h_{A_1},h_{A_2})\),
+since \(U,A_1,A_2\) all contain \(O\) at each cut.
+Recall that \(W\) of a convex polygon is half its perimeter
+(Problem~\ref{ts-pr:width-perimeter}).
+
+\begin{problem}\label{pr:overlap}
+  Prove \(\min(h_{A_1}(P),h_{A_2}(P))=
+  (2D_0\lvert t\cdot P\rvert-L_0\lvert\nu\cdot P\rvert)_+\)
+  and
+  \[
+    \int\min(h_{A_1},h_{A_2})\,d\mu
+    =2\big(\sqrt{L_0^2+4D_0^2}-L_0\big)\le 4D_0^2/L_0 .
+  \]
+  For \(L_0=8\), \(D_0=3\) the integral is \(4\).
+\end{problem}
+
+To offset the factor \(\rad(A_2)\) in \eqref{eq:error} we take
+\(e^{\ell_0}=L_0^2\).  For \(0<\epsilon\le1\) write
+\[
+  Q_0:=(2+h)b_fD_0/\epsilon,\qquad
+  L_0:=Q_0^{a_0},\qquad \ell_0:=2a_0\log Q_0
+\]
+with \(a_0\ge1\) to be chosen.  At the root take \(x\) held on \(U\ni O\)
+with log size bound \(h\).  At each cut with bound \(h'\) use a fresh
+label.  Give each child its summand, its polytope and the bound
+\(h'+\ell_0+C\) from Lemma~\ref{lem:split}.
+
+\begin{problem}\label{pr:sum}
+  Prove that the total increment error is at most
+  \[
+    Cb_f Q_0^{-a_0}
+    \big((h+Ca_0\log(b_f+1)\log Q_0)D_0^2+1\big).
+  \]
+  Show that one choice of \(a_0\) depending only on the ring and
+  basis makes this at most \(\epsilon\) for all the allowed parameters.
+\end{problem}
+
+\begin{problem}\label{pr:common}
+  For this choice of \(a_0\), prove that the final signals sum to \(x\)
+  and have log size at most \(h+C\log(b_f+1)\log Q_0\).
+  Show that each final holding polytope is the hull of \(U\) and
+  at most \(C\log(b_f+1)\) points of norm at most \(Q_0^C\).
+  Why can the same points serve for different \(x,U\) with common
+  bounds and fan?
+\end{problem}
+
+Problems~\ref{pr:tree}--\ref{pr:common} give the split for Parts~V and~VI
+\cite[Corollary~15.2]{ERH}.
+
+\begin{corollary}[Fan split]\label{cor:fan}
+  Let \(x\colon E\to\Lambda\) of log size at most \(h\ge0\) be held
+  on \(U\ni O\).  Given a fan of \(b_f\) arcs, \(D_0\ge1\) and
+  \(0<\epsilon\le1\), write \(Q_0:=(2+h)b_fD_0/\epsilon\).
+  There is a sequence of steps of total increment error at most
+  \(\epsilon\) giving \(x=\sum_{i=1}^{b_f}x_i\) in \(\Lambda\),
+  one packet per arc, with the following properties.
+  \begin{enumerate}
+  \item[(i)] Each \(x_i\) has log size at most
+    \(h+C\log(b_f+1)\log Q_0\) and is held on
+    \(U_i:=\conv(U\cup S_i)\), with
+    \(\lvert S_i\rvert\le C\log(b_f+1)\) and
+    \(\lvert z\rvert\le Q_0^C\) for \(z\in S_i\).
+  \item[(ii)] Outside the corresponding open sector, including its
+    boundary, \(h_{U_i}(P)\ge D_0\lvert P\rvert\).
+    The sets \(S_i\) can be chosen in common for the same fan,
+    \(h,D_0,\epsilon\) and ring with basis.
+  \end{enumerate}
+\end{corollary}
+
+\begin{leanremark}
+  For each number field and sufficiently large \(Q\),
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Reflection/Fan/Binary.lean}{170}{\nolinkurl{binary}}
+  in \cite{OL} splits at one cut using opposite triangles with axial
+  length \(Q^{210}\) and transverse displacement \(3Q^{10}\).
+  The fan clause of
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Reflection/Fan/Theorem.lean}{10}{\nolinkurl{splitting}}
+  uses one open half-plane and divides the opposite one by slope
+  into \(n\) middle intervals and two tails, allowing coincident cuts.
+  For \(n\le Q\) and \(0\le h\le Q\) it gives support at least
+  \(Q\lvert P\rvert\) outside the respective open regions,
+  error at most \(1/Q\) and log size at most \(h+10000(\log Q)^2\).
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall the exact split (Lemma~\ref{lem:split}) and the fan split
+(Corollary~\ref{cor:fan}).
+Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-fan}
+  \emph{Reconstruct.}  Derive the fan split in outline from the
+  two-share lower bound (Theorems~\ref{rv-thm:read} and~\ref{zs-thm:baseline})
+  and the copy bound (Theorem~\ref{cl-thm:copy}).  Why is there no
+  dependence on the smallest angle?
+\end{problem}
+
+\begin{problem}\label{pr:back-prior}
+  \emph{Why this way?}  Let \(r\in\R\).  A read has normalized increment
+  in \(J\) at least \(r\) before a split of error at most \(\epsilon\).
+  To deduce the bound \(r-\epsilon\) afterwards, which interval endpoint
+  do we use for each split increment, with and without the read?
+  Would a lower bound alone without the read suffice for this comparison?
+\end{problem}
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:box}}
+\begin{description}
+\item[\ref{pr:lower}] The first projection on a fiber of addition.
+\item[\ref{pr:alphabet}] Coordinate ranges of translates.
+\end{description}
+
+\subsection*{\S\ref{sec:fan}}
+\begin{description}
+\item[\ref{pr:tree}] The antipode of an interior cut.
+\item[\ref{pr:overlap}] Half-perimeters of the triangles and their convex hull.
+\item[\ref{pr:sum}] Tree depth and \(Q_0\ge4\).
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-fan}] Reduce the copies, bound the alphabet, then split by lines.
+\item[\ref{pr:back-prior}] Compare both orders and check the signs.
+\end{description}
+
+\begin{thebibliography}{ERH}
+\bibitem[ERH]{ERH} OpenAI, \emph{The extended Riemann hypothesis for Dedekind zeta functions}, preprint, 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[OL]{OL} OpenAI, Lean formalization accompanying [ERH], \url{https://github.com/openai/math/tree/0a7d702/lean}.
+\end{thebibliography}
+\end{document}

@@ -1,1 +1,623 @@
-% placeholder: drafted next
+\documentclass[reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathrsfs}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+\externaldocument[fr-]{20261215T010000--frobenius-classes-and-regular-data__workbook}
+\externaldocument[ex-]{20261215T030000--the-excess-per-output__workbook}
+\externaldocument[ad-]{20261215T050000--admissible-families__workbook}
+\externaldocument[pf-]{20261215T060000--the-proof-from-four-statements__workbook}
+
+\newcounter{chap}
+\input{chapters}\chapnumber{20261219T160000}
+\renewcommand{\thesection}{\thechap.\arabic{section}}
+\numberwithin{equation}{section}
+
+% Use the chapter table for an unbuilt sibling, and xr once it is built.
+\newcommand{\pendingchapter}[2]{%
+  \begingroup\chapnumber{#2}%
+  \expandafter\xdef\csname r@#1-chap\endcsname{{\thechap}{}{}{Doc-Start}{#2.pdf}}%
+  \endgroup}
+\IfFileExists{20261219T060000--splitting-an-integer-by-direction__workbook.aux}{%
+  \externaldocument[c6-]{20261219T060000--splitting-an-integer-by-direction__workbook}
+}{\pendingchapter{c6}{20261219T060000--splitting-an-integer-by-direction__workbook}}
+\externaldocument[d1-]{20261219T150000--raising-the-multiplicity-of-a-high-digit__workbook}
+\externaldocument[d3-]{20261219T170000--ordered-factorization-and-cancellation-in-one-slot__workbook}
+\externaldocument[d4-]{20261219T180000--computing-a-window-on-a-vector__workbook}
+\externaldocument[d7-]{20261219T210000--a-correction-with-zero-read-increment__workbook}
+
+\theoremstyle{definition}
+\newtheorem{problem}{Problem}[section]
+\newtheorem{definition}{Definition}[section]
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{example}{Example}[section]
+\theoremstyle{remark}
+\newtheorem*{leanremark}{In the Lean formalization}
+\newcommand{\leansrc}[3]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1\#L#2}{#3}}
+\newcommand{\leanfile}[2]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}}
+
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\OK}{\mathcal{O}_K}
+\newcommand{\plog}{\operatorname{polylog}}
+\newcommand{\Corr}{\mathscr{R}}
+\setlength{\emergencystretch}{2em}
+
+\title{Which terms should be subtracted?}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\refstepcounter{chap}\label{chap}
+
+\paragraph{Prerequisites.}
+Chapters~\ref{fr-chap}, \ref{ex-chap}, \ref{ad-chap},
+\ref{c6-chap} and~\ref{d1-chap}.
+Fix a regular family for \(K,q,(\alpha),g,\delta\) with \(q\ge1000\),
+\(0<\delta<10^{-3}\) (Definition~\ref{fr-def:regular}), a generator
+\(\alpha\) and an integral basis.  Use the geometric functionals
+\(H,J\) of Chapter~\ref{d1-chap} after base change to \(K,\OK/(\alpha)\),
+respectively.  Fix the regularity constants and all constants and exponents
+in the seed, size and count bounds.  Implied constants depend only on
+these data.  Take \(X\) sufficiently large in the family.  By (R1),
+\(m=q^{u_0}\to\infty\), \(u_0\ge1\) integral.
+Write \(d:=[K:\Q]\), \(\xi:=\delta/1000\) and \(\plog(t)\)
+for a bound \(C(1+\log t)^C\) with fixed \(C>0\).
+
+\section{The choice of terms}\label{sec:terms}
+
+For \(N:=\lfloor m^{1+2\xi}\rfloor\) take a \emph{high digit}, an integer
+\(N/2\le j<N\), and write \(R:=(N-j+\log m)^{20}\) \cite[(13.1)]{ERH}.
+Write \(c_q:=(\log q)/d\).  Since \(j(\log\lvert\sigma(\alpha)\rvert-c_q)\)
+can grow linearly in \(j\), use balanced generators with \(\beta_0:=1\)
+(Problem~\ref{fr-pr:balanced}, \cite[(3.10)]{ERH}).  For every integer \(i\ge0\),
+\[
+  (\beta_i)=(\alpha)^i,\qquad
+  \log\lvert\sigma(\beta_i)\rvert=ic_q+O_K(1)
+  \quad(\sigma:K\hookrightarrow\C).
+\]
+In a centered label tensor the index at \(O:=(0,0)\) distinguishes
+the labels of a finite nonempty set \(E\).  A polytope \emph{holds} a
+\emph{signal} (function on \(E\)) if each vertex index determines it.
+A \emph{copy} appends the value to an index
+(Definitions~\ref{ex-def:label}--\ref{ex-def:label-copying}).
+Take a seed of Chapter~\ref{d1-chap} with signal \(o:E_0\to\OK^n\)
+on the initial labels, with \(n\ge1\) coordinates (\emph{lanes}).
+Write \(\rho:E\to E_0\) for the projection after adjoining labels.
+
+To raise the multiplicity to \(m\) we retain \(o\bmod\alpha\) and change
+the integer tested at other primes.  Which terms can we subtract with
+the saving
+\[
+  z:=\beta_j(o\circ\rho)-\Corr,\qquad
+  \frac{\max_{\sigma,\,\omega\in E,\,1\le a\le n}
+    \lvert\sigma(\Corr_a(\omega))\rvert}{q^{j/d}}\longrightarrow0
+  \quad(X\to\infty)?
+\]
+We bound size and splitting errors.  The correction proposition of
+Chapter~\ref{d1-chap} also requires the image of \(z\) in every
+digit test to pass tag \(m\) wherever the horizontal coordinate \(s\) satisfies
+\(\lvert s-1\rvert\le0.1-(3/4)/1000\)
+and \(\Corr\bmod\alpha^N\) to be known on \(s_+:=\max(s,0)\) after the
+low residue copies.  These assertions are proved separately.
+
+Recall the steps used to extend a centered tensor \(T\)
+(Chapter~\ref{c6-chap}, \cite[\S13.3]{ERH}).  A \emph{step} specifies
+input bounds and holdings, a finite nonempty set \(B\) and functions
+of the inputs and a fresh label in \(B\), with copy sites and alphabets.
+In every centered context satisfying these conditions pass to
+\(E\times B\), pull back old indices and signals by projection, record
+the fresh label at \(O\) and append the prescribed copies to obtain \(T'\).
+The \emph{increment error} is at most \(\epsilon\ge0\) if one \(b_0\in\R\)
+gives \(b_0\le Q(T')-Q(T)\le b_0+\epsilon\) for both \(Q=H,J\)
+in every such context.  A finite sequence has \emph{total error} at most
+\(\epsilon\) if it admits step tolerances summing to at most \(\epsilon\).
+Reuse \(E\) for the extended labels and suppress pullbacks.
+
+Use the packets, cells, splits and low data of Chapter~\ref{d1-chap}
+\cite[Definition~15.3 and \S\S20.1--20.2]{ERH}.
+A \emph{log size bound} \(h\ge0\) means absolute value at most \(e^h\)
+at every embedding, label and coordinate.
+\begin{itemize}
+\item A \emph{packet} consists of a signal \(E_0\to\OK^n\), a holding
+  polytope containing \(O\) and a closed slope interval of positive length.
+  Index summands by occurrences \(w\) of output packets, writing \(w\)
+  also for the signal.  Each occurrence has a sign \(\varepsilon_w\in\{\pm1\}\),
+  a permutation \(\pi_w:E_0\to S_n\) and input packets \(x,y'\), where \(x\)
+  is entry \(\kappa(w)\) of a common packet list.  We have
+  \(o=\sum_w\varepsilon_w\pi_w w\) with at most \(R^{O(1)}\) terms,
+  \((\pi_w w)_{\pi_w(a)}:=w_a\) at each label and log size \(\plog(R)\)
+  for \(w,x,y'\).  We do not assume \(w=xy'\).
+\item For the seed parameter \(1000q\le M\le R^{O(1)}\) write
+  \(Z_c:=(mM)^{60}\).  For each \(w\) with interval \(I_w\), divide
+  the unit circle into \(2\lceil\pi(mM)^{30}\rceil\) equal arcs and
+  refine at the boundaries of the sector \(\{(s,r):s>0,\ r/s\in I_w\}\).
+  The resulting \(J_0=m^{O(1)}\) closed arcs have disjoint nonempty
+  interiors, length at most \((mM)^{-30}\) and an antipodal pair of cuts.
+  A \emph{cell} \(C\) is the closed cone over an arc, with time
+  \(t(C)\in[-10,10]\) sampled from the clock at a unit vector in \(C\).
+  An \emph{end cell}
+  is one whose arc lies in the sector.
+\item Split each used entry \(x\) once per lane with total error over
+  these splits at most \(nm^{-200}\).  For the piece \(x^+\) in its
+  sector write \(x^+_a=\sum_{\nu} c_{\nu} b_{\nu,a}\) in binary.
+  There are \(\plog(m)\) positions \(\nu\), with \(c_{\nu}\in\OK\) of log
+  size \(\plog(m)\).  All bits \(b_{\nu,a}:E\to\{0,1\}\) are held
+  on the same polytope \(U\ni O\) for this entry.
+\end{itemize}
+
+Work with one occurrence \(w\), lane \(a\) and bit \(b:=b_{\nu,a}\).
+Suppress \(a\) in \(w_a,y'_a\) in scalar calculations.  Write
+\[
+  k_c:=\lceil m(\log m)^3\rceil,\quad v_0:=1/(100qk_c),\quad
+  r_0:=\lfloor m^{\xi}\rfloor,\quad \gamma:=\beta_{r_0}.
+\]
+A \emph{fast window} is \(I=[a_f,2a_f)\) with
+\(a_f:=2^r v_0\le32\), \(r\in\Z_{\ge0}\).
+Cover \([m^{-\xi},m^{\xi}]\) by successive intervals \([d_0,2d_0]\)
+starting at \(m^{-\xi}\), doubling until first coverage.
+Write \(D_f,D_c\) for the respective counts.
+For each \emph{low index} \(\mathbf{i}:=(\kappa(w),a,\nu,I,d_0)\), even for
+coincident bits, record one independent \emph{pad} \(A_b\) ranging over
+\(\{0,\ldots,q-1\}\) once per point of \(\{O\}\cup\operatorname{vert} U\).
+Reuse it for this index, suppressing the pair \((I,d_0)\) in \(A_b\)
+and the \emph{low signal} \(L_b\).  Write
+\[
+  L_b:=\gamma b+A_b,\qquad
+  \varphi_{\mathbf{i}}:=d_0a_f/8,\qquad
+  \mathcal{F}_{\mathbf{i}}:=[\varphi_{\mathbf{i}},q\varphi_{\mathbf{i}}].
+\]
+Later we copy \(L_b\bmod\alpha\) to \((mM)^{40}(1,0)\).
+The expansion of \(x^+_a y'\) reduces us to one bit acting on \(y'\).
+In \(b=L_b/\gamma-A_b/\gamma\) the pad stays bounded as \(r_0\) grows.
+To find products with many pads, first model
+multiplication and splitting by operators on cell components.
+
+\begin{definition}[Windows]\label{def:window}
+  Give finitely many cells real times \(t(C)\) and abelian groups \(B_C\).
+  A \emph{letter} is an endomorphism of \(V:=\bigoplus_C B_C\).
+  For letters \(M_1,\ldots,M_h\) use the polynomial ring over
+  \(\operatorname{End}(V)\) in central commuting variables \(z_i\)
+  modulo \(z_i^2=0\), one per
+  occurrence (\emph{slot}).  In the coefficient of \(\prod_{i\in A}z_i\)
+  for a subset \(A\) of slots, the block \(B_C\to B_{C'}\) has
+  \emph{degree} \(r:=\lvert A\rvert\), \emph{displacement}
+  \(t(C')-t(C)\) and, for \(r>0\), \emph{slope} \((t(C')-t(C))/r\).
+  For a finite partition of \(\R\) into intervals use the factorization
+  \[
+    \mathcal{E}:=(1+z_1M_1)\cdots(1+z_hM_h)
+    =\prod_{I\ \mathrm{decreasing}} F_I
+  \]
+  with constant terms \(1\) and all nonzero positive-degree blocks
+  of \(F_I\) of slope in \(I\).
+  For a part \(I\) the \emph{window coefficient} \(W_I(M_1,\ldots,M_h)\)
+  is the coefficient of \(z_1\cdots z_h\) in \(F_I^{-1}\).
+  For \(h\) copies of \(T\) write \(W_{I,h}(T)\) for it and, for
+  the two parts cut at \(v_0\), write \(S_h\) for the coefficient
+  in \(F_{(-\infty,v_0)}\) itself.  Empty coefficients are the identity.
+  Products act from right to left.
+\end{definition}
+
+\begin{example}\label{eg:block}
+  For times \(0,3\) and one slot with only the block from the first
+  cell to the second nonzero, \(F_{[2,4)}=1+z_1M_1\).
+  Thus \(W_{[2,4)}(M_1)=-M_1\).
+\end{example}
+
+The following identity gives many slots in total at or above the cutoff.
+It is proved in Chapter~\ref{d3-chap} \cite[Lemmas~19.1--19.3 and (19.2)]{ERH}.
+
+\begin{lemma}\label{lem:bit}
+  In Definition~\ref{def:window} the factorization exists uniquely.
+  The inverses obey the same slope restriction.  Each window coefficient
+  is independent of the other parts and separately \(\Z\)-linear in
+  the ordered slots.  Each of its blocks is an integral linear combination
+  of compositions of letter blocks using each slot once.  For commuting
+  letters the coefficient is symmetric and at one chosen slot we can exclude
+  displacements strictly below all of \(I\) or, in a separate
+  expression, those strictly above all of \(I\).
+
+  Take \(T^2=T\), an integer \(k_c\ge2\), \(v_0>0\) and any finite
+  interval partition of \([v_0,\infty)\).  For an indeterminate \(Y\)
+  write \([Y^i]\) for coefficient extraction and define
+  \[
+    a_i:=[Y^i]\sum_{h=k_c}^{2k_c-1}\binom{2k_c-1}{h}
+    Y^h(1-Y)^{2k_c-1-h}.
+  \]
+  For \(k_c\le i<2k_c\) write \(c_i^{\rm bit}:=-a_i\),
+  \(d_i^{\rm bit}:=(1+(-1)^i)a_i\).
+  All these coefficients have absolute value at most \(2\cdot3^{2k_c-1}\).
+  With products in increasing interval order from left to right,
+  \[
+    T=\sum_{h=1}^{2k_c-1}a_h S_h+
+    \sum_{i=k_c}^{2k_c-1}\ \sum_{\sum_I n_I=i}
+    \binom{i}{(n_I)_I}\left(\prod_I W_{I,n_I}(T)\right)
+    (c_i^{\rm bit}+d_i^{\rm bit}T),
+  \]
+  where \(n_I\ge0\) are integers, \(\binom{i}{(n_I)_I}:=i!/\prod_I n_I!\)
+  and scalars multiply the identity.
+\end{lemma}
+
+Return to the seed cells.  Use the slow interval \((-\infty,v_0)\),
+the fast windows and \(I_{\infty}:=[2a_{\rm last},\infty)\), where
+\(a_{\rm last}\) is the largest fast left endpoint.
+
+\begin{problem}\label{pr:range}
+  Show that \(I_{\infty}\) contributes only its
+  constant term and that every nonzero block of the slow sum
+  \(\sum_h a_h S_h\) has displacement \(<1/(50q)\).
+\end{problem}
+
+Drop products with \(n_{I_{\infty}}>0\).  Henceforth \(I\) ranges only
+over fast windows.  Recall \(D_f,D_c=O(\log m)\) from
+Chapter~\ref{d1-chap} \cite[\S20.3]{ERH}.
+
+\begin{problem}\label{pr:room}
+  For any fixed \(q\ge1000,\xi>0\) and sufficiently large integer \(m\),
+  show that whenever \(k_c\le\sum_I n_I<2k_c\), the first fast window
+  \(I_*\) of maximal degree in increasing order satisfies
+  \(n_{I_*}\ge k_c/D_f\ge2mD_c\).
+\end{problem}
+
+For every test parameter \(\theta\in L^{\circ}\subseteq[m^{-\xi},m^{\xi}]\)
+we want \(m\) occurrences of a low signal for a cover interval containing
+\(\theta\).  For each such interval, including either at a shared endpoint,
+Chapter~\ref{d1-chap} gives \cite[(20.1)]{ERH}
+\(\theta[a_f/4,8a_f]\subseteq[2\varphi_{\mathbf{i}},128\varphi_{\mathbf{i}}]
+\subset\operatorname{int}\mathcal{F}_{\mathbf{i}}\).
+This verifies the band condition in (T2) of Definition~\ref{ad-def:adm-test}.
+The inequality \((mM)^{40}s>3/4\) is separate.
+
+\begin{definition}[Keep and Correction terms]\label{def:terms}
+  Take commuting letters with \(T_b^2=T_b\) and
+  \(T_b=T_{L_b/\gamma}-T_{A_b/\gamma}\) for each pair.
+  The fractions index the \emph{low} and \emph{pad letters},
+  respectively.  Use Lemma~\ref{lem:bit} with \(T=T_b\).
+  For each degree tuple of Problem~\ref{pr:room}, before any test,
+  assign one group of \(2m\) slots in \(I_*\) to each \(d_0\), taking
+  consecutive disjoint groups in increasing \(d_0\) order.
+  A \emph{grouped term} \(e\)
+  collects all arrangements with the same degrees, trailing exponent
+  \(u\in\{0,1\}\) and integer pad counts \(0\le p_{d_0}\le2m\).
+  Write \(\Phi_e\) for the product of window coefficients in increasing
+  order with \(T_b^u\) on
+  the right (\(T_b^0\) is the identity).  In each group use the pad
+  letter for \((I_*,d_0)\) in the first \(p_{d_0}\) slots and the low
+  letter for that pair in the rest.  All unassigned slots retain \(T_b\).
+  Write \(p_e:=\sum_{d_0}p_{d_0}\) and
+  \[
+    C_e:=\binom{i}{(n_I)_I}(-1)^{p_e}
+    \prod_{d_0}\binom{2m}{p_{d_0}}
+    \begin{cases}c_i^{\rm bit}&u=0,\\d_i^{\rm bit}&u=1,\end{cases}
+    \qquad i:=\sum_I n_I .
+  \]
+  Omit zero coefficients.  A \emph{Keep term} has \(p_e<m\).
+  A \emph{Correction term} has \(p_e\ge m\).
+\end{definition}
+
+\begin{example}\label{eg:slots}
+  Fix all other slots and choose which two of four slots in one group
+  are pads.  These four slots give sign \(+1\) and multiplicity \(6\).
+  Choosing one pad gives sign \(-1\) and multiplicity \(4\).
+\end{example}
+
+\begin{problem}\label{pr:expand}
+  Prove the identity \cite[(20.2)]{ERH}
+  \begin{equation}\label{eq:template}
+    T_b=\sum_{h=1}^{2k_c-1}a_h S_h+
+    \sum_{\mathrm{Keep}}C_e\Phi_e+
+    \sum_{\mathrm{Correction}}C_e\Phi_e .
+  \end{equation}
+  Show that each Keep term contains at least \(m\) low letters
+  for \emph{each} \(d_0\), hence for every cover interval containing \(\theta\).
+\end{problem}
+
+\begin{problem}\label{pr:count}
+  Bound the number of grouped terms by
+  \(2(2k_c+1)^{D_f}(2m+1)^{D_c}=\exp(O((\log m)^2))\)
+  and \(\lvert C_e\rvert\) by \(\exp(O(k_c\log k_c))\).
+\end{problem}
+
+\section{Computing the numerators}\label{sec:integer}
+
+To bound the cost of the splits and the size of their outputs, how
+many multiplications do we need overall and along one path?
+
+\begin{definition}\label{def:circuit}
+  Assign each slot a \emph{color} from a finite set.  Each color specifies
+  a letter and different colors may specify the same letter.
+  A \emph{vector circuit} is a finite directed acyclic graph with one
+  input vector in \(V\) and a designated output node.  Each further
+  node applies the letter of a specified color to one earlier vector
+  or combines \(s_0\ge1\) earlier vectors \(y_i\) by forming
+  \(\sum_i u_{i,C}(y_i)_C\) at \(C\), with one integer table
+  \((u_{i,C})_C\) per incoming edge.  The \emph{weight} of that edge is
+  \(\log\max(1,\max_C\lvert u_{i,C}\rvert)\).  Letter edges have weight zero.
+  The \emph{size} counts nodes, edges and tables.  Path \emph{length}
+  counts edges and path \emph{weight} sums their weights.
+  A circuit is \emph{multihomogeneous} if its nodes admit nonnegative
+  integer count vectors indexed by color satisfying the following rules.
+  The input has zero counts.  A letter node increases only its specified
+  count by one and a combination preserves the common counts of its inputs.
+\end{definition}
+
+\begin{example}\label{eg:select}
+  On two cells the table \((1,0)\) selects the first cell.
+  Its edge has weight zero and preserves all counts.
+\end{example}
+
+Chapter~\ref{d4-chap} proves the following lemma to control the number
+of splits and the loss in log size along a path \cite[Lemma~19.4]{ERH}.
+
+\begin{lemma}\label{lem:circuit}
+  For \(h_*\ge1\) slots of \(B_0\) colors on \(J_0\) cells and real
+  \(a<b\), a multihomogeneous circuit computes the action of
+  \(W_{[a,b)}\) with output counts equal to the slot counts by color.
+  Its graph, operation colors and tables depend only on the cell times,
+  interval and counts and work for all groups \(B_C\) and commuting
+  letters.  The bounds are
+  \[
+    \text{size}\le(J_0(h_*+1)^{B_0})^{O(1)},\quad
+    \text{path length }O(h_*),\quad
+    \text{path weight }O(h_*\log(2h_*)).
+  \]
+\end{lemma}
+
+\begin{problem}\label{pr:compose}
+  Give the bit one color and each low and pad for \((I_*,d_0)\)
+  a separate color, even for coincident values.  Call lows and pads
+  \emph{scaled letters} and write \(d_e:=2mD_c\).
+  Show that \(\Phi_e\) has a multihomogeneous circuit valid for
+  arbitrary commuting letters on any such groups, of size
+  \(\exp(O((\log m)^2))\), path length \(O(k_c)\) and path weight
+  \(O(k_c\log k_c)\), with output counts \(i+u-d_e\) bits and,
+  for each \(d_0\), \(p_{d_0}\) pads and \(2m-p_{d_0}\) lows.
+  Deduce that every input-to-output path uses exactly \(d_e\) scaled
+  letters and \(i+u\le2k_c-1\) letters in all.
+\end{problem}
+
+To execute the circuit in \(\OK\) we split one signal at a time using
+the following lemma proved in Chapter~\ref{c6-chap} \cite[Corollary~15.2]{ERH}.
+By telescoping, each total increment lies in the sum of the step intervals.
+
+\begin{lemma}[Fan split]\label{lem:fan}
+  In a centered label tensor let \(f:E\to\OK\) have log size bound \(h\).
+  Use only its holding on \(\{O\}\).  For \(J_0\) arcs as in Section~\ref{sec:terms},
+  \(Z_c\ge1\) and \(0<\epsilon\le1\), finitely many steps of total
+  error at most \(\epsilon\) give
+  \[
+    f=\sum_C f_C,\qquad
+    \text{log size of }f_C\le h+O\big(\log(J_0+1)
+    \log((2+h)J_0Z_c/\epsilon)\big).
+  \]
+  Each \(f_C:E\to\OK\) is held on a polytope \(U_C\) containing \(O\) with
+  \(h_{U_C}(P):=\max_{z\in U_C}z\cdot P\ge Z_c\lvert P\rvert\)
+  for \(P\in\R^2\) outside the interior of \(C\), including the boundary.
+\end{lemma}
+
+\begin{definition}[Integral execution]\label{def:run}
+  Before any test choose for each \(w,a,\nu\) and Correction term \(e\)
+  one circuit as in Problem~\ref{pr:compose} with the prescribed color counts.
+  Keep its graph, colors and tables, omitting unused nodes.  Split \(y'\) into
+  one \(\OK\)-valued signal per cell.  Evaluate each node once.  At a
+  letter sum the components, multiply by the corresponding numerator
+  \(b,L_b\) or \(A_b\) and split the product.
+
+  Start with the prescribed bound for \(y'\).  At each split use
+  Lemma~\ref{lem:fan} with fresh labels, \(\epsilon:=\exp(-(\log m)^4)\)
+  and the current bound \(h\).  Propagate its bound with one constant
+  even for zero.  For cell sums add \(\log J_0\) to the largest bound
+  (use zero for an empty sum).  For \(b,L_b,A_b\) add \(0,h_{\gamma}+C_0,C_0\),
+  respectively, with \(h_{\gamma}:=r_0c_q\) and fixed \(C_0\) large enough.
+  For combinations use \(\max_i(h_i+w_i)+\log s_0\) for \(s_0\) inputs
+  with bounds \(h_i\) and edge weights \(w_i\).
+
+  Write \(R_e\) for the sum of the output components over end cells.
+  Apply the multiplier \(\beta_j/\gamma^{d_e}\) only to \(R_e\).
+  Subtract from \(\beta_j w_a\) the sum
+  \begin{equation}\label{eq:adjust}
+    (\Corr_w)_a:=\sum_{\nu} c_{\nu}\sum_{e\ \mathrm{Correction}}
+    C_e\,(\beta_j/\gamma^{d_e})R_e .
+  \end{equation}
+  Here \(e,R_e\) depend on \(w,a,\nu\).  Write
+  \(\Corr:=\sum_w\varepsilon_w\pi_w\Corr_w\)
+  \cite[(20.3)]{ERH}.
+\end{definition}
+
+\begin{example}\label{eg:zero}
+  For the arithmetic of a two-piece split of zero in \(\Z\), take
+  \((u,0-u)\) with \(u\in\{0,1,2\}\).  Selecting the first piece
+  distinguishes \((1,-1)\) from \((2,-2)\).
+\end{example}
+
+\begin{problem}\label{pr:held}
+  Show that even after a cell selection each component at \(C\) is a sum
+  of signals held on polytopes satisfying the support bound of
+  Lemma~\ref{lem:fan} for \(C\).
+\end{problem}
+
+\begin{problem}\label{pr:integral}
+  Show that \(r_0d_e\le2k_cr_0=o(N)\).  Deduce that
+  \(\beta_j/\gamma^{d_e}\) belongs to \(\OK\) and generates
+  \((\alpha)^{j-r_0d_e}\).
+\end{problem}
+
+Before the residue copies make \emph{auxiliary splits} for each
+\(w,a,\nu\).  Split \(y'\) at level zero.  Below level \(2k_c\), multiply
+each piece separately by the bit and by every low and pad, splitting
+each product at the next level.  Use Lemma~\ref{lem:fan} with the same
+cells and \(Z_c\), fresh labels and error at most \(\exp(-m^3)\) per split.
+
+These pieces serve only the residue calculation.  Chapter~\ref{d7-chap}
+gives \cite[\S20.7.1]{ERH}
+\[
+  \text{total auxiliary error}\le
+  n\exp(O(k_c\log m)-m^3)\le nm^{-200}.
+\]
+
+\begin{problem}\label{pr:errors}
+  Bound the number of circuit splits by \(n\exp(O((\log m)^2))\).
+  Including the auxiliary splits and those of \(x\), bound the
+  total increment error by
+  \[
+    2nm^{-200}+n\exp(O((\log m)^2)-(\log m)^4)=O(n/R).
+  \]
+\end{problem}
+
+\section{The saving at infinity}\label{sec:size}
+
+The saving must survive the signed sum in each lane.  How often does
+\(h_{\gamma}\) enter the bound for \(R_e\), even after a zero projection?
+
+\begin{problem}\label{pr:letters}
+  Verify the log size bounds for \(L_b,A_b,b\) in Definition~\ref{def:run}.
+\end{problem}
+
+\begin{problem}\label{pr:split}
+  Show that a circuit split with \(h\le m^4\) adds \(O((\log m)^5)\)
+  and a nonempty cell sum adds \(O(\log m)\) to the largest bound.
+\end{problem}
+
+\begin{problem}\label{pr:paths}
+  Justify the bound for combinations in Definition~\ref{def:run}.
+  Show that all bounds so obtained, even up to the input of a first
+  circuit split violating the \(m^4\) limit, are
+  \[
+    O(k_ch_{\gamma}+k_c(\log m)^5)+\plog(m)=o(m^4).
+  \]
+  Deduce that the limit is never exceeded.
+\end{problem}
+
+\begin{problem}\label{pr:pads}
+  Bound the log size of \(R_e\) by
+  \((d_e-m)h_{\gamma}+k_c\plog(m)\).
+\end{problem}
+
+\begin{problem}\label{pr:balance}
+  Show that for every embedding
+  \[
+    \log\lvert\sigma(\beta_j/\gamma^{d_e})\rvert
+    =jc_q-d_e h_{\gamma}+O(1+d_e).
+  \]
+  Why is \(\beta_j/\gamma^{d_e}=\beta_{j-r_0d_e}\) unnecessary?
+\end{problem}
+
+\begin{problem}\label{pr:one}
+  Include \(c_{\nu},C_e\) and show that the absolute value of each
+  summand in \eqref{eq:adjust} at every embedding is at most
+  \(\exp(jc_q-mh_{\gamma}+k_c\plog(m))\).
+\end{problem}
+
+\begin{problem}\label{pr:lane}
+  For each label bound the number of summands in a lane of \(\Corr\)
+  by \(\exp(O((\log m)^2))\), independently of \(n\).
+  Deduce the convergence in Section~\ref{sec:terms}.
+\end{problem}
+
+Problems~\ref{pr:count}, \ref{pr:compose} and
+\ref{pr:integral}--\ref{pr:lane} give the size estimate
+needed in Chapter~\ref{d1-chap} \cite[\S20.4]{ERH}.
+
+\begin{proposition}\label{prop:size}
+  For sufficiently large \(X\) we obtain a finite extension with exactly
+  the low data of Section~\ref{sec:terms}.  Before the residue copies
+  we use only the pads and fan splits of total error \(O(n/R)\), including
+  those of \(x\), those of Definition~\ref{def:run} and the auxiliary splits.
+  The correction \(\Corr:E\to\OK^n\) satisfies
+  \(\max_{\sigma,\omega,a}\lvert\sigma(\Corr_a(\omega))\rvert/q^{j/d}\to0\).
+  One threshold and rate suffice for all high \(j\), seeds, lane counts
+  and label sets meeting the prescribed bounds.
+\end{proposition}
+
+We normalize the linear computation for the tag test.  Its comparison
+with integral splits is separate \cite[\S20.5]{ERH}.
+
+\begin{problem}\label{pr:settings}
+  Let \(p\ne q\) be a rational prime and \(v\mid p\) a prime ideal.
+  Which letters and outside multiplier occur in \(\OK\), in the normalized
+  calculation after \(g\) and reduction at \(v\), and modulo \(\alpha^N\)
+  \cite[Table~20.1]{ERH}?  In the last case reduce the numerators
+  and the whole integral multiplier.  Show that only the second permits
+  inversion of the image of \(\gamma\).  For linear letters over \(\OK/v\)
+  with unchanged input and tables, show that dividing each low and pad
+  operator by \(\lambda:=\overline{g(\gamma)}\) scales the circuit output
+  for \(\Phi_e\) by \(\lambda^{-d_e}\).
+\end{problem}
+
+\begin{leanremark}
+  In \cite{OL},
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Clock/Formula/API.lean}{31}{\nolinkurl{IsCorrection}}
+  requires at most \(d-m\) low occurrences along any path for scaled
+  degree \(d\), in the notation of the formalization.
+  The size bound
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Clock/Integer/Estimates.lean}{108}{\nolinkurl{width_with_charge}}
+  enters the integral construction
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Clock/Integer/Realization.lean}{119}{\nolinkurl{realization}}.
+  The condition
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Clock/Window/API.lean}{130}{\nolinkurl{Criterion}}
+  uses a single window.
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall the Keep and Correction terms (Definition~\ref{def:terms}),
+the integral execution (Definition~\ref{def:run}) and
+Proposition~\ref{prop:size}.
+Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-saving}
+  \emph{Reconstruct.}  From \(2m\) slots per interval recover the
+  saving \(mh_{\gamma}\) in log size and explain why it survives summation.
+  You may look up the definitions and use the circuit and split bounds
+  (Lemmas~\ref{lem:circuit} and~\ref{lem:fan}).
+\end{problem}
+
+\begin{problem}\label{pr:back-arrangement}
+  \emph{Why this way?}  Why does one arrangement for each degree tuple,
+  trailing exponent and pad-count tuple suffice in \eqref{eq:template}
+  without identifying the outputs of two integral executions?
+\end{problem}
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:terms}}
+\begin{description}
+\item[\ref{pr:expand}] Multilinearity, then symmetry within one window.
+\item[\ref{pr:count}] Bound the multinomial by \(i!\).
+\end{description}
+
+\subsection*{\S\ref{sec:integer}}
+\begin{description}
+\item[\ref{pr:compose}] Start at the right.  To bound the letter count with
+  a trailing bit use \(d_{2k_c-1}^{\rm bit}=0\).
+\item[\ref{pr:errors}] Count letter nodes.  Compare \(1/R\) with \((N+\log m)^{-20}\).
+\end{description}
+
+\subsection*{\S\ref{sec:size}}
+\begin{description}
+\item[\ref{pr:paths}] Follow a maximizing edge backwards at each sum.
+\item[\ref{pr:pads}] Count low letters on a maximizing path.
+\item[\ref{pr:lane}] Fix the output lane before counting.
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-saving}] Count scaled letters, charge only the lows,
+  then compare the loss on a path with the saving from the pads.
+\item[\ref{pr:back-arrangement}] Identify where symmetry is used,
+  then consider a split of zero.
+\end{description}
+
+\begin{thebibliography}{ERH}
+\bibitem[ERH]{ERH} OpenAI, \emph{The extended Riemann hypothesis for Dedekind zeta functions}, preprint, 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[OL]{OL} OpenAI, Lean formalization accompanying [ERH], \url{https://github.com/openai/math/tree/0a7d702/lean}.
+\end{thebibliography}
+\end{document}
