@@ -1,1 +1,546 @@
-% placeholder: drafted next
+\documentclass[reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+\externaldocument[ts-]{20261215T015000--tensors-over-a-set__workbook}
+\externaldocument[gt-]{20261215T020000--geometric-tensor-functionals__workbook}
+\externaldocument[cl-]{20261220T030000--copying-a-common-label__workbook}
+\externaldocument[sc-]{20261220T050000--strict-spectral-comparison__workbook}
+\externaldocument[e1-]{20261221T010000--spectral-spaces-and-their-limits__workbook}
+\externaldocument[f13-]{20261222T130000--a-minimal-plane-over-the-chosen-field__workbook}
+\externaldocument[g2-]{20261223T020000--inserting-a-point-without-losing-modularity__workbook}
+
+\newcounter{chap}
+\input{chapters}\chapnumber{20261223T010000}
+\renewcommand{\thesection}{\thechap.\arabic{section}}
+\numberwithin{equation}{section}
+
+\theoremstyle{definition}
+\newtheorem{problem}{Problem}[section]
+\newtheorem{definition}{Definition}[section]
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{example}{Example}[section]
+\theoremstyle{remark}
+\newtheorem*{leanremark}{In the Lean formalization}
+\newcommand{\leansrc}[3]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1\#L#2}{#3}}
+\newcommand{\leanfile}[2]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}}
+
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\GHZ}{\mathrm{GHZ}}
+\newcommand{\soft}{\operatorname{soft}}
+\newcommand{\rank}{\operatorname{rank}}
+\setlength{\emergencystretch}{2em}
+
+\title{A plane or a short approximation to the identity}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\refstepcounter{chap}\label{chap}
+
+\paragraph{Prerequisites.}
+Tensors over a set (Chapter~\ref{ts-chap}), the two-point calculation
+(Chapter~\ref{gt-chap}), spectral points and spaces
+(Definitions~\ref{cl-def:spectrum} and~\ref{e1-def:space}), and
+elementary linear algebra.  Write \(\lg:=\log_2\) and
+\(\lg 0:=\log 0:=-\infty\).  In limits as \(N_1\to\infty\),
+\(\epsilon_*>0\) is fixed and the denominator exponent \(B\) may vary.
+
+For the adelic comparison \cite[Theorem~4.2]{ERH}, Part~IX needs
+one function on all rational tensors placed in the Euclidean plane.
+It must give a spectral space.  On each finite subset of at least
+two points the spectral point giving those values must be monotone
+for dyadic comparison (Definition~\ref{f13-def:dyadic} and
+Theorem~\ref{f13-thm:rational}).
+
+If there were no such plane, could dyadic matrices \(Z\) of rank at
+most \(r^{1-\epsilon_*/2}\) approximate \(I_r\) for some fixed
+\(\epsilon_*>0\) along a sequence \(r:=2^{N_1}\) with integers
+\(N_1\ge1\) tending to infinity?  We allow two errors per entry,
+requiring \((I_r-Z)_{ij}\in r^{20}\Z+[-r^{-18},r^{-18}]\).
+For each \(Z\) there must be an integer \(B\ge0\) with \(2^BZ\)
+integral and \(\lg(1+B/N_1)=o(N_1)\) along the sequence.
+\emph{Stage~B} of Part~X is the construction of these matrices
+under the assumption that no such plane exists.  Here we prove a
+rank bound that rules out this drop.
+
+\section{The comparison on the plane}\label{sec:plane}
+
+We recall the comparison to specify which spectral points can be
+used on finite subsets of the plane.  All tensors are over \(\Q\).
+For a set \(X\), an \emph{\(X\)-tensor} consists of a finite support
+\(A\subseteq X\), a nonzero finite-dimensional space \(V_y\) for
+each \(y\in A\) and an element of \(\bigotimes_{y\in A}V_y\).
+For a finite set \(I\) of legs with such spaces \(U_i\), regard
+\(t\in\bigotimes_{i\in I}U_i\) as an \(I\)-tensor with support \(I\).
+A \emph{placement} is a map \(x:I\to X\).  The \emph{pushforward}
+\(x_*t\) has support \(x(I)\) and spaces \(V_y:=\bigotimes_{i:x(i)=y}U_i\).
+Its element is the image of \(t\) under the regrouping by point
+\[
+  \bigotimes_{i\in I}U_i\longrightarrow
+  \bigotimes_{y\in x(I)}V_y.
+\]
+For a function \(f\) on \(X\)-tensors write \(f(t;x):=f(x_*t)\)
+(Definitions~\ref{ts-def:xtensor}, \ref{ts-def:pushforward}
+and~\ref{ts-def:placed}).
+
+Let \(2\le\lvert S\rvert<\infty\).  Pad \(S\)-tensors to \(S\) by
+adjoining \(1\in\Q\) at each missing point.  Write \(U\le Y\)
+if one linear map per point takes \(Y\) to \(U\).  Isomorphisms
+use bijective maps.  Products and powers \(Y^n\) group factors by
+point.  The direct sum \(U\oplus_S Y\) uses separate blocks at
+every point of \(S\), and \(rY\) denotes the direct sum of \(r\)
+copies for an integer \(r\ge1\)
+(Definitions~\ref{ts-def:restriction}, \ref{ts-def:tensor-product}
+and~\ref{ts-def:directsum}).
+
+Recall Problem~\ref{sc-pr:semiring} and the matrix calculation
+of Problem~\ref{gt-pr:matrix-normal-form}
+\cite[\S3.1 and \S9, case \(k=1\)]{Tensor}.
+\begin{lemma}[Recalled]\label{lem:classes}
+  For finite \(S\) of size at least two, the \(S\)-tensors modulo
+  \emph{mutual restriction} (\(U\le Y\) and \(Y\le U\)) form a
+  commutative semiring under direct sum on \(S\) and tensor product.
+  On two points a rational matrix \(M\) of rank \(r>0\) and the
+  identity matrix \(I_r\) are restrictions of each other.
+\end{lemma}
+
+An \emph{array} lists coefficients in chosen bases at each point,
+using \(1\) on padded factors.  Use induced product bases on powers and
+summand bases on direct sums.  Changes of basis are isomorphisms.
+For a function \(\chi\) on mutual restriction classes write
+\(\chi(U)\) for its value on the class of an \(S\)-tensor or array \(U\).
+A \emph{spectral point} on \(S\) is such a function into
+\(\R_{\ge0}\) satisfying, for all \(U,Y\),
+\[
+  \begin{gathered}
+    \chi(0)=0,\qquad \chi(1)=1,\qquad
+    U\le Y\ \Longrightarrow\ \chi(U)\le\chi(Y),\\
+    \chi(U\otimes Y)=\chi(U)\chi(Y),\qquad
+    \chi(U\oplus_S Y)=\chi(U)+\chi(Y).
+  \end{gathered}
+\]
+Here \(1\) is the scalar unit.  On two points \(\chi(I_2)=2\),
+since the isomorphisms \(\Q\oplus\Q\to\Q^2\) taking the summand
+units to \(e_0,e_1\) carry the direct sum of two units to \(I_2\).
+Extracting a nonzero coefficient and rescaling shows that
+\(\chi(U)\ge1\) for \(U\ne0\).
+To see why the comparison allows extra copies, note that
+\(U^n\le rY^n\) gives \(\chi(U)\le r^{1/n}\chi(Y)\) for integers
+\(n,r\ge1\).  For \(r\le2^{\epsilon n}\) the factor is at most \(2^{\epsilon}\).
+
+A \emph{dyadic} number is an element of \(\Z[1/2]\).  Its
+\emph{height} is at most \(h\) if its absolute value and reduced
+denominator are at most \(2^h\).  An array or matrix is \emph{dyadic}
+if every entry is dyadic.
+
+\begin{definition}\label{def:dyadic}
+  The \emph{dyadic comparison} \(U\preceq_{\mathrm{M}}Y\) of
+  dyadic \(S\)-arrays holds if for every \(\epsilon>0\) and integer
+  \(c\ge1\) there are \(C>0\) and an integer \(n_0\ge1\) such that
+  for each integer \(n\ge n_0\) the following conditions can be met
+  (Definition~\ref{f13-def:dyadic}, \cite[Definition~5.1]{Tensor}).
+  \begin{enumerate}
+  \item[(i)] There are an integer \(1\le r\le2^{\epsilon n}\)
+    and dyadic matrices, one per point, with entries of height
+    at most \(Cn\).  Their tensor product takes \(rY^n\) to an
+    array \(Z\) in the spaces of \(U^n\).
+  \item[(ii)] In those spaces there are rational arrays \(B_+,B_-\)
+    with
+    \[
+      U^n-Z=B_++B_-,\qquad
+      (B_+)_i\in2^{cn}\Z,\qquad
+      \lvert(B_-)_i\rvert\le2^{-cn}
+      \quad\text{for every entry }i.
+    \]
+  \end{enumerate}
+  A spectral point \(\chi\) is \emph{modular} if
+  \(U\preceq_{\mathrm{M}}Y\) implies \(\chi(U)\le\chi(Y)\)
+  for all such arrays \cite[\S5.1, after Lemma~5.2]{Tensor}.
+\end{definition}
+
+\begin{example}\label{eg:errors}
+  Take the padded unit on both sides and one copy.  Multiply at
+  one point by \(1-2^{cn}-2^{-cn}\) (height at most \(cn\)) and
+  act by identities elsewhere.  For \(cn=3\) the entry of \(U^n-Z\)
+  is \(8+1/8\).
+\end{example}
+
+Height matters because each output error under further maps is a sum
+of input errors weighted by products of map entries.  With \(m\) such
+products of magnitude at most \(H\) and common denominator \(2^k\),
+the contribution of \(B_-\) is at most \(mH2^{-cn}\) in absolute value
+and that of \(B_+\) lies in \(2^{cn-k}\Z\).
+
+\begin{problem}\label{pr:rate}
+  Show that replacing \(2^{\epsilon n}\) by \(\exp(\epsilon n)\)
+  gives the same comparison.  Why can the constant \(C\) change?
+\end{problem}
+
+To express distances in bits we use binary wires.  On a finite
+nonempty \(S\) the \emph{binary shared label} is the tensor
+(Definition~\ref{ts-def:directsum})
+\[
+  \GHZ_S(2):=\sum_{i=0}^1\bigotimes_{x\in S}e_i
+  \in\bigotimes_{x\in S}\Q^2 .
+\]
+Here \(e_0,e_1\) are the standard basis vectors.  The \emph{binary wire}
+on distinct \(x,y\) is \(D_{xy}:=\GHZ_{\{x,y\}}(2)\).
+
+\begin{definition}\label{def:space}
+  A \emph{modular spectral space} consists of a metric space
+  \((X,d)\) and a function \(b\) on \(X\)-tensors with values in
+  \(\R\cup\{-\infty\}\), measured in bits, such that the following
+  conditions hold \cite[\S3.2]{Tensor}.
+  \begin{enumerate}
+  \item[(i)] Isomorphisms, including padding, preserve \(b\).
+    We have \(b(0)=-\infty\) and \(b(T)=0\) for nonzero \(T\)
+    supported on at most one point.
+  \item[(ii)] On each finite \(S\subseteq X\) of size at least two
+    there are a \emph{scale} \(a_S>0\) and a modular spectral point
+    \(\chi_S\) such that \(b(T)=a_S\lg\chi_S(T)\) for every
+    \(S\)-tensor \(T\) viewed in \(X\).
+  \item[(iii)] For distinct \(x,y\in X\), \(b(D_{xy})=d(x,y)\).
+  \end{enumerate}
+  A \emph{modular line} or \emph{modular plane} is such a space
+  on all of \(\R\) or \(\R^2\), respectively, with Euclidean distance.
+\end{definition}
+
+\begin{example}\label{eg:pair}
+  In any modular plane take \(O:=(0,0)\), \(D:=(1,0)\).
+  The value of \(D_{OD}\) on \(\{O,D\}\) is \(1\) bit and
+  remains \(1\) after padding to \(\{O,D,2D\}\).
+\end{example}
+
+Omitting modularity gives an \emph{ordinary spectral space} in bits.
+On a finite set of at least two labels we also allow the
+\emph{spectral functional of scale zero}, equal to \(0\) off zero
+and \(-\infty\) at zero (Definition~\ref{cl-def:functional}).
+All its binary wire values are \(0\).
+
+In the units of Definition~\ref{e1-def:space}, the \emph{width} of a
+nonempty finite \(A\subseteq X\) in a spectral space \((X,d,p)\) is
+\(w_p(A):=p(\GHZ_A(2))/\log 2\) (Definition~\ref{cl-def:functional}).
+
+Our goal is Theorem~\ref{f13-thm:rational}
+\cite[Theorem~5.8, \(d=2\)]{Tensor}.
+\begin{theorem}\label{thm:rational}
+  There is a modular plane with function \(b\).  Thus
+  \(p:=(\log 2)b\) makes \((\R^2,\lvert\cdot\rvert,p)\) a spectral
+  space over \(\Q\), with
+  \(w_p(\{x\})=0\) and \(w_p(\{x,y\})=\lvert x-y\rvert\) for
+  all \(x,y\in\R^2\).  On each finite \(S\subset\R^2\) of size at
+  least two, \(w_p(S)>0\) and some spectral point \(\chi_S\) monotone
+  for \(\preceq_{\mathrm{M}}\) satisfies \(p(T)=w_p(S)\log\chi_S(T)\)
+  for every \(S\)-tensor \(T\).
+\end{theorem}
+
+In a spectral space \((X,d,p)\), every tree on a finite nonempty
+\(S\subseteq X\) with edge set \(E\) satisfies (Theorem~\ref{e1-thm:quotient})
+\[
+  \max_{x,y\in S}d(x,y)\le w_p(S)\le\sum_{\{x,y\}\in E}d(x,y).
+\]
+
+\begin{problem}\label{pr:scale}
+  In any modular spectral space show that \(p:=(\log 2)b\) makes
+  \((X,d,p)\) a spectral space with \(w_p(S)=b(\GHZ_S(2))=a_S\)
+  for every finite \(S\subseteq X\) of size at least two.
+  Apply the tree bounds to deduce that the scales on the two sets
+  in Example~\ref{eg:pair} are \(1\) and \(2\).
+\end{problem}
+
+\begin{problem}\label{pr:units}
+  In Example~\ref{eg:pair} check \(p(D_{OD})=\log 2\).
+  For \(S\) as in Theorem~\ref{thm:rational} show that
+  \[
+    p(U\oplus_S Y)=\soft_{a_S}(p(U),p(Y)),
+    \qquad \soft_a(u,v):=a\log(\exp(u/a)+\exp(v/a))
+  \]
+  for \(S\)-tensors \(U,Y\), where \(a>0\),
+  \(u,v\in\R\cup\{-\infty\}\) and \(\exp(-\infty):=0\)
+  (Definition~\ref{ts-def:width}).
+\end{problem}
+
+\section{From four points to two}\label{sec:square}
+
+To save rank, Stage~B needs a uniform lower bound on the error in
+approximating a unit square.
+If no modular plane exists, how well can modular spectral spaces
+approximate its six distances?
+For \(Q:=\{0,1\}^2\) and any \(x:Q\to X\) in a metric space
+\((X,d)\), write \(x_u:=x(u)\) and
+\[
+  \Delta(x):=\max_{u,v\in Q}\bigl\lvert d(x_u,x_v)-\lvert u-v\rvert\bigr\rvert .
+\]
+
+\begin{problem}\label{pr:line}
+  For every \(x:Q\to\R\) prove \(\Delta(x)\ge(3-\sqrt{2})/4\).
+  Check that sending all four corners to \(0\) gives \(\Delta(x)=\sqrt{2}\).
+\end{problem}
+
+Chapter~\ref{g2-chap} proves the uniform bound of
+\cite[Proposition~5.7]{Tensor}.\par\nobreak
+\begin{theorem}\label{thm:square}
+  There exists a modular line.  If no modular plane exists, there is
+  \(\eta_{\square}>0\) such that in every modular spectral space
+  \((X,d,b)\), for every \(x:Q\to X\) and every \(\lambda>0\),
+  \[
+    \max_{u,v\in Q}\bigl\lvert\lambda d(x_u,x_v)-\lvert u-v\rvert\bigr\rvert
+    \ge\eta_{\square}.
+  \]
+\end{theorem}
+
+\begin{definition}\label{def:exclusion}
+  \emph{Square exclusion} is the hypothesis that a modular line
+  exists and no modular plane exists.
+\end{definition}
+
+The \emph{terminals} of Stage~B are \(-1,1\) on a modular line.
+For a rational matrix \(M\) with finite nonempty row and column sets
+at \(-1,1\), respectively, write \(\nu(M):=2\lg\rank M\).
+The factor two is the distance between the terminals.
+
+\begin{problem}\label{pr:rank}
+  Use Lemma~\ref{lem:classes} to prove that every modular line
+  gives \(M\) value \(\nu(M)\) at the terminals.
+\end{problem}
+
+\begin{problem}\label{pr:words}
+  For an integer \(N_1\ge1\), impose equality on each of \(N_1\)
+  pairs of bits, one bit at each terminal, by taking the product
+  of \(N_1\) binary wires.  Under the word basis isomorphism
+  \[
+    (\Q^2)^{\otimes N_1}\longrightarrow\Q^{\{0,1\}^{N_1}},
+    \qquad \bigotimes_j e_{i_j}\longmapsto e_{(i_1,\ldots,i_{N_1})}
+  \]
+  at each end, show that the coefficient matrix is \(I_{2^{N_1}}\)
+  and its value is \(2N_1\).  For \(N_1=2\) use the order \(00,01,10,11\).
+\end{problem}
+
+The main difficulty is to approximate \(I_{2^{N_1}}\) with a saving
+of at least \(\epsilon_*N_1\) from its value \(2N_1\).
+We take the following implication from
+\cite[\S9, case \(k=1\), and \S15.4, p.~74]{Tensor},
+deferring its workbook proof to Stage~B.
+\begin{theorem}[Short approximation]\label{thm:short}
+  Assume square exclusion.  There exist \(\epsilon_*>0\) and a
+  sequence of triples \((N_1,B,B_{\mathrm{r}})\), with integers
+  \(N_1\ge1\) tending to infinity, integers \(B\ge0\) and dyadic
+  matrices \(B_{\mathrm{r}}\) of size \(2^{N_1}\) by \(2^{N_1}\),
+  such that
+  \[
+    2^B B_{\mathrm{r}}\ \text{is integral},\qquad
+    \lg(1+B/N_1)=o(N_1),\qquad
+    \nu(B_{\mathrm{r}})\le(2-\epsilon_*)N_1
+  \]
+  and, entrywise,
+  \[
+    I_{2^{N_1}}-B_{\mathrm{r}}\in
+    2^{20N_1}\Z+[-2^{-18N_1},2^{-18N_1}].
+  \]
+\end{theorem}
+
+\section{A minor estimated in two ways}\label{sec:minor}
+
+To rule out the saving in Theorem~\ref{thm:short}, what lower bound
+on the rank of an approximation to \(I_r\) follows from the two
+error bounds and the denominator exponent \(B\)?  Even a small
+absolute error can help if denominators are allowed.
+
+\begin{example}\label{eg:half}
+  The rows of \(Z\) are proportional, yet each entry of \(I_2-Z\)
+  lies in \(8\Z+[-1/8,1/8]\).
+  \[
+    Z:=\begin{pmatrix}1&8\\1/8&1\end{pmatrix},\qquad
+    I_2-Z=\begin{pmatrix}0&-8\\0&0\end{pmatrix}
+    +\begin{pmatrix}0&0\\-1/8&0\end{pmatrix}.
+  \]
+\end{example}
+
+For a real matrix \(A\) write
+\(\lVert A\rVert_F:=(\sum_{i,j}A_{ij}^2)^{1/2}\) for its
+\emph{Frobenius norm}.  Let \(r,z\ge1\) and \(B\ge0\) be integers
+and \(0\le\epsilon<1\).  Suppose real \(r\)-by-\(r\) matrices satisfy
+\begin{equation}\label{eq:errors}
+  I_r=Z+B_++B_-,\qquad
+  2^BZ,\ 2^{-z}B_+\ \text{integral},\qquad
+  \lVert B_-\rVert_F\le\epsilon\sqrt{r}.
+\end{equation}
+Write \(A:=I_r-B_-=Z+B_+\), \(s:=\rank A\) and \(R:=\rank Z\).
+We first use the small error to find a large nonsingular submatrix.
+
+\begin{problem}\label{pr:kernel}
+  Show that every orthonormal basis \(u_1,\ldots,u_r\) of \(\R^r\)
+  satisfies \(\sum_j\lvert B_-u_j\rvert^2=\lVert B_-\rVert_F^2\).
+  Deduce \(\dim\ker A\le\epsilon^2r\), so \(s\ge(1-\epsilon^2)r>0\).
+\end{problem}
+
+Choose an \(s\)-by-\(s\) submatrix \(A'\) of \(A\) with
+\(\det A'\ne0\).
+
+\begin{problem}\label{pr:rows}
+  To detect the contribution of \(B_+\), expand \(\det A'\)
+  by multilinearity in the rows of \(Z+B_+\).  Show that each
+  term taking \(j\) rows from \(Z\) vanishes for \(j>R\), and
+  otherwise belongs to \(2^{z(s-j)-Bj}\Z\).
+\end{problem}
+
+\begin{problem}\label{pr:lower}
+  If \(R\le s\), deduce \(\lvert\det A'\rvert\ge2^{z(s-R)-BR}\).
+  Check equality in Example~\ref{eg:half} with \(z=B=3\) and
+  \(B_+,B_-\) the displayed summands in order.
+\end{problem}
+
+\begin{problem}\label{pr:upper}
+  Use \(A=I_r-B_-\) and orthogonalize the rows of \(A'\) to prove,
+  even when its row and column sets differ,
+  \[
+    \lvert\det A'\rvert
+    \le\left(\frac{\lVert A'\rVert_F}{\sqrt{s}}\right)^s
+    \le(1+\epsilon\sqrt{r/s})^s .
+  \]
+\end{problem}
+
+\begin{problem}\label{pr:combine}
+  For \(R\le s\) show that
+  \[
+    (z+B)R\ge s\bigl(z-\lg(1+\epsilon\sqrt{r/s})\bigr).
+  \]
+  Show that the inequality holds with \(s\) replaced throughout by
+  \((1-\epsilon^2)r\), even if the resulting bracket is nonpositive
+  or \(R>s\).
+\end{problem}
+
+Problems~\ref{pr:kernel}--\ref{pr:combine} give the identity case
+of \cite[Theorem~2.1]{Tensor}.
+\begin{theorem}\label{thm:rank}
+  Let \(r,z\ge1\) and \(B\ge0\) be integers and \(0\le\epsilon<1\).
+  For real \(r\)-by-\(r\) matrices satisfying \eqref{eq:errors},
+  \begin{equation}\label{eq:rank}
+    \rank Z\ge(1-\epsilon^2)r\,
+    \frac{z-\lg(1+\epsilon/\sqrt{1-\epsilon^2})}{z+B}.
+  \end{equation}
+\end{theorem}
+
+\section{The loss in bits}\label{sec:loss}
+
+To compare with the saving \(\epsilon_*N_1\), how much does a common
+denominator \(2^B\) cost in the lower bound for \(\nu\)?
+In Theorem~\ref{thm:short} write \(r:=2^{N_1}\) and weaken the error
+exponents to \(4N_1\) as in \cite[\S9, before \S9.1]{Tensor}.
+
+\begin{problem}\label{pr:precision}
+  Write \(I_r=B_{\mathrm{r}}+B_++B_-\) with
+  \(2^{-4N_1}B_+\) integral and
+  \(\lvert(B_-)_{ij}\rvert\le2^{-4N_1}\).
+  Show that \(\lVert B_-\rVert_F/\sqrt{r}\le2^{-7N_1/2}\).
+\end{problem}
+
+\begin{problem}\label{pr:loss}
+  Apply \eqref{eq:rank} with \(z:=4N_1\) to prove
+  \[
+    \rank B_{\mathrm{r}}\ge(1-o(1))\,\frac{2^{N_1}}{1+B/(4N_1)},
+    \qquad
+    \nu(B_{\mathrm{r}})\ge2N_1-2\lg(1+B/(4N_1))-o(1).
+  \]
+\end{problem}
+
+\begin{problem}\label{pr:plane}
+  Suppose no modular plane exists.  Use the existence of a modular
+  line in Theorem~\ref{thm:square} to apply Theorem~\ref{thm:short}.
+  Show that the loss in Problem~\ref{pr:loss} is \(o(N_1)\),
+  contradicting the saving \(\epsilon_*N_1\).
+  Conclude Theorem~\ref{thm:rational}.
+\end{problem}
+
+\begin{leanremark}
+  In \cite{OL},
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/TensorRate/Basic.lean}{30}{\nolinkurl{IsPoint}}
+  gives the spectral point axioms on tensor objects, with additivity
+  for finite sums whose summands are separated at every point.
+  For finite nonempty sets of points with the stated semiring
+  operations on mutual restriction classes,
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/TensorRate/Spectrum.lean}{80}{\nolinkurl{point_iff}}
+  gives the equivalent formulation on classes.
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/TensorRate/Modular.lean}{26}{\nolinkurl{Point.Modular}}
+  adds monotonicity for
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/TensorRate/Modular.lean}{24}{\nolinkurl{BelowMod}}.
+  The latter uses
+  \leansrc{OAI/NumberTheory/Transcendence/Schanuel/TensorPrice/Basic.lean}{63}{\nolinkurl{AsymptoticOrder}}
+  on singleton sets of tensors.  We make no identification of that
+  relation with Definition~\ref{def:dyadic}.
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall the modular plane (Theorem~\ref{thm:rational}), the short
+approximation (Theorem~\ref{thm:short}) and the rank bound
+(Theorem~\ref{thm:rank}).
+Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-minor}
+  \emph{Reconstruct.}  Outline the proof of Theorem~\ref{thm:rank}.
+  You may look up its statement.  How large a minor do you need,
+  and where does \(z+B\) enter?
+\end{problem}
+
+\begin{problem}\label{pr:back-divisible}
+  \emph{Why this way?}  In Theorem~\ref{thm:rank}, why can the sum
+  of the lengths of corresponding rows of \(Z\) and \(B_+\) be
+  arbitrarily large even for \(\epsilon=0\)?  Which expression
+  for \(Z+B_+\) avoids this difficulty?
+\end{problem}
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:plane}}
+\begin{description}
+\item[\ref{pr:rate}] Reparametrize \(\epsilon\).
+\item[\ref{pr:scale}] The direct sum of two units and a path through \(D\).
+\item[\ref{pr:units}] Exponentiate after division by the scale.
+\end{description}
+
+\subsection*{\S\ref{sec:square}}
+\begin{description}
+\item[\ref{pr:line}] The span of four ordered real numbers.
+\item[\ref{pr:rank}] A direct sum of units.
+\item[\ref{pr:words}] Multiply the Kronecker deltas.
+\end{description}
+
+\subsection*{\S\ref{sec:minor}}
+\begin{description}
+\item[\ref{pr:kernel}] Rowwise Parseval in an adapted orthonormal basis.
+\item[\ref{pr:rows}] Row dependence and extraction of powers of two.
+\item[\ref{pr:lower}] Nested additive subgroups of \(\Q\).
+\item[\ref{pr:upper}] Arithmetic and geometric means of squared lengths.
+\item[\ref{pr:combine}] Bound \(r/s\) first.
+\end{description}
+
+\subsection*{\S\ref{sec:loss}}
+\begin{description}
+\item[\ref{pr:precision}] Count the entries.
+\item[\ref{pr:loss}] Continuity of the logarithm at \(1\).
+\item[\ref{pr:plane}] Divide by \(N_1\).
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-minor}] Bound the nullity, expand in rows,
+  then compare divisibility with volume.
+\item[\ref{pr:back-divisible}] Try opposite large diagonal contributions,
+  then compare the two expressions for the minor.
+\end{description}
+
+\begin{thebibliography}{99}
+\bibitem[ERH]{ERH} OpenAI, \emph{The extended Riemann hypothesis for Dedekind zeta functions}, preprint, 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[OL]{OL} OpenAI, Lean formalization accompanying [ERH], \url{https://github.com/openai/math/tree/0a7d702/lean}.
+\bibitem[Tensor]{Tensor} OpenAI, \emph{Arithmetic tensor geometry}, preprint, 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\end{thebibliography}
+\end{document}
