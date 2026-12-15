@@ -1,0 +1,413 @@
+\newcommand{\leansrc}[3]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1\#L#2}{#3}}
+\newcommand{\leanfile}[2]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\GHZ}{\mathrm{GHZ}}
+\title{Inserting a midpoint}
+
+\paragraph{Prerequisites.}
+Tensors over a set (Chapter~\ref{ts-chap}), spectral points
+(Chapter~\ref{cl-chap}), strict spectral comparison
+(Chapter~\ref{sc-chap}) and spectral spaces (Definition~\ref{e1-def:space}).
+
+To join two distinct points of a finite spectral space by repeated
+bisection, we first embed the space isometrically in a finite spectral
+space with a midpoint of the two points.  The embedding preserves the
+value of \emph{every} tensor
+under pushforward.  In Part~V two planes share a finite set of points.
+For a chosen nonzero tensor on their union we must retain an upper
+bound on its spectral functional value when we add points
+\cite[Lemma~16.8]{ERH}.
+
+\section{Two new wires}\label{sec:wires}
+
+To insert a midpoint we need a wire from the new point to each
+endpoint.  What values must a spectral point assign to these wires
+to bisect the distance while preserving all old tensor values?
+
+Let \(k\) be a field and \(S\) a finite set of at least two points.
+Recall restriction \(U\le V\) after padding to \(S\), the product
+\(UV:=U\otimes V\) grouped by point and the direct sum \(U\oplus_S V\)
+(Definitions~\ref{ts-def:restriction}, \ref{ts-def:tensor-product}
+and~\ref{ts-def:directsum}).
+Write \(U^j:=U^{\otimes j}\) for integers \(j\ge0\), with \(U^0:=1\).
+We use the spectrum \(X_S(k)\) of spectral points on \(S\) with the
+topology of pointwise convergence (Definition~\ref{cl-def:spectrum}).
+
+\begin{lemma}[Problems~\ref{cl-pr:rank}, \ref{cl-pr:bounds} and~\ref{cl-pr:compact}, {\cite[\S2.1]{Euclidean}}]\label{lem:spectrum}
+  For any field \(k\) and finite \(S\) with \(\lvert S\rvert\ge2\),
+  \(X_S(k)\) is compact.  Each \(\psi\in X_S(k)\) respects isomorphisms
+  and satisfies \(\psi(U)\ge1\) for \(U\ne0\).  For each partition
+  \(S=I\sqcup J\) into two nonempty parts, matrix rank with rows
+  indexed by tuples of basis indices on \(I\) and columns by those
+  on \(J\) is a spectral point.
+\end{lemma}
+
+For distinct \(x,y\in S\) write \(D_{xy}:=\GHZ_{\{x,y\}}(2)\)
+for the binary wire (Definition~\ref{ts-def:directsum}).
+
+\begin{example}\label{eg:rank}
+  Take distinct \(a,b,o\).  Matrix rank on \(\{a,b\}\) gives
+  \(D_{ab}\) value \(2\).  Taking rows at \(a\) and columns at \(b,o\)
+  preserves rank on tensors padded at \(o\) but gives \(D_{ao},D_{bo}\)
+  values \(2,1\), respectively.
+\end{example}
+
+Now let \(B\) be any finite set, \(a,b\in B\) distinct,
+\(o\notin B\), \(B':=B\cup\{o\}\) and \(\chi\in X_B(k)\).
+Call the points in \(B\) \emph{old}.  Write \(\iota T\) for a
+\(B\)-tensor \(T\) padded at \(o\).
+The \emph{spectral functional} of scale \(w>0\) associated to \(\chi\)
+has value \(w\log\chi(T)\) on \(T\ne0\) and \(-\infty\) at zero.
+The induced pseudometric is \(d(x,y):=w\log\chi(D_{xy})/\log 2\)
+for distinct \(x,y\in B\), with \(d(x,x):=0\)
+(Definition~\ref{cl-def:functional} and Problem~\ref{e1-pr:triangle},
+\cite[\S2.2]{Euclidean}).  At the same scale \(w\) on \(B'\), to
+bisect \(d(a,b)\) we must halve \(\log\chi(D_{ab})\).
+Thus we seek \(\chi'\in X_{B'}(k)\) with
+\begin{equation}\label{eq:goal}
+  \chi'(\iota T)=\chi(T)\quad\text{for all \(B\)-tensors \(T\)},\quad
+  \chi'(D_{ao})=\chi'(D_{bo})=\sqrt{\chi(D_{ab})}.
+\end{equation}
+
+For the two-point rank in Example~\ref{eg:rank} the required values
+are both \(\sqrt{2}\), whereas the three-point rank gives \(2,1\).
+
+We test \eqref{eq:goal} by eliminating \(o\).  For a \(B'\)-tensor
+\(M\) with space \(V_o\) at \(o\), a \emph{contraction at \(o\)}
+applies a linear form \(\xi\colon V_o\to k\) there.  Write \(\xi(M)\)
+for the resulting \(B\)-tensor, using the unit isomorphism
+\(V\otimes k\to V,\ v\otimes c\mapsto cv\) on the tensor product \(V\)
+of the old spaces.
+
+By Lemma~\ref{lem:spectrum} we can work in standard bases.
+Write \(h:=\chi(D_{ab})\ge1\).
+
+\begin{definition}\label{def:target}
+  Our \emph{generators} are the padded nonzero \(B\)-tensors
+  \(\iota T\) in standard bases and the wires \(D_{ao},D_{bo}\).
+  Their \emph{targets} are
+  \[
+    f(\iota T):=\chi(T),\qquad
+    f(D_{ao}):=\sqrt{h},\qquad f(D_{bo}):=\sqrt{h}.
+  \]
+  A \emph{monomial} \(M\) is a finite formal product of generators.
+  Write \(M\) also for the tensor product and \(f(M)\) for the product
+  of the targets.  Call \(M\) \emph{balanced} if the two new wires
+  occur equally often.
+\end{definition}
+
+\begin{example}\label{eg:identity}
+  For the two-point rank in Example~\ref{eg:rank}, \(D_{ao}D_{bo}\) is
+  balanced with target \(2\).  Contracting by
+  \(e_i\otimes e_j\mapsto\delta_{ij}\) gives a tensor isomorphic
+  to \(D_{ab}\) by the unit maps \(k^2\otimes k\to k^2\) and
+  \(k\otimes k^2\to k^2\).  Contracting by a product of linear forms
+  \(\alpha\otimes\beta\) gives, under the same maps, a matrix with
+  entries \(\alpha(e_i)\beta(e_j)\), of rank at most one.
+\end{example}
+
+For any monomial \(M\) and any linear form \(\xi\) at \(o\),
+\(\iota(\xi(M))\le M\).  A solution \(\chi'\) of \eqref{eq:goal}
+would therefore give
+\(\chi(\xi(M))=\chi'(\iota(\xi(M)))\le\chi'(M)=f(M)\).
+Can we prove this bound directly, and which contractions attain it
+for balanced monomials?
+
+Regroup \(M\) as
+\((\iota T)D_{ao}^uD_{bo}^v\), where \(T\) is the product of the
+old tensors (empty product \(1\)) and \(u,v\ge0\) count the wires.
+Remove unit factors by the unit isomorphism and use the basis maps
+\((k^2)^{\otimes u}\to k^{2^u}\) indexing words in lexicographic
+order, and likewise for \(v\).  The empty word represents \(1\in k\).
+Write \(\gamma\colon V_o\to k^{2^u}\otimes k^{2^v}\) for the resulting
+isomorphism at \(o\).
+
+\begin{problem}\label{pr:matrix}
+  Show that \(\xi(M)\cong T\otimes A\), where \(A\) is the matrix
+  of size \(2^u\) by \(2^v\) at \(a,b\) with entries
+  \(A_{ij}:=(\xi\circ\gamma^{-1})(e_i\otimes e_j)\).
+  Show that every such matrix occurs.
+\end{problem}
+% End problem: E423
+
+\begin{problem}\label{pr:bound}
+  Prove that \(A\le\GHZ_{\{a,b\}}(2^{\min(u,v)})\) and deduce
+  \[
+    \chi(\xi(M))\le\chi(T)h^{\min(u,v)}
+    \le\chi(T)h^{(u+v)/2}=f(M).
+  \]
+\end{problem}
+% End problem: E424
+
+\begin{problem}\label{pr:balanced}
+  For balanced \(M\) and each integer \(N\ge1\), exhibit a contraction
+  of \(M^N\) with \(\chi\)-value \(f(M)^N\).
+\end{problem}
+% End problem: E425
+
+\section{If the prescriptions fail}\label{sec:failure}
+
+To use Problem~\ref{pr:balanced} we seek a restriction onto a direct
+sum of copies of a balanced monomial.  For a direct sum of monomials
+on \(B'\), count each target with its multiplicity in the sum.
+To apply strict spectral comparison, can we construct two such sums
+so that every spectral point gives the larger value to the sum with
+the smaller total target?
+
+For a monomial \(P\) and \(\psi\in X_{B'}(k)\) write
+\(R_{\psi}(P):=\psi(P)/f(P)\).  Suppose for a contradiction
+that \eqref{eq:goal} has no solution.
+
+\begin{problem}\label{pr:tests}
+  Use compactness (Lemma~\ref{lem:spectrum}) to find a finite list
+  \(G_1,\ldots,G_s\) of generators containing each new wire exactly
+  once, and \(\epsilon>0\), such that for every
+  \(\psi\in X_{B'}(k)\) some \(i\) satisfies
+  \[
+    \max\{R_{\psi}(G_i),R_{\psi}(G_i)^{-1}\}\ge1+\epsilon .
+  \]
+\end{problem}
+% End problem: E427
+
+For such a list choose an integer \(e\ge1\) with \((1+\epsilon)^e>8s\).
+Write \(M_*:=\prod_{i=1}^s G_i^e\).  To treat both
+\(R_{\psi}(G_i)>1\) and \(R_{\psi}(G_i)<1\), form
+\(M_1,\ldots,M_{2s}\) by changing one exponent to \(0\) or \(2e\),
+once for each index and choice.
+
+\begin{problem}\label{pr:variants}
+  For every \(\psi\in X_{B'}(k)\) prove that some \(j\) satisfies
+  \(R_{\psi}(M_j)>8sR_{\psi}(M_*)\).
+\end{problem}
+% End problem: E428
+
+We choose multiplicities so that at each \(\psi\) the copies of
+one \(M_j\) contribute more to the spectral value than all copies
+of \(M_*\), yet the copies of all \(M_j\) together have less than
+half the total target of the copies of \(M_*\).
+
+\begin{problem}\label{pr:integers}
+  Choose positive integers \(L,c_1,\ldots,c_{2s}\) such that
+  \[
+    \frac{1}{8s}<\frac{c_j f(M_j)}{L f(M_*)}<\frac{1}{4s}
+    \qquad(1\le j\le 2s).
+  \]
+\end{problem}
+% End problem: E429
+
+Recall \(rP:=\GHZ_S(r)\otimes P\) for integers \(r\ge1\), isomorphic
+to the direct sum on \(S\) of \(r\) copies of \(P\) by \eqref{e2-eq:copies}.
+With \(S=B'\) and the integers of Problem~\ref{pr:integers} write
+\[
+  U:=L M_*,\qquad V:=\bigoplus_{B'}(c_j M_j)_{j=1}^{2s} .
+\]
+
+\begin{problem}\label{pr:opposite}
+  Prove both inequalities
+  \[
+    \psi(U)<\psi(V)\quad(\psi\in X_{B'}(k)),\qquad
+    \sum_{j=1}^{2s}c_j f(M_j)<\tfrac12 Lf(M_*).
+  \]
+\end{problem}
+% End problem: E42A
+
+To pass from \(\psi(U)<\psi(V)\) at every spectral point to a
+restriction \(U^N\le C V^N\), we recall Theorem~\ref{sc-thm:strict}
+\cite[Lemma~2.2]{Euclidean}.
+
+\begin{theorem}[Strict spectral comparison, recalled]\label{thm:strict}
+  Let \(X,Y\) be nonzero tensors on a finite \(S\) of at least two
+  points over a field \(k\).  If \(\psi(X)<\psi(Y)\) for every
+  \(\psi\in X_S(k)\), there is an integer \(C\ge1\) such that
+  \(X^N\le C Y^N\) for all integers \(N\ge1\), with direct sums on \(S\).
+\end{theorem}
+
+\section{Contracting a restriction}\label{sec:restriction}
+
+To contradict the second inequality of Problem~\ref{pr:opposite},
+apply Theorem~\ref{thm:strict} to the first.  Both \(U,V\) are
+nonzero since each monomial has a nonzero coordinate obtained by
+multiplying nonzero generator coordinates, and projection to any
+block recovers its summand.  Thus one \(C\) gives \(U^N\le C V^N\)
+for every integer \(N\ge1\).  Which contraction of \(U^N\) at \(o\)
+has \(\chi\)-value \((Lf(M_*))^N\), and what upper bound does the
+restriction give for this value?
+
+\begin{problem}\label{pr:copies}
+  For a \(B'\)-tensor \(P\) and \(r\ge1\), give the inverse of the
+  block isomorphism in \eqref{e2-eq:copies} at each point of \(B'\).
+  Show that contracting the label of \(rP\) at \(o\) by \(e_i\mapsto1\)
+  leaves \(\GHZ_B(r)\) on \(B\) as a factor alongside \(P\).
+  Deduce that the remaining label has \(\chi\)-value \(r\).
+\end{problem}
+% End problem: E42D
+
+\begin{problem}\label{pr:output}
+  For each \(N\ge1\) choose a linear form \(\eta\) at \(o\) on \(U^N\) with
+  \(\chi(\eta(U^N))=(Lf(M_*))^N\).
+  Explain why this works even if the characteristic of \(k\) divides \(L\).
+\end{problem}
+% End problem: E42E
+
+Let \(N\ge1\) be any integer.  Take \(\eta\) as in
+Problem~\ref{pr:output} and local maps \(g_x\) taking \(C V^N\)
+to \(U^N\).  To expand the input \(C V^N\) into blocks, use the
+distributive isomorphism
+\(Z\otimes(\bigoplus_i Z_i)\to\bigoplus_i(Z\otimes Z_i)\),
+\(z\otimes(z_i)_i\mapsto(z\otimes z_i)_i\), and its right analogue.
+
+\begin{problem}\label{pr:words}
+  Show that \(C V^N\) is isomorphic to a direct sum on \(B'\) in
+  which each word \(\mathbf{j}:=(j_1,\ldots,j_N)\) on
+  \(\{1,\ldots,2s\}\) contributes
+  \[
+    C\prod_{\nu=1}^N c_{j_{\nu}}\quad\text{copies of}\quad
+    P_{\mathbf{j}}:=\prod_{\nu=1}^N M_{j_{\nu}} .
+  \]
+\end{problem}
+% End problem: E42F
+
+\begin{problem}\label{pr:pull}
+  For one copy of \(P_{\mathbf{j}}\), write \(b_x\) for its block
+  inclusion at \(x\in B'\) followed by the inverse of the distributive
+  isomorphism there.  Write \(\xi:=\eta\circ g_o\circ b_o\).
+  Show that the contribution of this copy to \(\eta(U^N)\)
+  is the image of \(\xi(P_{\mathbf{j}})\) under the maps
+  \(g_x\circ b_x\), \(x\in B\).  Bound the \(\chi\)-value
+  of this contribution by
+  \(\prod_{\nu=1}^N f(M_{j_{\nu}})\), even if \(\xi\) is not a
+  product of linear forms on the factors.
+\end{problem}
+% End problem: E42G
+
+Adding blocks at each point gives, for \(m\ge1\) arrays \(A_i\)
+in common spaces on \(B\) (Problem~\ref{cl-pr:fold}, \cite[\S2.2]{Euclidean}),
+\[
+  \chi\Bigl(\sum_i A_i\Bigr)\le\sum_i\chi(A_i).
+\]
+
+\begin{problem}\label{pr:sum}
+  Sum the bounds of Problem~\ref{pr:pull} to obtain
+  \[
+    (Lf(M_*))^N\le C\Bigl(\sum_{j=1}^{2s} c_j f(M_j)\Bigr)^N .
+  \]
+  Deduce \(2^N<C\) for every \(N\ge1\), a contradiction.
+\end{problem}
+% End problem: E42H
+
+The contradiction in Problem~\ref{pr:sum} proves the following
+midpoint case of \cite[Theorem~3.1, first assertion]{Euclidean}.
+
+\begin{theorem}[Inserting a midpoint]\label{thm:midpoint}
+  Let \(k\) be a field, \(B\) a finite set, \(a,b\in B\) distinct
+  and \(o\notin B\).  For every \(\chi\in X_B(k)\) there exists
+  \(\chi'\in X_{B\cup\{o\}}(k)\) satisfying \eqref{eq:goal}.
+\end{theorem}
+
+\section{Restoring the scale}\label{sec:scale}
+
+For repeated bisection in metric spaces we must identify labels at
+distance zero.  Does this preserve every old tensor value?
+
+Recall spectral spaces \((X,d,Q)\), their widths \(w\) and extensions
+(Definition~\ref{e1-def:space}).  By Theorem~\ref{e1-thm:quotient},
+for any spectral functional \(Q'\) on a finite set \(S\) of at least
+two points, the quotient \(q\colon S\to Y\) by distance zero is
+spectral with \(Q_Y(q_*T)=Q'(T)\) for every \(S\)-tensor \(T\).
+The pushforward groups factors with the same image
+(Definition~\ref{ts-def:pushforward}).
+
+\begin{problem}\label{pr:restore}
+  Let \((B,d,Q)\) be a finite spectral space over \(k\) and
+  \(a,b\in B\) distinct.  Write \(w:=w(B)\) and choose \(\chi\in X_B(k)\)
+  with \(Q(T)=w\log\chi(T)\) for every nonzero \(B\)-tensor \(T\).
+  Take \(o\notin B\), obtain \(\chi'\) from Theorem~\ref{thm:midpoint}
+  and apply Theorem~\ref{e1-thm:quotient} to the functional \(Q'\)
+  of scale \(w\) associated to \(\chi'\).
+  Show that
+  \(i:=q|_B\) is an isometric embedding with
+  \(Q_Y(i_*T)=Q(T)\) for every \(B\)-tensor \(T\), and that
+  \(q(o)\) is a midpoint of \(i(a),i(b)\).  Include the case
+  \(q(o)\in q(B)\), accounting for the unit at \(o\) in its fiber.
+\end{problem}
+% End problem: E42L
+
+The quotient in Problem~\ref{pr:restore} is finite, giving the
+following extension for repeated bisection.
+
+\begin{corollary}\label{cor:finite}
+  For any finite spectral space \(B\) over a field \(k\) and distinct
+  \(a,b\in B\) there is an isometric embedding \(i\colon B\to Y\)
+  into a finite spectral space over \(k\) preserving every tensor
+  value under pushforward, with a midpoint of \(i(a),i(b)\) in \(Y\).
+\end{corollary}
+
+\begin{leanremark}
+  In \cite{OL}, for a finite set with a log price satisfying the
+  additional comparison axiom in
+  \leansrc{OAI/NumberTheory/Transcendence/Schanuel/TensorPrice/Basic.lean}{73}{\nolinkurl{IsPrice}},
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/TensorRate/Convexity.lean}{162}{\nolinkurl{widen}}
+  adjoins a label at any fraction of the distance between two labels,
+  preserving the price on old tensors and the width of the whole set.
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall midpoint insertion for spectral points
+(Theorem~\ref{thm:midpoint}) and for finite spectral spaces
+(Corollary~\ref{cor:finite}).
+Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-insert}
+  \emph{Reconstruct.}  Prove Theorem~\ref{thm:midpoint} from
+  compactness of the spectrum (Lemma~\ref{lem:spectrum}) and
+  strict spectral comparison (Theorem~\ref{thm:strict}).
+  If \(h>1\) and a contraction of a monomial \(M\) at \(o\) has
+  \(\chi\)-value \(f(M)\), why must \(M\) be balanced?
+\end{problem}
+% End problem: E42N
+
+\begin{problem}\label{pr:back-fraction}
+  \emph{Vary it.}  For \(0\le t\le1\) keep the old values in
+  \eqref{eq:goal} and prescribe \(\chi'(D_{ao})=h^t\) and
+  \(\chi'(D_{bo})=h^{1-t}\), with \(h:=\chi(D_{ab})\).  Prove the
+  resulting assertion.  Which inequality in the contraction
+  argument changes?
+\end{problem}
+% End problem: E42P
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:wires}}
+\begin{description}
+\item[\ref{pr:matrix}] Expand the two groups of wires in the word bases.
+\item[\ref{pr:bound}] Factor a rectangular matrix through its shorter side.
+\item[\ref{pr:balanced}] Use the identity matrix on words.
+\end{description}
+
+\subsection*{\S\ref{sec:failure}}
+\begin{description}
+\item[\ref{pr:tests}] Use a finite subcover by strict inequalities.
+\item[\ref{pr:integers}] Use density of the rationals and a common denominator.
+\item[\ref{pr:opposite}] Use opposite ends of the interval for the two comparisons.
+\end{description}
+
+\subsection*{\S\ref{sec:restriction}}
+\begin{description}
+\item[\ref{pr:output}] Separate the copy labels from the wires.
+\item[\ref{pr:pull}] Apply the matrix bound to the entire word.
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-insert}] Amplify a failed test in either direction,
+  clear denominators, then contract both sides at the new point.
+\item[\ref{pr:back-fraction}] Compare exponents, then check equality
+  for equal wire counts.
+\end{description}
+
+\begin{thebibliography}{Euclidean}
+\bibitem[Euclidean]{Euclidean} OpenAI, \emph{Euclidean geometry in the asymptotic spectrum of tensors}, preprint, 24~November 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[ERH]{ERH} OpenAI, \emph{The extended Riemann hypothesis for Dedekind zeta functions}, preprint, 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[OL]{OL} OpenAI, Lean formalization accompanying [ERH], \url{https://github.com/openai/math/tree/0a7d702/lean}.
+\end{thebibliography}

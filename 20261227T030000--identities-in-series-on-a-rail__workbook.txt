@@ -1,0 +1,494 @@
+\newcommand{\leansrc}[3]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1\#L#2}{#3}}
+\newcommand{\leanfile}[2]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\rank}{\operatorname{rank}}
+\title{Identities in series on a rail}
+
+\paragraph{Prerequisites.}
+Networks and rails (Chapter~\ref{b01-chap}), tensors over a set
+(Chapter~\ref{ts-chap}), spectral spaces, their limits and geodesic
+extension (Chapters~\ref{e1-chap} and~\ref{e5-chap}).
+
+Recall from Definitions~\ref{b01-def:network} and~\ref{b01-def:rail} that a network has integer tables
+with bit arguments.  Each pair of joined argument places shares a bit,
+summed over in the product of the entries.  Unpaired places are pins.
+A rail consists of two distinct pins, in order, at the terminals
+\(-1,1\).  Take \(N_1\ge1\) disjoint rails in a specified order.
+At a setting \(s\) of the pins off the rails, the network gives a
+matrix with row and column strings \(x,y\in\{0,1\}^{N_1}\) at
+\(-1,1\), respectively, in rail order.
+
+In Lemma~\ref{b12-lem:descent}, at each setting the old matrix minus
+the shortened program's matrix is a sum of rational matrices set
+aside and two errors with entries in \(2^{1800N_1}\mathbb{Z}\)
+and \([-2^{-1800N_1},2^{-1800N_1}]\), respectively.
+For any rational matrix \(B\) with finite nonempty row and column
+sets write \(\nu(B):=2\lg\rank_{\Q}B\).  For the short approximation
+of Theorem~\ref{g1-thm:short}, before adding ranks we want a common
+\(\delta_0>0\) such that each \(B\) set aside satisfies
+\[
+  \nu(B)\le (2-\delta_0)N_1 .
+\]
+The difficulty is that the saving concerns extra copies of
+\(I_2(u,u'):=\mathbf{1}_{u=u'}\).  In a spectral space each copy
+with arguments two units apart has value two in bits.  We insert
+these identities in series without changing any entry.  We assume
+that replacing them together with some of the old tables gives a
+product of value strictly below the total for the identities.
+On each rail, with the old pins at one point and the pairs in
+increasing order on one line, the connecting lengths sum to the
+terminal distance less two per inserted pair
+\cite[proof of Lemma~14.1, pp.~66--67]{Tensor}.
+
+\section{The tables to be replaced}\label{sec:tables}
+
+We specify which tables to replace together to save rank.
+
+Use the \(r_c\) cells of Definition~\ref{b12-def:cell}, in rows
+of \(q_{\mathrm{row}}\), with \(m_c\) parents per cell and
+\(N_c\) reserved identities per parent.
+\begin{definition}\label{def:cell}
+  A \emph{catalyst pair} is the ordered pair of argument places
+  of one reserved identity.
+\end{definition}
+
+Number rails and catalyst pairs separately in each cell.
+Write \(D_i\) for an integer table replacing the product of the
+parents and reserved identities in cell \(i\), with one independent
+bit per argument place of that product.  Restore every old join,
+even between two places of \(D_i\).
+
+\begin{example}\label{eg:four}
+  Take \(N_1=r_c=q_{\mathrm{row}}=4\), \(m_c=1\), \(N_c=2\).
+  In cell \(i\) with rail \(i\), join a parent \(\mathbf{1}_{u=1}\) to the table
+  \(\mathbf{1}_{x_i\ne y_i}\mathbf{1}_{u=1}\) at \(u\).
+  The cell contributes \(1\) at \((x_i,y_i)=(0,1)\) and \(0\)
+  at \((0,0)\).  For the two reserved identities the product with
+  the parent is
+  \[
+    \mathbf{1}_{u=1}I_2(u_1,u'_1)I_2(u_2,u'_2).
+  \]
+  Replacing the first \(I_2\) by \(\mathbf{1}_{u_1=u'_1=0}\)
+  gives one possible \(D_i\).  At \((u,u_1,u'_1,u_2,u'_2)=(1,1,1,0,0)\)
+  the entry drops from \(1\) to \(0\).
+\end{example}
+
+To measure the cost of \(D_i\), view an integer table on a finite
+set \(\mathcal{I}\) of bit arguments as a real tensor with the
+given entries in the product basis formed from \(e_0,e_1\).
+For a placement \(\lambda:\mathcal{I}\to\R\) use the regrouping
+by point (Definition~\ref{ts-def:pushforward})
+\[
+  \bigotimes_{a\in\mathcal{I}}\R^2\longrightarrow
+  \bigotimes_{t\in\lambda(\mathcal{I})}
+  \Bigl(\bigotimes_{a:\lambda(a)=t}\R^2\Bigr).
+\]
+To pad to a finite superset of \(\lambda(\mathcal{I})\), adjoin
+\(1\in\R\) at each missing point of that set.
+
+\begin{definition}\label{def:line}
+  An \emph{ordinary real spectral line} consists of the Euclidean
+  line and a function \(\phi\) on real tensors supported on finite
+  subsets of the line, with values in \(\R\cup\{-\infty\}\), such
+  that the following conditions hold (Definition~\ref{e1-def:space},
+  dividing values by \(\log 2\)).
+  \begin{enumerate}
+  \item[(i)] Isomorphisms and padding preserve values.
+    We have \(\phi(0)=-\infty\) and every nonzero tensor on at
+    most one point has value zero.
+  \item[(ii)] On each finite set of at least two points there are
+    a scale \(\alpha_{\mathrm{sp}}>0\) and a \emph{spectral point}
+    \(\chi\) over \(\R\) such that \(\phi=\alpha_{\mathrm{sp}}\lg\chi\)
+    for all tensors there.  Recall that \(\chi\) is nonnegative,
+    preserves zero, unit, product and direct sum, and cannot increase
+    under one linear map per point (Definition~\ref{cl-def:spectrum}).
+    Direct sums use separate blocks at every point of the set after
+    padding.
+  \item[(iii)] A binary wire \(e_0\otimes e_0+e_1\otimes e_1\)
+    at two points has value their distance.
+  \end{enumerate}
+\end{definition}
+
+Write \(\phi(D_i)\) with the parent arguments at \(0\) and each
+catalyst pair at \(-1,1\), in order, padding to \(\{-1,0,1\}\).
+
+\begin{example}\label{eg:cost}
+  In Example~\ref{eg:four} the parent alone has value \(0\).
+  The product of the parent with the two reserved identities has
+  value \(0+2+2=4\), since values add on products.
+  The replacement of the first wire is \(e_0\otimes e_0\), of
+  value \(0+0\).  Thus \(\phi(D_i)=2\).
+\end{example}
+
+To transfer the saving to the matrix on the rails, suppose
+\begin{equation}\label{eq:room}
+  (q_{\mathrm{row}}-1)N_1/r_c\ge m_cN_c .
+\end{equation}
+We will insert each cell's identities on distinct rails of other
+cells in its row without changing the matrix.  Keep the joins and
+substitute arbitrary \(D_i\).  As in \cite[Lemma~13.1(1), p.~57]{Tensor}
+for \(k=1\), assume for some \(\Delta>0\) and every independent
+choice of ordinary real spectral lines \(\phi_i\) that
+\begin{equation}\label{eq:cell}
+  \sum_{i=1}^{r_c}\phi_i(D_i)\le 2r_cm_cN_c-\Delta .
+\end{equation}
+We will use one ordinary line over \(\R\) to show that at every
+setting the resulting matrix \(B\) satisfies
+\begin{equation}\label{eq:rail}
+  4q_{\mathrm{row}}\nu(B)\le 8q_{\mathrm{row}}N_1-\Delta .
+\end{equation}
+
+\section{Inserting the identities}\label{sec:insert}
+
+To transfer the saving we may need more identities than rails.
+How can we insert several catalyst pairs in series on one rail
+while keeping its two old pins independent?
+
+\begin{problem}\label{pr:select}
+  Using \eqref{eq:room}, assign each cell's pairs to distinct rails
+  in other cells in its row.  Give the same rule in every row,
+  using only cell positions and local rail and pair numbers.
+  Allow different cells to select the same rail.  Show that each
+  rail receives at most \(q_{\mathrm{row}}-1\) pairs.
+\end{problem}
+% End problem: E4ZQ
+
+On each rail list the pairs from left to right in cell order.
+The original pins form one ordered pair at their cell.  Each other
+cell selecting that rail contributes its assigned catalyst pair.
+Join only consecutive pairs, the second argument of one to the
+first of the next.  The first and last arguments of the entire
+list inherit the rail's row and column positions, respectively.
+
+\begin{example}\label{eg:chain}
+  In Example~\ref{eg:four} let each cell select the rails of the
+  next two cells cyclically, in that order.  On rail \(2\) the list
+  consists of an identity in cell \(1\), the old pins in cell \(2\),
+  and an identity in cell \(4\).  After summing over the parent bit, the
+  old cell tests whether its two pin bits differ.  At
+  \(x_2=0,y_2=1\) the new entry is
+  \[
+    \sum_{a,b=0}^1 I_2(0,a)\mathbf{1}_{a\ne b}I_2(b,1)=1.
+  \]
+  Joining the old pins to each other would lose this entry.
+\end{example}
+
+\begin{problem}\label{pr:preserve}
+  For any \(x,y,s\) and old internal assignment show that there
+  is exactly one extension to the new internal bits on which all
+  inserted identities equal one.  Deduce that insertion preserves
+  every matrix entry, including the case of a rail selected by no cell.
+\end{problem}
+% End problem: E4ZR
+
+\begin{problem}\label{pr:count}
+  Show that there are \(r_cm_cN_c\) new internal joins.
+  For the length calculation insert a binary wire at each such
+  join and at each of the \(2N_1\) exterior rail pins.
+  A \emph{connecting wire} is a binary wire inserted in this way.
+  At a pin leave the outer end free as the new pin.  Check that
+  this also preserves the matrix.  Show that there are now
+  \(2N_1+r_cm_cN_c\) connecting wires and that the
+  inserted identities and connecting wires together have
+  \(4N_1+4r_cm_cN_c\) argument places.
+\end{problem}
+% End problem: E4ZS
+
+\section{One line for all cells}\label{sec:line}
+
+To bound a contraction by monotonicity we need a single functional.
+Can one ordinary real spectral line evaluate the product of all
+the translated cell tensors and connecting wires?
+
+We recall the following results in bits.
+\begin{lemma}[Recalled]\label{lem:extend}
+  \begin{enumerate}
+  \item[(a)] On two points matrix rank over \(\R\) is a spectral point
+    (Problem~\ref{cl-pr:rank}, \cite[\S3.1, p.~8]{Tensor}).
+  \item[(b)] Over any field, for a matrix \(B\) of rank \(d>0\)
+    on two points (Problem~\ref{gt-pr:matrix-normal-form}),
+    \[
+      B\le I_d,\qquad I_d\le B
+    \]
+    where \(\le\) denotes restriction by one linear map per point
+    \cite[\S9, p.~34]{Tensor}.
+
+  \item[(c)] By Theorem~\ref{e5-thm:extension}, every spectral space over \(\R\) embeds isometrically, preserving
+    all tensor values, in one over \(\R\) containing an isometric
+    interval between any two points \cite[Proposition~3.3, p.~9]{Tensor}.
+
+  \item[(d)] By Problem~\ref{e1-pr:tails} and Theorem~\ref{e1-thm:limits},
+    there is an ultrafilter on the positive integers containing all
+    tails.  Along any such ultrafilter an eventually constant real
+    sequence has its eventual value as limit.  A pointed ultralimit
+    of spectral spaces over \(\R\) is spectral over \(\R\), also when
+    distances and finite values in space \(n\) are both multiplied
+    by \(\rho_n>0\) (same proposition).  Every subset of a spectral
+    space inherits a spectral space by restriction
+    (Definition~\ref{e1-def:space}).
+  \end{enumerate}
+\end{lemma}
+
+Recall that the points of this limit are represented by sequences
+at bounded distance from the chosen points after scaling.  Distance
+is the ultrafilter limit of the scaled distances, with sequences
+at limiting distance zero identified
+(Definition~\ref{e1-def:ultralimit}).
+
+\begin{problem}\label{pr:extend}
+  Start with two points at distance one and value \(\lg\rank_{\R}\).
+  Check the axioms using Lemma~\ref{lem:extend}(a).  Extend by
+  Lemma~\ref{lem:extend}(c)
+  and restrict to the interval between the two points, parametrized
+  by \([-1/2,1/2]\).  For each integer \(n\ge1\) show that
+  multiplying distances and finite values by \(n\) gives a
+  spectral space on \([-n/2,n/2]\) via the change of coordinate
+  \(t\mapsto nt\).
+\end{problem}
+% End problem: E4ZV
+
+\begin{example}\label{eg:scale}
+  With \(n=8\), the points \(-3/8,1/4\) become \(-3,2\).
+  The value of their binary wire increases from \(5/8\) to \(5\).
+\end{example}
+
+\begin{problem}\label{pr:limit}
+  Use Lemma~\ref{lem:extend}(d) to take the pointed ultralimit of these intervals at zero as the
+  positive integer \(n\) tends to infinity, using an ultrafilter
+  containing all tails.  Represent \(t\in\R\) by \(t/n\)
+  in the original coordinates when \(n\ge2\lvert t\rvert\)
+  and by zero otherwise.  Show that the resulting classes give
+  an isometric embedding of \(\R\).  Deduce the existence of an
+  ordinary real spectral line by the same dilation argument as in
+  Problem~\ref{g2-pr:enlarge}, here for ordinary spectral spaces
+  over \(\R\).
+\end{problem}
+% End problem: E4ZW
+
+Only the value on two points will be needed after contraction.
+For a rational matrix \(B\) with finite nonempty row and column
+sets we evaluate the real coefficient tensor
+\(\sum_{a,b}B_{ab}e_a\otimes e_b\) in the coordinate bases.
+
+\begin{problem}\label{pr:rank}
+  On any ordinary real spectral line \(\phi\) take the row and
+  column points of \(B\) to be \(-\Lambda_0,\Lambda_0\), where \(\Lambda_0>0\).  Prove
+  \[
+    \phi(B)=2\Lambda_0\lg\rank_{\R}B=\Lambda_0\nu(B).
+  \]
+  Use Lemma~\ref{lem:extend}(b) for positive rank.  Include \(B=0\).
+\end{problem}
+% End problem: E4ZX
+
+\begin{problem}\label{pr:translate}
+  Given an ordinary real spectral line \(\phi\) and \(t\in\R\),
+  write \(\phi_{t}\) for the functional obtained by first
+  translating every leg by \(t\) and then applying \(\phi\).
+  Show that this gives another ordinary real spectral line.
+  Deduce that \eqref{eq:cell} bounds the sum
+  \(\sum_i\phi_{t_i}(D_i)\) for arbitrary translations
+  \(t_i\in\R\) on this one line.
+\end{problem}
+% End problem: E4ZY
+
+\section{The length left for connections}\label{sec:length}
+
+To prove \eqref{eq:rail} we must add the lengths of the connecting
+wires to \eqref{eq:cell}.  How much of the distance between the
+terminals do those wires cover?
+
+Write \(\Lambda_0:=4q_{\mathrm{row}}\).  For the estimate place the row
+and column factors at \(-\Lambda_0,\Lambda_0\) on the ordinary line.
+By Problem~\ref{pr:rank} the matrix value there is \(\Lambda_0\) times
+its value at \(-1,1\).  In each row give the cell \(i\) at
+position \(j\), counting from one, the center
+\[
+  t_i:=3\bigl(j-(q_{\mathrm{row}}+1)/2\bigr).
+\]
+Place every table already in the cell except the current parents
+at \(t_i\).  Only this step's catalyst pairs count as insertions.
+Place \(D_i\) as in Problem~\ref{pr:translate},
+with parent arguments at \(t_i\) and catalyst pairs at
+\(t_i-1,t_i+1\).
+
+\begin{example}\label{eg:length}
+  On rail \(2\) of Example~\ref{eg:chain} the positions from
+  \(-16\) to \(16\) are
+  \[
+    -16,\quad (-5.5,-3.5),\quad(-1.5,-1.5),\quad
+    (3.5,5.5),\quad16 .
+  \]
+  The connecting lengths are \(10.5,2,5,10.5\), totaling \(28\).
+  The missing \(4\) is the combined length of two catalyst pairs.
+\end{example}
+
+\begin{problem}\label{pr:length}
+  Check that all pairs lie between the terminals and consecutive
+  pairs are separated by at least one.  If a rail receives
+  \(n_{\mathrm{cat}}\) catalyst pairs, show that the connecting
+  wires on it have total length \(2\Lambda_0-2n_{\mathrm{cat}}\).
+  Deduce that the sum over all rails is exactly
+  \(2\Lambda_0N_1-2r_cm_cN_c\).
+\end{problem}
+% End problem: E522
+
+\begin{problem}\label{pr:contract}
+  Take the tensor product of the remaining old tables, the \(D_i\)
+  and the connecting wires, grouping by point.  Here a connecting
+  wire has one leg at each argument it joins, or one at the argument
+  and one at the terminal for an exterior pin.
+  At each join use the pairing
+  \[
+    \R^2\otimes\R^2\longrightarrow\R,\qquad
+    e_u\otimes e_{u'}\longmapsto\mathbf{1}_{u=u'}.
+  \]
+  Show that local maps give the real coefficient tensor of \(B\)
+  at the terminals, using the word basis isomorphism
+  \((\R^2)^{\otimes N_1}\to\R^{\{0,1\}^{N_1}}\),
+  \(\bigotimes_j e_{x_j}\mapsto e_x\), at each end.
+  Account for the setting \(s\) and for coincident centers of
+  different rows.
+\end{problem}
+% End problem: E523
+
+\begin{problem}\label{pr:cancel}
+  Assuming \eqref{eq:cell}, use
+  monotonicity under the maps in Problem~\ref{pr:contract} to show that
+  \[
+    \Lambda_0\nu(B)\le
+    \bigl(2\Lambda_0N_1-2r_cm_cN_c\bigr)
+    +\bigl(2r_cm_cN_c-\Delta\bigr).
+  \]
+  Deduce \eqref{eq:rail}.
+\end{problem}
+% End problem: E524
+
+The unique extension in Problem~\ref{pr:preserve} and the
+cancellation in Problem~\ref{pr:cancel} give the following theorem.
+\begin{theorem}\label{thm:rail}
+  With the cells of Definition~\ref{b12-def:cell} and \eqref{eq:room},
+  each cell's reserved identities can be inserted in series on
+  distinct rails of other cells in its row, in cell order.  The
+  new joins can be chosen by the same rule in every row, using
+  only cell positions and local rail and pair numbers, so that
+  the following hold.
+  \begin{enumerate}
+  \item[(i)] The matrix at every setting is unchanged.
+  \item[(ii)] Keep these joins and substitute any tables \(D_i\)
+    satisfying \eqref{eq:cell} for some \(\Delta>0\) and every
+    independent choice of ordinary real spectral lines \(\phi_i\).
+    Then the resulting matrix \(B\) satisfies \eqref{eq:rail}
+    at every setting.
+  \end{enumerate}
+\end{theorem}
+
+\begin{problem}\label{pr:test}
+  In Example~\ref{eg:chain} make the replacement in
+  Example~\ref{eg:four} only in cell \(1\), on rail \(2\).
+  Leave all other products unchanged.  Verify
+  \eqref{eq:cell} with \(\Delta=2\).  Show that \(B\) has rank
+  \(8\) and that \eqref{eq:rail} reads \(96\le126\).
+\end{problem}
+% End problem: E526
+
+The loss in dividing by \(4q_{\mathrm{row}}\) matters when the row
+length grows.  At step \(\ell\) of Chapter~\ref{b12-chap} the
+parents have \(U_{\ell}^{\mathrm{par}}=r_cm_cR_{\ell}\) input data
+bits in all \eqref{b12-eq:parents}.  Under square exclusion,
+Lemma~\ref{b18-lem:layer}(i) gives \eqref{eq:cell} for every
+unweighted product set aside there, with
+\(\Delta=U_{\ell}^{\mathrm{par}}/(2M_{\mathrm{r}})\).
+
+\begin{problem}\label{pr:gap}
+  Choose \(M_{\mathrm{r}},C_{\mathrm{row}}\ge1\) once for all
+  sizes, steps, networks and settings.  In Theorem~\ref{thm:rail}(ii)
+  suppose \(\Delta=U_{\ell}^{\mathrm{par}}/(2M_{\mathrm{r}})\) and
+  \(q_{\mathrm{row}}\le C_{\mathrm{row}}U_{\ell}^{\mathrm{par}}/N_1\).
+  Deduce that for every integer \(j\),
+  \[
+    \nu(2^j B)\le (2-\delta_0)N_1,\qquad
+    \delta_0:=1/(8M_{\mathrm{r}}C_{\mathrm{row}}).
+  \]
+\end{problem}
+% End problem: E527
+
+\begin{leanremark}
+  In \cite{OL}, given a
+  \leansrc{OAI/NumberTheory/Transcendence/Schanuel/TensorPrice/Basic.lean}{81}{\nolinkurl{Price}}
+  on a set of sites over a field,
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/TensorRate/Hull.lean}{130}{\nolinkurl{Crossing.hull}}
+  gives a map of the sites into a complete \(\mathrm{CAT}(0)\)
+  space with a price whose wire distance is the metric and whose
+  pullback is the given price.  When the original wire distance
+  is a metric this map is an isometric embedding, as in
+  Problem~\ref{pr:extend}.  For real coefficients compare the values
+  in bits on nonzero tensors.  At the zero tensor the price uses
+  \(0\) as a placeholder, whereas \(\phi(0)=-\infty\).
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall the insertion and rank bound (Theorem~\ref{thm:rail}).
+Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-rail-length}
+  \emph{Reconstruct.}  Outline the proof of Theorem~\ref{thm:rail}.
+  You may look up its statement and Definitions~\ref{b12-def:cell}, \ref{def:cell}
+  and~\ref{def:line}.  Given an ordinary real spectral line, why
+  is the guaranteed saving \(\Delta\) in the scaled bound
+  \eqref{eq:rail} and \(\Delta/(4q_{\mathrm{row}})\) in \(\nu(B)\)?
+\end{problem}
+% End problem: E529
+
+\begin{problem}\label{pr:back-rail-order}
+  \emph{Vary it.}  With terminals at \(-16,16\), take the list
+  \[
+    (3.5,5.5),\quad(-1.5,-1.5),\quad(-5.5,-3.5)
+  \]
+  on one rail.  The middle pair consists of the old pins and the
+  other two are catalyst pairs.  Show that insertion
+  still preserves the matrix but the connecting length becomes
+  \(50\) instead of \(28\) in increasing cell order.  Which step
+  in the rank bound fails?
+\end{problem}
+% End problem: E52A
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:insert}}
+\begin{description}
+\item[\ref{pr:select}] Cyclic order, then rail number.
+\item[\ref{pr:preserve}] Start at the two exterior pins separately.
+\item[\ref{pr:count}] Count gaps in each list.
+\end{description}
+
+\subsection*{\S\ref{sec:line}}
+\begin{description}
+\item[\ref{pr:extend}] Rescale the logarithm on each finite set.
+\item[\ref{pr:limit}] Distances on a tail and restriction to a subset.
+\item[\ref{pr:rank}] Direct sums of units and nonzero minors.
+\item[\ref{pr:translate}] Relabel each finite set by an isometry.
+\end{description}
+
+\subsection*{\S\ref{sec:length}}
+\begin{description}
+\item[\ref{pr:length}] Telescope in increasing order.
+\item[\ref{pr:contract}] Coordinate functionals and products of pairings.
+\item[\ref{pr:cancel}] Additivity and the two-point formula.
+\item[\ref{pr:test}] The rows of the permutation matrix that survive.
+\item[\ref{pr:gap}] Divide by \(4q_{\mathrm{row}}\).
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-rail-length}] Order the pairs, place the cells,
+  then subtract the lengths already counted.
+\item[\ref{pr:back-rail-order}] Follow the bits from the ends, then
+  sum absolute distances across the reversed steps.
+\end{description}
+
+\begin{thebibliography}{99}
+\bibitem[OL]{OL} OpenAI, Lean formalization accompanying \emph{The extended Riemann hypothesis for Dedekind zeta functions}, \url{https://github.com/openai/math/tree/0a7d702/lean}.
+\bibitem[Tensor]{Tensor} OpenAI, \emph{Arithmetic tensor geometry}, preprint, 11~December 2026 edition, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\end{thebibliography}

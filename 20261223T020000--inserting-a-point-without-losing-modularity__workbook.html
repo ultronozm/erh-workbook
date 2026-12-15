@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net 'sha256-3skhaJz2nqgbShWRwsWS+ltl9pDpI350gpNfjknxuuI=' 'sha256-9ToPw/LJWfmwj5ivsVLrWjA3mK49f5uqrrCj/Rl3bzQ=' 'sha256-gQ3dwY3Sva6mUAsb8wGs8YnWmjfZRFnhJGWbdB3dg+M=' 'sha256-kP9DDJY0YzN2VDZMxY/2eXFMzPAiy/STzAKQZ7MwIgI='; connect-src 'self' https://api.anthropic.com https://api.openai.com; style-src 'self' 'unsafe-inline'; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src https://giscus.app">
+<meta name="color-scheme" content="light dark">
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Inserting a point without losing modularity</title>
+  <link rel="stylesheet" href="tex.css">
+<style>
+      .my-links-container {
+        position: absolute;
+        top: 0;
+        right: 0;
+        padding-right: 20px;
+        padding-top: 10px;
+      }
+      .my-link {
+        margin-left: 10px;
+      }
+      .my-links-container-2 { /* new CSS class for the second row */
+        position: absolute;
+        top: 40px; /* adjust this value based on the height of your links */
+        right: 0;
+        padding-right: 20px;
+      }
+      .my-link-2 {
+        margin-left: 10px;
+      }
+
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <script>window.MathJax = {tex: {macros: {"leansrc":["\\href{https://github.com/openai/math/blob/0a7d702/lean/#1\\#L#2}{#3}",3],"leanfile":["\\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}",2],"Q":"\\mathbb{Q}","Z":"\\mathbb{Z}","R":"\\mathbb{R}","GHZ":"\\mathrm{GHZ}","CAT":"\\operatorname{CAT}","Mle":"\\preceq_{\\mathrm{M}}","U":"\\mathfrak{U}"}}};</script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml-full.js" integrity="sha384-NR8saakDju74wZ6sprPPhEoWbaP3iVtXVJH12mRSiaIgxMdi33mOQj8bnF2WxzY3" crossorigin="anonymous"></script>
+<meta name="tex-site:source" content="20261223T020000--inserting-a-point-without-losing-modularity__workbook.tex">
+<style>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+.proof .toggle-proof { cursor: pointer; }
+.proof.folded > :not(:first-child),
+.proof.folded > p:first-child > .proof-rest { display: none; }
+.proof.folded .toggle-proof::after { content: " (...)"; }
+</style>
+<script src="leanremark.js" defer></script>
+<meta name="workbook-chapter" content="89">
+<meta name="tex-site:chapter" content="89">
+<script type="application/json" id="tex-site-config">{"site":{"id":"erh-workbook","title":"ERH via exercises"},"modules":{"chapters":{"book":{"output":"erh-via-exercises.pdf","frontLinks":[],"siteUrl":"https://ultronozm.github.io/erh-workbook/","linkPrefix":" · "}},"comments":{"transport":"iframe","repo":"ultronozm/erh-workbook","repoId":"R_kgDOWSNxAA","category":"Announcements","categoryId":"DIC_kwDOWSNxAM4DNeLF","mapping":"pathname","strict":"0","reactionsEnabled":"1","emitMetadata":"0","inputPosition":"bottom","theme":"preferred_color_scheme","lang":"en"},"exercises":{"documents":["*__workbook.tex"],"environments":["problem"],"readingCards":{"exclude":["*--overview__workbook.tex"]},"hints":{"exclude":["*--overview__workbook.tex"]},"feedback":{"providers":["anthropic","openai"],"preamble":"ERH via exercises teaches OpenAI's proof of the extended Riemann hypothesis for Dedekind zeta functions. The reader is working through the exercises.","instruction":"Act as a referee for this solution, reading as a research mathematician reads a colleague's proof. Standard facts, and results that the reader cites by name or by formula, may be used without proof; do not ask for routine details that a competent reader supplies at once. First say in one line whether the argument is correct, correct with a gap, or wrong. If there is a genuine error, or a gap that is not routine to fill, identify the first one: quote the step, say what is missing, and, if it helps, give a one-line hint. Do not write out the proof or the computation. Mention minor points only if they are actual mistakes, at most two, one line each. Do not restate the solution, do not praise, do not pad; the review is at most about 120 words. If the solution is correct, say so in one line and stop. Write mathematics in standard LaTeX, expanding the sheet's own macros (for example \\mathbb{Q} for \\Q)."},"indexLinks":"chapters","reviewLabels":["pr:back-*"],"reviewName":"Looking back","shared":{"repo":"ultronozm/erh-workbook","repoId":"R_kgDOWSNxAA","category":"Solutions","categoryId":"DIC_kwDOWSNxAM4DNeca"}},"reference-previews":{"documents":["*__workbook.tex"]},"stable-tags":{"registry":"tags.tsv","firstTag":"E222","environments":["problem","theorem","proposition","lemma","definition"],"introductionFile":"tags-introduction.html.inc","listModules":["reference-previews"],"stylesheet":"site-theme.css"}}}</script>
+<link rel="stylesheet" href="tex-site/comments/comments.css">
+<script src="tex-site/comments/comments.js" defer></script>
+<link rel="stylesheet" href="tex-site/exercises/exercises.css">
+<script src="tex-site/exercises/exercises.js" defer></script>
+<link rel="stylesheet" href="tex-site/reference-previews/reference-preview.css">
+<script src="tex-site/reference-previews/reference-preview.js" defer></script>
+<link rel="stylesheet" href="tex-site/stable-tags/stable-tags.css">
+<link rel="alternate" type="text/plain" href="20261223T020000--inserting-a-point-without-losing-modularity__workbook.txt">
+<link rel="stylesheet" href="tex-site/search/backlinks.css" data-tex-site-backlinks>
+<link rel="stylesheet" href="site-theme.css">
+</head>
+<body>
+    <div class="my-links-container">
+2026-12-15 05:50:54
+      <a href="20261223T020000--inserting-a-point-without-losing-modularity__workbook.tex" class="my-link">tex</a>
+      <a href="20261223T020000--inserting-a-point-without-losing-modularity__workbook.pdf" class="my-link">pdf</a>
+      <a href="https://github.com/ultronozm/erh-workbook/commits/main/20261223T020000--inserting-a-point-without-losing-modularity__workbook.tex" class="my-link">history</a>
+
+      <a href="." class="my-link">home</a>
+    </div>
+<header id="title-block-header">
+<h1 class="title" data-workbook-navigation>Inserting a point without losing modularity <a class="stable-tag" href="tag/E4MM.html" title="Stable tag: cite as Tag E4MM">Tag E4MM</a></h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#sec:prescribe" id="toc-sec:prescribe">§89.1. Prescribing two distances</a></li>
+<li><a href="#sec:remove" id="toc-sec:remove">§89.2. Removing the new point</a></li>
+<li><a href="#sec:segments" id="toc-sec:segments">§89.3. Segments and limits</a></li>
+<li><a href="#sec:rectangle" id="toc-sec:rectangle">§89.4. Filling a rectangle</a></li>
+<li><a href="#sec:square" id="toc-sec:square">§89.5. From four points to a plane</a></li>
+<li><a href="#sec:back" id="toc-sec:back">§89.6. Looking back</a></li>
+<li><a href="#hints" id="toc-hints">Hints</a>
+<ul>
+<li><a href="#secprescribe" id="toc-secprescribe">§89.1</a></li>
+<li><a href="#secremove" id="toc-secremove">§89.2</a></li>
+<li><a href="#secrectangle" id="toc-secrectangle">§89.4</a></li>
+<li><a href="#secsquare" id="toc-secsquare">§89.5</a></li>
+<li><a href="#secback" id="toc-secback">§89.6</a></li>
+</ul></li>
+</ul>
+</nav>
+<p><span id="chap" data-label="chap"></span></p>
+<h4 id="prerequisites." data-workbook-navigation>Prerequisites.</h4>
+<p>Tensors over a set (Chapter <a href="20261215T015000--tensors-over-a-set__workbook.html#chap" data-reference-type="ref" data-reference="ts-chap">2</a>), spectral spaces and their limits (Chapter <a href="20261221T010000--spectral-spaces-and-their-limits__workbook.html#chap" data-reference-type="ref" data-reference="e1-chap">64</a>), segments and squared distances (Chapters <a href="20261221T050000--geodesic-extension__workbook.html#chap" data-reference-type="ref" data-reference="e5-chap">68</a> and <a href="20261221T060000--sectors-and-the-squared-distance-inequality__workbook.html#chap" data-reference-type="ref" data-reference="e6-chap">69</a>), and midpoint insertion in Chapter <a href="20261222T130000--a-minimal-plane-over-the-chosen-field__workbook.html#chap" data-reference-type="ref" data-reference="f13-chap">85</a>. For modular spectral spaces over <span class="math inline">\(\mathbb{Q}\)</span> (Definition <a href="20261223T010000--a-plane-or-a-short-approximation-to-the-identity__workbook.html#def:space" data-reference-type="ref" data-reference="g1-def:space">88.1.2</a>) we write <span class="math inline">\(p:=(\log 2)b\)</span> for the value in natural units when <span class="math inline">\(b\)</span> is the value in bits (see after Definition <a href="20261221T010000--spectral-spaces-and-their-limits__workbook.html#def:space" data-reference-type="ref" data-reference="e1-def:space">64.1.1</a>). Write <span class="math inline">\(\lg:=\log_2\)</span> and <span class="math inline">\(\log 0:=-\infty\)</span>. As the power <span class="math inline">\(n\)</span> grows, the arrays, accuracy <span class="math inline">\(c\)</span> and copy exponent <span class="math inline">\(\epsilon\)</span> are fixed.</p>
+<p>A <em>modular line</em> or <em>modular plane</em> is a modular spectral space on all of <span class="math inline">\(\mathbb{R}\)</span> or <span class="math inline">\(\mathbb{R}^2\)</span>, respectively, with Euclidean distance. For <span class="math inline">\(Q:=\{0,1\}^2\)</span> and any <span class="math inline">\(x:Q\to X\)</span> in a metric space <span class="math inline">\((X,d)\)</span>, write <span class="math inline">\(x_u:=x(u)\)</span> and <span class="math display">\[\Delta(x):=\max_{u,v\in Q}\bigl\lvert d(x_u,x_v)-\lvert u-v\rvert\bigr\rvert .\]</span> The reduction in Chapter <a href="20261223T010000--a-plane-or-a-short-approximation-to-the-identity__workbook.html#chap" data-reference-type="ref" data-reference="g1-chap">88</a> needs a modular line and, if there is no modular plane, a uniform positive lower bound on <span class="math inline">\(\Delta(x)\)</span> (Theorem <a href="20261223T010000--a-plane-or-a-short-approximation-to-the-identity__workbook.html#thm:square" data-reference-type="ref" data-reference="g1-thm:square">88.2.1</a>). Does <span class="math inline">\(\Delta(x_j)\to0\)</span> for maps <span class="math inline">\(x_j:Q\to X_j\)</span> in modular spectral spaces force a modular plane? We shall fill the limiting square by segments and enlarge it about its center. For this we must insert points without changing any old tensor value or losing modularity. The insertion argument is that of Chapter <a href="20261222T130000--a-minimal-plane-over-the-chosen-field__workbook.html#chap" data-reference-type="ref" data-reference="f13-chap">85</a> with dyadic comparison <span class="math inline">\(\preceq_{\mathrm{M}}\)</span> (Definition <a href="20261222T130000--a-minimal-plane-over-the-chosen-field__workbook.html#def:dyadic" data-reference-type="ref" data-reference="f13-def:dyadic">85.1.1</a>) in place of the blocked comparison <span class="math inline">\(\preceq\)</span>. Two points are new. Both error bounds must survive the summation at the new point, and the maps must have height <span class="math inline">\(O(n)\)</span> (Problems <a href="#pr:accuracy" data-reference-type="ref" data-reference="pr:accuracy">89.2.1</a> and <a href="#pr:height" data-reference-type="ref" data-reference="pr:height">89.2.4</a>).</p>
+<h1 id="sec:prescribe">§89.1. Prescribing two distances <a class="stable-tag" href="tag/E4MN.html" title="Stable tag: cite as Tag E4MN">Tag E4MN</a></h1>
+<p>To insert a point we prescribe its distances to two old points.</p>
+<p>On any finite <span class="math inline">\(S\)</span> of at least two points, pad rational <span class="math inline">\(S\)</span>-tensors by <span class="math inline">\(1\in\mathbb{Q}\)</span> at missing points. Products and powers use the regrouping <span class="math inline">\(\bigotimes_i(\bigotimes_{x\in S}V_{ix})\to
+\bigotimes_{x\in S}(\bigotimes_i V_{ix})\)</span> for spaces <span class="math inline">\(V_{ix}\)</span> at <span class="math inline">\(x\)</span> in factor <span class="math inline">\(i\)</span> (Definition <a href="20261215T015000--tensors-over-a-set__workbook.html#def:tensor-product" data-reference-type="ref" data-reference="ts-def:tensor-product">2.1.3</a>). For integers <span class="math inline">\(r\ge1\)</span> write <span class="math inline">\(rT\)</span> for the direct sum on <span class="math inline">\(S\)</span> of <span class="math inline">\(r\)</span> copies, with separate blocks at every point. An <em>array</em> gives the coefficients after padding in chosen bases, using product and summand bases for products and sums. For distinct <span class="math inline">\(a,b\in S\)</span> the <em>binary wire</em> <span class="math inline">\(D_{ab}:=\mathrm{GHZ}_{\{a,b\}}(2)\)</span> has element <span class="math inline">\(\sum_{i=0}^1 e_i\otimes e_i\)</span> in <span class="math inline">\(\mathbb{Q}^2\otimes\mathbb{Q}^2\)</span> on the pair, with basis indexed by <span class="math inline">\(0,1\)</span>. Pad it to <span class="math inline">\(S\)</span> (Definition <a href="20261215T015000--tensors-over-a-set__workbook.html#def:directsum" data-reference-type="ref" data-reference="ts-def:directsum">2.1.6</a>).</p>
+<p>Let <span class="math inline">\(B\)</span> be finite with <span class="math inline">\(\lvert B\rvert\ge2\)</span>. A <em>spectral point</em> on <span class="math inline">\(B\)</span> is a function <span class="math inline">\(\chi\)</span> from rational <span class="math inline">\(B\)</span>-tensors to <span class="math inline">\(\mathbb{R}_{\ge0}\)</span> preserving zero, unit, product and direct sum on <span class="math inline">\(B\)</span>, monotone under restriction by one linear map per point (Definitions <a href="20261215T015000--tensors-over-a-set__workbook.html#def:restriction" data-reference-type="ref" data-reference="ts-def:restriction">2.1.2</a> and <a href="20261220T030000--copying-a-common-label__workbook.html#def:spectrum" data-reference-type="ref" data-reference="cl-def:spectrum">57.2.1</a>). For every spectral point <span class="math inline">\(\chi\)</span>, Problem <a href="20261220T030000--copying-a-common-label__workbook.html#pr:bounds" data-reference-type="ref" data-reference="cl-pr:bounds">57.2.2</a> gives <span class="math display">\[1\le\chi(T)\qquad(T\ne0).\]</span></p>
+<p>A spectral point is <em>modular</em> if it is monotone for <span class="math inline">\(\preceq_{\mathrm{M}}\)</span> on dyadic <span class="math inline">\(B\)</span>-arrays (Definition <a href="20261223T010000--a-plane-or-a-short-approximation-to-the-identity__workbook.html#def:dyadic" data-reference-type="ref" data-reference="g1-def:dyadic">88.1.1</a>).</p>
+<p>We use the following input proved in Chapter <a href="20261223T030000--comparison-at-every-large-power__workbook.html#chap" data-reference-type="ref" data-reference="g3-chap">90</a> <span class="citation" data-cites="Tensor">[<a href="#ref-Tensor">Tensor</a>, Proposition 3.1, Lemma 5.2 and the paragraph after it, Lemma 5.3]</span>.</p>
+<div id="thm:comparison" class="theorem" data-tex-kind="theorem" data-tex-number="89.1.1"><a class="stable-tag" href="tag/E4MP.html" title="Stable tag: cite as Tag E4MP">Tag E4MP</a>
+<p><strong>Theorem 89.1.1</strong>. <em>On every finite <span class="math inline">\(B\)</span> of size at least two the modular points form a nonempty compact set for pointwise convergence. On two points matrix rank is modular. For dyadic <span class="math inline">\(B\)</span>-arrays <span class="math inline">\(U,V\)</span>, <span class="math display">\[U\preceq_{\mathrm{M}}V\quad\Longleftrightarrow\quad
+    \chi(U)\le\chi(V)\quad\text{for every modular point }\chi\text{ on }B.\]</span> For a map <span class="math inline">\(x:B\to C\)</span> to a finite set of size at least two, <span class="math inline">\(U\preceq_{\mathrm{M}}V\)</span> implies <span class="math inline">\(x_*U\preceq_{\mathrm{M}}x_*V\)</span> after grouping at equal images and padding to <span class="math inline">\(C\)</span> (Definition <a href="20261215T015000--tensors-over-a-set__workbook.html#def:pushforward" data-reference-type="ref" data-reference="ts-def:pushforward">2.1.4</a>).</em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:back-dyadic-insertion">Problem 89.6.1</a></div><!-- used-in:end -->
+</div>
+<p>Let <span class="math inline">\(\chi_0\)</span> be modular on <span class="math inline">\(B\)</span>, <span class="math inline">\(a,b\in B\)</span> distinct with <span class="math inline">\(\theta:=\chi_0(D_{ab})&gt;1\)</span>, and <span class="math inline">\(0\le t\le1\)</span>. At scale one the distance is <span class="math inline">\(d:=\lg\theta\)</span> (Theorem <a href="20261221T010000--spectral-spaces-and-their-limits__workbook.html#thm:quotient" data-reference-type="ref" data-reference="e1-thm:quotient">64.2.1</a>). Write <span class="math inline">\(B&#39;:=B\sqcup\{z\}\)</span> and <span class="math inline">\(\iota\)</span> for padding at <span class="math inline">\(z\)</span>. Take <span class="math inline">\(S=B&#39;\)</span> for the following comparison. Since <span class="math inline">\(\lg(\theta^t)=td\)</span> and <span class="math inline">\(\lg(\theta^{1-t})=(1-t)d\)</span>, we vary Definition <a href="20261222T130000--a-minimal-plane-over-the-chosen-field__workbook.html#def:tests" data-reference-type="ref" data-reference="f13-def:tests">85.2.1</a> as follows.</p>
+<div id="def:tests" class="definition" data-tex-kind="definition" data-tex-number="89.1.1"><a class="stable-tag" href="tag/E4MQ.html" title="Stable tag: cite as Tag E4MQ">Tag E4MQ</a>
+<p><strong>Definition 89.1.1</strong>. The <em>tests</em> and their prescribed values are <span class="math display">\[f(\iota A):=\chi_0(A),\qquad
+    f(D_{az}):=\theta^t,\qquad f(D_{bz}):=\theta^{1-t},\]</span> where <span class="math inline">\(A\)</span> runs through nonzero integer arrays on <span class="math inline">\(B\)</span>. A <em>realization</em> is a spectral point <span class="math inline">\(\psi\)</span> on <span class="math inline">\(B&#39;\)</span> with <span class="math inline">\(\psi(A)=f(A)\)</span> for every test <span class="math inline">\(A\)</span>. For finite formal products of tests write <span class="math inline">\(f(\prod_j A_j^{m_j}):=\prod_j f(A_j)^{m_j}\)</span> for integers <span class="math inline">\(m_j\ge0\)</span>. In arrays the same product denotes the regrouped tensor product, with empty product the unit.</p>
+</div>
+<div id="eg:third" class="example" data-tex-kind="example" data-tex-number="89.1.1">
+<p><strong>Example 89.1.1</strong>. For matrix rank on <span class="math inline">\(\{a,b\}\)</span> and <span class="math inline">\(t=1/3\)</span>, the prescriptions <span class="math inline">\(2^{1/3},2^{2/3}\)</span> give wire lengths <span class="math inline">\(1/3,2/3\)</span>.</p>
+</div>
+<p>Every realization satisfies <span class="math inline">\(\psi(\iota A)=\chi_0(A)\)</span> for every <span class="math inline">\(B\)</span>-tensor <span class="math inline">\(A\)</span>. For nonzero arrays we can clear denominators by an invertible scalar at one point, and both spectral points vanish at zero. Suppose there is no modular realization. What comparison follows?</p>
+<div id="pr:failure" class="problem" data-tex-kind="problem" data-tex-number="89.1.1" data-progress-ids="[&quot;E4MR&quot;,&quot;20261223T020000--inserting-a-point-without-losing-modularity__workbook.tex#pr:failure&quot;]"><a class="stable-tag" href="tag/E4MR.html" title="Stable tag: cite as Tag E4MR">Tag E4MR</a>
+<p><strong>Problem 89.1.1</strong>. As in Problem <a href="20261222T130000--a-minimal-plane-over-the-chosen-field__workbook.html#pr:tests" data-reference-type="ref" data-reference="f13-pr:tests">85.2.2</a>, find distinct tests <span class="math inline">\(A_1,\ldots,A_s\)</span>, including both new wires, and <span class="math inline">\(\sigma&gt;0\)</span> such that at every modular point <span class="math inline">\(\psi\)</span> on <span class="math inline">\(B&#39;\)</span> some <span class="math inline">\(\psi(A_j)/f(A_j)\)</span> or its reciprocal exceeds <span class="math inline">\(1+\sigma\)</span>.</p>
+</div>
+<p>Choose an integer <span class="math inline">\(m\ge1\)</span> with <span class="math inline">\((1+\sigma)^m&gt;8s\)</span>. Write <span class="math inline">\(T:=\prod_{j=1}^s A_j^m\)</span> and form <span class="math inline">\(T_1,\ldots,T_{2s}\)</span> by changing one exponent to <span class="math inline">\(0\)</span> or <span class="math inline">\(2m\)</span>, once per choice.</p>
+<div id="pr:multiplicities" class="problem" data-tex-kind="problem" data-tex-number="89.1.2" data-progress-ids="[&quot;E4MS&quot;,&quot;20261223T020000--inserting-a-point-without-losing-modularity__workbook.tex#pr:multiplicities&quot;]"><a class="stable-tag" href="tag/E4MS.html" title="Stable tag: cite as Tag E4MS">Tag E4MS</a>
+<p><strong>Problem 89.1.2</strong>. Adapt Problems <a href="20261222T130000--a-minimal-plane-over-the-chosen-field__workbook.html#pr:variants" data-reference-type="ref" data-reference="f13-pr:variants">85.2.3</a> and <a href="20261222T130000--a-minimal-plane-over-the-chosen-field__workbook.html#pr:compare" data-reference-type="ref" data-reference="f13-pr:compare">85.2.4</a> to find positive integers <span class="math inline">\(r,r_i\)</span> such that, writing <span class="math inline">\(U:=rT,\ V:=\bigoplus_{B&#39;}(r_iT_i)_{i=1}^{2s}\)</span>, we have <span id="eq:failed" class="math display">\[\begin{equation}
+\label{eq:failed}\tag{89.1.1}
+    U\preceq_{\mathrm{M}}V,\qquad \frac{1}{8s}&lt;\frac{r_i f(T_i)}{r f(T)}&lt;\frac{1}{4s}
+    \quad(1\le i\le2s).
+\end{equation}\]</span></p>
+</div>
+<h1 id="sec:remove">§89.2. Removing the new point <a class="stable-tag" href="tag/E4MT.html" title="Stable tag: cite as Tag E4MT">Tag E4MT</a></h1>
+<p>To contradict modularity of <span class="math inline">\(\chi_0\)</span>, how can we turn <a href="#eq:failed" data-reference-type="eqref" data-reference="eq:failed">(89.1.1)</a> into a comparison on <span class="math inline">\(B\)</span>? In <span class="math inline">\(T\)</span> equal wire counts allow the identity pairing at <span class="math inline">\(z\)</span> without rounding the prescribed length. For a formal product <span class="math inline">\(R\)</span> of tests write <span class="math inline">\(A\)</span> for the product of its old arrays, possibly the unit, and <span class="math inline">\(u,v\)</span> for the counts of <span class="math inline">\(D_{az},D_{bz}\)</span>. Replace these wires by wires of at least the prescribed total length, rounding up only once. <span class="math display">\[(\iota A)D_{az}^u D_{bz}^v
+  \quad\longmapsto\quad
+  \widehat{R}:=A D_{ab}^{k(u,v)},\qquad
+  k(u,v):=\lceil tu+(1-t)v\rceil .\]</span> Take <span class="math inline">\(S=B\)</span> for the resulting sums <span class="math inline">\(\widehat{U},\widehat{V}\)</span>. Use the word basis isomorphism <span class="math inline">\((\mathbb{Q}^2)^{\otimes u}\to\mathbb{Q}^{2^u}\)</span> in lexicographic order, including the empty word, and, for any space <span class="math inline">\(E\)</span>, the unit map <span class="math inline">\(E\otimes\mathbb{Q}\to E,\ x\otimes c\mapsto cx\)</span>.</p>
+<div id="eg:round" class="example" data-tex-kind="example" data-tex-number="89.2.1">
+<p><strong>Example 89.2.1</strong>. For <span class="math inline">\(t=1/3\)</span>, counts <span class="math inline">\((2,1)\)</span> give prescribed length <span class="math inline">\(4d/3\)</span>, rounded up to <span class="math inline">\(2d\)</span>. Counts <span class="math inline">\((2,2)\)</span> give <span class="math inline">\(2d\)</span> exactly. For <span class="math inline">\(D_{az}^2D_{bz}^2\)</span> alone, pairing the two-bit indices at <span class="math inline">\(z\)</span> by equality leaves the identity matrix of size four at <span class="math inline">\(a,b\)</span>.</p>
+</div>
+<p>At <span class="math inline">\(z\)</span> in <span class="math inline">\(U\)</span> index the basis by a copy <span class="math inline">\(\ell\)</span> and <span class="math inline">\(m\)</span>-bit strings <span class="math inline">\(i,j\)</span>. The form <span class="math display">\[\lambda:\bigoplus_{\ell=1}^r(\mathbb{Q}^{2^m}\otimes\mathbb{Q}^{2^m})\longrightarrow\mathbb{Q},
+  \qquad e_{\ell,i,j}\longmapsto\mathbf{1}_{i=j}\]</span> takes <span class="math inline">\(U\)</span> to <span class="math inline">\(\widehat{U}\)</span> up to regrouping, retaining the copy index at each old point (Problem <a href="20261222T130000--a-minimal-plane-over-the-chosen-field__workbook.html#pr:pair" data-reference-type="ref" data-reference="f13-pr:pair">85.3.1</a>). Thus <span class="math inline">\(\lambda^{\otimes n}\)</span> sums <span class="math inline">\((r2^m)^n\)</span> entries per output entry.</p>
+<div id="pr:accuracy" class="problem" data-tex-kind="problem" data-tex-number="89.2.1" data-progress-ids="[&quot;E4MU&quot;,&quot;20261223T020000--inserting-a-point-without-losing-modularity__workbook.tex#pr:accuracy&quot;]"><a class="stable-tag" href="tag/E4MU.html" title="Stable tag: cite as Tag E4MU">Tag E4MU</a>
+<p><strong>Problem 89.2.1</strong>. For accuracy <span class="math inline">\(c\)</span> and rate <span class="math inline">\(\epsilon\)</span> in the comparison of <span class="math inline">\(\widehat{U},\widehat{V}\)</span>, take <span class="math inline">\(U^n=P_n+G_n+L_n\)</span> in Definition <a href="20261222T130000--a-minimal-plane-over-the-chosen-field__workbook.html#def:dyadic" data-reference-type="ref" data-reference="f13-def:dyadic">85.1.1</a> at accuracy <span class="math inline">\(c+m+\lceil\lg r\rceil\)</span> and the same <span class="math inline">\(\epsilon\)</span>. Check both error bounds at accuracy <span class="math inline">\(c\)</span> after applying <span class="math inline">\(\lambda^{\otimes n}\)</span>.</p>
+</div>
+<p>Index the summands of <span class="math inline">\(V\)</span> by <span class="math inline">\(J:=\{(i,k):1\le i\le2s,\ 1\le k\le r_i\}\)</span>. At each point write <span class="math inline">\(E_{(i,k)}\)</span> for the space of copy <span class="math inline">\(k\)</span> of <span class="math inline">\(T_i\)</span>. Write <span class="math inline">\(R_n\)</span> for the number of outer copies of <span class="math inline">\(V^n\)</span> used to obtain <span class="math inline">\(P_n\)</span>. In each copy use the distributive isomorphism <span class="math display">\[\Bigl(\bigoplus_{\alpha\in J}E_{\alpha}\Bigr)^{\otimes n}
+  \longrightarrow
+  \bigoplus_{(\alpha_1,\ldots,\alpha_n)\in J^n}\bigotimes_{j=1}^n E_{\alpha_j}.\]</span> A <em>word</em> is an element of <span class="math inline">\(J^n\)</span>. For instance, <span class="math inline">\(((1,1),(2,1))\)</span> selects the first copy of <span class="math inline">\(T_1\)</span> and then the first copy of <span class="math inline">\(T_2\)</span>. By construction only entries with the same word at all points can be nonzero.</p>
+<div id="pr:pull" class="problem" data-tex-kind="problem" data-tex-number="89.2.2" data-progress-ids="[&quot;E4MV&quot;,&quot;20261223T020000--inserting-a-point-without-losing-modularity__workbook.tex#pr:pull&quot;]"><a class="stable-tag" href="tag/E4MV.html" title="Stable tag: cite as Tag E4MV">Tag E4MV</a>
+<p><strong>Problem 89.2.2</strong>. Compose the map at <span class="math inline">\(z\)</span> producing <span class="math inline">\(P_n\)</span> with <span class="math inline">\(\lambda^{\otimes n}\)</span>. For one outer copy and word write <span class="math inline">\(u_j,v_j\)</span> for the wire counts at position <span class="math inline">\(j\)</span>, and <span class="math inline">\(u_*:=\sum_j u_j,\ v_*:=\sum_j v_j\)</span>. As in Problem <a href="20261222T130000--a-minimal-plane-over-the-chosen-field__workbook.html#pr:matrix" data-reference-type="ref" data-reference="f13-pr:matrix">85.3.2</a>, show that applying this form before the maps at the old points leaves the old factors times a dyadic matrix <span class="math inline">\(M\)</span> at <span class="math inline">\(a,b\)</span> of size <span class="math inline">\(2^{u_*}\)</span> by <span class="math inline">\(2^{v_*}\)</span> and height <span class="math inline">\(O(n)\)</span> independently of the word and outer copy.</p>
+</div>
+<div id="pr:short" class="problem" data-tex-kind="problem" data-tex-number="89.2.3" data-progress-ids="[&quot;E4MW&quot;,&quot;20261223T020000--inserting-a-point-without-losing-modularity__workbook.tex#pr:short&quot;]"><a class="stable-tag" href="tag/E4MW.html" title="Stable tag: cite as Tag E4MW">Tag E4MW</a>
+<p><strong>Problem 89.2.3</strong>. Prove <span class="math inline">\(\sum_j k(u_j,v_j)\ge tu_*+(1-t)v_*\ge\min(u_*,v_*)\)</span>. As in Problem <a href="20261222T130000--a-minimal-plane-over-the-chosen-field__workbook.html#pr:short" data-reference-type="ref" data-reference="f13-pr:short">85.3.3</a>, give maps at <span class="math inline">\(a,b\)</span> taking the replacement wires to <span class="math inline">\(M\)</span>, using only entries of <span class="math inline">\(M\)</span>, zeros and ones. Include <span class="math inline">\(u_*v_*=0\)</span>.</p>
+</div>
+<div id="pr:height" class="problem" data-tex-kind="problem" data-tex-number="89.2.4" data-progress-ids="[&quot;E4MX&quot;,&quot;20261223T020000--inserting-a-point-without-losing-modularity__workbook.tex#pr:height&quot;]"><a class="stable-tag" href="tag/E4MX.html" title="Stable tag: cite as Tag E4MX">Tag E4MX</a>
+<p><strong>Problem 89.2.4</strong>. Combine the word maps and compose with the original maps at the old points. Show that <span class="math inline">\(R_n\)</span> outer copies of <span class="math inline">\(\widehat{V}^n\)</span> suffice and each entry of a composed local matrix is a sum of at most <span class="math inline">\(2^{O(n)}\)</span> products of at most two original map entries. For the composed matrices bound the absolute values of the entries and a common denominator over all words and copies by <span class="math inline">\(2^{O(n)}\)</span>. Deduce <span class="math inline">\(\widehat{U}\preceq_{\mathrm{M}}\widehat{V}\)</span>.</p>
+</div>
+<div id="pr:contradiction" class="problem" data-tex-kind="problem" data-tex-number="89.2.5" data-progress-ids="[&quot;E4MY&quot;,&quot;20261223T020000--inserting-a-point-without-losing-modularity__workbook.tex#pr:contradiction&quot;]"><a class="stable-tag" href="tag/E4MY.html" title="Stable tag: cite as Tag E4MY">Tag E4MY</a>
+<p><strong>Problem 89.2.5</strong>. Use restriction from the direct sum of two units on <span class="math inline">\(B\)</span>, isomorphic to <span class="math inline">\(\mathrm{GHZ}_B(2)\)</span>, to show <span class="math inline">\(\theta\le2\)</span>. Prove <span class="math inline">\(\chi_0(\widehat{T})=f(T)\)</span> and <span class="math inline">\(\chi_0(\widehat{T}_i)\le2f(T_i)\)</span>. Deduce from <a href="#eq:failed" data-reference-type="eqref" data-reference="eq:failed">(89.1.1)</a> that <span class="math inline">\(\chi_0(\widehat{V})&lt;\chi_0(\widehat{U})\)</span>, a contradiction.</p>
+</div>
+<p>Problems <a href="#pr:failure" data-reference-type="ref" data-reference="pr:failure">89.1.1</a>–<a href="#pr:contradiction" data-reference-type="ref" data-reference="pr:contradiction">89.2.5</a> prove <span class="citation" data-cites="Tensor">[<a href="#ref-Tensor">Tensor</a>, Lemma 5.5]</span>.</p>
+<div id="thm:insert" class="theorem" data-tex-kind="theorem" data-tex-number="89.2.1"><a class="stable-tag" href="tag/E4MZ.html" title="Stable tag: cite as Tag E4MZ">Tag E4MZ</a>
+<p><strong>Theorem 89.2.1</strong> (Insertion). <em>For every modular point <span class="math inline">\(\chi_0\)</span> on a finite <span class="math inline">\(B\)</span>, distinct <span class="math inline">\(a,b\in B\)</span> with <span class="math inline">\(\theta:=\chi_0(D_{ab})&gt;1\)</span> and <span class="math inline">\(0\le t\le1\)</span>, there is a modular point on <span class="math inline">\(B\sqcup\{z\}\)</span> agreeing with <span class="math inline">\(\chi_0\)</span> on padded tensors and taking the values <span class="math inline">\(\theta^t,\theta^{1-t}\)</span> on <span class="math inline">\(D_{az},D_{bz}\)</span>, respectively.</em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:quotient">Problem 89.3.1</a></div><!-- used-in:end -->
+</div>
+<h1 id="sec:segments">§89.3. Segments and limits <a class="stable-tag" href="tag/E4N2.html" title="Stable tag: cite as Tag E4N2">Tag E4N2</a></h1>
+<p>To fill the limiting square we need segments. Can we extend finite modular spaces so the limit stays modular and contains a segment between every two points?</p>
+<p>Recall Definitions <a href="20261221T010000--spectral-spaces-and-their-limits__workbook.html#def:space" data-reference-type="ref" data-reference="e1-def:space">64.1.1</a> and <a href="20261223T010000--a-plane-or-a-short-approximation-to-the-identity__workbook.html#def:space" data-reference-type="ref" data-reference="g1-def:space">88.1.2</a>. In a modular spectral space <span class="math inline">\((X,d,p)\)</span>, on each finite <span class="math inline">\(B\subseteq X\)</span> of size at least two <span class="math display">\[p=w_p(B)\log\chi_B,\qquad
+  w_p(B):=p(\mathrm{GHZ}_B(2))/\log 2&gt;0,\qquad \chi_B\text{ is modular}.\]</span> The wire rule is <span class="math inline">\(p(D_{ab})=d(a,b)\log 2\)</span> for <span class="math inline">\(a\ne b\)</span>. An <em>extension</em> of spectral spaces is an isometric embedding <span class="math inline">\(i:X\to Y\)</span> with <span class="math inline">\(p_Y(i_*T)=p_X(T)\)</span> for all <span class="math inline">\(X\)</span>-tensors <span class="math inline">\(T\)</span>.</p>
+<p>Recall Lemma <a href="20261222T130000--a-minimal-plane-over-the-chosen-field__workbook.html#lem:finite" data-reference-type="ref" data-reference="f13-lem:finite">85.1.3</a> and Theorem <a href="20261221T010000--spectral-spaces-and-their-limits__workbook.html#thm:quotient" data-reference-type="ref" data-reference="e1-thm:quotient">64.2.1</a> <span class="citation" data-cites="Tensor">[<a href="#ref-Tensor">Tensor</a>, §3.2]</span>.</p>
+<div id="lem:quotient" class="lemma" data-tex-kind="lemma" data-tex-number="89.3.1"><a class="stable-tag" href="tag/E4N3.html" title="Stable tag: cite as Tag E4N3">Tag E4N3</a>
+<p><strong>Lemma 89.3.1</strong>. <em>For a spectral point <span class="math inline">\(\chi\)</span> on finite <span class="math inline">\(B\)</span> with <span class="math inline">\(\lvert B\rvert\ge2\)</span> and <span class="math inline">\(w&gt;0\)</span>, write <span class="math inline">\(p:=w\log\chi\)</span>. Then <span class="math inline">\(d(i,i):=0\)</span> and <span class="math inline">\(d(i,j):=w\lg\chi(D_{ij})\)</span> for <span class="math inline">\(i\ne j\)</span> define a pseudometric. The metric quotient <span class="math inline">\(\pi:B\to Y\)</span> identifying points at distance zero carries a spectral space with <span class="math inline">\(p_Y(\pi_*T)=p(T)\)</span> for every <span class="math inline">\(B\)</span>-tensor <span class="math inline">\(T\)</span>.</em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261228T050000--a-chain-of-moves-on-a-line__workbook.html">Chapter 113</a></div><!-- used-in:end -->
+</div>
+<div id="pr:quotient" class="problem" data-tex-kind="problem" data-tex-number="89.3.1" data-progress-ids="[&quot;E4N4&quot;,&quot;20261223T020000--inserting-a-point-without-losing-modularity__workbook.tex#pr:quotient&quot;]"><a class="stable-tag" href="tag/E4N4.html" title="Stable tag: cite as Tag E4N4">Tag E4N4</a>
+<p><strong>Problem 89.3.1</strong>. </p>
+<ol>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(i)</span> For modular <span class="math inline">\(\chi\)</span> show that <span class="math inline">\(T\mapsto p(x_*T)\)</span> is monotone for <span class="math inline">\(\preceq_{\mathrm{M}}\)</span> on dyadic <span class="math inline">\(I\)</span>-arrays for every map <span class="math inline">\(x:I\to B\)</span> from a finite set of at least two points. Deduce modularity on the quotient.</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(ii)</span> Check that multiplying distances and finite values by the same positive number preserves modularity.</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(iii)</span> For <span class="math inline">\(a,b\)</span> in a finite modular spectral space and <span class="math inline">\(0\le t\le1\)</span>, use Theorem <a href="#thm:insert" data-reference-type="ref" data-reference="thm:insert">89.2.1</a> to obtain a modular extension with a point at distances <span class="math inline">\(td(a,b),(1-t)d(a,b)\)</span> from <span class="math inline">\(a,b\)</span>. It may be an old point. For <span class="math inline">\(a=b\)</span> take <span class="math inline">\(a\)</span>.</p></li>
+</ol>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261228T050000--a-chain-of-moves-on-a-line__workbook.html">Chapter 113</a></div><!-- used-in:end -->
+</div>
+<p>Take an ultrafilter <span class="math inline">\(\mathfrak{U}\)</span> on the positive integers containing all tails (Problem <a href="20261221T010000--spectral-spaces-and-their-limits__workbook.html#pr:tails" data-reference-type="ref" data-reference="e1-pr:tails">64.3.1</a>). Ultralimits of bounded real sequences preserve inequalities holding on a set in <span class="math inline">\(\mathfrak{U}\)</span> (Problem <a href="20261221T010000--spectral-spaces-and-their-limits__workbook.html#pr:continuous" data-reference-type="ref" data-reference="e1-pr:continuous">64.3.2</a>). Write <span class="math inline">\(p(T;x):=p(x_*T)\)</span>. Recall Definition <a href="20261221T010000--spectral-spaces-and-their-limits__workbook.html#def:ultralimit" data-reference-type="ref" data-reference="e1-def:ultralimit">64.3.2</a> and Theorem <a href="20261221T010000--spectral-spaces-and-their-limits__workbook.html#thm:limits" data-reference-type="ref" data-reference="e1-thm:limits">64.3.2</a> <span class="citation" data-cites="Euclidean">[<a href="#ref-Euclidean">Euclidean</a>, §2.3]</span>, <span class="citation" data-cites="Tensor">[<a href="#ref-Tensor">Tensor</a>, Proposition 3.3]</span>.</p>
+<div id="lem:limits" class="lemma" data-tex-kind="lemma" data-tex-number="89.3.2"><a class="stable-tag" href="tag/E4N5.html" title="Stable tag: cite as Tag E4N5">Tag E4N5</a>
+<p><strong>Lemma 89.3.2</strong>. <em>Let <span class="math inline">\(I\)</span> be finite, <span class="math inline">\(V_i\)</span> nonzero finite-dimensional rational spaces and <span class="math inline">\(0\ne T\in\bigotimes_{i\in I}V_i\)</span>. For spectral spaces <span class="math inline">\((X_j,d_j,p_j)\)</span> over <span class="math inline">\(\mathbb{Q}\)</span> with origins <span class="math inline">\(o_j\)</span>, <span class="math inline">\(j\ge1\)</span>, the pointed ultralimit consists of sequences <span class="math inline">\(u\)</span> with <span class="math inline">\(\sup_j d_j(u_j,o_j)&lt;\infty\)</span>, modulo zero limiting distance. It is spectral, with <span class="math display">\[d([u],[v])=\lim_{\mathfrak{U}}d_j(u_j,v_j),\qquad
+    p(T;[x])=\lim_{\mathfrak{U}}p_j(T;x_j)\]</span> for placements <span class="math inline">\(x_j:I\to X_j\)</span> with <span class="math inline">\(\sup_j d_j(x_j(i),o_j)&lt;\infty\)</span> for each <span class="math inline">\(i\)</span>, where <span class="math inline">\([x](i):=[(x_j(i))_j]\)</span>. For a spectral space <span class="math inline">\((X_0,d_0,p_0)\)</span> over <span class="math inline">\(\mathbb{Q}\)</span>, the completion <span class="math inline">\(i_0:X_0\to\widehat{X}_0\)</span> is a spectral extension with <span class="math display">\[\widehat{p}(T;y)=\lim_{j\to\infty}p_0(T;y_j)
+    \quad\text{if }i_0(y_j(i))\to y(i)\text{ for every }i\in I,\]</span> for <span class="math inline">\(y_j:I\to X_0\)</span>, <span class="math inline">\(y:I\to\widehat{X}_0\)</span>. Both functionals take the value <span class="math inline">\(-\infty\)</span> at zero.</em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261228T050000--a-chain-of-moves-on-a-line__workbook.html">Chapter 113</a></div><!-- used-in:end -->
+</div>
+<div id="pr:limits" class="problem" data-tex-kind="problem" data-tex-number="89.3.2" data-progress-ids="[&quot;E4N6&quot;,&quot;20261223T020000--inserting-a-point-without-losing-modularity__workbook.tex#pr:limits&quot;]"><a class="stable-tag" href="tag/E4N6.html" title="Stable tag: cite as Tag E4N6">Tag E4N6</a>
+<p><strong>Problem 89.3.2</strong>. Prove that both constructions preserve modularity. For a finite subset <span class="math inline">\(B\)</span> of the limiting space with <span class="math inline">\(\lvert B\rvert\ge2\)</span>, check that representatives are distinct eventually or on a set in <span class="math inline">\(\mathfrak{U}\)</span>. For nonzero dyadic <span class="math inline">\(B\)</span>-arrays <span class="math inline">\(U\preceq_{\mathrm{M}}V\)</span>, prove <span class="math inline">\(p(U)\le p(V)\)</span> for the limiting functional <span class="math inline">\(p\)</span> before dividing by <span class="math inline">\(w_p(B)&gt;0\)</span>. Treat zero arrays separately.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261228T050000--a-chain-of-moves-on-a-line__workbook.html">Chapter 113</a></div><!-- used-in:end -->
+</div>
+<p>A point at <em>fraction</em> <span class="math inline">\(t\in[0,1]\)</span> from <span class="math inline">\(x\)</span> to <span class="math inline">\(y\)</span> has distances <span class="math inline">\(td(x,y),(1-t)d(x,y)\)</span> to <span class="math inline">\(x,y\)</span>, respectively. A space is <em>geodesic</em> if every pair is joined by a <em>segment</em>, a map <span class="math inline">\(g:[0,1]\to X\)</span> with endpoints <span class="math inline">\(x,y\)</span> and <span class="math inline">\(d(g(s),g(t))=\lvert s-t\rvert d(x,y)\)</span> (Definition <a href="20261221T050000--geodesic-extension__workbook.html#def:segment" data-reference-type="ref" data-reference="e5-def:segment">68.1.1</a>).</p>
+<p>Recall Theorems <a href="20261221T050000--geodesic-extension__workbook.html#thm:extension" data-reference-type="ref" data-reference="e5-thm:extension">68.4.1</a> and <a href="20261221T060000--sectors-and-the-squared-distance-inequality__workbook.html#thm:cat" data-reference-type="ref" data-reference="e6-thm:cat">69.4.2</a> <span class="citation" data-cites="Euclidean">[<a href="#ref-Euclidean">Euclidean</a>, Corollary 3.4 and (4.4)]</span>.</p>
+<div id="lem:geometry" class="lemma" data-tex-kind="lemma" data-tex-number="89.3.3"><a class="stable-tag" href="tag/E4N7.html" title="Stable tag: cite as Tag E4N7">Tag E4N7</a>
+<p><strong>Lemma 89.3.3</strong>. <em>In a spectral space <span class="math inline">\(X\)</span>, for <span class="math inline">\(x,y,x&#39;,y&#39;\in X\)</span> and <span class="math inline">\(0\le t\le1\)</span>, the point at fraction <span class="math inline">\(t\)</span> from <span class="math inline">\(x\)</span> to <span class="math inline">\(y\)</span> is unique if it exists. Write <span class="math inline">\([x,y]_t\)</span> for it. If <span class="math inline">\([x,y]_t\)</span> and <span class="math inline">\([x&#39;,y&#39;]_t\)</span> exist, <span id="eq:wire" class="math display">\[\begin{equation}
+\label{eq:wire}\tag{89.3.1}
+    d([x,y]_t,[x&#39;,y&#39;]_t)\le(1-t)d(x,x&#39;)+td(y,y&#39;).
+\end{equation}\]</span> If <span class="math inline">\(X\)</span> is geodesic it is <span class="math inline">\(\operatorname{CAT}(0)\)</span>, that is, for every <span class="math inline">\(z\in X\)</span>, <span id="eq:cn" class="math display">\[\begin{equation}
+\label{eq:cn}\tag{89.3.2}
+    d(z,[x,y]_t)^2\le(1-t)d(z,x)^2+td(z,y)^2-t(1-t)d(x,y)^2.
+\end{equation}\]</span></em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261228T050000--a-chain-of-moves-on-a-line__workbook.html">Chapter 113</a>; <a href="20261229T010000--energy-load-and-six-sites__workbook.html">Chapter 119</a>; <a href="20261229T040000--planes-over-the-binary-field-and-one-excluded-square__workbook.html">Chapter 122</a>; <a href="20261229T060000--sparse-graphs-on-the-ports__workbook.html">Chapter 124</a></div><!-- used-in:end -->
+</div>
+<div id="pr:rounds" class="problem" data-tex-kind="problem" data-tex-number="89.3.3" data-progress-ids="[&quot;E4N8&quot;,&quot;20261223T020000--inserting-a-point-without-losing-modularity__workbook.tex#pr:rounds&quot;]"><a class="stable-tag" href="tag/E4N8.html" title="Stable tag: cite as Tag E4N8">Tag E4N8</a>
+<p><strong>Problem 89.3.3</strong>. As in Problems <a href="20261222T130000--a-minimal-plane-over-the-chosen-field__workbook.html#pr:rounds" data-reference-type="ref" data-reference="f13-pr:rounds">85.4.1</a> and <a href="20261222T130000--a-minimal-plane-over-the-chosen-field__workbook.html#pr:completion" data-reference-type="ref" data-reference="f13-pr:completion">85.4.2</a>, start with a finite modular spectral space. In each round insert midpoints (fraction <span class="math inline">\(1/2\)</span>) successively for all distinct pairs present at its start, retaining each old point as the name of its image. Prove that the union after countably many rounds is modular. Use <a href="#eq:wire" data-reference-type="eqref" data-reference="eq:wire">(89.3.1)</a> to extend midpoints to the completion and bisection to make it geodesic.</p>
+</div>
+<p>Problems <a href="#pr:quotient" data-reference-type="ref" data-reference="pr:quotient">89.3.1</a>–<a href="#pr:rounds" data-reference-type="ref" data-reference="pr:rounds">89.3.3</a> and Lemma <a href="#lem:geometry" data-reference-type="ref" data-reference="lem:geometry">89.3.3</a> give the extension in <span class="citation" data-cites="Tensor">[<a href="#ref-Tensor">Tensor</a>, Proposition 5.7]</span>.</p>
+<div id="thm:extension" class="theorem" data-tex-kind="theorem" data-tex-number="89.3.4"><a class="stable-tag" href="tag/E4N9.html" title="Stable tag: cite as Tag E4N9">Tag E4N9</a>
+<p><strong>Theorem 89.3.4</strong>. <em>Every finite modular spectral space has a complete geodesic <span class="math inline">\(\operatorname{CAT}(0)\)</span> modular spectral extension. For a modular point <span class="math inline">\(\chi\)</span> on finite <span class="math inline">\(B\)</span> with <span class="math inline">\(\lvert B\rvert\ge2\)</span> and <span class="math inline">\(w&gt;0\)</span>, the quotient followed by this embedding gives a map <span class="math inline">\(x:B\to X\)</span> into such a space. It may identify points and satisfies, for every <span class="math inline">\(B\)</span>-tensor <span class="math inline">\(T\)</span>, <span class="math display">\[d_X(x(i),x(j))=w\lg\chi(D_{ij})\quad(i\ne j),\qquad
+    p_X(x_*T)=w\log\chi(T).\]</span></em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:enlarge">Problem 89.5.1</a>, <a href="#pr:gap">Problem 89.5.2</a>; <a href="20261228T050000--a-chain-of-moves-on-a-line__workbook.html">Chapter 113</a>; <a href="20261229T010000--energy-load-and-six-sites__workbook.html">Chapter 119</a>; <a href="20261229T030000--restoring-the-degree__workbook.html">Chapter 121</a></div><!-- used-in:end -->
+</div>
+<h1 id="sec:rectangle">§89.4. Filling a rectangle <a class="stable-tag" href="tag/E4NA.html" title="Stable tag: cite as Tag E4NA">Tag E4NA</a></h1>
+<p>To get a plane by enlarging a square we need its interior. In a geodesic spectral space, does an isometry on the corners of a Euclidean rectangle extend to an isometric embedding of the closed rectangle? We follow <span class="citation" data-cites="Euclidean">[<a href="#ref-Euclidean">Euclidean</a>, (4.5) and §4.4]</span> for the planar case of <span class="citation" data-cites="Tensor">[<a href="#ref-Tensor">Tensor</a>, Lemma 5.6]</span>.</p>
+<div id="pr:quad" class="problem" data-tex-kind="problem" data-tex-number="89.4.1" data-progress-ids="[&quot;E4NB&quot;,&quot;20261223T020000--inserting-a-point-without-losing-modularity__workbook.tex#pr:quad&quot;]"><a class="stable-tag" href="tag/E4NB.html" title="Stable tag: cite as Tag E4NB">Tag E4NB</a>
+<p><strong>Problem 89.4.1</strong>. In a geodesic spectral space, for any points <span class="math inline">\(x_1,x_2,x_3,x_4\)</span> prove <span id="eq:quad" class="math display">\[\begin{equation}
+\label{eq:quad}\tag{89.4.1}
+    d(x_1,x_3)^2+d(x_2,x_4)^2\le
+    d(x_1,x_2)^2+d(x_2,x_3)^2+d(x_3,x_4)^2+d(x_4,x_1)^2 .
+\end{equation}\]</span> At equality show that <span class="math inline">\(m:=[x_1,x_3]_{1/2}\)</span> is also the midpoint of <span class="math inline">\(x_2,x_4\)</span> and that <a href="#eq:cn" data-reference-type="eqref" data-reference="eq:cn">(89.3.2)</a> is sharp on the segment from <span class="math inline">\(x_1\)</span> to <span class="math inline">\(x_3\)</span> at <span class="math inline">\(1/2\)</span> with <span class="math inline">\(z=x_2,x_4\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261228T050000--a-chain-of-moves-on-a-line__workbook.html">Chapter 113</a>; <a href="20261229T040000--planes-over-the-binary-field-and-one-excluded-square__workbook.html">Chapter 122</a></div><!-- used-in:end -->
+</div>
+<p>If <span class="math inline">\(m=[x,y]_{1/2}\)</span> and <a href="#eq:cn" data-reference-type="eqref" data-reference="eq:cn">(89.3.2)</a> is sharp at <span class="math inline">\(1/2\)</span> for <span class="math inline">\(z\)</span>, Lemma <a href="20261221T060000--sectors-and-the-squared-distance-inequality__workbook.html#lem:midpoint" data-reference-type="ref" data-reference="e6-lem:midpoint">69.4.1</a> gives the sector hypotheses of Definition <a href="20261221T060000--sectors-and-the-squared-distance-inequality__workbook.html#def:sector" data-reference-type="ref" data-reference="e6-def:sector">69.2.1</a> for the segments from <span class="math inline">\(m\)</span> to <span class="math inline">\(x,z\)</span> <span class="citation" data-cites="Euclidean">[<a href="#ref-Euclidean">Euclidean</a>, Lemma 4.4]</span>. With speeds <span class="math inline">\(d(m,x),d(m,z)\)</span> and endpoint separation <span class="math inline">\(d(x,z)\)</span>, Lemma <a href="20261221T060000--sectors-and-the-squared-distance-inequality__workbook.html#lem:sector" data-reference-type="ref" data-reference="e6-lem:sector">69.3.2</a> at <span class="math inline">\((0,0)\)</span> and <span class="math inline">\((1-s,s)\)</span> gives, for <span class="math inline">\(0\le s\le1\)</span>, <span class="math display">\[d(m,[x,z]_s)^2=(1-s)d(m,x)^2+s d(m,z)^2-s(1-s)d(x,z)^2.\]</span></p>
+<p>Now let <span class="math inline">\(a,b&gt;0\)</span>. Suppose the map <span class="math inline">\((ai,bj)\mapsto x_{ij}\)</span> for <span class="math inline">\(i,j\in\{0,1\}\)</span> is an isometry from the corners of <span class="math inline">\([0,a]\times[0,b]\)</span> onto four points of a geodesic spectral space. For <span class="math inline">\(0\le s\le1\)</span> write <span class="math inline">\(E_s:=[x_{00},x_{10}]_s\)</span> and <span class="math inline">\(F_s:=[x_{01},x_{11}]_s\)</span>.</p>
+<div id="pr:center" class="problem" data-tex-kind="problem" data-tex-number="89.4.2" data-progress-ids="[&quot;E4NC&quot;,&quot;20261223T020000--inserting-a-point-without-losing-modularity__workbook.tex#pr:center&quot;]"><a class="stable-tag" href="tag/E4NC.html" title="Stable tag: cite as Tag E4NC">Tag E4NC</a>
+<p><strong>Problem 89.4.2</strong>. Prove equality in <a href="#eq:quad" data-reference-type="eqref" data-reference="eq:quad">(89.4.1)</a>. For <span class="math inline">\(m:=[x_{00},x_{11}]_{1/2}\)</span> show that <span class="math display">\[d(m,E_s)^2=d(m,F_s)^2=a^2(s-1/2)^2+b^2/4.\]</span></p>
+</div>
+<div id="pr:vertices" class="problem" data-tex-kind="problem" data-tex-number="89.4.3" data-progress-ids="[&quot;E4ND&quot;,&quot;20261223T020000--inserting-a-point-without-losing-modularity__workbook.tex#pr:vertices&quot;]"><a class="stable-tag" href="tag/E4ND.html" title="Stable tag: cite as Tag E4ND">Tag E4ND</a>
+<p><strong>Problem 89.4.3</strong>. Prove <span class="math display">\[d(E_s,x_{11})^2=(1-s)^2a^2+b^2,\qquad d(E_s,x_{01})^2=s^2a^2+b^2.\]</span> Show that <span class="math inline">\(d(F_s,x_{10})^2,d(F_s,x_{00})^2\)</span> have the same respective values.</p>
+</div>
+<div id="pr:opposite" class="problem" data-tex-kind="problem" data-tex-number="89.4.4" data-progress-ids="[&quot;E4NE&quot;,&quot;20261223T020000--inserting-a-point-without-losing-modularity__workbook.tex#pr:opposite&quot;]"><a class="stable-tag" href="tag/E4NE.html" title="Stable tag: cite as Tag E4NE">Tag E4NE</a>
+<p><strong>Problem 89.4.4</strong>. Prove <span class="math inline">\(d(E_s,F_s)=b\)</span>.</p>
+</div>
+<div id="pr:cross" class="problem" data-tex-kind="problem" data-tex-number="89.4.5" data-progress-ids="[&quot;E4NF&quot;,&quot;20261223T020000--inserting-a-point-without-losing-modularity__workbook.tex#pr:cross&quot;]"><a class="stable-tag" href="tag/E4NF.html" title="Stable tag: cite as Tag E4NF">Tag E4NF</a>
+<p><strong>Problem 89.4.5</strong>. For <span class="math inline">\(0&lt;s&lt;1\)</span> prove that <span class="math display">\[t\longmapsto d(E_s,F_t)^2-a^2(t-s)^2-b^2\]</span> is convex on <span class="math inline">\([0,1]\)</span> and vanishes at <span class="math inline">\(0,s,1\)</span>. Deduce that it vanishes identically, including for <span class="math inline">\(s=0,1\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:fill">Problem 89.4.6</a></div><!-- used-in:end -->
+</div>
+<div id="pr:fill" class="problem" data-tex-kind="problem" data-tex-number="89.4.6" data-progress-ids="[&quot;E4NG&quot;,&quot;20261223T020000--inserting-a-point-without-losing-modularity__workbook.tex#pr:fill&quot;]"><a class="stable-tag" href="tag/E4NG.html" title="Stable tag: cite as Tag E4NG">Tag E4NG</a>
+<p><strong>Problem 89.4.6</strong>. Show that <span class="math inline">\((as,bt)\mapsto[E_s,F_s]_t\)</span> is an isometric embedding of <span class="math inline">\([0,a]\times[0,b]\)</span>. For <span class="math inline">\(s\ne s&#39;\)</span>, which four points form the rectangle to which Problem <a href="#pr:cross" data-reference-type="ref" data-reference="pr:cross">89.4.5</a> applies a second time?</p>
+</div>
+<h1 id="sec:square">§89.5. From four points to a plane <a class="stable-tag" href="tag/E4NH.html" title="Stable tag: cite as Tag E4NH">Tag E4NH</a></h1>
+<p>For Theorem <a href="20261223T010000--a-plane-or-a-short-approximation-to-the-identity__workbook.html#thm:square" data-reference-type="ref" data-reference="g1-thm:square">88.2.1</a>, is <span class="math inline">\(\Delta(x)\)</span> bounded away from zero in all modular spectral spaces if there is no modular plane?</p>
+<div id="pr:enlarge" class="problem" data-tex-kind="problem" data-tex-number="89.5.1" data-progress-ids="[&quot;E4NJ&quot;,&quot;20261223T020000--inserting-a-point-without-losing-modularity__workbook.tex#pr:enlarge&quot;]"><a class="stable-tag" href="tag/E4NJ.html" title="Stable tag: cite as Tag E4NJ">Tag E4NJ</a>
+<p><strong>Problem 89.5.1</strong>. For <span class="math inline">\(k=1,2\)</span>, suppose a modular spectral space contains an isometric copy of <span class="math inline">\([-1/2,1/2]^k\)</span>. Multiply distances and finite values by <span class="math inline">\(j\)</span> and take the pointed ultralimit at the center. Represent <span class="math inline">\(x\in\mathbb{R}^k\)</span> by <span class="math inline">\(x/j\)</span> in the copy for all large <span class="math inline">\(j\)</span>, using the center otherwise. Show that these classes give an isometric embedding <span class="math inline">\(i:\mathbb{R}^k\to X_{\infty}\)</span> into the ultralimit. Restrict its functional <span class="math inline">\(p_{\infty}\)</span> to the image and prove that <span class="math inline">\(p_k(T):=p_{\infty}(i_*T)\)</span> makes <span class="math inline">\(\mathbb{R}^k\)</span> modular. Deduce the line case from matrix rank at scale one and Theorem <a href="#thm:extension" data-reference-type="ref" data-reference="thm:extension">89.3.4</a>.</p>
+<!-- used-in:start --><div class="used-in">Used in: Chapter 103: <a href="20261227T030000--identities-in-series-on-a-rail__workbook.html#pr:limit">Problem 103.3.2</a></div><!-- used-in:end -->
+</div>
+<p>Recall that a pointed ultralimit of geodesic spectral spaces is geodesic (Problem <a href="20261221T050000--geodesic-extension__workbook.html#pr:ultra" data-reference-type="ref" data-reference="e5-pr:ultra">68.5.1</a>).</p>
+<div id="pr:gap" class="problem" data-tex-kind="problem" data-tex-number="89.5.2" data-progress-ids="[&quot;E4NK&quot;,&quot;20261223T020000--inserting-a-point-without-losing-modularity__workbook.tex#pr:gap&quot;]"><a class="stable-tag" href="tag/E4NK.html" title="Stable tag: cite as Tag E4NK">Tag E4NK</a>
+<p><strong>Problem 89.5.2</strong>. Given <span class="math inline">\(x_j:Q\to X_j\)</span> in modular spectral spaces with <span class="math inline">\(\Delta(x_j)\to0\)</span>, restrict each space to its marked points <span class="math inline">\(x_j(Q)\)</span> and extend by Theorem <a href="#thm:extension" data-reference-type="ref" data-reference="thm:extension">89.3.4</a>. Show that the pointed ultralimit at one corner is geodesic and contains an exact unit square. Deduce a modular plane. If there is no modular plane, deduce a uniform positive lower bound on the maximum error, even after positive rescaling.</p>
+</div>
+<p>Problems <a href="#pr:enlarge" data-reference-type="ref" data-reference="pr:enlarge">89.5.1</a> and <a href="#pr:gap" data-reference-type="ref" data-reference="pr:gap">89.5.2</a> give the planar case of <span class="citation" data-cites="Tensor">[<a href="#ref-Tensor">Tensor</a>, Proposition 5.7]</span>.</p>
+<div id="thm:square" class="theorem" data-tex-kind="theorem" data-tex-number="89.5.1"><a class="stable-tag" href="tag/E4NL.html" title="Stable tag: cite as Tag E4NL">Tag E4NL</a>
+<p><strong>Theorem 89.5.1</strong>. <em>There exists a modular line. If no modular plane exists, there is <span class="math inline">\(\eta_{\square}&gt;0\)</span> such that in every modular spectral space <span class="math inline">\((X,d,b)\)</span>, for every <span class="math inline">\(x:Q\to X\)</span> and every <span class="math inline">\(\lambda&gt;0\)</span>, <span class="math display">\[\max_{u,v\in Q}\bigl\lvert\lambda d(x_u,x_v)-\lvert u-v\rvert\bigr\rvert
+    \ge\eta_{\square}.\]</span></em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261229T040000--planes-over-the-binary-field-and-one-excluded-square__workbook.html">Chapter 122</a></div><!-- used-in:end -->
+</div>
+<div class="leanremark">
+<p><em>In the Lean formalization 1</em>. In <span class="citation" data-cites="OL">[<a href="#ref-OL">OL</a>]</span>, under <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/Transcendence/Schanuel/Cube/Geodesic.lean#L18"><code>Geometry</code></a>, <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/Transcendence/Schanuel/Cube/Geodesic.lean#L98"><code>addSite</code></a> extends a <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/Transcendence/Schanuel/TensorPrice/Basic.lean#L81"><code>Price</code></a> on a finite nonempty set over a field by a point at any fraction between two old points. The extension pulls back to the original function. Distances are binary wire values, and the zero tensor has dummy value zero. We do not identify <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/Transcendence/Schanuel/TensorPrice/Basic.lean#L63"><code>AsymptoticOrder</code></a> with the comparison in Definition <a href="20261222T130000--a-minimal-plane-over-the-chosen-field__workbook.html#def:dyadic" data-reference-type="ref" data-reference="f13-def:dyadic">85.1.1</a>.</p>
+</div>
+<h1 id="sec:back">§89.6. Looking back <a class="stable-tag" href="tag/E4NM.html" title="Stable tag: cite as Tag E4NM">Tag E4NM</a></h1>
+<p>Recall insertion (Theorem <a href="#thm:insert" data-reference-type="ref" data-reference="thm:insert">89.2.1</a>), geodesic extension (Theorem <a href="#thm:extension" data-reference-type="ref" data-reference="thm:extension">89.3.4</a>) and the square bound (Theorem <a href="#thm:square" data-reference-type="ref" data-reference="thm:square">89.5.1</a>). Attempt these problems without consulting the chapter.</p>
+<div id="pr:back-dyadic-insertion" class="problem" data-tex-kind="problem" data-tex-number="89.6.1" data-progress-ids="[&quot;E4NN&quot;,&quot;20261223T020000--inserting-a-point-without-losing-modularity__workbook.tex#pr:back-dyadic-insertion&quot;]" data-progress-review=""><a class="stable-tag" href="tag/E4NN.html" title="Stable tag: cite as Tag E4NN">Tag E4NN</a>
+<p><strong>Problem 89.6.1</strong>. <em>Reconstruct.</em> Outline the proof of insertion from compactness and comparison (Theorem <a href="#thm:comparison" data-reference-type="ref" data-reference="thm:comparison">89.1.1</a>). Why do just two tests involving <span class="math inline">\(z\)</span> beyond padding suffice?</p>
+</div>
+<div id="pr:back-square-sides" class="problem" data-tex-kind="problem" data-tex-number="89.6.2" data-progress-ids="[&quot;E4NP&quot;,&quot;20261223T020000--inserting-a-point-without-losing-modularity__workbook.tex#pr:back-square-sides&quot;]" data-progress-review=""><a class="stable-tag" href="tag/E4NP.html" title="Stable tag: cite as Tag E4NP">Tag E4NP</a>
+<p><strong>Problem 89.6.2</strong>. <em>Why this way?</em> In filling a rectangle by segments, which diagonal lengths does the second interpolation need? Why does the equal-parameter calculation alone fail to supply them?</p>
+</div>
+<h1 class="unnumbered" id="hints" data-workbook-navigation>Hints</h1>
+<h2 class="unnumbered" id="secprescribe">§<a href="#sec:prescribe" data-reference-type="ref" data-reference="sec:prescribe">89.1</a></h2>
+<dl>
+<dt><a href="#pr:failure" data-reference-type="ref" data-reference="pr:failure">89.1.1</a></dt>
+<dd>
+<p>Open covers by strict ratio inequalities.</p>
+</dd>
+<dt><a href="#pr:multiplicities" data-reference-type="ref" data-reference="pr:multiplicities">89.1.2</a></dt>
+<dd>
+<p>Amplification by powers and rational approximation.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secremove">§<a href="#sec:remove" data-reference-type="ref" data-reference="sec:remove">89.2</a></h2>
+<dl>
+<dt><a href="#pr:pull" data-reference-type="ref" data-reference="pr:pull">89.2.2</a></dt>
+<dd>
+<p>Index the form by the two strings of bits.</p>
+</dd>
+<dt><a href="#pr:short" data-reference-type="ref" data-reference="pr:short">89.2.3</a></dt>
+<dd>
+<p>Factor through the smaller coordinate space.</p>
+</dd>
+<dt><a href="#pr:height" data-reference-type="ref" data-reference="pr:height">89.2.4</a></dt>
+<dd>
+<p>Direct sums of maps and a common power of two.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secrectangle">§<a href="#sec:rectangle" data-reference-type="ref" data-reference="sec:rectangle">89.4</a></h2>
+<dl>
+<dt><a href="#pr:quad" data-reference-type="ref" data-reference="pr:quad">89.4.1</a></dt>
+<dd>
+<p>Two midpoint bounds and the triangle inequality.</p>
+</dd>
+<dt><a href="#pr:vertices" data-reference-type="ref" data-reference="pr:vertices">89.4.3</a></dt>
+<dd>
+<p>Use <a href="#eq:cn" data-reference-type="eqref" data-reference="eq:cn">(89.3.2)</a> on the bottom side for upper bounds and on the diagonals for lower bounds.</p>
+</dd>
+<dt><a href="#pr:opposite" data-reference-type="ref" data-reference="pr:opposite">89.4.4</a></dt>
+<dd>
+<p>Apply <a href="#eq:quad" data-reference-type="eqref" data-reference="eq:quad">(89.4.1)</a> to <span class="math inline">\(x_{00},E_s,F_s,x_{01}\)</span> and <a href="#eq:wire" data-reference-type="eqref" data-reference="eq:wire">(89.3.1)</a> to the two horizontal sides.</p>
+</dd>
+<dt><a href="#pr:cross" data-reference-type="ref" data-reference="pr:cross">89.4.5</a></dt>
+<dd>
+<p>Apply the squared-distance inequality to subsegments. Compare secant slopes.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secsquare">§<a href="#sec:square" data-reference-type="ref" data-reference="sec:square">89.5</a></h2>
+<dl>
+<dt><a href="#pr:gap" data-reference-type="ref" data-reference="pr:gap">89.5.2</a></dt>
+<dd>
+<p>Take segments between representatives.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secback">§<a href="#sec:back" data-reference-type="ref" data-reference="sec:back">89.6</a></h2>
+<dl>
+<dt><a href="#pr:back-dyadic-insertion" data-reference-type="ref" data-reference="pr:back-dyadic-insertion">89.6.1</a></dt>
+<dd>
+<p>Amplify a failed prescription, pair the equal words, transmit the shorter index and bound rounding.</p>
+</dd>
+<dt><a href="#pr:back-square-sides" data-reference-type="ref" data-reference="pr:back-square-sides">89.6.2</a></dt>
+<dd>
+<p>Choose two vertical segments, then compare their opposite endpoints.</p>
+</dd>
+</dl>
+<h1 class="unnumbered" id="references" data-workbook-navigation>References</h1>
+<div class="thebibliography">
+<div class="bib-entry" id="ref-Euclidean">
+<p><span class="bib-label">[Euclidean]</span> OpenAI, <em>Euclidean geometry in the asymptotic spectrum of tensors</em>, preprint, 24 November 2026, <a href="https://github.com/openai/math" class="uri">https://github.com/openai/math</a>, commit <code>0a7d702</code>.</p>
+</div>
+<div class="bib-entry" id="ref-OL">
+<p><span class="bib-label">[OL]</span> OpenAI, Lean formalization accompanying [ERH], <a href="https://github.com/openai/math/tree/0a7d702/lean" class="uri">https://github.com/openai/math/tree/0a7d702/lean</a>.</p>
+</div>
+<div class="bib-entry" id="ref-Tensor">
+<p><span class="bib-label">[Tensor]</span> OpenAI, <em>Arithmetic tensor geometry</em>, preprint, 11 December 2026, <a href="https://github.com/openai/math" class="uri">https://github.com/openai/math</a>, commit <code>0a7d702</code>.</p>
+</div>
+</div>
+<script>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+document.querySelectorAll(".proof > p:first-child > .toggle-proof").forEach(function(caption) {
+  function flip(e) {
+    if (e.target.closest("a")) return;  // a link in the caption is only a link
+    if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault();
+    const folded = caption.closest(".proof").classList.toggle("folded");
+    caption.setAttribute("aria-expanded", String(!folded));
+  }
+  caption.addEventListener("click", flip);
+  caption.addEventListener("keydown", flip);
+});
+</script>
+<script>
+const toggleAll = document.querySelector("#toggle-all-proofs");
+if (toggleAll) toggleAll.addEventListener("click", function(e) {
+  e.preventDefault();
+  const captions = document.querySelectorAll(".proof > p:first-child > .toggle-proof");
+  const fold = [...captions].some(function(c) { return !c.closest(".proof").classList.contains("folded"); });
+  captions.forEach(function(c) {
+    c.closest(".proof").classList.toggle("folded", fold);
+    c.setAttribute("aria-expanded", String(!fold));
+  });
+});
+</script>
+
+</body>
+</html>

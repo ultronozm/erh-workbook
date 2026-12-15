@@ -1,0 +1,467 @@
+\newcommand{\leansrc}[3]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1\#L#2}{#3}}
+\newcommand{\leanfile}[2]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\GHZ}{\mathrm{GHZ}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\HH}{\mathcal{H}}
+\newcommand{\Oc}{\mathcal{O}}
+\newcommand{\soft}{\operatorname{soft}}
+\title{Two tensors in the wrong order}
+
+\paragraph{Prerequisites.}
+Tensors over a set and geometric tensor functionals
+(Chapters~\ref{ts-chap} and~\ref{gt-chap}), spectral points
+(Chapter~\ref{cl-chap}) and the reduction to a tile
+(Chapter~\ref{f6-chap}).  Throughout, \(F'\subset\overline{\Q}\)
+is a totally imaginary number field, \(\Oc:=\Oc_{F'}\) its ring
+of integers, and \(\Omega\) a finite set of finite places of \(F'\)
+containing all places over \(2\).
+
+\section{Excluding tile data}\label{sec:tile}
+
+We recall the tile data to be excluded for the height estimate of
+Definition~\ref{f6-def:height}.  One geometric tensor functional \(\HH\)
+over \(F'\) must exclude them for every \(\Omega\).
+
+We use the notation of Section~\ref{f1-sec:target} for arrays,
+products, norms and geometric functionals.  An array \(U\) is
+\emph{integral} if all entries lie in \(\Oc\), and \emph{integral at}
+a finite \(v\) if \(F'_v(U)\le1\).  Write \(O:=(0,0)\).
+Recall that the tile \(T_*\) has support \(S\subset\Z^2\) and
+decompositions \(T_*=E_v+Z_v\) at \(v\in\Omega\) satisfying the
+two bounds in \eqref{f6-eq:tile}.
+
+Given tile data for our choice of \(\HH\) (Definition~\ref{f6-def:tile}),
+we seek nonzero integral arrays \(D_0,Y_0\) on one finite set with
+\(\HH(Y_0)<\HH(D_0)\).  We will compare their powers up to two errors
+by the test below and require that passing it imply
+\(\HH(D_0)\le\HH(Y_0)\).
+
+\section{Comparison on blocks}\label{sec:blocks}
+
+To compose comparisons, we prescribe which copies must stay together.
+To control matrix entries when passing to a larger field, we bound
+the number of copies each matrix acts on.
+
+Write \(U\le V\) if one linear map per point takes \(V\) to \(U\)
+after padding (Definition~\ref{ts-def:restriction}).
+\emph{Mutual restriction} means \(\le\) both ways.
+Clearing denominators gives an integral representative since
+a nonzero scalar and its inverse act at any one point.
+
+\begin{definition}[Blocked comparison]\label{def:blocked}
+  For tensors on a finite set \(B\) of at least two points over \(F'\),
+  choose integral representatives \(U,V\) up to mutual restriction.
+  Write \(U\preceq V\) if the
+  following \emph{test} succeeds for every integer accuracy \(c\ge1\),
+  real rate \(\epsilon>0\) and integer bound \(b\ge1\)
+  \cite[Definition~A.2]{Arithmetic}.
+  There must be integers \(M,n_0\ge1\) and a finite list of integral
+  matrices such that for every \(n\ge n_0\) and every partition of
+  \(\{1,\ldots,n\}\) into sets of size at most \(b\), called
+  \emph{seeds}, there are arrays \(P_n,G_n,L_n\) over \(F'\) in the
+  format of \(U^n\) satisfying, for every entry \(i\),
+  \begin{equation}\tag{D}\label{eq:test}
+    U^n=P_n+G_n+L_n,\qquad
+    (G_n)_i\in2^{cn}\Oc,\qquad \lvert(L_n)_i\rvert_v\le2^{-cn}\quad(v\mid\infty).
+  \end{equation}
+  Here \(P_n\) is an ordinary sum of at most \(e^{\epsilon n}\) terms.
+  Each term has its own partition into \emph{blocks}, each a union
+  of seeds of total size at most \(M\).  On each block of length
+  \(l\) apply one listed matrix per point to \(V^l\) into the format
+  of \(U^l\), in increasing position order.  Take the tensor product
+  over blocks, permute factors back to position order at each point
+  and multiply by a scalar \(z\in F'\) with \(2^{Mn}z\in\Oc\) and
+  \(\lvert z\rvert_v\le e^{Mn}\) for all \(v\mid\infty\).
+\end{definition}
+
+\begin{example}\label{eg:seeds}
+  Take \(b=2\), \(M=3\) and seeds \(\{1,3\},\{2\},\{4\}\).  The blocks
+  \(\{1,2,3\},\{4\}\) are allowed.  The blocks
+  \(\{1,2\},\{3,4\}\) would split the first seed.
+\end{example}
+
+\begin{problem}\label{pr:integral}
+  Show that a restriction of integral arrays by integral matrices
+  passes the test of Definition~\ref{def:blocked} with \(M=b\),
+  one term and both errors zero.
+\end{problem}
+% End problem: E4CA
+
+The next result is Theorem~\ref{f15-thm:order}
+\cite[Lemma~A.3]{Arithmetic}.
+
+\begin{lemma}\label{lem:preorder}
+  On such \(B\), \(\preceq\) is independent of representatives,
+  extends \(\le\) and is a \emph{semiring preorder}.  It is reflexive,
+  transitive and preserved by tensoring or taking a direct sum on \(B\)
+  with any tensor.  Padding and pushforward along maps of finite sets
+  preserve it (group spaces in each fiber, Definition~\ref{ts-def:pushforward}).
+  On a singleton first pad both tensors by a unit leg at a new point.
+\end{lemma}
+
+For \(U\preceq V\preceq Z\), use the blocks of each term for
+\(U^n\) from \(V^n\) as seeds in the test for \(V^n\) from \(Z^n\).
+Otherwise two partitions into alternating pairs on an even cycle
+could force one block, since their union connects all positions.
+
+We will apply the test when the input array has denominators.
+
+\begin{problem}\label{pr:restore}
+  Suppose \(U\preceq V\) and \(U,dV\) are integral for an integer
+  \(d\ge1\).  Rewrite the witnessing terms for \(U,dV\) using \(V^n\).
+  Show that only the scalar changes, to \(d^n z\), and check the
+  bounds with \(M\) increased by \(\lceil\log d\rceil\).
+\end{problem}
+% End problem: E4CC
+
+\section{Which functional to choose}\label{sec:plane}
+
+We need \(\HH\) monotone for \(\preceq\) (Definition~\ref{def:blocked})
+and must choose it so that tile data yield the strict inequality
+\(\HH(Y_0)<\HH(D_0)\).
+
+Let \(B\) be finite with \(\lvert B\rvert\ge2\).
+Recall Definitions~\ref{cl-def:spectrum} and~\ref{cl-def:functional}.
+A \emph{spectral point} on \(B\) over \(F'\) is a nonnegative real
+function \(\chi\) on \(B\)-tensors preserving zero, unit, product
+and direct sum on \(B\), monotone for \(\le\).  Direct sums use
+separate blocks at every point of \(B\) (Definition~\ref{ts-def:directsum}).
+For \(T\ne0\), extracting a nonzero entry and dividing by it at one
+point gives \(1\le T\), hence \(1=\chi(1)\le\chi(T)\).
+A \emph{spectral functional} of scale \(a>0\) is \(p:=a\log\chi\).
+For nonempty \(S\subseteq B\), the \emph{shared label}
+\(\GHZ_S(r):=\sum_{i=1}^r\bigotimes_{x\in S}e_i\) uses the standard
+basis \(e_i\) of \((F')^r\) for integral \(r\ge1\).  The coordinate maps
+\(\bigoplus_{i=1}^r F'\to(F')^r\) take the direct sum of \(r\)
+units on \(B\) to \(\GHZ_B(r)\), so \(p(\GHZ_B(2))=a\log 2\).
+
+\begin{definition}\label{def:modular}
+  A spectral point is \emph{modular} if monotone for \(\preceq\).
+  A \emph{modular spectral space} over \(F'\) is a spectral space
+  \((X,d,p)\) (Definition~\ref{e1-def:space}) in which each spectral
+  point \(\chi_B\) giving \(p=w_p(B)\log\chi_B\) on a finite set
+  \(B\subseteq X\) of size at least two is modular
+  \cite[\S A2]{Arithmetic}.  Here
+  \(w_p(A):=p(\GHZ_A(2))/\log 2\) for finite nonempty \(A\subseteq X\),
+  so \(w_p(\{x,y\})=d(x,y)\).
+  A \emph{modular plane} uses \(X=\R^2\) with Euclidean distance.  It is
+  \emph{homogeneous} if dilating all positions by \(a>0\)
+  multiplies \(p\) by \(a\).
+\end{definition}
+
+\begin{example}\label{eg:wire}
+  On a modular plane \(\GHZ_{\{O,(3,4)\}}(2)\) has value \(5\log 2\).
+\end{example}
+
+The first assertion below is Theorem~\ref{f13-thm:plane}
+\cite[Lemma~A.5]{Arithmetic}.  The second follows from
+Theorem~\ref{e3-thm:flat}
+\cite[Theorem~5.3]{Euclidean}.
+
+\begin{theorem}\label{thm:plane}
+  For every totally imaginary \(F'\) there exists a homogeneous
+  modular plane over \(F'\) with geometric functional \(\HH\) and the following \emph{minimality}
+  property.  For each modular
+  plane over \(F'\) with functional \(p\), even without homogeneity,
+  \[
+    p(T)\le\HH(T)\text{ for every placed }T
+    \quad\Longrightarrow\quad p=\HH .
+  \]
+  On every modular plane \(w_p(S)=W(S)\) for every finite
+  nonempty \(S\subset\R^2\).
+\end{theorem}
+
+\section{What remains after restriction}\label{sec:retained}
+
+To compare \(D_0,Y_0\) we use extra points.  After applying a
+linear form at each extra point, what must we reproduce from powers of \(Y_0\)?
+
+Let \(D_0,Y_0\) be nonzero integral arrays on a finite
+\(B\subset\R^2\), \(\lvert B\rvert\ge2\).  For an integer \(j\ge1\)
+let \(R_j\ne0\) be an array on \(B\) (the \emph{retained} points)
+and finitely many \emph{hidden} points, labeled separately even at
+coincident coordinates.
+
+\begin{definition}\label{def:chunks}
+  A \emph{chunk} of length \(l\ge1\) is an array over \(F'\) in the
+  format of \(R_j^l\) together with a rational number, its
+  \emph{weight}.  A \emph{closure} of a chunk is its image under one
+  linear form at each hidden point and one linear map at each
+  retained point, all over \(F'\).  It has the length and weight of
+  the chunk.
+
+  \emph{Chunk lists} for \(R_j\) consist of an integer \(a\ge1\) and,
+  for each \(v\in\Omega\) and each integer \(l\ge1\), a list
+  \(\mathcal{L}_{v,l}\) of at most \((l+1)^a\) chunks of length \(l\),
+  such that the following condition holds.  For \(v\in\Omega\),
+  \(n\ge1\) and a partition \(\mathcal{I}\) of \(\{1,\dots,n\}\), write
+  \(\mathcal{C}_{v,n}(\mathcal{I})\) for the sum of the products
+  \(\bigotimes_{I\in\mathcal{I}}c_I\) over all choices of
+  \(c_I\in\mathcal{L}_{v,\lvert I\rvert}\) whose weights have
+  nonnegative sum.  Count choices by list index.  Here the factors of \(c_I\) occupy the positions
+  of \(I\) in increasing order.  Then
+  \(\mathcal{C}_{v,n}(\mathcal{I})\) is the same array
+  \(\mathcal{C}_{v,n}\) for every \(\mathcal{I}\).
+\end{definition}
+
+The partition for expanding \(\mathcal{C}_{v,n}\) may vary with
+the term of Definition~\ref{def:blocked}.
+
+\begin{example}\label{eg:weights}
+  Given \(R_j=U+V\), list for each \(0\le i\le l\) the sum of words
+  in \((U+V)^l\) with \(i\) letters \(V\).  Give it weight \(5i-3l\).
+  Thus \(U,V\) have weights \(-3,2\).  In each partition a word with
+  \(k\) letters \(V\) among \(n\) has one tuple of counts and weight
+  \(5k-3n\), nonnegative exactly for \(k/n\ge3/5\).
+\end{example}
+
+Theorem~\ref{f10-thm:retained} uses minimality in Theorem~\ref{thm:plane}
+to prove the following \cite[Lemma~A.8 and end of \S A5]{Arithmetic}.
+
+\begin{theorem}\label{thm:retained}
+  Let \(\HH\) be as in Theorem~\ref{thm:plane}.
+  Given tile data for \(\HH,\Omega\), one can choose \(B,D_0,Y_0\) as above
+  with \(\HH(Y_0)<\HH(D_0)\).  For every sufficiently large
+  integer \(j\) one can choose the hidden points, \(R_j\) and
+  lists as in Definition~\ref{def:chunks} with \(R_j\) integral at every finite
+  place outside \(\Omega\) and
+  \begin{align}
+    D_0^j&\preceq R_j,\qquad F'_v(R_j)\le e^{-10j^2}
+    &&(v\mid\infty),\tag{R}\label{eq:R}\\
+    F'_v(R_j^n-\mathcal{C}_{v,n})&\le e^{-10j^2n}
+    &&(v\in\Omega,\ n\ge1).\tag{F}\label{eq:F}
+  \end{align}
+  For any sequence from the lists at \(v\in\Omega\) of total length
+  \(n>0\) and nonnegative total weight, all closures \(U_i\) and all
+  spectral points \(\chi\) on \(B\) over \(F'\), with \(p:=W(B)\log\chi\),
+  \begin{equation}\tag{S}\label{eq:S}
+    p\Bigl(\bigotimes_i U_i\Bigr)<jn\,p(Y_0).
+  \end{equation}
+\end{theorem}
+
+In \cite[\S A5]{Arithmetic} the same construction is also made at
+\(v\mid\infty\).  We omit it, since \eqref{eq:R} bounds all of
+\(R_j\) at those places.
+
+\begin{problem}\label{pr:small}
+  For \(\lvert B\rvert=2\), \(j=1\) and \(Y_0:=\GHZ_B(2)\), take
+  three copies of \(e_1\otimes e_1\) of weight \(2\) and two of
+  \(\GHZ_B(4)\) of weight \(-3\) as length-one closures.
+  For every spectral point \(\chi\) on \(B\), check the values
+  \(16,32\) on their product and \(Y_0^5\), respectively.
+\end{problem}
+% End problem: E4CK
+
+\section{Simulation on blocks}\label{sec:groups}
+
+To use \eqref{eq:S} for blocked comparison we need exact sums with
+integral maps on bounded blocks.  Given a finite list of closures,
+can we partition every sequence of nonnegative total weight from
+the list into such blocks of nonnegative weight?
+
+Fix \(j\ge1\), \(v\in\Omega\) and assume only \eqref{eq:S}.
+List finitely many closures \(U_i\) at \(v\), \(1\le i\le m\),
+of lengths \(l_i\) in the formats of \(D_0^{jl_i}\).  Lengths and
+weights belong to indices, even for equal arrays.  Multiply the weights
+by a positive common denominator to get \(q:=(q_i)\in\Z^m\).
+Write \(x_i\) for the count of index \(i\), \(L(x):=\sum_i l_i x_i\)
+and \(e_i\) for the standard vectors in \(\R^m\).  A \emph{group}
+is a subset of occurrences, possibly nonconsecutive.
+
+\begin{problem}\label{pr:cone}
+  Write \(A\) for the set of \(e_i\) with \(q_i\ge0\) and
+  \((-q_k)e_i+q_i e_k\) with \(q_i>0>q_k\).
+  Show that every \(x\in\R_{\ge0}^m\) with \(q\cdot x\ge0\)
+  is a nonnegative linear combination of vectors in \(A\).
+\end{problem}
+% End problem: E4CM
+
+\begin{problem}\label{pr:monoid}
+  For integral \(x\) in Problem~\ref{pr:cone} round the coefficients down.
+  Show that the remainder \(y\) satisfies \(0\le y\le\sum_{u\in A}u\)
+  and \(q\cdot y\ge0\).  Deduce that
+  \(\mathcal{M}:=\{x\in\Z_{\ge0}^m:q\cdot x\ge0\}\)
+  consists of sums from a finite set \(G\subset\mathcal{M}\setminus\{0\}\),
+  allowing the empty sum.
+\end{problem}
+% End problem: E4CN
+
+\begin{problem}\label{pr:balance}
+  For \(q=(2,-3)\) verify the choice
+  \(G:=\{(1,0),(2,1),(3,2)\}\).
+  Why do the two vectors in Problem~\ref{pr:cone} alone not suffice?
+\end{problem}
+% End problem: E4CP
+
+\begin{problem}\label{pr:partition}
+  Take a nonempty sequence from our list with nonnegative
+  total weight.  Partition it into groups with multiplicity vectors in \(G\).
+  Show that each has length at most \(\max_{g\in G} L(g)\)
+  even if all negative weights come first.
+\end{problem}
+% End problem: E4CQ
+
+For a copy bound independent of the exponent, strict comparison
+needs \eqref{eq:S} at \emph{all} spectral points
+(Theorem~\ref{sc-thm:strict}, \cite[Lemma~2.2]{Euclidean}).
+
+\begin{theorem}[Strict comparison]\label{thm:strict}
+  Let \(U,V\) be nonzero \(B\)-tensors over \(F'\).  If
+  \(\chi(U)<\chi(V)\) at every spectral point on \(B\) over \(F'\),
+  then for some integer \(C\ge1\) and every integer \(k\ge1\),
+  \(U^k\le\bigoplus_B(V^k,\dots,V^k)\) with \(C\) summands.
+\end{theorem}
+
+\begin{problem}\label{pr:powers}
+  Write \(U_g:=\bigotimes_{i=1}^m U_i^{g_i}\), omitting zero
+  exponents.  Use \eqref{eq:S} to obtain a single integer \(C\ge1\)
+  such that for every \(g\in G\) and \(k\ge1\), \(U_g^k\) is
+  a restriction of \(C\) direct copies on \(B\) of \(Y_0^{jkL(g)}\),
+  even if \(U_g=0\).
+\end{problem}
+% End problem: E4CS
+
+\begin{problem}\label{pr:expand}
+  Show that a restriction of a direct sum of \(C\) copies of \(V\)
+  on \(B\) is an ordinary sum of \(C\) restrictions of \(V\)
+  in the output format.
+\end{problem}
+% End problem: E4CT
+
+\begin{problem}\label{pr:batches}
+  Given \(\epsilon>0\), take an integer \(h\ge1\) with \(\log C\le h\epsilon\).
+  Batch the groups of Problem~\ref{pr:partition} by multiplicity vector,
+  \(h\) at a time with at most one remainder per vector.  For total length
+  \(n\) show that expanding once per batch gives at most
+  \(C^{\lvert G\rvert}e^{\epsilon n}\) terms.
+  Each length-\(l\) occurrence occupies \(l\) successive positions
+  of \(j\) copies each.  Regroup powers as in Section~\ref{sec:tile}
+  and permute at each point to restore this order.  Show that finitely
+  many matrices suffice for all sequences with one block per batch.
+\end{problem}
+% End problem: E4CU
+
+\begin{problem}\label{pr:clear}
+  Clear the matrices of Problem~\ref{pr:batches} by an integer \(d\ge1\).
+  For \(k\) blocks check that the compensating scalar \(d^{-k\lvert B\rvert}\)
+  has denominator dividing \((d^{\lvert B\rvert})^n\) and modulus
+  at most one at infinity.
+\end{problem}
+% End problem: E4CV
+
+Problems~\ref{pr:cone}--\ref{pr:clear} give the following corollary
+\cite[Corollary~A.9]{Arithmetic}.
+
+\begin{corollary}[Simulation on blocks]\label{cor:simulation}
+  Assume \eqref{eq:S}.  Fix \(j\), \(v\in\Omega\), \(\epsilon>0\)
+  and a finite list of closures at \(v\) in the respective formats
+  of \(D_0^{jl}\) for lengths \(l\).  There are integers
+  \(C_{\epsilon},M,b_1\ge1\) and a finite list of integral matrices
+  such that for every sequence of these closures of total length
+  \(n>0\) and nonnegative total weight the product is an ordinary sum
+  of at most \(C_{\epsilon}e^{\epsilon n}\) terms from \(Y_0^{jn}\).
+  Each term groups whole chunks into blocks of length at most \(M\).
+  On a block of length \(l\) apply one listed matrix per point
+  to \(Y_0^{jl}\) into the format of \(D_0^{jl}\).
+  Restore position order at each point and multiply the product by
+  \(z\in F'\) with \(b_1^n z\in\Oc\) and \(\lvert z\rvert_w\le e^{Mn}\) for \(w\mid\infty\).
+\end{corollary}
+
+\section{The contradiction}\label{sec:contradiction}
+
+The comparison in \eqref{eq:R} supplies terms as in
+Definition~\ref{def:blocked}.  To control them at infinity,
+Theorem~\ref{f8-thm:lift} approximates the matrix entries and scalars
+over a finite extension \(F''/F'\), obtaining a sum of maps \(\Phi\).
+The field trace of a scalar is the trace of multiplication by it
+over \(F'\).  For \(v\in\Omega\), Theorem~\ref{f9-thm:trace} compares
+the entrywise unnormalized traces of \(\Phi(R_j^n)\) and
+\(\Phi(\mathcal{C}_{v,n})\), then simulates the latter trace after
+expansion over \(F'\), proving the following \cite[\S A6]{Arithmetic}.
+
+\begin{theorem}[Trace comparison]\label{thm:trace}
+  Let \(D_0,Y_0\) be nonzero integral arrays on \(B\subset\R^2\),
+  \(2\le\lvert B\rvert<\infty\).  Suppose for every sufficiently large
+  \(j\) there are finitely many hidden points, \(R_j\ne0\) integral at
+  finite places outside \(\Omega\), and lists as in Definition~\ref{def:chunks}
+  satisfying \eqref{eq:R}, \eqref{eq:F} and the conclusion of
+  Corollary~\ref{cor:simulation} for every \(v\in\Omega\), every
+  indicated finite list and every \(\epsilon>0\).  Then \(D_0\preceq Y_0\).
+\end{theorem}
+
+\begin{problem}\label{pr:contradiction}
+  Apply Theorem~\ref{thm:trace} to the data of
+  Theorem~\ref{thm:retained}.  Deduce \(\HH(D_0)\le\HH(Y_0)\)
+  and explain why this excludes tile data for every \(\Omega\).
+\end{problem}
+% End problem: E4CY
+
+Theorem~\ref{thm:plane} and Problem~\ref{pr:contradiction} prove the
+following input to Chapter~\ref{f6-chap}
+\cite[\S\S A2--A6, proof of Lemma~A.6]{Arithmetic}.
+
+\begin{theorem}[Exclusion of tile data]\label{thm:exclude}
+  For every totally imaginary number field \(F'\subset\overline{\Q}\)
+  there exists a geometric tensor functional \(\HH\) over \(F'\)
+  for which no tile data exist for any finite set \(\Omega\) of
+  finite places containing all places over \(2\).
+\end{theorem}
+
+\begin{leanremark}
+  In \cite{OL},
+  \leansrc{OAI/NumberTheory/Transcendence/Schanuel/TensorHeight/FiniteGeneration.lean}{29}{\nolinkurl{fg_cut}}
+  proves the finite generation in Problem~\ref{pr:monoid} for any
+  additive integer weight on a finitely generated commutative monoid
+  by adding a coordinate for the excess weight.
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall simulation on blocks (Corollary~\ref{cor:simulation})
+and exclusion of tile data (Theorem~\ref{thm:exclude}).
+Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-tile-exclusion}
+  \emph{Reconstruct.}  Outline the exclusion of tile data from
+  a homogeneous minimal modular plane, the comparison on the retained points and
+  the trace comparison (Theorems~\ref{thm:plane},
+  \ref{thm:retained} and~\ref{thm:trace}).  For each finite list and each
+  rate \(\epsilon>0\), how do we bound the block lengths independently
+  of the sequence length?
+\end{problem}
+% End problem: E4D3
+
+\begin{problem}\label{pr:back-chunk-signs}
+  \emph{Why this way?}  Why must simulation allow negative individual
+  weights even for total weight zero?  Give an example with five
+  chunks of length one.
+\end{problem}
+% End problem: E4D4
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:groups}}
+\begin{description}
+\item[\ref{pr:cone}] Match positive and negative contributions to \(q\cdot x\).
+\item[\ref{pr:balance}] Parity of the second coordinate.
+\item[\ref{pr:partition}] Decompose the count vector, then assign
+  occurrences of each index to the prescribed groups.
+\item[\ref{pr:powers}] Apply strict comparison to each nonzero product
+  and take a maximum.  A zero map handles the other products.
+\item[\ref{pr:expand}] Restrict each matrix to its column blocks.
+\item[\ref{pr:batches}] Count full batches by total length.
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-tile-exclusion}] Group by multiplicity vectors, batch each type, then use modularity.
+\item[\ref{pr:back-chunk-signs}] Compare one part with singletons, then use distinct basis vectors.
+\end{description}
+
+\begin{thebibliography}{Arithmetic}
+\bibitem[Arithmetic]{Arithmetic} OpenAI, \emph{Adelic comparison for tensors and Hodge filtrations}, preprint, 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[Euclidean]{Euclidean} OpenAI, \emph{Euclidean geometry in the asymptotic spectrum of tensors}, preprint, 24~November 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[OL]{OL} OpenAI, Lean formalization accompanying [ERH], \url{https://github.com/openai/math/tree/0a7d702/lean}.
+\end{thebibliography}

@@ -1,0 +1,526 @@
+\newcommand{\leansrc}[3]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1\#L#2}{#3}}
+\newcommand{\leanfile}[2]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\avg}{\operatorname{avg}}
+\newcommand{\npos}{n_{\mathrm{pos}}}
+\newcommand{\hi}{H_{\mathrm{hi}}}
+\newcommand{\lo}{H_{\mathrm{lo}}}
+\newcommand{\xr}{x_{\mathrm{av}}}
+\title{One change of coordinates for all blocks}
+
+\paragraph{Prerequisites.}
+Lanes and blocks (Definitions~\ref{b03-def:lanes} and~\ref{b03-def:block}),
+networks with slots and loads (Definitions~\ref{b30-def:network}
+and~\ref{b30-def:load}), binary linear algebra and elementary
+probability on finite sets.  Write \(\avg\) for the arithmetic mean.
+
+Theorem~\ref{thm:coordinates} gives one affine permutation of the
+lanes passing two load tests for all blocks.  With \(R\) lanes
+arranged in \(\hi\) rows and at most \(R_0\) lanes per group,
+the list to search has length at most \(4R_0^2\hi(\hi-1)\lg R\).
+Theorem~\ref{b40-thm:repack} uses it to partition the lanes at each base and
+merge the positions in each group.  The sum of their old loads
+can be large even if the mean load at every base is small.
+From each such sum we subtract the group size times the base mean.
+Can one lane permutation for all blocks bound the sum of squared
+deviations while selecting few bases for cutting?  We cut every
+arc incident to a selected base, leaving its string as one common
+argument at both ends for later summation.  These bits then drop
+out of the load calculation.
+
+\section{Two tests for the same permutation}\label{sec:tests}
+
+We specify the groups and test the fraction of bases selected
+for cutting and the sum of squared deviations before the cuts.
+
+Take a disjoint union of networks as in Definition~\ref{b30-def:network}
+with \(d_0\) slots each way and \(R\) lanes.  A base arc \(e\)
+translates the lane by \(c_e\) under bitwise addition \(\oplus\).
+As in Definition~\ref{b03-def:block}, partition the nonempty
+base set \(\mathcal{V}\) into blocks of whole components, now
+allowing all \(2d_0\) places.  At position \((v,\iota)\) with
+\(\iota\in\F_2^{\lg R}\), the load \(\ell(v,\iota)\) counts the
+incident widths plus \(m_0\ge1\), with zero width on cut arcs
+(Definitions~\ref{b30-def:cut} and~\ref{b30-def:load}).
+
+\begin{definition}\label{def:coset}
+  Write each lane \(\iota:=(\gamma,\lambda)\) as a string of high
+  bits \(\gamma\) followed by a string of low bits \(\lambda\).
+  Use the same split at every base.  Write \(\hi,\lo\) for the
+  numbers of high and low indices, both powers of two, so
+  \(R=\hi\lo\).
+  At one base a row fixes \(\gamma\) and a column fixes \(\lambda\).
+  A \emph{low coset} is a whole row of positions.
+\end{definition}
+
+\begin{example}\label{eg:loads}
+  Take two bases, one arc each way, both displacements zero,
+  \(\hi=4,\ \lo=2,\ m_0=1\).  In one direction take width four
+  on lanes \(001,101\) and zero elsewhere.  In the other direction
+  take width zero throughout.  At either base the loads are
+  \[
+    \begin{array}{c|cc}
+      \gamma\backslash\lambda&0&1\\ \hline
+      00&1&5\\
+      01&1&1\\
+      10&1&5\\
+      11&1&1
+    \end{array}
+  \]
+  The mean is \(2\) and the mean square is \(7\).
+\end{example}
+
+Recall from Definition~\ref{b03-def:bundle} that the bundle of a base pin
+lists its \(R_H\) copies in increasing order of the original lanes.
+For a power of two \(U_0\) dividing \(R_H\), a pin interval consists
+of the \(Q:=R_H/U_0\) copies with a prescribed prefix of \(\lg U_0\)
+bits.  For a power of two \(w_*\) dividing \(Q\), divide the
+interval into consecutive packets of \(w_*\) copies, one position
+per packet (\(w_*=1\) for ungrouped copies).  Taking the prefix as the
+initial high index gives one row of \(Q/w_*\) positions per interval.
+We want to transport the whole row by a translation of the low bits.
+Given the destination row, one low string \(c\) sends the packet
+at \(\lambda\) to \(\lambda\oplus c\).  The destination high index
+need no longer be the original prefix.
+
+Write \(\npos:=R\lvert\mathcal{V}\rvert\) and
+\[
+  \mu_v:=\avg_{\iota}\ell(v,\iota),\qquad
+  a_v:=\avg_{\iota}\ell(v,\iota)^2 .
+\]
+Thus \(M_1\) is the largest \(\mu_v\) and \(M_2^2\) is the mean
+of the \(a_v\) (Definition~\ref{b30-def:load}).
+
+\begin{definition}\label{def:bounds}
+  For \(X>0\) and \(D_1\ge1\) write \(\xr:=X/\npos\).
+  The \emph{load bounds} at \(X\) with constant \(D_1\) are
+  \begin{equation}\label{eq:loads}
+    \sum_{v,\iota}\ell(v,\iota)\le X,\qquad
+    M_1,M_2\le D_1\xr .
+  \end{equation}
+\end{definition}
+
+Assume \eqref{eq:loads} and take a power of two \(R_0\) with
+\(\max(2,D_1^2)\le R_0\le\hi\).
+Where the mean is large we want to merge fewer positions at a time.
+Write \(t_v\) for the number to merge at \(v\).  For changes of
+coordinates preserving translations, comparable sizes at adjacent
+bases will limit how many groups one group meets across an arc.
+Thus we allow a large mean to affect nearby bases too.  With \(v'\) ranging
+over the component of \(v\) and distance measured in the undirected
+graph, write
+\begin{equation}\label{eq:size}
+  \tilde{\mu}_v:=\max\{\xr,\max_{v'}(4d_0)^{-\operatorname{dist}(v,v')}\mu_{v'}\},
+  \qquad t_v:=2^{\lfloor\lg(R_0\xr/\tilde{\mu}_v)\rfloor}.
+\end{equation}
+Here \(\xr\le\tilde{\mu}_v\le D_1\xr\), so \(D_1\le R_0\) suffices for
+\(1\le t_v\le R_0\).  The stronger condition \(D_1^2\le R_0\)
+gives \(D_1\sqrt{R_0}\le R_0\) in the estimate for the root mean
+square load after merging \cite[\S10.4, p.~46, (10.7)]{Tensor}.
+
+\begin{definition}\label{def:tests}
+  Let \(T\) be a permutation from new lanes to old lanes, acting
+  at every base without changing \(v\).  At \(v\) split a new lane
+  into strings \((\tau,\pi,\iota_*)\) of lengths
+  \(\lg t_v,\lg(R_0/t_v),\lg(R/R_0)\), respectively.
+  For given \(\pi,\iota_*\) a \emph{group} \(\mathcal{G}\)
+  consists of the old positions \((v,T(\tau,\pi,\iota_*))\)
+  as \(\tau\) varies.  Write
+  \(S_{\mathcal{G}}:=\sum_{\tau}\ell(v,T(\tau,\pi,\iota_*))\)
+  before any new cuts.  A \emph{slice} consists of the positions
+  with given \(\tau,\pi\) as \(\iota_*\) varies.
+  A base is \emph{exceptional} if the mean load on some slice
+  there exceeds \(\mu_v+\xr\).
+\end{definition}
+
+\begin{example}\label{eg:groups}
+  In Example~\ref{eg:loads} take \(X=32\),
+  \(D_1=\sqrt{2},\ R_0=2\).  Then \(\npos=16\) and \(\sum\ell=32\).
+  Since \(M_1=2\) and \(M_2=\sqrt{7}\le2\sqrt{2}\), \eqref{eq:loads}
+  holds.  We have \(\xr=\tilde{\mu}_v=2\)
+  and \(t_v=2\).  With \(T\) the identity, the slice \(0**\)
+  has loads \(1,5,1,1\), where a star varies freely.
+  Both slice means are \(2\), so neither base is exceptional.
+  The groups \(*00,*01,*10,*11\) have sums \(2,10,2,2\).
+  Their squared deviations from \(4\) sum to \(48\) per base.
+\end{example}
+
+Merging a group leaves base \((v,\pi)\) and lane \(\iota_*\).
+At this new base, averaging \(S_{\mathcal{G}}\) over \(\iota_*\)
+gives the sum of the \(t_v\) slice means, one for each \(\tau\).
+If \(v\) is not exceptional this is at most \(t_v(\mu_v+\xr)\).
+We therefore select the exceptional bases for cutting.  The first
+test bounds their fraction among all bases.
+
+The second test bounds the sum of squared excesses above \(R_0\xr\),
+since \(t_v\mu_v\le R_0\xr\) by \eqref{eq:size} and hence
+\[
+  \max(0,S_{\mathcal{G}}-R_0\xr)^2\le(S_{\mathcal{G}}-t_v\mu_v)^2 .
+\]
+
+We prove the following theorem by the argument of
+\cite[\S10.4, pp.~44--45, (10.5)--(10.6) and the discussion
+after (10.6)]{Tensor}, making the list length explicit.
+
+\begin{theorem}\label{thm:coordinates}
+  Let \(\hi,\lo,R_0\) be powers of two with \(2\le R_0\le\hi\).
+  There is an ordered list, depending only on these three numbers,
+  of at most \(4R_0^2\hi(\hi-1)\lg R\) affine permutations of the
+  binary lane space, counting repetitions.  Each is an invertible
+  binary linear map followed by a translation and takes each low
+  coset to a low coset by translating the low bits.
+  For every union of networks as above with this lane split and
+  every \(X>0,\ D_1\ge1\) satisfying \eqref{eq:loads} and \(D_1^2\le R_0\), take the
+  sizes \eqref{eq:size}.  Some permutation on the list satisfies
+  \begin{equation}\label{eq:tests}
+    \frac{\lvert\{v\text{ exceptional}\}\rvert}{\lvert\mathcal{V}\rvert}
+    \le\frac{4D_1^2R_0^2}{\hi},\qquad
+    \sum_{v,\mathcal{G}}(S_{\mathcal{G}}-t_v\mu_v)^2
+    \le 8\npos M_2^2 .
+  \end{equation}
+  Moreover, \(t_v\mu_v\le R_0\xr\) at each base, adjacent sizes
+  differ by a factor of at most \(8d_0\) and the number of groups
+  lies between \(\npos/R_0\) and \(6\npos/R_0\).
+\end{theorem}
+
+\section{How many groups?}\label{sec:size}
+
+Each group gives one position after merging.  How many groups
+are there in all, and how far from \(v\) must we inspect the
+loads to compute \(t_v\)?
+
+\begin{problem}\label{pr:smooth}
+  Prove \(\sum_v\tilde{\mu}_v\le3\xr\lvert\mathcal{V}\rvert\).
+  Show also that in computing \(\tilde{\mu}_v\) one may omit distances
+  greater than \(\lg D_1/\lg(4d_0)\).
+\end{problem}
+% End problem: E5P7
+
+The affine restriction ensures that a base arc still acts by
+translation.  If \(T_0\) is the linear part of \(T\), the new
+displacement on \(e:v\to v'\) is \(T_0^{-1}c_e\).
+The subspaces supported on the first \(\lg t_v\) and the first
+\(\lg t_{v'}\) bits are nested.  Thus a translated source group
+meets exactly \(\max(1,t_v/t_{v'})\) target groups.  The factor
+\(8d_0\) in Theorem~\ref{thm:coordinates} suffices to bound the
+number of parts into which these intersections divide the group.
+
+\begin{problem}\label{pr:count}
+  Prove the last sentence of Theorem~\ref{thm:coordinates}
+  by bounding \(1/t_v\) in terms of \(\tilde{\mu}_v\) and comparing
+  \(\tilde{\mu}_v,\tilde{\mu}_{v'}\) across an arc.  In fact, show that the
+  factor \(8d_0\) can be replaced by \(4d_0\).
+\end{problem}
+% End problem: E5P8
+
+\section{A short list of permutations}\label{sec:list}
+
+For the slice test we want any two distinct new high indices to
+map to a uniform ordered pair of distinct old high indices.
+How many affine permutations of the high indices suffice?
+A single prescribed pair has \(\hi(\hi-1)\) possible images,
+so at least that many permutations are necessary.
+The following fact lets us use just one permutation per possible
+image pair.  For the second test we will combine
+each of these with several choices of low translations.  We will
+bound both statistics in \eqref{eq:tests} in expectation on the
+resulting list.
+
+\begin{fact}\label{fact:field}
+  For each integer \(j_{\mathrm{hi}}\ge1\) there is a field of
+  \(2^{j_{\mathrm{hi}}}\) elements containing \(\F_2\)
+  \cite[Proposition~4.20, p.~53]{Milne}.
+\end{fact}
+
+Take \(j_{\mathrm{hi}}:=\lg\hi\).  Choose a binary basis for
+this field and use the coordinate isomorphism
+\(\F_{\hi}\to\F_2^{j_{\mathrm{hi}}}\) to label the high indices.
+The binary coordinates of the products of basis vectors can be
+supplied before the loads are given.  They determine multiplication
+by bilinearity.
+
+\begin{example}\label{eg:field}
+  For \(\hi=4\) use the basis \(1,\zeta\) with \(\zeta^2=\zeta+1\)
+  over \(\F_2\).  Neither binary digit satisfies this equation.
+  Multiplication by \(\zeta\) sends \(00,10,01,11\) to
+  \(00,01,11,10\), respectively.
+\end{example}
+
+\begin{problem}\label{pr:pair}
+  Choose \(\alpha_0,\beta_0\) independently and uniformly in
+  \(\F_{\hi}^{\times},\F_{\hi}\), respectively.  Show that
+  \(\gamma\mapsto\alpha_0\gamma+\beta_0\) sends any two distinct
+  indices to a uniform ordered pair of distinct indices, each
+  possible pair arising once.
+\end{problem}
+% End problem: E5PA
+
+Even after permuting the rows, large entries may occur in the
+same column in every row.  To vary the column while keeping
+each low coset intact, use a translation depending on the row.
+
+\begin{definition}\label{def:shear}
+  For a binary linear map \(M'\colon\F_2^{j_{\mathrm{hi}}}
+  \to\F_2^{\lg\lo}\), the \emph{shear} adds \(M'\gamma\)
+  to the low index, leaving the high index unchanged.
+  Following it by the permutation in Problem~\ref{pr:pair} on the
+  high index alone, with \(\alpha_0\ne0\), gives
+  \begin{equation}\label{eq:map}
+    T(\gamma,\lambda):=(\alpha_0\gamma+\beta_0,\lambda+M'\gamma).
+  \end{equation}
+\end{definition}
+
+\begin{example}\label{eg:shear}
+  In Example~\ref{eg:groups} take \(\alpha_0=1,\ \beta_0=0\)
+  and \(M'\gamma\) equal to the first bit.  This exchanges the
+  entries of each row starting with \(1\).  The group \(*01\)
+  now reads old lanes \(001,100\), giving \(5+1=6\).
+  The four sums are \(6,6,2,2\) and the squared deviations sum
+  to \(16\) per base.  The slice means have not changed.
+\end{example}
+
+For two different high indices the low translations differ by
+\(M'\) applied to their sum.  We will test this difference with
+the signs \(\chi_u(\lambda):=(-1)^{u\cdot\lambda}\), where
+\(u\in\F_2^{\lg\lo}\) and the dot product is binary.
+For one low bit, \(\chi_1\) takes the values \(1,-1\).
+
+Each summand of \(S_{\mathcal{G}}\) has at most \(R_0-1\) partners
+in the expansion of \(S_{\mathcal{G}}^2\).  We therefore aim for a mean sign of
+absolute value at most \(1/R_0\) for every nonconstant sign and
+every nonzero difference.  To keep the number of permutations
+to test small, we sample a list of maps once, before seeing the
+loads.
+
+For the probability estimates recall that for a nonnegative
+random variable \(Y'\) and \(c>0\),
+\[
+  c\Pr(Y'\ge c)\le\E Y'
+\]
+by averaging \(c\mathbf{1}_{Y'\ge c}\le Y'\).  This is Markov's
+inequality.  Applying it to \((Y'-\E Y')^2\) at threshold \(c^2\)
+gives Chebyshev's inequality for any real random variable \(Y'\).
+
+\begin{problem}\label{pr:signs}
+  For a sum \(S_{\pm}\) of \(N_{\pm}\ge1\) independent random
+  variables uniform on \(\{1,-1\}\) prove, for real \(\tau\)
+  and \(\epsilon>0\),
+  \[
+    \E\exp(\tau S_{\pm})\le\exp(N_{\pm}\tau^2/2),\qquad
+    \Pr(\lvert S_{\pm}\rvert\ge N_{\pm}\epsilon)
+    \le2\exp(-N_{\pm}\epsilon^2/2).
+  \]
+\end{problem}
+% End problem: E5PC
+
+\begin{problem}\label{pr:list}
+  Take \(4R_0^2\lg R\) independent uniform binary matrices
+  of the shape in Definition~\ref{def:shear}.  Show that with
+  positive probability their list satisfies
+  \begin{equation}\label{eq:bias}
+    \left|\avg_{M'}\chi_u(M'\gamma)\right|\le 1/R_0
+    \qquad(\gamma\ne0,\ u\ne0),
+  \end{equation}
+  averaging over list indices, including repetitions.
+  For \(\hi=4,\ \lo=2\) take the zero map, the two coordinate
+  projections and their sum, each once.  Check that the mean
+  sign is zero for \(u=1\) and each of the three nonzero
+  high indices.
+\end{problem}
+% End problem: E5PD
+
+\section{The exceptional fraction}\label{sec:slices}
+
+To limit the fraction of exceptional bases, where we cut all
+incident strings, how much can a slice mean fluctuate?  For both
+tests choose \(\alpha_0,\beta_0\) as in
+Problem~\ref{pr:pair} and independently a uniform index on any
+nonempty list satisfying \eqref{eq:bias}.  Use this one \(T\)
+at every base.
+
+At \(v\) write
+\(b_{\delta}:=\avg_{\lambda}\ell(v,(\delta,\lambda))\)
+for the old row means.  The low translation disappears on
+averaging over a whole row.  A prescribed slice thus averages
+\(N_{\mathrm{sl}}:=\hi/R_0\) row means.
+
+\begin{problem}\label{pr:slice}
+  Write \(\sigma_v^2:=\avg_{\delta}(b_{\delta}-\mu_v)^2\).
+  Show that the slice mean has expectation \(\mu_v\) and variance
+  \[
+    \frac{\hi-N_{\mathrm{sl}}}{N_{\mathrm{sl}}(\hi-1)}\sigma_v^2
+    \le\frac{R_0}{\hi}a_v .
+  \]
+  As an intermediate step, show that for a uniform ordered pair
+  \(\delta_1\ne\delta_2\) the expected product of the centered
+  row means is \(-\sigma_v^2/(\hi-1)\).
+\end{problem}
+% End problem: E5PF
+
+\begin{problem}\label{pr:exceptional}
+  Prove that the expected fraction of exceptional bases is
+  at most \(D_1^2 R_0^2/\hi\).
+\end{problem}
+% End problem: E5PG
+
+\section{The sum of squared deviations}\label{sec:squares}
+
+For the second test, what upper bound can we give for the average
+product of two entries in distinct new rows at the same low index,
+each centered at the base mean?  At \(v\) write
+\[
+  F_{\delta}(\lambda):=\ell(v,(\delta,\lambda))-\mu_v .
+\]
+Let \(\phi,\psi\) be real functions on \(\F_2^{\lg\lo}\).  Write
+\(\widehat{\phi}(u):=\avg_{\lambda}\phi(\lambda)\chi_u(\lambda)\)
+and \(\lVert\phi\rVert_2^2:=\avg_{\lambda}\phi(\lambda)^2\).
+
+\begin{example}\label{eg:coefficients}
+  In Example~\ref{eg:loads} the centered row \(F_{00}\) is
+  \((-1,3)\).  Its coefficients at \(0,1\) are \(1,-2\)
+  and its mean square is \(5=1^2+(-2)^2\).
+\end{example}
+
+\begin{problem}\label{pr:fourier}
+  Show that the signs \(\chi_u\) form an orthonormal basis for
+  the inner product \(\avg_{\lambda}\phi(\lambda)\psi(\lambda)\).
+  Let \(\gamma_1,\gamma_2\) be distinct given new high indices.
+  Giving equal weight to every pair of a low index \(\lambda\)
+  and a list index for \(M'\), deduce
+  \[
+    \avg_{\lambda,M'}\phi(\lambda+M'\gamma_1)\psi(\lambda+M'\gamma_2)
+    =\sum_u\widehat{\phi}(u)\widehat{\psi}(u)
+    \avg_{M'}\chi_u(M'(\gamma_1+\gamma_2)).
+  \]
+\end{problem}
+% End problem: E5PJ
+
+\begin{problem}\label{pr:correlation}
+  Bound the absolute contribution of all \(u\ne0\) together by
+  \(\lVert\phi\rVert_2\lVert\psi\rVert_2/R_0\).
+  Now condition on \(\alpha_0,\beta_0\) and take
+  \(\delta_i:=\alpha_0\gamma_i+\beta_0\) for \(i=1,2\)
+  and \(\phi:=F_{\delta_1},\ \psi:=F_{\delta_2}\).
+  Show that on averaging also over \(\alpha_0,\beta_0\) the
+  \(u=0\) term is nonpositive and the mean of the bound is at
+  most \((a_v-\mu_v^2)/R_0\).
+\end{problem}
+% End problem: E5PK
+
+The average over \(\lambda\) in Problem~\ref{pr:fourier} comes from
+summing over groups.  At \(v\) prescribe the last
+\(j_{\mathrm{hi}}-\lg t_v\) new high bits and write
+\(\mathcal{G}_{\lambda}\) for the group at new low index \(\lambda\).
+
+\begin{problem}\label{pr:square}
+  Expand the square and prove
+  \[
+    \E\avg_{\lambda}
+    (S_{\mathcal{G}_{\lambda}}-t_v\mu_v)^2
+    \le \left(t_v+\frac{t_v(t_v-1)}{R_0}\right)a_v
+    \le 2t_va_v .
+  \]
+  Deduce \(\E\sum_{v,\mathcal{G}}(S_{\mathcal{G}}-t_v\mu_v)^2
+  \le 2\npos M_2^2\).
+\end{problem}
+% End problem: E5PL
+
+In Example~\ref{eg:groups} the two entries equal to \(5\) can
+lie in one group only if their new rows differ just in the first
+bit.  The shear then decides whether they occupy the same column.
+
+\begin{problem}\label{pr:check}
+  In Example~\ref{eg:groups} use \eqref{eq:map} with all
+  \(3\cdot4\) multiplier and offset pairs and each of the four
+  maps in Problem~\ref{pr:list}.  Show that among these \(48\)
+  choices the sum of squared deviations at one base is
+  \(48\) for eight choices and \(16\) for the other forty.
+  Check the mean \(64/3\).
+\end{problem}
+% End problem: E5PM
+
+\begin{problem}\label{pr:choose}
+  Given only \(\hi,\lo,R_0\), choose the field basis, a list of
+  \(4R_0^2\lg R\) maps satisfying \eqref{eq:bias} and an order
+  on all triples of multiplier, offset and list index before
+  seeing the graph or loads.  For any data as in
+  Theorem~\ref{thm:coordinates}, show that at least half the
+  triples pass both tests \eqref{eq:tests}.  Complete the proof
+  by taking the first passing triple.  Why is there no factor
+  counting the graph blocks?
+\end{problem}
+% End problem: E5PN
+
+\section{Looking back}\label{sec:back}
+
+Recall the two tests (Definition~\ref{def:tests} and
+Theorem~\ref{thm:coordinates}) and the shear
+(Definition~\ref{def:shear}).
+Attempt these problems without consulting the chapter.
+You may look up the referenced formulas and Example~\ref{eg:loads}.
+
+\begin{problem}\label{pr:back-common}
+  \emph{Reconstruct.}  Given the group sizes and a nonempty list
+  satisfying \eqref{eq:bias}, outline the choice of one permutation
+  for all blocks.  Where do the two factors \(R_0\) in the bound
+  for the exceptional fraction arise, and why is there no such
+  factor in the bound for the squared deviations?
+\end{problem}
+% End problem: E5PQ
+
+\begin{problem}\label{pr:back-column}
+  \emph{Why this way?}  Take the two bases of Example~\ref{eg:loads}
+  with \(\hi=R_0=32,\ \lo=2\), now giving every row loads
+  \(1,5\) by setting width four in the second column in one
+  direction.  Take \(\xr=3,\ D_1=2\).
+  Check \eqref{eq:loads} and show that every permutation of
+  high indices alone gives squared deviations totaling \(16384\)
+  over both bases, exceeding the bound \(13312\) in
+  \eqref{eq:tests}.  Which low frequency contributes to the
+  average product of the centered entries in two distinct rows?
+\end{problem}
+% End problem: E5PR
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:size}}
+\begin{description}
+\item[\ref{pr:smooth}] Count walks from the contributing base.
+\item[\ref{pr:count}] Round down to a power of two.
+\end{description}
+
+\subsection*{\S\ref{sec:list}}
+\begin{description}
+\item[\ref{pr:pair}] Subtract the two image equations.
+\item[\ref{pr:signs}] The series for \(\cosh\) and exponential moments.
+\item[\ref{pr:list}] One nonzero matrix coefficient in the binary linear form,
+  then a union bound.
+\end{description}
+
+\subsection*{\S\ref{sec:slices}}
+\begin{description}
+\item[\ref{pr:slice}] Square the sum of the centered row means.
+\item[\ref{pr:exceptional}] Chebyshev's inequality and a union bound.
+\end{description}
+
+\subsection*{\S\ref{sec:squares}}
+\begin{description}
+\item[\ref{pr:fourier}] Pair low indices differing in one bit.
+\item[\ref{pr:correlation}] Cauchy--Schwarz twice and Parseval's identity.
+\item[\ref{pr:square}] Count ordered pairs, then groups per base.
+\item[\ref{pr:check}] Condition on the difference of the two new high indices.
+\item[\ref{pr:choose}] Markov's inequality for the two totals.
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-common}] Average over whole rows, expand the group squares,
+  then test the two totals.
+\item[\ref{pr:back-column}] Center each row, then compare the two columns.
+\end{description}
+
+\begin{thebibliography}{Tensor}
+\bibitem[Milne]{Milne} J.~S. Milne, \emph{Fields and Galois Theory}, version 5.10, 2022, \url{https://www.jmilne.org/math/CourseNotes/FT.pdf}.
+\bibitem[Tensor]{Tensor} OpenAI, \emph{Arithmetic tensor geometry}, preprint, 11~December 2026 edition, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\end{thebibliography}

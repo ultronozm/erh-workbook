@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net 'sha256-3skhaJz2nqgbShWRwsWS+ltl9pDpI350gpNfjknxuuI=' 'sha256-gQ3dwY3Sva6mUAsb8wGs8YnWmjfZRFnhJGWbdB3dg+M=' 'sha256-kP9DDJY0YzN2VDZMxY/2eXFMzPAiy/STzAKQZ7MwIgI=' 'sha256-zwqJ+w21btfhwtvUGNWRf5djVUZoNRboHUTiYEWw/RI='; connect-src 'self' https://api.anthropic.com https://api.openai.com; style-src 'self' 'unsafe-inline'; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src https://giscus.app">
+<meta name="color-scheme" content="light dark">
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Centered label tensors and the excess per output</title>
+  <link rel="stylesheet" href="tex.css">
+<style>
+      .my-links-container {
+        position: absolute;
+        top: 0;
+        right: 0;
+        padding-right: 20px;
+        padding-top: 10px;
+      }
+      .my-link {
+        margin-left: 10px;
+      }
+      .my-links-container-2 { /* new CSS class for the second row */
+        position: absolute;
+        top: 40px; /* adjust this value based on the height of your links */
+        right: 0;
+        padding-right: 20px;
+      }
+      .my-link-2 {
+        margin-left: 10px;
+      }
+
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <script>window.MathJax = {tex: {macros: {"leansrc":["\\href{https://github.com/openai/math/blob/0a7d702/lean/#1\\#L#2}{#3}",3],"leanfile":["\\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}",2]}}};</script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml-full.js" integrity="sha384-NR8saakDju74wZ6sprPPhEoWbaP3iVtXVJH12mRSiaIgxMdi33mOQj8bnF2WxzY3" crossorigin="anonymous"></script>
+<meta name="tex-site:source" content="20261215T030000--the-excess-per-output__workbook.tex">
+<style>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+.proof .toggle-proof { cursor: pointer; }
+.proof.folded > :not(:first-child),
+.proof.folded > p:first-child > .proof-rest { display: none; }
+.proof.folded .toggle-proof::after { content: " (...)"; }
+</style>
+<script src="leanremark.js" defer></script>
+<meta name="workbook-chapter" content="4">
+<meta name="tex-site:chapter" content="4">
+<script type="application/json" id="tex-site-config">{"site":{"id":"erh-workbook","title":"ERH via exercises"},"modules":{"chapters":{"book":{"output":"erh-via-exercises.pdf","frontLinks":[],"siteUrl":"https://ultronozm.github.io/erh-workbook/","linkPrefix":" · "}},"comments":{"transport":"iframe","repo":"ultronozm/erh-workbook","repoId":"R_kgDOWSNxAA","category":"Announcements","categoryId":"DIC_kwDOWSNxAM4DNeLF","mapping":"pathname","strict":"0","reactionsEnabled":"1","emitMetadata":"0","inputPosition":"bottom","theme":"preferred_color_scheme","lang":"en"},"exercises":{"documents":["*__workbook.tex"],"environments":["problem"],"readingCards":{"exclude":["*--overview__workbook.tex"]},"hints":{"exclude":["*--overview__workbook.tex"]},"feedback":{"providers":["anthropic","openai"],"preamble":"ERH via exercises teaches OpenAI's proof of the extended Riemann hypothesis for Dedekind zeta functions. The reader is working through the exercises.","instruction":"Act as a referee for this solution, reading as a research mathematician reads a colleague's proof. Standard facts, and results that the reader cites by name or by formula, may be used without proof; do not ask for routine details that a competent reader supplies at once. First say in one line whether the argument is correct, correct with a gap, or wrong. If there is a genuine error, or a gap that is not routine to fill, identify the first one: quote the step, say what is missing, and, if it helps, give a one-line hint. Do not write out the proof or the computation. Mention minor points only if they are actual mistakes, at most two, one line each. Do not restate the solution, do not praise, do not pad; the review is at most about 120 words. If the solution is correct, say so in one line and stop. Write mathematics in standard LaTeX, expanding the sheet's own macros (for example \\mathbb{Q} for \\Q)."},"indexLinks":"chapters","reviewLabels":["pr:back-*"],"reviewName":"Looking back","shared":{"repo":"ultronozm/erh-workbook","repoId":"R_kgDOWSNxAA","category":"Solutions","categoryId":"DIC_kwDOWSNxAM4DNeca"}},"reference-previews":{"documents":["*__workbook.tex"]},"stable-tags":{"registry":"tags.tsv","firstTag":"E222","environments":["problem","theorem","proposition","lemma","definition"],"introductionFile":"tags-introduction.html.inc","listModules":["reference-previews"],"stylesheet":"site-theme.css"}}}</script>
+<link rel="stylesheet" href="tex-site/comments/comments.css">
+<script src="tex-site/comments/comments.js" defer></script>
+<link rel="stylesheet" href="tex-site/exercises/exercises.css">
+<script src="tex-site/exercises/exercises.js" defer></script>
+<link rel="stylesheet" href="tex-site/reference-previews/reference-preview.css">
+<script src="tex-site/reference-previews/reference-preview.js" defer></script>
+<link rel="stylesheet" href="tex-site/stable-tags/stable-tags.css">
+<link rel="alternate" type="text/plain" href="20261215T030000--the-excess-per-output__workbook.txt">
+<link rel="stylesheet" href="tex-site/search/backlinks.css" data-tex-site-backlinks>
+<link rel="stylesheet" href="site-theme.css">
+</head>
+<body>
+    <div class="my-links-container">
+2026-12-15 09:57:45
+      <a href="20261215T030000--the-excess-per-output__workbook.tex" class="my-link">tex</a>
+      <a href="20261215T030000--the-excess-per-output__workbook.pdf" class="my-link">pdf</a>
+      <a href="https://github.com/ultronozm/erh-workbook/commits/main/20261215T030000--the-excess-per-output__workbook.tex" class="my-link">history</a>
+
+      <a href="." class="my-link">home</a>
+    </div>
+<header id="title-block-header">
+<h1 class="title" data-workbook-navigation>Centered label tensors and the excess per output <a class="stable-tag" href="tag/E27N.html" title="Stable tag: cite as Tag E27N">Tag E27N</a></h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#sec:label-points" id="toc-sec:label-points">§4.1. Labels at points</a>
+<ul>
+<li><a href="#subsec:label-tensor" id="toc-subsec:label-tensor">§4.1.1. The tensor</a></li>
+<li><a href="#subsec:label-holding" id="toc-subsec:label-holding">§4.1.2. Holding a signal</a></li>
+<li><a href="#subsec:label-copying" id="toc-subsec:label-copying">§4.1.3. Copying signals</a></li>
+</ul></li>
+<li><a href="#sec:label-copies" id="toc-sec:label-copies">§4.2. Residue and final copies</a></li>
+<li><a href="#sec:label-allowance" id="toc-sec:label-allowance">§4.3. The allowance and the excess</a></li>
+<li><a href="#sec:label-digits" id="toc-sec:label-digits">§4.4. What a final copy adds</a></li>
+<li><a href="#sec:back" id="toc-sec:back">§4.5. Looking back</a></li>
+<li><a href="#hints" id="toc-hints">Hints</a>
+<ul>
+<li><a href="#seclabel-allowance" id="toc-seclabel-allowance">§4.3</a></li>
+<li><a href="#seclabel-digits" id="toc-seclabel-digits">§4.4</a></li>
+<li><a href="#secback" id="toc-secback">§4.5</a></li>
+</ul></li>
+</ul>
+</nav>
+<p><span id="chap" data-label="chap"></span></p>
+<h4 id="prerequisites." data-workbook-navigation>Prerequisites.</h4>
+<p>From Chapter <a href="20261215T015000--tensors-over-a-set__workbook.html#chap" data-reference-type="ref" data-reference="ts-chap">2</a>, <em>Tensors over a set</em>, we use local maps, pushforwards and placed tensors (Definitions <a href="20261215T015000--tensors-over-a-set__workbook.html#def:restriction" data-reference-type="ref" data-reference="ts-def:restriction">2.1.2</a>, <a href="20261215T015000--tensors-over-a-set__workbook.html#def:pushforward" data-reference-type="ref" data-reference="ts-def:pushforward">2.1.4</a> and <a href="20261215T015000--tensors-over-a-set__workbook.html#def:placed" data-reference-type="ref" data-reference="ts-def:placed">2.1.5</a>). From Chapter <a href="20261215T020000--geometric-tensor-functionals__workbook.html#chap" data-reference-type="ref" data-reference="gt-chap">3</a>, <em>Geometric tensor functionals</em>, we use axioms (G1)–(G6) (Definition <a href="20261215T020000--geometric-tensor-functionals__workbook.html#def:gtf" data-reference-type="ref" data-reference="gt-def:gtf">3.1.1</a>). From Chapter <a href="20261215T010000--frobenius-classes-and-regular-data__workbook.html#chap" data-reference-type="ref" data-reference="fr-chap">1</a>, <em>Frobenius classes and regular data</em>, we use a finite Galois number field <span class="math inline">\(K\)</span>, its ring of integers <span class="math inline">\(\mathcal{O}_K\)</span>, and a rational prime <span class="math inline">\(q\)</span> splitting completely in <span class="math inline">\(K\)</span> with a principal prime <span class="math inline">\((\alpha)\)</span> above it. We identify <span class="math inline">\(\mathbb{F}_q\)</span> with <span class="math inline">\(\mathcal{O}_K/(\alpha)\)</span> by reduction of integers.</p>
+<h1 id="sec:label-points">§4.1. Labels at points <a class="stable-tag" href="tag/E27P.html" title="Stable tag: cite as Tag E27P">Tag E27P</a></h1>
+<h2 id="subsec:label-tensor">§4.1.1. The tensor</h2>
+<p>By Theorem <a href="20261215T020000--geometric-tensor-functionals__workbook.html#thm:two-points" data-reference-type="ref" data-reference="gt-thm:two-points">3.2.1</a>, the value of a matrix placed at two points is their distance times the logarithm of its rank. We first ask what an additional column index does to the rank. Denote by <span class="math inline">\(e_j\)</span> the standard basis vector indexed by <span class="math inline">\(j\)</span>. Let <span class="math inline">\(E\)</span> be a finite nonempty set and <span class="math inline">\(f\colon
+E\to B\)</span>, <span class="math inline">\(g\colon E\to C\)</span> maps to sets <span class="math inline">\(B,C\)</span>. Over any field, form two matrices with rows indexed by <span class="math inline">\(E\)</span> and columns by <span class="math inline">\(f(E)\)</span> and <span class="math inline">\((f,g)(E)\)</span>, respectively. Their rows at <span class="math inline">\(\omega\)</span> are <span class="math inline">\(e_{f(\omega)}\)</span> and <span class="math inline">\(e_{(f(\omega),g(\omega))}\)</span>. When does the second have larger rank (Problem <a href="#pr:label-rank" data-reference-type="ref" data-reference="pr:label-rank">4.1.2</a>)?</p>
+<p>Write <span class="math inline">\(O:=(0,0)\)</span> and <span class="math inline">\(D:=(1,0)\)</span>.</p>
+<div id="def:label" class="definition" data-tex-kind="definition" data-tex-number="4.1.1"><a class="stable-tag" href="tag/E27Q.html" title="Stable tag: cite as Tag E27Q">Tag E27Q</a>
+<p><strong>Definition 4.1.1</strong> (Centered label tensor). The elements of a finite nonempty set <span class="math inline">\(E\)</span> are called <em>labels</em>. A <em>signal</em> on <span class="math inline">\(E\)</span> is a map <span class="math inline">\(f\colon E\to B\)</span> to any set <span class="math inline">\(B\)</span>.</p>
+<p>A <em>labeling</em> <span class="math inline">\(\Phi\)</span> of <span class="math inline">\(E\)</span> consists of a finite set <span class="math inline">\(S\subset\mathbb{R}^2\)</span> containing <span class="math inline">\(O\)</span>, finite nonempty sets <span class="math inline">\(B_x\)</span> and maps <span class="math inline">\(\Phi_x\colon E\to B_x\)</span> for <span class="math inline">\(x\in S\)</span>, with <span class="math inline">\(\Phi_O\)</span> injective. Write <span class="math inline">\(\Phi(\omega):=(\Phi_x(\omega))_{x\in S}\in\prod_{x\in S}B_x\)</span>. Throughout, <span class="math inline">\(\omega\)</span> ranges over the label set <span class="math inline">\(E\)</span> in use. The <em>centered label tensor</em> of the labeling is the placed tensor over <span class="math inline">\(\mathbb{Z}\)</span> with support <span class="math inline">\(S\)</span> given by <span class="math display">\[T:=\sum_{\omega\in E}\bigotimes_{x\in S}e_{\Phi_x(\omega)}
+    \in\bigotimes_{x\in S}\mathbb{Z}^{B_x}.\]</span> We retain the labeling with <span class="math inline">\(T\)</span>. For every <span class="math inline">\(u\in\mathbb{R}^2\setminus S\)</span> write <span class="math inline">\(B_u:=\{*\}\)</span> and <span class="math inline">\(\Phi_u(\omega):=*\)</span>. When padding at <span class="math inline">\(u\)</span>, identify <span class="math inline">\(\mathbb{Z}\)</span> with <span class="math inline">\(\mathbb{Z}^{B_u}\)</span> by <span class="math inline">\(1\mapsto e_*\)</span>. This convention leaves the original support and the product defining <span class="math inline">\(\Phi\)</span> unchanged. For a geometric tensor functional <span class="math inline">\(p\)</span> over a field <span class="math inline">\(k\)</span>, write <span class="math inline">\(p(T):=p(T_k)\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: Chapter 6: <a href="20261215T050000--admissible-families__workbook.html#def:adm-size">Definition 6.1.1</a>; <a href="20261217T020000--sensors-and-the-two-estimates__workbook.html">Chapter 13</a>: <a href="20261217T020000--sensors-and-the-two-estimates__workbook.html#thm:recovery">Theorem 13.5.2</a>; <a href="20261217T030000--recovering-an-exact-output__workbook.html">Chapter 14</a>; <a href="20261217T040000--low-sensors__workbook.html">Chapter 15</a>; <a href="20261217T050000--tag-certificates-and-the-tag-test__workbook.html">Chapter 16</a> <details><summary>and 31 more</summary><div><a href="20261217T060000--three-ranges-of-primes__workbook.html">Chapter 17</a>; <a href="20261217T070000--how-often-does-a-power-occur__workbook.html">Chapter 18</a>; <a href="20261217T080000--one-sector-at-every-place__workbook.html">Chapter 19</a>; <a href="20261217T090000--failure-sets-and-finite-cuts__workbook.html">Chapter 20</a>; <a href="20261217T110000--lowering-intercepts-at-one-prime__workbook.html">Chapter 22</a>; <a href="20261217T120000--eliminating-an-exponential-factor__workbook.html">Chapter 23</a>; <a href="20261217T130000--adding-the-tags-of-two-factors__workbook.html">Chapter 24</a>; <a href="20261218T010000--finite-sectors-and-powers__workbook.html">Chapter 26</a>; <a href="20261218T020000--from-a-band-of-powers-to-a-copy__workbook.html">Chapter 27</a>; <a href="20261218T030000--radial-probes-and-copies-on-a-shell__workbook.html">Chapter 28</a>; <a href="20261218T040000--realizing-a-depth-derivation__workbook.html">Chapter 29</a>; <a href="20261219T010000--sharing-a-difference__workbook.html">Chapter 34</a>; <a href="20261219T020000--three-choices-of-precision__workbook.html">Chapter 35</a>; <a href="20261219T030000--a-digit-read-after-a-carry__workbook.html">Chapter 36</a>; <a href="20261219T040000--a-product-with-prescribed-directions__workbook.html">Chapter 37</a>; <a href="20261219T050000--the-initial-bounds-and-the-seed__workbook.html">Chapter 38</a>; <a href="20261219T060000--splitting-an-integer-by-direction__workbook.html">Chapter 39</a>; <a href="20261219T070000--three-inductions-on-the-same-product__workbook.html">Chapter 40</a>; <a href="20261219T080000--the-increment-of-the-leading-coefficient__workbook.html">Chapter 41</a>; <a href="20261219T090000--localization-at-a-line-beneath-the-depth-profile__workbook.html">Chapter 42</a>; <a href="20261219T100000--which-products-survive-the-filter__workbook.html">Chapter 43</a>; <a href="20261219T110000--reflecting-the-place-of-a-permuted-label__workbook.html">Chapter 44</a>; <a href="20261219T150000--raising-the-multiplicity-of-a-high-digit__workbook.html">Chapter 48</a>; <a href="20261219T160000--which-terms-should-be-subtracted__workbook.html">Chapter 49</a>; <a href="20261219T190000--comparing-two-ways-to-split-a-product__workbook.html">Chapter 52</a>; <a href="20261219T210000--a-correction-with-zero-read-increment__workbook.html">Chapter 54</a>; <a href="20261220T030000--copying-a-common-label__workbook.html">Chapter 57</a>; <a href="20261220T060000--reading-a-finite-value__workbook.html">Chapter 60</a>; <a href="20261220T070000--the-zero-sum-tensor__workbook.html">Chapter 61</a>; <a href="20261220T080000--combining-reads-of-zero-increment__workbook.html">Chapter 62</a>; Chapter 63: <a href="20261220T090000--interpolation-with-carries__workbook.html#def:context">Definition 63.1.1</a></div></details></div><!-- used-in:end -->
+</div>
+<div id="eg:label-matrices" class="example" data-tex-kind="example" data-tex-number="4.1.1">
+<p><strong>Example 4.1.1</strong>. To obtain the matrices in the opening question, take <span class="math inline">\(S=\{O,D\}\)</span>, <span class="math inline">\(B_O=E\)</span> and <span class="math inline">\(\Phi_O=\mathrm{id}_E\)</span>. Take <span class="math inline">\(\Phi_D=f\)</span> or <span class="math inline">\(\Phi_D=(f,g)\)</span>, respectively, with <span class="math inline">\(B_D=\Phi_D(E)\)</span>.</p>
+</div>
+<p>Since <span class="math inline">\(\Phi_O\)</span> separates the labels, the coefficients of any centered label tensor in the standard bases are <span class="math inline">\(1\)</span> on <span class="math inline">\(\Phi(E)\)</span> and <span class="math inline">\(0\)</span> elsewhere.</p>
+<p>For an integer <span class="math inline">\(b\ge0\)</span> and signals <span class="math inline">\(f_1,\dots,f_b\)</span> on <span class="math inline">\(E\)</span>, take <span class="math inline">\(A:=\{0,\dots,b\}\)</span>, <span class="math inline">\(f_0:=\mathrm{id}_E\)</span> and a placement <span class="math inline">\(\pi\colon
+A\to\mathbb{R}^2\)</span> with <span class="math inline">\(\pi(0)=O\)</span>. Take <span class="math inline">\(C_0:=E\)</span> and <span class="math inline">\(C_a:=f_a(E)\)</span> for <span class="math inline">\(1\le a\le b\)</span> unless a larger finite set is specified. The <span class="math inline">\(A\)</span>-tensor with support <span class="math inline">\(A\)</span> <span class="math display">\[t:=\sum_{\omega\in E}e_{\omega}\otimes\bigotimes_{a=1}^b e_{f_a(\omega)}
+  \in\bigotimes_{a\in A}\mathbb{Z}^{C_a}\]</span> gives a presentation <span class="math inline">\((t,\pi)\)</span> of a centered label tensor <span class="math inline">\(T\)</span> over <span class="math inline">\(\mathbb{Z}\)</span>. After base change to a field this is the construction of <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Definition 4.1]</span>. Write <span class="math inline">\(S:=\pi(A)\)</span>. For <span class="math inline">\(x\in S\)</span> write <span class="math inline">\(B_x:=\prod_{\pi(a)=x}C_a\)</span> and <span class="math inline">\(\Phi_x(\omega):=(f_a(\omega))_{\pi(a)=x}\)</span>. The product bases give <span class="math inline">\(\pi_*t\cong T\)</span>. With <span class="math inline">\(f,g\)</span> on separate legs at <span class="math inline">\(D\)</span>, the column index set is <span class="math inline">\(f(E)\times g(E)\)</span>. Deleting the zero columns gives the second matrix in Example <a href="#eg:label-matrices" data-reference-type="ref" data-reference="eg:label-matrices">4.1.1</a>. Leg <span class="math inline">\(0\)</span>, carrying <span class="math inline">\(\mathrm{id}_E\)</span> at <span class="math inline">\(O\)</span>, is the <em>central leg</em>. With just the central leg we have <span class="math inline">\(S=\{O\}\)</span>, <span class="math inline">\(B_O=E\)</span> and <span class="math inline">\(\Phi_O=\mathrm{id}_E\)</span>.</p>
+<div id="eg:label-parity" class="example" data-tex-kind="example" data-tex-number="4.1.2">
+<p><strong>Example 4.1.2</strong>. Take <span class="math inline">\(E=\{0,1\}^2\)</span> and place the coordinate signals <span class="math inline">\(i,j\)</span> and <span class="math inline">\(f(i,j)=(i+j)\bmod 2\)</span> at <span class="math inline">\(D,2D,3D\)</span>, respectively. The summand for <span class="math inline">\((1,1)\)</span> is <span class="math inline">\(e_{(1,1)}\otimes e_1\otimes e_1\otimes e_0\)</span>.</p>
+</div>
+<div id="pr:label-central-leg" class="problem" data-tex-kind="problem" data-tex-number="4.1.1" data-progress-ids="[&quot;E27R&quot;,&quot;20261215T030000--the-excess-per-output__workbook.tex#pr:label-central-leg&quot;]"><a class="stable-tag" href="tag/E27R.html" title="Stable tag: cite as Tag E27R">Tag E27R</a>
+<p><strong>Problem 4.1.1</strong>. For a centered label tensor <span class="math inline">\(T\)</span> on <span class="math inline">\(E\)</span> with labeling <span class="math inline">\(\Phi\)</span>, replace <span class="math inline">\(B_O,\Phi_O\)</span> by <span class="math inline">\(E,\mathrm{id}_E\)</span>, leaving the other indices unchanged. Show that the resulting tensor and <span class="math inline">\(T\)</span> are restrictions of each other over <span class="math inline">\(\mathbb{Z}\)</span> and have the same value under every geometric tensor functional after base change to a field. Give the local maps at <span class="math inline">\(O\)</span> in both directions, including the images of <span class="math inline">\(e_j\)</span> for <span class="math inline">\(j\in B_O\setminus\Phi_O(E)\)</span>.</p>
+</div>
+<div id="pr:label-rank" class="problem" data-tex-kind="problem" data-tex-number="4.1.2" data-progress-ids="[&quot;E27S&quot;,&quot;20261215T030000--the-excess-per-output__workbook.tex#pr:label-rank&quot;]"><a class="stable-tag" href="tag/E27S.html" title="Stable tag: cite as Tag E27S">Tag E27S</a>
+<p><strong>Problem 4.1.2</strong>. Let <span class="math inline">\(T\)</span> be a centered label tensor on <span class="math inline">\(E\)</span> with support contained in <span class="math inline">\(\{O,V\}\)</span>, <span class="math inline">\(V\ne O\)</span>. With rows indexed by <span class="math inline">\(B_O\)</span> and columns by <span class="math inline">\(B_V\)</span>, prove over any field <span class="math inline">\(k\)</span> that <span class="math display">\[\operatorname{rank}T_k=\lvert\Phi_V(E)\rvert.\]</span> Deduce that in Example <a href="#eg:label-matrices" data-reference-type="ref" data-reference="eg:label-matrices">4.1.1</a> the rank increases exactly when <span class="math inline">\(g\)</span> is nonconstant on some fiber of <span class="math inline">\(f\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261220T090000--interpolation-with-carries__workbook.html">Chapter 63</a></div><!-- used-in:end -->
+</div>
+<h2 id="subsec:label-holding">§4.1.2. Holding a signal</h2>
+<p>Section <a href="#sec:label-allowance" data-reference-type="ref" data-reference="sec:label-allowance">4.3</a> bounds the change in value when a factor indexed by <span class="math inline">\(f(\omega)\)</span> is added at a point, in terms of the points <span class="math inline">\(u\)</span> at which <span class="math inline">\(\Phi_u(\omega)\)</span> already determines <span class="math inline">\(f(\omega)\)</span>.</p>
+<div id="def:label-holding" class="definition" data-tex-kind="definition" data-tex-number="4.1.2"><a class="stable-tag" href="tag/E27T.html" title="Stable tag: cite as Tag E27T">Tag E27T</a>
+<p><strong>Definition 4.1.2</strong> (Holding a signal). Let <span class="math inline">\(T\)</span> be a centered label tensor on <span class="math inline">\(E\)</span> with labeling <span class="math inline">\(\Phi\)</span>, and <span class="math inline">\(f\)</span> a signal on <span class="math inline">\(E\)</span>. A point <span class="math inline">\(u\in\mathbb{R}^2\)</span> <em>holds</em> <span class="math inline">\(f\)</span> in <span class="math inline">\(T\)</span> if <span class="math inline">\(f\)</span> factors through <span class="math inline">\(\Phi_u\)</span>, or equivalently if <span class="math display">\[\Phi_u(\omega)=\Phi_u(\omega&#39;)\quad\Longrightarrow\quad f(\omega)=f(\omega&#39;)
+    \qquad(\omega,\omega&#39;\in E).\]</span> A <em>polytope</em> <span class="math inline">\(U\)</span> is the convex hull of a nonempty finite set in <span class="math inline">\(\mathbb{R}^2\)</span>. A <em>vertex</em> of <span class="math inline">\(U\)</span> is a point of <span class="math inline">\(U\)</span> in no open segment between distinct points of <span class="math inline">\(U\)</span>. Write <span class="math inline">\(\operatorname{vert} U\)</span> for the set of vertices. A polytope <em>holds</em> <span class="math inline">\(f\)</span> in <span class="math inline">\(T\)</span> if every vertex does.</p>
+<!-- used-in:start --><div class="used-in">Used in: Chapter 6: <a href="20261215T050000--admissible-families__workbook.html#def:adm-size">Definition 6.1.1</a>; <a href="20261217T030000--recovering-an-exact-output__workbook.html">Chapter 14</a>; <a href="20261217T040000--low-sensors__workbook.html">Chapter 15</a>; <a href="20261217T050000--tag-certificates-and-the-tag-test__workbook.html">Chapter 16</a>; <a href="20261217T060000--three-ranges-of-primes__workbook.html">Chapter 17</a>; Chapter 19: <a href="20261217T080000--one-sector-at-every-place__workbook.html#lem:tap">Lemma 19.1.4</a> <details><summary>and 16 more</summary><div><a href="20261217T090000--failure-sets-and-finite-cuts__workbook.html">Chapter 20</a>; <a href="20261218T010000--finite-sectors-and-powers__workbook.html">Chapter 26</a>; <a href="20261218T020000--from-a-band-of-powers-to-a-copy__workbook.html">Chapter 27</a>; Chapter 29: <a href="20261218T040000--realizing-a-depth-derivation__workbook.html#pr:start">Problem 29.2.1</a>; <a href="20261219T020000--three-choices-of-precision__workbook.html">Chapter 35</a>; <a href="20261219T050000--the-initial-bounds-and-the-seed__workbook.html">Chapter 38</a>; <a href="20261219T070000--three-inductions-on-the-same-product__workbook.html">Chapter 40</a>; <a href="20261219T090000--localization-at-a-line-beneath-the-depth-profile__workbook.html">Chapter 42</a>; <a href="20261219T100000--which-products-survive-the-filter__workbook.html">Chapter 43</a>; <a href="20261219T190000--comparing-two-ways-to-split-a-product__workbook.html">Chapter 52</a>; <a href="20261220T020000--moving-all-the-legs-together__workbook.html">Chapter 56</a>; <a href="20261220T030000--copying-a-common-label__workbook.html">Chapter 57</a>; <a href="20261220T060000--reading-a-finite-value__workbook.html">Chapter 60</a>; <a href="20261220T070000--the-zero-sum-tensor__workbook.html">Chapter 61</a>; <a href="20261220T080000--combining-reads-of-zero-increment__workbook.html">Chapter 62</a>; Chapter 63: <a href="20261220T090000--interpolation-with-carries__workbook.html#def:context">Definition 63.1.1</a></div></details></div><!-- used-in:end -->
+</div>
+<p>The set <span class="math inline">\(\operatorname{vert} U\)</span> is finite, nonempty and the smallest set with convex hull <span class="math inline">\(U\)</span> <span class="citation" data-cites="Sch">[<a href="#ref-Sch">Sch</a>, Section 1.4]</span>. The point <span class="math inline">\(O\)</span> holds every signal and a point with a singleton index set holds exactly the constants. Requiring every point of a nondegenerate segment to hold <span class="math inline">\(f\)</span> would force <span class="math inline">\(f\)</span> to be constant, since the support is finite. In Example <a href="#eg:label-parity" data-reference-type="ref" data-reference="eg:label-parity">4.1.2</a>, <span class="math inline">\(D\)</span> holds <span class="math inline">\(i\)</span>, so <span class="math inline">\([O,D]\)</span> holds <span class="math inline">\(i\)</span>.</p>
+<div id="pr:label-holds" class="problem" data-tex-kind="problem" data-tex-number="4.1.3" data-progress-ids="[&quot;E27U&quot;,&quot;20261215T030000--the-excess-per-output__workbook.tex#pr:label-holds&quot;]"><a class="stable-tag" href="tag/E27U.html" title="Stable tag: cite as Tag E27U">Tag E27U</a>
+<p><strong>Problem 4.1.3</strong>. In Example <a href="#eg:label-parity" data-reference-type="ref" data-reference="eg:label-parity">4.1.2</a>, among <span class="math inline">\(i,j,f\)</span> the point <span class="math inline">\(2D\)</span> holds just <span class="math inline">\(j\)</span>, and <span class="math inline">\(3D\)</span> holds just <span class="math inline">\(f\)</span>. The segment <span class="math inline">\([D,2D]\)</span> holds none of <span class="math inline">\(i,j,f\)</span>.</p>
+</div>
+<h2 id="subsec:label-copying">§4.1.3. Copying signals</h2>
+<div id="def:label-copying" class="definition" data-tex-kind="definition" data-tex-number="4.1.3"><a class="stable-tag" href="tag/E27V.html" title="Stable tag: cite as Tag E27V">Tag E27V</a>
+<p><strong>Definition 4.1.3</strong> (Copying signals). Let <span class="math inline">\(T\)</span> have labeling <span class="math inline">\(\Phi\)</span> on <span class="math inline">\(E\)</span> and support <span class="math inline">\(S\)</span>. Let <span class="math inline">\(I\)</span> be a finite set. For <span class="math inline">\(i\in I\)</span> take a signal <span class="math inline">\(f_i\)</span> on <span class="math inline">\(E\)</span>, a point <span class="math inline">\(u_i\in\mathbb{R}^2\)</span> and a finite set <span class="math inline">\(C_i\supseteq f_i(E)\)</span>, equal to <span class="math inline">\(f_i(E)\)</span> unless otherwise specified. To <em>copy</em> the <span class="math inline">\(f_i\)</span> to the <span class="math inline">\(u_i\)</span>, adjoin the <span class="math inline">\(u_i\)</span> to <span class="math inline">\(S\)</span> and at each <span class="math inline">\(u\in\{u_i:i\in I\}\)</span> replace <span class="math inline">\(B_u\)</span> and <span class="math inline">\(\Phi_u(\omega)\)</span> by <span class="math display">\[B_u\times\prod_{i:\,u_i=u} C_i,\qquad
+    \bigl(\Phi_u(\omega),(f_i(\omega))_{i:\,u_i=u}\bigr).\]</span> Projection recovers the old indices, so the labeling remains injective at <span class="math inline">\(O\)</span>. Write <span class="math inline">\(T[f_i\mathbin{\text{@}}u_i]_{i\in I}\)</span> for the resulting centered label tensor, <span class="math inline">\(T[f\mathbin{\text{@}}u]\)</span> for one copy of <span class="math inline">\(f\)</span> at <span class="math inline">\(u\)</span>, and <span class="math inline">\(T[f\mathbin{\text{@}}F]\)</span> for one at each point of a finite set <span class="math inline">\(F\subseteq\mathbb{R}^2\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261217T020000--sensors-and-the-two-estimates__workbook.html">Chapter 13</a>; <a href="20261217T030000--recovering-an-exact-output__workbook.html">Chapter 14</a>; <a href="20261217T070000--how-often-does-a-power-occur__workbook.html">Chapter 18</a>; <a href="20261217T080000--one-sector-at-every-place__workbook.html">Chapter 19</a>; <a href="20261218T020000--from-a-band-of-powers-to-a-copy__workbook.html">Chapter 27</a>; <a href="20261218T030000--radial-probes-and-copies-on-a-shell__workbook.html">Chapter 28</a> <details><summary>and 17 more</summary><div><a href="20261218T040000--realizing-a-depth-derivation__workbook.html">Chapter 29</a>; <a href="20261219T010000--sharing-a-difference__workbook.html">Chapter 34</a>; <a href="20261219T040000--a-product-with-prescribed-directions__workbook.html">Chapter 37</a>; <a href="20261219T050000--the-initial-bounds-and-the-seed__workbook.html">Chapter 38</a>; <a href="20261219T060000--splitting-an-integer-by-direction__workbook.html">Chapter 39</a>; <a href="20261219T070000--three-inductions-on-the-same-product__workbook.html">Chapter 40</a>; <a href="20261219T080000--the-increment-of-the-leading-coefficient__workbook.html">Chapter 41</a>; Chapter 44: <a href="20261219T110000--reflecting-the-place-of-a-permuted-label__workbook.html#def:data">Definition 44.1.1</a>; <a href="20261219T150000--raising-the-multiplicity-of-a-high-digit__workbook.html">Chapter 48</a>; <a href="20261219T160000--which-terms-should-be-subtracted__workbook.html">Chapter 49</a>; <a href="20261219T210000--a-correction-with-zero-read-increment__workbook.html">Chapter 54</a>; <a href="20261220T030000--copying-a-common-label__workbook.html">Chapter 57</a>; <a href="20261220T050000--strict-spectral-comparison__workbook.html">Chapter 59</a>; <a href="20261220T060000--reading-a-finite-value__workbook.html">Chapter 60</a>; Chapter 61: <a href="20261220T070000--the-zero-sum-tensor__workbook.html#def:zero-sum">Definition 61.1.1</a>; <a href="20261220T080000--combining-reads-of-zero-increment__workbook.html">Chapter 62</a>; <a href="20261220T090000--interpolation-with-carries__workbook.html">Chapter 63</a></div></details></div><!-- used-in:end -->
+</div>
+<p>In examples we omit singleton coordinates. In Example <a href="#eg:label-parity" data-reference-type="ref" data-reference="eg:label-parity">4.1.2</a>, the index at <span class="math inline">\(3D\)</span> in <span class="math inline">\(T[i\mathbin{\text{@}}3D]\)</span> is <span class="math inline">\(((i+j)\bmod 2,i)\)</span>. Regrouping and reordering the coordinates gives isomorphisms between the tensors obtained by copying in different orders.</p>
+<div id="pr:label-local-copy" class="problem" data-tex-kind="problem" data-tex-number="4.1.4" data-progress-ids="[&quot;E27W&quot;,&quot;20261215T030000--the-excess-per-output__workbook.tex#pr:label-local-copy&quot;]"><a class="stable-tag" href="tag/E27W.html" title="Stable tag: cite as Tag E27W">Tag E27W</a>
+<p><strong>Problem 4.1.4</strong>. If <span class="math inline">\(u\)</span> holds <span class="math inline">\(f\)</span> in <span class="math inline">\(T\)</span>, then <span class="math inline">\(p(T[f\mathbin{\text{@}}u])=p(T)\)</span> for every geometric tensor functional <span class="math inline">\(p\)</span> over any field.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261219T010000--sharing-a-difference__workbook.html">Chapter 34</a>; <a href="20261219T060000--splitting-an-integer-by-direction__workbook.html">Chapter 39</a>; <a href="20261219T110000--reflecting-the-place-of-a-permuted-label__workbook.html">Chapter 44</a>; <a href="20261219T150000--raising-the-multiplicity-of-a-high-digit__workbook.html">Chapter 48</a></div><!-- used-in:end -->
+</div>
+<p>By Problem <a href="#pr:label-rank" data-reference-type="ref" data-reference="pr:label-rank">4.1.2</a>, the rank of a centered label tensor on two points is independent of the field. Recall from Theorem <a href="20261215T020000--geometric-tensor-functionals__workbook.html#thm:two-points" data-reference-type="ref" data-reference="gt-thm:two-points">3.2.1</a> that every geometric tensor functional <span class="math inline">\(p\)</span> satisfies <span class="math inline">\(p(M)=\lvert x-y\rvert\log\operatorname{rank}M\)</span> for a nonzero matrix <span class="math inline">\(M\)</span> with rows at <span class="math inline">\(x\)</span> and columns at <span class="math inline">\(y\ne x\)</span>.</p>
+<div id="pr:label-pair-rank" class="problem" data-tex-kind="problem" data-tex-number="4.1.5" data-progress-ids="[&quot;E27X&quot;,&quot;20261215T030000--the-excess-per-output__workbook.tex#pr:label-pair-rank&quot;]"><a class="stable-tag" href="tag/E27X.html" title="Stable tag: cite as Tag E27X">Tag E27X</a>
+<p><strong>Problem 4.1.5</strong>. In Example <a href="#eg:label-parity" data-reference-type="ref" data-reference="eg:label-parity">4.1.2</a>, move the <span class="math inline">\(f\)</span> leg to <span class="math inline">\(D\)</span> and the <span class="math inline">\(i,j\)</span> legs to <span class="math inline">\(O\)</span> with the central leg. Write <span class="math inline">\(T\)</span> for the resulting tensor. The ranks of <span class="math inline">\(T,T[i\mathbin{\text{@}}D],T[i\mathbin{\text{@}}D][j\mathbin{\text{@}}D]\)</span> are <span class="math inline">\(2,4,4\)</span>, so only the first copy increases the value of every geometric tensor functional, by <span class="math inline">\(\log 2\)</span>.</p>
+</div>
+<h1 id="sec:label-copies">§4.2. Residue and final copies <a class="stable-tag" href="tag/E27Y.html" title="Stable tag: cite as Tag E27Y">Tag E27Y</a></h1>
+<p>Problem <a href="#pr:label-masked-ranks" data-reference-type="ref" data-reference="pr:label-masked-ranks">4.4.2</a> computes ranks over <span class="math inline">\(\mathbb{F}_q\)</span>. In the last matrix the column index includes both a residue modulo <span class="math inline">\(q\)</span> and an exact integer. For a finite nonempty set <span class="math inline">\(E\)</span> and <span class="math inline">\(z\colon E\to\mathcal{O}_K\)</span>, write <span class="math inline">\(z\bmod\alpha\colon E\to\mathbb{F}_q\)</span> for the map <span class="math inline">\(\omega\mapsto z(\omega)\bmod\alpha\)</span>. Take <span class="math inline">\(T:=\sum_{\omega\in E}e_{\omega}\in\mathbb{Z}^E\)</span> with just the central leg. When does <span class="math inline">\(T[z\mathbin{\text{@}}D/100]\)</span> have larger rank than <span class="math inline">\(T[(z\bmod\alpha)\mathbin{\text{@}}D/100]\)</span>? More generally, can copying exact values after residues decrease the value of a geometric tensor functional?</p>
+<div id="def:copydata" class="definition" data-tex-kind="definition" data-tex-number="4.2.1"><a class="stable-tag" href="tag/E27Z.html" title="Stable tag: cite as Tag E27Z">Tag E27Z</a>
+<p><strong>Definition 4.2.1</strong> (Low signals and outputs). For a centered label tensor <span class="math inline">\(T\)</span> on <span class="math inline">\(E\)</span>, take the following data <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Section 5.1]</span>.</p>
+<ul>
+<li><p>The <em>low signals</em> are maps <span class="math inline">\(x_i\colon E\to\mathcal{O}_K\)</span> indexed by a finite set <span class="math inline">\(I\)</span>. Each comes with a polytope <span class="math inline">\(U_i\)</span> containing <span class="math inline">\(O\)</span> and holding <span class="math inline">\(x_i\)</span> in <span class="math inline">\(T\)</span>, and a number <span class="math inline">\(v_i&gt;0\)</span>. The <em>destination</em> of <span class="math inline">\(x_i\)</span> is the point <span class="math inline">\(V_i:=v_iD\)</span>.</p></li>
+<li><p>The <em>outputs</em> are maps <span class="math inline">\(y_1,\dots,y_n\colon E\to\mathcal{O}_K\)</span>, with <span class="math inline">\(n\ge1\)</span>. Equal outputs count separately.</p></li>
+</ul>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#def:Tplus">Definition 4.2.2</a>; <a href="20261215T040000--virtual-spectral-algebras__workbook.html">Chapter 5</a>; Chapter 6: <a href="20261215T050000--admissible-families__workbook.html#def:adm-size">Definition 6.1.1</a>; <a href="20261217T020000--sensors-and-the-two-estimates__workbook.html">Chapter 13</a>: <a href="20261217T020000--sensors-and-the-two-estimates__workbook.html#thm:recovery">Theorem 13.5.2</a>; <a href="20261217T030000--recovering-an-exact-output__workbook.html">Chapter 14</a> <details><summary>and 4 more</summary><div>Chapter 14: <a href="20261217T030000--recovering-an-exact-output__workbook.html#thm:recovery">Theorem 14.4.1</a>; <a href="20261218T020000--from-a-band-of-powers-to-a-copy__workbook.html">Chapter 27</a>; <a href="20261219T030000--a-digit-read-after-a-carry__workbook.html">Chapter 36</a>; <a href="20261220T030000--copying-a-common-label__workbook.html">Chapter 57</a></div></details></div><!-- used-in:end -->
+</div>
+<div id="eg:label-three" class="example" data-tex-kind="example" data-tex-number="4.2.1">
+<p><strong>Example 4.2.1</strong>. For <span class="math inline">\(K=\mathbb{Q}\)</span>, <span class="math inline">\(q=\alpha=3\)</span>, take <span class="math inline">\(E=\{0,1,3\}\)</span>, just the central leg, one low signal <span class="math inline">\(x_1(\omega)=\omega\)</span> with <span class="math inline">\(U_1=\{O\}\)</span>, <span class="math inline">\(V_1=D/100\)</span>, and one output <span class="math inline">\(y_1(\omega)=\omega\)</span>.</p>
+</div>
+<div id="def:Tplus" class="definition" data-tex-kind="definition" data-tex-number="4.2.2"><a class="stable-tag" href="tag/E282.html" title="Stable tag: cite as Tag E282">Tag E282</a>
+<p><strong>Definition 4.2.2</strong> (Residue and final copies). For the data of Definition <a href="#def:copydata" data-reference-type="ref" data-reference="def:copydata">4.2.1</a>, a <em>residue copy</em> of <span class="math inline">\(x_i\)</span> is a copy of its lowest base-<span class="math inline">\(\alpha\)</span> digit <span class="math inline">\(x_i\bmod\alpha\)</span> at <span class="math inline">\(V_i\)</span>, indexed by all of <span class="math inline">\(\mathbb{F}_q\)</span>. A <em>final copy</em> of <span class="math inline">\(y_j\)</span> is a copy of its exact value at <span class="math inline">\(D/100\)</span>, indexed by <span class="math inline">\(y_j(E)\)</span>. Following <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Section 5.1]</span>, write <span class="math display">\[T^{\mathrm{low}}:=T[(x_i\bmod\alpha)\mathbin{\text{@}}V_i]_{i\in I},\qquad
+    T^+:=T^{\mathrm{low}}[y_j\mathbin{\text{@}}D/100]_{1\le j\le n}.\]</span></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#def:excess">Definition 4.3.1</a>; <a href="20261215T020000--geometric-tensor-functionals__workbook.html">Chapter 3</a>; <a href="20261215T050000--admissible-families__workbook.html">Chapter 6</a>; <a href="20261217T010000--one-comparison-pair__workbook.html">Chapter 12</a>; <a href="20261217T020000--sensors-and-the-two-estimates__workbook.html">Chapter 13</a>; <a href="20261217T030000--recovering-an-exact-output__workbook.html">Chapter 14</a> <details><summary>and 15 more</summary><div><a href="20261217T040000--low-sensors__workbook.html">Chapter 15</a>; <a href="20261218T020000--from-a-band-of-powers-to-a-copy__workbook.html">Chapter 27</a>; <a href="20261218T050000--the-cost-of-another-decomposition__workbook.html">Chapter 30</a>; <a href="20261219T010000--sharing-a-difference__workbook.html">Chapter 34</a>; <a href="20261219T020000--three-choices-of-precision__workbook.html">Chapter 35</a>; <a href="20261219T030000--a-digit-read-after-a-carry__workbook.html">Chapter 36</a>; <a href="20261219T050000--the-initial-bounds-and-the-seed__workbook.html">Chapter 38</a>; <a href="20261219T070000--three-inductions-on-the-same-product__workbook.html">Chapter 40</a>; <a href="20261219T080000--the-increment-of-the-leading-coefficient__workbook.html">Chapter 41</a>; <a href="20261219T090000--localization-at-a-line-beneath-the-depth-profile__workbook.html">Chapter 42</a>; <a href="20261219T100000--which-products-survive-the-filter__workbook.html">Chapter 43</a>; Chapter 48: <a href="20261219T150000--raising-the-multiplicity-of-a-high-digit__workbook.html#def:low">Definition 48.1.1</a>; <a href="20261219T210000--a-correction-with-zero-read-increment__workbook.html">Chapter 54</a>; <a href="20261220T030000--copying-a-common-label__workbook.html">Chapter 57</a>; <a href="20261220T070000--the-zero-sum-tensor__workbook.html">Chapter 61</a></div></details></div><!-- used-in:end -->
+</div>
+<p>In Example <a href="#eg:label-three" data-reference-type="ref" data-reference="eg:label-three">4.2.1</a>, for <span class="math inline">\(\omega=3\)</span> the index at <span class="math inline">\(D/100\)</span> is <span class="math inline">\(0\)</span> in <span class="math inline">\(T^{\mathrm{low}}\)</span> and <span class="math inline">\((0,3)\)</span> in <span class="math inline">\(T^+\)</span>. The residue copies are indexed by all of <span class="math inline">\(\mathbb{F}_q\)</span> so that Lemma <a href="#lem:label-copy-bound" data-reference-type="ref" data-reference="lem:label-copy-bound">4.3.1</a> applies to each with <span class="math inline">\(r=q\)</span>.</p>
+<p>With the normalization <span class="math inline">\(D/100\)</span> of <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Section 5.1 and the paragraph after Theorem 5.6]</span>, multiplying the rank of a nonzero matrix with rows at <span class="math inline">\(O\)</span> and columns at <span class="math inline">\(D/100\)</span> by <span class="math inline">\(q\)</span> adds <span class="math inline">\((\log q)/100\)</span> to its value (Theorem <a href="20261215T020000--geometric-tensor-functionals__workbook.html#thm:two-points" data-reference-type="ref" data-reference="gt-thm:two-points">3.2.1</a>).</p>
+<div id="pr:label-exact-indices" class="problem" data-tex-kind="problem" data-tex-number="4.2.1" data-progress-ids="[&quot;E283&quot;,&quot;20261215T030000--the-excess-per-output__workbook.tex#pr:label-exact-indices&quot;]"><a class="stable-tag" href="tag/E283.html" title="Stable tag: cite as Tag E283">Tag E283</a>
+<p><strong>Problem 4.2.1</strong>. For <span class="math inline">\(z\colon E\to\mathcal{O}_K\)</span> and <span class="math inline">\(T\)</span> with just the central leg, the ranks of <span class="math inline">\(T[(z\bmod\alpha)\mathbin{\text{@}}D/100]\)</span> and <span class="math inline">\(T[z\mathbin{\text{@}}D/100]\)</span> are <span class="math inline">\(\lvert(z\bmod\alpha)(E)\rvert\)</span> and <span class="math inline">\(\lvert z(E)\rvert\)</span>, the second larger exactly when distinct values of <span class="math inline">\(z\)</span> coincide modulo <span class="math inline">\(\alpha\)</span>. In Example <a href="#eg:label-three" data-reference-type="ref" data-reference="eg:label-three">4.2.1</a>, list the nonzero columns of <span class="math inline">\(T^{\mathrm{low}}\)</span> and <span class="math inline">\(T^+\)</span> at <span class="math inline">\(D/100\)</span> over <span class="math inline">\(\mathbb{F}_3\)</span>. The ranks of <span class="math inline">\(T^{\mathrm{low}}\)</span> and <span class="math inline">\(T^+\)</span> are <span class="math inline">\(2\)</span> and <span class="math inline">\(3\)</span>. Reducing the final indices modulo <span class="math inline">\(3\)</span> as well would give rank <span class="math inline">\(2\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261217T010000--one-comparison-pair__workbook.html">Chapter 12</a>; <a href="20261217T030000--recovering-an-exact-output__workbook.html">Chapter 14</a></div><!-- used-in:end -->
+</div>
+<div id="pr:label-coarsen" class="problem" data-tex-kind="problem" data-tex-number="4.2.2" data-progress-ids="[&quot;E284&quot;,&quot;20261215T030000--the-excess-per-output__workbook.tex#pr:label-coarsen&quot;]"><a class="stable-tag" href="tag/E284.html" title="Stable tag: cite as Tag E284">Tag E284</a>
+<p><strong>Problem 4.2.2</strong>. For any centered label tensor <span class="math inline">\(T\)</span> on <span class="math inline">\(E\)</span>, <span class="math inline">\(z\colon E\to\mathcal{O}_K\)</span> and <span class="math inline">\(u\in\mathbb{R}^2\)</span>, give a local map at <span class="math inline">\(u\)</span> taking <span class="math inline">\(T[z\mathbin{\text{@}}u]\)</span> to <span class="math inline">\(T[(z\bmod\alpha)\mathbin{\text{@}}u]\)</span>, with the copies indexed by <span class="math inline">\(z(E)\)</span> and <span class="math inline">\(\mathbb{F}_q\)</span>, respectively. The value under any geometric tensor functional over <span class="math inline">\(\mathbb{F}_q\)</span> cannot increase.</p>
+</div>
+<div id="pr:label-forget" class="problem" data-tex-kind="problem" data-tex-number="4.2.3" data-progress-ids="[&quot;E285&quot;,&quot;20261215T030000--the-excess-per-output__workbook.tex#pr:label-forget&quot;]"><a class="stable-tag" href="tag/E285.html" title="Stable tag: cite as Tag E285">Tag E285</a>
+<p><strong>Problem 4.2.3</strong>. Show that <span class="math inline">\(T^+\)</span> restricts to <span class="math inline">\(T^{\mathrm{low}}\)</span> and <span class="math inline">\(T^{\mathrm{low}}\)</span> to <span class="math inline">\(T\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: Chapter 36: <a href="20261219T030000--a-digit-read-after-a-carry__workbook.html#pr:forget">Problem 36.2.3</a></div><!-- used-in:end -->
+</div>
+<h1 id="sec:label-allowance">§4.3. The allowance and the excess <a class="stable-tag" href="tag/E286.html" title="Stable tag: cite as Tag E286">Tag E286</a></h1>
+<p>Let <span class="math inline">\(H\)</span> and <span class="math inline">\(J\)</span> be geometric tensor functionals over <span class="math inline">\(K\)</span> and <span class="math inline">\(\mathbb{F}_q\)</span>, respectively. To isolate the contribution of the final copies to <span class="math inline">\(J(T^+)-H(T)\)</span> in Problem <a href="#pr:label-excess-identity" data-reference-type="ref" data-reference="pr:label-excess-identity">4.3.7</a>, we need a bound for the increase in <span class="math inline">\(J\)</span> due to residue copies alone. For prescribed <span class="math inline">\(q\)</span> and <span class="math inline">\((U_i,V_i)_{i\in I}\)</span>, what bound on <span class="math inline">\(J(T^{\mathrm{low}})-J(T)\)</span> holds for all <span class="math inline">\(T\)</span> and low signals as in Definition <a href="#def:copydata" data-reference-type="ref" data-reference="def:copydata">4.2.1</a>? The bound in Problem <a href="#pr:label-telescope" data-reference-type="ref" data-reference="pr:label-telescope">4.3.6</a> uses widths. For nonempty compact <span class="math inline">\(S\subseteq\mathbb{R}^2\)</span>, recall the support function and width (Definition <a href="20261215T015000--tensors-over-a-set__workbook.html#def:width" data-reference-type="ref" data-reference="ts-def:width">2.2.1</a>), with <span class="math inline">\(\mu\)</span> half arc length on the unit circle. <span class="math display">\[h_S(P)=\max_{x\in S}x\cdot P\quad(P\in\mathbb{R}^2),
+  \qquad W(S)=\int h_S\,d\mu .\]</span> The width depends only on the convex hull and <span class="math inline">\(W(\{x,y\})=\lvert x-y\rvert\)</span> (Problems <a href="20261215T015000--tensors-over-a-set__workbook.html#pr:width-hull" data-reference-type="ref" data-reference="ts-pr:width-hull">2.2.1</a> and <a href="20261215T015000--tensors-over-a-set__workbook.html#pr:width-segment" data-reference-type="ref" data-reference="ts-pr:width-segment">2.2.2</a>). Write <span class="math inline">\(t_+:=\max(t,0)\)</span> for real <span class="math inline">\(t\)</span>, and take empty sums to be zero.</p>
+<div id="def:excess" class="definition" data-tex-kind="definition" data-tex-number="4.3.1"><a class="stable-tag" href="tag/E287.html" title="Stable tag: cite as Tag E287">Tag E287</a>
+<p><strong>Definition 4.3.1</strong> (Excess per output). For the data of Definition <a href="#def:Tplus" data-reference-type="ref" data-reference="def:Tplus">4.2.2</a>, the <em>allowance for residue copies</em> <span class="math inline">\(\mathcal{B}_{\mathrm{low}}\in[0,\infty)\)</span> and the <em>excess per output</em> <span class="math inline">\(e(T)\in\mathbb{R}\)</span> are given by the formulas of <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Section 5.1, (5.1)]</span> <span class="math display">\[\begin{aligned}
+      \mathcal{B}_{\mathrm{low}}
+      &amp;:= (\log q)\sum_{i\in I} \int (V_i\cdot P-h_{U_i}(P))_+\,d\mu(P),\\
+      e(T)&amp;:=\frac{J(T^+)-H(T)-\mathcal{B}_{\mathrm{low}}}{n}.
+    \end{aligned}\]</span> Since the central index separates the labels, <span class="math inline">\(T,T^+\)</span> are nonzero over both fields. Thus the numerator is finite by (G1). The excess <span class="math inline">\(e(T)\)</span> depends on all the data and on the choice of <span class="math inline">\(H,J\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261215T050000--admissible-families__workbook.html">Chapter 6</a>; <a href="20261215T060000--the-proof-from-four-statements__workbook.html">Chapter 7</a>; <a href="20261217T010000--one-comparison-pair__workbook.html">Chapter 12</a>; <a href="20261217T020000--sensors-and-the-two-estimates__workbook.html">Chapter 13</a>; <a href="20261217T040000--low-sensors__workbook.html">Chapter 15</a>; <a href="20261217T060000--three-ranges-of-primes__workbook.html">Chapter 17</a> <details><summary>and 11 more</summary><div><a href="20261219T010000--sharing-a-difference__workbook.html">Chapter 34</a>: <a href="20261219T010000--sharing-a-difference__workbook.html#thm:target">Theorem 34.1.1</a>; <a href="20261219T020000--three-choices-of-precision__workbook.html">Chapter 35</a>; <a href="20261219T030000--a-digit-read-after-a-carry__workbook.html">Chapter 36</a>; <a href="20261219T050000--the-initial-bounds-and-the-seed__workbook.html">Chapter 38</a>: <a href="20261219T050000--the-initial-bounds-and-the-seed__workbook.html#pr:initial">Problem 38.4.1</a>; Chapter 48: <a href="20261219T150000--raising-the-multiplicity-of-a-high-digit__workbook.html#def:low">Definition 48.1.1</a>, <a href="20261219T150000--raising-the-multiplicity-of-a-high-digit__workbook.html#thm:assembly">Theorem 48.4.3</a>; <a href="20261220T010000--reduction-at-a-finite-place__workbook.html">Chapter 55</a>; <a href="20261220T030000--copying-a-common-label__workbook.html">Chapter 57</a>; <a href="20261220T070000--the-zero-sum-tensor__workbook.html">Chapter 61</a></div></details></div><!-- used-in:end -->
+</div>
+<div id="eg:label-zero" class="example" data-tex-kind="example" data-tex-number="4.3.1">
+<p><strong>Example 4.3.1</strong>. In Example <a href="#eg:label-three" data-reference-type="ref" data-reference="eg:label-three">4.2.1</a>, <span class="math inline">\(H(T)=0\)</span> since a nonzero tensor at one point has value zero (Problem <a href="20261215T020000--geometric-tensor-functionals__workbook.html#pr:one-point" data-reference-type="ref" data-reference="gt-pr:one-point">3.1.3</a>). The ranks in Problem <a href="#pr:label-exact-indices" data-reference-type="ref" data-reference="pr:label-exact-indices">4.2.1</a> give <span class="math inline">\(J(T^{\mathrm{low}})=(\log 2)/100\)</span> and <span class="math inline">\(J(T^+)=(\log 3)/100\)</span>. The integrand in the allowance is <span class="math inline">\(h_{\{O,D/100\}}\)</span>, so <span class="math inline">\(\mathcal{B}_{\mathrm{low}}=(\log 3)/100\)</span> and <span class="math inline">\(e(T)=0\)</span>.</p>
+</div>
+<div id="pr:label-width-increase" class="problem" data-tex-kind="problem" data-tex-number="4.3.1" data-progress-ids="[&quot;E288&quot;,&quot;20261215T030000--the-excess-per-output__workbook.tex#pr:label-width-increase&quot;]"><a class="stable-tag" href="tag/E288.html" title="Stable tag: cite as Tag E288">Tag E288</a>
+<p><strong>Problem 4.3.1</strong>. For any polytope <span class="math inline">\(U\ni O\)</span> and any point <span class="math inline">\(V\)</span>, prove <span class="math display">\[\int (V\cdot P-h_U(P))_+\,d\mu(P)=W(U\cup\{V\})-W(U).\]</span></p>
+</div>
+<div id="pr:label-point-allowance" class="problem" data-tex-kind="problem" data-tex-number="4.3.2" data-progress-ids="[&quot;E289&quot;,&quot;20261215T030000--the-excess-per-output__workbook.tex#pr:label-point-allowance&quot;]"><a class="stable-tag" href="tag/E289.html" title="Stable tag: cite as Tag E289">Tag E289</a>
+<p><strong>Problem 4.3.2</strong>. With one low signal, <span class="math inline">\(U=\{O\}\)</span> and <span class="math inline">\(V=vD\)</span> for <span class="math inline">\(v&gt;0\)</span>, show directly that <span class="math inline">\(\int(vD\cdot P)_+\,d\mu(P)=v\)</span>. The allowance is <span class="math inline">\(v\log q\)</span>.</p>
+</div>
+<div id="pr:label-segment-allowance" class="problem" data-tex-kind="problem" data-tex-number="4.3.3" data-progress-ids="[&quot;E28A&quot;,&quot;20261215T030000--the-excess-per-output__workbook.tex#pr:label-segment-allowance&quot;]"><a class="stable-tag" href="tag/E28A.html" title="Stable tag: cite as Tag E28A">Tag E28A</a>
+<p><strong>Problem 4.3.3</strong>. With one low signal, <span class="math inline">\(U=[O,D]\)</span> and <span class="math inline">\(V=2D\)</span>, the allowance is <span class="math inline">\(\log q\)</span>. It is zero for <span class="math inline">\(V=D/2\)</span>.</p>
+</div>
+<div class="samepage">
+<p>Part VII will prove the following bound <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Lemma 6.1]</span>.</p>
+<div id="lem:label-copy-bound" class="lemma" data-tex-kind="lemma" data-tex-number="4.3.1"><a class="stable-tag" href="tag/E28B.html" title="Stable tag: cite as Tag E28B">Tag E28B</a>
+<p><strong>Lemma 4.3.1</strong> (Copy bound). <em>Let <span class="math inline">\(p\)</span> be a geometric tensor functional over a field <span class="math inline">\(k\)</span>, and let <span class="math inline">\(\varnothing\ne S\subseteq S&#39;\)</span> be finite sets of points. Let <span class="math inline">\(T\)</span> be a centered label tensor on <span class="math inline">\(E\)</span> and <span class="math inline">\(f\colon E\to B\)</span> a signal held in <span class="math inline">\(T\)</span> at every point of <span class="math inline">\(S\)</span>, with <span class="math inline">\(B\)</span> finite. Write <span class="math inline">\(r:=\lvert B\rvert\ge1\)</span>. With each copy indexed by <span class="math inline">\(B\)</span>, <span class="math display">\[p(T[f\mathbin{\text{@}}S&#39;])-p(T)\le (W(S&#39;)-W(S))\log r .\]</span></em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:label-one-copy">Problem 4.3.4</a>, <a href="#pr:back-label-allowance">Problem 4.5.1</a>; <a href="20261215T060000--the-proof-from-four-statements__workbook.html">Chapter 7</a>; <a href="20261220T030000--copying-a-common-label__workbook.html">Chapter 57</a>; <a href="20261220T070000--the-zero-sum-tensor__workbook.html">Chapter 61</a></div><!-- used-in:end -->
+</div>
+</div>
+<div id="pr:label-one-copy" class="problem" data-tex-kind="problem" data-tex-number="4.3.4" data-progress-ids="[&quot;E28C&quot;,&quot;20261215T030000--the-excess-per-output__workbook.tex#pr:label-one-copy&quot;]"><a class="stable-tag" href="tag/E28C.html" title="Stable tag: cite as Tag E28C">Tag E28C</a>
+<p><strong>Problem 4.3.4</strong>. Under the hypotheses of Lemma <a href="#lem:label-copy-bound" data-reference-type="ref" data-reference="lem:label-copy-bound">4.3.1</a>, for <span class="math inline">\(w\in\mathbb{R}^2\)</span> and a copy indexed by <span class="math inline">\(B\)</span>, prove <span class="math display">\[0\le p(T[f\mathbin{\text{@}}w])-p(T)\le\bigl(W(S\cup\{w\})-W(S)\bigr)\log r.\]</span> In particular, copying <span class="math inline">\(f\)</span> to any point of <span class="math inline">\(\operatorname{conv} S\)</span> leaves the value unchanged.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:label-telescope">Problem 4.3.6</a>; <a href="20261215T050000--admissible-families__workbook.html">Chapter 6</a>: <a href="20261215T050000--admissible-families__workbook.html#pr:adm-product-value">Problem 6.3.6</a>; <a href="20261215T060000--the-proof-from-four-statements__workbook.html">Chapter 7</a>; <a href="20261218T030000--radial-probes-and-copies-on-a-shell__workbook.html">Chapter 28</a>: <a href="20261218T030000--radial-probes-and-copies-on-a-shell__workbook.html#pr:back-shell">Problem 28.5.1</a> <details><summary>and 4 more</summary><div><a href="20261219T020000--three-choices-of-precision__workbook.html">Chapter 35</a>; <a href="20261219T040000--a-product-with-prescribed-directions__workbook.html">Chapter 37</a>; <a href="20261219T050000--the-initial-bounds-and-the-seed__workbook.html">Chapter 38</a>; <a href="20261220T030000--copying-a-common-label__workbook.html">Chapter 57</a></div></details></div><!-- used-in:end -->
+</div>
+<p>For finite nonempty sets <span class="math inline">\(S\subset\mathbb{R}^2\)</span> and <span class="math inline">\(B\)</span>, the shared label <span class="math inline">\(\mathrm{GHZ}_S(B)\)</span> has value <span class="math inline">\(W(S)\log\lvert B\rvert\)</span> under every geometric tensor functional (Definition <a href="20261215T015000--tensors-over-a-set__workbook.html#def:directsum" data-reference-type="ref" data-reference="ts-def:directsum">2.1.6</a> and Problem <a href="20261215T020000--geometric-tensor-functionals__workbook.html#pr:ghz-value" data-reference-type="ref" data-reference="gt-pr:ghz-value">3.1.1</a>). Can a shared label attain the upper bound in Problem <a href="#pr:label-one-copy" data-reference-type="ref" data-reference="pr:label-one-copy">4.3.4</a>?</p>
+<div id="pr:label-sharp" class="problem" data-tex-kind="problem" data-tex-number="4.3.5" data-progress-ids="[&quot;E28D&quot;,&quot;20261215T030000--the-excess-per-output__workbook.tex#pr:label-sharp&quot;]"><a class="stable-tag" href="tag/E28D.html" title="Stable tag: cite as Tag E28D">Tag E28D</a>
+<p><strong>Problem 4.3.5</strong>. Let <span class="math inline">\(U\ni O\)</span> be a polytope. Write <span class="math inline">\(S:=\operatorname{vert} U\cup\{O\}\)</span> and <span class="math inline">\(B:=\{0,\dots,q-1\}\)</span>. Let <span class="math inline">\(T_0\)</span> be a centered label tensor on <span class="math inline">\(E\)</span> with support <span class="math inline">\(F\)</span> and labeling <span class="math inline">\(\Phi\)</span>. To define <span class="math inline">\(T\)</span> on <span class="math inline">\(E\times B\)</span>, give <span class="math inline">\((\omega,a)\)</span> the index <span class="math inline">\((\Phi_x(\omega),a)\in B_x\times B\)</span> at <span class="math inline">\(x\in S\)</span> and <span class="math inline">\(\Phi_x(\omega)\in B_x\)</span> at <span class="math inline">\(x\in F\setminus S\)</span>. Thus <span class="math inline">\(T\cong T_0\otimes\mathrm{GHZ}_S(B)\)</span> over <span class="math inline">\(\mathbb{Z}\)</span>. Take <span class="math inline">\((\omega,a)\mapsto a\)</span> as a low signal with polytope <span class="math inline">\(U\)</span> and destination <span class="math inline">\(V:=vD\)</span>, <span class="math inline">\(v&gt;0\)</span>. Show that copying its residue increases <span class="math inline">\(J\)</span> by exactly its term in <span class="math inline">\(\mathcal{B}_{\mathrm{low}}\)</span>. For <span class="math inline">\(U=\{O\}\)</span>, the increase is <span class="math inline">\(\lvert V\rvert\log q\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: Chapter 6: <a href="20261215T050000--admissible-families__workbook.html#pr:adm-product-value">Problem 6.3.6</a></div><!-- used-in:end -->
+</div>
+<div id="pr:label-telescope" class="problem" data-tex-kind="problem" data-tex-number="4.3.6" data-progress-ids="[&quot;E28E&quot;,&quot;20261215T030000--the-excess-per-output__workbook.tex#pr:label-telescope&quot;]"><a class="stable-tag" href="tag/E28E.html" title="Stable tag: cite as Tag E28E">Tag E28E</a>
+<p><strong>Problem 4.3.6</strong>. Add the residue copies in any order. Apply Problem <a href="#pr:label-one-copy" data-reference-type="ref" data-reference="pr:label-one-copy">4.3.4</a> with <span class="math inline">\(r=q\)</span> to show that copying <span class="math inline">\(x_i\bmod\alpha\)</span> increases <span class="math inline">\(J\)</span> by at most the <span class="math inline">\(i\)</span>-th term of <span class="math inline">\(\mathcal{B}_{\mathrm{low}}\)</span>. Deduce <span class="math display">\[0\le J(T^{\mathrm{low}})-J(T)\le \mathcal{B}_{\mathrm{low}}.\]</span></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261215T050000--admissible-families__workbook.html">Chapter 6</a>; <a href="20261219T020000--three-choices-of-precision__workbook.html">Chapter 35</a>; <a href="20261220T030000--copying-a-common-label__workbook.html">Chapter 57</a></div><!-- used-in:end -->
+</div>
+<p>To bound <span class="math inline">\(e(T)\)</span> by Problem <a href="#pr:label-telescope" data-reference-type="ref" data-reference="pr:label-telescope">4.3.6</a>, we need to compare <span class="math inline">\(J(T)\)</span> with <span class="math inline">\(H(T)\)</span>. Part III will prove the following consequence of <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Theorem 4.2 and Lemma 4.3, (4.5)]</span>.</p>
+<div id="lem:label-reduction" class="lemma" data-tex-kind="lemma" data-tex-number="4.3.2"><a class="stable-tag" href="tag/E28F.html" title="Stable tag: cite as Tag E28F">Tag E28F</a>
+<p><strong>Lemma 4.3.2</strong> (Reduction at <span class="math inline">\((\alpha)\)</span>). <em>For <span class="math inline">\(K,q,(\alpha)\)</span> as in the prerequisites there exist geometric tensor functionals <span class="math inline">\(H\)</span> over <span class="math inline">\(K\)</span> and <span class="math inline">\(J\)</span> over <span class="math inline">\(\mathbb{F}_q\)</span> such that for every placed tensor <span class="math inline">\(T\)</span> over <span class="math inline">\(\mathcal{O}_K\)</span>, <span class="math display">\[J(T_{\mathbb{F}_q})\le H(T_K).\]</span> Base change uses the quotient <span class="math inline">\(\mathcal{O}_K\to\mathbb{F}_q\)</span> and the inclusion <span class="math inline">\(\mathcal{O}_K\hookrightarrow K\)</span>.</em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:label-excess-identity">Problem 4.3.7</a>; <a href="20261215T020000--geometric-tensor-functionals__workbook.html">Chapter 3</a>; Chapter 7: <a href="20261215T060000--the-proof-from-four-statements__workbook.html#thm:pair">Theorem 7.1.3</a>; <a href="20261217T010000--one-comparison-pair__workbook.html">Chapter 12</a>; <a href="20261220T010000--reduction-at-a-finite-place__workbook.html">Chapter 55</a>: <a href="20261220T010000--reduction-at-a-finite-place__workbook.html#pr:pair">Problem 55.4.7</a></div><!-- used-in:end -->
+</div>
+<div id="pr:label-excess-identity" class="problem" data-tex-kind="problem" data-tex-number="4.3.7" data-progress-ids="[&quot;E28G&quot;,&quot;20261215T030000--the-excess-per-output__workbook.tex#pr:label-excess-identity&quot;]"><a class="stable-tag" href="tag/E28G.html" title="Stable tag: cite as Tag E28G">Tag E28G</a>
+<p><strong>Problem 4.3.7</strong>. For <span class="math inline">\(H,J\)</span> as in Lemma <a href="#lem:label-reduction" data-reference-type="ref" data-reference="lem:label-reduction">4.3.2</a>, apply the lemma to <span class="math inline">\(T_{\mathcal{O}_K}\)</span> and deduce <span class="math display">\[J(T^{\mathrm{low}})\le H(T)+\mathcal{B}_{\mathrm{low}},
+    \qquad n e(T)\le J(T^+)-J(T^{\mathrm{low}}).\]</span> Thus <span class="math inline">\(e(T)&gt;0\)</span> requires <span class="math inline">\(J(T^+)&gt;J(T^{\mathrm{low}})\)</span>. Show that the gap in the second inequality is the sum of two nonnegative terms, the allowance less the increase from residue copies and the decrease on reducing the coefficients of <span class="math inline">\(T\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261215T060000--the-proof-from-four-statements__workbook.html">Chapter 7</a></div><!-- used-in:end -->
+</div>
+<h1 id="sec:label-digits">§4.4. What a final copy adds <a class="stable-tag" href="tag/E28H.html" title="Stable tag: cite as Tag E28H">Tag E28H</a></h1>
+<p>Chapter <a href="20261215T060000--the-proof-from-four-statements__workbook.html#chap" data-reference-type="ref" data-reference="pf-chap">7</a> compares the lower bound in Theorem <a href="20261215T060000--the-proof-from-four-statements__workbook.html#thm:pair" data-reference-type="ref" data-reference="pf-thm:pair">7.1.3</a>(c) with the excess in Problem <a href="#pr:label-fresh-digits" data-reference-type="ref" data-reference="pr:label-fresh-digits">4.4.5</a>. Take <span class="math inline">\(K=\mathbb{Q}\)</span>, <span class="math inline">\(\alpha=q\)</span> and one output. For given <span class="math inline">\(q\)</span>, can <span class="math inline">\(e(T)\)</span> be arbitrarily large as the data vary?</p>
+<div id="pr:label-paper-output" class="problem" data-tex-kind="problem" data-tex-number="4.4.1" data-progress-ids="[&quot;E28J&quot;,&quot;20261215T030000--the-excess-per-output__workbook.tex#pr:label-paper-output&quot;]"><a class="stable-tag" href="tag/E28J.html" title="Stable tag: cite as Tag E28J">Tag E28J</a>
+<p><strong>Problem 4.4.1</strong>. As in <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Section 2.7]</span>, take <span class="math inline">\(E=\{0,\dots,q-1\}\)</span> and <span class="math inline">\(T=\mathrm{GHZ}_{\{O,D\}}(E)\)</span> with <span class="math inline">\(\Phi_O=\Phi_D=\mathrm{id}_E\)</span>. Take <span class="math inline">\(y_1(\omega)=\omega\)</span> and no low signals. Although <span class="math inline">\(T^+\)</span> has support <span class="math inline">\(\{O,D/100,D\}\)</span>, <span class="math inline">\(H(T)=J(T^+)=\log q\)</span>, so <span class="math inline">\(e(T)=0\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261215T060000--the-proof-from-four-statements__workbook.html">Chapter 7</a></div><!-- used-in:end -->
+</div>
+<p>Suppose the supports of <span class="math inline">\(T,T^{\mathrm{low}},T^+\)</span> lie in <span class="math inline">\(\{O,D/100\}\)</span>. Can changing just one low signal change <span class="math inline">\(e(T)\)</span> while leaving both <span class="math inline">\(\operatorname{rank}T^{\mathrm{low}}\)</span> and the allowance unchanged?</p>
+<p>Identify residues modulo <span class="math inline">\(q\)</span> with digits in <span class="math inline">\(\{0,\dots,q-1\}\)</span>. For an integer <span class="math inline">\(m\ge1\)</span> write <span class="math inline">\(E:=\{0,\dots,q^m-1\}\times\{0,\dots,q-1\}^2\)</span>. With rows at <span class="math inline">\(O\)</span> and columns at <span class="math inline">\(D/100\)</span>, take the matrix of <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Section 2.4, (2.5)]</span>, <span class="math display">\[T:=\sum_{\omega=(Y_0,Y_1,b)\in E}e_{\omega}\otimes e_{Y_0}
+  \in\mathbb{Z}^{E}\otimes\mathbb{Z}^{\{0,\dots,q^m-1\}}.\]</span> Thus <span class="math inline">\(\Phi_O=\mathrm{id}_E\)</span> and <span class="math inline">\(\Phi_{D/100}(Y_0,Y_1,b)=Y_0\)</span>. Take <span class="math inline">\(c=Y_1\)</span> or <span class="math inline">\(c=(Y_1-b)\bmod q\)</span>, one output <span class="math inline">\(y_1=Y_0+q^mY_1\)</span> and one low signal <span class="math inline">\(x_1=c\)</span> with <span class="math inline">\(U_1=\{O\}\)</span>, <span class="math inline">\(V_1=D/100\)</span>. For <span class="math inline">\(c=(Y_1-b)\bmod q\)</span>, each prescribed pair <span class="math inline">\((Y_0,c)\)</span> gives the rank comparison of the warm-up (Problems <a href="20261214T010000--one-determinant-for-all-primes__workbook.html#pr:digit-choices" data-reference-type="ref" data-reference="wu-pr:digit-choices">W1.4.4</a> and <a href="20261214T010000--one-determinant-for-all-primes__workbook.html#pr:digit-power" data-reference-type="ref" data-reference="wu-pr:digit-power">W1.4.5</a>), with one row per label. The rise in rank there corresponds to <span class="math inline">\(e(T)&gt;0\)</span> here. Problem <a href="20261215T050000--admissible-families__workbook.html#pr:adm-masked" data-reference-type="ref" data-reference="ad-pr:adm-masked">6.3.4</a> shows which condition of Chapter <a href="20261215T050000--admissible-families__workbook.html#chap" data-reference-type="ref" data-reference="ad-chap">6</a> excludes this choice of low signal.</p>
+<div id="pr:label-masked-ranks" class="problem" data-tex-kind="problem" data-tex-number="4.4.2" data-progress-ids="[&quot;E28K&quot;,&quot;20261215T030000--the-excess-per-output__workbook.tex#pr:label-masked-ranks&quot;]"><a class="stable-tag" href="tag/E28K.html" title="Stable tag: cite as Tag E28K">Tag E28K</a>
+<p><strong>Problem 4.4.2</strong>. Prove the following rank table. <span class="math display">\[\begin{array}{c|ccc}
+      &amp; T &amp; T^{\mathrm{low}} &amp; T^+\\ \hline
+      c=Y_1 &amp; q^m &amp; q^{m+1} &amp; q^{m+1}\\
+      c\equiv Y_1-b\pmod{q} &amp; q^m &amp; q^{m+1} &amp; q^{m+2}
+    \end{array}\]</span> For <span class="math inline">\(q=2\)</span>, <span class="math inline">\(m=2\)</span> the rows are <span class="math inline">\((4,8,8)\)</span> and <span class="math inline">\((4,8,16)\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:label-masked-excess">Problem 4.4.3</a>; Chapter 6: <a href="20261215T050000--admissible-families__workbook.html#pr:adm-masked">Problem 6.3.4</a>; <a href="20261214T010000--one-determinant-for-all-primes__workbook.html">Chapter W1</a></div><!-- used-in:end -->
+</div>
+<div id="pr:label-masked-excess" class="problem" data-tex-kind="problem" data-tex-number="4.4.3" data-progress-ids="[&quot;E28L&quot;,&quot;20261215T030000--the-excess-per-output__workbook.tex#pr:label-masked-excess&quot;]"><a class="stable-tag" href="tag/E28L.html" title="Stable tag: cite as Tag E28L">Tag E28L</a>
+<p><strong>Problem 4.4.3</strong>. For every <span class="math inline">\(H,J\)</span>, the two choices of <span class="math inline">\(c\)</span> in Problem <a href="#pr:label-masked-ranks" data-reference-type="ref" data-reference="pr:label-masked-ranks">4.4.2</a> give <span class="math inline">\(e(T)=0\)</span> and <span class="math inline">\(e(T)=(\log
+  q)/100\)</span>, respectively. Show that a local map at <span class="math inline">\(D/100\)</span> takes <span class="math inline">\(T^{\mathrm{low}}\)</span> to <span class="math inline">\(T^+\)</span> if and only if <span class="math inline">\(c=Y_1\)</span> as signals. In the case <span class="math inline">\(c=(Y_1-b)\bmod q\)</span>, show that a local map at <span class="math inline">\(D/100\)</span> takes <span class="math inline">\(T^{\mathrm{low}}[b\mathbin{\text{@}}D/100]\)</span> to <span class="math inline">\(T^+[b\mathbin{\text{@}}D/100]\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261215T050000--admissible-families__workbook.html">Chapter 6</a>; <a href="20261215T060000--the-proof-from-four-statements__workbook.html">Chapter 7</a></div><!-- used-in:end -->
+</div>
+<p>For <span class="math inline">\(c=(Y_1-b)\bmod q\)</span> we want the residue of one summand of <span class="math inline">\(y_1\)</span> modulo <span class="math inline">\(q^{m+1}\)</span> to encode the column index <span class="math inline">\((Y_0,c)\)</span> of <span class="math inline">\(T^{\mathrm{low}}\)</span>. When <span class="math inline">\(m\)</span> is a power of <span class="math inline">\(q\)</span>, can we rewrite <span class="math inline">\(y_1=(y_1-q^m b)+q^m b\)</span> <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Section 2.7, (2.9)]</span> for each label as <span class="math inline">\(y_1=a+z^m\)</span> with integers <span class="math inline">\(a,z\)</span> and <span class="math inline">\(a\equiv y_1-q^m b\pmod{q^{m+1}}\)</span>?</p>
+<div id="pr:label-digit-roles" class="problem" data-tex-kind="problem" data-tex-number="4.4.4" data-progress-ids="[&quot;E28M&quot;,&quot;20261215T030000--the-excess-per-output__workbook.tex#pr:label-digit-roles&quot;]"><a class="stable-tag" href="tag/E28M.html" title="Stable tag: cite as Tag E28M">Tag E28M</a>
+<p><strong>Problem 4.4.4</strong>. Take <span class="math inline">\(m=q^u\)</span> with <span class="math inline">\(u\ge0\)</span> an integer and <span class="math inline">\(c=(Y_1-b)\bmod q\)</span>. Prove <span class="math display">\[y_1-(qb)^m\equiv y_1-q^m b\equiv Y_0+q^m c\pmod{q^{m+1}}.\]</span> Show that the least nonnegative residue is <span class="math inline">\(Y_0+q^m c\)</span>, so it determines exactly <span class="math inline">\((Y_0,c)\)</span>. For each such pair all <span class="math inline">\(q\)</span> values of <span class="math inline">\(Y_1\)</span> occur as <span class="math inline">\(b\)</span> varies. For <span class="math inline">\(q=m=2\)</span> and <span class="math inline">\((Y_0,Y_1,b)=(1,0,1)\)</span> the residue is <span class="math inline">\(5\bmod 8\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: Chapter W1: <a href="20261214T010000--one-determinant-for-all-primes__workbook.html#pr:digit-power">Problem W1.4.5</a></div><!-- used-in:end -->
+</div>
+<div id="pr:label-fresh-digits" class="problem" data-tex-kind="problem" data-tex-number="4.4.5" data-progress-ids="[&quot;E28N&quot;,&quot;20261215T030000--the-excess-per-output__workbook.tex#pr:label-fresh-digits&quot;]"><a class="stable-tag" href="tag/E28N.html" title="Stable tag: cite as Tag E28N">Tag E28N</a>
+<p><strong>Problem 4.4.5</strong>. For any integer <span class="math inline">\(A\ge1\)</span>, write <span class="math inline">\(E\)</span> for the set of all digit tuples <span class="math inline">\((a_1,\dots,a_A,b)\)</span>. Take <span class="math inline">\(T\)</span> with just the central leg at <span class="math inline">\(O\)</span>, one low signal <span class="math inline">\(x_1=b\)</span> with <span class="math inline">\(U_1=\{O\}\)</span>, <span class="math inline">\(V_1=D/100\)</span>, and one output <span class="math inline">\(y_1=\sum_{j=1}^A q^{j-1}a_j\)</span>. Prove that <span class="math inline">\(e(T)=\frac{A}{100}\log q\)</span> for every <span class="math inline">\(H,J\)</span>. For <span class="math inline">\(q=3\)</span>, <span class="math inline">\(A=2\)</span>, with rows at <span class="math inline">\(O\)</span> and columns at <span class="math inline">\(D/100\)</span>, the ranks of <span class="math inline">\(T,T^{\mathrm{low}},T^+\)</span> are <span class="math inline">\(1,3,27\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:back-label-repeated-output">Problem 4.5.2</a>; <a href="20261215T060000--the-proof-from-four-statements__workbook.html">Chapter 7</a>: <a href="20261215T060000--the-proof-from-four-statements__workbook.html#pr:fresh-test">Problem 7.2.2</a></div><!-- used-in:end -->
+</div>
+<div class="leanremark">
+<p><em>In the Lean formalization 1</em>. In <span class="citation" data-cites="OL">[<a href="#ref-OL">OL</a>]</span> a <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Price/View/Defs.lean#L12"><code>View</code></a> records at each point <span class="math inline">\(u\)</span> the equivalence relation <span class="math inline">\(\omega\sim_u\omega&#39;\)</span> given here by <span class="math inline">\(\Phi_u(\omega)=\Phi_u(\omega&#39;)\)</span>. <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Price/View/Defs.lean#L151"><code>View.center</code></a> replaces the relation at <span class="math inline">\(O\)</span> by equality and leaves the others unchanged. Pointwise holding is <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Price/View/Defs.lean#L49"><code>Has</code></a>. The relation <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Label/Holds.lean#L16"><code>Holds</code></a> is the least one containing <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Price/View/Defs.lean#L49"><code>Has</code></a> and closed under two rules. A point holding two signals holds every function of the pair. A signal held at both endpoints is held throughout the segment. <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Marginal/LocalCost.lean#L23"><code>Price.cost_reveal</code></a> gives the bound in Lemma <a href="#lem:label-copy-bound" data-reference-type="ref" data-reference="lem:label-copy-bound">4.3.1</a>. <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Comparison/LowSignal.lean#L87"><code>View.withLows</code></a> refines the relation at each destination by requiring equality of the added residues, computed by <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Primes/Digit/Defs.lean#L79"><code>DigitPrime.res</code></a>. <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Comparison/Gain.lean#L39"><code>View.withFinal</code></a> further requires equality of all exact outputs at <span class="math inline">\(D/100\)</span>. <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Comparison/LowSignal.lean#L91"><code>charge</code></a> and <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Comparison/Gain.lean#L62"><code>gain</code></a> give <span class="math inline">\(\mathcal{B}_{\mathrm{low}}\)</span> and <span class="math inline">\(e(T)\)</span> for <span class="math inline">\(n&gt;0\)</span>. For an empty list of outputs Lean still defines <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Comparison/Gain.lean#L62"><code>gain</code></a>, with division by zero giving zero by convention.</p>
+</div>
+<h1 id="sec:back">§4.5. Looking back <a class="stable-tag" href="tag/E28P.html" title="Stable tag: cite as Tag E28P">Tag E28P</a></h1>
+<p>Recall the centered label tensor (Definition <a href="#def:label" data-reference-type="ref" data-reference="def:label">4.1.1</a>), the residue and final copies (Definition <a href="#def:Tplus" data-reference-type="ref" data-reference="def:Tplus">4.2.2</a>), and the excess per output (Definition <a href="#def:excess" data-reference-type="ref" data-reference="def:excess">4.3.1</a>). Attempt these problems without consulting the chapter except where indicated.</p>
+<div id="pr:back-label-allowance" class="problem" data-tex-kind="problem" data-tex-number="4.5.1" data-progress-ids="[&quot;E28Q&quot;,&quot;20261215T030000--the-excess-per-output__workbook.tex#pr:back-label-allowance&quot;]" data-progress-review=""><a class="stable-tag" href="tag/E28Q.html" title="Stable tag: cite as Tag E28Q">Tag E28Q</a>
+<p><strong>Problem 4.5.1</strong>. <em>Reconstruct.</em> Prove that any finite list of residue copies increases <span class="math inline">\(J\)</span> by at most <span class="math inline">\(\mathcal{B}_{\mathrm{low}}\)</span>. You may look up the copy bound (Lemma <a href="#lem:label-copy-bound" data-reference-type="ref" data-reference="lem:label-copy-bound">4.3.1</a>).</p>
+</div>
+<div id="pr:back-label-repeated-output" class="problem" data-tex-kind="problem" data-tex-number="4.5.2" data-progress-ids="[&quot;E28R&quot;,&quot;20261215T030000--the-excess-per-output__workbook.tex#pr:back-label-repeated-output&quot;]" data-progress-review=""><a class="stable-tag" href="tag/E28R.html" title="Stable tag: cite as Tag E28R">Tag E28R</a>
+<p><strong>Problem 4.5.2</strong>. <em>Extreme case.</em> In Problem <a href="#pr:label-fresh-digits" data-reference-type="ref" data-reference="pr:label-fresh-digits">4.4.5</a>, take <span class="math inline">\(n\ge1\)</span> identical outputs, each equal to <span class="math inline">\(y_1\)</span>. Show that <span class="math inline">\(e(T)=A(\log
+  q)/(100n)\)</span>. Why does repeating <span class="math inline">\(y_1\)</span> leave <span class="math inline">\(J(T^+)\)</span> unchanged?</p>
+</div>
+<h1 class="unnumbered" id="hints" data-workbook-navigation>Hints</h1>
+<h2 class="unnumbered" id="seclabel-allowance">§<a href="#sec:label-allowance" data-reference-type="ref" data-reference="sec:label-allowance">4.3</a></h2>
+<dl>
+<dt><a href="#pr:label-one-copy" data-reference-type="ref" data-reference="pr:label-one-copy">4.3.4</a></dt>
+<dd>
+<p>Take <span class="math inline">\(S&#39;:=S\cup\{w\}\)</span>. Restrict <span class="math inline">\(T[f\mathbin{\text{@}}S&#39;]\)</span> to <span class="math inline">\(T[f\mathbin{\text{@}}w]\)</span>.</p>
+</dd>
+<dt><a href="#pr:label-sharp" data-reference-type="ref" data-reference="pr:label-sharp">4.3.5</a></dt>
+<dd>
+<p>Use (G3) to cancel the contribution of <span class="math inline">\(T_0\)</span>.</p>
+</dd>
+<dt><a href="#pr:label-telescope" data-reference-type="ref" data-reference="pr:label-telescope">4.3.6</a></dt>
+<dd>
+<p>What do the vertices of <span class="math inline">\(U_i\)</span> still hold after the preceding copies?</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="seclabel-digits">§<a href="#sec:label-digits" data-reference-type="ref" data-reference="sec:label-digits">4.4</a></h2>
+<dl>
+<dt><a href="#pr:label-masked-ranks" data-reference-type="ref" data-reference="pr:label-masked-ranks">4.4.2</a></dt>
+<dd>
+<p>Count the distinct <span class="math inline">\(Y_0\)</span>, then the distinct <span class="math inline">\((Y_0,c)\)</span>. For each such pair, how many different <span class="math inline">\(y_1\)</span> occur?</p>
+</dd>
+<dt><a href="#pr:label-digit-roles" data-reference-type="ref" data-reference="pr:label-digit-roles">4.4.4</a></dt>
+<dd>
+<p>Expand <span class="math inline">\((b+1)^q\)</span> modulo <span class="math inline">\(q\)</span> to prove <span class="math inline">\(b^q\equiv b\pmod{q}\)</span>, then iterate.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secback">§<a href="#sec:back" data-reference-type="ref" data-reference="sec:back">4.5</a></h2>
+<dl>
+<dt><a href="#pr:back-label-allowance" data-reference-type="ref" data-reference="pr:back-label-allowance">4.5.1</a></dt>
+<dd>
+<p>Start with <span class="math inline">\(S:=\operatorname{vert} U_i\)</span>. Compare <span class="math inline">\(h_S\)</span> and <span class="math inline">\(h_{S\cup\{V_i\}}\)</span> using <span class="math inline">\(h_S=h_{U_i}\)</span>.</p>
+</dd>
+<dt><a href="#pr:back-label-repeated-output" data-reference-type="ref" data-reference="pr:back-label-repeated-output">4.5.2</a></dt>
+<dd>
+<p>Compare the numbers of nonzero columns indexed by <span class="math inline">\((b,y_1)\)</span> for one output and by <span class="math inline">\((b,y_1,\dots,y_1)\)</span> for <span class="math inline">\(n\)</span> identical outputs. Where does <span class="math inline">\(n\)</span> enter after you compute <span class="math inline">\(J(T^+)-H(T)-\mathcal{B}_{\mathrm{low}}\)</span>?</p>
+</dd>
+</dl>
+<h1 class="unnumbered" id="references" data-workbook-navigation>References</h1>
+<div class="thebibliography">
+<div class="bib-entry" id="ref-ERH">
+<p><span class="bib-label">[ERH]</span> OpenAI, <em>The extended Riemann hypothesis for Dedekind zeta functions</em>, preprint, 11 December 2026, <a href="https://github.com/openai/math" class="uri">https://github.com/openai/math</a>, commit <code>0a7d702</code>.</p>
+</div>
+<div class="bib-entry" id="ref-OL">
+<p><span class="bib-label">[OL]</span> OpenAI, Lean formalization accompanying [ERH], <a href="https://github.com/openai/math/tree/0a7d702/lean" class="uri">https://github.com/openai/math/tree/0a7d702/lean</a>.</p>
+</div>
+<div class="bib-entry" id="ref-Sch">
+<p><span class="bib-label">[Sch]</span> R. Schneider, <em>Convex Bodies: The Brunn–Minkowski Theory</em>, 2nd expanded ed., Cambridge University Press, 2014.</p>
+</div>
+</div>
+<script>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+document.querySelectorAll(".proof > p:first-child > .toggle-proof").forEach(function(caption) {
+  function flip(e) {
+    if (e.target.closest("a")) return;  // a link in the caption is only a link
+    if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault();
+    const folded = caption.closest(".proof").classList.toggle("folded");
+    caption.setAttribute("aria-expanded", String(!folded));
+  }
+  caption.addEventListener("click", flip);
+  caption.addEventListener("keydown", flip);
+});
+</script>
+<script>
+const toggleAll = document.querySelector("#toggle-all-proofs");
+if (toggleAll) toggleAll.addEventListener("click", function(e) {
+  e.preventDefault();
+  const captions = document.querySelectorAll(".proof > p:first-child > .toggle-proof");
+  const fold = [...captions].some(function(c) { return !c.closest(".proof").classList.contains("folded"); });
+  captions.forEach(function(c) {
+    c.closest(".proof").classList.toggle("folded", fold);
+    c.setAttribute("aria-expanded", String(!fold));
+  });
+});
+</script>
+
+</body>
+</html>

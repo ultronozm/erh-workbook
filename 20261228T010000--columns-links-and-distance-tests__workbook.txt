@@ -1,0 +1,566 @@
+\newcommand{\leansrc}[3]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1\#L#2}{#3}}
+\newcommand{\leanfile}[2]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\GHZ}{\mathrm{GHZ}}
+\title{Columns, links and distance tests}
+
+\paragraph{Prerequisites.}
+Spectral and modular points over \(\Q\)
+(Definitions~\ref{cl-def:spectrum} and~\ref{g1-def:dyadic}).
+For address length \(g\) use Definitions~\ref{b02-def:machine} and~\ref{b03-def:advice}
+for deterministic computation with advice on \(\lceil Cg\rceil\)-bit
+words for sufficiently large \(C\).
+
+Chapter~\ref{b18-chap} uses three results of this Part.
+We expand a tagged permutation of \(2^g\) strings
+(Definition~\ref{b11-def:tag}) into networks costing at most
+\(10R(g)\) after crediting reserve wires and excluding correction
+indices, where \(R(g)\) counts the data bits
+(Theorem~\ref{b22-thm:routes}).  We pack their links into calls
+with shorter tags (Theorem~\ref{b25-thm:packing}) and verify the
+settings at negligible volume (Theorems~\ref{b26-thm:verify}
+and~\ref{b26-thm:cell}).
+
+To shorten indices we move each string several times, testing
+proposed distances on bounded sets by modular points.  Large mean
+error gives a cheaper route (Chapters~\ref{b20-chap} and~\ref{b21-chap}).
+If the error is small but the proposals still cost too much, extra
+links force them to change (Chapters~\ref{b22-chap} and~\ref{b24-chap}).
+Only this step uses square exclusion, through coordinates on a line
+(Problem~\ref{b23-pr:square}).  Chapters~\ref{b27-chap}
+and~\ref{b28-chap} supply the graphs and layouts.
+
+This chapter develops the tests on four strings, including an
+extra link that rules out the original proposals.  Problems~\ref{pr:overlap}, \ref{pr:lip} and~\ref{pr:tables}
+let us round before choosing extra links or replacing wires
+\cite[\S12 and \S13.1]{Tensor}.
+
+\section{Moving strings in stages}\label{sec:layout}
+
+To specify which pairs to test, we describe the layout and moves.
+For two external lists of \(n\) positions numbered from zero and a
+permutation \(\pi\) of these numbers, output \(j\) must receive the
+string at input \(\pi(j)\).
+
+\begin{definition}\label{def:layout}
+  A \emph{layout} between these lists consists of a positive number
+  of successive stages and matchings at the boundaries.
+  A \emph{stage} is a finite collection of disjoint groups.
+  A \emph{group} consists of an input list and an output list of
+  the same finite positive length, each numbered from zero.
+  Positions in different lists are distinct even at equal indices.
+  A \emph{partial matching} between two lists is a set of pairs
+  using each position at most once.  The \emph{boundary matchings}
+  are partial matchings from external inputs to first-stage inputs,
+  from outputs of one stage to inputs of the next and from
+  last-stage outputs to external outputs.
+
+  A \emph{tile} is a selected input-output pair in one group.
+  A \emph{move} traverses one tile.  Tiles \emph{route} a partial
+  matching of the external lists if each stage has one tile per
+  matched pair, with distinct inputs and distinct outputs, and
+  following boundary matches and one tile per stage takes each
+  matched input to its prescribed output.  For \(\pi\) the pairs are \((\pi(j),j)\).
+\end{definition}
+
+\begin{example}\label{eg:four}
+  Take four strings of three bits each, twelve bits in all.
+  Use two stages, each with one group of size four per side.
+  Match equal numbers at each boundary.  In both stages use
+  the tiles \(0\to1,\ 1\to2,\ 2\to3,\ 3\to0\).
+
+  In position order the strings are
+  \[
+    (000,001,010,011)\longrightarrow(011,000,001,010)
+    \longrightarrow(010,011,000,001).
+  \]
+  Thus \((\pi(0),\pi(1),\pi(2),\pi(3))=(2,3,0,1)\).
+\end{example}
+
+\needspace{6\baselineskip}
+\begin{problem}\label{pr:order}
+  Keep the layout, all boundary matches and the first-stage tiles
+  of Example~\ref{eg:four}.  Show that to route any prescribed
+  \(\pi\) the second stage must send \((\pi(j)+1)\bmod 4\) to \(j\)
+  for each \(j\), and that these tiles suffice.  For \(\pi=(3,0,1,2)\)
+  in list notation check that this stage leaves all strings in place.
+\end{problem}
+% End problem: E56K
+
+\paragraph{Parameters.}
+For large layouts use the parameters of \cite[\S12, Columns and links for a permutation and Local distance constraints]{Tensor}.
+Fix \(0<\kappa<1\), rational \(1<p_0<1+\kappa/2\) and a sufficiently
+large integer \(W_0\) with \(W_0p_0\) integral.  By Problem~\ref{b28-pr:total} we can take
+\(C_{W_0}:=4^{9(2^{W_0}-1)}\) for the stage bound below.  Use
+\begin{equation}\label{eq:parameters}
+  \begin{gathered}
+    n:=2^g,\qquad \beta(g):=\lceil g^{1+\kappa}\rceil,\qquad R(g):=n\beta(g),\\
+    \tau:=2^{-W_0},\quad N:=18(\tau^{-1}-1)+1,\quad
+    T_0:=\tau^2,\quad H_0:=\lceil32/T_0\rceil,\\
+    0<\delta_{\mathrm{j}}<1,\qquad 4H_0\delta_{\mathrm{j}}C_{W_0}<T_0^2/8 .
+  \end{gathered}
+\end{equation}
+Each string has \(\beta:=\beta(g)\) bits, giving \(R:=R(g)\) bits in
+all.  Example~\ref{eg:four} uses \(g=2,\kappa=1/2\) and just two stages.
+The factor \(\tau^{p_0}\) pays for unused bits.  With \(N\) stages
+we need only \(\tau g+O_{W_0}(1)\) bits per index within a group.
+
+We use Lemma~\ref{b28-lem:layout} with \(d_1=2^{W_0}\)
+\cite[Lemma~9.4 and \S9.2]{Euclidean}.
+\begin{lemma}\label{lem:layout}
+  For \eqref{eq:parameters} and all sufficiently large \(g\), there
+  is a layout of \(N\) stages independent of \(\pi\), with
+  \(2^{\tau g+O_{W_0}(1)}\) positions per side per group and at most
+  \(C_{W_0}n\) per side per stage, with \(C_{W_0}\) depending only on \(W_0\).
+  Given any permutation, one word per \(\pi(j)\), one can
+  compute tiles routing it in \(O(n)\) steps with \(O(n)\) words
+  of advice and \(O(n)\) words of working storage.
+\end{lemma}
+
+To test moves of different strings by one bound on their combined
+displacement, we connect tiles.  A \emph{join} is an edge from an
+output to an input in one group, chosen independently of \(\pi\).
+
+\begin{example}\label{eg:joins}
+  Join equal numbers in each group of Example~\ref{eg:four}.
+  In the first stage the join at \(1\) lets us follow the tile
+  \(0\to1\) by the tile \(1\to2\).  These moves belong to different
+  strings.
+\end{example}
+
+Can we bound the number of joins at each position independently
+of group size and still join every two large subsets on opposite
+sides?  We use Lemma~\ref{b27-lem:joins}
+\cite[\S9.2, item~2]{Euclidean}.
+\begin{lemma}\label{lem:joins}
+  For \(0<\delta_{\mathrm{j}}<1\) and two lists of the same
+  positive length there is a bipartite graph of joins between them,
+  of maximum degree \(O_{\delta_{\mathrm{j}}}(1)\), with an edge
+  between any two subsets on opposite sides each containing at
+  least a fraction \(\delta_{\mathrm{j}}\) of its list.
+\end{lemma}
+
+\section{Three sites per position}\label{sec:links}
+
+To record a signed displacement on a line, we use three sites per
+position and measure distances to both ends of a long segment.
+Use the joins of Example~\ref{eg:joins} on four strings, and
+Lemma~\ref{lem:joins} with \eqref{eq:parameters} on large layouts.
+Then choose tiles routing \(\pi\).
+
+\needspace{14\baselineskip}
+\begin{definition}\label{def:links}
+  For an integer \(M_{\mathrm{r}}\ge1\) the \emph{column} at each
+  position, external ones included, consists of a \emph{center}
+  labeled \(0\) and two \emph{ends} labeled \(\pm M_{\mathrm{r}}\).
+  The three elements of a column are its \emph{sites}.
+  Sites of one label form a \emph{layer}.  The two ends of a column
+  form an \emph{end pair}.
+  The \emph{core} is the undirected multigraph on these sites
+  with the following links and lengths.
+  \begin{enumerate}
+  \item[(i)] Link each center to its two ends at length \(M_{\mathrm{r}}\).
+  \item[(ii)] In each layer link the two positions of every tile
+    at length one and of every boundary match and join at length zero.
+  \end{enumerate}
+  A \emph{probe} links input and output centers in one group at
+  length one.  A link of integral \emph{width} \(m'\ge0\) is the product
+  of \(m'\) binary wires between its sites, each wire \(D_{uv}\)
+  imposing equality of two bits (Section~\ref{g1-sec:plane}).
+\end{definition}
+
+Initially we install the core.  Each later \emph{installation}
+adds a matching of probes.  Parallel links count separately.
+
+\begin{example}\label{eg:links}
+  Example~\ref{eg:four} has \(8+2\cdot8=24\) columns and \(72\) sites.
+  At \(M_{\mathrm{r}}=3\) follow two tiles in the first stage
+  through the join at \(1\).  The four columns appear in order,
+  with the layer at left.  The middle row has length \(1+0+1=2\).
+  A probe joins its first and last centers at length one.
+  \[
+    \begin{array}{c|ccccccc|c}
+      3 & + &\xrightarrow{\text{tile}}&+&\xrightarrow{\text{join}}&+&\xrightarrow{\text{tile}}&+&\\
+      0 & 0 &\longrightarrow&1&\longrightarrow&1&\longrightarrow&2&0\xrightarrow{\text{probe}}2\\
+      -3 & - &\longrightarrow&-&\longrightarrow&-&\longrightarrow&-&
+    \end{array}
+  \]
+\end{example}
+
+\begin{definition}\label{def:scale}
+  The \emph{scale} of a tile link or probe is \(\tau\), that of
+  every other link zero.  In addition to its length per bit, each
+  installed link of scale \(\tau\) incurs a \emph{padding charge}
+  of \(\tau^{p_0}\beta(g)\), even at zero width.
+\end{definition}
+
+Definition~\ref{b21-def:balance} accounts also for the reserve of
+wires between the ends of each column.  Definition~\ref{b25-def:transport}
+packs a link into pieces of \(\beta(g')\) bits, padding the last
+piece with zeros \cite[\S13.3]{Tensor}.
+
+\begin{example}\label{eg:cost}
+  For Example~\ref{eg:links} take \(\tau=2^{-8}\) and \(p_0=9/8\)
+  just for the charge calculation.  Sending the three bits on the
+  center link of one tile and none on its other links costs
+  \(3+9/512\) including all three padding charges.
+\end{example}
+
+\begin{problem}\label{pr:padding}
+  For \(g'/g\to\tau\) show that
+  \(\beta(g')/\beta(g)\to\tau^{1+\kappa}<\tau^{p_0}\).
+  Deduce that the charge covers the last piece's padding for
+  large \(g\).  Show that the core
+  padding charge divided by \(R(g)\) is
+  \(3N\tau^{p_0}\le1\) for \(W_0\) sufficiently large.
+\end{problem}
+% End problem: E56R
+
+A \emph{slot} is a place at a site for one link endpoint.
+\begin{problem}\label{pr:slots}
+  In Lemma~\ref{lem:layout}, for a fixed number of installations,
+  show that at most \(C\) slots per site suffice, with \(C\)
+  independent of \(g,M_{\mathrm{r}}\), even when assigned before
+  reading \(\pi\).  Give each scale-zero link a slot at each end.
+  Group tile slots by stage, group and layer, with separate slots
+  for each installation of probes.  Prove the bounds \(O(2^{\tau g})\)
+  per group per layer and \(O(n)\) in all.
+\end{problem}
+% End problem: E56S
+
+\needspace{17\baselineskip}
+\section{Which pairs to test}\label{sec:demands}
+
+On a line the distance between a string's external centers measures
+its absolute net displacement.  To detect moves in the same direction,
+we list pairs for each tile as well.  Take \(N=H_0=2\) for Example~\ref{eg:four}.
+
+\begin{definition}\label{def:demands}
+  A \emph{demand} is an occurrence \(i\) in the following list of
+  pairs of sites.  Write \(a_i\) for its prescribed core path length.
+  \begin{enumerate}
+  \item[(i)] The \emph{data pair} for \(j\) consists of the external centers
+    at input \(\pi(j)\) and output \(j\).  Its \emph{data path}
+    follows the string from the external input center along boundary
+    and tile links between centers, so \(a_i=N\).
+  \item[(ii)] Each tile gives two \emph{signed pairs} from its input center
+    to the positive and negative ends of its output column.  Pass
+    through its output center, so \(a_i=1+M_{\mathrm{r}}\).
+  \end{enumerate}
+  A \emph{proposal array} \(\mathsf{x}\) assigns a number
+  \(0\le \mathsf{x}_i\le a_i\) to each occurrence \(i\).
+\end{definition}
+
+\begin{example}\label{eg:coordinates}
+  For Example~\ref{eg:links} assign centers numbered \(0,1,2,3\) the
+  respective real coordinates \(0,1,2,1\) on every list.  Give the
+  ends the center coordinate plus or minus \(3\).
+  Propose the resulting absolute differences.  The data proposals
+  in output order are \((2,0,2,0)\).  In either stage the tile
+  \(0\to1\) gives \((4,2)\) in positive, negative order, since the
+  end coordinates are \(4,-2\).  The tile \(2\to3\) gives \((2,4)\).
+\end{example}
+
+\begin{problem}\label{pr:signs}
+  On a line let the output center coordinate minus the input
+  center coordinate be \(\zeta\in[-1,1]\).  Place the output ends
+  at offsets \(\pm M_{\mathrm{r}}\) from their center.  Show that
+  the signed pairs have distances \(M_{\mathrm{r}}\pm\zeta\) in
+  positive, negative order.  Show that the positive excess over
+  \(M_{\mathrm{r}}\) for the positive end minus that for the negative
+  end equals \(\zeta\).
+  Check that all eight tiles in
+  Example~\ref{eg:coordinates} obey the length bounds in all three
+  layers.
+\end{problem}
+% End problem: E56V
+
+To test several moves together we need a path in one group.
+With \eqref{eq:parameters}, \(H_0\) moves of size \(T_0/4\) in the
+same direction add to at least eight, well beyond a probe's length.
+By Problem~\ref{b24-pr:count}, the bound on \(\delta_{\mathrm{j}}\)
+lets us include more than half the tiles marked for this test.
+
+\begin{definition}\label{def:ball}
+  A \emph{chain} is a nonempty ordered list of distinct tiles in
+  one group with a join from each output except the last to the next
+  input.  Its path starts at the input center of the first tile and
+  follows tile and join links between centers.  The \emph{ball} about
+  a site consists of all sites reachable from it in at most
+  \(2\max(N,H_0)+2\) core edges
+  regardless of length.
+\end{definition}
+
+\begin{example}\label{eg:chain}
+  In Example~\ref{eg:joins} take the first-stage tiles \(0\to1\)
+  and \(1\to2\) with the join at \(1\).  The radius is six.
+  From input center \(0\)
+  we reach output center \(2\) in three edges and either end
+  of that output column in four.
+\end{example}
+
+\begin{problem}\label{pr:radius}
+  Show that the ball about the first center contains every column
+  along the prescribed path of a data pair or a chain of at most
+  \(H_0\) tiles.
+  Give the edge counts \(2N+2\) and \(2H_0\) as upper bounds.
+  Why does the radius work for arbitrarily large \(M_{\mathrm{r}}\)?
+\end{problem}
+% End problem: E56X
+
+\begin{problem}\label{pr:overlap}
+  Under Lemmas~\ref{lem:layout} and~\ref{lem:joins} take every site
+  as a root.  Bound their number by \(K_{\mathrm{rt}}n\), where
+  \(K_{\mathrm{rt}}:=6(1+NC_{W_0})\).
+  Show that each ball contains boundedly many sites and meets
+  boundedly many other rooted balls.  Prove there are \(n(1+2N)\)
+  demands, each contained in boundedly many balls.
+  Choose no probes or one matching.  For each ball list all demands,
+  end pairs, core links and chosen probes with both ends in it.
+  Show that up to relabeling only finitely many lists occur, keeping types,
+  lengths and multiplicities but ignoring proposals.
+\end{problem}
+% End problem: E56Y
+
+\section{The error on one ball}\label{sec:test}
+
+On a ball \(B\) of at least two sites pad wires by \(1\in\Q\) at
+missing sites.  Charge each wire the proposed distance on a demand,
+\(2M_{\mathrm{r}}\) on an end pair or the length on a link.
+To replace a product \(X\) of rational binary wires we seek a
+finite nonempty list of cheaper such products \(Y_1,\ldots,Y_t\)
+meeting the hypothesis of \cite[Lemma~5.10 and \S13.1]{Tensor},
+\[
+  \chi(X)\le\max_{1\le j\le t}\chi(Y_j)
+  \qquad\text{for every modular spectral point }\chi\text{ on }B.
+\]
+The maximizing index may depend on \(\chi\).  To find such a list we ask how
+closely one point at one scale can fit all proposals and bounds on \(B\).
+
+Extracting the \(00\) coefficient gives \(\chi(D_{uv})\ge1\).
+The shared binary label \(\GHZ_B(2)\) is a direct sum of two units
+(Definition~\ref{ts-def:directsum}), so its value is two.
+We use Theorem~\ref{g3-thm:comparison} and Problems~\ref{e1-pr:triangle}
+and~\ref{e1-pr:tree} in bits \cite[Proposition~3.1, \S3.2 and \S5.1]{Tensor}.
+\begin{lemma}[Recalled]\label{lem:tree}
+  On a finite set \(B\) of at least two sites the modular points
+  over \(\Q\) form a nonempty compact space for pointwise convergence.
+  For any such \(\chi\) and any \(\rho\ge0\), the distances
+  \[
+    d'(u,u):=0,\qquad d'(u,v):=\rho\lg\chi(D_{uv})\quad(u\ne v)
+  \]
+  form a pseudometric, allowing distinct sites at distance zero.
+  For every tree on \(B\) with edge set \(E'\),
+  \[
+    \max_{u,v\in B}d'(u,v)\le \rho
+    =\rho\lg\chi(\GHZ_B(2))\le\sum_{\{u,v\}\in E'}d'(u,v).
+  \]
+\end{lemma}
+
+\needspace{12\baselineskip}
+\begin{definition}\label{def:test}
+  For a given routed layout and joins, a \emph{probe selection}
+  is a choice of no probes or one installed matching for all balls.
+  Test the core and just these probes.  On each nonsingleton ball
+  \(B\) use one pair \((\chi_B,\rho_B)\) as in Lemma~\ref{lem:tree}
+  for all distances \(d'\), and on a singleton take zero.
+  For every demand, end pair and tested link with both endpoints
+  in \(B\), counting multiplicities even if a path leaves \(B\), require
+  \[
+    \begin{array}{ll}
+      d'=\mathsf{x}_i & \text{on demand }i,\\
+      d'=2M_{\mathrm{r}} & \text{on an end pair},\\
+      d'\le\lambda & \text{on a tested link of length }\lambda .
+    \end{array}
+  \]
+  The \emph{error} is the largest of zero, the absolute errors in the
+  equalities and the amounts by which upper bounds are exceeded.
+  The \emph{discrepancy} \(\Delta_B(\mathsf{x})\) is the infimum
+  of the error over the allowed distances on \(B\).
+\end{definition}
+
+All balls use the same proposals.  In \(\Delta_B\) and its normalized
+sum we suppress the routed layout, joins and probe selection.
+
+\begin{example}\label{eg:failure}
+  In Example~\ref{eg:coordinates} change both proposals for tile
+  \(0\to1\) in the first stage to zero.  In the ball about its
+  input center, error at most \(\epsilon\) would give
+  \(6-\epsilon\le2\epsilon\) by the triangle inequality through
+  that center.  Thus the discrepancy is at least \(2\).
+\end{example}
+
+\begin{problem}\label{pr:minimum}
+  Write \(\Delta_{\max}:=\max(N,2M_{\mathrm{r}})\).  Show that
+  \(\Delta_B(\mathsf{x})\le \Delta_{\max}\) and that error at most \(\Delta_{\max}\)
+  on a nonsingleton ball implies
+  \(\rho_B\le(\lvert B\rvert-1)(M_{\mathrm{r}}+\Delta_{\max})\).
+  Deduce that the infimum is attained.
+\end{problem}
+% End problem: E574
+
+\needspace{6\baselineskip}
+To check Example~\ref{eg:coordinates} we use the modular line
+of Theorem~\ref{g1-thm:square}
+(Definition~\ref{g1-def:space}, \cite[Proposition~5.7]{Tensor}).
+\begin{lemma}[Recalled]\label{lem:line}
+  For \(2\le\lvert B\rvert<\infty\) and injective \(c:B\to\mathbb{R}\),
+  restrict the line to \(c(B)\) and transport its point back by
+  \(c:B\to c(B)\).  This gives a modular point \(\chi\) over \(\Q\)
+  on \(B\) and a common \(\rho>0\) with
+  \[
+    \lvert c(u)-c(v)\rvert=\rho\lg\chi(D_{uv})\qquad(u,v\in B,\ u\ne v).
+  \]
+\end{lemma}
+
+\begin{problem}\label{pr:coincide}
+  Show that \(\Delta_B(\mathsf{x})=0\) if real coordinates \(c_u\),
+  possibly repeated, give differences \(\lvert c_u-c_v\rvert\)
+  satisfying the equalities and inequalities of Definition~\ref{def:test}.
+  Deduce this for every ball in Example~\ref{eg:coordinates} without probes.
+\end{problem}
+% End problem: E576
+
+\begin{problem}\label{pr:probe}
+  Keep the proposals of Example~\ref{eg:coordinates} and test
+  also the probe of Example~\ref{eg:links}.  Prove that the ball
+  about external input center \(0\) has discrepancy at least \(1/6\).
+  Find a path to external output center \(2\) using the probe
+  and four length-zero links, and check that all five links are
+  tested there.
+\end{problem}
+% End problem: E577
+
+\needspace{7\baselineskip}
+\section{Rounding the proposals}\label{sec:mean}
+
+For finite tables we need a uniform rounding bound.  With unchanged
+tests, how much can the sum of discrepancies divided by \(n\) change
+if each proposal changes by at most \(\eta\)?
+For asymptotic statements and the next two problems use the layouts
+and joins of Lemmas~\ref{lem:layout} and~\ref{lem:joins}.
+
+\begin{definition}\label{def:consistent}
+  For the ball \(B_v\) about \(v\) write
+  \(\overline{\Delta}(\mathsf{x}):=n^{-1}\sum_v\Delta_{B_v}(\mathsf{x})\)
+  for the \emph{mean discrepancy}.
+  A sequence of routed permutations, proposals and probe selections is
+  \emph{consistent} if \(\overline{\Delta}(\mathsf{x})\to0\)
+  as \(g\to\infty\).  For \emph{core consistency} omit the probes.
+\end{definition}
+
+\begin{example}\label{eg:mean}
+  One root in Problem~\ref{pr:probe} contributes at least \(1/24\)
+  to the mean.  For one consistent sequence take all centers at zero
+  and ends at \(\pm M_{\mathrm{r}}\) at every size.  Propose absolute
+  differences, giving \(0\) for data and \(3\) for both signs when
+  \(M_{\mathrm{r}}=3\).  Problem~\ref{pr:coincide} gives mean zero even with probes.
+\end{example}
+
+\begin{problem}\label{pr:lip}
+  For two proposal arrays \(\mathsf{x},\mathsf{y}\) with the
+  same layout, permutation, tiles, joins and tests prove
+  \[
+    \lvert\Delta_B(\mathsf{x})-\Delta_B(\mathsf{y})\rvert
+    \le\max_{i\text{ tested in }B}\lvert\mathsf{x}_i-\mathsf{y}_i\rvert
+  \]
+  with empty maximum zero.  Deduce a change of at most \(K_{\mathrm{rt}}\eta\)
+  in the mean for changes of at most \(\eta\) per proposal
+  (Problem~\ref{pr:overlap}).  With \(\|z\|^2=n^{-1}\sum_i z_i^2\)
+  as in Definition~\ref{b21-def:potential}, prove also, for \(C_{\mathrm{test}}\)
+  independent of \(g\), the permutation and the probe selection,
+  \[
+    \lvert\overline{\Delta}(\mathsf{x})-\overline{\Delta}(\mathsf{y})\rvert
+    \le C_{\mathrm{test}}\|\mathsf{x}-\mathsf{y}\|.
+  \]
+\end{problem}
+% End problem: E57A
+
+\begin{problem}\label{pr:tables}
+  Show that for every rational \(\epsilon>0\) there are a rational
+  mesh and a finite rational table, both independent of \(g\), giving
+  from the list in Problem~\ref{pr:overlap} and the mesh cells of
+  the proposals a number within \(\epsilon/K_{\mathrm{rt}}\) of
+  \(\Delta_B(\mathsf{x})\).  Deduce error at most \(\epsilon\) in the mean.
+  Why does such advice require no algorithm deciding modularity?
+\end{problem}
+% End problem: E57B
+
+\begin{leanremark}
+  In \cite{OL}, a layout records which indices of a finite array
+  agree at each site.  Work modulo local permutations, identifying
+  all zero arrays.
+  A \emph{price} in
+  \leansrc{OAI/NumberTheory/Transcendence/Schanuel/TensorPrice/Basic.lean}{81}{\nolinkurl{Price}}
+  is a real function on these classes satisfying
+  \leansrc{OAI/NumberTheory/Transcendence/Schanuel/TensorPrice/Basic.lean}{73}{\nolinkurl{IsPrice}},
+  in bits with dummy value zero on the zero class.
+  The function
+  \leansrc{OAI/NumberTheory/Transcendence/Schanuel/TensorPrice/Basic.lean}{141}{\nolinkurl{Price.d}}
+  evaluates the price on the two-letter equality array placed at
+  two sites.  This array gives the binary wire at distinct sites
+  and the distance is zero at coincident sites
+  (\leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/TensorRate/Distance.lean}{27}{\nolinkurl{PlacementMetric.d_self}}).
+  For each pair of sites this distance is continuous in the price
+  for pointwise convergence
+  (\leansrc{OAI/NumberTheory/Transcendence/Schanuel/TensorPrice/Basic.lean}{278}{\nolinkurl{Price.continuous_d}}).
+  Multiplying the price by a nonnegative scalar multiplies the
+  distance by that scalar
+  (\leansrc{OAI/NumberTheory/Transcendence/Schanuel/TensorPrice/Basic.lean}{244}{\nolinkurl{Price.d_scale}}).
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall the core, demands and distance tests
+(Definitions~\ref{def:links}, \ref{def:demands}, \ref{def:test}
+and~\ref{def:consistent}).
+Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-core-radius}
+  \emph{Why this way?}  Why count edges in the core when choosing
+  the balls?  Show that a radius independent of \(M_{\mathrm{r}}\)
+  in weighted length can miss both ends of a column even from its
+  center.  Which measurements would be lost?
+\end{problem}
+% End problem: E57D
+
+\begin{problem}\label{pr:back-test-mean}
+  \emph{Vary it.}  With the construction parameters fixed, show
+  that consistency is equivalent to having \(o(n)\) roots of
+  discrepancy greater than \(\epsilon\) for each fixed
+  \(\epsilon>0\).  Which direction uses a bound on the discrepancy
+  at every root?
+\end{problem}
+% End problem: E57E
+
+\needspace{17\baselineskip}
+\section*{Hints}
+
+\begin{description}
+\item[\ref{pr:order}] Follow the string destined for \(j\).
+\item[\ref{pr:padding}] Divide before taking the limit.
+\item[\ref{pr:slots}] One endpoint per position per matching.
+\item[\ref{pr:signs}] Split according to the sign of the displacement.
+\item[\ref{pr:radius}] Alternate boundary matches with tiles.
+\item[\ref{pr:overlap}] Reverse the path from a root to a site.
+\item[\ref{pr:minimum}] Zero scale and a spanning tree of the ball.
+\item[\ref{pr:coincide}] Perturb the coordinates.
+\item[\ref{pr:probe}] Trace backward from the last boundary match
+  and use a second-stage join.
+\item[\ref{pr:lip}] Bound the squared maximum by a sum of squares.
+\item[\ref{pr:tables}] Renumber the sites in each ball.
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-core-radius}] Start in layer zero, locate the
+  first change of layer, then inspect the equalities.
+\item[\ref{pr:back-test-mean}] Count the large errors, then split
+  the sum and use zero scale.
+\end{description}
+
+\begin{thebibliography}{Euclidean}
+\bibitem[Euclidean]{Euclidean} OpenAI, \emph{Euclidean geometry in the asymptotic spectrum of tensors}, preprint, 24~November 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[OL]{OL} OpenAI, Lean formalization accompanying \emph{The extended Riemann hypothesis for Dedekind zeta functions}, \url{https://github.com/openai/math/tree/0a7d702/lean}.
+\bibitem[Tensor]{Tensor} OpenAI, \emph{Arithmetic tensor geometry}, preprint, repository edition of 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\end{thebibliography}

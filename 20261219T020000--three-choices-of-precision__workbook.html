@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net 'sha256-3skhaJz2nqgbShWRwsWS+ltl9pDpI350gpNfjknxuuI=' 'sha256-coNO1Ol4kBoTT8aZWUHpefG2x3NlMw/5JsXPHYZBu/k=' 'sha256-gQ3dwY3Sva6mUAsb8wGs8YnWmjfZRFnhJGWbdB3dg+M=' 'sha256-kP9DDJY0YzN2VDZMxY/2eXFMzPAiy/STzAKQZ7MwIgI='; connect-src 'self' https://api.anthropic.com https://api.openai.com; style-src 'self' 'unsafe-inline'; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src https://giscus.app">
+<meta name="color-scheme" content="light dark">
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Three choices of precision</title>
+  <link rel="stylesheet" href="tex.css">
+<style>
+      .my-links-container {
+        position: absolute;
+        top: 0;
+        right: 0;
+        padding-right: 20px;
+        padding-top: 10px;
+      }
+      .my-link {
+        margin-left: 10px;
+      }
+      .my-links-container-2 { /* new CSS class for the second row */
+        position: absolute;
+        top: 40px; /* adjust this value based on the height of your links */
+        right: 0;
+        padding-right: 20px;
+      }
+      .my-link-2 {
+        margin-left: 10px;
+      }
+
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <script>window.MathJax = {tex: {macros: {"leansrc":["\\href{https://github.com/openai/math/blob/0a7d702/lean/#1\\#L#2}{#3}",3],"leanfile":["\\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}",2],"Q":"\\mathbb{Q}","Z":"\\mathbb{Z}","F":"\\mathbb{F}","OK":"\\mathcal{O}_K","polylog":"\\operatorname{polylog}","Blow":"\\mathcal{B}_{\\mathrm{low}}"}}};</script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml-full.js" integrity="sha384-NR8saakDju74wZ6sprPPhEoWbaP3iVtXVJH12mRSiaIgxMdi33mOQj8bnF2WxzY3" crossorigin="anonymous"></script>
+<meta name="tex-site:source" content="20261219T020000--three-choices-of-precision__workbook.tex">
+<style>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+.proof .toggle-proof { cursor: pointer; }
+.proof.folded > :not(:first-child),
+.proof.folded > p:first-child > .proof-rest { display: none; }
+.proof.folded .toggle-proof::after { content: " (...)"; }
+</style>
+<script src="leanremark.js" defer></script>
+<meta name="workbook-chapter" content="35">
+<meta name="tex-site:chapter" content="35">
+<script type="application/json" id="tex-site-config">{"site":{"id":"erh-workbook","title":"ERH via exercises"},"modules":{"chapters":{"book":{"output":"erh-via-exercises.pdf","frontLinks":[],"siteUrl":"https://ultronozm.github.io/erh-workbook/","linkPrefix":" · "}},"comments":{"transport":"iframe","repo":"ultronozm/erh-workbook","repoId":"R_kgDOWSNxAA","category":"Announcements","categoryId":"DIC_kwDOWSNxAM4DNeLF","mapping":"pathname","strict":"0","reactionsEnabled":"1","emitMetadata":"0","inputPosition":"bottom","theme":"preferred_color_scheme","lang":"en"},"exercises":{"documents":["*__workbook.tex"],"environments":["problem"],"readingCards":{"exclude":["*--overview__workbook.tex"]},"hints":{"exclude":["*--overview__workbook.tex"]},"feedback":{"providers":["anthropic","openai"],"preamble":"ERH via exercises teaches OpenAI's proof of the extended Riemann hypothesis for Dedekind zeta functions. The reader is working through the exercises.","instruction":"Act as a referee for this solution, reading as a research mathematician reads a colleague's proof. Standard facts, and results that the reader cites by name or by formula, may be used without proof; do not ask for routine details that a competent reader supplies at once. First say in one line whether the argument is correct, correct with a gap, or wrong. If there is a genuine error, or a gap that is not routine to fill, identify the first one: quote the step, say what is missing, and, if it helps, give a one-line hint. Do not write out the proof or the computation. Mention minor points only if they are actual mistakes, at most two, one line each. Do not restate the solution, do not praise, do not pad; the review is at most about 120 words. If the solution is correct, say so in one line and stop. Write mathematics in standard LaTeX, expanding the sheet's own macros (for example \\mathbb{Q} for \\Q)."},"indexLinks":"chapters","reviewLabels":["pr:back-*"],"reviewName":"Looking back","shared":{"repo":"ultronozm/erh-workbook","repoId":"R_kgDOWSNxAA","category":"Solutions","categoryId":"DIC_kwDOWSNxAM4DNeca"}},"reference-previews":{"documents":["*__workbook.tex"]},"stable-tags":{"registry":"tags.tsv","firstTag":"E222","environments":["problem","theorem","proposition","lemma","definition"],"introductionFile":"tags-introduction.html.inc","listModules":["reference-previews"],"stylesheet":"site-theme.css"}}}</script>
+<link rel="stylesheet" href="tex-site/comments/comments.css">
+<script src="tex-site/comments/comments.js" defer></script>
+<link rel="stylesheet" href="tex-site/exercises/exercises.css">
+<script src="tex-site/exercises/exercises.js" defer></script>
+<link rel="stylesheet" href="tex-site/reference-previews/reference-preview.css">
+<script src="tex-site/reference-previews/reference-preview.js" defer></script>
+<link rel="stylesheet" href="tex-site/stable-tags/stable-tags.css">
+<link rel="alternate" type="text/plain" href="20261219T020000--three-choices-of-precision__workbook.txt">
+<link rel="stylesheet" href="tex-site/search/backlinks.css" data-tex-site-backlinks>
+<link rel="stylesheet" href="site-theme.css">
+</head>
+<body>
+    <div class="my-links-container">
+2026-12-15 01:42:59
+      <a href="20261219T020000--three-choices-of-precision__workbook.tex" class="my-link">tex</a>
+      <a href="20261219T020000--three-choices-of-precision__workbook.pdf" class="my-link">pdf</a>
+      <a href="https://github.com/ultronozm/erh-workbook/commits/main/20261219T020000--three-choices-of-precision__workbook.tex" class="my-link">history</a>
+
+      <a href="." class="my-link">home</a>
+    </div>
+<header id="title-block-header">
+<h1 class="title" data-workbook-navigation>Three choices of precision <a class="stable-tag" href="tag/E35H.html" title="Stable tag: cite as Tag E35H">Tag E35H</a></h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#sec:goal" id="toc-sec:goal">§35.1. The lower bound for the excess</a></li>
+<li><a href="#sec:inputs" id="toc-sec:inputs">§35.2. What is required at each position?</a></li>
+<li><a href="#sec:blocks" id="toc-sec:blocks">§35.3. One precision per block</a></li>
+<li><a href="#sec:carry" id="toc-sec:carry">§35.4. Counting the possible carries</a></li>
+<li><a href="#sec:loss" id="toc-sec:loss">§35.5. Before and after the final copies</a></li>
+<li><a href="#sec:back" id="toc-sec:back">§35.6. Looking back</a></li>
+<li><a href="#hints" id="toc-hints">Hints</a>
+<ul>
+<li><a href="#secblocks" id="toc-secblocks">§35.3</a></li>
+<li><a href="#seccarry" id="toc-seccarry">§35.4</a></li>
+<li><a href="#secloss" id="toc-secloss">§35.5</a></li>
+<li><a href="#secback" id="toc-secback">§35.6</a></li>
+</ul></li>
+</ul>
+</nav>
+<p><span id="chap" data-label="chap"></span></p>
+<h4 id="prerequisites." data-workbook-navigation>Prerequisites.</h4>
+<p>Chapters <a href="20261215T010000--frobenius-classes-and-regular-data__workbook.html#chap" data-reference-type="ref" data-reference="fr-chap">1</a>–<a href="20261215T060000--the-proof-from-four-statements__workbook.html#chap" data-reference-type="ref" data-reference="pf-chap">7</a>, comparison pairs (Definition <a href="20261217T010000--one-comparison-pair__workbook.html#def:pair" data-reference-type="ref" data-reference="a1-def:pair">12.4.1</a>) and the digit circuits of Chapter <a href="20261219T010000--sharing-a-difference__workbook.html#chap" data-reference-type="ref" data-reference="c1-chap">34</a>. As <span class="math inline">\(X\to\infty\)</span>, constants may depend only on the regular data, regularity constants, <span class="math inline">\(\alpha\)</span> and <span class="math inline">\(H,J\)</span>. Write <span class="math inline">\(\operatorname{polylog}(u)\)</span> for a bound <span class="math inline">\(C(1+\log u)^C\)</span>, <span class="math inline">\(u\ge1\)</span>, with <span class="math inline">\(C&gt;0\)</span> fixed but possibly different at each occurrence.</p>
+<h1 id="sec:goal">§35.1. The lower bound for the excess <a class="stable-tag" href="tag/E35J.html" title="Stable tag: cite as Tag E35J">Tag E35J</a></h1>
+<p>We prove S4 (Theorem <a href="20261215T060000--the-proof-from-four-statements__workbook.html#thm:pair" data-reference-type="ref" data-reference="pf-thm:pair">7.1.3</a>(c)), which under eventual prime excess contradicts S3, <span class="math inline">\(\limsup_{X\to\infty}e(T)\le0\)</span> (Theorem <a href="20261215T060000--the-proof-from-four-statements__workbook.html#thm:pair" data-reference-type="ref" data-reference="pf-thm:pair">7.1.3</a>(b)). Let <span class="math inline">\(K/\mathbb{Q}\)</span> be finite Galois of degree <span class="math inline">\(d\)</span>, <span class="math inline">\(q\)</span> a digit prime for <span class="math inline">\(K\)</span> and <span class="math inline">\((\alpha)\)</span> a principal prime above it (Definition <a href="20261215T010000--frobenius-classes-and-regular-data__workbook.html#def:digit-prime" data-reference-type="ref" data-reference="fr-def:digit-prime">1.2.2</a>). Use the reduction isomorphism <span class="math inline">\(\mathbb{F}_q=\mathbb{Z}/q\longrightarrow\mathcal{O}_K/(\alpha)\)</span>. Choose a comparison pair <span class="math inline">\(H,J\)</span> for <span class="math inline">\(K,(\alpha)\)</span> as in Problem <a href="20261217T010000--one-comparison-pair__workbook.html#pr:order" data-reference-type="ref" data-reference="a1-pr:order">12.4.1</a>. These geometric tensor functionals over <span class="math inline">\(K,\mathbb{F}_q\)</span> (Definition <a href="20261215T020000--geometric-tensor-functionals__workbook.html#def:gtf" data-reference-type="ref" data-reference="gt-def:gtf">3.1.1</a>) are the ones used in S3. Let <span class="math inline">\(g\in\operatorname{Gal}(K/\mathbb{Q})\)</span>, <span class="math inline">\(0&lt;\delta&lt;10^{-3}\)</span> and take any regular family for <span class="math inline">\(K,q,(\alpha),g,\delta\)</span> (Definition <a href="20261215T010000--frobenius-classes-and-regular-data__workbook.html#def:regular" data-reference-type="ref" data-reference="fr-def:regular">1.2.3</a>). At scale <span class="math inline">\(X\in\mathcal{X}\)</span> its multiplicity satisfies <span class="math inline">\(m=q^u\asymp X^{1/2-\delta}\)</span> with <span class="math inline">\(u\ge1\)</span> integral. Write <span class="math inline">\(\xi:=\delta/1000\)</span> and <span class="math display">\[c_q:=\frac{\log q}{d},\quad
+  A:=\lfloor\sqrt{\log m}\rfloor,\quad N:=\lfloor m^{1+2\xi}\rfloor.\]</span> Recall <span class="math inline">\(\Delta=\frac12\int_2^3(1+t^2)^{-3/2}\,d t\)</span> from Theorem <a href="20261219T010000--sharing-a-difference__workbook.html#thm:target" data-reference-type="ref" data-reference="c1-thm:target">34.1.1</a>. For <span class="math inline">\(q\ge q_0(K,\delta)\)</span> we seek an admissible family (Definition <a href="20261215T050000--admissible-families__workbook.html#def:admissible" data-reference-type="ref" data-reference="ad-def:admissible">6.1.3</a>) with <span id="eq:goal" class="math display">\[\begin{equation}
+\label{eq:goal}\tag{35.1.1}
+  e(T)\ge \frac{\Delta\log q}{100}A-o(A).
+\end{equation}\]</span> Work at sufficiently large <span class="math inline">\(X\)</span>. For each integer <span class="math inline">\(h\ge1\)</span>, reduction gives <span class="math inline">\(\mathbb{Z}/q^h\longrightarrow G_h:=\mathcal{O}_K/(\alpha^h)\)</span>, an isomorphism (Chapter <a href="20261219T010000--sharing-a-difference__workbook.html#chap" data-reference-type="ref" data-reference="c1-chap">34</a>, <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, §13.1]</span>). Use the generators <span class="math inline">\((\beta_h)=(\alpha^h)\)</span> and representatives <span class="math inline">\(\rho_h(x)\)</span>, <span class="math inline">\(x\in G_h\)</span>, of that chapter. At every embedding <span class="math inline">\(\sigma:K\hookrightarrow\mathbb{C}\)</span> (Problems <a href="20261215T010000--frobenius-classes-and-regular-data__workbook.html#pr:balanced" data-reference-type="ref" data-reference="fr-pr:balanced">1.5.2</a>, <a href="20261215T010000--frobenius-classes-and-regular-data__workbook.html#pr:digit-round" data-reference-type="ref" data-reference="fr-pr:digit-round">1.5.3</a> and <a href="20261215T010000--frobenius-classes-and-regular-data__workbook.html#pr:digit-two-sided" data-reference-type="ref" data-reference="fr-pr:digit-two-sided">1.5.5</a>, <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, §3.6, (3.10)]</span>) <span class="math display">\[\lvert\sigma(\beta_h)\rvert\asymp_K e^{hc_q},
+  \qquad \lvert\sigma(\rho_h(x))\rvert\ll_K e^{hc_q}.\]</span> To recover a difference shared modulo <span class="math inline">\(\alpha^N\)</span>, Chapter <a href="20261219T010000--sharing-a-difference__workbook.html#chap" data-reference-type="ref" data-reference="c1-chap">34</a> records the difference minus the three lifted shares, divided by <span class="math inline">\(\beta_N\)</span>. We need <span class="math inline">\(\lvert\sigma(\beta_N)\rvert\asymp_K e^{Nc_q}\)</span> at every embedding, which can fail for <span class="math inline">\(\alpha^N\)</span>. Recall that a log size bound <span class="math inline">\(h\)</span> bounds all absolute values by <span class="math inline">\(e^h\)</span> at every embedding (Definition <a href="20261219T010000--sharing-a-difference__workbook.html#def:log-size" data-reference-type="ref" data-reference="c1-def:log-size">34.1.1</a>).</p>
+<h1 id="sec:inputs">§35.2. What is required at each position? <a class="stable-tag" href="tag/E35K.html" title="Stable tag: cite as Tag E35K">Tag E35K</a></h1>
+<p>To reuse a digit circuit we separate the requirements for assembly from the bounds for a new digit. With <span class="math inline">\(O=(0,0)\)</span>, <span class="math inline">\(D=(1,0)\)</span>, take <span class="math inline">\(K_y,R_{\triangle},F\)</span> from <a href="20261219T010000--sharing-a-difference__workbook.html#eq:triangle" data-reference-type="eqref" data-reference="c1-eq:triangle">(34.2.1)</a>. At <span class="math inline">\(P=(s,r)\)</span> write <span class="math inline">\(h_U(P):=\max_{u\in U}u\cdot P\)</span> for the support function of a polytope <span class="math inline">\(U\)</span> (Definition <a href="20261215T015000--tensors-over-a-set__workbook.html#def:width" data-reference-type="ref" data-reference="ts-def:width">2.2.1</a>) and <span class="math inline">\(x_+:=\max(x,0)\)</span>. Here <span class="math inline">\(F\)</span> is the minimum of the support functions of the three segments in <span class="math inline">\(R_{\triangle}\)</span>. For the sectors <span class="math inline">\(\Omega,\Omega^+\)</span> of Definition <a href="20261219T010000--sharing-a-difference__workbook.html#def:allowed" data-reference-type="ref" data-reference="c1-def:allowed">34.2.1</a> (slopes in <span class="math inline">\([2,3],[1.9,3.1]\)</span> for <span class="math inline">\(s&gt;0\)</span>) and half arc length <span class="math inline">\(\mu\)</span> on the unit circle, Problem <a href="20261219T010000--sharing-a-difference__workbook.html#pr:taper" data-reference-type="ref" data-reference="c1-pr:taper">34.2.3</a> gives <span class="math display">\[F=s\text{ on }\Omega,\qquad F=0\text{ off }\Omega^+,\qquad
+  I_F:=\int F\,d\mu\le1,\qquad 0\le I_F-\Delta\le 2m^{-10}.\]</span></p>
+<p>In a centered label tensor <span class="math inline">\(T\)</span> over <span class="math inline">\(\mathbb{Z}\)</span> the index at <span class="math inline">\(O\)</span> determines the label <span class="math inline">\(\omega\in E\)</span>. A polytope <em>holds</em> a signal <span class="math inline">\(x:E\to C\)</span> if each vertex index determines it (Definitions <a href="20261215T030000--the-excess-per-output__workbook.html#def:label" data-reference-type="ref" data-reference="ex-def:label">4.1.1</a> and <a href="20261215T030000--the-excess-per-output__workbook.html#def:label-holding" data-reference-type="ref" data-reference="ex-def:label-holding">4.1.2</a>). We evaluate <span class="math inline">\(H,J\)</span> after base change to <span class="math inline">\(K,\mathbb{F}_q\)</span>.</p>
+<p>For <span class="math inline">\(x:E\to M^n\)</span> with <span class="math inline">\(M\)</span> finite abelian, the joint read <span class="math inline">\(T&#39;\)</span> uses one triple of shares per coordinate (lane) on the three segments scaled by <span class="math inline">\(t&gt;0\)</span> (Definition <a href="20261220T060000--reading-a-finite-value__workbook.html#def:read" data-reference-type="ref" data-reference="rv-def:read">60.1.3</a>, Theorem <a href="20261220T060000--reading-a-finite-value__workbook.html#thm:read" data-reference-type="ref" data-reference="rv-thm:read">60.2.2</a>). <span class="math display">\[I_J^T(x;tF)=J(T&#39;)-J(T)-n B_J(tR_{\triangle};M).\]</span></p>
+<p>Let <span class="math inline">\(M,M&#39;\)</span> be finite cyclic <span class="math inline">\(q\)</span>-groups. In <span class="math inline">\(T\)</span>, a signal <span class="math inline">\(x:E\to M\)</span> is <em>known on</em> <span class="math inline">\(F\)</span> if the rules of Definition <a href="20261220T080000--combining-reads-of-zero-increment__workbook.html#def:known" data-reference-type="ref" data-reference="cr-def:known">62.1.3</a> certify this in finitely many steps. For <span class="math inline">\(c\in M\)</span> and an additive map <span class="math inline">\(\phi:M\to M&#39;\)</span> we use <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Theorem 6.6(1)–(2)]</span> <span class="math display">\[\omega\mapsto c\text{ is known on }F,\qquad
+  x\text{ known on }F\ \Longrightarrow\ \phi\circ x\text{ known on }F.\]</span></p>
+<p>For a finite list <span class="math inline">\(x_i:E\to\mathcal{O}_K\)</span>, <span class="math inline">\(i\in I\)</span>, of low signals held on <span class="math inline">\(U_i\ni O\)</span> in <span class="math inline">\(T\)</span>, we form <span class="math inline">\(T^{\mathrm{low}}\)</span> by copying <span class="math inline">\(x_i\bmod\alpha\)</span> at <span class="math inline">\(V_i:=v_iD\)</span>, <span class="math inline">\(v_i&gt;0\)</span>, with alphabet <span class="math inline">\(\mathbb{F}_q\)</span>. For outputs <span class="math inline">\(y:E\to\mathcal{O}_K^n\)</span>, <span class="math inline">\(n\ge1\)</span>, we obtain <span class="math inline">\(T^+_{v_*}\)</span> by further copying each exact output at <span class="math inline">\(v_*D\)</span>, <span class="math inline">\(v_*&gt;0\)</span>, indexed by its image. The allowance and excess are (Definitions <a href="20261215T030000--the-excess-per-output__workbook.html#def:Tplus" data-reference-type="ref" data-reference="ex-def:Tplus">4.2.2</a> and <a href="20261215T030000--the-excess-per-output__workbook.html#def:excess" data-reference-type="ref" data-reference="ex-def:excess">4.3.1</a>) <span class="math display">\[\mathcal{B}_{\mathrm{low}}:=(\log q)\sum_{i\in I}\int(v_i s-h_{U_i})_+\,d\mu,\qquad
+  e_{v_*}(T):=\frac{J(T^+_{v_*})-H(T)-\mathcal{B}_{\mathrm{low}}}{n}.\]</span> Thus <span class="math inline">\(e(T)=e_{1/100}(T)\)</span>.</p>
+<p>For a momentum <span class="math inline">\(P\)</span> write <span class="math inline">\(s:=D\cdot P\)</span>. In a virtual spectral algebra <span class="math inline">\(\mathcal{A}\)</span>, <span class="math inline">\(x\in\mathcal{A}\)</span> <em>passes tag</em> <span class="math inline">\(h\)</span> at <span class="math inline">\(P\)</span> if <span class="math inline">\(P\notin\operatorname{spec}_h(x)\)</span>, <span class="math inline">\(1\le h\le m\)</span> (Definitions <a href="20261215T040000--virtual-spectral-algebras__workbook.html#def:momenta" data-reference-type="ref" data-reference="vs-def:momenta">5.2.1</a> and <a href="20261215T040000--virtual-spectral-algebras__workbook.html#def:vsa" data-reference-type="ref" data-reference="vs-def:vsa">5.3.2</a>).</p>
+<p>For the assembly data of Definition <a href="20261219T010000--sharing-a-difference__workbook.html#def:assembly" data-reference-type="ref" data-reference="c1-def:assembly">34.4.1</a> at position <span class="math inline">\(j\)</span>, the low data of <span class="math inline">\(T_j\)</span> meet the size and angular bounds. In every test (Definition <a href="20261215T050000--admissible-families__workbook.html#def:adm-test" data-reference-type="ref" data-reference="ad-def:adm-test">6.1.2</a>) with residue field <span class="math inline">\(k=\mathcal{O}_K/v\)</span> and map <span class="math inline">\(\iota:k^{E_j}\to\mathcal{A}\)</span> satisfying (T1) and (T2), <span class="math inline">\(\iota(\overline{g(z_j)})\)</span> passes tag <span class="math inline">\(m\)</span> entrywise at targets in <span class="math inline">\(\Omega^+\)</span>. In <span class="math inline">\(T_j^{\mathrm{low}}\)</span> each coordinate of <span class="math inline">\(z_j-\beta_j o_j\bmod\alpha^N\)</span> is known on <span class="math inline">\(F\)</span>. For <span class="math inline">\(0&lt;t_j\le1\)</span> the errors <span class="math inline">\(b_j,\varepsilon_j\ge0\)</span> satisfy <span class="math display">\[J(T_j^{\mathrm{low}})\ge H(T_j)+\mathcal{B}_{\mathrm{low},j}-nb_j,\qquad
+  I_J^{T_j^{\mathrm{low}}}(o_j\bmod\alpha;t_jF)
+  \ge n(t_j\Delta\log q-\varepsilon_j).\]</span></p>
+<div id="eg:zero" class="example" data-tex-kind="example" data-tex-number="35.2.1">
+<p><strong>Example 35.2.1</strong>. The choice <span class="math inline">\(\varepsilon_j=t_j\Delta\log q\)</span> in Example <a href="20261219T010000--sharing-a-difference__workbook.html#eg:zero-assembly" data-reference-type="ref" data-reference="c1-eg:zero-assembly">34.4.1</a> gives <span class="math inline">\(\sum_{j=m}^{N-1}\varepsilon_j/t_j=(N-m)\Delta\log q\)</span> however small the <span class="math inline">\(t_j\)</span> are.</p>
+</div>
+<p>We specialize Theorem <a href="20261219T040000--a-product-with-prescribed-directions__workbook.html#thm:digit" data-reference-type="ref" data-reference="c4-thm:digit">37.5.3</a>, proved using Part VI, to our three segments <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, (13.1), Definition 13.1 and Theorem 13.2]</span>.</p>
+<div id="thm:digit" class="theorem" data-tex-kind="theorem" data-tex-number="35.2.1"><a class="stable-tag" href="tag/E35L.html" title="Stable tag: cite as Tag E35L">Tag E35L</a>
+<p><strong>Theorem 35.2.1</strong> (Digit theorem). <em>There exists <span class="math inline">\(q_0(K,\delta)\)</span> such that for all data of Section <a href="#sec:goal" data-reference-type="ref" data-reference="sec:goal">35.1</a> with <span class="math inline">\(q\ge q_0(K,\delta)\)</span> there are fixed bounds, including one <span class="math inline">\(C_{\mathrm{QP}}\)</span>, with the following property. For every sufficiently large <span class="math inline">\(X\in\mathcal{X}\)</span> and every integer <span class="math inline">\(m\le j&lt;N\)</span> there exist assembly data at <span class="math inline">\(j\)</span> (Definition <a href="20261219T010000--sharing-a-difference__workbook.html#def:assembly" data-reference-type="ref" data-reference="c1-def:assembly">34.4.1</a>) for some <span class="math inline">\(n\)</span> with <span class="math inline">\(t_j=R^{-1/2}\)</span>, <span class="math inline">\(b_j,\varepsilon_j\ll R^{-1}\)</span> and <span class="math display">\[\begin{array}{c|c|c}
+      &amp;\text{precision }R&amp;\text{log size bound for }z_j\\ \hline
+      j&lt;N/2&amp;m^{100}&amp;jc_q+m\operatorname{polylog}(m)\\
+      j\ge N/2&amp;(N-j+\log m)^{20}&amp;jc_q+\operatorname{polylog}(R).
+    \end{array}\]</span></em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#lem:admit">Lemma 35.2.2</a>, <a href="#pr:back-precisions">Problem 35.6.1</a>; <a href="20261219T150000--raising-the-multiplicity-of-a-high-digit__workbook.html">Chapter 48</a></div><!-- used-in:end -->
+</div>
+<p>In the construction of Definition <a href="20261219T010000--sharing-a-difference__workbook.html#def:assembly" data-reference-type="ref" data-reference="c1-def:assembly">34.4.1</a> the data at different positions are independent, with common lane count <span class="math inline">\(n=n(X)\)</span> and exponent <span class="math inline">\(C_{\mathrm{QP}}\)</span>. In each lane we adjoin independent representatives <span class="math inline">\(Y_0,Y_1\)</span> for <span class="math inline">\(G_m,G_A\)</span> on <span class="math inline">\(K_y\)</span>. For <span class="math inline">\(y=Y_0+\beta_m Y_1\)</span>, we read <span class="math inline">\(w=y-\sum_{j=m}^{N-1}z_j\)</span> modulo <span class="math inline">\(\alpha^N\)</span> on <span class="math inline">\(R_{\triangle}\)</span>. With the shares lifted by <span class="math inline">\(\rho_N\)</span> to <span class="math inline">\(U^{(h)}\)</span>, the final copy in <span class="math inline">\(T\)</span> is the integer carry at <span class="math inline">\(D\)</span>, <span id="eq:carry" class="math display">\[\begin{equation}
+\label{eq:carry}\tag{35.2.1}
+  C_{\mathrm{int}}=\frac{w-U^{(1)}-U^{(2)}-U^{(3)}}{\beta_N}\in\mathcal{O}_K^n.
+\end{equation}\]</span></p>
+<p>The share congruence gives integrality since <span class="math inline">\((\beta_N)=(\alpha^N)\)</span>. The next two results separate admissibility from the cost of this carry <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, §14.1, Lemma 14.1 and Proposition 14.3, (14.6)]</span>.</p>
+<div id="lem:admit" class="lemma" data-tex-kind="lemma" data-tex-number="35.2.2"><a class="stable-tag" href="tag/E35M.html" title="Stable tag: cite as Tag E35M">Tag E35M</a>
+<p><strong>Lemma 35.2.2</strong> (Lemma <a href="20261219T010000--sharing-a-difference__workbook.html#lem:admissible" data-reference-type="ref" data-reference="c1-lem:admissible">34.4.1</a> and Problem <a href="20261219T010000--sharing-a-difference__workbook.html#pr:lanes" data-reference-type="ref" data-reference="c1-pr:lanes">34.4.2</a>). <em>For finitely many circuits of Theorem <a href="#thm:digit" data-reference-type="ref" data-reference="thm:digit">35.2.1</a>, concatenating lanes and low lists of independent copies gives any positive common multiple of the lane counts with unchanged bounds per lane. Given independent data of Definition <a href="20261219T010000--sharing-a-difference__workbook.html#def:assembly" data-reference-type="ref" data-reference="c1-def:assembly">34.4.1</a> for all <span class="math inline">\(m\le j&lt;N\)</span> at every sufficiently large <span class="math inline">\(X\in\mathcal{X}\)</span>, with common <span class="math inline">\(n=n(X)\)</span> and one <span class="math inline">\(C_{\mathrm{QP}}\)</span> throughout, <span class="math inline">\(T\)</span> with the disjoint union of the low lists and outputs <span class="math inline">\(y\)</span> forms an admissible family.</em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:finish">Problem 35.4.4</a>, <a href="#pr:back-precisions">Problem 35.6.1</a></div><!-- used-in:end -->
+</div>
+<div id="prop:assembly" class="proposition" data-tex-kind="proposition" data-tex-number="35.2.3"><a class="stable-tag" href="tag/E35N.html" title="Stable tag: cite as Tag E35N">Tag E35N</a>
+<p><strong>Proposition 35.2.3</strong> (Proposition <a href="20261219T030000--a-digit-read-after-a-carry__workbook.html#prop:assembly" data-reference-type="ref" data-reference="c3-prop:assembly">36.4.1</a>). <em>Let <span class="math inline">\(A\ge1\)</span> be any integer, not necessarily <span class="math inline">\(\lfloor\sqrt{\log m}\rfloor\)</span>, in the range of <span class="math inline">\(Y_1\)</span>. Let <span class="math inline">\(\mathcal{C}\subset\mathcal{O}_K\)</span> be finite and contain every entry of <span class="math inline">\(C_{\mathrm{int}}\)</span> for every label. For every <span class="math inline">\(v_*&gt;0\)</span>, <span class="math display">\[e_{v_*}(T)\ge v_* A\Delta\log q
+    -N(I_F-\Delta)\log q-\log\lvert\mathcal{C}\rvert
+    -\sum_{j=m}^{N-1}\left(b_j+\frac{\varepsilon_j}{t_j}
+      +t_j I_F\log q\right).\]</span></em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:errors">Problem 35.3.4</a>, <a href="#pr:finish">Problem 35.4.4</a>, <a href="#pr:loss">Problem 35.5.1</a>, <a href="#pr:back-precisions">Problem 35.6.1</a></div><!-- used-in:end -->
+</div>
+<h1 id="sec:blocks">§35.3. One precision per block <a class="stable-tag" href="tag/E35P.html" title="Stable tag: cite as Tag E35P">Tag E35P</a></h1>
+<p>We use Theorem <a href="#thm:digit" data-reference-type="ref" data-reference="thm:digit">35.2.1</a> three times to make the sum in Proposition <a href="#prop:assembly" data-reference-type="ref" data-reference="prop:assembly">35.2.3</a> and <span class="math inline">\(\log\lvert\mathcal{C}\rvert\)</span> both <span class="math inline">\(o(A)\)</span> for a suitable <span class="math inline">\(\mathcal{C}\)</span> <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, §14.4]</span>. With <span class="math inline">\(R\)</span> prescribed at a block start, each copy costs <span class="math inline">\(O(R^{-1/2})\)</span> in the sum. Division gives little saving near <span class="math inline">\(N\)</span> since <span class="math inline">\(e^{jc_q}/\lvert\sigma(\beta_N)\rvert\asymp_K e^{-(N-j)c_q}\)</span>. Where should the blocks start to give <span class="math inline">\(z_j\)</span> log size bound <span class="math inline">\(jc_q+o(A)\)</span> in the last block?</p>
+<div id="pr:cuts" class="problem" data-tex-kind="problem" data-tex-number="35.3.1" data-progress-ids="[&quot;E35Q&quot;,&quot;20261219T020000--three-choices-of-precision__workbook.tex#pr:cuts&quot;]"><a class="stable-tag" href="tag/E35Q.html" title="Stable tag: cite as Tag E35Q">Tag E35Q</a>
+<p><strong>Problem 35.3.1</strong>. Write <span class="math display">\[L_*:=\left\lceil\exp((\log\log m)^2)\right\rceil,\qquad
+    j_1:=m,\quad j_2:=\lceil N/2\rceil,\quad j_3:=N-L_*,\quad j_4:=N.\]</span> Show that <span class="math inline">\((\log m)^B=o(L_*)\)</span> and <span class="math inline">\(L_*=o(m^B)\)</span> for every fixed <span class="math inline">\(B&gt;0\)</span>. Deduce <span class="math inline">\(j_1&lt;j_2&lt;j_3&lt;j_4\)</span> eventually.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261219T150000--raising-the-multiplicity-of-a-high-digit__workbook.html">Chapter 48</a></div><!-- used-in:end -->
+</div>
+<p>Assume <span class="math inline">\(q\ge q_0(K,\delta)\)</span>. Apply Theorem <a href="#thm:digit" data-reference-type="ref" data-reference="thm:digit">35.2.1</a> at <span class="math inline">\(j_1,j_2,j_3\)</span> and equalize the lane counts by Lemma <a href="#lem:admit" data-reference-type="ref" data-reference="lem:admit">35.2.2</a>. For <span class="math inline">\(i=1,2,3\)</span>, <span class="math inline">\(j_i\le j&lt;j_{i+1}\)</span>, take an independent copy of the data at <span class="math inline">\(j_i\)</span> with vectors <span class="math inline">\(o,z\)</span>. Retain <span class="math inline">\(t_j,b_j,\varepsilon_j\)</span> from <span class="math inline">\(j_i\)</span> and rescale only <span class="math inline">\(z\)</span>, writing <span class="math display">\[\gamma_j:=\beta_j/\beta_{j_i},\qquad o_j:=o,\qquad z_j:=\gamma_j z.\]</span></p>
+<div id="eg:scale" class="example" data-tex-kind="example" data-tex-number="35.3.1">
+<p><strong>Example 35.3.1</strong>. For the arithmetic of the replacement alone, take <span class="math inline">\(K=\mathbb{Q}\)</span>, <span class="math inline">\(\beta_h=3^h\)</span>. Moving from position <span class="math inline">\(2\)</span> to <span class="math inline">\(4\)</span> with <span class="math inline">\(o=2,\ z=20\)</span> gives <span class="math inline">\(o_4=2,\ z_4=180\)</span>. The difference <span class="math inline">\(20-9\cdot2=2\)</span> becomes <span class="math inline">\(180-81\cdot2=18\)</span>.</p>
+</div>
+<p>In every test, (V1) of Definition <a href="20261215T040000--virtual-spectral-algebras__workbook.html#def:vsa" data-reference-type="ref" data-reference="vs-def:vsa">5.3.2</a> gives <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Definition 5.1(1)]</span> <span class="math display">\[\operatorname{spec}_m(c x)=\operatorname{spec}_m(x)
+  \quad(x\in\mathcal{A},\ c\in k^{\times}),\qquad
+  \operatorname{spec}_m(0)=\varnothing.\]</span></p>
+<div id="pr:scale" class="problem" data-tex-kind="problem" data-tex-number="35.3.2" data-progress-ids="[&quot;E35R&quot;,&quot;20261219T020000--three-choices-of-precision__workbook.tex#pr:scale&quot;]"><a class="stable-tag" href="tag/E35R.html" title="Stable tag: cite as Tag E35R">Tag E35R</a>
+<p><strong>Problem 35.3.2</strong>. Prove <span class="math inline">\(\gamma_j\in\mathcal{O}_K\)</span> with log size bound <span class="math inline">\((j-j_i)c_q+O_K(1)\)</span>. Check the tag and knowledge conditions of Definition <a href="20261219T010000--sharing-a-difference__workbook.html#def:assembly" data-reference-type="ref" data-reference="c1-def:assembly">34.4.1</a> at <span class="math inline">\(j\)</span>, using <span class="math display">\[z_j-\beta_j o_j=\gamma_j(z-\beta_{j_i}o).\]</span> Why can we keep <span class="math inline">\(b_j,\varepsilon_j\)</span> unchanged?</p>
+</div>
+<div id="pr:table" class="problem" data-tex-kind="problem" data-tex-number="35.3.3" data-progress-ids="[&quot;E35S&quot;,&quot;20261219T020000--three-choices-of-precision__workbook.tex#pr:table&quot;]"><a class="stable-tag" href="tag/E35S.html" title="Stable tag: cite as Tag E35S">Tag E35S</a>
+<p><strong>Problem 35.3.3</strong>. With <span class="math inline">\(R\)</span> taken at <span class="math inline">\(j_i\)</span>, verify <span class="math inline">\(b_j,\varepsilon_j\ll t_j^2\)</span> and the following bounds for some fixed <span class="math inline">\(C_0\ge2\)</span>. <span class="math display">\[\begin{array}{c|c|c}
+      j&amp;t_j&amp;\text{log size bound for }z_j\\ \hline
+      {}[j_1,j_2)&amp;m^{-50}&amp;jc_q+m\operatorname{polylog}(m)\\
+      {}[j_2,j_3)&amp;O(N^{-10})&amp;jc_q+\operatorname{polylog}(m)\\
+      {}[j_3,N)&amp;O(L_*^{-10})&amp;jc_q+O((1+\log\log m)^{C_0})
+    \end{array}\]</span> Which of these bounds uses <span class="math inline">\(\log(L_*+\log m)=O((\log\log m)^2)\)</span>?</p>
+</div>
+<div id="pr:errors" class="problem" data-tex-kind="problem" data-tex-number="35.3.4" data-progress-ids="[&quot;E35T&quot;,&quot;20261219T020000--three-choices-of-precision__workbook.tex#pr:errors&quot;]"><a class="stable-tag" href="tag/E35T.html" title="Stable tag: cite as Tag E35T">Tag E35T</a>
+<p><strong>Problem 35.3.4</strong>. Bound each summand in Proposition <a href="#prop:assembly" data-reference-type="ref" data-reference="prop:assembly">35.2.3</a> by <span class="math inline">\(O(t_j)\)</span> and the sum by <span class="math inline">\(O(Nm^{-50}+N^{-9}+L_*^{-9})=o(1)\)</span>. Show also that <span class="math inline">\(N(I_F-\Delta)\log q=O(Nm^{-10})=o(1)\)</span>.</p>
+</div>
+<h1 id="sec:carry">§35.4. Counting the possible carries <a class="stable-tag" href="tag/E35U.html" title="Stable tag: cite as Tag E35U">Tag E35U</a></h1>
+<p>To finish <a href="#eq:goal" data-reference-type="eqref" data-reference="eq:goal">(35.1.1)</a> we must choose a common set of carry entries <span class="math inline">\(\mathcal{C}=\mathcal{C}_X\)</span> with <span class="math inline">\(\log\lvert\mathcal{C}\rvert=o(A)\)</span>. How large can one entry of <a href="#eq:carry" data-reference-type="eqref" data-reference="eq:carry">(35.2.1)</a> be? In any lane, at any label and embedding <span class="math inline">\(\sigma\)</span>, write <span class="math inline">\(\lvert x\rvert_N:=e^{-Nc_q}\lvert\sigma(x)\rvert\)</span>.</p>
+<div id="pr:early" class="problem" data-tex-kind="problem" data-tex-number="35.4.1" data-progress-ids="[&quot;E35V&quot;,&quot;20261219T020000--three-choices-of-precision__workbook.tex#pr:early&quot;]"><a class="stable-tag" href="tag/E35V.html" title="Stable tag: cite as Tag E35V">Tag E35V</a>
+<p><strong>Problem 35.4.1</strong>. Show that <span class="math inline">\(\lvert y\rvert_N\ll e^{-(N-m-A)c_q}=o(1)\)</span> and <span class="math display">\[\sum_{j_1\le j&lt;j_2}\lvert z_j\rvert_N
+    \le N\exp\bigl(-c_q N/2+m\operatorname{polylog}(m)\bigr)=o(1).\]</span></p>
+</div>
+<div id="pr:late" class="problem" data-tex-kind="problem" data-tex-number="35.4.2" data-progress-ids="[&quot;E35W&quot;,&quot;20261219T020000--three-choices-of-precision__workbook.tex#pr:late&quot;]"><a class="stable-tag" href="tag/E35W.html" title="Stable tag: cite as Tag E35W">Tag E35W</a>
+<p><strong>Problem 35.4.2</strong>. With <span class="math inline">\(h:=N-j\)</span>, compare the geometric sums <span class="math inline">\(\sum_{h\ge L_*}e^{-hc_q}\)</span> and <span class="math inline">\(\sum_{h=1}^{L_*}e^{-hc_q}\)</span>. Which term dominates the second sum, and why is it not <span class="math inline">\(o(1)\)</span>? Deduce that <span class="math display">\[\begin{aligned}
+      \sum_{j_2\le j&lt;j_3}\lvert z_j\rvert_N
+      &amp;\le \exp(\operatorname{polylog}(m))\sum_{h\ge L_*} e^{-hc_q}=o(1),\\
+      \sum_{j_3\le j&lt;N}\lvert z_j\rvert_N
+      &amp;\le \exp\bigl(O((1+\log\log m)^{C_0})\bigr).
+    \end{aligned}\]</span></p>
+</div>
+<div id="pr:box" class="problem" data-tex-kind="problem" data-tex-number="35.4.3" data-progress-ids="[&quot;E35X&quot;,&quot;20261219T020000--three-choices-of-precision__workbook.tex#pr:box&quot;]"><a class="stable-tag" href="tag/E35X.html" title="Stable tag: cite as Tag E35X">Tag E35X</a>
+<p><strong>Problem 35.4.3</strong>. Include the three lifts and divide by <span class="math inline">\(\beta_N\)</span> to give <span class="math inline">\(C_{\mathrm{int}}\)</span> a log size bound <span class="math inline">\(B=O((1+\log\log m)^{C_0})\)</span>. Bound each entry’s coordinates in an integral basis chosen in terms of <span class="math inline">\(K\)</span> (Fact <a href="20261215T010000--frobenius-classes-and-regular-data__workbook.html#fact:norm" data-reference-type="ref" data-reference="fr-fact:norm">1.5.1</a>) by <span class="math inline">\(O_K(e^B)\)</span>. Deduce that independently of <span class="math inline">\(n\)</span> one can take <span class="math display">\[\log\lvert\mathcal{C}\rvert\ll (1+\log\log m)^{C_0}=o(A).\]</span></p>
+</div>
+<div id="pr:finish" class="problem" data-tex-kind="problem" data-tex-number="35.4.4" data-progress-ids="[&quot;E35Y&quot;,&quot;20261219T020000--three-choices-of-precision__workbook.tex#pr:finish&quot;]"><a class="stable-tag" href="tag/E35Y.html" title="Stable tag: cite as Tag E35Y">Tag E35Y</a>
+<p><strong>Problem 35.4.4</strong>. Apply Lemma <a href="#lem:admit" data-reference-type="ref" data-reference="lem:admit">35.2.2</a> and Proposition <a href="#prop:assembly" data-reference-type="ref" data-reference="prop:assembly">35.2.3</a> at <span class="math inline">\(v_*=1/100\)</span> to prove <a href="#eq:goal" data-reference-type="eqref" data-reference="eq:goal">(35.1.1)</a>. Why can <span class="math inline">\(q_0\)</span> be chosen before the regular family?</p>
+</div>
+<p>Problems <a href="#pr:cuts" data-reference-type="ref" data-reference="pr:cuts">35.3.1</a>–<a href="#pr:finish" data-reference-type="ref" data-reference="pr:finish">35.4.4</a> give <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Theorem 5.6 and §14.4]</span>.</p>
+<div id="thm:S4" class="theorem" data-tex-kind="theorem" data-tex-number="35.4.1"><a class="stable-tag" href="tag/E35Z.html" title="Stable tag: cite as Tag E35Z">Tag E35Z</a>
+<p><strong>Theorem 35.4.1</strong> (S4). <em>Take <span class="math inline">\(K,q,(\alpha),g,\delta\)</span> and a comparison pair <span class="math inline">\(H,J\)</span> as in Section <a href="#sec:goal" data-reference-type="ref" data-reference="sec:goal">35.1</a>, with <span class="math inline">\(q\ge q_0(K,\delta)\)</span>. For this pair, over every regular family for <span class="math inline">\(K,q,(\alpha),g,\delta\)</span> there is an admissible family with <span class="math inline">\(e(T)\ge A\Delta(\log q)/100-o(A)\)</span>.</em></p>
+<!-- used-in:start --><div class="used-in">Used in: Chapter 48: <a href="20261219T150000--raising-the-multiplicity-of-a-high-digit__workbook.html#thm:assembly">Theorem 48.4.3</a></div><!-- used-in:end -->
+</div>
+<h1 id="sec:loss">§35.5. Before and after the final copies <a class="stable-tag" href="tag/E362.html" title="Stable tag: cite as Tag E362">Tag E362</a></h1>
+<p>To recover <span class="math inline">\(ne(T)\)</span> from the increase due to final copies, subtract the loss under reduction and the unused allowance. How large are they? For centered <span class="math inline">\(T\)</span> with low data we use (Theorem <a href="20261217T010000--one-comparison-pair__workbook.html#thm:pair" data-reference-type="ref" data-reference="a1-thm:pair">12.4.2</a>, Problem <a href="20261215T030000--the-excess-per-output__workbook.html#pr:label-telescope" data-reference-type="ref" data-reference="ex-pr:label-telescope">4.3.6</a>, <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, (4.5) and §5.1]</span>) <span class="math display">\[J(T)\le H(T),\qquad 0\le J(T^{\mathrm{low}})-J(T)\le\mathcal{B}_{\mathrm{low}}.\]</span> In a centered label tensor <span class="math inline">\(U\)</span>, copy a signal at <span class="math inline">\(v_*D\)</span> with its <span class="math inline">\(r\)</span> values as alphabet to get <span class="math inline">\(U&#39;\)</span>. Forget the copy for the lower bound and use <span class="math inline">\(W(\{O,v_*D\})-W(\{O\})=v_*\)</span> for the upper bound (Problems <a href="20261215T030000--the-excess-per-output__workbook.html#pr:label-one-copy" data-reference-type="ref" data-reference="ex-pr:label-one-copy">4.3.4</a> and <a href="20261215T015000--tensors-over-a-set__workbook.html#pr:width-segment" data-reference-type="ref" data-reference="ts-pr:width-segment">2.2.2</a>, <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Lemma 6.1]</span>) <span class="math display">\[0\le J(U&#39;)-J(U)\le v_*\log r\qquad(v_*&gt;0).\]</span></p>
+<div id="pr:loss" class="problem" data-tex-kind="problem" data-tex-number="35.5.1" data-progress-ids="[&quot;E363&quot;,&quot;20261219T020000--three-choices-of-precision__workbook.tex#pr:loss&quot;]"><a class="stable-tag" href="tag/E363.html" title="Stable tag: cite as Tag E363">Tag E363</a>
+<p><strong>Problem 35.5.1</strong>. For the family constructed above, let <span class="math inline">\(v_*\downarrow0\)</span> at each scale in Proposition <a href="#prop:assembly" data-reference-type="ref" data-reference="prop:assembly">35.2.3</a>. Prove that <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, §14.4, p. 94]</span> <span class="math display">\[H(T)-J(T)=o(nA),\qquad
+    \mathcal{B}_{\mathrm{low}}-\bigl(J(T^{\mathrm{low}})-J(T)\bigr)=o(nA).\]</span></p>
+</div>
+<div id="pr:any" class="problem" data-tex-kind="problem" data-tex-number="35.5.2" data-progress-ids="[&quot;E364&quot;,&quot;20261219T020000--three-choices-of-precision__workbook.tex#pr:any&quot;]"><a class="stable-tag" href="tag/E364.html" title="Stable tag: cite as Tag E364">Tag E364</a>
+<p><strong>Problem 35.5.2</strong>. Show that the same family gives, for every fixed <span class="math inline">\(v_*&gt;0\)</span>, <span class="math display">\[e_{v_*}(T)\ge v_* A\Delta\log q-O((1+\log\log m)^{C_0}).\]</span> Prove the same estimate with any positive integer <span class="math inline">\(A=A(X)=o(\log m)\)</span> for <span class="math inline">\(Y_1\)</span> <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, §14.4, p. 94]</span>. Check (A1), the log size bound <span class="math inline">\(mc_q+o(\log m)\)</span> for <span class="math inline">\(y\)</span> (Definition <a href="20261215T050000--admissible-families__workbook.html#def:adm-size" data-reference-type="ref" data-reference="ad-def:adm-size">6.1.1</a>). Where did the original <span class="math inline">\(A\)</span> make the error <span class="math inline">\(o(A)\)</span>?</p>
+</div>
+<div class="leanremark">
+<p><em>In the Lean formalization 1</em>. In <span class="citation" data-cites="OL">[<a href="#ref-OL">OL</a>]</span>, <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Comparison/DigitIndex.lean#L20"><code>Primes.Scale.N</code></a> uses <span class="math inline">\(N=mb^2\)</span> for an integer scale parameter <span class="math inline">\(b\)</span>. The proof of <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/DigitSum/UnboundedGain.lean#L22"><code>unboundedGain_of_digitCircuits</code></a> chooses a common lane count and inducts on the number of digits, using a circuit for each position. The lemma <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/DigitSum/Carry.lean#L76"><code>exists_carry</code></a> places the carry in a box, and <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/DigitSum/Carry.lean#L191"><code>eventually_margin</code></a> accounts for its log cardinality in the gain estimate with log size allowance <span class="math inline">\((\log m)^{1/4}\)</span> (<a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/DigitSum/Estimates.lean#L36"><code>slack</code></a>).</p>
+</div>
+<h1 id="sec:back">§35.6. Looking back <a class="stable-tag" href="tag/E365.html" title="Stable tag: cite as Tag E365">Tag E365</a></h1>
+<p>Recall the assembly data (Definition <a href="20261219T010000--sharing-a-difference__workbook.html#def:assembly" data-reference-type="ref" data-reference="c1-def:assembly">34.4.1</a>), the assembly estimate (Proposition <a href="#prop:assembly" data-reference-type="ref" data-reference="prop:assembly">35.2.3</a>) and S4 (Theorem <a href="#thm:S4" data-reference-type="ref" data-reference="thm:S4">35.4.1</a>). Attempt these problems without consulting the chapter.</p>
+<div id="pr:back-precisions" class="problem" data-tex-kind="problem" data-tex-number="35.6.1" data-progress-ids="[&quot;E366&quot;,&quot;20261219T020000--three-choices-of-precision__workbook.tex#pr:back-precisions&quot;]" data-progress-review=""><a class="stable-tag" href="tag/E366.html" title="Stable tag: cite as Tag E366">Tag E366</a>
+<p><strong>Problem 35.6.1</strong>. <em>Reconstruct.</em> Outline the proof of S4 from the digit theorem (Theorem <a href="#thm:digit" data-reference-type="ref" data-reference="thm:digit">35.2.1</a>), admissibility (Lemma <a href="#lem:admit" data-reference-type="ref" data-reference="lem:admit">35.2.2</a>) and the assembly estimate (Proposition <a href="#prop:assembly" data-reference-type="ref" data-reference="prop:assembly">35.2.3</a>). Give the three starting indices and the reason for each change in precision. You may look up Definition <a href="20261219T010000--sharing-a-difference__workbook.html#def:assembly" data-reference-type="ref" data-reference="c1-def:assembly">34.4.1</a>.</p>
+</div>
+<div id="pr:back-precision-length" class="problem" data-tex-kind="problem" data-tex-number="35.6.2" data-progress-ids="[&quot;E367&quot;,&quot;20261219T020000--three-choices-of-precision__workbook.tex#pr:back-precision-length&quot;]" data-progress-review=""><a class="stable-tag" href="tag/E367.html" title="Stable tag: cite as Tag E367">Tag E367</a>
+<p><strong>Problem 35.6.2</strong>. <em>Why this way?</em> Which error in the assembly estimate is multiplied by <span class="math inline">\(N\)</span>? Keeping only the original log size bound <span class="math inline">\(mc_q+m\operatorname{polylog}(m)\)</span> for <span class="math inline">\(z_m\)</span>, what saving would division by <span class="math inline">\(\beta_{m+A}\)</span> give if one shared only <span class="math inline">\(m+A\)</span> digits?</p>
+</div>
+<h1 class="unnumbered" id="hints" data-workbook-navigation>Hints</h1>
+<h2 class="unnumbered" id="secblocks">§<a href="#sec:blocks" data-reference-type="ref" data-reference="sec:blocks">35.3</a></h2>
+<dl>
+<dt><a href="#pr:cuts" data-reference-type="ref" data-reference="pr:cuts">35.3.1</a></dt>
+<dd>
+<p>Compare logarithms.</p>
+</dd>
+<dt><a href="#pr:scale" data-reference-type="ref" data-reference="pr:scale">35.3.2</a></dt>
+<dd>
+<p>Ideal inclusion, (V1) and the additive map rule.</p>
+</dd>
+<dt><a href="#pr:table" data-reference-type="ref" data-reference="pr:table">35.3.3</a></dt>
+<dd>
+<p>Evaluate the precision at the left endpoint.</p>
+</dd>
+<dt><a href="#pr:errors" data-reference-type="ref" data-reference="pr:errors">35.3.4</a></dt>
+<dd>
+<p>Count the positions in each block.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="seccarry">§<a href="#sec:carry" data-reference-type="ref" data-reference="sec:carry">35.4</a></h2>
+<dl>
+<dt><a href="#pr:early" data-reference-type="ref" data-reference="pr:early">35.4.1</a></dt>
+<dd>
+<p>Compare <span class="math inline">\(N/m\)</span> with powers of <span class="math inline">\(\log m\)</span>.</p>
+</dd>
+<dt><a href="#pr:late" data-reference-type="ref" data-reference="pr:late">35.4.2</a></dt>
+<dd>
+<p>A geometric series with ratio <span class="math inline">\(q^{-1/d}\)</span>.</p>
+</dd>
+<dt><a href="#pr:box" data-reference-type="ref" data-reference="pr:box">35.4.3</a></dt>
+<dd>
+<p>The trace dual basis and an integer box.</p>
+</dd>
+<dt><a href="#pr:finish" data-reference-type="ref" data-reference="pr:finish">35.4.4</a></dt>
+<dd>
+<p>Separate the three losses.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secloss">§<a href="#sec:loss" data-reference-type="ref" data-reference="sec:loss">35.5</a></h2>
+<dl>
+<dt><a href="#pr:loss" data-reference-type="ref" data-reference="pr:loss">35.5.1</a></dt>
+<dd>
+<p>The one-copy bound and nonnegativity of both losses.</p>
+</dd>
+<dt><a href="#pr:any" data-reference-type="ref" data-reference="pr:any">35.5.2</a></dt>
+<dd>
+<p>The dependence of the carry on <span class="math inline">\(y\)</span>.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secback">§<a href="#sec:back" data-reference-type="ref" data-reference="sec:back">35.6</a></h2>
+<dl>
+<dt><a href="#pr:back-precisions" data-reference-type="ref" data-reference="pr:back-precisions">35.6.1</a></dt>
+<dd>
+<p>Rescale only <span class="math inline">\(z\)</span>, sum errors by block, then count the carry entries.</p>
+</dd>
+<dt><a href="#pr:back-precision-length" data-reference-type="ref" data-reference="pr:back-precision-length">35.6.2</a></dt>
+<dd>
+<p>Count positions, then compare <span class="math inline">\(z_m\)</span> with the divisor.</p>
+</dd>
+</dl>
+<h1 class="unnumbered" id="references" data-workbook-navigation>References</h1>
+<div class="thebibliography">
+<div class="bib-entry" id="ref-ERH">
+<p><span class="bib-label">[ERH]</span> OpenAI, <em>The extended Riemann hypothesis for Dedekind zeta functions</em>, preprint, 11 December 2026, <a href="https://github.com/openai/math" class="uri">https://github.com/openai/math</a>, commit <code>0a7d702</code>.</p>
+</div>
+<div class="bib-entry" id="ref-OL">
+<p><span class="bib-label">[OL]</span> OpenAI, Lean formalization accompanying [ERH], <a href="https://github.com/openai/math/tree/0a7d702/lean" class="uri">https://github.com/openai/math/tree/0a7d702/lean</a>.</p>
+</div>
+</div>
+<script>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+document.querySelectorAll(".proof > p:first-child > .toggle-proof").forEach(function(caption) {
+  function flip(e) {
+    if (e.target.closest("a")) return;  // a link in the caption is only a link
+    if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault();
+    const folded = caption.closest(".proof").classList.toggle("folded");
+    caption.setAttribute("aria-expanded", String(!folded));
+  }
+  caption.addEventListener("click", flip);
+  caption.addEventListener("keydown", flip);
+});
+</script>
+<script>
+const toggleAll = document.querySelector("#toggle-all-proofs");
+if (toggleAll) toggleAll.addEventListener("click", function(e) {
+  e.preventDefault();
+  const captions = document.querySelectorAll(".proof > p:first-child > .toggle-proof");
+  const fold = [...captions].some(function(c) { return !c.closest(".proof").classList.contains("folded"); });
+  captions.forEach(function(c) {
+    c.closest(".proof").classList.toggle("folded", fold);
+    c.setAttribute("aria-expanded", String(!fold));
+  });
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net 'sha256-3skhaJz2nqgbShWRwsWS+ltl9pDpI350gpNfjknxuuI=' 'sha256-CeWurtRLTst57OZ1QrOThgvhCpmp5VMTpL9qvTOyXj4=' 'sha256-gQ3dwY3Sva6mUAsb8wGs8YnWmjfZRFnhJGWbdB3dg+M=' 'sha256-kP9DDJY0YzN2VDZMxY/2eXFMzPAiy/STzAKQZ7MwIgI='; connect-src 'self' https://api.anthropic.com https://api.openai.com; style-src 'self' 'unsafe-inline'; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src https://giscus.app">
+<meta name="color-scheme" content="light dark">
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Parity checks on translated labels</title>
+  <link rel="stylesheet" href="tex.css">
+<style>
+      .my-links-container {
+        position: absolute;
+        top: 0;
+        right: 0;
+        padding-right: 20px;
+        padding-top: 10px;
+      }
+      .my-link {
+        margin-left: 10px;
+      }
+      .my-links-container-2 { /* new CSS class for the second row */
+        position: absolute;
+        top: 40px; /* adjust this value based on the height of your links */
+        right: 0;
+        padding-right: 20px;
+      }
+      .my-link-2 {
+        margin-left: 10px;
+      }
+
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <script>window.MathJax = {tex: {macros: {"leansrc":["\\href{https://github.com/openai/math/blob/0a7d702/lean/#1\\#L#2}{#3}",3],"leanfile":["\\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}",2],"Q":"\\mathbb{Q}","Z":"\\mathbb{Z}","R":"\\mathbb{R}","F":"\\mathbb{F}","GHZ":"\\mathrm{GHZ}","HH":"\\mathcal{H}","Arch":"\\mathcal{A}_{F'}","code":"\\mathcal{C}"}}};</script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml-full.js" integrity="sha384-NR8saakDju74wZ6sprPPhEoWbaP3iVtXVJH12mRSiaIgxMdi33mOQj8bnF2WxzY3" crossorigin="anonymous"></script>
+<meta name="tex-site:source" content="20261222T040000--parity-checks-on-translated-labels__workbook.tex">
+<style>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+.proof .toggle-proof { cursor: pointer; }
+.proof.folded > :not(:first-child),
+.proof.folded > p:first-child > .proof-rest { display: none; }
+.proof.folded .toggle-proof::after { content: " (...)"; }
+</style>
+<script src="leanremark.js" defer></script>
+<meta name="workbook-chapter" content="76">
+<meta name="tex-site:chapter" content="76">
+<script type="application/json" id="tex-site-config">{"site":{"id":"erh-workbook","title":"ERH via exercises"},"modules":{"chapters":{"book":{"output":"erh-via-exercises.pdf","frontLinks":[],"siteUrl":"https://ultronozm.github.io/erh-workbook/","linkPrefix":" · "}},"comments":{"transport":"iframe","repo":"ultronozm/erh-workbook","repoId":"R_kgDOWSNxAA","category":"Announcements","categoryId":"DIC_kwDOWSNxAM4DNeLF","mapping":"pathname","strict":"0","reactionsEnabled":"1","emitMetadata":"0","inputPosition":"bottom","theme":"preferred_color_scheme","lang":"en"},"exercises":{"documents":["*__workbook.tex"],"environments":["problem"],"readingCards":{"exclude":["*--overview__workbook.tex"]},"hints":{"exclude":["*--overview__workbook.tex"]},"feedback":{"providers":["anthropic","openai"],"preamble":"ERH via exercises teaches OpenAI's proof of the extended Riemann hypothesis for Dedekind zeta functions. The reader is working through the exercises.","instruction":"Act as a referee for this solution, reading as a research mathematician reads a colleague's proof. Standard facts, and results that the reader cites by name or by formula, may be used without proof; do not ask for routine details that a competent reader supplies at once. First say in one line whether the argument is correct, correct with a gap, or wrong. If there is a genuine error, or a gap that is not routine to fill, identify the first one: quote the step, say what is missing, and, if it helps, give a one-line hint. Do not write out the proof or the computation. Mention minor points only if they are actual mistakes, at most two, one line each. Do not restate the solution, do not praise, do not pad; the review is at most about 120 words. If the solution is correct, say so in one line and stop. Write mathematics in standard LaTeX, expanding the sheet's own macros (for example \\mathbb{Q} for \\Q)."},"indexLinks":"chapters","reviewLabels":["pr:back-*"],"reviewName":"Looking back","shared":{"repo":"ultronozm/erh-workbook","repoId":"R_kgDOWSNxAA","category":"Solutions","categoryId":"DIC_kwDOWSNxAM4DNeca"}},"reference-previews":{"documents":["*__workbook.tex"]},"stable-tags":{"registry":"tags.tsv","firstTag":"E222","environments":["problem","theorem","proposition","lemma","definition"],"introductionFile":"tags-introduction.html.inc","listModules":["reference-previews"],"stylesheet":"site-theme.css"}}}</script>
+<link rel="stylesheet" href="tex-site/comments/comments.css">
+<script src="tex-site/comments/comments.js" defer></script>
+<link rel="stylesheet" href="tex-site/exercises/exercises.css">
+<script src="tex-site/exercises/exercises.js" defer></script>
+<link rel="stylesheet" href="tex-site/reference-previews/reference-preview.css">
+<script src="tex-site/reference-previews/reference-preview.js" defer></script>
+<link rel="stylesheet" href="tex-site/stable-tags/stable-tags.css">
+<link rel="alternate" type="text/plain" href="20261222T040000--parity-checks-on-translated-labels__workbook.txt">
+<link rel="stylesheet" href="site-theme.css">
+<link rel="stylesheet" href="tex-site/search/backlinks.css" data-tex-site-backlinks>
+</head>
+<body>
+    <div class="my-links-container">
+2026-12-15 03:26:24
+      <a href="20261222T040000--parity-checks-on-translated-labels__workbook.tex" class="my-link">tex</a>
+      <a href="20261222T040000--parity-checks-on-translated-labels__workbook.pdf" class="my-link">pdf</a>
+      <a href="https://github.com/ultronozm/erh-workbook/commits/main/20261222T040000--parity-checks-on-translated-labels__workbook.tex" class="my-link">history</a>
+
+      <a href="." class="my-link">home</a>
+    </div>
+<header id="title-block-header">
+<h1 class="title" data-workbook-navigation>Parity checks on translated labels <a class="stable-tag" href="tag/E49U.html" title="Stable tag: cite as Tag E49U">Tag E49U</a></h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#sec:checks" id="toc-sec:checks">§76.1. The local maps</a></li>
+<li><a href="#sec:sweep" id="toc-sec:sweep">§76.2. Solving the checks in order</a></li>
+<li><a href="#sec:rank" id="toc-sec:rank">§76.3. The rank across a line</a></li>
+<li><a href="#sec:back" id="toc-sec:back">§76.4. Looking back</a></li>
+<li><a href="#hints" id="toc-hints">Hints</a>
+<ul>
+<li><a href="#secchecks" id="toc-secchecks">§76.1</a></li>
+<li><a href="#secsweep" id="toc-secsweep">§76.2</a></li>
+<li><a href="#secrank" id="toc-secrank">§76.3</a></li>
+<li><a href="#secback" id="toc-secback">§76.4</a></li>
+</ul></li>
+</ul>
+</nav>
+<p><span id="chap" data-label="chap"></span></p>
+<h4 id="prerequisites." data-workbook-navigation>Prerequisites.</h4>
+<p>Placed tensors and geometric tensor functionals (Chapters <a href="20261215T015000--tensors-over-a-set__workbook.html#chap" data-reference-type="ref" data-reference="ts-chap">2</a> and <a href="20261215T020000--geometric-tensor-functionals__workbook.html#chap" data-reference-type="ref" data-reference="gt-chap">3</a>), arrays and their norms (Chapter <a href="20261220T010000--reduction-at-a-finite-place__workbook.html#chap" data-reference-type="ref" data-reference="rf-chap">55</a>). As the positive integer <span class="math inline">\(R\)</span> tends to infinity, the number field <span class="math inline">\(F&#39;\)</span> and the finite nonempty set <span class="math inline">\(S\subset\mathbb{R}^2\)</span> are fixed.</p>
+<p>Chapter <a href="20261222T020000--forcing-the-value-of-every-shared-label__workbook.html#chap" data-reference-type="ref" data-reference="f2-chap">74</a> adjoins shared binary labels to force the direct sum rule at finite places (Definition <a href="20261220T010000--reduction-at-a-finite-place__workbook.html#def:local" data-reference-type="ref" data-reference="rf-def:local">55.1.2</a>). As in that application, let <span class="math inline">\(F&#39;\subset\overline{\mathbb{Q}}\)</span> be a totally imaginary number field. The counting argument works over any number field.</p>
+<p>Write <span class="math inline">\(\mathbb{F}_2:=\mathbb{Z}/2\)</span> and <span class="math inline">\(V:=(F&#39;)^{\mathbb{F}_2}\)</span>, with standard basis <span class="math inline">\(e_0,e_1\)</span>. Write <span class="math inline">\(\tau_y\)</span> for translation of all legs by <span class="math inline">\(y\in\mathbb{R}^2\)</span>. For the shared binary label (Definition <a href="20261215T015000--tensors-over-a-set__workbook.html#def:directsum" data-reference-type="ref" data-reference="ts-def:directsum">2.1.6</a>) we use the basis isomorphism <span class="math inline">\((F&#39;)^{\{1,2\}}\to V,\ e_j\mapsto e_{j-1}\)</span> at each point. This map and its inverse just permute the entries. In these bases we have (Definition <a href="20261215T015000--tensors-over-a-set__workbook.html#def:width" data-reference-type="ref" data-reference="ts-def:width">2.2.1</a>, Problem <a href="20261215T020000--geometric-tensor-functionals__workbook.html#pr:ghz-value" data-reference-type="ref" data-reference="gt-pr:ghz-value">3.1.1</a>) <span class="math display">\[\mathrm{GHZ}_S(2)=\sum_{u\in\mathbb{F}_2}\bigotimes_{x\in S}e_u
+  \in\bigotimes_{x\in S}V,\qquad
+  \mathcal{H}(\mathrm{GHZ}_S(2))=W(S)\log 2\]</span> for every geometric tensor functional <span class="math inline">\(\mathcal{H}\)</span> over <span class="math inline">\(F&#39;\)</span> (Definition <a href="20261215T020000--geometric-tensor-functionals__workbook.html#def:gtf" data-reference-type="ref" data-reference="gt-def:gtf">3.1.1</a>). Write <span class="math inline">\(h_S(z):=\max_{x\in S}z\cdot x\)</span> and use the notation of Section <a href="20261222T010000--one-functional-for-all-number-fields__workbook.html#sec:target" data-reference-type="ref" data-reference="f1-sec:target">73.1</a> for <span class="math inline">\(W\)</span>, <span class="math inline">\(F&#39;_v\)</span>, <span class="math inline">\(n_v\)</span> and <span class="math inline">\(\mathcal{A}_{F&#39;}\)</span>. Recall that <span class="math inline">\(\sum_{v\mid\infty}n_v=1\)</span> (Problem <a href="20261217T010000--one-comparison-pair__workbook.html#pr:weights" data-reference-type="ref" data-reference="a1-pr:weights">12.3.2</a>).</p>
+<p>For every nonzero array <span class="math inline">\(T\)</span> over <span class="math inline">\(F&#39;\)</span> and <span class="math inline">\(v\mid\infty\)</span>, the two nonzero entries of the label give, in product bases, <span class="math display">\[F&#39;_v(T\otimes\mathrm{GHZ}_S(2))^2=2F&#39;_v(T)^2.\]</span> Thus each label adds <span class="math inline">\(\tfrac12\log 2\)</span> to <span class="math inline">\(\mathcal{A}_{F&#39;}(T)\)</span>.</p>
+<p>For placed arrays <span class="math inline">\(T,U\)</span> over <span class="math inline">\(F&#39;\)</span>, pad both by units to the union of their supports (Definitions <a href="20261215T015000--tensors-over-a-set__workbook.html#def:restriction" data-reference-type="ref" data-reference="ts-def:restriction">2.1.2</a> and <a href="20261220T010000--reduction-at-a-finite-place__workbook.html#def:array" data-reference-type="ref" data-reference="rf-def:array">55.1.1</a>). We call <span class="math inline">\(U\)</span> an <em>integral restriction</em> of <span class="math inline">\(T\)</span> if there are local matrices <span class="math inline">\(g_y\)</span> over the ring of integers <span class="math inline">\(\mathcal{O}_{F&#39;}\)</span> in the grouped product bases such that <span class="math inline">\((\bigotimes_y g_y)T=U\)</span> on the padded spaces. Can we choose <span class="math inline">\(M:=R^{\lvert S\rvert}\)</span> translations <span class="math inline">\(y_j\in\mathbb{R}^2\)</span>, possibly repeated, and a nonzero integral restriction <span class="math inline">\(U_R\)</span> of <span class="math inline">\(\bigotimes_{j=1}^M\tau_{y_j}\mathrm{GHZ}_S(2)\)</span> such that <span class="math display">\[\mathcal{H}(U_R)=M W(S)\log 2\quad\text{for every }\mathcal{H},
+  \qquad \mathcal{A}_{F&#39;}(U_R)=o(M)?\]</span> We follow the unsigned construction in <span class="citation" data-cites="Arithmetic">[<a href="#ref-Arithmetic">Arithmetic</a>, §A8, proof of Lemma A.11]</span>. Only the Euclidean norm is needed at infinity <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, proof of Theorem 4.2, p. 30]</span>. Solving a system of equations modulo two will count the nonzero entries of <span class="math inline">\(U_R\)</span>. Comparing the two orders of solution, by decreasing and by increasing projected height, will give the lower bound for <span class="math inline">\(\mathcal{H}(U_R)\)</span>.</p>
+<h1 id="sec:checks">§76.1. The local maps <a class="stable-tag" href="tag/E49V.html" title="Stable tag: cite as Tag E49V">Tag E49V</a></h1>
+<p>To make the log norm per translated label tend to zero, we bound the number of remaining binary legs and then the multiplicity of each string of bits. Can we leave just <span class="math inline">\(o(M)\)</span> legs by imposing equations modulo two on legs that meet at a point?</p>
+<p>Write <span class="math inline">\(n:=\lvert S\rvert\)</span> and <span class="math inline">\(\delta_x\)</span> for the coordinate vector at <span class="math inline">\(x\)</span> in <span class="math inline">\(\mathbb{Z}^S\)</span>. Take one copy of <span class="math inline">\(\mathrm{GHZ}_S(2)\)</span> for each <span class="math inline">\(w\)</span> in the box <span class="math display">\[\Lambda:=\{0,\ldots,R-1\}^S,\qquad
+  \pi(w):=\sum_{x\in S}w_x x\quad(w\in\mathbb{Z}^S).\]</span> Translate copy <span class="math inline">\(w\)</span> by <span class="math inline">\(\pi(w)\)</span>. The leg indexed by <span class="math inline">\(x\)</span> lies at <span class="math inline">\(\pi(w)+x=\pi(w+\delta_x)\)</span>. Thus we can group legs first by lattice site <span class="math inline">\(a:=w+\delta_x\)</span>, even when several sites project to one point.</p>
+<div id="def:checks" class="definition" data-tex-kind="definition" data-tex-number="76.1.1"><a class="stable-tag" href="tag/E49W.html" title="Stable tag: cite as Tag E49W">Tag E49W</a>
+<p><strong>Definition 76.1.1</strong> (Parity checks). Write <span class="math inline">\(\mathcal{D}:=\bigcup_{x\in S}(\Lambda+\delta_x)\)</span>. For <span class="math inline">\(a\in \mathcal{D}\)</span> and <span class="math inline">\(x\in S\)</span>, the <em>slot of kind <span class="math inline">\(x\)</span></em> at <span class="math inline">\(a\)</span> is the leg indexed by <span class="math inline">\((a,x)\)</span> at <span class="math inline">\(\pi(a)\)</span>, with space <span class="math inline">\(V\)</span> and basis indexed by <span class="math inline">\(\mathbb{F}_2\)</span>. The slot is <em>internal</em> if <span class="math inline">\(a-\delta_x\in\Lambda\)</span>, in which case it is the leg of copy <span class="math inline">\(a-\delta_x\)</span> indexed by <span class="math inline">\(x\)</span>. Otherwise it is <em>external</em> and is a new leg. Write <span class="math inline">\(L_a,I_a\)</span> for the sets of internal and external slots at <span class="math inline">\(a\)</span>, respectively, and <span class="math inline">\(I:=\bigcup_{a\in \mathcal{D}} I_a\)</span>.</p>
+<p>The <em>parity check</em> at <span class="math inline">\(a\)</span> is the linear map with matrix in the product bases given by <span class="math display">\[P_a\colon\bigotimes_{i\in L_a}V\longrightarrow
+    \bigotimes_{i\in I_a}V,\qquad
+    (P_a)_{c,u}:=\mathbf{1}_{\{\sum_{i\in L_a}u_i+\sum_{i\in I_a}c_i=0\}},\]</span> for <span class="math inline">\(u\in\mathbb{F}_2^{L_a}\)</span>, <span class="math inline">\(c\in\mathbb{F}_2^{I_a}\)</span>. The sum is in <span class="math inline">\(\mathbb{F}_2\)</span> and the entry in <span class="math inline">\(F&#39;\)</span>. An empty product of spaces means <span class="math inline">\(F&#39;\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#thm:parity">Theorem 76.3.2</a>; <a href="20261222T050000--a-lower-bound-from-the-ranks-of-cuts__workbook.html">Chapter 77</a></div><!-- used-in:end -->
+</div>
+<div id="eg:check" class="example" data-tex-kind="example" data-tex-number="76.1.1">
+<p><strong>Example 76.1.1</strong>. Let <span class="math inline">\(u,v\in\mathbb{F}_2\)</span>. With two internal slots and one external slot the check sends <span class="math inline">\(e_u\otimes e_v\)</span> to <span class="math inline">\(e_{u+v}\)</span>, in particular <span class="math inline">\(e_1\otimes e_1\)</span> to <span class="math inline">\(e_0\)</span>. With two internal slots and no external slot it sends <span class="math inline">\(e_u\otimes e_v\)</span> to <span class="math inline">\(\mathbf{1}_{\{u=v\}}\)</span>.</p>
+</div>
+<p>Use the canonical regrouping at each point <span class="math inline">\(y\in\pi(\mathcal{D})\)</span> (Definitions <a href="20261215T015000--tensors-over-a-set__workbook.html#def:tensor-product" data-reference-type="ref" data-reference="ts-def:tensor-product">2.1.3</a> and <a href="20261215T015000--tensors-over-a-set__workbook.html#def:pushforward" data-reference-type="ref" data-reference="ts-def:pushforward">2.1.4</a>) <span class="math display">\[\bigotimes_{(w,x):\,\pi(w)+x=y} V
+  \longrightarrow
+  \bigotimes_{a\in \mathcal{D}:\,\pi(a)=y}\Bigl(\bigotimes_{i\in L_a}V\Bigr),
+  \qquad (w,x)\longmapsto(w+\delta_x,x)\]</span> on factor indices in <span class="math inline">\(\Lambda\times S\)</span>. Apply the tensor product of the <span class="math inline">\(P_a\)</span> there, retaining all external slots as separate indices. Remove unit factors by the unit isomorphism <span class="math inline">\(F&#39;\otimes E\to E,\ a\otimes e\mapsto ae\)</span>, where <span class="math inline">\(E\)</span> is the remaining grouped space, possibly <span class="math inline">\(F&#39;\)</span>. Write <span class="math inline">\(U_R\)</span> for the resulting placed array, a scalar with empty support if no slots remain.</p>
+<div id="pr:entry" class="problem" data-tex-kind="problem" data-tex-number="76.1.1" data-progress-ids="[&quot;E49X&quot;,&quot;20261222T040000--parity-checks-on-translated-labels__workbook.tex#pr:entry&quot;]"><a class="stable-tag" href="tag/E49X.html" title="Stable tag: cite as Tag E49X">Tag E49X</a>
+<p><strong>Problem 76.1.1</strong>. Show that the restriction is integral and that the coefficient of <span class="math inline">\(c\in\mathbb{F}_2^I\)</span> in <span class="math inline">\(U_R\)</span> counts the assignments <span class="math inline">\((t_w)_{w\in\Lambda}\in\mathbb{F}_2^{\Lambda}\)</span> satisfying <span id="eq:checks" class="math display">\[\begin{equation}
+\label{eq:checks}\tag{76.1.1}
+    \sum_{(a,x)\in L_a}t_{a-\delta_x}+\sum_{i\in I_a}c_i=0
+    \qquad(a\in \mathcal{D}).
+\end{equation}\]</span> Deduce that for <span class="math inline">\(n=1\)</span> the output is the scalar <span class="math inline">\(1\)</span>.</p>
+</div>
+<div id="pr:square" class="problem" data-tex-kind="problem" data-tex-number="76.1.2" data-progress-ids="[&quot;E49Y&quot;,&quot;20261222T040000--parity-checks-on-translated-labels__workbook.tex#pr:square&quot;]"><a class="stable-tag" href="tag/E49Y.html" title="Stable tag: cite as Tag E49Y">Tag E49Y</a>
+<p><strong>Problem 76.1.2</strong>. Take <span class="math inline">\(S=\{O,D\}\)</span>, <span class="math inline">\(O:=(0,0)\)</span>, <span class="math inline">\(D:=(1,0)\)</span>, and <span class="math inline">\(R=2\)</span>. In coordinate order <span class="math inline">\(O,D\)</span>, show that site <span class="math inline">\((1,1)\)</span> equates <span class="math inline">\(t_{(0,1)}\)</span> and <span class="math inline">\(t_{(1,0)}\)</span>, and six other checks each have one internal slot. Show that the possible external strings consist of three independent pairs of equal bits, giving eight entries equal to one.</p>
+</div>
+<div id="pr:boundary" class="problem" data-tex-kind="problem" data-tex-number="76.1.3" data-progress-ids="[&quot;E49Z&quot;,&quot;20261222T040000--parity-checks-on-translated-labels__workbook.tex#pr:boundary&quot;]"><a class="stable-tag" href="tag/E49Z.html" title="Stable tag: cite as Tag E49Z">Tag E49Z</a>
+<p><strong>Problem 76.1.3</strong>. For distinct <span class="math inline">\(x,y\in S\)</span>, show that <span class="math inline">\(\lvert(\Lambda+\delta_y)\setminus(\Lambda+\delta_x)\rvert
+  =R^n-(R-1)^2R^{n-2}\)</span>. Deduce that <span class="math inline">\(\lvert I\rvert\le 2n(n-1)R^{n-1}\)</span>.</p>
+</div>
+<h1 id="sec:sweep">§76.2. Solving the checks in order <a class="stable-tag" href="tag/E4A2.html" title="Stable tag: cite as Tag E4A2">Tag E4A2</a></h1>
+<p>To compute the norm we need the multiplicity of each external string in Problem <a href="#pr:entry" data-reference-type="ref" data-reference="pr:entry">76.1.1</a>. Which external bits can we prescribe freely so as to obtain each solution exactly once?</p>
+<p>For <span class="math inline">\(n\ge2\)</span>, choose <span class="math inline">\(x\in S\)</span>. At <span class="math inline">\(a=\delta_x\)</span> every slot of kind <span class="math inline">\(y\ne x\)</span> is external, so <span class="math inline">\(I\ne\varnothing\)</span>. Write <span class="math inline">\(\mathcal{C}\subseteq\mathbb{F}_2^I\)</span> for the set of strings <span class="math inline">\(c\)</span> admitting a solution of <a href="#eq:checks" data-reference-type="eqref" data-reference="eq:checks">(76.1.1)</a>.</p>
+<div id="def:sweep" class="definition" data-tex-kind="definition" data-tex-number="76.2.1"><a class="stable-tag" href="tag/E4A3.html" title="Stable tag: cite as Tag E4A3">Tag E4A3</a>
+<p><strong>Definition 76.2.1</strong> (Order of solution). A vector <span class="math inline">\(z\in\mathbb{R}^2\)</span> <em>separates</em> <span class="math inline">\(S\)</span> if the numbers <span class="math inline">\(z\cdot x\)</span>, <span class="math inline">\(x\in S\)</span>, are distinct. For such <span class="math inline">\(z\)</span> write <span class="math inline">\(x_+\)</span> and <span class="math inline">\(x_-\)</span> for the maximizer and minimizer in <span class="math inline">\(S\)</span>, respectively. The <em>height</em> of <span class="math inline">\(a\)</span> and of all its slots is <span class="math inline">\(z\cdot\pi(a)\)</span>. The <em>sweep</em> for <span class="math inline">\(z\)</span> processes sites in decreasing order of height, breaking ties arbitrarily. In each equation the <em>output</em> is the bit in slot <span class="math inline">\((a,x_+)\)</span>, and the <em>inputs</em> are the bits in all other slots. Write <span class="math inline">\(J_z\subseteq I\)</span> for the external input slots.</p>
+</div>
+<div id="eg:sweep" class="example" data-tex-kind="example" data-tex-number="76.2.1">
+<p><strong>Example 76.2.1</strong>. In Problem <a href="#pr:square" data-reference-type="ref" data-reference="pr:square">76.1.2</a> take <span class="math inline">\(z=D\)</span>. The height of <span class="math inline">\((i,j)\)</span> is <span class="math inline">\(j\)</span>. The external inputs are the slots of kind <span class="math inline">\(O\)</span> at <span class="math inline">\((0,1),(0,2),(1,2)\)</span>. At <span class="math inline">\((1,1)\)</span> the input is <span class="math inline">\(t_{(0,1)}\)</span> and the output is <span class="math inline">\(t_{(1,0)}\)</span>.</p>
+</div>
+<p>The designation of inputs and outputs concerns solving the equations. The map <span class="math inline">\(P_a\)</span> always goes from internal to external slots. In the next problems take any <span class="math inline">\(z\)</span> separating <span class="math inline">\(S\)</span>. Almost everywhere refers to planar Lebesgue measure.</p>
+<div id="pr:higher" class="problem" data-tex-kind="problem" data-tex-number="76.2.1" data-progress-ids="[&quot;E4A4&quot;,&quot;20261222T040000--parity-checks-on-translated-labels__workbook.tex#pr:higher&quot;]"><a class="stable-tag" href="tag/E4A4.html" title="Stable tag: cite as Tag E4A4">Tag E4A4</a>
+<p><strong>Problem 76.2.1</strong>. Show that almost every <span class="math inline">\(z\in\mathbb{R}^2\)</span> separates <span class="math inline">\(S\)</span>. For such <span class="math inline">\(z\)</span> show that each <span class="math inline">\(t_w\)</span> occurs as output exactly once, at <span class="math inline">\(w+\delta_{x_+}\)</span>. Whenever it occurs as an input at another site, the latter site has strictly smaller height.</p>
+</div>
+<div id="pr:unique" class="problem" data-tex-kind="problem" data-tex-number="76.2.2" data-progress-ids="[&quot;E4A5&quot;,&quot;20261222T040000--parity-checks-on-translated-labels__workbook.tex#pr:unique&quot;]"><a class="stable-tag" href="tag/E4A5.html" title="Stable tag: cite as Tag E4A5">Tag E4A5</a>
+<p><strong>Problem 76.2.2</strong>. Show that every assignment to <span class="math inline">\(J_z\)</span> extends uniquely to a solution <span class="math inline">\((t,c)\)</span> of <a href="#eq:checks" data-reference-type="eqref" data-reference="eq:checks">(76.1.1)</a>. Explain why sites of equal height can be processed in any order.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261222T050000--a-lower-bound-from-the-ranks-of-cuts__workbook.html">Chapter 77</a></div><!-- used-in:end -->
+</div>
+<div id="pr:indicator" class="problem" data-tex-kind="problem" data-tex-number="76.2.3" data-progress-ids="[&quot;E4A6&quot;,&quot;20261222T040000--parity-checks-on-translated-labels__workbook.tex#pr:indicator&quot;]"><a class="stable-tag" href="tag/E4A6.html" title="Stable tag: cite as Tag E4A6">Tag E4A6</a>
+<p><strong>Problem 76.2.3</strong>. Show that <span class="math inline">\(\mathcal{C}\)</span> is a subspace, that <span class="math inline">\(U_R\)</span> has coefficient <span class="math inline">\(\mathbf{1}_{\mathcal{C}}(c)\)</span> at <span class="math inline">\(c\)</span>, and that <span class="math display">\[b:=\dim_{\mathbb{F}_2}\mathcal{C}=\lvert J_z\rvert=\lvert J_{-z}\rvert.\]</span></p>
+</div>
+<div id="pr:norm" class="problem" data-tex-kind="problem" data-tex-number="76.2.4" data-progress-ids="[&quot;E4A7&quot;,&quot;20261222T040000--parity-checks-on-translated-labels__workbook.tex#pr:norm&quot;]"><a class="stable-tag" href="tag/E4A7.html" title="Stable tag: cite as Tag E4A7">Tag E4A7</a>
+<p><strong>Problem 76.2.4</strong>. Deduce that <span class="math inline">\(U_R\ne0\)</span>, that <span class="math inline">\(F&#39;_v(U_R)=1\)</span> at finite places and <span class="math inline">\(F&#39;_v(U_R)=2^{b/2}\)</span> at infinity, and that <span class="math inline">\(\mathcal{A}_{F&#39;}(U_R)=o(M)\)</span>.</p>
+</div>
+<h1 id="sec:rank">§76.3. The rank across a line <a class="stable-tag" href="tag/E4A8.html" title="Stable tag: cite as Tag E4A8">Tag E4A8</a></h1>
+<p>For a lower bound on <span class="math inline">\(\mathcal{H}(U_R)\)</span> we will separate the external legs by a line and take a matrix rank. Is the base-two logarithm of the rank at least the number of translated labels cut by the line?</p>
+<div id="def:rank" class="definition" data-tex-kind="definition" data-tex-number="76.3.1"><a class="stable-tag" href="tag/E4A9.html" title="Stable tag: cite as Tag E4A9">Tag E4A9</a>
+<p><strong>Definition 76.3.1</strong> (Cut rank). Over any field <span class="math inline">\(k\)</span>, write <span class="math inline">\(V:=k^{\mathbb{F}_2}\)</span>. For any finite nonempty set <span class="math inline">\(I\)</span>, a <em>binary linear code</em> is a subspace <span class="math inline">\(\mathcal{C}\subseteq\mathbb{F}_2^I\)</span>. Its elements are <em>words</em>. For a placement <span class="math inline">\(x\colon I\to\mathbb{R}^2\)</span>, with <span class="math inline">\(x_i:=x(i)\)</span> possibly repeated, the <em>code tensor</em> is given by the regrouping of Definition <a href="20261220T010000--reduction-at-a-finite-place__workbook.html#def:array" data-reference-type="ref" data-reference="rf-def:array">55.1.1</a>, <span class="math display">\[a_{\mathcal{C}}:=\sum_{c\in\mathcal{C}}\bigotimes_{i\in I}e_{c_i}
+    \in\bigotimes_{i\in I}V,\qquad T_{\mathcal{C}}(x):=x_*a_{\mathcal{C}}.\]</span> For <span class="math inline">\(A\subseteq I\)</span> write <span class="math inline">\(A^c:=I\setminus A\)</span> and <span class="math inline">\(\pi_A\)</span> for coordinate projection onto <span class="math inline">\(\mathbb{F}_2^A\)</span>. The <em>cut rank</em> <span class="math inline">\(r(A)\)</span> is the rank over <span class="math inline">\(k\)</span> of <span class="math inline">\(a_{\mathcal{C}}\)</span> before regrouping, viewed as a matrix with entry <span class="math inline">\(\mathbf{1}_{\mathcal{C}}(b,d)\)</span> in row <span class="math inline">\(b\in\mathbb{F}_2^A\)</span> and column <span class="math inline">\(d\in\mathbb{F}_2^{A^c}\)</span>. Here <span class="math inline">\((b,d)\)</span> is the element of <span class="math inline">\(\mathbb{F}_2^I\)</span> with restrictions <span class="math inline">\(b,d\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#lem:cuts">Lemma 76.3.1</a>; <a href="20261222T050000--a-lower-bound-from-the-ranks-of-cuts__workbook.html">Chapter 77</a></div><!-- used-in:end -->
+</div>
+<div id="eg:repetition" class="example" data-tex-kind="example" data-tex-number="76.3.1">
+<p><strong>Example 76.3.1</strong>. For <span class="math inline">\(I=\{1,2,3\}\)</span>, <span class="math inline">\(\mathcal{C}=\{000,111\}\)</span> and <span class="math inline">\(A=\{1\}\)</span> the two rows in lexicographic column order are <span class="math inline">\((1,0,0,0)\)</span> and <span class="math inline">\((0,0,0,1)\)</span>. Thus <span class="math inline">\(r(A)=2\)</span>, even if two positions coincide.</p>
+</div>
+<p>Write <span class="math inline">\(Z\)</span> for a standard planar Gaussian, of density <span class="math inline">\((2\pi)^{-1}\exp(-\lvert z\rvert^2/2)\)</span>, and <span class="math inline">\(\mathbb{E}\)</span> for expectation over <span class="math inline">\(Z\)</span>. Theorem <a href="20261222T050000--a-lower-bound-from-the-ranks-of-cuts__workbook.html#thm:cut" data-reference-type="ref" data-reference="f5-thm:cut">77.4.1</a> proves the lower-bound direction of <span class="citation" data-cites="Tensor">[<a href="#ref-Tensor">Tensor</a>, Theorem A.1, (A.1), p. 92]</span> for binary codes in the plane, multiplying both sides by <span class="math inline">\(\log 2\)</span>. The width normalization is that of <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, proof of Theorem 4.2, p. 29]</span>.</p>
+<div id="lem:cuts" class="lemma" data-tex-kind="lemma" data-tex-number="76.3.1"><a class="stable-tag" href="tag/E4AA.html" title="Stable tag: cite as Tag E4AA">Tag E4AA</a>
+<p><strong>Lemma 76.3.1</strong>. <em>Let <span class="math inline">\(\mathcal{C}\)</span> and <span class="math inline">\(x\)</span> be as in Definition <a href="#def:rank" data-reference-type="ref" data-reference="def:rank">76.3.1</a> with <span class="math inline">\(k=F&#39;\)</span>. For <span class="math inline">\(s\in\mathbb{R}\)</span> and <span class="math inline">\(z\in\mathbb{R}^2\)</span> write <span class="math inline">\(A_s(z):=\{i\in I:z\cdot x_i&gt;s\}\)</span>. For every geometric tensor functional <span class="math inline">\(\mathcal{H}\)</span> over <span class="math inline">\(F&#39;\)</span>, <span class="math display">\[r(A)=\frac{\lvert\pi_A\mathcal{C}\rvert\,\lvert\pi_{A^c}\mathcal{C}\rvert}
+    {\lvert\mathcal{C}\rvert}\quad(A\subseteq I),\qquad
+    \mathcal{H}(T_{\mathcal{C}}(x))\ge
+    \sqrt{\pi/2}\,\mathbb{E}\int_{\mathbb{R}}\log r(A_s(Z))\,d s .\]</span> For every finite nonempty <span class="math inline">\(S\subset\mathbb{R}^2\)</span>, <span class="math display">\[W(S)=\sqrt{\pi/2}\,\mathbb{E}\bigl(h_S(Z)+h_S(-Z)\bigr).\]</span></em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:difference">Problem 76.3.2</a>, <a href="#pr:integrate">Problem 76.3.5</a>, <a href="#pr:back-parity">Problem 76.4.1</a></div><!-- used-in:end -->
+</div>
+<p>Recall that <span class="math inline">\(W(S+y)=W(S)\)</span> (Problem <a href="20261215T015000--tensors-over-a-set__workbook.html#pr:width-hull" data-reference-type="ref" data-reference="ts-pr:width-hull">2.2.1</a>).</p>
+<p>For <span class="math inline">\(n\ge2\)</span> return to the external slots, with <span class="math inline">\(x_i:=\pi(a)\)</span> for <span class="math inline">\(i=(a,y)\)</span>. By Problem <a href="#pr:indicator" data-reference-type="ref" data-reference="pr:indicator">76.2.3</a>, <span class="math inline">\(U_R\cong T_{\mathcal{C}}(x)\)</span>. Take <span class="math inline">\(z\)</span> separating <span class="math inline">\(S\)</span> and <span class="math inline">\(s\in\mathbb{R}\)</span>. In both sweeps, for <span class="math inline">\(z\)</span> and <span class="math inline">\(-z\)</span>, a site <span class="math inline">\(a\in \mathcal{D}\)</span> and its slots are <em>high</em> if <span class="math inline">\(z\cdot\pi(a)&gt;s\)</span> and <em>low</em> otherwise. The leg <span class="math inline">\((w,y)\)</span> has the height of <span class="math inline">\(w+\delta_y\)</span>. Write <span class="math inline">\(A:=A_s(z)\)</span> and <span class="math display">\[N_+:=\lvert A\cap J_z\rvert,\qquad
+  N_-:=\lvert A\cap J_{-z}\rvert .\]</span></p>
+<div id="pr:projection" class="problem" data-tex-kind="problem" data-tex-number="76.3.1" data-progress-ids="[&quot;E4AB&quot;,&quot;20261222T040000--parity-checks-on-translated-labels__workbook.tex#pr:projection&quot;]"><a class="stable-tag" href="tag/E4AB.html" title="Stable tag: cite as Tag E4AB">Tag E4AB</a>
+<p><strong>Problem 76.3.1</strong>. Use the two sweeps to show that <span class="math inline">\(\dim_{\mathbb{F}_2}\pi_A\mathcal{C}\ge N_+\)</span> and <span class="math inline">\(\dim_{\mathbb{F}_2}\pi_{A^c}\mathcal{C}\ge b-N_-\)</span>.</p>
+</div>
+<div id="pr:difference" class="problem" data-tex-kind="problem" data-tex-number="76.3.2" data-progress-ids="[&quot;E4AC&quot;,&quot;20261222T040000--parity-checks-on-translated-labels__workbook.tex#pr:difference&quot;]"><a class="stable-tag" href="tag/E4AC.html" title="Stable tag: cite as Tag E4AC">Tag E4AC</a>
+<p><strong>Problem 76.3.2</strong>. Use the rank identity in Lemma <a href="#lem:cuts" data-reference-type="ref" data-reference="lem:cuts">76.3.1</a> to show that <span class="math display">\[\log_2 r(A)=\dim_{\mathbb{F}_2}\pi_A\mathcal{C}+\dim_{\mathbb{F}_2}\pi_{A^c}\mathcal{C}-b
+    \ge N_+-N_- .\]</span></p>
+</div>
+<div id="pr:subtract" class="problem" data-tex-kind="problem" data-tex-number="76.3.3" data-progress-ids="[&quot;E4AD&quot;,&quot;20261222T040000--parity-checks-on-translated-labels__workbook.tex#pr:subtract&quot;]"><a class="stable-tag" href="tag/E4AD.html" title="Stable tag: cite as Tag E4AD">Tag E4AD</a>
+<p><strong>Problem 76.3.3</strong>. Write <span class="math inline">\(K_+,K_-\)</span> for the numbers of high internal input slots in the sweeps for <span class="math inline">\(z,-z\)</span>, respectively. Show that <span class="math inline">\(N_+-N_-=K_--K_+\)</span>. For copy <span class="math inline">\(w\)</span>, show that its contribution to <span class="math inline">\(K_--K_+\)</span> is <span class="math display">\[\mathbf{1}_{\{z\cdot(\pi(w)+x_+)&gt;s\}}
+    -\mathbf{1}_{\{z\cdot(\pi(w)+x_-)&gt;s\}} .\]</span></p>
+</div>
+<p>Write <span class="math inline">\(m_s(z)\)</span> for the number of copies with at least one high and one low leg.</p>
+<div id="pr:crossing" class="problem" data-tex-kind="problem" data-tex-number="76.3.4" data-progress-ids="[&quot;E4AE&quot;,&quot;20261222T040000--parity-checks-on-translated-labels__workbook.tex#pr:crossing&quot;]"><a class="stable-tag" href="tag/E4AE.html" title="Stable tag: cite as Tag E4AE">Tag E4AE</a>
+<p><strong>Problem 76.3.4</strong>. Prove <span class="math inline">\(N_+-N_-=m_s(z)\)</span>, even when several sites project to one point. In Example <a href="#eg:sweep" data-reference-type="ref" data-reference="eg:sweep">76.2.1</a> take <span class="math inline">\(s=1/2\)</span> and check <span class="math inline">\(N_+=3\)</span>, <span class="math inline">\(N_-=1\)</span>, <span class="math inline">\(m_s(z)=2\)</span> and <span class="math inline">\(r(A)=4\)</span>.</p>
+</div>
+<div id="pr:integrate" class="problem" data-tex-kind="problem" data-tex-number="76.3.5" data-progress-ids="[&quot;E4AF&quot;,&quot;20261222T040000--parity-checks-on-translated-labels__workbook.tex#pr:integrate&quot;]"><a class="stable-tag" href="tag/E4AF.html" title="Stable tag: cite as Tag E4AF">Tag E4AF</a>
+<p><strong>Problem 76.3.5</strong>. Prove that for each separating <span class="math inline">\(z\)</span> <span class="math display">\[\int_{\mathbb{R}}m_s(z)\,d s=M\bigl(h_S(z)+h_S(-z)\bigr).\]</span> Deduce from Lemma <a href="#lem:cuts" data-reference-type="ref" data-reference="lem:cuts">76.3.1</a> that <span class="math inline">\(\mathcal{H}(U_R)\ge M W(S)\log 2\)</span>.</p>
+</div>
+<div id="pr:upper" class="problem" data-tex-kind="problem" data-tex-number="76.3.6" data-progress-ids="[&quot;E4AG&quot;,&quot;20261222T040000--parity-checks-on-translated-labels__workbook.tex#pr:upper&quot;]"><a class="stable-tag" href="tag/E4AG.html" title="Stable tag: cite as Tag E4AG">Tag E4AG</a>
+<p><strong>Problem 76.3.6</strong>. Use <span class="math inline">\(\tau_y\mathrm{GHZ}_S(2)\cong\mathrm{GHZ}_{S+y}(2)\)</span> to prove <span class="math inline">\(\mathcal{H}(U_R)\le M W(S)\log 2\)</span>. Verify <span class="math inline">\(\mathcal{H}(U_R)=0\)</span> and <span class="math inline">\(\mathcal{A}_{F&#39;}(U_R)=0\)</span> for <span class="math inline">\(n=1\)</span>.</p>
+</div>
+<p>Problems <a href="#pr:entry" data-reference-type="ref" data-reference="pr:entry">76.1.1</a>–<a href="#pr:upper" data-reference-type="ref" data-reference="pr:upper">76.3.6</a> give the following result.</p>
+<div id="thm:parity" class="theorem" data-tex-kind="theorem" data-tex-number="76.3.2"><a class="stable-tag" href="tag/E4AH.html" title="Stable tag: cite as Tag E4AH">Tag E4AH</a>
+<p><strong>Theorem 76.3.2</strong>. <em>For every finite nonempty <span class="math inline">\(S\subset\mathbb{R}^2\)</span> and integer <span class="math inline">\(R\ge1\)</span>, the checks of Definition <a href="#def:checks" data-reference-type="ref" data-reference="def:checks">76.1.1</a> give a nonzero integral restriction <span class="math inline">\(U_R\)</span> of <span class="math inline">\(\bigotimes_{w\in\Lambda}\tau_{\pi(w)}\mathrm{GHZ}_S(2)\)</span>. With <span class="math inline">\(M:=R^{\lvert S\rvert}\)</span>, for every geometric tensor functional <span class="math inline">\(\mathcal{H}\)</span> over <span class="math inline">\(F&#39;\)</span>, <span class="math display">\[\mathcal{H}(U_R)=M W(S)\log 2,\qquad \mathcal{A}_{F&#39;}(U_R)=o(M)
+    \quad(R\to\infty,\ S\text{ fixed}).\]</span></em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261222T020000--forcing-the-value-of-every-shared-label__workbook.html">Chapter 74</a></div><!-- used-in:end -->
+</div>
+<div class="leanremark">
+<p><em>In the Lean formalization 1</em>. In <span class="citation" data-cites="OL">[<a href="#ref-OL">OL</a>]</span>, neither <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Price/Envelope/Wire.lean#L210"><code>exists_wire_tight</code></a> nor <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Price/Envelope/Relay.lean#L132"><code>le_shared</code></a> asserts Theorem <a href="#thm:parity" data-reference-type="ref" data-reference="thm:parity">76.3.2</a>.</p>
+</div>
+<h1 id="sec:back">§76.4. Looking back <a class="stable-tag" href="tag/E4AJ.html" title="Stable tag: cite as Tag E4AJ">Tag E4AJ</a></h1>
+<p>Recall the parity checks (Definition <a href="#def:checks" data-reference-type="ref" data-reference="def:checks">76.1.1</a>) and the preservation of geometric value (Theorem <a href="#thm:parity" data-reference-type="ref" data-reference="thm:parity">76.3.2</a>). Attempt these problems without consulting the chapter.</p>
+<div id="pr:back-parity" class="problem" data-tex-kind="problem" data-tex-number="76.4.1" data-progress-ids="[&quot;E4AK&quot;,&quot;20261222T040000--parity-checks-on-translated-labels__workbook.tex#pr:back-parity&quot;]" data-progress-review=""><a class="stable-tag" href="tag/E4AK.html" title="Stable tag: cite as Tag E4AK">Tag E4AK</a>
+<p><strong>Problem 76.4.1</strong>. <em>Reconstruct.</em> Outline why the checks preserve the full geometric value. You may look up the checks and the bound in terms of cut ranks (Lemma <a href="#lem:cuts" data-reference-type="ref" data-reference="lem:cuts">76.3.1</a>).</p>
+</div>
+<div id="pr:back-sites" class="problem" data-tex-kind="problem" data-tex-number="76.4.2" data-progress-ids="[&quot;E4AL&quot;,&quot;20261222T040000--parity-checks-on-translated-labels__workbook.tex#pr:back-sites&quot;]" data-progress-review=""><a class="stable-tag" href="tag/E4AL.html" title="Stable tag: cite as Tag E4AL">Tag E4AL</a>
+<p><strong>Problem 76.4.2</strong>. <em>Extreme case.</em> Take <span class="math inline">\(S=\{O,D\}\)</span>, <span class="math inline">\(O:=(0,0)\)</span>, <span class="math inline">\(D:=(1,0)\)</span>. In coordinate order <span class="math inline">\(O,D\)</span>, all sites <span class="math inline">\((i,j)\)</span> with the same <span class="math inline">\(j\)</span> project to <span class="math inline">\(jD\)</span>. Before imposing the checks, which slots carry the same copy variable? For <span class="math inline">\(R=2\)</span> and the sweep for <span class="math inline">\(D\)</span>, which external inputs at <span class="math inline">\(2D\)</span> can be assigned independently? Show that replacing the checks at <span class="math inline">\(2D\)</span> by the sum of their equations destroys uniqueness of extension from <span class="math inline">\(J_D\)</span>.</p>
+</div>
+<h1 class="unnumbered" id="hints" data-workbook-navigation>Hints</h1>
+<h2 class="unnumbered" id="secchecks">§<a href="#sec:checks" data-reference-type="ref" data-reference="sec:checks">76.1</a></h2>
+<dl>
+<dt><a href="#pr:entry" data-reference-type="ref" data-reference="pr:entry">76.1.1</a></dt>
+<dd>
+<p>Expand the product in the standard bases.</p>
+</dd>
+<dt><a href="#pr:square" data-reference-type="ref" data-reference="pr:square">76.1.2</a></dt>
+<dd>
+<p>List the two translates of the box.</p>
+</dd>
+<dt><a href="#pr:boundary" data-reference-type="ref" data-reference="pr:boundary">76.1.3</a></dt>
+<dd>
+<p>Intersect two translates, then use a union bound.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secsweep">§<a href="#sec:sweep" data-reference-type="ref" data-reference="sec:sweep">76.2</a></h2>
+<dl>
+<dt><a href="#pr:unique" data-reference-type="ref" data-reference="pr:unique">76.2.2</a></dt>
+<dd>
+<p>Induct down the ordered list of sites.</p>
+</dd>
+<dt><a href="#pr:indicator" data-reference-type="ref" data-reference="pr:indicator">76.2.3</a></dt>
+<dd>
+<p>Project the solution space onto the external inputs.</p>
+</dd>
+<dt><a href="#pr:norm" data-reference-type="ref" data-reference="pr:norm">76.2.4</a></dt>
+<dd>
+<p>Count the strings and use the boundary estimate.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secrank">§<a href="#sec:rank" data-reference-type="ref" data-reference="sec:rank">76.3</a></h2>
+<dl>
+<dt><a href="#pr:projection" data-reference-type="ref" data-reference="pr:projection">76.3.1</a></dt>
+<dd>
+<p>Project further onto the freely prescribed slots.</p>
+</dd>
+<dt><a href="#pr:subtract" data-reference-type="ref" data-reference="pr:subtract">76.3.3</a></dt>
+<dd>
+<p>Count all inputs per high site, then count outputs per copy.</p>
+</dd>
+<dt><a href="#pr:integrate" data-reference-type="ref" data-reference="pr:integrate">76.3.5</a></dt>
+<dd>
+<p>Measure the interval for one copy, then average.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secback">§<a href="#sec:back" data-reference-type="ref" data-reference="sec:back">76.4</a></h2>
+<dl>
+<dt><a href="#pr:back-parity" data-reference-type="ref" data-reference="pr:back-parity">76.4.1</a></dt>
+<dd>
+<p>Solve from both ends, count the omitted inputs and integrate the resulting rank bound.</p>
+</dd>
+<dt><a href="#pr:back-sites" data-reference-type="ref" data-reference="pr:back-sites">76.4.2</a></dt>
+<dd>
+<p>Keep the lattice indices, vary the two outputs at <span class="math inline">\(2D\)</span> together, then propagate the changes to lower sites.</p>
+</dd>
+</dl>
+<h1 class="unnumbered" id="references" data-workbook-navigation>References</h1>
+<div class="thebibliography">
+<div class="bib-entry" id="ref-Arithmetic">
+<p><span class="bib-label">[Arithmetic]</span> OpenAI, <em>Adelic comparison for tensors and Hodge filtrations</em>, preprint, 11 December 2026 edition, <a href="https://github.com/openai/math" class="uri">https://github.com/openai/math</a>, commit <code>0a7d702</code>.</p>
+</div>
+<div class="bib-entry" id="ref-ERH">
+<p><span class="bib-label">[ERH]</span> OpenAI, <em>The extended Riemann hypothesis for Dedekind zeta functions</em>, preprint, 11 December 2026, <a href="https://github.com/openai/math" class="uri">https://github.com/openai/math</a>, commit <code>0a7d702</code>.</p>
+</div>
+<div class="bib-entry" id="ref-OL">
+<p><span class="bib-label">[OL]</span> OpenAI, Lean formalization accompanying [ERH], <a href="https://github.com/openai/math/tree/0a7d702/lean" class="uri">https://github.com/openai/math/tree/0a7d702/lean</a>.</p>
+</div>
+<div class="bib-entry" id="ref-Tensor">
+<p><span class="bib-label">[Tensor]</span> OpenAI, <em>Arithmetic tensor geometry</em>, preprint, 11 December 2026 edition, <a href="https://github.com/openai/math" class="uri">https://github.com/openai/math</a>, commit <code>0a7d702</code>.</p>
+</div>
+</div>
+<script>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+document.querySelectorAll(".proof > p:first-child > .toggle-proof").forEach(function(caption) {
+  function flip(e) {
+    if (e.target.closest("a")) return;  // a link in the caption is only a link
+    if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault();
+    const folded = caption.closest(".proof").classList.toggle("folded");
+    caption.setAttribute("aria-expanded", String(!folded));
+  }
+  caption.addEventListener("click", flip);
+  caption.addEventListener("keydown", flip);
+});
+</script>
+<script>
+const toggleAll = document.querySelector("#toggle-all-proofs");
+if (toggleAll) toggleAll.addEventListener("click", function(e) {
+  e.preventDefault();
+  const captions = document.querySelectorAll(".proof > p:first-child > .toggle-proof");
+  const fold = [...captions].some(function(c) { return !c.closest(".proof").classList.contains("folded"); });
+  captions.forEach(function(c) {
+    c.closest(".proof").classList.toggle("folded", fold);
+    c.setAttribute("aria-expanded", String(!fold));
+  });
+});
+</script>
+
+</body>
+</html>

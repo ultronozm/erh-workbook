@@ -1,0 +1,446 @@
+\newcommand{\leansrc}[3]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1\#L#2}{#3}}
+\newcommand{\leanfile}[2]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}}
+\title{Sparse matching in linear time}
+
+\paragraph{Prerequisites.}
+Elementary counting and finite probability, including the union
+bound.  Use the deterministic machine and advice of
+Definitions~\ref{b02-def:machine} and~\ref{b03-def:advice}.
+As the output length grows, keep fixed an upper
+bound \(C_0\) on the ratio of input to output length and each
+fraction once chosen.
+
+In the interval routing of Chapter~\ref{b06-chap}, a first pairing
+leaves selected positions on each side to be sent to distinct
+positions in a list half as long (Lemma~\ref{b06-lem:sparse}).
+For even input length we allow
+any selection of at most a quarter of the inputs.  Allowing all
+pairs would take quadratically many edges.  Can we prescribe only
+boundedly many pairs per position on either side and still find
+the assignment in time linear in the output length?
+
+Lemmas~\ref{b12-lem:matching} and~\ref{b25-lem:match} use the
+same matching algorithm to assign enabled calls to parents and
+occupied positions to shorter lists, respectively.  The graphs
+also supply the joins of Lemma~\ref{b19-lem:joins} used to build
+chains in Problem~\ref{b24-pr:reach}.
+
+\section{Two sets of outputs}\label{sec:target}
+
+Before forming a permutation we also need to assign the occupied
+positions on each side separately to distinct positions of a
+prescribed list \cite[\S13.3]{Tensor}.  On either side there are
+at most half as many occupied positions as targets.  To cover all
+these assignments we allow any bounded ratio of input to output length.
+
+\begin{definition}\label{def:matching}
+  A \emph{bipartite graph} here consists of two disjoint finite
+  lists of distinct vertices, inputs and outputs, numbered
+  separately from zero, and a set of edges, each an input-output
+  pair.  The \emph{neighbors} of a vertex are the other ends of
+  its incident edges.  Its \emph{degree} is their number.
+  A \emph{neighbor list} records each neighbor once in a prescribed
+  order.  A \emph{matching} of a subset of inputs is an injection
+  into the outputs sending each input in the subset to a neighbor.
+\end{definition}
+
+\begin{example}\label{eg:two}
+  For six inputs and four outputs take the neighbor lists
+  \[
+    (0,1),\ (0,2),\ (0,3),\ (1,2),\ (1,3),\ (2,3).
+  \]
+  The degrees are two and three on the respective sides.  With
+  inputs \(0,2\) selected we can take \(0\mapsto0,\ 2\mapsto3\).
+  In fact any two inputs can take distinct neighbors since the
+  second has two choices.
+\end{example}
+
+We prove \cite[Lemma~10.2]{Tensor} with the word length of
+\cite[Lemma~10.2]{Euclidean}, specifying the mark bits and
+bounding storage as well.
+\begin{theorem}\label{thm:matching}
+  Fix \(C_0\ge1\).  For all positive integers \(n_0,k_0\) with
+  \(n_0\le C_0k_0\) there exists a bipartite graph on \(n_0\) inputs
+  and \(k_0\) outputs with degrees \(O_{C_0}(1)\) on both sides.
+  For each \(C_0,n_0,k_0\) the advice gives the ordered neighbor
+  lists on both sides and is the same for all markings.
+  With this advice a deterministic algorithm finds a matching
+  of any set of at most \(\lfloor k_0/2\rfloor\)
+  inputs, marked by one bit per input, in \(O_{C_0}(k_0)\) operations
+  on words of \(O_{C_0}(\lg(2k_0))\) bits.  The advice and working
+  storage together use \(O_{C_0}(k_0)\) such words.
+\end{theorem}
+
+\needspace{12\baselineskip}
+We follow the proof in \cite[Lemma~10.2]{Euclidean}.
+Keep \(C_0,n_0,k_0\) as in Theorem~\ref{thm:matching},
+in particular \(n_0\le C_0k_0\).
+A first pass will leave few marked inputs unmatched.  To finish
+without disturbing any earlier choice we set aside the last
+\(k'_0:=\lfloor k_0/4\rfloor\) outputs.  Call these the \emph{reserve}.
+We seek a graph with degrees bounded in terms of \(C_0\) on both
+sides and the following two properties.  For some
+\(0<\delta_{\mathrm{r}}<1\) depending only on \(C_0\), such a graph
+must exist for all sufficiently large \(k_0\) and every eligible \(n_0\).
+\begin{enumerate}
+\item[(i)] Every set of \(\lceil\delta_{\mathrm{r}} k_0\rceil\) inputs has an edge
+  to every set of \(\lceil k_0/5\rceil\) outputs outside the reserve.
+\item[(ii)] Each input has at most eight neighbors in the reserve.
+  For every integer \(1\le m\le\delta_{\mathrm{r}} k_0\), any \(m\) inputs
+  together have more than \(4m\) distinct neighbors there.
+\end{enumerate}
+
+\begin{example}\label{eg:reserve}
+  Take \(n_0=4,\ k_0=40,\ \delta_{\mathrm{r}}=1/16\).  The reserve consists of
+  \(30,\ldots,39\).  Use the following lists in increasing order.
+  \[
+    \begin{array}{c|c|c}
+      \text{input}&\text{neighbors outside the reserve}
+      &\text{outputs omitted in the reserve}\\ \hline
+      0&0,\ldots,29&32,33\\
+      1&0&30,31\\
+      2&0&38,39\\
+      3&0,\ldots,29&34,35
+    \end{array}
+  \]
+  Here \(\lceil\delta_{\mathrm{r}} k_0\rceil=3\).
+  Any three inputs include \(0\) or \(3\), giving (i).
+  Each input has eight reserve neighbors and any two have ten
+  between them, giving (ii).
+\end{example}
+
+Assume (i) and (ii), with at most \(\lfloor k_0/2\rfloor\)
+inputs marked as in Theorem~\ref{thm:matching}.
+
+\begin{problem}\label{pr:greedy}
+  Visit the marked inputs in increasing order.  Give each the first
+  still unused neighbor outside the reserve if one exists.
+  Show that at least \(\lceil k_0/4\rceil\) outputs outside the
+  reserve remain unused.  Deduce from (i) that fewer than
+  \(\lceil\delta_{\mathrm{r}} k_0\rceil\) marked inputs remain unmatched.
+  In Example~\ref{eg:reserve} with all inputs marked, check that
+  \(1,2\) remain.
+\end{problem}
+% End problem: E5DF
+
+\begin{problem}\label{pr:one}
+  Suppose \(m>0\) marked inputs remain unmatched after
+  Problem~\ref{pr:greedy}.  Show by (ii) that some reserve output
+  has exactly one neighbor among them.  Match that input to the output
+  and remove the input.  Prove that repetition matches all the
+  remaining inputs without using an output twice, regardless of ties.
+\end{problem}
+% End problem: E5DG
+
+\section{Sampling without replacement}\label{sec:sample}
+
+How can random choices give (i) and (ii) of Section~\ref{sec:target}
+while keeping even the largest output degree bounded?  We use the same sampling rule for
+both sets of outputs.
+
+\begin{definition}\label{def:layer}
+  For \(n_0\) inputs and a list of \(\ell\ge1\) outputs, a
+  \emph{random layer} is obtained as follows.  Divide the inputs
+  in order into segments of length \(\ell\), filling out the last
+  segment with dummy positions if necessary.  For each segment choose
+  an independent uniform bijection to the output list.  Draw the
+  edges of the bijection except those at dummy positions.
+\end{definition}
+
+\begin{example}\label{eg:sample}
+  For \(n_0=7,\ \ell=4\), take the two lists of images
+  \((3,1,0,2)\) and \((0,3,2,1)\).  Discard the final \(1\).
+  Output \(0\) occurs twice, at inputs \(2,4\).  The images of
+  inputs \(1,2,4\) all lie in \(\{0,1\}\).  For a random layer
+  this last event has probability
+  \((2/4)(1/3)(2/4)=1/12\).
+\end{example}
+
+\needspace{9\baselineskip}
+For a positive integer \(D_0\), take \(D_0\) independent random
+layers on the same \(n_0\) inputs and \(\ell\) outputs, keeping
+just one copy of each edge.
+
+\begin{problem}\label{pr:sample}
+  Bound the input and output degrees by \(D_0\) and
+  \(D_0\lceil n_0/\ell\rceil\), respectively.
+  For a prescribed nonempty set \(\mathcal{U}\)
+  of inputs and any prescribed set \(\mathcal{V}\) of outputs,
+  show that
+  \[
+    \Pr(\text{all neighbors of }\mathcal{U}\text{ lie in }\mathcal{V})
+    \le
+    \left(\frac{\lvert\mathcal{V}\rvert}{\ell}\right)^{
+      D_0\lvert\mathcal{U}\rvert}.
+  \]
+\end{problem}
+% End problem: E5DK
+
+\needspace{12\baselineskip}
+In a group with two lists of equal length (Definition~\ref{b19-def:layout}),
+joins connect outputs to inputs independently of the permutation
+(Lemma~\ref{b19-lem:joins}).  To form chains of distinct tiles
+in \cite[\S12]{Tensor}, we need a join from any sufficiently large
+set of outputs to any sufficiently large set of inputs.
+
+\begin{example}\label{eg:joins}
+  On two lists of length four, join each output to the inputs
+  of the same and the next number modulo four.  The tile
+  \(0\to2\) can be followed by \(3\to1\), using the join from
+  \(2\) to \(3\).  Any two outputs have at least three input
+  neighbors between them, so every pair of inputs contains at
+  least one joined to one of those outputs.
+\end{example}
+
+\begin{problem}\label{pr:joins}
+  Take \(n_0=\ell\) and direct the edges from outputs to inputs.
+  For \(0<\delta_{\mathrm{j}}<1\), show that the probability
+  that some two opposite subsets, each of size at least
+  \(\delta_{\mathrm{j}}\ell\), have no edge between them is at most
+  \[
+    4^{\ell}\exp(-D_0\delta_{\mathrm{j}}^2\ell).
+  \]
+  Deduce that \(D_0>(\log 4)/\delta_{\mathrm{j}}^2\) suffices
+  to make the bound less than one.  For \(\delta_{\mathrm{j}}=1/2\)
+  check that \(D_0=6\) suffices.
+\end{problem}
+% End problem: E5DL
+
+Problem~\ref{pr:joins} gives the sampler graph of
+\cite[\S9.2, item~2]{Euclidean}.
+\begin{lemma}\label{lem:joins}
+  For \(0<\delta_{\mathrm{j}}<1\) and two lists of equal positive
+  length, one can choose joins of degree \(O_{\delta_{\mathrm{j}}}(1)\)
+  on both sides so that every two subsets on opposite sides, each
+  containing at least a fraction \(\delta_{\mathrm{j}}\) of its list,
+  have an edge between them.
+\end{lemma}
+
+\begin{problem}\label{pr:outside}
+  For (i) of Section~\ref{sec:target} take \(D_0\) layers on
+  the \(\ell:=k_0-k'_0\) outputs outside the reserve.
+  A crude count of all pairs of subsets suffices.  Bound the
+  probability that (i) fails by
+  \[
+    2^{(C_0+1)k_0}(4/5)^{D_0\lceil\delta_{\mathrm{r}} k_0\rceil}.
+  \]
+  Deduce that for some \(D_0\) depending only on
+  \(C_0,\delta_{\mathrm{r}}\), property (i) holds with positive
+  probability.  Bound the output degrees by \(D_0\lceil 4C_0/3\rceil\).
+\end{problem}
+% End problem: E5DN
+
+\section{Neighbors in the reserve}\label{sec:reserve}
+
+To make the removal in Problem~\ref{pr:one} possible at every step
+we need (ii) of Section~\ref{sec:target} for all small subsets at
+once.  Can eight independent layers give this?  To bound the
+probability that (ii) fails, apply Problem~\ref{pr:sample} to
+eight layers on the reserve, with \(\ell:=k'_0\).
+Take \(k_0\ge20\), so \(k'_0\ge k_0/5\).  Restrict now to
+\(0<\delta_{\mathrm{r}}\le1/20\), so \(4\delta_{\mathrm{r}} k_0\le k'_0\).
+
+\begin{problem}\label{pr:few}
+  For an integer \(1\le m\le\min(n_0,\delta_{\mathrm{r}} k_0)\), show that
+  the probability that some \(m\) inputs together have at most
+  \(4m\) reserve neighbors is bounded by
+  \begin{equation}\label{eq:few}
+    \binom{n_0}{m}\binom{k'_0}{4m}
+    \left(\frac{4m}{k'_0}\right)^{8m}.
+  \end{equation}
+  Why does deleting duplicate edges cause no loss here?
+\end{problem}
+% End problem: E5DQ
+
+\needspace{8\baselineskip}
+\begin{problem}\label{pr:power}
+  For arbitrary integers \(1\le\mu\le\ell\), show that
+  \(\binom{\ell}{\mu}\le(\exp(1)\ell/\mu)^{\mu}\) by bounding
+  one term of \((1+\mu/\ell)^{\ell}\).  Deduce that
+  \eqref{eq:few} is at most
+  \[
+    \bigl(C_1(m/k_0)^3\bigr)^{m},
+    \qquad C_1:=\exp(5)20^4C_0 .
+  \]
+  Which three exponents give the power \(3\)?
+\end{problem}
+% End problem: E5DR
+
+\begin{problem}\label{pr:sum}
+  Choose \(0<\delta_{\mathrm{r}}\le1/20\) so that \(C_1\delta_{\mathrm{r}}^3\le1/2\).
+  Split at \(\sqrt{k_0}\) to show that
+  \[
+    \sum_{1\le m\le\delta_{\mathrm{r}} k_0}
+    \bigl(C_1(m/k_0)^3\bigr)^{m}=o(1).
+  \]
+  For all sufficiently large \(k_0\), deduce the existence of a
+  graph on the inputs and the reserve satisfying (ii), with output
+  degrees at most \(8\lceil5C_0\rceil\).  Explain why the graphs
+  on the reserve and its complement can now be chosen as advice
+  before the marked set is given.
+\end{problem}
+% End problem: E5DS
+
+\needspace{16\baselineskip}
+\section{Finding the matching}\label{sec:time}
+
+The number of removals in Problem~\ref{pr:one} can grow linearly
+with \(k_0\), so scanning all \(\lfloor k_0/4\rfloor\) reserve
+outputs after each removal could take quadratic time.  How can we
+find the successive outputs with one remaining neighbor in linear
+time altogether?
+
+A \emph{queue} is a list to which we append at the back and from
+which we remove at the front.  After the first pass, flag each
+marked input still unmatched.  Store at each reserve output the
+number of its flagged neighbors.
+Append all outputs of count one to an empty queue in increasing
+order.  Until the queue is empty, repeat the following steps.
+\begin{enumerate}
+\item[(i)] Remove the front output.  If its count is zero, skip it.
+  Otherwise match it to its sole flagged neighbor and clear
+  that input's flag.
+\item[(ii)] After a match, visit the matched input's reserve neighbors
+  in list order.  Decrease each count by one and append the output
+  if its count has just reached one.
+\end{enumerate}
+
+\begin{example}\label{eg:queue}
+  With all four inputs marked in Example~\ref{eg:reserve}, the
+  initial queue is \((30,31,38,39)\).  Matching \(2\) to \(30\) brings
+  the counts at \(30,31\) to zero and those at \(32,\ldots,37\)
+  to one.  The queue now reads
+  \[
+    (31,38,39,32,33,34,35,36,37).
+  \]
+  Skip \(31\) and match \(1\) to \(38\).
+\end{example}
+
+\begin{problem}\label{pr:queue}
+  Show that each reserve output enters the queue at most once,
+  and that before each repetition and at termination the queue
+  contains every reserve output of current count one.  Deduce that
+  the procedure cannot stop with an unmatched marked input.
+\end{problem}
+% End problem: E5DU
+
+\begin{problem}\label{pr:time}
+  Store the queue in consecutive cells with two indices, one for
+  the next removal and one for the next insertion.  Use the lists
+  at both ends of each edge to prove the time and storage bounds of
+  Theorem~\ref{thm:matching}, including initialization and the first
+  pass.  Allow one word per mark bit.  Show that a word of
+  \(O_{C_0}(\lg(2k_0))\) bits suffices for every address, count,
+  index (including one past the end) and the step bound.  For
+  the bounded values of \(k_0\) left out of the construction,
+  verify all the conclusions using all possible edges.
+\end{problem}
+% End problem: E5DV
+
+\needspace{17\baselineskip}
+\section{A bound for random strings}\label{sec:strings}
+
+To choose short lists of colors before routing a permutation,
+Problem~\ref{b28-pr:tail} needs a bound on the probability that
+at least half the draws hit a prescribed set of at most a quarter
+of the colors \cite[proof of Lemma~9.4]{Euclidean}.
+
+\begin{problem}\label{pr:hits}
+  For \(\ell\ge1\) independent events of probabilities at most
+  \(1/4\), write \(N_{\mathrm{hit}}\) for the number occurring.
+  Prove
+  \[
+    \mathbb{E}\,3^{N_{\mathrm{hit}}}\le(3/2)^{\ell},\qquad
+    \Pr(N_{\mathrm{hit}}\ge\ell/2)\le(\sqrt{3}/2)^{\ell} .
+  \]
+  For four independent uniform draws from four colors with one
+  forbidden color, check that the probability of at least two draws
+  of that color is \(67/256\).
+\end{problem}
+% End problem: E5DX
+
+\begin{leanremark}
+  The degree bound in Theorem~\ref{thm:matching} depends on
+  \(C_0\).  For comparison, \cite{OL} gives each vertex four
+  numbered positions
+  (\leansrc{OAI/NumberTheory/Transcendence/Tensor/Diagonal/Map.lean}{24}{\nolinkurl{Port}}).
+  In \leansrc{OAI/NumberTheory/Transcendence/Tensor/Diagonal/Map.lean}{31}{\nolinkurl{Map}}
+  an involution on pairs (vertex, position) pairs the used positions
+  and fixes the unused ones.  Neither declaration gives a matching
+  algorithm.
+\end{leanremark}
+
+\needspace{14\baselineskip}
+\section{Looking back}\label{sec:back}
+
+Recall sparse matching (Theorem~\ref{thm:matching}) and the joins
+(Lemma~\ref{lem:joins}).
+Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-reserve}
+  \emph{Reconstruct.}  Outline the proof of Theorem~\ref{thm:matching}.
+  Besides the degree bounds, what two properties suffice?
+  Explain the order of the choices of constants and why no search
+  for a suitable graph enters the linear time bound.
+\end{problem}
+% End problem: E5DZ
+
+\begin{problem}\label{pr:back-independent}
+  \emph{Vary it.}  With \(\ell\) inputs and \(\ell\) outputs,
+  choose one output independently and uniformly for each input.
+  Show that the first output has expected degree one, but for
+  every fixed positive integer \(D_0\) the probability of degree
+  exactly \(D_0\) tends to \(1/(\exp(1)D_0!)\) as \(\ell\to\infty\).
+  Can the probability that all degrees stay below a given constant
+  tend to one?
+\end{problem}
+% End problem: E5E2
+
+\needspace{35\baselineskip}
+\section*{Hints}
+
+\subsection*{\S\ref{sec:target}}
+\begin{description}
+\item[\ref{pr:greedy}] Compare the final unused set with each earlier one.
+\item[\ref{pr:one}] Count edges from both ends.
+\end{description}
+
+\subsection*{\S\ref{sec:sample}}
+\begin{description}
+\item[\ref{pr:sample}] Conditional probabilities within each segment.
+\item[\ref{pr:joins}] Complements and the union bound.
+\item[\ref{pr:outside}] The fraction of the output list to be missed.
+\end{description}
+
+\subsection*{\S\ref{sec:reserve}}
+\begin{description}
+\item[\ref{pr:few}] Enlarge the neighbor set.
+\item[\ref{pr:power}] Combine the two binomial bounds before estimating \(k'_0\).
+\item[\ref{pr:sum}] Two geometric series.
+\end{description}
+
+\subsection*{\S\ref{sec:time}}
+\begin{description}
+\item[\ref{pr:queue}] Decreasing counts.
+\item[\ref{pr:time}] Count scans per vertex and keep one flag per
+  input indicating whether it is marked and still unmatched.
+\end{description}
+
+\subsection*{\S\ref{sec:strings}}
+\begin{description}
+\item[\ref{pr:hits}] Factor the expectation using independence.
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-reserve}] Separate the outputs, choose the small fraction,
+  then count visits to the lists.
+\item[\ref{pr:back-independent}] Count the preimages of one output,
+  then take the limit with their number fixed.
+\end{description}
+
+\begin{thebibliography}{99}
+\bibitem[Euclidean]{Euclidean} OpenAI, \emph{Euclidean geometry in the asymptotic spectrum of tensors}, preprint, 24~November 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[OL]{OL} OpenAI, Lean formalization accompanying \emph{The extended Riemann hypothesis for Dedekind zeta functions}, \url{https://github.com/openai/math/tree/0a7d702/lean}.
+\bibitem[Tensor]{Tensor} OpenAI, \emph{Arithmetic tensor geometry}, preprint, repository edition of 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\end{thebibliography}

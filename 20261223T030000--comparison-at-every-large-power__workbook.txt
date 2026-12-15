@@ -1,0 +1,534 @@
+\newcommand{\leansrc}[3]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1\#L#2}{#3}}
+\newcommand{\leanfile}[2]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Mle}{\preceq_{\mathrm{M}}}
+\title{Comparison at every large power}
+
+\paragraph{Prerequisites.}
+Tensors over a set (Chapter~\ref{ts-chap}), spectral points
+(Definition~\ref{sc-def:spectrum}) and comparison in a semiring
+(Theorem~\ref{f14-thm:semiring}).  Write \(\lg:=\log_2\).
+In estimates as the power \(n\) grows, the tensors, the requested
+accuracy and the allowed rate of growth of the number of copies are
+fixed.  Constants may also depend on the maps and auxiliary
+parameters chosen before \(n\), including the block length.
+
+To construct a spectral space on the Euclidean plane over \(\Q\)
+(Theorem~\ref{f13-thm:rational}), Chapter~\ref{g2-chap} needs to
+extend a spectral point \(\chi_0\) on a finite set \(B\) of at least
+two points to a spectral point \(\psi\) on \(B\sqcup\{z\}\).
+We require \(\psi(\iota T)=\chi_0(T)\) for every \(B\)-tensor \(T\),
+where \(\iota\) pads by \(1\in\Q\) at \(z\).
+Both points must be monotone for dyadic comparison
+(Definition~\ref{f13-def:dyadic}).  For this extension we need to
+pass from inequalities at all such points to linear maps on powers
+of direct sums.  We prove that these inequalities imply the comparison
+itself \cite[Lemmas~5.2--5.3]{Tensor}.
+The difficulty is to obtain maps at \emph{every} sufficiently
+large power, with both a divisible error and a small error.
+
+\section{Composing two comparisons}\label{sec:compose}
+
+We first need a comparison independent of the chosen bases and
+representatives.  At power \(n\) and accuracy \(c\), each error entry
+must be a multiple of \(2^{cn}\) plus a number of absolute value at
+most \(2^{-cn}\).  Can we meet both requirements by increasing the
+accuracies before composing two approximations?
+
+Let \(B\) be finite with \(\lvert B\rvert\ge2\).  Pad \(B\)-tensors
+over \(\Q\) with \(1\in\Q\) at missing points.  A \emph{format}
+specifies at each \(x\in B\) a space \(E_x\) with basis
+\((e_{x,i})_{i\in I_x}\) indexed by a finite nonempty set \(I_x\).
+An \emph{array} in this format is a function
+\(T\colon\prod_{x\in B}I_x\to\Q\).  Its tensor is
+\(\sum_i T_i\bigotimes_{x\in B}e_{x,i_x}\), where \(T_i:=T(i)\)
+(Definitions~\ref{ts-def:xtensor} and~\ref{rf-def:array}).
+An array or matrix is \emph{integral} if its entries lie in \(\Z\).
+Write \(\|T\|\) for the largest absolute value of an entry.
+Write \(U\le V\) if \(U\) is a \emph{restriction} of \(V\),
+meaning that one linear map per point takes \(V\) to \(U\).
+Write \(UV,U^n\) for products and powers, with \(U^0:=1\), and
+\(U\oplus_B V,rV\) for direct sums and \(r\) direct copies,
+in separate blocks at every point
+(Definitions~\ref{ts-def:restriction}, \ref{ts-def:tensor-product}
+and~\ref{ts-def:directsum}).  Here \(1\) denotes the scalar unit.
+Tensor exponents and copy counts are positive integers unless zero is allowed
+explicitly.  Use product bases for products and summand bases for direct sums.
+For a finite set of factors with spaces
+\(E_{ix}\) at \(x\) in factor \(i\), use the regrouping by point
+\[
+  \bigotimes_i\Bigl(\bigotimes_{x\in B}E_{ix}\Bigr)
+  \longrightarrow\bigotimes_{x\in B}\Bigl(\bigotimes_i E_{ix}\Bigr).
+\]
+
+\begin{definition}[Recalled from Definitions~\ref{sc-def:spectrum}
+  and~\ref{f13-def:dyadic}]\label{def:test}
+  A \emph{spectral point} on \(B\) is a function \(\chi\) from rational
+  \(B\)-tensors to \(\R_{\ge0}\) preserving zero, unit, product and
+  direct sum on \(B\), monotone for \(\le\).
+
+  A rational number is \emph{dyadic} if it lies in \(\Z[1/2]\).
+  For \(h\ge0\) its \emph{height} is at most \(h\) if its absolute
+  value and reduced denominator are at most \(2^h\).
+  An array or matrix is \emph{dyadic} if every entry is dyadic.
+
+  For dyadic arrays \(U,V\) with local spaces \(U_x,V_x\),
+  respectively, write \(U\Mle V\) if the following \emph{test}
+  succeeds \cite[Definition~5.1]{Tensor}.
+  For every integer \emph{accuracy} \(c\ge1\) and real \emph{rate}
+  \(\epsilon>0\) there are \(C>0\) and an integer \(n_0\ge1\) such
+  that for each integer \(n\ge n_0\) there are an integer \(r\ge1\),
+  linear maps with dyadic matrices
+  \[
+    A_x\colon\bigoplus_{\ell=1}^r V_x^{\otimes n}
+    \longrightarrow U_x^{\otimes n}\qquad(x\in B)
+  \]
+  and rational arrays \(P_n,G_n,L_n\) in the format of \(U^n\)
+  such that the following conditions hold.  The copy count satisfies
+  \(r\le2^{\epsilon n}\) and each map entry has height at most \(Cn\).
+  We have \(P_n=(\bigotimes_{x\in B}A_x)(rV^n)\) and
+  \begin{equation}\label{eq:test}
+    U^n=P_n+G_n+L_n,\qquad
+    (G_n)_i\in2^{cn}\Z\ \text{for every }i,\qquad
+    \|L_n\|\le2^{-cn}.
+  \end{equation}
+  A spectral point \(\chi\) is \emph{modular} if
+  \(U\Mle V\) implies \(\chi(U)\le\chi(V)\) for all dyadic
+  \(B\)-arrays \(U,V\) \cite[\S5.1, after Lemma~5.2]{Tensor}.
+\end{definition}
+
+\begin{example}\label{eg:third}
+  On two points take the one-entry matrices \(U:=(1), V:=(3)\).
+  The multiplier \(3^{-n}\) at one point gives equality but is not
+  dyadic.  Rounding to the nearest multiple of \(2^{-(c+2)n}\)
+  gives height at most \((c+2)n\), \(G_n=0\) and
+  \(\|L_n\|\le 3^n2^{-(c+2)n}\le2^{-cn}\).
+  For \(c=n=1\) the rounded multiplier is \(3/8\) and the error is \(-1/8\).
+\end{example}
+
+For dyadic \(B\)-arrays \(U,V\) we aim to prove
+\begin{equation}\label{eq:goal}
+  U\Mle V\quad\Longleftrightarrow\quad
+  \chi(U)\le\chi(V)\quad\text{for every modular point }\chi .
+\end{equation}
+
+\begin{problem}\label{pr:round}
+  Suppose \(U\le V\) for dyadic arrays.  Choose rational local maps
+  witnessing \(U\le V\).  Take their \(n\)-th tensor powers
+  and round the entries to multiples of
+  \(2^{-kn}\) for an integer \(k\ge1\).  Show that each output
+  entry changes by at most \(2^{(a-k)n}\) for some \(a\) independent
+  of \(k,n\).  Deduce \(U\Mle V\).
+\end{problem}
+% End problem: E4NT
+
+Suppose \(U\Mle V\).  Fix \(c,\epsilon\) and choose a family of tests
+at \(c+1,\epsilon/2\) with a common \(C\) for all sufficiently large
+\(n\).  Write \(r_n\) for the number of copies at power \(n\).
+For arrays \(T\) in the format of \(V^n\), write \(F_n(T)\) for
+the image of \(r_nT\) by the test maps, so \(P_n=F_n(V^n)\).
+
+\begin{problem}\label{pr:outer}
+  Write \(d\) for the number of entries of \(V\).  Show that each
+  coordinate of \(F_n(T)\) is a sum of at most \(r_nd^n\) terms, each
+  an entry of \(T\) times a product of \(\lvert B\rvert\) map entries.
+  Find an integer \(a\ge1\), independent of \(n\), with
+  \[
+    \|F_n(T)\|\le2^{an}\|T\|,\qquad
+    2^{an}F_n(T)\ \text{integral whenever }T\text{ is integral}.
+  \]
+\end{problem}
+% End problem: E4NU
+
+\begin{problem}\label{pr:compose}
+  If \(V\Mle Z\), substitute the approximation at \(c+1+a,\epsilon/2\)
+  into \(F_n(V^n)\), with \(a\) as in Problem~\ref{pr:outer}.
+  Prove that the composite uses at most
+  \(2^{\epsilon n}\) copies of \(Z^n\), that its map entries have
+  height \(O(n)\) and that both bounds in \eqref{eq:test} hold.
+  Deduce \(U\Mle Z\).
+\end{problem}
+% End problem: E4NV
+
+Two tensors are \emph{mutual restrictions} if each is a restriction
+of the other (Definition~\ref{sc-def:classes}).  Write \(T\) also
+for its class under mutual restriction.  For rational tensors define
+\(U\Mle V\) by testing integral representatives of their classes.
+An integral array is \emph{primitive} if its entries have greatest
+common divisor one.
+
+\begin{example}\label{eg:primitive}
+  The matrix \(\operatorname{diag}(2,3)\) is primitive.
+\end{example}
+
+\begin{problem}\label{pr:represent}
+  Show that every rational tensor has an integral representative
+  under mutual restriction, primitive if nonzero.  Prove that
+  testing any dyadic representatives gives the same relation
+  \(\Mle\) on classes.  Deduce that monotonicity on integral arrays
+  suffices for modularity of a spectral point.
+\end{problem}
+% End problem: E4NW
+
+\section{Grouping points and comparing ranks}\label{sec:rank}
+
+Comparison in a semiring requires the usual order on sums of units.
+If \(U\Mle V\), can grouping the points into two nonempty sets
+give a matrix for \(U\) of larger rank than that for \(V\)?
+
+Tests always use specified dyadic representatives.
+For \(f:B\to B'\) with \(B'\) finite, form \(f_*U\) by regrouping
+the spaces \(E_x\) of \(U\) along the fibers,
+\(\bigotimes_{x\in B}E_x\to
+\bigotimes_{y\in f(B)}(\bigotimes_{f(x)=y}E_x)\),
+then pad to \(B'\) (Definition~\ref{ts-def:pushforward}).
+Tensoring the witnessing maps in each fiber preserves restrictions
+(Problem~\ref{ts-pr:pushforward-maps}), so \(f_*\) acts on classes.
+On a singleton take \(\Mle\) to mean ordinary restriction.
+
+\begin{problem}\label{pr:group}
+  Suppose \(U\Mle V\).  For \(\lvert f(B)\rvert\ge2\), prove
+  \(f_*U\Mle f_*V\).  Given a test at power \(n\) with \(r\) copies,
+  construct for each nonempty fiber \(D\) a linear injection
+  \[
+    \bigoplus_{\ell=1}^r\Bigl(\bigotimes_{x\in D}V_x\Bigr)^{\otimes n}
+    \longrightarrow
+    \bigotimes_{x\in D}\Bigl(\bigoplus_{\ell=1}^r V_x^{\otimes n}\Bigr)
+  \]
+  whose image is the sum of the blocks with equal copy indices.
+  Regroup the outputs by position, supply the maps at missing
+  points and check the heights and both errors.
+\end{problem}
+% End problem: E4NY
+
+\begin{problem}\label{pr:zero}
+  Show that \(U\Mle0\) implies \(U=0\) by testing the unit
+  against zero if \(U\ne0\).  Deduce the assertion of
+  Problem~\ref{pr:group} for a constant map, with or without padding.
+\end{problem}
+% End problem: E4NZ
+
+A \emph{cut} is a partition \(B=B_1\sqcup B_2\) into nonempty parts.
+The \emph{flattening} of \(T\) across this cut has entry
+\(T_{(i_{B_1},i_{B_2})}\) in row \(i_{B_1}\), column \(i_{B_2}\),
+where \(i_D:=(i_x)_{x\in D}\) in the padded bases.
+Exchanging the sides transposes the matrix.
+The \emph{cut rank} of \(T\) is its rank over \(\Q\).
+Write \(I_r\) for the identity matrix of size \(r\).
+
+\begin{example}\label{eg:cut}
+  On two points the direct sum of two units has matrix \(I_2\)
+  in the summand bases and cut rank two.
+\end{example}
+
+We recall Lemma~\ref{f15-lem:cut} \cite[\S3.1]{Tensor},
+Problem~\ref{gt-pr:matrix-normal-form} and
+Problems~\ref{f15-pr:odd}--\ref{f15-pr:small} \cite[Lemma~5.2]{Tensor}.
+
+\begin{lemma}\label{lem:rank}
+  For every cut of \(B\), the rank over \(\Q\) of the flattening
+  is a spectral point.  On two points a matrix of rank \(r>0\)
+  and \(I_r\) are mutual restrictions.  For integers \(r,s\ge1\),
+  \[
+    I_r\Mle I_s\quad\Longrightarrow\quad r\le s .
+  \]
+\end{lemma}
+
+\begin{problem}\label{pr:cut}
+  Prove that every cut rank is modular, including the case of
+  rank zero.  For integers
+  \(r,s\ge0\), viewed as direct sums of units with empty sum zero,
+  deduce \(r\Mle s\) if and only if \(r\le s\).
+\end{problem}
+% End problem: E4P3
+
+\section{Direct sums}\label{sec:sum}
+
+To apply comparison in a semiring we must show that for rational
+\(B\)-tensors \(U,V,Z\) with \(U\Mle V\),
+\[
+  UZ\Mle VZ,\qquad U\oplus_B Z\Mle V\oplus_B Z .
+\]
+How can we approximate all \(2^n\) blocks of \((U\oplus_B Z)^n\)
+from at most \(2^{\epsilon n}\) copies of \((V\oplus_B Z)^n\)
+even when \(0<\epsilon<1\)?
+
+Tensoring local maps with identities or taking their direct sums
+with identities preserves mutual restriction
+(Problem~\ref{sc-pr:semiring}).  If \(V=0\), then \(U=0\) by
+Problem~\ref{pr:zero}, so both comparisons follow by mutual
+restriction.  For the rest of this section take \(V\ne0\) primitive
+and \(U,Z\) integral by Problem~\ref{pr:represent}.
+Fix \(c,\epsilon\) and an integer \(k\ge0\) with \(\|Z\|\le2^k\).
+For local spaces \(E_i,F\) with \(i\) in a finite nonempty set \(I\),
+use the distributivity isomorphisms
+\[
+  \Bigl(\bigoplus_i E_i\Bigr)\otimes F\longrightarrow
+  \bigoplus_i(E_i\otimes F),\qquad
+  \Bigl(\bigoplus_i E_i\Bigr)^{\otimes n}\longrightarrow
+  \bigoplus_{w\in I^n}\bigotimes_{i=1}^n E_{w_i}.
+\]
+A \emph{word} is a tuple \(w=(w_1,\ldots,w_n)\in I^n\).
+For a direct sum raised to the \(n\)-th power,
+only entries with the same word at every point can be nonzero.
+For two summands take \(I:=\{1,2\}\) in summand order and write
+\(j:=\lvert\{i:w_i=1\}\rvert\).
+Use the permutations of factors
+\(\bigotimes_{i=1}^n E_{w_i}\to E_1^{\otimes j}\otimes E_2^{\otimes(n-j)}\)
+that move the \(j\) occurrences of \(1\) to the front in order,
+keeping the other factors in order.  Remove unit factors by
+\(E\otimes\Q\to E,\ v\otimes u\mapsto uv\), and similarly on the left.
+
+\begin{example}\label{eg:words}
+  In \((V\oplus_B Z)^3\) the disjoint blocks \(112,121,211\)
+  each give \(V^2 Z\) after this permutation.
+\end{example}
+
+\begin{problem}\label{pr:product}
+  Fix \(0<\rho\le1\) and an integer \(c'\) with \(c'\rho\ge c+k\).
+  For integers \(\rho n\le j\le n\) and \(0\le\ell\le n\),
+  tensor the test for \(U\Mle V\) at power \(j\), accuracy \(c'\)
+  and rate \(\epsilon\) with \(Z^{\ell}\).
+  For all sufficiently large \(n\) show that the result approximates
+  \(U^j Z^{\ell}\) from at most \(2^{\epsilon j}\) copies of
+  \(V^j Z^{\ell}\) with map entries of height \(O(n)\) and the errors of
+  \eqref{eq:test} at \(n\), simultaneously for all such \(j,\ell\).
+  Deduce \(UZ\Mle VZ\) by taking \(j=\ell=n\) and using the local
+  permutation \((E\otimes F)^{\otimes n}\to E^{\otimes n}\otimes F^{\otimes n}\)
+  grouping like factors.
+\end{problem}
+% End problem: E4P5
+
+For small \(j\) the test need not yet apply.  How can we obtain
+\(U\) exactly from a fixed number of direct copies of \(V\) by
+integral maps if no entry of \(V\) is \(1\)?
+
+\begin{example}\label{eg:bezout}
+  Take \(V:=\operatorname{diag}(2,3)\) as in Example~\ref{eg:primitive}.  One copy
+  cannot give \(I_2\) by integral maps since \(6\) would divide
+  the determinant.  Two suffice.  Use \((-1,1)V(1,1)^{\mathsf{T}}=1\)
+  on each copy, keeping the outputs in separate blocks.
+\end{example}
+
+\begin{problem}\label{pr:exact}
+  Show that \(\sum_i z_i V(i)=1\) for some integers \(z_i\), where
+  \(i\) runs over the indices of \(V\).  Use this identity to obtain
+  the unit from finitely many direct copies of \(V\) by integral maps.  Deduce
+  that for some integer \(a\ge1\) such maps take \(aV\) to \(U\).
+  Show that \(a^j\) copies of \(V^j\) give \(U^j\) exactly with
+  integral maps of height \(O(j)\) for \(j\ge1\).
+\end{problem}
+% End problem: E4P6
+
+\begin{problem}\label{pr:few}
+  With \(a\) from Problem~\ref{pr:exact}, choose \(0<\rho<1\)
+  with \(\rho\lg a<\epsilon\).
+  In each word with \(j<\rho n\) occurrences of \(1\), including
+  \(j=0\), obtain the corresponding word of \((U\oplus_B Z)^n\)
+  exactly from at most \(2^{\epsilon n}\) copies of the input word
+  by integral maps of height \(O(n)\).
+\end{problem}
+% End problem: E4P7
+
+\begin{problem}\label{pr:words}
+  Keep \(\rho\) from Problem~\ref{pr:few} and fix one integer \(c'\)
+  with \(c'\rho\ge c+k\).  For all sufficiently large \(n\) use
+  Problem~\ref{pr:product} with \(\ell=n-j\) for every word with
+  \(j\ge\rho n\) and Problem~\ref{pr:few} for the others.
+  Restore position order.  Show that the maximum of the copy counts
+  suffices for all words at once by constructing one block diagonal
+  map at each point.  Verify a common height bound \(O(n)\) and
+  both error bounds even at entries with different
+  words at different points.  Deduce \(U\oplus_B Z\Mle V\oplus_B Z\).
+\end{problem}
+% End problem: E4P8
+
+Problems~\ref{pr:round}--\ref{pr:words} give the order properties
+of \cite[Lemma~5.2]{Tensor}.
+\begin{theorem}\label{thm:order}
+  On rational \(B\)-tensors modulo mutual restriction, \(\Mle\)
+  is reflexive and transitive, contains restriction and is preserved
+  by product and direct sum on \(B\).  For every map \(f:B\to B'\)
+  to a finite set, \(U\Mle V\) implies \(f_*U\Mle f_*V\) after
+  padding to \(B'\).
+  Every cut rank is modular.
+\end{theorem}
+
+\section{Removing the extra copies}\label{sec:power}
+
+To prove \eqref{eq:goal} we first allow \(a_j\) direct copies of \(V^j\)
+in \(U^j\Mle a_jV^j\) for each \(j\ge1\).
+Why does \(\lg a_j=o(j)\) suffice to recover \eqref{eq:test} for
+every sufficiently large \(n\)?
+
+Recall Definition~\ref{f14-def:preorder} and Theorem~\ref{f14-thm:semiring}.
+
+\begin{lemma}\label{lem:semiring}
+  Let \(S\) be a commutative semiring with \(0,1\) and a reflexive,
+  transitive relation \(\preceq\) preserved by addition and multiplication.
+  Write \(m\) for the sum of \(m\ge0\) units.  Suppose
+  \[
+    \begin{gathered}
+      m\preceq n\iff m\le n\quad(m,n\in\Z_{\ge0}),\qquad
+      x\preceq x+y\quad(x,y\in S),\\
+      \forall x\ne0\quad\exists m\in\Z_{\ge1}\quad 1\preceq x\preceq m .
+    \end{gathered}
+  \]
+  The space of monotone homomorphisms \(\chi:S\to\R_{\ge0}\)
+  preserving \(0,1\) is nonempty and compact for pointwise convergence.
+  For \(x,y\ne0\), if \(\chi(x)\le\chi(y)\) for all these maps,
+  there are positive integers \(a_j\) with
+  \[
+    x^j\preceq a_j y^j\quad(j\ge1),\qquad \lg a_j=o(j).
+  \]
+\end{lemma}
+
+Recall Lemma~\ref{f14-lem:spectrum} \cite[\S3.1]{Tensor}.
+
+\begin{lemma}\label{lem:classes}
+  Rational \(B\)-tensors modulo mutual restriction form a commutative
+  semiring under direct sum on \(B\) and product.  For any nonzero
+  representative \(T\) write \(d_x\) for its dimension at \(x\)
+  after padding.  Then
+  \[
+    1\le T\le\prod_{x\in B}d_x ,
+  \]
+  where the upper bound is a sum of units, one per product basis coefficient.
+\end{lemma}
+
+\begin{problem}\label{pr:apply}
+  Check the hypotheses of Lemma~\ref{lem:semiring} for \(\Mle\)
+  and identify the monotone semiring homomorphisms to \(\R_{\ge0}\)
+  preserving \(0,1\) with the modular points, using pointwise
+  convergence on both sides.  Deduce nonemptiness and compactness.
+  Under the right side of \eqref{eq:goal} for nonzero \(U,V\),
+  obtain \(U^j\Mle a_j V^j\) with
+  \(\lg a_j=o(j)\).
+\end{problem}
+% End problem: E4PD
+
+For these nonzero classes choose \(U\) integral and \(V\) primitive
+(Problem~\ref{pr:represent}).
+Fix \(c,\epsilon\).  Choose \(j\) with \(\lg a_j<\epsilon j/3\).
+Write \(n=jt+r\) with \(0\le r<j\).  At each point use concatenation
+\((E^{\otimes j})^{\otimes t}\otimes E^{\otimes r}\to E^{\otimes n}\),
+also for \(r=0\).  This permutes the basis and preserves heights.
+
+\begin{problem}\label{pr:expand}
+  Apply the test for \(U^j\Mle a_jV^j\) at power \(t\), accuracy
+  \((c+1)j\) and rate \(\epsilon j/3\).  Expand the direct sums
+  to obtain an approximation to \(U^{jt}\) from at most
+  \(2^{\epsilon jt/3}a_j^t\le2^{2\epsilon jt/3}\) copies of
+  \(V^{jt}\).  Check that all map entries have height \(O(n)\).
+\end{problem}
+% End problem: E4PE
+
+\begin{problem}\label{pr:remainder}
+  Tensor the approximation of Problem~\ref{pr:expand} with \(U^r\),
+  using Problem~\ref{pr:exact} for \(r>0\).  Prove that
+  the copy count is at most \(2^{\epsilon n}\) for all large \(n\).
+  Show that eventually \((c+1)jt-cn=jt-cr\ge0\) and
+  \(2^{jt-cr}\ge\max(1,\|U\|)^r\).  Use these bounds for
+  divisibility and the size of \(L_n\), respectively.
+  Check the heights and complete \eqref{eq:goal}, including zero cases.
+\end{problem}
+% End problem: E4PF
+
+Problems~\ref{pr:apply}--\ref{pr:remainder} prove the comparison
+of \cite[Lemma~5.3]{Tensor}.
+\begin{theorem}\label{thm:comparison}
+  On every finite \(B\) with \(\lvert B\rvert\ge2\), the modular points
+  form a nonempty compact space for pointwise convergence.
+  For all rational \(B\)-tensors \(U,V\),
+  \[
+    U\Mle V\quad\Longleftrightarrow\quad
+    \chi(U)\le\chi(V)\quad\text{for every modular point }\chi .
+  \]
+\end{theorem}
+
+\begin{leanremark}
+  In \cite{OL}, for tensor objects \(x,y\) on a set \(S\) over
+  a field \(K\),
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/TensorRate/Modular.lean}{24}{\nolinkurl{BelowMod}}
+  compares \(x,y\) by applying
+  \leansrc{OAI/NumberTheory/Transcendence/Schanuel/TensorPrice/Basic.lean}{63}{\nolinkurl{AsymptoticOrder}}
+  to \(\{x\},\{y\}\).
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/TensorRate/Modular.lean}{26}{\nolinkurl{Point.Modular}}
+  requires monotonicity for this relation.  For finite \(S\) with at
+  least two elements, the analogue of the equivalence in
+  Theorem~\ref{thm:comparison} is the assumption
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/TensorRate/Modular.lean}{58}{\nolinkurl{ModularLaws.comparison}}
+  in the class
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/TensorRate/Modular.lean}{41}{\nolinkurl{ModularLaws}}.
+  We make no identification of that order with \eqref{eq:test}.
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall the order properties (Theorem~\ref{thm:order}) and spectral
+comparison (Theorem~\ref{thm:comparison}).
+Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-dyadic-sum}
+  \emph{Reconstruct.}  Outline why \(U\Mle V\) implies
+  \(U\oplus_B Z\Mle V\oplus_B Z\).  You may look up
+  Definition~\ref{def:test} and, after treating \(V=0\), assume
+  \(U,Z\) integral and \(V\) primitive.  Where does the entrywise
+  bound on \(L_n\) avoid a factor counting words?
+\end{problem}
+% End problem: E4PJ
+
+\begin{problem}\label{pr:back-denominators}
+  \emph{Vary it.}  Allow rational map entries with the same bounds
+  on size and reduced denominator.  For integers \(n\ge1\) order
+  the standard tensor basis of \((\Q^5)^{\otimes n}\) lexicographically.
+  On two points use the row \((1/i)_{1\le i\le2m+1}\), \(m:=2^n\),
+  padded with zeros to length \(5^n\), at one point and the identity
+  on the padded unit at the other.  The row takes \(e_1^{\otimes n}\)
+  to \(1\) for the first basis vector \(e_1\) of \(\Q^5\).
+  Show that every positive common denominator
+  is at least \(4^m\).  Which estimate in the proof of transitivity
+  fails for these maps?
+\end{problem}
+% End problem: E4PK
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:compose}}
+\begin{description}
+\item[\ref{pr:round}] Telescope each product one point at a time.
+\item[\ref{pr:compose}] Direct sum of the inner maps, then matrix multiplication.
+\end{description}
+
+\subsection*{\S\ref{sec:rank}}
+\begin{description}
+\item[\ref{pr:group}] Equal copy indices and the row of ones.
+\end{description}
+
+\subsection*{\S\ref{sec:sum}}
+\begin{description}
+\item[\ref{pr:exact}] Take remainders modulo the least positive value
+  of the sum.  Use coordinate covectors and the product basis.
+\item[\ref{pr:words}] Exchange the copy and word sums by a basis
+  permutation and use coordinate projections.
+\end{description}
+
+\subsection*{\S\ref{sec:power}}
+\begin{description}
+\item[\ref{pr:remainder}] Take maxima over the possible remainders.
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-dyadic-sum}] Count first-summand positions,
+  then compare the blocks entry by entry.
+\item[\ref{pr:back-denominators}] Integrate \(x^m(1-x)^m\) on the unit interval,
+  then compare the expansion with the maximum of the integrand.
+\end{description}
+
+\begin{thebibliography}{Tensor}
+\bibitem[Tensor]{Tensor} OpenAI, \emph{Arithmetic tensor geometry}, preprint, 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[OL]{OL} OpenAI, Lean formalization accompanying \emph{The extended Riemann hypothesis for Dedekind zeta functions}, \url{https://github.com/openai/math/tree/0a7d702/lean}.
+\end{thebibliography}

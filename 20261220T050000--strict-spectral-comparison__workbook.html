@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net 'sha256-3skhaJz2nqgbShWRwsWS+ltl9pDpI350gpNfjknxuuI=' 'sha256-SWqq7c/0t8y02frFA6flu/CIa6gBwuzjuyw2ZfHFKZY=' 'sha256-gQ3dwY3Sva6mUAsb8wGs8YnWmjfZRFnhJGWbdB3dg+M=' 'sha256-kP9DDJY0YzN2VDZMxY/2eXFMzPAiy/STzAKQZ7MwIgI='; connect-src 'self' https://api.anthropic.com https://api.openai.com; style-src 'self' 'unsafe-inline'; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src https://giscus.app">
+<meta name="color-scheme" content="light dark">
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Strict spectral comparison</title>
+  <link rel="stylesheet" href="tex.css">
+<style>
+      .my-links-container {
+        position: absolute;
+        top: 0;
+        right: 0;
+        padding-right: 20px;
+        padding-top: 10px;
+      }
+      .my-link {
+        margin-left: 10px;
+      }
+      .my-links-container-2 { /* new CSS class for the second row */
+        position: absolute;
+        top: 40px; /* adjust this value based on the height of your links */
+        right: 0;
+        padding-right: 20px;
+      }
+      .my-link-2 {
+        margin-left: 10px;
+      }
+
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <script>window.MathJax = {tex: {macros: {"leansrc":["\\href{https://github.com/openai/math/blob/0a7d702/lean/#1\\#L#2}{#3}",3],"leanfile":["\\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}",2],"Q":"\\mathbb{Q}","R":"\\mathbb{R}","GHZ":"\\mathrm{GHZ}","alg":"\\mathcal{D}","cone":"\\mathcal{C}"}}};</script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml-full.js" integrity="sha384-NR8saakDju74wZ6sprPPhEoWbaP3iVtXVJH12mRSiaIgxMdi33mOQj8bnF2WxzY3" crossorigin="anonymous"></script>
+<meta name="tex-site:source" content="20261220T050000--strict-spectral-comparison__workbook.tex">
+<style>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+.proof .toggle-proof { cursor: pointer; }
+.proof.folded > :not(:first-child),
+.proof.folded > p:first-child > .proof-rest { display: none; }
+.proof.folded .toggle-proof::after { content: " (...)"; }
+</style>
+<script src="leanremark.js" defer></script>
+<meta name="workbook-chapter" content="59">
+<meta name="tex-site:chapter" content="59">
+<script type="application/json" id="tex-site-config">{"site":{"id":"erh-workbook","title":"ERH via exercises"},"modules":{"chapters":{"book":{"output":"erh-via-exercises.pdf","frontLinks":[],"siteUrl":"https://ultronozm.github.io/erh-workbook/","linkPrefix":" · "}},"comments":{"transport":"iframe","repo":"ultronozm/erh-workbook","repoId":"R_kgDOWSNxAA","category":"Announcements","categoryId":"DIC_kwDOWSNxAM4DNeLF","mapping":"pathname","strict":"0","reactionsEnabled":"1","emitMetadata":"0","inputPosition":"bottom","theme":"preferred_color_scheme","lang":"en"},"exercises":{"documents":["*__workbook.tex"],"environments":["problem"],"readingCards":{"exclude":["*--overview__workbook.tex"]},"hints":{"exclude":["*--overview__workbook.tex"]},"feedback":{"providers":["anthropic","openai"],"preamble":"ERH via exercises teaches OpenAI's proof of the extended Riemann hypothesis for Dedekind zeta functions. The reader is working through the exercises.","instruction":"Act as a referee for this solution, reading as a research mathematician reads a colleague's proof. Standard facts, and results that the reader cites by name or by formula, may be used without proof; do not ask for routine details that a competent reader supplies at once. First say in one line whether the argument is correct, correct with a gap, or wrong. If there is a genuine error, or a gap that is not routine to fill, identify the first one: quote the step, say what is missing, and, if it helps, give a one-line hint. Do not write out the proof or the computation. Mention minor points only if they are actual mistakes, at most two, one line each. Do not restate the solution, do not praise, do not pad; the review is at most about 120 words. If the solution is correct, say so in one line and stop. Write mathematics in standard LaTeX, expanding the sheet's own macros (for example \\mathbb{Q} for \\Q)."},"indexLinks":"chapters","reviewLabels":["pr:back-*"],"reviewName":"Looking back","shared":{"repo":"ultronozm/erh-workbook","repoId":"R_kgDOWSNxAA","category":"Solutions","categoryId":"DIC_kwDOWSNxAM4DNeca"}},"reference-previews":{"documents":["*__workbook.tex"]},"stable-tags":{"registry":"tags.tsv","firstTag":"E222","environments":["problem","theorem","proposition","lemma","definition"],"introductionFile":"tags-introduction.html.inc","listModules":["reference-previews"],"stylesheet":"site-theme.css"}}}</script>
+<link rel="stylesheet" href="tex-site/comments/comments.css">
+<script src="tex-site/comments/comments.js" defer></script>
+<link rel="stylesheet" href="tex-site/exercises/exercises.css">
+<script src="tex-site/exercises/exercises.js" defer></script>
+<link rel="stylesheet" href="tex-site/reference-previews/reference-preview.css">
+<script src="tex-site/reference-previews/reference-preview.js" defer></script>
+<link rel="stylesheet" href="tex-site/stable-tags/stable-tags.css">
+<link rel="alternate" type="text/plain" href="20261220T050000--strict-spectral-comparison__workbook.txt">
+<link rel="stylesheet" href="site-theme.css">
+<link rel="stylesheet" href="tex-site/search/backlinks.css" data-tex-site-backlinks>
+</head>
+<body>
+    <div class="my-links-container">
+2026-12-15 03:26:24
+      <a href="20261220T050000--strict-spectral-comparison__workbook.tex" class="my-link">tex</a>
+      <a href="20261220T050000--strict-spectral-comparison__workbook.pdf" class="my-link">pdf</a>
+      <a href="https://github.com/ultronozm/erh-workbook/commits/main/20261220T050000--strict-spectral-comparison__workbook.tex" class="my-link">history</a>
+
+      <a href="." class="my-link">home</a>
+    </div>
+<header id="title-block-header">
+<h1 class="title" data-workbook-navigation>Strict spectral comparison <a class="stable-tag" href="tag/E3SF.html" title="Stable tag: cite as Tag E3SF">Tag E3SF</a></h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#sec:target" id="toc-sec:target">§59.1. Comparing powers</a></li>
+<li><a href="#sec:cone" id="toc-sec:cone">§59.2. Differences of tensors</a></li>
+<li><a href="#sec:states" id="toc-sec:states">§59.3. Separating a difference</a></li>
+<li><a href="#sec:extreme" id="toc-sec:extreme">§59.4. Multiplicativity</a></li>
+<li><a href="#sec:powers" id="toc-sec:powers">§59.5. One bound for all powers</a></li>
+<li><a href="#sec:back" id="toc-sec:back">§59.6. Looking back</a></li>
+<li><a href="#hints" id="toc-hints">Hints</a>
+<ul>
+<li><a href="#sectarget" id="toc-sectarget">§59.1</a></li>
+<li><a href="#seccone" id="toc-seccone">§59.2</a></li>
+<li><a href="#secstates" id="toc-secstates">§59.3</a></li>
+<li><a href="#secextreme" id="toc-secextreme">§59.4</a></li>
+<li><a href="#secpowers" id="toc-secpowers">§59.5</a></li>
+<li><a href="#secback" id="toc-secback">§59.6</a></li>
+</ul></li>
+</ul>
+</nav>
+<p><span id="chap" data-label="chap"></span></p>
+<h4 id="prerequisites." data-workbook-navigation>Prerequisites.</h4>
+<p>Tensors over a set (Chapter <a href="20261215T015000--tensors-over-a-set__workbook.html#chap" data-reference-type="ref" data-reference="ts-chap">2</a>), elementary linear algebra and compactness in the product topology <span class="citation" data-cites="Mu">[<a href="#ref-Mu">Mu</a>, §§19, 26–27, 37]</span>. From Chapter <a href="20261220T030000--copying-a-common-label__workbook.html#chap" data-reference-type="ref" data-reference="cl-chap">57</a> we need only compactness of the spectrum and matrix ranks across partitions as spectral points.</p>
+<h1 id="sec:target">§59.1. Comparing powers <a class="stable-tag" href="tag/E3SG.html" title="Stable tag: cite as Tag E3SG">Tag E3SG</a></h1>
+<p>Let <span class="math inline">\(k\)</span> be a field. Parts III–V use Theorem <a href="20261220T030000--copying-a-common-label__workbook.html#thm:copy" data-reference-type="ref" data-reference="cl-thm:copy">57.4.1</a> <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Lemma 6.1]</span> to bound the increase in a geometric tensor functional <span class="math inline">\(p\)</span> over <span class="math inline">\(k\)</span> when copying a signal <span class="math inline">\(f\colon E\to A\)</span> between finite sets. In a centered label tensor the summand indexed by <span class="math inline">\(\omega\in E\)</span> acquires the factor <span class="math inline">\(e_{f(\omega)}\in k^A\)</span> at each destination (Definitions <a href="20261215T020000--geometric-tensor-functionals__workbook.html#def:gtf" data-reference-type="ref" data-reference="gt-def:gtf">3.1.1</a> and <a href="20261215T030000--the-excess-per-output__workbook.html#def:label-copying" data-reference-type="ref" data-reference="ex-def:label-copying">4.1.3</a>). For <span class="math inline">\(\lvert A\rvert&gt;1\)</span> and at least two points the interpolation grids in Section <a href="20261220T030000--copying-a-common-label__workbook.html#sec:grid" data-reference-type="ref" data-reference="cl-sec:grid">57.4</a> grow with the tensor power. Over finite <span class="math inline">\(k\)</span> the proof therefore passes to the algebraic closure, extending the spectral point of Problem <a href="20261220T030000--copying-a-common-label__workbook.html#pr:plane" data-reference-type="ref" data-reference="cl-pr:plane">57.2.4</a> to preserve the values of <span class="math inline">\(p\)</span> on the original tensors.</p>
+<p>Let <span class="math inline">\(B\)</span> be a finite set with <span class="math inline">\(\lvert B\rvert\ge2\)</span>. Pad each <span class="math inline">\(B\)</span>-tensor over <span class="math inline">\(k\)</span> to <span class="math inline">\(B\)</span> by adjoining the unit at each missing point. Let <span class="math inline">\(T,U,V\)</span> range over all such tensors. Write <span class="math inline">\(U\le V\)</span> if one linear map at each point takes <span class="math inline">\(V\)</span> to <span class="math inline">\(U\)</span> (Definitions <a href="20261215T015000--tensors-over-a-set__workbook.html#def:xtensor" data-reference-type="ref" data-reference="ts-def:xtensor">2.1.1</a> and <a href="20261215T015000--tensors-over-a-set__workbook.html#def:restriction" data-reference-type="ref" data-reference="ts-def:restriction">2.1.2</a>). For integers <span class="math inline">\(j\ge0\)</span>, <span class="math inline">\(C\ge1\)</span> write <span class="math inline">\(U^j:=U^{\otimes j}\)</span> for the power regrouped by point (<span class="math inline">\(U^0:=1\)</span>) and <span class="math inline">\(C V\)</span> for the direct sum of <span class="math inline">\(C\)</span> copies of <span class="math inline">\(V\)</span> on <span class="math inline">\(B\)</span>. The direct sum <span class="math inline">\(\oplus_B\)</span> uses separate blocks at every point (Definitions <a href="20261215T015000--tensors-over-a-set__workbook.html#def:tensor-product" data-reference-type="ref" data-reference="ts-def:tensor-product">2.1.3</a> and <a href="20261215T015000--tensors-over-a-set__workbook.html#def:directsum" data-reference-type="ref" data-reference="ts-def:directsum">2.1.6</a>).</p>
+<div id="def:spectrum" class="definition" data-tex-kind="definition" data-tex-number="59.1.1"><a class="stable-tag" href="tag/E3SH.html" title="Stable tag: cite as Tag E3SH">Tag E3SH</a>
+<p><strong>Definition 59.1.1</strong> (Recalled from Definition <a href="20261220T030000--copying-a-common-label__workbook.html#def:spectrum" data-reference-type="ref" data-reference="cl-def:spectrum">57.2.1</a>). A <em>spectral point</em> on <span class="math inline">\(B\)</span> over <span class="math inline">\(k\)</span> is a function <span class="math inline">\(\chi\)</span> from <span class="math inline">\(B\)</span>-tensors over <span class="math inline">\(k\)</span> to <span class="math inline">\(\mathbb{R}_{\ge0}\)</span> such that the following conditions hold for all <span class="math inline">\(U,V\)</span>: <span class="math display">\[\begin{gathered}
+      \chi(0)=0,\quad\chi(1)=1,\quad
+      U\le V\ \Longrightarrow\ \chi(U)\le\chi(V),\\
+      \chi(U\otimes V)=\chi(U)\chi(V),\qquad
+      \chi(U\oplus_B V)=\chi(U)+\chi(V).
+    \end{gathered}\]</span> The <em>spectrum</em> <span class="math inline">\(X_B(k)\)</span> consists of these points with the topology of pointwise convergence on all arrays in <span class="math inline">\(\bigotimes_{x\in B}k^{n_x}\)</span>, <span class="math inline">\(n_x\ge1\)</span> arbitrary integers <span class="citation" data-cites="Euclidean">[<a href="#ref-Euclidean">Euclidean</a>, §2.1]</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261222T140000--from-spectral-inequalities-to-maps-on-blocks__workbook.html">Chapter 86</a>; <a href="20261223T030000--comparison-at-every-large-power__workbook.html">Chapter 90</a>: <a href="20261223T030000--comparison-at-every-large-power__workbook.html#def:test">Definition 90.1.1</a></div><!-- used-in:end -->
+</div>
+<p>Changes of basis give restrictions both ways, hence preserve <span class="math inline">\(\chi\)</span>. For <span class="math inline">\(T\ne0\)</span>, extracting a nonzero entry and rescaling gives <span class="math inline">\(1\le T\)</span>, so <span class="math inline">\(\chi(T)\ge1\)</span>.</p>
+<p>For a field extension <span class="math inline">\(k\subseteq k&#39;\)</span> and <span class="math inline">\(\chi\in X_B(k)\)</span>, Theorem <a href="20261220T040000--changing-the-field__workbook.html#thm:extension" data-reference-type="ref" data-reference="cf-thm:extension">58.2.2</a> gives <span class="math inline">\(\chi&#39;\in X_B(k&#39;)\)</span> with <span class="math inline">\(\chi&#39;(T_{k&#39;})=\chi(T)\)</span> for every <span class="math inline">\(T\)</span> (Definition <a href="20261215T015000--tensors-over-a-set__workbook.html#def:base-change" data-reference-type="ref" data-reference="ts-def:base-change">2.1.7</a>). The proof in Section <a href="20261220T040000--changing-the-field__workbook.html#sec:descent" data-reference-type="ref" data-reference="cf-sec:descent">58.2</a> needs a partial converse to monotonicity over <span class="math inline">\(k&#39;\)</span>. For <span class="math inline">\(U,V\ne0\)</span> over any field <span class="math inline">\(k\)</span>, does the following implication hold <span class="citation" data-cites="Euclidean">[<a href="#ref-Euclidean">Euclidean</a>, Lemma 2.2]</span>? <span class="math display">\[\chi(U)&lt;\chi(V)\ \text{for all }\chi\in X_B(k)
+  \quad\Longrightarrow\quad
+  \exists\, C\in\mathbb{Z}_{\ge1}\quad
+  \forall\, j\in\mathbb{Z}_{\ge1},\quad U^j\le C V^j .\]</span> For the construction in Part V, Part VIII uses this implication to obtain the restrictions in the second hypothesis of <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Lemma 16.3]</span>.</p>
+<div id="eg:matrices" class="example" data-tex-kind="example" data-tex-number="59.1.1">
+<p><strong>Example 59.1.1</strong>. On <span class="math inline">\(B:=\{1,2\}\)</span> take the identity matrices <span class="math inline">\(U:=I_2\)</span>, <span class="math inline">\(V:=I_3\)</span>. For each integer <span class="math inline">\(r\ge1\)</span> the local isomorphisms <span class="math inline">\(\bigoplus_{i=1}^r k\to k^r\)</span> taking the <span class="math inline">\(i\)</span>th unit to <span class="math inline">\(e_i\)</span> send the sum of <span class="math inline">\(r\)</span> units to <span class="math inline">\(I_r\)</span>. Thus <span class="math inline">\(\chi(U)=2&lt;3=\chi(V)\)</span> for every spectral point <span class="math inline">\(\chi\)</span>. For <span class="math inline">\(C=1\)</span> keep the rows and columns of <span class="math inline">\(V^j\)</span> indexed by words on <span class="math inline">\(\{1,2\}\)</span>.</p>
+</div>
+<p>Why ask for the same <span class="math inline">\(C\)</span> at every power?</p>
+<div id="pr:necessary" class="problem" data-tex-kind="problem" data-tex-number="59.1.1" data-progress-ids="[&quot;E3SJ&quot;,&quot;20261220T050000--strict-spectral-comparison__workbook.tex#pr:necessary&quot;]"><a class="stable-tag" href="tag/E3SJ.html" title="Stable tag: cite as Tag E3SJ">Tag E3SJ</a>
+<p><strong>Problem 59.1.1</strong>. For arbitrary <span class="math inline">\(U,V\)</span>, show that <span class="math inline">\(U^j\le C V^j\)</span> for all <span class="math inline">\(j\ge1\)</span> with one <span class="math inline">\(C\)</span> implies <span class="math inline">\(\chi(U)\le\chi(V)\)</span> for every spectral point. Reversing Example <a href="#eg:matrices" data-reference-type="ref" data-reference="eg:matrices">59.1.1</a>, prove for each <span class="math inline">\(j\ge1\)</span> that <span class="math inline">\(I_3^{\otimes j}\le C_j I_2^{\otimes j}\)</span> precisely for integers <span class="math inline">\(C_j\ge(3/2)^j\)</span>. For <span class="math inline">\(j=3\)</span> the least such integer is <span class="math inline">\(4\)</span>.</p>
+</div>
+<h1 id="sec:cone">§59.2. Differences of tensors <a class="stable-tag" href="tag/E3SK.html" title="Stable tag: cite as Tag E3SK">Tag E3SK</a></h1>
+<p>To compare all powers we seek one nonzero tensor <span class="math inline">\(c&#39;\)</span> with <span class="math inline">\(c&#39;\otimes U\le c&#39;\otimes V\)</span>. We can then replace the factors of <span class="math inline">\(V^j\)</span> one at a time, keeping <span class="math inline">\(c&#39;\)</span> at each step. We introduce fractions to divide by the common factor <span class="math inline">\(c&#39;\)</span>. To test <span class="math inline">\(\chi(U)&lt;\chi(V)\)</span> by the sign of a single value, we extend each spectral point to formal differences so that <span class="math inline">\(\chi(V-U)=\chi(V)-\chi(U)\)</span>.</p>
+<div id="def:classes" class="definition" data-tex-kind="definition" data-tex-number="59.2.1"><a class="stable-tag" href="tag/E3SL.html" title="Stable tag: cite as Tag E3SL">Tag E3SL</a>
+<p><strong>Definition 59.2.1</strong>. Two tensors <span class="math inline">\(U,V\)</span> are <em>mutual restrictions</em> if <span class="math inline">\(U\le V\)</span> and <span class="math inline">\(V\le U\)</span>. Write <span class="math inline">\(S\)</span> for the set of classes of <span class="math inline">\(B\)</span>-tensors over <span class="math inline">\(k\)</span> under mutual restriction. Write <span class="math inline">\(T\)</span> also for its class, in particular <span class="math inline">\(0,1\)</span> for the classes of zero and the unit. Define order, addition and multiplication on <span class="math inline">\(S\)</span> by restriction, <span class="math inline">\(\oplus_B\)</span> and <span class="math inline">\(\otimes\)</span>, respectively, on representatives.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261222T140000--from-spectral-inequalities-to-maps-on-blocks__workbook.html">Chapter 86</a>; <a href="20261223T030000--comparison-at-every-large-power__workbook.html">Chapter 90</a></div><!-- used-in:end -->
+</div>
+<p>By change of basis every class has a representative in standard coordinates.</p>
+<div id="eg:zero-block" class="example" data-tex-kind="example" data-tex-number="59.2.1">
+<p><strong>Example 59.2.1</strong>. On <span class="math inline">\(B:=\{1,2\}\)</span> the matrices <span class="math inline">\(I_2\)</span> and <span class="math inline">\(\operatorname{diag}(1,1,0)\)</span> represent the same class by inclusion and projection, although their sizes differ.</p>
+</div>
+<p>For distributivity in <span class="math inline">\(S\)</span>, recall the isomorphism for <span class="math inline">\(k\)</span>-vector spaces <span class="math inline">\(X,Y,Z\)</span> <span class="math display">\[X\otimes(Y\oplus Z)\longrightarrow
+  (X\otimes Y)\oplus(X\otimes Z),\qquad
+  x\otimes(y,z)\longmapsto(x\otimes y,x\otimes z).\]</span></p>
+<div id="pr:semiring" class="problem" data-tex-kind="problem" data-tex-number="59.2.1" data-progress-ids="[&quot;E3SM&quot;,&quot;20261220T050000--strict-spectral-comparison__workbook.tex#pr:semiring&quot;]"><a class="stable-tag" href="tag/E3SM.html" title="Stable tag: cite as Tag E3SM">Tag E3SM</a>
+<p><strong>Problem 59.2.1</strong>. Show that mutual restriction is an equivalence relation and restriction induces a partial order on <span class="math inline">\(S\)</span>. Show that both operations are well defined and preserve order in each argument. Prove that <span class="math inline">\(S\)</span> is a <em>commutative semiring</em>, i.e., both operations are associative and commutative with identities <span class="math inline">\(0,1\)</span> respectively, multiplication distributes over addition and <span class="math inline">\(0a=0\)</span> for every <span class="math inline">\(a\in S\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261222T140000--from-spectral-inequalities-to-maps-on-blocks__workbook.html">Chapter 86</a>; <a href="20261222T150000--composition-with-prescribed-partitions__workbook.html">Chapter 87</a>; <a href="20261223T010000--a-plane-or-a-short-approximation-to-the-identity__workbook.html">Chapter 88</a>; <a href="20261223T030000--comparison-at-every-large-power__workbook.html">Chapter 90</a></div><!-- used-in:end -->
+</div>
+<p>For an integer <span class="math inline">\(r\ge1\)</span> write <span class="math inline">\(r\)</span> in <span class="math inline">\(S\)</span> for the sum of <span class="math inline">\(r\)</span> units. By the local isomorphisms of Example <a href="#eg:matrices" data-reference-type="ref" data-reference="eg:matrices">59.1.1</a> at every <span class="math inline">\(x\in B\)</span>, this is the class of the shared label <span class="math inline">\(\mathrm{GHZ}_B(r):=\sum_{i=1}^r\bigotimes_{x\in B}e_i\in\bigotimes_{x\in B}k^r\)</span> (Definition <a href="20261215T015000--tensors-over-a-set__workbook.html#def:directsum" data-reference-type="ref" data-reference="ts-def:directsum">2.1.6</a>).</p>
+<div id="pr:integer" class="problem" data-tex-kind="problem" data-tex-number="59.2.2" data-progress-ids="[&quot;E3SN&quot;,&quot;20261220T050000--strict-spectral-comparison__workbook.tex#pr:integer&quot;]"><a class="stable-tag" href="tag/E3SN.html" title="Stable tag: cite as Tag E3SN">Tag E3SN</a>
+<p><strong>Problem 59.2.2</strong>. Let <span class="math inline">\(V_x\)</span> be finite-dimensional <span class="math inline">\(k\)</span>-vector spaces for <span class="math inline">\(x\in B\)</span>. For <span class="math inline">\(0\ne T\in\bigotimes_{x\in B}V_x\)</span>, coefficient extraction gave <span class="math inline">\(1\le T\)</span>. Prove <span class="math inline">\(T\le\prod_{x\in B}\dim V_x\)</span> in <span class="math inline">\(S\)</span>. Deduce that products of nonzero classes are nonzero.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261222T140000--from-spectral-inequalities-to-maps-on-blocks__workbook.html">Chapter 86</a></div><!-- used-in:end -->
+</div>
+<p>We use matrix rank to check <span class="math inline">\(1\ne0\)</span> after inverting the nonzero classes and compactness to bound <span class="math inline">\(\chi(V)/\chi(U)\)</span> uniformly away from <span class="math inline">\(1\)</span> under the strict inequalities of Section <a href="#sec:target" data-reference-type="ref" data-reference="sec:target">59.1</a>. Problems <a href="20261220T030000--copying-a-common-label__workbook.html#pr:compact" data-reference-type="ref" data-reference="cl-pr:compact">57.2.3</a> and <a href="20261220T030000--copying-a-common-label__workbook.html#pr:rank" data-reference-type="ref" data-reference="cl-pr:rank">57.2.1</a> give the following lemma <span class="citation" data-cites="Euclidean">[<a href="#ref-Euclidean">Euclidean</a>, §2.1]</span>.</p>
+<div id="lem:spectrum" class="lemma" data-tex-kind="lemma" data-tex-number="59.2.1"><a class="stable-tag" href="tag/E3SP.html" title="Stable tag: cite as Tag E3SP">Tag E3SP</a>
+<p><strong>Lemma 59.2.1</strong>. <em>Over any field <span class="math inline">\(k\)</span>, for finite <span class="math inline">\(B\)</span> with <span class="math inline">\(\lvert B\rvert\ge2\)</span>, the spectrum <span class="math inline">\(X_B(k)\)</span> is compact. For any partition of <span class="math inline">\(B\)</span> into two nonempty sets, matrix rank after grouping the indices in one set as rows and the others as columns is a spectral point.</em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:margin">Problem 59.5.1</a>; <a href="20261222T140000--from-spectral-inequalities-to-maps-on-blocks__workbook.html">Chapter 86</a></div><!-- used-in:end -->
+</div>
+<p>We do not assume cancellation for direct sums. We therefore allow a common summand in the test for equality of differences.</p>
+<div id="def:fractions" class="definition" data-tex-kind="definition" data-tex-number="59.2.2"><a class="stable-tag" href="tag/E3SQ.html" title="Stable tag: cite as Tag E3SQ">Tag E3SQ</a>
+<p><strong>Definition 59.2.2</strong>. <span id="pr:completion" data-label="pr:completion"></span> The <em>additive group completion</em> of <span class="math inline">\(S\)</span> is the set of classes of pairs <span class="math inline">\((a,b)\in S\times S\)</span>. Write <span class="math inline">\(a-b\)</span> for the class of <span class="math inline">\((a,b)\)</span>. For <span class="math inline">\(a,b,c,d\in S\)</span> define equality of classes and operations on representatives as follows: <span class="math display">\[\begin{gathered}
+      a-b=c-d\quad\Longleftrightarrow\quad
+      a+d+w=c+b+w\quad\text{for some }w\in S,\\
+      (a,b)+(c,d):=(a+c,b+d),\qquad (a,b)(c,d):=(ac+bd,ad+bc).
+    \end{gathered}\]</span> For <span class="math inline">\(s\in S\)</span> write <span class="math inline">\(\iota(s):=s-0\)</span>.</p>
+<p><span id="pr:localize" data-label="pr:localize"></span> The <em>localization</em> <span class="math inline">\(\mathcal{D}\)</span> of the completion at <span class="math inline">\(\iota(S\setminus\{0\})\)</span> consists of classes <span class="math inline">\(x/s\)</span> of pairs <span class="math inline">\((x,s)\)</span> with <span class="math inline">\(x\)</span> in the completion and <span class="math inline">\(0\ne s\in S\)</span>. For two such pairs <span class="math inline">\((x,s),(y,t)\)</span> define equality and operations on fractions as follows, omitting <span class="math inline">\(\iota\)</span> in products: <span class="math display">\[\begin{gathered}
+      x/s=y/t\quad\Longleftrightarrow\quad
+      d(tx-sy)=0\quad\text{in the completion for some }0\ne d\in S,\\
+      x/s+y/t:=(tx+sy)/(st),\qquad (x/s)(y/t):=xy/(st).
+    \end{gathered}\]</span> For <span class="math inline">\(a\in S\)</span> we also write <span class="math inline">\(a\)</span> for its image under the canonical map <span class="math inline">\(S\to\mathcal{D},\ a\mapsto\iota(a)/1\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261222T140000--from-spectral-inequalities-to-maps-on-blocks__workbook.html">Chapter 86</a></div><!-- used-in:end -->
+</div>
+<p>Both constructions give commutative rings. To check that addition is independent of representatives, add the common summands <span class="math inline">\(w\)</span> for differences and multiply the factors <span class="math inline">\(d\)</span> for fractions. In <span class="math inline">\(\mathcal{D}\)</span> the image of each nonzero <span class="math inline">\(s\in S\)</span> has inverse <span class="math inline">\(1/s\)</span>.</p>
+<div id="eg:fractions" class="example" data-tex-kind="example" data-tex-number="59.2.2">
+<p><strong>Example 59.2.2</strong>. In <span class="math inline">\(\mathcal{D}\)</span>, <span class="math inline">\((3-2)/2=(4-2)/4\)</span>, since <span class="math inline">\(4(3-2)=2(4-2)\)</span> in the completion. The integers here count direct summands even in characteristic two.</p>
+</div>
+<p>By monotonicity, each spectral point is constant on every class in <span class="math inline">\(S\)</span>. Since <span class="math inline">\(\chi(s)\ge1\)</span> for <span class="math inline">\(s\ne0\)</span>, we can also divide by the value of any denominator.</p>
+<div id="pr:extension" class="problem" data-tex-kind="problem" data-tex-number="59.2.3" data-progress-ids="[&quot;E3SR&quot;,&quot;20261220T050000--strict-spectral-comparison__workbook.tex#pr:extension&quot;]"><a class="stable-tag" href="tag/E3SR.html" title="Stable tag: cite as Tag E3SR">Tag E3SR</a>
+<p><strong>Problem 59.2.3</strong>. Show that each spectral point extends to a ring map <span class="math inline">\(\chi\colon\mathcal{D}\to\mathbb{R}\)</span> given for <span class="math inline">\(a,b,s\in S\)</span>, <span class="math inline">\(s\ne0\)</span>, by <span class="math display">\[\chi((a-b)/s):=\frac{\chi(a)-\chi(b)}{\chi(s)}.\]</span> Check that its composite with <span class="math inline">\(S\to\mathcal{D}\)</span> agrees with <span class="math inline">\(\chi\)</span> on classes. Deduce that <span class="math inline">\(\mathcal{D}\)</span> is a nonzero <span class="math inline">\(\mathbb{Q}\)</span>-algebra via <span class="math inline">\(m/n\mapsto(m\cdot1)(n\cdot1)^{-1}\)</span>, <span class="math inline">\(m\in\mathbb{Z}\)</span>, <span class="math inline">\(n\in\mathbb{Z}_{\ge1}\)</span>.</p>
+</div>
+<p>If <span class="math inline">\(a\ge b\)</span> in <span class="math inline">\(S\)</span>, every spectral point is nonnegative on <span class="math inline">\((a-b)/s\)</span> for <span class="math inline">\(0\ne s\in S\)</span>, hence also on sums of such fractions.</p>
+<div id="def:cone" class="definition" data-tex-kind="definition" data-tex-number="59.2.3"><a class="stable-tag" href="tag/E3SS.html" title="Stable tag: cite as Tag E3SS">Tag E3SS</a>
+<p><strong>Definition 59.2.3</strong>. The <em>cone of restrictions</em> <span class="math inline">\(\mathcal{C}\subseteq\mathcal{D}\)</span> consists of finite sums of <span class="math inline">\((a-b)/s\)</span> with <span class="math inline">\(a,b,s\in S\)</span>, <span class="math inline">\(a\ge b\)</span> and <span class="math inline">\(s\ne0\)</span>. For <span class="math inline">\(x,y\in\mathcal{D}\)</span> write <span class="math inline">\(x\le_{\mathcal{C}}y\)</span> if <span class="math inline">\(y-x\in\mathcal{C}\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261222T140000--from-spectral-inequalities-to-maps-on-blocks__workbook.html">Chapter 86</a></div><!-- used-in:end -->
+</div>
+<div id="eg:cone" class="example" data-tex-kind="example" data-tex-number="59.2.3">
+<p><strong>Example 59.2.3</strong>. In Example <a href="#eg:matrices" data-reference-type="ref" data-reference="eg:matrices">59.1.1</a>, <span class="math inline">\(0\le_{\mathcal{C}} U/V\le_{\mathcal{C}}1\)</span> since the two differences are <span class="math inline">\(2/3\)</span> and <span class="math inline">\((3-2)/3\)</span>.</p>
+</div>
+<div id="pr:bounds" class="problem" data-tex-kind="problem" data-tex-number="59.2.4" data-progress-ids="[&quot;E3ST&quot;,&quot;20261220T050000--strict-spectral-comparison__workbook.tex#pr:bounds&quot;]"><a class="stable-tag" href="tag/E3ST.html" title="Stable tag: cite as Tag E3ST">Tag E3ST</a>
+<p><strong>Problem 59.2.4</strong>. Show that <span class="math inline">\(-1\notin\mathcal{C}\)</span> and that <span class="math inline">\(\mathcal{C}\)</span> is closed under addition, nonnegative rational multiples and multiplication by <span class="math inline">\(t/s\)</span> for <span class="math inline">\(t,s\in S\)</span>, <span class="math inline">\(s\ne0\)</span>. Prove <span class="math inline">\(0\le_{\mathcal{C}}t/s\le_{\mathcal{C}}t\)</span>. Deduce that for every <span class="math inline">\(h\in\mathcal{D}\)</span> there is an integer <span class="math inline">\(n\ge1\)</span> with <span class="math inline">\(-n\le_{\mathcal{C}}h\le_{\mathcal{C}}n\)</span>.</p>
+</div>
+<h1 id="sec:states">§59.3. Separating a difference <a class="stable-tag" href="tag/E3SU.html" title="Stable tag: cite as Tag E3SU">Tag E3SU</a></h1>
+<p>Given <span class="math inline">\(z\in\mathcal{D}\setminus\mathcal{C}\)</span>, we seek a spectral point <span class="math inline">\(\chi\)</span> with <span class="math inline">\(\chi(z)\le0\)</span>. We first drop multiplicativity so that we can extend a linear map one dimension at a time.</p>
+<p>In Problems <a href="#pr:enlarge" data-reference-type="ref" data-reference="pr:enlarge">59.3.1</a>, <a href="#pr:interval" data-reference-type="ref" data-reference="pr:interval">59.3.2</a>, <a href="#pr:states" data-reference-type="ref" data-reference="pr:states">59.3.3</a> and <a href="#pr:minimal" data-reference-type="ref" data-reference="pr:minimal">59.4.1</a> we allow any rational vector space <span class="math inline">\(\mathcal{D}\)</span> with a distinguished <span class="math inline">\(1\ne0\)</span> and any <span class="math inline">\(\mathcal{C}\subseteq\mathcal{D}\)</span> containing <span class="math inline">\(0,1\)</span>, excluding <span class="math inline">\(-1\)</span>, closed under addition and nonnegative rational multiples and such that for each <span class="math inline">\(h\in\mathcal{D}\)</span> some integer <span class="math inline">\(n\ge1\)</span> satisfies <span class="math inline">\(n\cdot1\pm h\in\mathcal{C}\)</span>.</p>
+<div id="def:state" class="definition" data-tex-kind="definition" data-tex-number="59.3.1"><a class="stable-tag" href="tag/E3SV.html" title="Stable tag: cite as Tag E3SV">Tag E3SV</a>
+<p><strong>Definition 59.3.1</strong>. A <em>state</em> is a <span class="math inline">\(\mathbb{Q}\)</span>-linear map <span class="math inline">\(\ell\colon\mathcal{D}\to\mathbb{R}\)</span> with <span class="math inline">\(\ell(1)=1\)</span> and <span class="math inline">\(\ell(h)\ge0\)</span> for every <span class="math inline">\(h\in\mathcal{C}\)</span>. Write <span class="math inline">\(\mathcal{L}\subseteq\mathbb{R}^{\mathcal{D}}\)</span> for the set of states, with the topology of pointwise convergence. A subset of <span class="math inline">\(\mathbb{R}^{\mathcal{D}}\)</span> is <em>convex</em> if it contains <span class="math inline">\(t\ell_1+(1-t)\ell_2\)</span> for any two of its elements <span class="math inline">\(\ell_1,\ell_2\)</span> and every real <span class="math inline">\(t\in[0,1]\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261222T140000--from-spectral-inequalities-to-maps-on-blocks__workbook.html">Chapter 86</a></div><!-- used-in:end -->
+</div>
+<div id="eg:average" class="example" data-tex-kind="example" data-tex-number="59.3.1">
+<p><strong>Example 59.3.1</strong>. On <span class="math inline">\(B:=\{1,2,3\}\)</span> write <span class="math inline">\(\chi_i\)</span> for matrix rank with rows at <span class="math inline">\(i\in B\)</span> and columns at the other points. These ranks extend to states by Problem <a href="#pr:extension" data-reference-type="ref" data-reference="pr:extension">59.2.3</a> and monotonicity. On <span class="math inline">\(T:=\mathrm{GHZ}_{\{1,2\}}(2)\)</span>, padded at <span class="math inline">\(3\)</span>, <span class="math inline">\(\chi_1,\chi_3\)</span> give <span class="math inline">\(2,1\)</span>. Their average <span class="math inline">\(\ell:=(\chi_1+\chi_3)/2\)</span> is a state with <span class="math inline">\(\ell(T)=3/2\)</span> and <span class="math inline">\(\ell(T^2)=5/2\ne\ell(T)^2\)</span>.</p>
+</div>
+<p>For the rest of this section fix <span class="math inline">\(z\in\mathcal{D}\setminus\mathcal{C}\)</span>. To impose <span class="math inline">\(\ell(z)\le0\)</span> on a state <span class="math inline">\(\ell\)</span>, we require nonnegativity also at <span class="math inline">\(-z\)</span>. Thus we enlarge <span class="math inline">\(\mathcal{C}\)</span> to <span class="math inline">\(\mathcal{C}&#39;:=\{x-qz:x\in\mathcal{C},\ q\in\mathbb{Q}_{\ge0}\}\)</span>. For <span class="math inline">\(x,y\in\mathcal{D}\)</span> write <span class="math inline">\(x\le_{\mathcal{C}&#39;}y\)</span> if <span class="math inline">\(y-x\in\mathcal{C}&#39;\)</span>.</p>
+<div id="pr:enlarge" class="problem" data-tex-kind="problem" data-tex-number="59.3.1" data-progress-ids="[&quot;E3SW&quot;,&quot;20261220T050000--strict-spectral-comparison__workbook.tex#pr:enlarge&quot;]"><a class="stable-tag" href="tag/E3SW.html" title="Stable tag: cite as Tag E3SW">Tag E3SW</a>
+<p><strong>Problem 59.3.1</strong>. Show that <span class="math inline">\(\mathcal{C}&#39;\)</span> contains <span class="math inline">\(-z\)</span>, excludes <span class="math inline">\(-1\)</span> and is closed under addition and nonnegative rational multiples.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261222T140000--from-spectral-inequalities-to-maps-on-blocks__workbook.html">Chapter 86</a></div><!-- used-in:end -->
+</div>
+<p>We start with <span class="math inline">\(q\cdot1\mapsto q\)</span> on <span class="math inline">\(\mathbb{Q}\cdot1\)</span>. This map is nonnegative on <span class="math inline">\(\mathbb{Q}\cdot1\cap\mathcal{C}&#39;\)</span> by Problem <a href="#pr:enlarge" data-reference-type="ref" data-reference="pr:enlarge">59.3.1</a>. Which values preserve nonnegativity when we extend the map?</p>
+<div id="pr:interval" class="problem" data-tex-kind="problem" data-tex-number="59.3.2" data-progress-ids="[&quot;E3SX&quot;,&quot;20261220T050000--strict-spectral-comparison__workbook.tex#pr:interval&quot;]"><a class="stable-tag" href="tag/E3SX.html" title="Stable tag: cite as Tag E3SX">Tag E3SX</a>
+<p><strong>Problem 59.3.2</strong>. Let <span class="math inline">\(L\subseteq\mathcal{D}\)</span> be a <span class="math inline">\(\mathbb{Q}\)</span>-subspace containing <span class="math inline">\(1\)</span> and <span class="math inline">\(f\colon L\to\mathbb{R}\)</span> a <span class="math inline">\(\mathbb{Q}\)</span>-linear map with <span class="math inline">\(f(1)=1\)</span> and <span class="math inline">\(f\ge0\)</span> on <span class="math inline">\(L\cap\mathcal{C}&#39;\)</span>. For <span class="math inline">\(h\in\mathcal{D}\setminus L\)</span> show that the interval <span class="math display">\[\left[\sup_{x\in L,\ x\le_{\mathcal{C}&#39;}h} f(x),\
+      \inf_{y\in L,\ h\le_{\mathcal{C}&#39;}y} f(y)\right]\]</span> has finite endpoints and is nonempty. Show that any number in it can serve as the value at <span class="math inline">\(h\)</span> of an extension to <span class="math inline">\(L+\mathbb{Q}h\)</span> with the same properties.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261222T140000--from-spectral-inequalities-to-maps-on-blocks__workbook.html">Chapter 86</a></div><!-- used-in:end -->
+</div>
+<p>To extend <span class="math inline">\(f\)</span> to all of <span class="math inline">\(\mathcal{D}\)</span>, prove compactness of <span class="math inline">\(\mathcal{L}\)</span> and minimize <span class="math inline">\(\ell\mapsto\ell(z)\)</span> on <span class="math inline">\(\mathcal{L}\)</span>, we use the following facts.</p>
+<div id="fact:choice" class="fact" data-tex-kind="fact" data-tex-number="59.3.1">
+<p><strong>Fact 59.3.1</strong>. <em>A nonempty partially ordered set in which every chain has an upper bound has a maximal element (Zorn’s lemma, <span class="citation" data-cites="Mu">[<a href="#ref-Mu">Mu</a>, §11]</span>). Products of compact spaces are compact in the product topology (Tychonoff’s theorem, <span class="citation" data-cites="Mu">[<a href="#ref-Mu">Mu</a>, Theorem 37.3]</span>). Products of closed bounded real intervals are compact Hausdorff with continuous projections <span class="citation" data-cites="Mu">[<a href="#ref-Mu">Mu</a>, Theorems 19.4, 19.6 and Corollary 27.2]</span>. In a compact Hausdorff space the compact sets are exactly the closed sets, and any family of closed sets with the finite intersection property has nonempty intersection <span class="citation" data-cites="Mu">[<a href="#ref-Mu">Mu</a>, Theorems 26.2, 26.3, 26.9]</span>. A continuous real function on a nonempty compact space attains its minimum <span class="citation" data-cites="Mu">[<a href="#ref-Mu">Mu</a>, Theorem 27.4]</span>.</em></p>
+</div>
+<div id="pr:states" class="problem" data-tex-kind="problem" data-tex-number="59.3.3" data-progress-ids="[&quot;E3SY&quot;,&quot;20261220T050000--strict-spectral-comparison__workbook.tex#pr:states&quot;]"><a class="stable-tag" href="tag/E3SY.html" title="Stable tag: cite as Tag E3SY">Tag E3SY</a>
+<p><strong>Problem 59.3.3</strong>. Extend <span class="math inline">\(q\cdot1\mapsto q\)</span> on <span class="math inline">\(\mathbb{Q}\cdot1\)</span> to a state <span class="math inline">\(\ell\)</span> with <span class="math inline">\(\ell(z)\le0\)</span>. Show that the set <span class="math inline">\(\mathcal{L}\)</span> of all states is compact and convex.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261222T140000--from-spectral-inequalities-to-maps-on-blocks__workbook.html">Chapter 86</a></div><!-- used-in:end -->
+</div>
+<h1 id="sec:extreme">§59.4. Multiplicativity <a class="stable-tag" href="tag/E3SZ.html" title="Stable tag: cite as Tag E3SZ">Tag E3SZ</a></h1>
+<p>To deduce membership in <span class="math inline">\(\mathcal{C}\)</span> from strict positivity at every spectral point, we seek a multiplicative state in place of an average like the one in Example <a href="#eg:average" data-reference-type="ref" data-reference="eg:average">59.3.1</a>. For <span class="math inline">\(z\in\mathcal{D}\setminus\mathcal{C}\)</span>, does the extension of some spectral point minimize <span class="math inline">\(\ell(z)\)</span> over all states?</p>
+<div id="def:face" class="definition" data-tex-kind="definition" data-tex-number="59.4.1"><a class="stable-tag" href="tag/E3T2.html" title="Stable tag: cite as Tag E3T2">Tag E3T2</a>
+<p><strong>Definition 59.4.1</strong>. A <em>face</em> of <span class="math inline">\(\mathcal{L}\)</span> is a convex subset <span class="math inline">\(F\)</span> such that for <span class="math inline">\(\ell_1,\ell_2\in\mathcal{L}\)</span> and real <span class="math inline">\(0&lt;t&lt;1\)</span>, <span class="math display">\[t\ell_1+(1-t)\ell_2\in F
+    \quad\Longrightarrow\quad \ell_1,\ell_2\in F .\]</span> A state <span class="math inline">\(\ell\)</span> is <em>extreme</em> if <span class="math inline">\(\{\ell\}\)</span> is a face.</p>
+</div>
+<div id="eg:face" class="example" data-tex-kind="example" data-tex-number="59.4.1">
+<p><strong>Example 59.4.1</strong>. In Example <a href="#eg:average" data-reference-type="ref" data-reference="eg:average">59.3.1</a>, <span class="math inline">\(1\le T\le2\)</span>. For the upper bound send both basis vectors at <span class="math inline">\(3\)</span> in <span class="math inline">\(\mathrm{GHZ}_B(2)\)</span> to <span class="math inline">\(1\in k\)</span>. Since <span class="math inline">\(T-1\in\mathcal{C}\)</span>, every state takes value at least <span class="math inline">\(1\)</span> at <span class="math inline">\(T\)</span>. The states with value <span class="math inline">\(1\)</span> at <span class="math inline">\(T\)</span> form a face, since a weighted average of numbers at least <span class="math inline">\(1\)</span> can equal <span class="math inline">\(1\)</span> with positive weights only if all equal <span class="math inline">\(1\)</span>.</p>
+</div>
+<div id="pr:minimal" class="problem" data-tex-kind="problem" data-tex-number="59.4.1" data-progress-ids="[&quot;E3T3&quot;,&quot;20261220T050000--strict-spectral-comparison__workbook.tex#pr:minimal&quot;]"><a class="stable-tag" href="tag/E3T3.html" title="Stable tag: cite as Tag E3T3">Tag E3T3</a>
+<p><strong>Problem 59.4.1</strong>. For <span class="math inline">\(z\in\mathcal{D}\setminus\mathcal{C}\)</span> show that the states minimizing <span class="math inline">\(\ell\mapsto\ell(z)\)</span> form a nonempty compact face. Show that it contains a nonempty compact face of <span class="math inline">\(\mathcal{L}\)</span> minimal under inclusion and that any such face is a singleton. Deduce that some extreme state <span class="math inline">\(\ell\)</span> satisfies <span class="math inline">\(\ell(z)\le0\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:positive">Problem 59.4.4</a>; <a href="20261222T140000--from-spectral-inequalities-to-maps-on-blocks__workbook.html">Chapter 86</a></div><!-- used-in:end -->
+</div>
+<p>To prove multiplicativity for an extreme state, we write it as a convex combination of two states. For this we split <span class="math inline">\(1\)</span> into two fractions each of which preserves <span class="math inline">\(\mathcal{C}\)</span> by multiplication. We want their ratio to be an arbitrary nonzero class <span class="math inline">\(s\in S\)</span>. By Problem <a href="#pr:integer" data-reference-type="ref" data-reference="pr:integer">59.2.2</a>, <span class="math inline">\(1\le s\le r\)</span> for some integer <span class="math inline">\(r\)</span>.</p>
+<div id="pr:weights" class="problem" data-tex-kind="problem" data-tex-number="59.4.2" data-progress-ids="[&quot;E3T4&quot;,&quot;20261220T050000--strict-spectral-comparison__workbook.tex#pr:weights&quot;]"><a class="stable-tag" href="tag/E3T4.html" title="Stable tag: cite as Tag E3T4">Tag E3T4</a>
+<p><strong>Problem 59.4.2</strong>. Let <span class="math inline">\(s\in S\)</span> satisfy <span class="math inline">\(1\le s\le r\)</span> for an integer <span class="math inline">\(r\ge1\)</span>. For <span class="math inline">\(u:=s/(1+s)\)</span> and <span class="math inline">\(v:=1/(1+s)\)</span>, show that <span class="math inline">\(u+v=1\)</span> and <span class="math inline">\(1/(r+1)\le_{\mathcal{C}}v\le_{\mathcal{C}}u\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:extreme">Problem 59.4.3</a></div><!-- used-in:end -->
+</div>
+<div id="pr:extreme" class="problem" data-tex-kind="problem" data-tex-number="59.4.3" data-progress-ids="[&quot;E3T5&quot;,&quot;20261220T050000--strict-spectral-comparison__workbook.tex#pr:extreme&quot;]"><a class="stable-tag" href="tag/E3T5.html" title="Stable tag: cite as Tag E3T5">Tag E3T5</a>
+<p><strong>Problem 59.4.3</strong>. Let <span class="math inline">\(\ell\)</span> be an extreme state. With <span class="math inline">\(s,u,v\)</span> as in Problem <a href="#pr:weights" data-reference-type="ref" data-reference="pr:weights">59.4.2</a>, prove that the two maps <span class="math inline">\(\mathcal{D}\to\mathbb{R}\)</span> <span class="math display">\[h\longmapsto\frac{\ell(uh)}{\ell(u)},\qquad
+    h\longmapsto\frac{\ell(vh)}{\ell(v)}\]</span> are states and both equal <span class="math inline">\(\ell\)</span>. Deduce <span class="math inline">\(\ell(sh)=\ell(s)\ell(h)\)</span> for every <span class="math inline">\(h\in\mathcal{D}\)</span>.</p>
+</div>
+<div id="pr:positive" class="problem" data-tex-kind="problem" data-tex-number="59.4.4" data-progress-ids="[&quot;E3T6&quot;,&quot;20261220T050000--strict-spectral-comparison__workbook.tex#pr:positive&quot;]"><a class="stable-tag" href="tag/E3T6.html" title="Stable tag: cite as Tag E3T6">Tag E3T6</a>
+<p><strong>Problem 59.4.4</strong>. Show that each extreme state is the extension of a spectral point on <span class="math inline">\(B\)</span> over <span class="math inline">\(k\)</span>. Deduce from Problem <a href="#pr:minimal" data-reference-type="ref" data-reference="pr:minimal">59.4.1</a> that for every <span class="math inline">\(z\in\mathcal{D}\)</span> <span class="math display">\[\chi(z)&gt;0\ \text{for every spectral point }\chi
+    \quad\Longrightarrow\quad z\in\mathcal{C}.\]</span></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:margin">Problem 59.5.1</a></div><!-- used-in:end -->
+</div>
+<h1 id="sec:powers">§59.5. One bound for all powers <a class="stable-tag" href="tag/E3T7.html" title="Stable tag: cite as Tag E3T7">Tag E3T7</a></h1>
+<p>Let <span class="math inline">\(U,V\ne0\)</span> satisfy <span class="math inline">\(\chi(U)&lt;\chi(V)\)</span> for every spectral point on <span class="math inline">\(B\)</span> over <span class="math inline">\(k\)</span>. Problem <a href="#pr:positive" data-reference-type="ref" data-reference="pr:positive">59.4.4</a> gives <span class="math inline">\(V-U\in\mathcal{C}\)</span>. To recover a restriction in <span class="math inline">\(S\)</span>, we must allow a nonzero factor <span class="math inline">\(c\)</span> when clearing denominators and a common summand <span class="math inline">\(w\)</span> when passing from the completion to <span class="math inline">\(S\)</span> (Definition <a href="#def:fractions" data-reference-type="ref" data-reference="def:fractions">59.2.2</a>). How can we use strictness to supply <span class="math inline">\(w\)</span> from extra copies of <span class="math inline">\(cV\)</span>?</p>
+<div id="pr:margin" class="problem" data-tex-kind="problem" data-tex-number="59.5.1" data-progress-ids="[&quot;E3T8&quot;,&quot;20261220T050000--strict-spectral-comparison__workbook.tex#pr:margin&quot;]"><a class="stable-tag" href="tag/E3T8.html" title="Stable tag: cite as Tag E3T8">Tag E3T8</a>
+<p><strong>Problem 59.5.1</strong>. Use compactness in Lemma <a href="#lem:spectrum" data-reference-type="ref" data-reference="lem:spectrum">59.2.1</a> to find an integer <span class="math inline">\(b\ge1\)</span> such that <span class="math inline">\(b\chi(V)&gt;(b+1)\chi(U)\)</span> for every spectral point. Deduce <span class="math inline">\(bV-(b+1)U\in\mathcal{C}\)</span> by Problem <a href="#pr:positive" data-reference-type="ref" data-reference="pr:positive">59.4.4</a>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:clear">Problem 59.5.2</a></div><!-- used-in:end -->
+</div>
+<div id="pr:clear" class="problem" data-tex-kind="problem" data-tex-number="59.5.2" data-progress-ids="[&quot;E3T9&quot;,&quot;20261220T050000--strict-spectral-comparison__workbook.tex#pr:clear&quot;]"><a class="stable-tag" href="tag/E3T9.html" title="Stable tag: cite as Tag E3T9">Tag E3T9</a>
+<p><strong>Problem 59.5.2</strong>. For <span class="math inline">\(b\)</span> as in Problem <a href="#pr:margin" data-reference-type="ref" data-reference="pr:margin">59.5.1</a>, show that <span class="math inline">\(bV-(b+1)U\)</span> can be written as <span class="math inline">\((a-a&#39;)/s\)</span> in <span class="math inline">\(\mathcal{D}\)</span> with <span class="math inline">\(a\ge a&#39;\)</span> and <span class="math inline">\(s\ne0\)</span> in <span class="math inline">\(S\)</span>. Deduce that for some <span class="math inline">\(0\ne c\in S\)</span> and <span class="math inline">\(w\in S\)</span> <span id="eq:common" class="math display">\[\begin{equation}
+\label{eq:common}\tag{59.5.1}
+    bcV+w\ge(b+1)cU+w
+    \qquad\text{in }S .
+\end{equation}\]</span></p>
+</div>
+<div id="eg:twice" class="example" data-tex-kind="example" data-tex-number="59.5.1">
+<p><strong>Example 59.5.1</strong>. In Example <a href="#eg:matrices" data-reference-type="ref" data-reference="eg:matrices">59.1.1</a> take <span class="math inline">\(b:=3\)</span>, so <span class="math inline">\(3\cdot3&gt;4\cdot2\)</span>. With <span class="math inline">\(c:=1\)</span> and <span class="math inline">\(w:=5\)</span>, <a href="#eq:common" data-reference-type="eqref" data-reference="eq:common">(59.5.1)</a> reads <span class="math inline">\(9+5\ge8+5\)</span>. Since <span class="math inline">\(2V\ge w\)</span> in <span class="math inline">\(S\)</span> (<span class="math inline">\(6\ge5\)</span>), we can apply <a href="#eq:common" data-reference-type="eqref" data-reference="eq:common">(59.5.1)</a> twice with the same five units: <span class="math display">\[24\ge 9+9+5\ge 8+9+5\ge 8+8+5\ge 16 .\]</span></p>
+</div>
+<div id="pr:retain" class="problem" data-tex-kind="problem" data-tex-number="59.5.3" data-progress-ids="[&quot;E3TA&quot;,&quot;20261220T050000--strict-spectral-comparison__workbook.tex#pr:retain&quot;]"><a class="stable-tag" href="tag/E3TA.html" title="Stable tag: cite as Tag E3TA">Tag E3TA</a>
+<p><strong>Problem 59.5.3</strong>. Assume <a href="#eq:common" data-reference-type="eqref" data-reference="eq:common">(59.5.1)</a> with <span class="math inline">\(b\in\mathbb{Z}_{\ge1}\)</span>, <span class="math inline">\(c,w\in S\)</span>, <span class="math inline">\(c\ne0\)</span>. Find an integer <span class="math inline">\(m\ge1\)</span> with <span class="math inline">\(mcV\ge w\)</span>. Show that <span class="math inline">\(m\)</span> applications of <a href="#eq:common" data-reference-type="eqref" data-reference="eq:common">(59.5.1)</a> give <span class="math display">\[m(b+1)cV\ge mbcV+w\ge m(b+1)cU+w\ge m(b+1)cU .\]</span></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:reuse">Problem 59.5.4</a></div><!-- used-in:end -->
+</div>
+<div id="pr:reuse" class="problem" data-tex-kind="problem" data-tex-number="59.5.4" data-progress-ids="[&quot;E3TB&quot;,&quot;20261220T050000--strict-spectral-comparison__workbook.tex#pr:reuse&quot;]"><a class="stable-tag" href="tag/E3TB.html" title="Stable tag: cite as Tag E3TB">Tag E3TB</a>
+<p><strong>Problem 59.5.4</strong>. With <span class="math inline">\(b,c,m\)</span> as in Problem <a href="#pr:retain" data-reference-type="ref" data-reference="pr:retain">59.5.3</a> and <span class="math inline">\(c&#39;:=m(b+1)c\)</span>, prove that <span class="math inline">\(c&#39;V^j\ge c&#39;U^j\)</span> for all <span class="math inline">\(j\ge1\)</span>. Choose an integer <span class="math inline">\(C\)</span> with <span class="math inline">\(1\le c&#39;\le C\)</span> in <span class="math inline">\(S\)</span> and deduce <span class="math inline">\(U^j\le C V^j\)</span> for all <span class="math inline">\(j\ge1\)</span>.</p>
+</div>
+<p>Problems <a href="#pr:margin" data-reference-type="ref" data-reference="pr:margin">59.5.1</a>–<a href="#pr:reuse" data-reference-type="ref" data-reference="pr:reuse">59.5.4</a> prove the comparison <span class="citation" data-cites="Euclidean">[<a href="#ref-Euclidean">Euclidean</a>, Lemma 2.2]</span>.</p>
+<div id="thm:strict" class="theorem" data-tex-kind="theorem" data-tex-number="59.5.1"><a class="stable-tag" href="tag/E3TC.html" title="Stable tag: cite as Tag E3TC">Tag E3TC</a>
+<p><strong>Theorem 59.5.1</strong> (Strict spectral comparison). <em>Let <span class="math inline">\(k\)</span> be a field and <span class="math inline">\(B\)</span> a finite set with <span class="math inline">\(\lvert B\rvert\ge2\)</span>. Let <span class="math inline">\(U,V\)</span> be nonzero <span class="math inline">\(B\)</span>-tensors over <span class="math inline">\(k\)</span> such that <span class="math inline">\(\chi(U)&lt;\chi(V)\)</span> for every spectral point on <span class="math inline">\(B\)</span> over <span class="math inline">\(k\)</span>. There is an integer <span class="math inline">\(C\ge1\)</span> such that for every integer <span class="math inline">\(j\ge1\)</span>, <span class="math display">\[U^j\le C V^j .\]</span></em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:back-summand">Problem 59.6.2</a>; <a href="20261220T040000--changing-the-field__workbook.html">Chapter 58</a>; <a href="20261221T020000--prescribing-upper-and-lower-bounds__workbook.html">Chapter 65</a>: <a href="20261221T020000--prescribing-upper-and-lower-bounds__workbook.html#pr:back-two-strict">Problem 65.5.1</a>; <a href="20261221T040000--inserting-a-midpoint__workbook.html">Chapter 67</a>; <a href="20261222T070000--two-tensors-in-the-wrong-order__workbook.html">Chapter 79</a> <details><summary>and 1 more</summary><div><a href="20261222T140000--from-spectral-inequalities-to-maps-on-blocks__workbook.html">Chapter 86</a></div></details></div><!-- used-in:end -->
+</div>
+<div class="leanremark">
+<p><em>In the Lean formalization 1</em>. In <span class="citation" data-cites="OL">[<a href="#ref-OL">OL</a>]</span>, <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/TensorRate/StrictComparison.lean#L86"><code>strict_comparison</code></a> reduces Theorem <a href="#thm:strict" data-reference-type="ref" data-reference="thm:strict">59.5.1</a> to <span class="math inline">\(aU^d\le aV^d\)</span> for some positive integers <span class="math inline">\(a,d\)</span>. It deduces the bound for all powers by <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/TensorRate/StrictComparison.lean#L48"><code>all_with_catalyst</code></a>. The theorem <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/TensorRate/StrictComparison.lean#L104"><code>spectralComparison</code></a> combines strict comparison with compactness and field extension.</p>
+</div>
+<h1 id="sec:back">§59.6. Looking back <a class="stable-tag" href="tag/E3TD.html" title="Stable tag: cite as Tag E3TD">Tag E3TD</a></h1>
+<p>Recall the localization (Definition <a href="#def:fractions" data-reference-type="ref" data-reference="def:fractions">59.2.2</a>), the cone of restrictions (Definition <a href="#def:cone" data-reference-type="ref" data-reference="def:cone">59.2.3</a>), states (Definition <a href="#def:state" data-reference-type="ref" data-reference="def:state">59.3.1</a>) and strict spectral comparison (Theorem <a href="#thm:strict" data-reference-type="ref" data-reference="thm:strict">59.5.1</a>). Attempt these problems without consulting the chapter except as indicated.</p>
+<div id="pr:back-separate" class="problem" data-tex-kind="problem" data-tex-number="59.6.1" data-progress-ids="[&quot;E3TE&quot;,&quot;20261220T050000--strict-spectral-comparison__workbook.tex#pr:back-separate&quot;]" data-progress-review=""><a class="stable-tag" href="tag/E3TE.html" title="Stable tag: cite as Tag E3TE">Tag E3TE</a>
+<p><strong>Problem 59.6.1</strong>. <em>Reconstruct.</em> Given <span class="math inline">\(z\in\mathcal{D}\setminus\mathcal{C}\)</span>, outline the construction of a spectral point <span class="math inline">\(\chi\)</span> with <span class="math inline">\(\chi(z)\le0\)</span>. You may look up the definitions of <span class="math inline">\(\mathcal{D},\mathcal{C}\)</span> and a state. You may use Zorn’s lemma to extend linear maps and compactness of products to prove compactness of the set of states (Fact <a href="#fact:choice" data-reference-type="ref" data-reference="fact:choice">59.3.1</a>).</p>
+</div>
+<div id="pr:back-summand" class="problem" data-tex-kind="problem" data-tex-number="59.6.2" data-progress-ids="[&quot;E3TF&quot;,&quot;20261220T050000--strict-spectral-comparison__workbook.tex#pr:back-summand&quot;]" data-progress-review=""><a class="stable-tag" href="tag/E3TF.html" title="Stable tag: cite as Tag E3TF">Tag E3TF</a>
+<p><strong>Problem 59.6.2</strong>. <em>Why this way?</em> In the proof of Theorem <a href="#thm:strict" data-reference-type="ref" data-reference="thm:strict">59.5.1</a>, how does strictness give an integer <span class="math inline">\(b\ge1\)</span> with <span class="math inline">\(bV-(b+1)U\in\mathcal{C}\)</span>? Given <span class="math inline">\(0\ne c\in S\)</span>, <span class="math inline">\(w\in S\)</span> and local maps realizing <span class="math inline">\(bcV+w\ge(b+1)cU+w\)</span>, how does the extra copy of <span class="math inline">\(cU\)</span> help produce a nonzero <span class="math inline">\(c&#39;\in S\)</span> with <span class="math inline">\(c&#39;V\ge c&#39;U\)</span>? Why can restricting the maps to the <span class="math inline">\(bcV\)</span> block and projecting onto the <span class="math inline">\((b+1)cU\)</span> block fail to realize <span class="math inline">\(bcV\ge(b+1)cU\)</span>?</p>
+</div>
+<h1 class="unnumbered" id="hints" data-workbook-navigation>Hints</h1>
+<h2 class="unnumbered" id="sectarget">§<a href="#sec:target" data-reference-type="ref" data-reference="sec:target">59.1</a></h2>
+<dl>
+<dt><a href="#pr:necessary" data-reference-type="ref" data-reference="pr:necessary">59.1.1</a></dt>
+<dd>
+<p>Take <span class="math inline">\(j\)</span>th roots. Compare matrix ranks.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="seccone">§<a href="#sec:cone" data-reference-type="ref" data-reference="sec:cone">59.2</a></h2>
+<dl>
+<dt><a href="#pr:semiring" data-reference-type="ref" data-reference="pr:semiring">59.2.1</a></dt>
+<dd>
+<p>Combine local maps by direct sum or tensor product to prove monotonicity. For the semiring laws use regroupings, local distributivity and projection off a zero block.</p>
+</dd>
+<dt><a href="#pr:integer" data-reference-type="ref" data-reference="pr:integer">59.2.2</a></dt>
+<dd>
+<p>Expand in a product basis.</p>
+</dd>
+<dt><a href="#pr:extension" data-reference-type="ref" data-reference="pr:extension">59.2.3</a></dt>
+<dd>
+<p>In the two tests for equality in Definition <a href="#def:fractions" data-reference-type="ref" data-reference="def:fractions">59.2.2</a>, cancel <span class="math inline">\(\chi(w)\)</span> by subtraction and <span class="math inline">\(\chi(d)\)</span> by division.</p>
+</dd>
+<dt><a href="#pr:bounds" data-reference-type="ref" data-reference="pr:bounds">59.2.4</a></dt>
+<dd>
+<p>For the upper bound on <span class="math inline">\(t/s\)</span>, compare <span class="math inline">\(st\)</span> with <span class="math inline">\(t\)</span> using <span class="math inline">\(s\ge1\)</span>.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secstates">§<a href="#sec:states" data-reference-type="ref" data-reference="sec:states">59.3</a></h2>
+<dl>
+<dt><a href="#pr:enlarge" data-reference-type="ref" data-reference="pr:enlarge">59.3.1</a></dt>
+<dd>
+<p>Solve for <span class="math inline">\(z\)</span> if <span class="math inline">\(-1=x-qz\)</span> and <span class="math inline">\(q&gt;0\)</span>.</p>
+</dd>
+<dt><a href="#pr:interval" data-reference-type="ref" data-reference="pr:interval">59.3.2</a></dt>
+<dd>
+<p>Separate the two signs of the coefficient of <span class="math inline">\(h\)</span>.</p>
+</dd>
+<dt><a href="#pr:states" data-reference-type="ref" data-reference="pr:states">59.3.3</a></dt>
+<dd>
+<p>Order partial extensions by inclusion of graphs. Use the bounds in Problem <a href="#pr:bounds" data-reference-type="ref" data-reference="pr:bounds">59.2.4</a> to enclose <span class="math inline">\(\mathcal{L}\)</span> in a product of compact intervals.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secextreme">§<a href="#sec:extreme" data-reference-type="ref" data-reference="sec:extreme">59.4</a></h2>
+<dl>
+<dt><a href="#pr:minimal" data-reference-type="ref" data-reference="pr:minimal">59.4.1</a></dt>
+<dd>
+<p>Order the nonempty compact faces by reverse inclusion. To separate two distinct states, minimize a coordinate on which they differ.</p>
+</dd>
+<dt><a href="#pr:weights" data-reference-type="ref" data-reference="pr:weights">59.4.2</a></dt>
+<dd>
+<p>Clear the denominators in the differences.</p>
+</dd>
+<dt><a href="#pr:extreme" data-reference-type="ref" data-reference="pr:extreme">59.4.3</a></dt>
+<dd>
+<p>Express <span class="math inline">\(\ell\)</span> as a convex combination with weights <span class="math inline">\(\ell(u),\ell(v)\)</span>. For multiplicativity use <span class="math inline">\(vs=u\)</span>.</p>
+</dd>
+<dt><a href="#pr:positive" data-reference-type="ref" data-reference="pr:positive">59.4.4</a></dt>
+<dd>
+<p>Multiply a fraction by its denominator.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secpowers">§<a href="#sec:powers" data-reference-type="ref" data-reference="sec:powers">59.5</a></h2>
+<dl>
+<dt><a href="#pr:margin" data-reference-type="ref" data-reference="pr:margin">59.5.1</a></dt>
+<dd>
+<p>Minimize <span class="math inline">\(\chi(V)/\chi(U)\)</span>.</p>
+</dd>
+<dt><a href="#pr:clear" data-reference-type="ref" data-reference="pr:clear">59.5.2</a></dt>
+<dd>
+<p>Keep the extra factor from localization and absorb the smaller numerator term into the common summand.</p>
+</dd>
+<dt><a href="#pr:retain" data-reference-type="ref" data-reference="pr:retain">59.5.3</a></dt>
+<dd>
+<p>Induct on the number of replacements.</p>
+</dd>
+<dt><a href="#pr:reuse" data-reference-type="ref" data-reference="pr:reuse">59.5.4</a></dt>
+<dd>
+<p>Compare consecutive terms <span class="math inline">\(c&#39;U^iV^{j-i}\)</span>.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secback">§<a href="#sec:back" data-reference-type="ref" data-reference="sec:back">59.6</a></h2>
+<dl>
+<dt><a href="#pr:back-separate" data-reference-type="ref" data-reference="pr:back-separate">59.6.1</a></dt>
+<dd>
+<p>Enlarge the cone, extend one direction at a time, minimize <span class="math inline">\(\ell(z)\)</span> on <span class="math inline">\(\mathcal{L}\)</span> and split the unit.</p>
+</dd>
+<dt><a href="#pr:back-summand" data-reference-type="ref" data-reference="pr:back-summand">59.6.2</a></dt>
+<dd>
+<p>Count the extra copies, then consider what a local map can do to two blocks.</p>
+</dd>
+</dl>
+<h1 class="unnumbered" id="references" data-workbook-navigation>References</h1>
+<div class="thebibliography">
+<div class="bib-entry" id="ref-ERH">
+<p><span class="bib-label">[ERH]</span> OpenAI, <em>The extended Riemann hypothesis for Dedekind zeta functions</em>, preprint, 11 December 2026, <a href="https://github.com/openai/math" class="uri">https://github.com/openai/math</a>, commit <code>0a7d702</code>.</p>
+</div>
+<div class="bib-entry" id="ref-Euclidean">
+<p><span class="bib-label">[Euclidean]</span> OpenAI, <em>Euclidean geometry in the asymptotic spectrum of tensors</em>, preprint, 24 November 2026, <a href="https://github.com/openai/math" class="uri">https://github.com/openai/math</a>, commit <code>0a7d702</code>.</p>
+</div>
+<div class="bib-entry" id="ref-Mu">
+<p><span class="bib-label">[Mu]</span> J. R. Munkres, <em>Topology</em>, 2nd ed., Prentice Hall, 2000.</p>
+</div>
+<div class="bib-entry" id="ref-OL">
+<p><span class="bib-label">[OL]</span> OpenAI, Lean formalization accompanying [ERH], <a href="https://github.com/openai/math/tree/0a7d702/lean" class="uri">https://github.com/openai/math/tree/0a7d702/lean</a>.</p>
+</div>
+</div>
+<script>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+document.querySelectorAll(".proof > p:first-child > .toggle-proof").forEach(function(caption) {
+  function flip(e) {
+    if (e.target.closest("a")) return;  // a link in the caption is only a link
+    if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault();
+    const folded = caption.closest(".proof").classList.toggle("folded");
+    caption.setAttribute("aria-expanded", String(!folded));
+  }
+  caption.addEventListener("click", flip);
+  caption.addEventListener("keydown", flip);
+});
+</script>
+<script>
+const toggleAll = document.querySelector("#toggle-all-proofs");
+if (toggleAll) toggleAll.addEventListener("click", function(e) {
+  e.preventDefault();
+  const captions = document.querySelectorAll(".proof > p:first-child > .toggle-proof");
+  const fold = [...captions].some(function(c) { return !c.closest(".proof").classList.contains("folded"); });
+  captions.forEach(function(c) {
+    c.closest(".proof").classList.toggle("folded", fold);
+    c.setAttribute("aria-expanded", String(!fold));
+  });
+});
+</script>
+
+</body>
+</html>

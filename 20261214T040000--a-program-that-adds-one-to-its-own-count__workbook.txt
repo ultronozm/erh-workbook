@@ -1,0 +1,402 @@
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\prog}{\mathfrak{u}}
+\title{A program that adds one to its own count}
+
+\paragraph{Prerequisites.}
+Elementary linear algebra, Chapter~\ref{b01-chap} and
+\S\ref{b02-sec:machine} of Chapter~\ref{b02-chap}
+(Definitions~\ref{b02-def:machine}--\ref{b02-def:path}).
+The machine's value is the sum of the signs of its accepting paths.
+Ranks are over \(\Q\).  Write \(\lg:=\log_2\).
+
+Parts~XI--XVI prove the short approximation theorem of Part~X
+(Theorem~\ref{b01-thm:short}) by shortening a computation that depends
+on a program and then choosing the program.  The difficulty is to fit the shortened
+computation into the original step bound while approximating the
+identity by a matrix of small rank up to a divisible error and a
+small real error.
+
+Here we take the shorter computation as a hypothesis.  To isolate
+the identity by subtraction, give a program \(\prog\) its own
+instructions and two strings \(x,y\) of
+\(N_1\ge1\) bits each as data.  Write \(M(\prog)\) for its matrix of
+values with rows \(x\) and columns \(y\).  An evaluator
+(Definition~\ref{def:evaluator}) takes the same data and has one
+fewer step.  Write \(\widehat{M}(\prog)\) for its matrix.
+In Theorem~\ref{thm:diagonal} we use the step saved to construct
+for each evaluator a program \(\prog_*\) such that
+\[
+  M(\prog_*)=\widehat{M}(\prog_*)+I_{2^{N_1}} .
+\]
+Thus no evaluator makes the difference singular for every program.
+
+\section{A program as input}\label{sec:input}
+
+To choose the program after the evaluator, we leave the program
+bits on pins.  How can one network give the value for every program?
+
+Choose integers \(w\ge12\), \(P_{\mathrm{ins}}\ge15\), \(T\ge12\)
+with \(T<2^w\) and \(4P_{\mathrm{ins}}+2<2^w\) so the step bounds
+and addresses fit in words.  Write \(a:=4P_{\mathrm{ins}}\).
+Use the machine of Definition~\ref{b02-def:machine} with word length
+\(w\), \(P_{\mathrm{ins}}\) instruction pairs, data at addresses
+\(2P_{\mathrm{ins}},\ldots,a+1\), no output requests and step bound
+\(T\) or \(T-1\).  The \emph{code} of a program is its ordered list of pairs.
+
+\begin{definition}\label{def:count}
+  For a program \(\prog\) and words \(x,y\), write \(M(\prog)(x,y)\)
+  for its value with step bound \(L_{\mathrm{step}}:=T\)
+  and the following initial memory.
+  \[
+    \begin{array}{c|c|c|c|c}
+      \text{addresses}&0,\ldots,2P_{\mathrm{ins}}-1&
+                                                     2P_{\mathrm{ins}},\ldots,a-1&a&a+1\\ \hline
+      \text{contents}&\prog&\prog&x&y
+    \end{array}
+  \]
+  The second copy is writable data.  Write \(A(\prog):=M(\prog)(0,0)\).
+\end{definition}
+
+The second copy lets a program read its own code as data.  The
+evaluator receives that code in the same cells, even when its own
+instructions differ.
+
+\begin{example}\label{eg:read}
+  Take \(w=12,\ P_{\mathrm{ins}}=16,\ T=20\).
+  Set \(\mathsf{R}_0\) to \(33\), read cell \(33\) into
+  \(\mathsf{R}_0\), emit from it and accept.  The instruction
+  pairs are \((0,33)\), \((8,0)\), \((13,0)\), \((14,0)\)
+  followed by zero pairs (Definition~\ref{b02-def:code}).
+  Cell \(33\) holds the copy of the constant \(33\) in cell
+  \(1\), so the value is \(-1\).
+\end{example}
+
+\begin{problem}\label{pr:padding}
+  Supply \(T\) guesses in order as a list \(u\) of words.
+  Require unused words to be zero.  Show that each accepting path
+  has exactly one such list.  In Example~\ref{eg:read}, omitting
+  this test gives a sum of \(-2^{240}\).
+\end{problem}
+% End problem: E24F
+
+Every Boolean function of finitely many bits has a circuit
+by disjunction over the true rows of its truth table.
+To sum over the guess list \(u\), recall Theorem~\ref{b01-thm:circuit}.
+For a circuit on inputs \(\xi,u\) with outputs
+\(a_{\mathrm{ok}},a_{\mathrm{sgn}}\), a trivalent program on
+pins \(\xi\) counts each \(u\) with
+\(a_{\mathrm{ok}}=1\) once, with sign \((-1)^{a_{\mathrm{sgn}}}\).
+
+\begin{problem}\label{pr:contract}
+  Take \(\xi\) to be the bits of \(\prog,x,y\), with one copy of
+  \(\prog\).  Take \(a_{\mathrm{ok}}\) to indicate acceptance with
+  guess list \(u\) and all unused words zero, and \(a_{\mathrm{sgn}}\)
+  to be the parity of the low bits used for emissions.
+  Apply Theorem~\ref{b01-thm:circuit} to realize \(M(\prog)(x,y)\)
+  by one trivalent program counting each accepting path once.
+\end{problem}
+% End problem: E24G
+
+If \(L_{\mathrm{ram}}:=T+4P_{\mathrm{ins}}+2<2^w\),
+Theorem~\ref{b02-thm:trace} gives such a network of size
+\(O(L_{\mathrm{ram}}w^3)\), with separate pins for the two copies.
+
+\section{One extra path}\label{sec:extra}
+
+To add one at \(x=y=0\), we replace the beginning of the evaluator
+by two branches.  How much time suffices for each?
+
+\begin{definition}\label{def:evaluator}
+  An \emph{evaluator} is a program of \(P_{\mathrm{ins}}\) pairs
+  run with step bound \(T-1\).  Its own code occupies the program
+  cells and the code of \(\prog\) occupies the data cells
+  \(2P_{\mathrm{ins}},\ldots,a-1\), followed by \(x,y\).
+  We require the following conditions.
+  \begin{enumerate}
+  \item[(i)] Instruction zero jumps to instruction \(14\).
+  \item[(ii)] After this jump, on every run for all \(\prog,x,y\),
+    it neither fetches instructions \(0,\ldots,13\) nor reads
+    cells \(0,\ldots,27\).
+  \end{enumerate}
+  For each evaluator write \(\widehat{M}(\prog)(x,y)\) for its value.
+\end{definition}
+
+The jump skips the fourteen pairs we need for the two branches.
+Condition~(ii) prevents later steps from reading the replaced pairs.
+
+\begin{example}\label{eg:constant}
+  An evaluator that accepts at instruction \(14\) has
+  \(\widehat{M}(\prog)(x,y)=1\) on every input.
+\end{example}
+
+Can the evaluator reproduce the value at \(x=y=0\) for every program?
+\begin{hypothesis}[Scalar compression]\label{hyp:scalar}
+  There is an evaluator such that
+  \[
+    \widehat{M}(\prog)(0,0)=A(\prog)
+    \qquad\text{for every program }\prog .
+  \]
+\end{hypothesis}
+
+\begin{definition}\label{def:replacement}
+  Write \([i]\) for the word in cell \(i\).  For each evaluator
+  write \(\prog_*\) for the program obtained by replacing its
+  first fourteen pairs as follows.
+  \[
+    \begin{array}{r|l}
+      0 & \text{guess a word in }\mathsf{R}_0\\
+      1 & \text{jump to }14\text{ if }\mathsf{R}_0=0\\
+      2,3 & \mathsf{R}_1\gets1,\quad
+            \mathsf{R}_0\gets\mathsf{R}_0-\mathsf{R}_1\\
+      4,5 & \text{jump to }6\text{ if }\mathsf{R}_0=0,\quad\text{reject}\\
+      6,7 & \mathsf{R}_1\gets a,\quad\mathsf{R}_2\gets[\mathsf{R}_1]\\
+      8,9 & \mathsf{R}_1\gets a+1,\quad\mathsf{R}_3\gets[\mathsf{R}_1]\\
+      10 & \mathsf{R}_0\gets\mathbf{1}_{\mathsf{R}_2=\mathsf{R}_3}\\
+      11 & \text{jump to }13\text{ if }\mathsf{R}_0=0\\
+      12,13 & \text{accept},\quad\text{reject}
+    \end{array}
+  \]
+\end{definition}
+
+\begin{problem}\label{pr:jump}
+  Run \(\prog_*\) with its own code as data.  For initial guess
+  zero, show that at instruction \(14\) the registers, data and
+  remaining time agree with those of the evaluator on \(\prog_*,x,y\)
+  after its first step.  Why do the differing instruction cells
+  have no effect?  Deduce a sign-preserving bijection of accepting
+  paths on this branch with those of the evaluator.
+\end{problem}
+% End problem: E24L
+
+\begin{problem}\label{pr:one}
+  Of the nonzero initial guesses only \(1\) reaches instruction
+  \(6\).  Show that the run with this guess halts after \(12\)
+  steps and contributes \(\mathbf{1}_{x=y}\) to the value.
+\end{problem}
+% End problem: E24M
+
+\begin{problem}\label{pr:scalar}
+  Form \(\prog_*\) from the evaluator supplied by
+  Hypothesis~\ref{hyp:scalar}.  At \(x=y=0\) deduce that
+  \(A(\prog_*)=A(\prog_*)+1\), a contradiction.  For any given
+  integer greater than one, show that no evaluator gives equality
+  modulo that integer for every program (compare the argument
+  modulo a prime in \cite[\S15, pp.~63--64]{Circuits}).
+\end{problem}
+% End problem: E24N
+
+\section{Leaving the rails open}\label{sec:rails}
+
+To test a bound on rank we keep both input words variable.
+Choose an integer \(1\le N_1\le w\) and write \(r:=2^{N_1}\).
+Theorem~\ref{b01-thm:short} asks for an approximation to \(I_r\)
+of rank at most \(2^{(1-\epsilon_*/2)N_1}\) for some \(\epsilon_*>0\).
+Here we ask only for rank below \(r\).
+
+On the network of Problem~\ref{pr:contract} prescribe \(\prog\)
+and set the high \(w-N_1\) bits of \(x,y\) to zero.
+At each remaining position take the \(x\)-pin and the \(y\)-pin,
+in that order, as a rail (Definition~\ref{b01-def:rail}).
+Order the rails from most to least significant.
+Write \(M(\prog),\widehat{M}(\prog)\) for the matrices of values
+with rows \(x\) and columns \(y\), both in increasing order.
+Can one evaluator make their difference singular for every program?
+
+\begin{hypothesis}[Compression on the rails]\label{hyp:rank}
+  There is an evaluator such that
+  \[
+    \rank_{\Q}\bigl(M(\prog)-\widehat{M}(\prog)\bigr)<2^{N_1}
+    \qquad\text{for every program }\prog .
+  \]
+\end{hypothesis}
+
+\begin{problem}\label{pr:example}
+  Take \(N_1=2\) and the evaluator of Example~\ref{eg:constant}.
+  Show that \(M(\prog_*)\) has twos on the diagonal and ones
+  elsewhere.  Its difference from \(\widehat{M}(\prog_*)\) has
+  rank four although the matrices differ in only one entry per row.
+\end{problem}
+% End problem: E24Q
+
+Problems~\ref{pr:jump} and~\ref{pr:one} give the following theorem
+since \(\mathbf{1}_{x=y}\) is the \((x,y)\)-entry of \(I_r\).
+
+\begin{theorem}\label{thm:diagonal}
+  For each evaluator the program \(\prog_*\) of
+  Definition~\ref{def:replacement} satisfies
+  \[
+    M(\prog_*)=\widehat{M}(\prog_*)+I_r .
+  \]
+  The difference has rank \(r=2^{N_1}\), so
+  Hypothesis~\ref{hyp:rank} is false.
+\end{theorem}
+
+Part~XI uses dyadic sums of contractions (Definition~\ref{b01-def:dyadic})
+to represent both branches.
+
+\begin{problem}\label{pr:identity}
+  Express \(M(\prog_*)\) as a dyadic sum with two descriptors of
+  weight \(2^0\) on the same ordered rails.  Adapt
+  Problem~\ref{pr:contract} to the evaluator with \(\prog_*\) as data
+  and realize \(I_r\) by one equality table per rail.
+\end{problem}
+% End problem: E24S
+
+\section{Combining two approximations}\label{sec:errors}
+
+In the proof of Theorem~\ref{b01-thm:short} under square exclusion
+(Definition~\ref{g1-def:exclusion}), three matrices
+\(M,\widehat{M},F\) depend on a program.
+For every program, \(M-\widehat{M}\) differs from a matrix \(Z\)
+of small rank by a divisible error and a small real error,
+and \(F-\widehat{M}\) is itself a sum of two such errors
+\cite[eqs.~(15.1) and~(15.2), pp.~70, 72]{Tensor}.
+One then chooses a program whose two branches give \(M=I_r+F\)
+\cite[\S15.4, p.~74]{Tensor}, as in Theorem~\ref{thm:diagonal}
+with \(F\) in place of \(\widehat{M}\).
+How do the estimates combine?  Take any integer \(N_1\ge1\)
+and write \(r:=2^{N_1}\).
+
+\begin{problem}\label{pr:errors}
+  Suppose \(M,\widehat{M},F,Z,G,L\) are real \(r\)-by-\(r\)
+  matrices satisfying
+  \[
+    M=I_r+F,\qquad M-\widehat{M}=Z+G+L,
+  \]
+  with \(G_{ij}\in2^{100N_1}\Z\) and \(\lvert L_{ij}\rvert\le2^{-100N_1}\)
+  for every \(i,j\).
+  If \((F-\widehat{M})_{ij}\in2^{20N_1}\Z+
+  [-2^{-19N_1},2^{-19N_1}]\) for every \(i,j\), prove that
+  \[
+    (I_r-Z)_{ij}\in2^{20N_1}\Z+[-2^{-18N_1},2^{-18N_1}]
+    \qquad\text{for every }i,j .
+  \]
+\end{problem}
+% End problem: E24U
+
+\begin{problem}\label{pr:integral}
+  Suppose \(Z\) satisfies the conclusion of Problem~\ref{pr:errors}
+  and has entries in \(2^{-b}\Z\) for an integer \(0\le b<18N_1\).
+  Show that \(Z\) is integral and congruent to \(I_r\) modulo two,
+  so \(\rank Z=r\).  Which step fails for \(b=18N_1\)?
+\end{problem}
+% End problem: E24V
+
+\section{Size per pin}\label{sec:rounds}
+
+To fit the shortened computation into the original step bound,
+the proof iterates a size estimate \cite[\S14, proof of Theorem~9.1]{Tensor}.
+To compare the result with a lower bound per pin, we adapt the
+calculation in \cite[proof of Proposition~2.3, p.~8]{Matrix}.
+How small does the size per pin become after a fixed number of rounds?
+
+\begin{problem}\label{pr:rounds}
+  Let \(h\) tend to infinity with \(0<\alpha<\beta\), \(\gamma>0\)
+  and an integer \(N_{\mathrm{rd}}>2/\gamma\) fixed.
+  Start with a trivalent program of size at most \(h^2\) per pin.
+  In each round replace a program of size \(S\) with \(n\ge1\) pins
+  by one of size at most \(d(h^{-\gamma}S+nh^{\alpha})\) computing
+  the product of \(d\) copies of the old contraction on \(d\) disjoint
+  lists of \(n\) pins.  The positive integer \(d\) may vary by round.
+
+  Write \(c_i\) for the size per pin after \(i\) rounds.
+  Show that \(c_{i+1}\le h^{-\gamma}c_i+h^{\alpha}\) for
+  \(0\le i<N_{\mathrm{rd}}\) and hence
+  \[
+    c_{N_{\mathrm{rd}}}\le h^{2-\gamma N_{\mathrm{rd}}}
+    +h^{\alpha}\sum_{i=0}^{N_{\mathrm{rd}}-1}h^{-i\gamma}<h^{\beta}
+  \]
+  for all large \(h\).  For \(h=16,\ \gamma=\alpha=1,\ \beta=2\),
+  \(N_{\mathrm{rd}}=3\), check \(c_3\le137/8<256\).
+  Why must a lower bound of \(h^{\beta}\) per pin applied directly
+  to the final program cover every number of lists, even if the
+  program connects them internally?
+\end{problem}
+% End problem: E24X
+
+\section{Looking back}\label{sec:back}
+
+The two branches give \(M-\widehat{M}=I_r\) in
+Theorem~\ref{thm:diagonal} and \(M-F=I_r\) in the proof of
+Theorem~\ref{b01-thm:short} \cite[\S15.4, p.~74]{Tensor}.
+
+Let \(N_1\to\infty\) with \(Z\) as in the conclusion of
+Problem~\ref{pr:errors}, \(2^b Z\) integral for an integer \(b\ge0\)
+and \(\lg(1+b/N_1)/N_1\to0\).  By Theorem~\ref{g1-thm:rank}
+and Problem~\ref{g1-pr:loss}, for each fixed \(\epsilon_*>0\)
+we eventually have
+\[
+  \rank_{\Q}Z\ge(1-o(1))\,\frac{2^{N_1}}{1+b/(20N_1)}
+  >2^{(1-\epsilon_*/2)N_1}.
+\]
+This rules out the rank bound in the conclusion of
+Theorem~\ref{b01-thm:short}.  Thus square exclusion fails and,
+since a modular line exists (Theorem~\ref{g1-thm:square}), a modular
+plane exists (Problem~\ref{g1-pr:plane}).
+
+Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-count}
+  \emph{Reconstruct.}  Outline the proof of Theorem~\ref{thm:diagonal}.
+  Which choices precede supplying the completed program bits as
+  data at initialization?  Why is no recursive call needed?
+\end{problem}
+% End problem: E24Z
+
+\begin{problem}\label{pr:back-extra}
+  \emph{Vary it.}  For each evaluator write \(\mathfrak{v}\) for
+  \(\prog_*\) with the jump target \(6\) in instruction \(4\)
+  replaced by \(12\).  Show that \(M(\mathfrak{v})-\widehat{M}(\mathfrak{v})\)
+  has rank one.  Why does the evaluator violate the equality in
+  Hypothesis~\ref{hyp:scalar} at \(x=y=0\) but satisfy the strict
+  rank bound in Hypothesis~\ref{hyp:rank} at this program?
+\end{problem}
+% End problem: E252
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:input}}
+\begin{description}
+\item[\ref{pr:padding}] The length of the list of guesses actually made.
+\item[\ref{pr:contract}] Use the same input bits for both copies of the code.
+\end{description}
+
+\subsection*{\S\ref{sec:extra}}
+\begin{description}
+\item[\ref{pr:jump}] Compare the two instruction counters and the cells read.
+\item[\ref{pr:one}] Subtraction modulo \(2^w\).
+\item[\ref{pr:scalar}] The difference modulo the given integer.
+\end{description}
+
+\subsection*{\S\ref{sec:rails}}
+\begin{description}
+\item[\ref{pr:example}] The two initial guesses that can contribute.
+\item[\ref{pr:identity}] The product of equality indicators.
+\end{description}
+
+\subsection*{\S\ref{sec:errors}}
+\begin{description}
+\item[\ref{pr:errors}] The triangle inequality and divisibility after
+  subtracting \(F-\widehat{M}\).
+\item[\ref{pr:integral}] The spacing of multiples of \(2^{-b}\).
+\end{description}
+
+\subsection*{\S\ref{sec:rounds}}
+\begin{description}
+\item[\ref{pr:rounds}] A geometric sum.
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-count}] Choose the evaluator first, then write the two
+  branches.  Compare the remaining times and count the paths.
+\item[\ref{pr:back-extra}] Follow the nonzero guess, then compare the columns.
+\end{description}
+
+\begin{thebibliography}{Circuits}
+\bibitem[Circuits]{Circuits} OpenAI, \emph{Circuit lower bounds for Hamiltonian cycle and the permanent}, preprint, 24~November 2026, \url{https://github.com/openai/math}.
+\bibitem[Matrix]{Matrix} OpenAI, \emph{The matrix multiplication exponent is nine fourths}, preprint, 24~November 2026, \url{https://github.com/openai/math}.
+\bibitem[Tensor]{Tensor} OpenAI, \emph{Arithmetic tensor geometry}, preprint, 11~December 2026 edition, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\end{thebibliography}

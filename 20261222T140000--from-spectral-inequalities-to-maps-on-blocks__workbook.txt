@@ -1,0 +1,620 @@
+\newcommand{\leansrc}[3]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1\#L#2}{#3}}
+\newcommand{\leanfile}[2]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Oc}{\mathcal{O}}
+\newcommand{\cone}{\mathcal{C}}
+\title{From spectral inequalities to maps on blocks}
+
+\paragraph{Prerequisites.}
+Tensors over a set (Chapter~\ref{ts-chap}), the proof of strict
+spectral comparison (Chapter~\ref{sc-chap}) and comparison on blocks
+(Definition~\ref{f7-def:blocked}).  In a blocked test the field, arrays and
+parameters are fixed as the length grows.  All bounds are
+independent of the seed partition.
+
+\section{The comparison to prove}\label{sec:target}
+
+Chapter~\ref{f10-chap} needs maps on bounded blocks of copies.
+If \(\chi(U)\le\chi(V)\) at every modular point, does the blocked
+test for \(U,V\) succeed for all accuracies, rates and seed bounds
+(Definition~\ref{f7-def:blocked})?
+
+Let \(B\) be a finite set with \(\lvert B\rvert\ge2\).  Over a field \(k\), pad
+\(B\)-tensors by \(1\in k\) at missing points.  Write \(U\le V\)
+if one linear map per point takes \(V\) to \(U\).
+\emph{Mutual restriction} means \(\le\) both ways
+(Definitions~\ref{ts-def:restriction} and~\ref{sc-def:classes}).
+A \emph{format} specifies spaces of dimensions \(n_x\) and bases at
+\(x\in B\).  A \emph{\(B\)-array} over \(k\) gives the coefficients
+in the product basis, indexed by \(\prod_{x\in B}\{1,\ldots,n_x\}\)
+(Definition~\ref{rf-def:array}).
+
+For factors indexed by a finite set \(I\), write \(V_{ix}\) for the
+padded space of factor \(i\) at \(x\).  Products \(UV\) and powers
+\(U^n\) use product bases and the regrouping by point
+\(\bigotimes_{i\in I}(\bigotimes_{x\in B}V_{ix})\to
+\bigotimes_{x\in B}(\bigotimes_{i\in I}V_{ix})\).
+Direct sums \(U\oplus_B V\) and sums \(rV\) of \(r\ge1\) copies use
+the summand bases in separate blocks at every point
+(Definitions~\ref{ts-def:tensor-product} and~\ref{ts-def:directsum}).
+
+Let \(F'\) be a totally imaginary number field with ring of integers
+\(\Oc:=\Oc_{F'}\).  Use ordinary modulus \(\lvert\cdot\rvert_v\)
+at \(v\mid\infty\).  An array is \emph{integral} if its entries lie in \(\Oc\).
+
+\begin{recalleddefinition}[Recalled from Definition~\ref{f7-def:blocked}]
+  For tensors on a finite set \(B\) of at least two points over \(F'\),
+  choose integral representatives \(U,V\) up to mutual restriction.
+  Write \(U\preceq V\) if the
+  following \emph{test} succeeds for every integer accuracy \(c\ge1\),
+  real rate \(\epsilon>0\) and integer bound \(b\ge1\)
+  \cite[Definition~A.2]{Arithmetic}.
+  There must be integers \(M,n_0\ge1\) and a finite list of integral
+  matrices such that for every \(n\ge n_0\) and every partition of
+  \(\{1,\ldots,n\}\) into sets of size at most \(b\), called
+  \emph{seeds}, there are arrays \(P_n,G_n,L_n\) over \(F'\) in the
+  format of \(U^n\) satisfying, for every entry \(i\),
+  \begin{equation}\tag{D}\label{eq:test}
+    U^n=P_n+G_n+L_n,\qquad
+    (G_n)_i\in2^{cn}\Oc,\qquad \lvert(L_n)_i\rvert_v\le2^{-cn}\quad(v\mid\infty).
+  \end{equation}
+  Here \(P_n\) is an ordinary sum of at most \(e^{\epsilon n}\) terms.
+  Each term has its own partition into \emph{blocks}, each a union
+  of seeds of total size at most \(M\).  On each block of length
+  \(l\) apply one listed matrix per point to \(V^l\) into the format
+  of \(U^l\), in increasing position order.  Take the tensor product
+  over blocks, permute factors back to position order at each point
+  and multiply by a scalar \(z\in F'\) with \(2^{Mn}z\in\Oc\) and
+  \(\lvert z\rvert_v\le e^{Mn}\) for all \(v\mid\infty\).
+\end{recalleddefinition}
+
+\begin{example}\label{eg:block}
+  On two points write \(I_r\) for the identity matrix of size \(r\).
+  For the test on \(I_2,I_3\) with \(b=2\), take \(M=2\), scalar
+  \(1\) and zero errors.  Use each seed of size \(l\) as a block,
+  keeping rows and columns indexed by \(\{1,2\}^l\) out of
+  \(\{1,2,3\}^l\), four out of nine on a pair.  The same projections
+  give one term for any \(b\) with \(M=b\).
+\end{example}
+
+Recall from Definition~\ref{sc-def:spectrum} that a \emph{spectral point}
+on \(B\) over \(k\) is a function \(\chi\) on \(B\)-tensors with values
+in \(\R_{\ge0}\), monotone for \(\le\), preserving \(0,1\), products
+and direct sums on \(B\).  Write \(X_B(k)\) for their space.
+Over \(F'\) such a point is \emph{modular} if monotone for
+\(\preceq\) (Definition~\ref{f7-def:modular}).
+Our target is \cite[Lemma~A.4]{Arithmetic}
+\begin{equation}\label{eq:goal}
+  U\preceq V\quad\Longleftrightarrow\quad
+  \chi(U)\le\chi(V)\quad\text{for every modular point }\chi .
+\end{equation}
+For nonzero \(U,V\) the inequalities will give positive integers
+\(r_j\) with \(U^j\preceq r_jV^j\) for each \(j\ge1\) and
+\((\log r_j)/j\to0\).  Grouping seeds removes the direct copies.
+
+\section{Comparison in a semiring}\label{sec:ring}
+
+The inequalities at modular points will give \(U^j\preceq r_jV^j\)
+by an argument that uses only the following properties of
+\(\preceq\).  We isolate them so that the argument applies to any
+comparison with these properties.
+
+\begin{definition}\label{def:preorder}
+  On a commutative semiring \(S\) with \(0,1\), a \emph{semiring
+    preorder} is a reflexive transitive relation preserved by addition
+  and multiplication by any element.  Write \(m\) for the sum of
+  \(m\ge0\) units.  We require our preorder \(\preceq\) to satisfy
+  \begin{equation}\label{eq:axioms}
+    \begin{gathered}
+      m\preceq n\ \Longleftrightarrow\ m\le n\quad(m,n\in\Z_{\ge0}),
+      \qquad a\preceq a+b\quad(a,b\in S),\\
+      1\preceq a\preceq m\quad\text{for each }a\ne0
+      \text{ and some integer }m=m(a)\ge1 .
+    \end{gathered}
+  \end{equation}
+  A \emph{character} is a monotone semiring homomorphism
+  \(S\to\R_{\ge0}\) preserving \(0,1\).  Write \(X\) for the space
+  of characters with pointwise convergence.
+\end{definition}
+
+We recall Problems~\ref{sc-pr:semiring}, \ref{sc-pr:integer} and
+Lemma~\ref{sc-lem:spectrum} \cite[\S A2]{Arithmetic}.
+
+\begin{lemma}\label{lem:spectrum}
+  For \(2\le\lvert B\rvert<\infty\) over any field \(k\), \(X_B(k)\)
+  is compact for pointwise convergence on all arrays in standard bases.
+  Modulo mutual restriction, \(B\)-tensors form a commutative semiring
+  under \(\oplus_B\) and product.  For nonzero \(T\) of padded
+  dimensions \(n_x\), \(1\le T\le\prod_{x\in B}n_x\).
+\end{lemma}
+
+Theorems~\ref{f15-thm:order} and~\ref{f15-thm:rank} give the next lemma, adapting
+\cite[Lemma~A.3]{Arithmetic} and \cite[Lemma~5.2]{Tensor}.
+
+\begin{lemma}\label{lem:order}
+  On \(B\)-tensors over \(F'\), \(\preceq\) is independent of the
+  integral representatives and is a semiring preorder extending
+  restriction.  For any partition of \(B\) into two nonempty parts,
+  matrix rank with the indices on one side as rows and the others
+  as columns is a modular point.
+\end{lemma}
+
+\begin{problem}\label{pr:order}
+  Check that the modular point given by rank takes \(I_2,I_3\)
+  to \(2,3\) in Example~\ref{eg:block}.  Verify \eqref{eq:axioms}
+  for blocked comparison and identify \(X\) with the modular points.
+  Show that they form a nonempty closed subset of \(X_B(F')\).
+\end{problem}
+% End problem: E4JR
+
+Return to general \(S\).  We adapt the proof of Theorem~\ref{sc-thm:strict}
+\cite[Lemma~2.2]{Euclidean}.  Nonzero elements have nonzero products
+since they dominate \(1\).  Form the ring \(A\) of fractions
+\((a-b)/s\), \(a,b,s\in S\), \(s\ne0\) (Definition~\ref{sc-def:fractions}).
+Write \(s\) also for \(s-0\) in the additive group completion and
+\((s-0)/1\) in \(A\).  In the completion \(a-b=c-d\) means
+\(a+d+w=c+b+w\) for some \(w\in S\).  For differences \(x,y\)
+and nonzero \(s,t\in S\), \(x/s=y/t\) means \(utx=usy\) in the
+completion for some nonzero \(u\in S\).
+As in Definition~\ref{sc-def:cone} and Example~\ref{sc-eg:cone}, write
+\[
+  \cone:=\{(a-b)/s:a,b,s\in S,\ b\preceq a,\ s\ne0\},\qquad
+  x\le_{\cone}y\iff y-x\in\cone\quad(x,y\in A).
+\]
+We must exclude \(-1\) from this cone before we have a point of \(X\).
+
+\begin{problem}\label{pr:clear}
+  Show that \(\cone\) is closed under addition and multiplication by
+  \(t/s\) for \(t,s\in S,\ s\ne0\).  For \(x,y\in S\) prove
+  \[
+    y-x\in\cone\quad\Longrightarrow\quad
+    dx+z\preceq dy+z\quad\text{for some }d,z\in S,\ d\ne0 .
+  \]
+\end{problem}
+% End problem: E4JS
+
+\begin{problem}\label{pr:proper}
+  Show that \(-1\in\cone\) would give \(1+z\preceq z\) for some
+  \(z\in S\), hence
+  \(n\preceq z\) for every positive integer \(n\), a contradiction.
+  Deduce that \(A\) is a nonzero \(\Q\)-algebra.  Show that \(\cone\)
+  is closed under nonnegative rational multiples and that each
+  \(h\in A\) lies between two integers for \(\le_{\cone}\).
+\end{problem}
+% End problem: E4JT
+
+A \emph{state} is a \(\Q\)-linear map \(\ell\colon A\to\R\)
+with \(\ell(1)=1\) and \(\ell\ge0\) on \(\cone\)
+(Definition~\ref{sc-def:state}, Example~\ref{sc-eg:average}).
+It is \emph{extreme} if no two distinct states have it as a
+convex combination with positive weights.  Problems~\ref{sc-pr:enlarge}, \ref{sc-pr:interval},
+\ref{sc-pr:states} and~\ref{sc-pr:minimal} give the following lemma
+\cite[proof of Lemma~2.2]{Euclidean}.
+
+\begin{lemma}[Separation]\label{lem:state}
+  In a nonzero rational vector space \(A\) with distinguished
+  \(1\ne0\), let \(\cone\) contain \(0,1\), exclude \(-1\), and be
+  closed under addition and nonnegative rational multiples.
+  Suppose each vector lies between integer multiples of \(1\)
+  for \(\le_{\cone}\).  For every \(h\notin\cone\) there is an
+  extreme state \(\ell\) with \(\ell(h)\le0\).
+\end{lemma}
+
+\begin{problem}\label{pr:point}
+  For \(s\ne0\) in \(S\) write \(u:=s/(1+s)\), \(v:=1/(1+s)\).
+  For an extreme state \(\ell\) and \(h\in A\) show that
+  \(\ell(uh)/\ell(u)\) and \(\ell(vh)/\ell(v)\) are defined and equal
+  to \(\ell(h)\).  Deduce \(\ell(sh)=\ell(s)\ell(h)\) and
+  \(\ell|_S\in X\) by composition with \(S\to A\).
+\end{problem}
+% End problem: E4JV
+
+For compactness we recall Fact~\ref{sc-fact:choice} and
+\cite[\S19, Theorems~26.2, 26.3, 26.5, 27.4, 37.3]{Mu}.
+
+\begin{fact}\label{fact:compact}
+  Products of compact Hausdorff spaces are compact Hausdorff in the
+  product topology.  Closed subsets of compact spaces and continuous
+  images of compact spaces are compact.  Compact subsets of Hausdorff
+  spaces are closed.  A continuous real function on a nonempty compact
+  space attains its minimum.
+\end{fact}
+
+\begin{problem}\label{pr:strict}
+  Prove compactness of \(X\) by \eqref{eq:axioms} and nonemptiness
+  by Lemma~\ref{lem:state}.  For nonzero \(x,y\in S\) with
+  \(\chi(x)<\chi(y)\) throughout \(X\), find an integer \(a\ge1\)
+  with \(ay-(a+1)x\in\cone\).  Deduce \((a+1)dx+z\preceq ady+z\)
+  for some \(d,z\in S\), \(d\ne0\).
+\end{problem}
+% End problem: E4JW
+
+\begin{problem}\label{pr:retain}
+  With \(a,d,z\) as in Problem~\ref{pr:strict}, choose an integer
+  \(q\ge1\) with \(z\preceq qdy\).  Show that applying the last
+  inequality there \(q\) times gives \(Dx\preceq Dy\) with
+  \(D:=q(a+1)d\).  Deduce \(x^n\preceq ky^n\) for every
+  \(n\ge1\) with one integer \(k\ge1\).
+\end{problem}
+% End problem: E4JX
+
+\begin{problem}\label{pr:weak}
+  For nonzero \(x,y\in S\) suppose \(\chi(x)\le\chi(y)\) throughout
+  \(X\).  For each integer \(q\ge1\), apply
+  Problems~\ref{pr:strict} and~\ref{pr:retain} to \(x^q,2y^q\) to
+  obtain an integer \(k_q\ge1\) with
+  \(x^{qm}\preceq k_q2^m y^{qm}\) for all \(m\ge1\).
+  Show that the least positive integer \(r_j\) with \(x^j\preceq r_j y^j\)
+  exists and satisfies
+  \(\limsup_{j\to\infty}(\log r_j)/j\le(\log2)/q\).
+  Conversely, show that \((\log r_j)/j\to0\) implies the weak inequalities.
+\end{problem}
+% End problem: E4JY
+
+Problems~\ref{pr:clear}--\ref{pr:weak} give the following theorem.
+
+\begin{theorem}\label{thm:semiring}
+  For any commutative semiring with semiring preorder satisfying
+  \eqref{eq:axioms}, \(X\) is nonempty and compact.  For \(x,y\ne0\)
+  the inequalities \(\chi(x)\le\chi(y)\) throughout \(X\) are
+  equivalent to the existence of positive integers \(r_j\) with
+  \[
+    x^j\preceq r_j y^j\quad(j\ge1),\qquad (\log r_j)/j\longrightarrow0 .
+  \]
+  Under strict inequalities throughout \(X\), one can take \(r_j\) constant.
+\end{theorem}
+
+\section{Keeping seeds together}\label{sec:batch}
+
+For the comparison in Chapter~\ref{f10-chap} we must remove the
+direct copies.  For the trace argument in Chapter~\ref{f9-chap}
+we have tests only for one power at a time.  How does one successful
+test for \(U^j,rV^j\) under the rate bound below give the test for
+\(U,V\) at all large lengths and for every seed partition?
+
+Let \(U,V\) be nonzero integral \(B\)-arrays over \(F'\),
+\(c,b\ge1\) integers and \(0<\epsilon<1\).  Suppose the test of
+Definition~\ref{f7-def:blocked} succeeds in the product and summand bases for
+\begin{equation}\label{eq:inner}
+  U^j,\ rV^j,\qquad
+  \text{accuracy }(c+1)j,\quad\text{rate }\eta,\quad
+  \text{bound }b,\qquad \eta+\log r<\epsilon j ,
+\end{equation}
+where \(j,r\ge1\) are integers and \(\eta>0\), all fixed as
+\(n\to\infty\).  A \emph{unit of \(j\) positions} is a group of
+original positions used for one copy of \(U^j\).
+
+\begin{example}\label{eg:align}
+  For \(j=3,b=2\) take seeds \(\{1,6\},\{2,4\},\{3,5\},\{7\}\).
+  Use \((1,2,3),(6,4,5)\) as one seed of two units in
+  \eqref{eq:inner}, leaving \(7\) aside.
+\end{example}
+
+\begin{problem}\label{pr:align}
+  Given any seed partition of \(n\) positions with bound \(b\),
+  order each seed increasingly.
+  Group seeds of each size \(u\le b\) in batches of \(j\), leaving
+  fewer than \(j\) of each size.  In each complete batch form one
+  unit from the first positions, another from the second, and so on.
+  Use these \(u\) units as one seed in \eqref{eq:inner}.  Number all
+  units so obtained from \(1\) to \(N\) in any order.  Prove
+  \(0\le n-jN\le(j-1)b(b+1)/2\), hence \(N\to\infty\) uniformly
+  in the partition.  Show that each block on units expands to a
+  union of original seeds.
+\end{problem}
+% End problem: E4K3
+
+\begin{problem}\label{pr:expand}
+  Apply \eqref{eq:inner} at length \(N\) for large \(n\).
+  At each point use the distributivity isomorphism
+  \(E\otimes(\bigoplus_i E_i)\to\bigoplus_i(E\otimes E_i)\)
+  for an \(F'\)-space \(E\) and a finite family of \(F'\)-spaces
+  \(E_i\) to expand \(P_N\) as an ordinary sum of at most
+  \(e^{\eta N}r^N\) terms from \(V^{jN}\).  On each block of \(l\)
+  units permute input and output factors into increasing order of
+  the \(jl\) original positions.
+  Show that the matrices still come from a finite list over \(\Oc\).
+\end{problem}
+% End problem: E4K4
+
+Write \(t:=n-jN\).  Tensoring with \(U^t\) preserves divisibility.
+To obtain \(U^t\) from \(V^t\) for \(t>0\), we divide by the
+entry \(\alpha^t\) of \(V^t\) formed by repeating a nonzero
+entry \(\alpha\) of \(V\).  Since
+\(\alpha^{-t}\) need not lie in \(\Oc[1/2]\), we use the estimate
+of Lemma~\ref{f15-lem:round} \cite[\S A2, after Definition~A.2]{Arithmetic}.
+Write \(F'_{\infty}:=\prod_{v\mid\infty}F'_v\), embed \(F'\) diagonally
+and write \(\|\cdot\|\) for the maximum modulus over entries and
+infinite places.
+
+\begin{recalledlemma}[Recalled from Lemma~\ref{f15-lem:round}]
+  Let \(C,h>0\), \(n\ge1\), \(1\le N\le e^{Cn}\) with \(n,N\)
+  integers.  Let \(T_j\) be integral arrays of one format and
+  \(z_j\in F'_{\infty}\) with \(\|T_j\|,\|z_j\|\le e^{Cn}\)
+  for \(1\le j\le N\).  For an integer \(M\ge1\) depending only
+  on \(F',C,h\) there exist \(\tilde{z}_j\in F'\) with
+  \[
+    2^{Mn}\tilde{z}_j\in\Oc,\qquad \|\tilde{z}_j\|\le e^{Mn},\qquad
+    \Bigl\|\sum_{j=1}^N(z_j-\tilde{z}_j)T_j\Bigr\|\le2^{-hn}.
+  \]
+\end{recalledlemma}
+
+\begin{problem}\label{pr:remainder}
+  For \(t>0\) write \(U^t\) as a sum of boundedly many scalar
+  multiples of images of \(V^t\) by integral matrices on one block
+  of all remaining positions.  Tensor \eqref{eq:test} at length
+  \(N\) with \(U^t\), omitting this step for \(t=0\).  Restore
+  original position order in all cases.  Bound the number of terms
+  in the new \(P_n\) by \(K e^{(\eta+\log r)N}\) with \(K\) independent of
+  \(n\) and the seeds.  For a nonempty sum check the bounds in
+  Lemma~\ref{f15-lem:round} for the unscaled integral arrays and their scalars.
+\end{problem}
+% End problem: E4K5
+
+\begin{problem}\label{pr:precision}
+  Use \((c+1)jN-cn=jN-ct\) to check that the new \(G_n\) has
+  entries in \(2^{cn}\Oc\) and the new \(L_n\) has entries of modulus
+  at most \(2^{-cn}/2\) at infinity for large \(n\).
+  Round with \(h=c+1\) and deduce the test for \(U,V\) at
+  \(c,\epsilon,b\).
+\end{problem}
+% End problem: E4K6
+
+\begin{problem}\label{pr:apply}
+  Prove \eqref{eq:goal} using Theorem~\ref{thm:semiring} with
+  \(\eta:=\epsilon j/3\) in \eqref{eq:inner} for nonzero \(U,V\),
+  and Lemma~\ref{lem:order} for zero cases.
+  For the trace argument check the rate condition when \(r=1\),
+  \(j>1\) and \(\eta=\epsilon\).
+\end{problem}
+% End problem: E4K7
+
+Problems~\ref{pr:align}--\ref{pr:apply} prove blocked comparison and the
+one-power criterion
+\cite[Lemma~A.4 and \S A6]{Arithmetic}.
+
+\begin{theorem}\label{thm:blocked}
+  On \(B\) over \(F'\), for all \(U,V\),
+  \[
+    U\preceq V\quad\Longleftrightarrow\quad
+    \chi(U)\le\chi(V)\quad\text{for every modular point }\chi .
+  \]
+\end{theorem}
+
+\begin{lemma}[Batching]\label{lem:batch}
+  Let \(U,V\) be nonzero integral \(B\)-arrays over \(F'\).
+  Suppose for every integer \(c\ge1\) and \(0<\epsilon<1\) there
+  is an integer \(j>1\) such that for every integer \(b\ge1\) the
+  test for \(U^j,V^j\) in the product bases succeeds at accuracy
+  \((c+1)j\), rate \(\epsilon\) and seed bound \(b\).
+  Then \(U\preceq V\).
+\end{lemma}
+
+\section{Differences of logarithms}\label{sec:dense}
+
+Chapter~\ref{f10-chap} needs tensors satisfying prescribed inequalities.
+For a common scale \(w>0\), write \(p_{\chi}(T):=w\log\chi(T)\)
+for the \emph{spectral functional} of \(\chi\in X_B(k)\) on nonzero
+\(B\)-tensors \(T\) over \(k\), finite since \(1\le T\).
+On compact \(K\subseteq X_B(k)\), how closely can functions
+\(\chi\mapsto(p_{\chi}(C)-p_{\chi}(D))/m\) approximate a continuous
+real function?  Here \(C,D\) are nonzero \(B\)-tensors over \(k\)
+and \(m\in\Z_{\ge1}\).  Write \(\mathcal{D}\) for these differences
+and \(E\) for their uniform closure in \(C(K,\R)\).
+
+\begin{problem}\label{pr:linear}
+  Show that \(\mathcal{D}\) is a rational vector space containing
+  \(w\log 2\) and separating points.  Deduce that \(E\) is a real
+  vector space containing all constants.
+\end{problem}
+% End problem: E4KB
+
+\begin{problem}\label{pr:max}
+  Give \(f,g\in\mathcal{D}\) a common denominator \(m\) and common
+  subtracted tensor \(D\).  For their respective first tensors
+  \(C_1,C_2\), show for \(\chi\in K\) and integers \(q\ge1\) that
+  \[
+    0\le
+    \frac{p_{\chi}(C_1^q\oplus_B C_2^q)-p_{\chi}(D^q)}{qm}
+    -\max(f,g)(\chi)\le\frac{w\log2}{qm}.
+  \]
+  Deduce that \(E\) is closed under pairwise maxima and minima.
+\end{problem}
+% End problem: E4KC
+
+\begin{problem}\label{pr:cover}
+  Let \(K\ne\varnothing\), \(f\in C(K,\R)\) and \(\delta>0\).
+  For \(x,y\in K\) find \(h_{xy}\in E\) agreeing with \(f\)
+  at both points.
+  For each \(x\) find a finite minimum \(h_x\) of these functions
+  equal to \(f\) at \(x\) and below \(f+\delta\) everywhere.
+  Show that a finite maximum of the \(h_x\) lies strictly between
+  \(f-\delta\) and \(f+\delta\).  Deduce \(f\in E\), hence uniform
+  approximation by \(\mathcal{D}\).  For \(K=\varnothing\) take both
+  tensors to be the unit.
+\end{problem}
+% End problem: E4KD
+
+At a common scale \(w>0\), \(\chi\mapsto p_{\chi}\) and its inverse
+\(\chi(T)=\exp(p_{\chi}(T)/w)\) for \(T\ne0\), \(\chi(0)=0\), are
+continuous for pointwise convergence.
+Problems~\ref{pr:linear}--\ref{pr:cover} give the approximation used
+in \cite[proofs of Lemmas~A.4 and~A.8]{Arithmetic}.
+
+\begin{lemma}\label{lem:dense}
+  For any field \(k\), compact \(K\subseteq X_B(k)\) and \(w>0\),
+  the functions \(\chi\mapsto(w/m)(\log\chi(C)-\log\chi(D))\)
+  with \(C,D\) nonzero \(B\)-tensors over \(k\) and \(m\in\Z_{\ge1}\)
+  are uniformly dense in \(C(K,\R)\).  Equivalently, for compact
+  \(K\) of functionals \(p=w\log\chi\) at one positive scale
+  (pointwise convergence off zero), the functions
+  \(p\mapsto(p(C)-p(D))/m\) are uniformly dense in \(C(K,\R)\).
+\end{lemma}
+
+\section{Extension from the rationals}\label{sec:lift}
+
+Chapter~\ref{f13-chap} needs a modular point \(\chi\) over \(F'\)
+\emph{extending} \(\psi\in X_B(\Q)\), meaning
+\(\chi(T_{F'})=\psi(T)\) for every rational \(B\)-tensor \(T\)
+with base change \(T_{F'}\).  What condition on \(\psi\) suffices?
+
+In local dimension \(d\) the isomorphism
+\(\Q^d\otimes_{\Q}F'\to(F')^d\), \(e_i\otimes a\mapsto ae_i\),
+gives \(T_{F'}\) in product bases by including the entries in \(F'\).
+Base change preserves restrictions and commutes up to isomorphism
+with padding, products and direct sums
+(Definition~\ref{ts-def:base-change}, Problem~\ref{ts-pr:base-change}).
+
+\begin{recalleddefinition}[Recalled from Definition~\ref{f13-def:dyadic}]
+  A rational number is \emph{dyadic} if it belongs to \(\Z[1/2]\).
+  Its \emph{height} is at most \(h\) if its absolute value and
+  reduced denominator are at most \(2^h\).
+  For dyadic \(B\)-arrays \(U,V\) write \(U\preceq_{\mathrm{M}}V\)
+  if for every integer \(c\ge1\) and \(\epsilon>0\) there is a
+  \(C>0\) such that for every sufficiently large \(n\) there are
+  rational arrays \(P_n,G_n,L_n\) in the spaces of \(U^n\) satisfying
+  \[
+    U^n=P_n+G_n+L_n,\qquad (G_n)_i\in2^{cn}\Z,\qquad \lvert(L_n)_i\rvert\le2^{-cn}
+  \]
+  at every entry \(i\).  Here \(P_n\) is a restriction of at most
+  \(2^{\epsilon n}\) direct copies of \(V^n\) by dyadic matrices
+  with entries of height at most \(Cn\) \cite[Definition~5.1]{Tensor}.
+\end{recalleddefinition}
+
+A \emph{rational modular point} is a member of \(X_B(\Q)\) monotone
+for this comparison.
+
+\begin{example}\label{eg:rational}
+  For the one-entry arrays \(U:=(1),V:=(2)\) on two points,
+  multiply at one point by \(2^{-n}\).  The dyadic test holds with
+  \(C=1\), \(P_n=U^n\) and \(G_n=L_n=0\).
+\end{example}
+
+We use Theorem~\ref{f15-thm:projection}
+\cite[Lemma~A.3]{Arithmetic}.
+
+\begin{lemma}\label{lem:project}
+  For \(B\)-arrays \(U,V\) with entries in \(\Z\),
+  \[
+    U_{F'}\preceq V_{F'}\quad\Longrightarrow\quad
+    U\preceq_{\mathrm{M}}V .
+  \]
+\end{lemma}
+
+\begin{problem}\label{pr:image}
+  Show that \(\chi\mapsto(T\mapsto\chi(T_{F'}))\) maps the modular
+  points over \(F'\) continuously into \(X_B(\Q)\), with compact
+  image \(Y\).  If \(\psi\in X_B(\Q)\setminus Y\), apply
+  Lemma~\ref{lem:dense} on \(Y\cup\{\psi\}\) to find nonzero
+  arrays \(C,D\) with entries in \(\Z\) satisfying
+  \[
+    \chi(C)<\chi(D)\quad(\chi\in Y),\qquad \psi(C)>\psi(D).
+  \]
+\end{problem}
+% End problem: E4KH
+
+\begin{problem}\label{pr:lift}
+  For \(\psi,C,D\) as in Problem~\ref{pr:image}, show that
+  \(C_{F'}\preceq D_{F'}\).  Deduce that \(\psi\) violates
+  monotonicity for \(\preceq_{\mathrm{M}}\) already on integer arrays.
+\end{problem}
+% End problem: E4KJ
+
+Problems~\ref{pr:image} and~\ref{pr:lift} give the extension in
+\cite[Lemma~A.4]{Arithmetic}.
+
+\begin{theorem}\label{thm:lift}
+  Let \(\psi\in X_B(\Q)\).  If \(\psi(U)\le\psi(V)\) for every pair
+  of integer \(B\)-arrays with \(U\preceq_{\mathrm{M}}V\), there is
+  a modular point \(\chi\) over \(F'\) with \(\chi(T_{F'})=\psi(T)\)
+  for every rational \(B\)-tensor \(T\).
+\end{theorem}
+
+\begin{leanremark}
+  In \cite{OL},
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/TensorRate/StrictComparison.lean}{86}{\nolinkurl{strict_comparison}}
+  treats ordinary restriction.
+  The comparison and extension in
+  \leansrc{OAI/NumberTheory/Transcendence/Schanuel/TensorPrice/Labels.lean}{221}{\nolinkurl{AsymptoticOrder.of_prices}}
+  and
+  \leansrc{OAI/NumberTheory/Transcendence/Schanuel/TensorPrice/Mask.lean}{316}{\nolinkurl{extend_field}}
+  concern prices for the order
+  \leansrc{OAI/NumberTheory/Transcendence/Schanuel/TensorPrice/Basic.lean}{63}{\nolinkurl{AsymptoticOrder}}
+  on sets of tensors.  This order uses a different test from
+  \eqref{eq:test}, namely
+  \leansrc{OAI/NumberTheory/Transcendence/Schanuel/TensorPrice/Basic.lean}{30}{\nolinkurl{Tests}}.
+  Over a number field, for real \(b,c\) and a target \(t\) in a given
+  \leansrc{OAI/NumberTheory/Transcendence/Tensor/Layout.lean}{35}{\nolinkurl{Layout}},
+  this test chooses at most \(2^b\) arrays in that layout representing
+  tensors in a given set.  Every linear form vanishing on them must vanish on \(t\)
+  if its coefficients are algebraic integers of modulus at most
+  \(2^c\) under every complex embedding.
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall Theorems~\ref{thm:semiring}, \ref{thm:blocked} and~\ref{thm:lift}
+and Lemmas~\ref{lem:batch} and~\ref{lem:dense}.
+Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-whole}
+  \emph{Reconstruct.}  Outline the deduction of blocked comparison
+  from weak inequalities at modular points.  You may look up
+  Definition~\ref{f7-def:blocked} and use the order properties
+  (Lemma~\ref{lem:order}), comparison in a semiring
+  (Theorem~\ref{thm:semiring}) and scalar rounding
+  (Lemma~\ref{f15-lem:round}).
+\end{problem}
+% End problem: E4KM
+
+\begin{problem}\label{pr:back-consecutive}
+  \emph{Why this way?}  Divide \(jN\) positions into \(N\) consecutive
+  units of length \(j\ge2\).  Require each block to be a union of
+  whole units and a union of seeds.  Give \(N-1\) pairs and otherwise
+  singletons as seeds forcing all units into one block.  Why can no
+  block size bound independent of \(N\) work for this construction?
+\end{problem}
+% End problem: E4KN
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:ring}}
+\begin{description}
+\item[\ref{pr:clear}] Common denominators and the two tests for equality.
+\item[\ref{pr:proper}] Iterate with the same summand.  Compare \(t/s\) with \(t\).
+\item[\ref{pr:point}] Lower bounds from \(s\preceq m\), then extremality and \(vs=u\).
+\item[\ref{pr:retain}] Reserve \(qdy\) for \(z\).  Replace one factor at a time.
+\end{description}
+
+\subsection*{\S\ref{sec:batch}}
+\begin{description}
+\item[\ref{pr:expand}] Columns indexed by the same summand word at every point.
+\item[\ref{pr:remainder}] One nonzero entry and the product basis.
+\end{description}
+
+\subsection*{\S\ref{sec:dense}}
+\begin{description}
+\item[\ref{pr:cover}] Affine interpolation and two finite subcovers.
+\end{description}
+
+\subsection*{\S\ref{sec:lift}}
+\begin{description}
+\item[\ref{pr:image}] Separate the two closed pieces by a locally constant function.
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-whole}] Choose the power, align equal-sized seeds,
+  expand the copies and round last.
+\item[\ref{pr:back-consecutive}] Join adjacent units, then follow the chain.
+\end{description}
+
+\begin{thebibliography}{Arithmetic}
+\bibitem[Arithmetic]{Arithmetic} OpenAI, \emph{Adelic comparison for tensors and Hodge filtrations}, preprint, 11~December 2026 edition, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[Euclidean]{Euclidean} OpenAI, \emph{Euclidean geometry in the asymptotic spectrum of tensors}, preprint, 24~November 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[Tensor]{Tensor} OpenAI, \emph{Arithmetic tensor geometry}, preprint, 11~December 2026 edition, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[Mu]{Mu} J.~R.~Munkres, \emph{Topology}, 2nd ed., Prentice Hall, 2000.
+\bibitem[OL]{OL} OpenAI, Lean formalization accompanying \emph{The extended Riemann hypothesis for Dedekind zeta functions}, \url{https://github.com/openai/math/tree/0a7d702/lean}.
+\end{thebibliography}

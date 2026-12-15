@@ -1,0 +1,588 @@
+\newcommand{\leansrc}[3]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1\#L#2}{#3}}
+\newcommand{\leanfile}[2]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\GHZ}{\mathrm{GHZ}}
+\newcommand{\U}{\mathfrak{U}}
+\newcommand{\diam}{\operatorname{diam}}
+\title{Spectral spaces and their limits}
+
+\paragraph{Prerequisites.}
+We use tensors over a set and geometric tensor functionals
+(Chapters~\ref{ts-chap} and~\ref{gt-chap}), spectral points and their
+normalization on subsets (Chapters~\ref{cl-chap} and~\ref{cf-chap}),
+and ultrafilters (Problem~\ref{a7-pr:bar}).  Throughout, \(k\) is a field.
+
+Part~V extends a geometric tensor functional \(J\) over
+\(\mathbb{F}_q\) from the plane to larger metric spaces
+\cite[\S16.1.1]{ERH}.  This chapter defines these spaces
+(Definition~\ref{def:space}) and proves three constructions: the
+quotient of a finite set by distance zero
+(Theorem~\ref{thm:quotient}), the metric completion and the pointed
+ultralimit (Theorem~\ref{thm:limits}).
+Section~\ref{sec:applications} takes the ultralimit over the finite
+subsets of the plane, to pass from extensions of finite sets to one
+extension of the plane \cite[proof of Claim~16.5]{ERH}, and with
+distances and values divided by \(\delta\downarrow0\), to compare
+widths near a point \cite[proof of Lemma~16.4]{ERH}.
+
+\section{The distance read from a wire}\label{sec:space}
+
+To extend the values of \(J\) we must preserve planar distances.
+Which tensors recover them?
+
+For a set \(\Sigma\) we use presentations as in
+Definitions~\ref{ts-def:xtensor}, \ref{ts-def:pushforward}
+and~\ref{ts-def:placed}, allowing placements in \(\Sigma\).
+For a finite set \(A\) of legs take \(k\)-spaces \(V_i\) of positive
+integer dimensions \(r_i\), \(i\in A\).  Regard
+\(t\in\bigotimes_{i\in A}V_i\) as an \(A\)-tensor with support \(A\)
+and these spaces.  For a placement \(x:A\to\Sigma\) and a function
+\(Q\) on \(\Sigma\)-tensors write \(x_i:=x(i)\) and
+\(Q(t;x):=Q(x_*t)\).  The pushforward uses the regrouping
+\[
+  \bigotimes_{i\in A}V_i\longrightarrow
+  \bigotimes_{z\in x(A)}\Bigl(\bigotimes_{i:x_i=z}V_i\Bigr)
+\]
+by point.  Padding adjoins \(1\in k\) at each missing point.
+A restriction \(U\le V\) means that after padding to a common finite
+set, local linear maps take \(V\) to \(U\).  For \(U\cong V\) they
+can be chosen bijective (Definition~\ref{ts-def:restriction}).
+A \emph{contraction} applies a specified bilinear pairing to two
+factors at one point.
+
+Recall Definitions~\ref{cl-def:spectrum} and~\ref{cl-def:functional}.
+On a finite set \(B\) of at least two points a \emph{spectral point}
+over \(k\) is a nonnegative real function \(\chi\) on \(B\)-tensors
+over \(k\) satisfying, for all \(U,V\),
+\[
+  \begin{gathered}
+    \chi(0)=0,\quad\chi(1)=1,\quad U\le V\ \Longrightarrow\ \chi(U)\le\chi(V),\\
+    \chi(U\otimes V)=\chi(U)\chi(V),\qquad
+    \chi(U\oplus_B V)=\chi(U)+\chi(V).
+  \end{gathered}
+\]
+The product groups factors by point.  The sum uses separate blocks
+at every point of \(B\) after padding
+(Definitions~\ref{ts-def:tensor-product} and~\ref{ts-def:directsum}).
+For a spectral point \(\chi\) on \(B\) and a real \(c\ge0\), the
+associated \emph{spectral functional} of scale \(c\) is
+\(Q(T):=c\log\chi(T)\) for \(T\ne0\), with \(Q(0):=-\infty\).
+For \(\varnothing\ne S\subseteq B\) and integer \(r\ge1\), recall
+the \emph{width} and the \emph{shared label} (\emph{binary} for \(r=2\))
+\[
+  w(S):=\frac{Q(\GHZ_S(2))}{\log 2},\qquad
+  \GHZ_S(r):=\sum_{j=1}^r\bigotimes_{z\in S}e_j
+  \in\bigotimes_{z\in S}k^r.
+\]
+Here the \(e_j\) are the standard basis vectors of \(k^r\).
+A shared label on two points is a \emph{wire}.
+By Problems~\ref{cl-pr:bounds} and~\ref{cl-pr:diagonal},
+\begin{equation}\label{eq:finite}
+  \chi(T)\ge1\ (T\ne0),\qquad
+  w(B)=c,\qquad Q(\GHZ_S(r))=w(S)\log r .
+\end{equation}
+
+For any partition of \(B\) into two nonempty parts, the rank over
+\(k\) of the flattening across it after padding is a spectral point
+(Problem~\ref{cl-pr:rank}).
+\begin{example}\label{eg:cut}
+  On \(B:=\{1,2,3\}\) take this rank for \(\{1\}\mid\{2,3\}\),
+  with rows indexed by basis indices at \(1\) and columns by pairs
+  of basis indices at \(2,3\).
+  For the binary wires on \(\{1,2\}\) and \(\{2,3\}\) the matrices
+  have ranks \(2,1\).  With \(c:=2\) the pair widths are \(2,0\).
+\end{example}
+
+\begin{definition}\label{def:space}
+  A \emph{spectral space} over \(k\) consists of a metric space
+  \((X,d)\) and a function \(Q\) on \(X\)-tensors over \(k\) with
+  values in \(\R\cup\{-\infty\}\) such that the following conditions hold.
+  \begin{enumerate}
+  \item[(i)] \(Q\) is invariant under isomorphism, takes the value
+    \(-\infty\) at zero and is zero on nonzero tensors supported on
+    at most one point, including nonzero scalars.
+  \item[(ii)] On every finite \(B\subseteq X\) of at least two points,
+    \(Q\) is a spectral functional of positive scale.  We evaluate
+    \(B\)-tensors by including their supports in \(X\).
+  \item[(iii)] With \(w\) defined as above on finite nonempty subsets,
+    \(d(x,y)=w(\{x,y\})\) for all \(x,y\in X\).
+  \end{enumerate}
+  Every subset inherits a spectral space by restriction of \(d,Q\).
+  An \emph{extension} is an isometric embedding into another spectral
+  space over \(k\) preserving the value of every tensor under pushforward.
+\end{definition}
+
+In \cite[\S2.2]{Euclidean} the price of \(T\ne0\) is \(Q(T)/\log 2\), with the same widths and distances.
+\begin{example}\label{eg:two}
+  On two points at distance \(3\) take \(Q(T):=3\log\operatorname{rank} T\)
+  for a nonzero matrix after padding, and \(Q(0):=-\infty\).
+  The binary wire has value \(3\log 2\).
+\end{example}
+
+Let \(p\) be a geometric tensor functional over \(k\)
+(Definition~\ref{gt-def:gtf}).  Recall Problems~\ref{cl-pr:plane},
+\ref{gt-pr:one-point} and~\ref{ts-pr:width-segment}.
+\begin{lemma}[Recalled]\label{lem:plane}
+  The function \(p\) is invariant under isomorphism, with \(p(0)=-\infty\)
+  and \(p(T)=0\) for nonzero \(T\) supported on at most one point.
+  For finite \(B\subset\R^2\) of at least two points, \(W(B)>0\)
+  and \(\chi_B(T):=\exp(p(T)/W(B))\) is a spectral point on \(B\),
+  with \(\exp(-\infty):=0\).  At scale \(W(B)\) it gives \(p\) and
+  \(w(S)=W(S)\) for \(\varnothing\ne S\subseteq B\)
+  (Definition~\ref{ts-def:width}).  In particular
+  \(w(\{x,y\})=\lvert x-y\rvert\) for \(x,y\in\R^2\).
+\end{lemma}
+
+\begin{problem}\label{pr:plane}
+  Show that the plane with any such \(p\), in particular \(J\) over
+  \(\mathbb{F}_q\), is spectral for the Euclidean metric.  In any
+  spectral space show that multiplying distances and finite values
+  by \(s>0\) gives a spectral space of width \(sw\).
+\end{problem}
+% End problem: E3X8
+
+\section{Identifying points}\label{sec:quotient}
+
+To obtain a metric extension from prescribed finite tensor values,
+we must merge points at distance zero.  Can we keep every value?
+Let \(Q\) be a spectral functional on a finite set \(B\) of at least
+two points, possibly of scale zero.  Write \(d(x,y):=w(\{x,y\})\).
+
+\begin{problem}\label{pr:triangle}
+  Show that \(Q\) vanishes on nonzero tensors supported on at most
+  one point.  Prove that \(d\) is a \emph{pseudometric}, satisfying
+  all metric axioms except possibly separation.  For three distinct
+  points contract two binary wires at their common point by
+  \(e_i\otimes e_j\mapsto\delta_{ij}\).  Treat repeated points separately.
+\end{problem}
+% End problem: E3XA
+
+\begin{problem}\label{pr:tree}
+  Show that \(w\) is nondecreasing under inclusion.
+  For \(\varnothing\ne S\subseteq V\subseteq B\) and a tree with
+  vertices \(V\) and edges \(E\), prove
+  \begin{equation}\label{eq:tree}
+    \diam S:=\max_{x,y\in S}d(x,y)
+    \ \le\ w(S)\ \le\ \sum_{\{x,y\}\in E}d(x,y).
+  \end{equation}
+  For the upper bound give local maps, including at vertices outside
+  \(S\), taking the product of binary wires on the edges to \(\GHZ_S(2)\).
+  Include the one-vertex tree, taking the empty product to be the unit.
+\end{problem}
+% End problem: E3XB
+
+We compare the changes in width when adding \(Z\) to different sets \(S\).
+\begin{definition}\label{def:increment}
+  Let \(S,Z\) be finite subsets of \(B\) or of a spectral space,
+  with \(S\ne\varnothing\).  The \emph{width increment} of \(Z\) over
+  \(S\) is \(w(Z\mid S):=w(S\cup Z)-w(S)\).
+\end{definition}
+In this notation a point stands for its singleton and a comma for a union.
+\begin{example}\label{eg:increment}
+  In Example~\ref{eg:cut}, \(w(3\mid\{1,2\})=0\) and \(w(1\mid\{2,3\})=2\).
+\end{example}
+
+For \(C,D\subseteq B\), \emph{submodularity on intersecting sets}
+(Corollary~\ref{cl-cor:submod}, \cite[(6.1)]{ERH}) gives
+\[
+  w(C\cup D)-w(C)\le w(D)-w(S)
+  \qquad(\varnothing\ne S\subseteq C\cap D).
+\]
+\begin{problem}\label{pr:increment}
+  For \(\varnothing\ne S\subseteq C\subseteq B\), \(Z\subseteq B\),
+  prove \(0\le w(Z\mid C)\le w(Z\mid S)\).
+\end{problem}
+% End problem: E3XD
+
+\begin{problem}\label{pr:move}
+  For \(t\ne0\) and \(x,y:A\to B\), show how to move a leg \(i\) from
+  \(x_i\) to \(y_i\ne x_i\) using a wire of dimension \(r_i\)
+  (Problem~\ref{ts-pr:wire-move}).
+  Choose a basis of \(V_i\) and give the contraction at \(x_i\)
+  and the map \(k^{r_i}\to V_i\) at \(y_i\).  Use \eqref{eq:finite} to prove
+  \begin{equation}\label{eq:move}
+    \lvert Q(t;x)-Q(t;y)\rvert
+    \le\sum_{i\in A}d(x_i,y_i)\log r_i .
+  \end{equation}
+  Deduce that moving all legs to representatives of their classes
+  modulo distance zero leaves the value unchanged.
+\end{problem}
+% End problem: E3XE
+
+Normalization matters because for \(S\subsetneq B\) a direct sum
+on \(S\) separates blocks only at points of \(S\).  For \(S\subseteq B\)
+with \(\lvert S\rvert\ge2\), write \((Q|_S)(T):=Q(\iota T)\), where
+\(\iota T\) pads \(T\) to \(B\).  Theorem~\ref{cf-thm:subset} gives
+\begin{equation}\label{eq:subset}
+  \begin{cases}
+    Q|_S\text{ is spectral of scale }w(S), & w(S)>0,\\
+    (Q|_S)(T)=0\text{ for every nonzero }S\text{-tensor }T, & w(S)=0.
+  \end{cases}
+\end{equation}
+
+\begin{definition}\label{def:quotient}
+  For any pseudometric space \((B,d)\) the \emph{metric quotient} is
+  \(X:=B/{\sim}\), where \(x\sim y\) if and only if \(d(x,y)=0\).
+  Write \(\pi(x):=[x]\) and \(d_X([x],[y]):=d(x,y)\).
+\end{definition}
+\begin{example}\label{eg:quotient}
+  In Example~\ref{eg:cut} the classes are \(\{1\},\{2,3\}\), at distance \(2\).
+\end{example}
+
+\begin{problem}\label{pr:quotient}
+  For any pseudometric prove that \(d_X\) is a well-defined metric
+  using \(\lvert d(x,y)-d(x',y')\rvert\le d(x,x')+d(y,y')\).
+  Now take \(B,d,Q\) as above.
+  For \(h:X\to B\) with \(\pi\circ h=\mathrm{id}_X\), show that
+  \(Q_X(U):=Q(h_*U)\) is independent of \(h\)
+  and makes \(X\) a spectral space.  Prove \(Q_X(\pi_*T)=Q(T)\)
+  for every \(B\)-tensor \(T\), including when \(X\) is a singleton.
+\end{problem}
+% End problem: E3XG
+
+When points coincide, the pushforward of a shared label can have
+larger local spaces than the shared label on the image.
+
+\begin{problem}\label{pr:duplicates}
+  For finite nonempty \(A\), \(x:A\to B\) and integer \(r\ge1\),
+  prove \(Q(\GHZ_A(r);x)=w(x(A))\log r\) by giving local maps
+  in both directions on each fiber.  Recall the maps between
+  \(k^2\otimes k^2\) and \(k^2\) (dimensions \(4,2\)) for a binary
+  wire with coincident ends (Problem~\ref{ts-pr:merge-wire}).
+\end{problem}
+% End problem: E3XH
+
+Problems~\ref{pr:triangle}--\ref{pr:duplicates} on finite sets
+containing all points in use give the following theorem
+\cite[\S2.2]{Euclidean}, \cite[\S16.1.1]{ERH}.
+\begin{theorem}\label{thm:quotient}
+  Every spectral functional \(Q\) on a finite set \(B\) of at least
+  two points gives a spectral space on its metric quotient \(\pi:B\to X\)
+  with \(Q_X(\pi_*T)=Q(T)\) for every \(B\)-tensor \(T\) and
+  \(w_X(\pi(S))=w(S)\) for \(\varnothing\ne S\subseteq B\).
+  In any spectral space \((X,d,Q)\), \eqref{eq:tree} holds for every
+  tree with finite vertex set \(V\subseteq X\) and every
+  \(\varnothing\ne S\subseteq V\), \eqref{eq:move} for every \(t\ne0\)
+  and placements \(x,y\colon A\to X\), and
+  \(0\le w(Z\mid C)\le w(Z\mid S)\) for finite \(Z\) and finite
+  \(\varnothing\ne S\subseteq C\).  For finite nonempty \(A\),
+  \(x:A\to X\), integer \(r\ge1\) and any \(a,b\in X\),
+  \[
+    Q(\GHZ_A(r);x)=w(x(A))\log r,\qquad
+    Q\Bigl(\sum_{i=1}^r e_i\otimes e_i;(a,b)\Bigr)=d(a,b)\log r .
+  \]
+\end{theorem}
+
+\section{Limits of placements}\label{sec:limits}
+
+To preserve every tensor value in one extension, we take one limit
+over finite subsets.  In a family of spectral spaces over a common,
+possibly uncountable field, can we take limits simultaneously for
+all nonzero tensors whose legs stay within bounded distance of
+chosen points?
+
+Recall Definition~\ref{a7-def:filter}.  An \emph{ultrafilter} \(\U\)
+on a nonempty set \(I\) is a family of subsets containing \(I\),
+excluding \(\varnothing\), closed under finite intersections and
+supersets, and containing either \(D\) or \(I\setminus D\) for each
+\(D\subseteq I\).  Its members are called \emph{large}.
+For \(b_j\) (\(j\in I\)) and \(b\) in one topological space, write
+\(b=\lim_{\U}b_j\) if \(\{j\in I:b_j\in V\}\) is large for every
+neighborhood \(V\) of \(b\).  We use Problem~\ref{a7-pr:bar}.
+\begin{lemma}[Recalled]\label{lem:filter}
+  On a nonempty set every family of subsets with all finite
+  intersections nonempty extends to an ultrafilter.  Along any
+  ultrafilter every map to a compact Hausdorff space has a unique
+  limit.  In particular every bounded real family has a unique limit.
+\end{lemma}
+
+\begin{definition}\label{def:directed}
+  A \emph{directed set} is a nonempty partially ordered set \(I\)
+  in which every two elements have a common upper bound.
+  A \emph{tail} is a set \(\{j\in I:j\ge j_0\}\) for some \(j_0\in I\).
+\end{definition}
+
+\begin{problem}\label{pr:tails}
+  Let \(I\) be a directed set.  Show that some ultrafilter on \(I\)
+  contains every tail.
+  Along any such ultrafilter prove \(\lim_{\U}b_j=b\) if every
+  neighborhood of \(b\in\R\) contains \(b_j\) on some tail.
+\end{problem}
+% End problem: E3XN
+
+\begin{problem}\label{pr:continuous}
+  For any ultrafilter show that limits of finitely many bounded
+  real families preserve weak inequalities holding on a large set
+  and commute with any real function defined on the tuples and
+  their limit and continuous at that limit.
+\end{problem}
+% End problem: E3XP
+
+To bound the values of each fixed nonzero tensor, we keep its legs
+at bounded distance from chosen points.
+
+\begin{definition}\label{def:ultralimit}
+  Let \(\U\) be an ultrafilter on a nonempty set \(I\).
+  For \(j\in I\) let \((X_j,d_j)\) be a metric space with chosen
+  point \(o_j\).  The \emph{pointed ultralimit} is the metric quotient
+  of \((Y,d_{\U})\) with chosen point \([(o_j)_j]\), where
+  \[
+    Y:=\{u\in\prod_{j\in I}X_j:\sup_j d_j(u_j,o_j)<\infty\},
+    \qquad d_{\U}(u,v):=\lim_{\U}d_j(u_j,v_j).
+  \]
+\end{definition}
+
+\begin{example}\label{eg:collision}
+  For positive integers \(j\), take \(X_j:=\R\) with usual distance,
+  \(o_j:=0\) and \(\U\) containing all tails.  The families \(2\)
+  and \(2+1/j\) give the same point at distance \(2\) from the origin.
+\end{example}
+
+For the next four problems take the data of Definition~\ref{def:ultralimit}
+with each \((X_j,d_j,Q_j)\) spectral over the same \(k\).
+For a finite leg set \(A\) and \(u_i=(u_{i,j})_{j\in I}\in Y\)
+for \(i\in A\), write \(u^j:=(u_{i,j})_{i\in A}\).
+
+\begin{problem}\label{pr:bounded}
+  Verify that \(d_{\U}\) is a well-defined pseudometric.
+  For each fixed \(t\ne0\) as in Section~\ref{sec:space} prove
+  \[
+    0\le Q_j(t;u^j)\le\sum_{i\in A}d_j(u_{i,j},o_j)\log r_i .
+  \]
+  Show that \(\lim_{\U}Q_j(t;u^j)\) depends only on the classes of
+  the \(u_i\).
+\end{problem}
+% End problem: E3XR
+
+Write \(X\) for the pointed ultralimit with distance \(d\).
+For \(x:A\to X\), choose \(u_i\) representing \(x_i\) and write
+\[
+  Q(t;x):=\lim_{\U}Q_j(t;u^j)\quad(t\ne0),\qquad Q(0;x):=-\infty .
+\]
+
+\begin{problem}\label{pr:group}
+  Show that the formula defines a function on \(X\)-tensors invariant
+  under isomorphism, with the required values on zero, scalars and
+  tensors at one point.  For isomorphism invariance choose one
+  representative per point of the union of the padded supports.
+  For \(A\ne\varnothing\) use Problem~\ref{pr:duplicates} at each
+  index to prove
+  \begin{equation}\label{eq:width}
+    w(x(A))=\lim_{\U}w_j(u^j(A)),
+  \end{equation}
+  where \(w,w_j\) are the widths defined by \(Q,Q_j\).
+  Allow arbitrary representatives in \eqref{eq:width}.
+  Deduce \(w(\{x,y\})=d(x,y)\) for \(x,y\in X\).
+\end{problem}
+% End problem: E3XS
+
+\begin{problem}\label{pr:scales}
+  For finite \(S\subseteq X\) with \(\lvert S\rvert\ge2\) choose
+  one representative per point, giving maps \(f_j:S\to X_j\).
+  Find a large set \(D\) on which \(f_j\) is injective and
+  \[
+    \tfrac{1}{2}\diam S\le c_j:=w_j(f_j(S))
+    \le 2(\lvert S\rvert-1)\diam S.
+  \]
+  Deduce \(c:=w(S)=\lim_{\U}c_j>0\).
+\end{problem}
+% End problem: E3XT
+
+\begin{problem}\label{pr:normalize}
+  Retain \(S,f_j,D,c_j,c\) from Problem~\ref{pr:scales}.
+  For \(j\in D\) show that
+  \(\chi_j(T):=\exp(Q_j((f_j)_*T)/c_j)\) defines a spectral point
+  on \(S\).  Set \(\chi_j(T):=0\) off \(D\).  Pass each axiom to
+  the limit to show that \(\chi(T):=\exp(Q(T)/c)\) is a spectral
+  point on \(S\).
+\end{problem}
+% End problem: E3XU
+
+A \emph{metric completion} of \(X_0\) is a complete metric space
+\(\widehat{X}_0\) with a dense isometric embedding \(i:X_0\to\widehat{X}_0\).
+
+The empty space has empty completion and only scalar tensors.
+For a nonempty spectral space \((X_0,d_0,Q_0)\) take the constant
+family on the positive integers with a common chosen point and
+\(\U\) containing all tails.
+
+\begin{problem}\label{pr:cauchy}
+  In the pointed ultralimit show that the classes admitting Cauchy
+  representatives form a completion of \(X_0\), embedded by constant
+  sequences.
+\end{problem}
+% End problem: E3XV
+
+\begin{problem}\label{pr:complete}
+  Embed any metric completion of \(X_0\) isometrically into the
+  pointed ultralimit by sequences in \(X_0\) converging to its points.
+  Prove that for each nonzero \(t\) the induced values are ordinary
+  limits along converging placements from \(X_0\) and are forced by
+  \eqref{eq:move}.
+\end{problem}
+% End problem: E3XW
+
+Problems~\ref{pr:bounded}--\ref{pr:complete} prove the limit assertions
+of \cite[\S2.3]{Euclidean}.
+\begin{theorem}\label{thm:limits}
+  For any metric completion \(i:X_0\to\widehat{X}_0\) of a spectral
+  space \((X_0,d_0,Q_0)\) over \(k\), exactly one function \(\widehat{Q}\)
+  on \(\widehat{X}_0\)-tensors makes \(i\) an extension.  For \(t\ne0\),
+  \[
+    \widehat{Q}(t;x)=\lim_{n\to\infty}Q_0(t;x^{(n)})
+    \quad\text{if } i(x_a^{(n)})\to x_a\text{ for each leg }a.
+  \]
+  A pointed ultralimit of spectral spaces over \(k\) is spectral over
+  \(k\).  Values of nonzero tensors are ultralimits on representing
+  placements, and widths satisfy \eqref{eq:width}.  The same holds for
+  \((X_j,s_jd_j,s_jQ_j)\) with any \(s_j>0\).  The points are the classes
+  of families with \(\sup_j s_jd_j(u_j,o_j)<\infty\), and for
+  \(x_i=[u_i]\) and \(t\ne0\),
+  \[
+    d([u],[v])=\lim_{\U}s_jd_j(u_j,v_j),\qquad
+    Q(t;x)=\lim_{\U}s_jQ_j(t;u^j).
+  \]
+\end{theorem}
+
+\section{Adjoining a point and magnifying distances}\label{sec:applications}
+
+Part~V uses two limits.  Do extensions of finite subsets based at
+\(a\) suffice to adjoin a point \cite[proof of Claim~16.5]{ERH}?
+Does a comparison of width increments survive rescaling about an
+arbitrary point of the plane
+\cite[proof of Lemma~16.4, p.~103]{ERH}?
+
+\begin{problem}\label{pr:finite}
+  Let \((X,d_X,Q_X)\) be spectral over \(k\) and \(a\in F\subseteq X\)
+  with \(F\) finite.  Order the finite \(B\supseteq F\) in \(X\)
+  by inclusion.  Give each \(B\) the induced distance and values.
+  Suppose we have extensions \(i_B:B\to X_B\) into spectral spaces
+  \((X_B,d_B,Q_B)\), with no compatibility assumed.  Take their
+  pointed ultralimit \((Y,d_Y,Q_Y)\)
+  based at \(i_B(a)\) along an ultrafilter containing all tails.
+  Represent \(x\in X\) by \(i_B(x)\) for \(x\in B\) and by \(i_B(a)\)
+  otherwise.  Show that this gives an extension \(i:X\to Y\).
+\end{problem}
+% End problem: E3XZ
+
+\begin{problem}\label{pr:point}
+  In Problem~\ref{pr:finite} take \(F:=S\cup\{a\}\) for finite
+  nonempty \(S\subseteq X\).  Let \(M\ge0\) and suppose each \(X_B\)
+  contains \(z_B\) with
+  \[
+    d_B(i_B(a),z_B)\le M,\qquad
+    Q_B(\GHZ_{i_B(S)\cup\{z_B\}}(2))=Q_X(\GHZ_S(2)).
+  \]
+  Pass the width increment to the limit to show that \(z:=[(z_B)_B]\)
+  in \(Y\) satisfies the same conditions with \(d_Y,Q_Y,i,z\) in place
+  of \(d_B,Q_B,i_B,z_B\).
+\end{problem}
+% End problem: E3Y2
+
+A \emph{midpoint} of \(a,b\) in a metric space \((X,d)\) is
+\(m\in X\) with \(d(a,m)=d(m,b)=d(a,b)/2\).
+
+\begin{problem}\label{pr:midpoint}
+  In Problem~\ref{pr:finite} take \(F:=\{a,b\}\).  If each \(X_B\)
+  contains a midpoint of \(i_B(a),i_B(b)\), prove that these midpoints
+  represent a midpoint of \(i(a),i(b)\) in \(Y\).
+\end{problem}
+% End problem: E3Y3
+
+For comparison near \(o\) in a spectral space \((X,d,Q)\), order
+\((0,1]\) by \(\delta\preceq\delta'\) if and only if \(\delta'\le\delta\).
+Take \(\U\) containing all tails \((0,\epsilon]\), \(0<\epsilon\le1\).
+At index \(\delta\) divide distances and finite values by \(\delta\)
+and use \(o\) as basepoint.
+
+\begin{problem}\label{pr:magnify}
+  Let \(A\) be finite nonempty and \(x^{\delta}:A\to X\) satisfy
+  \(d(o,x_i^{\delta})\le K\delta\) for all \(i,\delta\) and some
+  \(K<\infty\).  In the pointed ultralimit with values \(Q_*\)
+  and width \(w_*\), write \(x_i:=[(x_i^{\delta})_{\delta}]\).  Prove
+  \[
+    Q_*(t;x)=\lim_{\U}\frac{Q(t;x^{\delta})}{\delta}\quad(t\ne0),
+    \qquad w_*(x(A))=\lim_{\U}\frac{w(x^{\delta}(A))}{\delta}.
+  \]
+  For fixed \(Z,D,S,C\subseteq A\) with \(S,C\ne\varnothing\), deduce
+  \[
+    \begin{gathered}
+      w(x^{\delta}(Z)\mid x^{\delta}(S))\le w(x^{\delta}(D)\mid x^{\delta}(C))
+      \quad\text{on a tail}\\
+      \Longrightarrow\quad
+      w_*(x(Z)\mid x(S))\le w_*(x(D)\mid x(C)).
+    \end{gathered}
+  \]
+\end{problem}
+% End problem: E3Y4
+
+\begin{leanremark}
+  The analogous results in \cite{OL} concern
+  \leansrc{OAI/NumberTheory/Transcendence/Schanuel/TensorPrice/Basic.lean}{81}{\nolinkurl{Price}},
+  with values corresponding to \(Q/\log 2\) off zero and \(0\) at zero.
+  Given representatives for the points of a set,
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/TensorRate/Hull.lean}{55}{\nolinkurl{systemLimit}}
+  constructs a price realizing the prescribed ultralimits of all
+  pair distances,
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/TensorRate/Hull.lean}{73}{\nolinkurl{extendDense}}
+  extends along a distance-preserving map with dense image, and
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/TensorRate/Hull.lean}{90}{\nolinkurl{ul}}
+  gives a price inducing the pointed ultralimit metric and proves
+  convergence of tensor values.  For a representative bounded on
+  a large set, use the basepoint elsewhere to get a global bound.
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall spectral spaces (Definition~\ref{def:space}), the metric
+quotient (Theorem~\ref{thm:quotient}) and the two limits
+(Theorem~\ref{thm:limits}).
+Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-spectral-limit}
+  \emph{Reconstruct.}  Why is a pointed ultralimit of spectral spaces
+  over the same field \(k\) spectral?  Outline the proof using the
+  movement and tree bounds (Theorem~\ref{thm:quotient}) and ultrafilter
+  convergence (Lemma~\ref{lem:filter}).  You may look up the definitions
+  of spectral point, spectral space and pointed ultralimit.
+\end{problem}
+% End problem: E3Y6
+
+\begin{problem}\label{pr:back-shrinking-wire}
+  \emph{Why this way?}  Take a binary wire between \((0,0)\) and
+  \((3\delta,0)\), \(0<\delta<1\), in the plane with geometric tensor
+  functional \(p\).  What happens to its value as
+  \(\delta\downarrow0\) without rescaling?  If only distances are
+  multiplied by \(1/\delta\), which spectral space axiom fails?
+\end{problem}
+% End problem: E3Y7
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:quotient}}
+\begin{description}
+\item[\ref{pr:triangle}] Mutual restrictions with the unit.
+\item[\ref{pr:tree}] For a tree with edges test equality of incident labels at each vertex.
+\item[\ref{pr:quotient}] Apply movement to \(h\circ\pi\).
+\end{description}
+
+\subsection*{\S\ref{sec:limits}}
+\begin{description}
+\item[\ref{pr:group}] Regroup by limiting points and use the unit isomorphisms.
+\item[\ref{pr:scales}] Use all pairs for separation and a star for the upper bound.
+\item[\ref{pr:cauchy}] Density of the constant classes and a diagonal choice.
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-spectral-limit}] Bound values by movement, merge
+  coincident points, then normalize on distinct points.
+\item[\ref{pr:back-shrinking-wire}] Evaluate the binary wire, then
+  recover the distance from its value.
+\end{description}
+
+\begin{thebibliography}{Euclidean}
+\bibitem[Euclidean]{Euclidean} OpenAI, \emph{Euclidean geometry in the asymptotic spectrum of tensors}, preprint, 24~November 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[ERH]{ERH} OpenAI, \emph{The extended Riemann hypothesis for Dedekind zeta functions}, preprint, 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[OL]{OL} OpenAI, Lean formalization accompanying [ERH], \url{https://github.com/openai/math/tree/0a7d702/lean}.
+\end{thebibliography}

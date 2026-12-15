@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net 'sha256-3skhaJz2nqgbShWRwsWS+ltl9pDpI350gpNfjknxuuI=' 'sha256-CXFxdPQeQo7KG7DTtNv+Xr5tH18RrREWnwhHM+hnlDM=' 'sha256-gQ3dwY3Sva6mUAsb8wGs8YnWmjfZRFnhJGWbdB3dg+M=' 'sha256-kP9DDJY0YzN2VDZMxY/2eXFMzPAiy/STzAKQZ7MwIgI='; connect-src 'self' https://api.anthropic.com https://api.openai.com; style-src 'self' 'unsafe-inline'; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src https://giscus.app">
+<meta name="color-scheme" content="light dark">
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <meta name="dcterms.date" content="2026-12-15" />
+  <title>A program that adds one to its own count</title>
+  <link rel="stylesheet" href="tex.css">
+<style>
+      .my-links-container {
+        position: absolute;
+        top: 0;
+        right: 0;
+        padding-right: 20px;
+        padding-top: 10px;
+      }
+      .my-link {
+        margin-left: 10px;
+      }
+      .my-links-container-2 { /* new CSS class for the second row */
+        position: absolute;
+        top: 40px; /* adjust this value based on the height of your links */
+        right: 0;
+        padding-right: 20px;
+      }
+      .my-link-2 {
+        margin-left: 10px;
+      }
+
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <script>window.MathJax = {tex: {macros: {"Q":"\\mathbb{Q}","Z":"\\mathbb{Z}","rank":"\\operatorname{rank}","prog":"\\mathfrak{u}"}}};</script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml-full.js" integrity="sha384-NR8saakDju74wZ6sprPPhEoWbaP3iVtXVJH12mRSiaIgxMdi33mOQj8bnF2WxzY3" crossorigin="anonymous"></script>
+<meta name="tex-site:source" content="20261214T040000--a-program-that-adds-one-to-its-own-count__workbook.tex">
+<style>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+.proof .toggle-proof { cursor: pointer; }
+.proof.folded > :not(:first-child),
+.proof.folded > p:first-child > .proof-rest { display: none; }
+.proof.folded .toggle-proof::after { content: " (...)"; }
+</style>
+<script src="leanremark.js" defer></script>
+<meta name="workbook-chapter" content="W4">
+<meta name="tex-site:chapter" content="W4">
+<script type="application/json" id="tex-site-config">{"site":{"id":"erh-workbook","title":"ERH via exercises"},"modules":{"chapters":{"book":{"output":"erh-via-exercises.pdf","frontLinks":[],"siteUrl":"https://ultronozm.github.io/erh-workbook/","linkPrefix":" · "}},"comments":{"transport":"iframe","repo":"ultronozm/erh-workbook","repoId":"R_kgDOWSNxAA","category":"Announcements","categoryId":"DIC_kwDOWSNxAM4DNeLF","mapping":"pathname","strict":"0","reactionsEnabled":"1","emitMetadata":"0","inputPosition":"bottom","theme":"preferred_color_scheme","lang":"en"},"exercises":{"documents":["*__workbook.tex"],"environments":["problem"],"readingCards":{"exclude":["*--overview__workbook.tex"]},"hints":{"exclude":["*--overview__workbook.tex"]},"feedback":{"providers":["anthropic","openai"],"preamble":"ERH via exercises teaches OpenAI's proof of the extended Riemann hypothesis for Dedekind zeta functions. The reader is working through the exercises.","instruction":"Act as a referee for this solution, reading as a research mathematician reads a colleague's proof. Standard facts, and results that the reader cites by name or by formula, may be used without proof; do not ask for routine details that a competent reader supplies at once. First say in one line whether the argument is correct, correct with a gap, or wrong. If there is a genuine error, or a gap that is not routine to fill, identify the first one: quote the step, say what is missing, and, if it helps, give a one-line hint. Do not write out the proof or the computation. Mention minor points only if they are actual mistakes, at most two, one line each. Do not restate the solution, do not praise, do not pad; the review is at most about 120 words. If the solution is correct, say so in one line and stop. Write mathematics in standard LaTeX, expanding the sheet's own macros (for example \\mathbb{Q} for \\Q)."},"indexLinks":"chapters","reviewLabels":["pr:back-*"],"reviewName":"Looking back","shared":{"repo":"ultronozm/erh-workbook","repoId":"R_kgDOWSNxAA","category":"Solutions","categoryId":"DIC_kwDOWSNxAM4DNeca"}},"reference-previews":{"documents":["*__workbook.tex"]},"stable-tags":{"registry":"tags.tsv","firstTag":"E222","environments":["problem","theorem","proposition","lemma","definition"],"introductionFile":"tags-introduction.html.inc","listModules":["reference-previews"],"stylesheet":"site-theme.css"}}}</script>
+<link rel="stylesheet" href="tex-site/comments/comments.css">
+<script src="tex-site/comments/comments.js" defer></script>
+<link rel="stylesheet" href="tex-site/exercises/exercises.css">
+<script src="tex-site/exercises/exercises.js" defer></script>
+<link rel="stylesheet" href="tex-site/reference-previews/reference-preview.css">
+<script src="tex-site/reference-previews/reference-preview.js" defer></script>
+<link rel="stylesheet" href="tex-site/stable-tags/stable-tags.css">
+<link rel="alternate" type="text/plain" href="20261214T040000--a-program-that-adds-one-to-its-own-count__workbook.txt">
+<link rel="stylesheet" href="tex-site/search/backlinks.css" data-tex-site-backlinks>
+<link rel="stylesheet" href="site-theme.css">
+</head>
+<body>
+    <div class="my-links-container">
+2026-12-15 08:59:46
+      <a href="20261214T040000--a-program-that-adds-one-to-its-own-count__workbook.tex" class="my-link">tex</a>
+      <a href="20261214T040000--a-program-that-adds-one-to-its-own-count__workbook.pdf" class="my-link">pdf</a>
+      <a href="https://github.com/ultronozm/erh-workbook/commits/main/20261214T040000--a-program-that-adds-one-to-its-own-count__workbook.tex" class="my-link">history</a>
+
+      <a href="." class="my-link">home</a>
+    </div>
+<header id="title-block-header">
+<h1 class="title" data-workbook-navigation>A program that adds one to its own count <a class="stable-tag" href="tag/E24C.html" title="Stable tag: cite as Tag E24C">Tag E24C</a></h1>
+<p class="date">December 15, 2026</p>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#sec:input" id="toc-sec:input">§W4.1. A program as input</a></li>
+<li><a href="#sec:extra" id="toc-sec:extra">§W4.2. One extra path</a></li>
+<li><a href="#sec:rails" id="toc-sec:rails">§W4.3. Leaving the rails open</a></li>
+<li><a href="#sec:errors" id="toc-sec:errors">§W4.4. Combining two approximations</a></li>
+<li><a href="#sec:rounds" id="toc-sec:rounds">§W4.5. Size per pin</a></li>
+<li><a href="#sec:back" id="toc-sec:back">§W4.6. Looking back</a></li>
+<li><a href="#hints" id="toc-hints">Hints</a>
+<ul>
+<li><a href="#secinput" id="toc-secinput">§W4.1</a></li>
+<li><a href="#secextra" id="toc-secextra">§W4.2</a></li>
+<li><a href="#secrails" id="toc-secrails">§W4.3</a></li>
+<li><a href="#secerrors" id="toc-secerrors">§W4.4</a></li>
+<li><a href="#secrounds" id="toc-secrounds">§W4.5</a></li>
+<li><a href="#secback" id="toc-secback">§W4.6</a></li>
+</ul></li>
+</ul>
+</nav>
+<p><span id="chap" data-label="chap"></span></p>
+<h4 id="prerequisites." data-workbook-navigation>Prerequisites.</h4>
+<p>Elementary linear algebra, Chapter <a href="20261225T010000--signed-sums-over-internal-bits__workbook.html#chap" data-reference-type="ref" data-reference="b01-chap">91</a> and §<a href="20261225T020000--one-trace-per-accepting-path__workbook.html#sec:machine" data-reference-type="ref" data-reference="b02-sec:machine">92.1</a> of Chapter <a href="20261225T020000--one-trace-per-accepting-path__workbook.html#chap" data-reference-type="ref" data-reference="b02-chap">92</a> (Definitions <a href="20261225T020000--one-trace-per-accepting-path__workbook.html#def:machine" data-reference-type="ref" data-reference="b02-def:machine">92.1.1</a>–<a href="20261225T020000--one-trace-per-accepting-path__workbook.html#def:path" data-reference-type="ref" data-reference="b02-def:path">92.1.4</a>). The machine’s value is the sum of the signs of its accepting paths. Ranks are over <span class="math inline">\(\mathbb{Q}\)</span>. Write <span class="math inline">\(\lg:=\log_2\)</span>.</p>
+<p>Parts XI–XVI prove the short approximation theorem of Part X (Theorem <a href="20261225T010000--signed-sums-over-internal-bits__workbook.html#thm:short" data-reference-type="ref" data-reference="b01-thm:short">91.1.1</a>) by shortening a computation that depends on a program and then choosing the program. The difficulty is to fit the shortened computation into the original step bound while approximating the identity by a matrix of small rank up to a divisible error and a small real error.</p>
+<p>Here we take the shorter computation as a hypothesis. To isolate the identity by subtraction, give a program <span class="math inline">\(\mathfrak{u}\)</span> its own instructions and two strings <span class="math inline">\(x,y\)</span> of <span class="math inline">\(N_1\ge1\)</span> bits each as data. Write <span class="math inline">\(M(\mathfrak{u})\)</span> for its matrix of values with rows <span class="math inline">\(x\)</span> and columns <span class="math inline">\(y\)</span>. An evaluator (Definition <a href="#def:evaluator" data-reference-type="ref" data-reference="def:evaluator">W4.2.1</a>) takes the same data and has one fewer step. Write <span class="math inline">\(\widehat{M}(\mathfrak{u})\)</span> for its matrix. In Theorem <a href="#thm:diagonal" data-reference-type="ref" data-reference="thm:diagonal">W4.3.1</a> we use the step saved to construct for each evaluator a program <span class="math inline">\(\mathfrak{u}_*\)</span> such that <span class="math display">\[M(\mathfrak{u}_*)=\widehat{M}(\mathfrak{u}_*)+I_{2^{N_1}} .\]</span> Thus no evaluator makes the difference singular for every program.</p>
+<h1 id="sec:input">§W4.1. A program as input <a class="stable-tag" href="tag/E24D.html" title="Stable tag: cite as Tag E24D">Tag E24D</a></h1>
+<p>To choose the program after the evaluator, we leave the program bits on pins. How can one network give the value for every program?</p>
+<p>Choose integers <span class="math inline">\(w\ge12\)</span>, <span class="math inline">\(P_{\mathrm{ins}}\ge15\)</span>, <span class="math inline">\(T\ge12\)</span> with <span class="math inline">\(T&lt;2^w\)</span> and <span class="math inline">\(4P_{\mathrm{ins}}+2&lt;2^w\)</span> so the step bounds and addresses fit in words. Write <span class="math inline">\(a:=4P_{\mathrm{ins}}\)</span>. Use the machine of Definition <a href="20261225T020000--one-trace-per-accepting-path__workbook.html#def:machine" data-reference-type="ref" data-reference="b02-def:machine">92.1.1</a> with word length <span class="math inline">\(w\)</span>, <span class="math inline">\(P_{\mathrm{ins}}\)</span> instruction pairs, data at addresses <span class="math inline">\(2P_{\mathrm{ins}},\ldots,a+1\)</span>, no output requests and step bound <span class="math inline">\(T\)</span> or <span class="math inline">\(T-1\)</span>. The <em>code</em> of a program is its ordered list of pairs.</p>
+<div id="def:count" class="definition" data-tex-kind="definition" data-tex-number="W4.1.1"><a class="stable-tag" href="tag/E24E.html" title="Stable tag: cite as Tag E24E">Tag E24E</a>
+<p><strong>Definition W4.1.1</strong>. For a program <span class="math inline">\(\mathfrak{u}\)</span> and words <span class="math inline">\(x,y\)</span>, write <span class="math inline">\(M(\mathfrak{u})(x,y)\)</span> for its value with step bound <span class="math inline">\(L_{\mathrm{step}}:=T\)</span> and the following initial memory. <span class="math display">\[\begin{array}{c|c|c|c|c}
+      \text{addresses}&amp;0,\ldots,2P_{\mathrm{ins}}-1&amp;
+                                                     2P_{\mathrm{ins}},\ldots,a-1&amp;a&amp;a+1\\ \hline
+      \text{contents}&amp;\mathfrak{u}&amp;\mathfrak{u}&amp;x&amp;y
+    \end{array}\]</span> The second copy is writable data. Write <span class="math inline">\(A(\mathfrak{u}):=M(\mathfrak{u})(0,0)\)</span>.</p>
+</div>
+<p>The second copy lets a program read its own code as data. The evaluator receives that code in the same cells, even when its own instructions differ.</p>
+<div id="eg:read" class="example" data-tex-kind="example" data-tex-number="W4.1.1">
+<p><strong>Example W4.1.1</strong>. Take <span class="math inline">\(w=12,\ P_{\mathrm{ins}}=16,\ T=20\)</span>. Set <span class="math inline">\(\mathsf{R}_0\)</span> to <span class="math inline">\(33\)</span>, read cell <span class="math inline">\(33\)</span> into <span class="math inline">\(\mathsf{R}_0\)</span>, emit from it and accept. The instruction pairs are <span class="math inline">\((0,33)\)</span>, <span class="math inline">\((8,0)\)</span>, <span class="math inline">\((13,0)\)</span>, <span class="math inline">\((14,0)\)</span> followed by zero pairs (Definition <a href="20261225T020000--one-trace-per-accepting-path__workbook.html#def:code" data-reference-type="ref" data-reference="b02-def:code">92.1.3</a>). Cell <span class="math inline">\(33\)</span> holds the copy of the constant <span class="math inline">\(33\)</span> in cell <span class="math inline">\(1\)</span>, so the value is <span class="math inline">\(-1\)</span>.</p>
+</div>
+<div id="pr:padding" class="problem" data-tex-kind="problem" data-tex-number="W4.1.1" data-progress-ids="[&quot;E24F&quot;,&quot;20261214T040000--a-program-that-adds-one-to-its-own-count__workbook.tex#pr:padding&quot;]"><a class="stable-tag" href="tag/E24F.html" title="Stable tag: cite as Tag E24F">Tag E24F</a>
+<p><strong>Problem W4.1.1</strong>. Supply <span class="math inline">\(T\)</span> guesses in order as a list <span class="math inline">\(u\)</span> of words. Require unused words to be zero. Show that each accepting path has exactly one such list. In Example <a href="#eg:read" data-reference-type="ref" data-reference="eg:read">W4.1.1</a>, omitting this test gives a sum of <span class="math inline">\(-2^{240}\)</span>.</p>
+</div>
+<p>Every Boolean function of finitely many bits has a circuit by disjunction over the true rows of its truth table. To sum over the guess list <span class="math inline">\(u\)</span>, recall Theorem <a href="20261225T010000--signed-sums-over-internal-bits__workbook.html#thm:circuit" data-reference-type="ref" data-reference="b01-thm:circuit">91.2.1</a>. For a circuit on inputs <span class="math inline">\(\xi,u\)</span> with outputs <span class="math inline">\(a_{\mathrm{ok}},a_{\mathrm{sgn}}\)</span>, a trivalent program on pins <span class="math inline">\(\xi\)</span> counts each <span class="math inline">\(u\)</span> with <span class="math inline">\(a_{\mathrm{ok}}=1\)</span> once, with sign <span class="math inline">\((-1)^{a_{\mathrm{sgn}}}\)</span>.</p>
+<div id="pr:contract" class="problem" data-tex-kind="problem" data-tex-number="W4.1.2" data-progress-ids="[&quot;E24G&quot;,&quot;20261214T040000--a-program-that-adds-one-to-its-own-count__workbook.tex#pr:contract&quot;]"><a class="stable-tag" href="tag/E24G.html" title="Stable tag: cite as Tag E24G">Tag E24G</a>
+<p><strong>Problem W4.1.2</strong>. Take <span class="math inline">\(\xi\)</span> to be the bits of <span class="math inline">\(\mathfrak{u},x,y\)</span>, with one copy of <span class="math inline">\(\mathfrak{u}\)</span>. Take <span class="math inline">\(a_{\mathrm{ok}}\)</span> to indicate acceptance with guess list <span class="math inline">\(u\)</span> and all unused words zero, and <span class="math inline">\(a_{\mathrm{sgn}}\)</span> to be the parity of the low bits used for emissions. Apply Theorem <a href="20261225T010000--signed-sums-over-internal-bits__workbook.html#thm:circuit" data-reference-type="ref" data-reference="b01-thm:circuit">91.2.1</a> to realize <span class="math inline">\(M(\mathfrak{u})(x,y)\)</span> by one trivalent program counting each accepting path once.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:identity">Problem W4.3.2</a></div><!-- used-in:end -->
+</div>
+<p>If <span class="math inline">\(L_{\mathrm{ram}}:=T+4P_{\mathrm{ins}}+2&lt;2^w\)</span>, Theorem <a href="20261225T020000--one-trace-per-accepting-path__workbook.html#thm:trace" data-reference-type="ref" data-reference="b02-thm:trace">92.4.2</a> gives such a network of size <span class="math inline">\(O(L_{\mathrm{ram}}w^3)\)</span>, with separate pins for the two copies.</p>
+<h1 id="sec:extra">§W4.2. One extra path <a class="stable-tag" href="tag/E24H.html" title="Stable tag: cite as Tag E24H">Tag E24H</a></h1>
+<p>To add one at <span class="math inline">\(x=y=0\)</span>, we replace the beginning of the evaluator by two branches. How much time suffices for each?</p>
+<div id="def:evaluator" class="definition" data-tex-kind="definition" data-tex-number="W4.2.1"><a class="stable-tag" href="tag/E24J.html" title="Stable tag: cite as Tag E24J">Tag E24J</a>
+<p><strong>Definition W4.2.1</strong>. An <em>evaluator</em> is a program of <span class="math inline">\(P_{\mathrm{ins}}\)</span> pairs run with step bound <span class="math inline">\(T-1\)</span>. Its own code occupies the program cells and the code of <span class="math inline">\(\mathfrak{u}\)</span> occupies the data cells <span class="math inline">\(2P_{\mathrm{ins}},\ldots,a-1\)</span>, followed by <span class="math inline">\(x,y\)</span>. We require the following conditions.</p>
+<ol>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(i)</span> Instruction zero jumps to instruction <span class="math inline">\(14\)</span>.</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(ii)</span> After this jump, on every run for all <span class="math inline">\(\mathfrak{u},x,y\)</span>, it neither fetches instructions <span class="math inline">\(0,\ldots,13\)</span> nor reads cells <span class="math inline">\(0,\ldots,27\)</span>.</p></li>
+</ol>
+<p>For each evaluator write <span class="math inline">\(\widehat{M}(\mathfrak{u})(x,y)\)</span> for its value.</p>
+</div>
+<p>The jump skips the fourteen pairs we need for the two branches. Condition (ii) prevents later steps from reading the replaced pairs.</p>
+<div id="eg:constant" class="example" data-tex-kind="example" data-tex-number="W4.2.1">
+<p><strong>Example W4.2.1</strong>. An evaluator that accepts at instruction <span class="math inline">\(14\)</span> has <span class="math inline">\(\widehat{M}(\mathfrak{u})(x,y)=1\)</span> on every input.</p>
+</div>
+<p>Can the evaluator reproduce the value at <span class="math inline">\(x=y=0\)</span> for every program?</p>
+<div id="hyp:scalar" class="hypothesis" data-tex-kind="hypothesis" data-tex-number="W4.2.1">
+<p><strong>Hypothesis W4.2.1</strong> (Scalar compression). <em>There is an evaluator such that <span class="math display">\[\widehat{M}(\mathfrak{u})(0,0)=A(\mathfrak{u})
+    \qquad\text{for every program }\mathfrak{u}.\]</span></em></p>
+</div>
+<div id="def:replacement" class="definition" data-tex-kind="definition" data-tex-number="W4.2.2"><a class="stable-tag" href="tag/E24K.html" title="Stable tag: cite as Tag E24K">Tag E24K</a>
+<p><strong>Definition W4.2.2</strong>. Write <span class="math inline">\([i]\)</span> for the word in cell <span class="math inline">\(i\)</span>. For each evaluator write <span class="math inline">\(\mathfrak{u}_*\)</span> for the program obtained by replacing its first fourteen pairs as follows. <span class="math display">\[\begin{array}{r|l}
+      0 &amp; \text{guess a word in }\mathsf{R}_0\\
+      1 &amp; \text{jump to }14\text{ if }\mathsf{R}_0=0\\
+      2,3 &amp; \mathsf{R}_1\gets1,\quad
+            \mathsf{R}_0\gets\mathsf{R}_0-\mathsf{R}_1\\
+      4,5 &amp; \text{jump to }6\text{ if }\mathsf{R}_0=0,\quad\text{reject}\\
+      6,7 &amp; \mathsf{R}_1\gets a,\quad\mathsf{R}_2\gets[\mathsf{R}_1]\\
+      8,9 &amp; \mathsf{R}_1\gets a+1,\quad\mathsf{R}_3\gets[\mathsf{R}_1]\\
+      10 &amp; \mathsf{R}_0\gets\mathbf{1}_{\mathsf{R}_2=\mathsf{R}_3}\\
+      11 &amp; \text{jump to }13\text{ if }\mathsf{R}_0=0\\
+      12,13 &amp; \text{accept},\quad\text{reject}
+    \end{array}\]</span></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#thm:diagonal">Theorem W4.3.1</a></div><!-- used-in:end -->
+</div>
+<div id="pr:jump" class="problem" data-tex-kind="problem" data-tex-number="W4.2.1" data-progress-ids="[&quot;E24L&quot;,&quot;20261214T040000--a-program-that-adds-one-to-its-own-count__workbook.tex#pr:jump&quot;]"><a class="stable-tag" href="tag/E24L.html" title="Stable tag: cite as Tag E24L">Tag E24L</a>
+<p><strong>Problem W4.2.1</strong>. Run <span class="math inline">\(\mathfrak{u}_*\)</span> with its own code as data. For initial guess zero, show that at instruction <span class="math inline">\(14\)</span> the registers, data and remaining time agree with those of the evaluator on <span class="math inline">\(\mathfrak{u}_*,x,y\)</span> after its first step. Why do the differing instruction cells have no effect? Deduce a sign-preserving bijection of accepting paths on this branch with those of the evaluator.</p>
+</div>
+<div id="pr:one" class="problem" data-tex-kind="problem" data-tex-number="W4.2.2" data-progress-ids="[&quot;E24M&quot;,&quot;20261214T040000--a-program-that-adds-one-to-its-own-count__workbook.tex#pr:one&quot;]"><a class="stable-tag" href="tag/E24M.html" title="Stable tag: cite as Tag E24M">Tag E24M</a>
+<p><strong>Problem W4.2.2</strong>. Of the nonzero initial guesses only <span class="math inline">\(1\)</span> reaches instruction <span class="math inline">\(6\)</span>. Show that the run with this guess halts after <span class="math inline">\(12\)</span> steps and contributes <span class="math inline">\(\mathbf{1}_{x=y}\)</span> to the value.</p>
+</div>
+<div id="pr:scalar" class="problem" data-tex-kind="problem" data-tex-number="W4.2.3" data-progress-ids="[&quot;E24N&quot;,&quot;20261214T040000--a-program-that-adds-one-to-its-own-count__workbook.tex#pr:scalar&quot;]"><a class="stable-tag" href="tag/E24N.html" title="Stable tag: cite as Tag E24N">Tag E24N</a>
+<p><strong>Problem W4.2.3</strong>. Form <span class="math inline">\(\mathfrak{u}_*\)</span> from the evaluator supplied by Hypothesis <a href="#hyp:scalar" data-reference-type="ref" data-reference="hyp:scalar">W4.2.1</a>. At <span class="math inline">\(x=y=0\)</span> deduce that <span class="math inline">\(A(\mathfrak{u}_*)=A(\mathfrak{u}_*)+1\)</span>, a contradiction. For any given integer greater than one, show that no evaluator gives equality modulo that integer for every program (compare the argument modulo a prime in <span class="citation" data-cites="Circuits">[<a href="#ref-Circuits">Circuits</a>, §15, pp. 63–64]</span>).</p>
+</div>
+<h1 id="sec:rails">§W4.3. Leaving the rails open <a class="stable-tag" href="tag/E24P.html" title="Stable tag: cite as Tag E24P">Tag E24P</a></h1>
+<p>To test a bound on rank we keep both input words variable. Choose an integer <span class="math inline">\(1\le N_1\le w\)</span> and write <span class="math inline">\(r:=2^{N_1}\)</span>. Theorem <a href="20261225T010000--signed-sums-over-internal-bits__workbook.html#thm:short" data-reference-type="ref" data-reference="b01-thm:short">91.1.1</a> asks for an approximation to <span class="math inline">\(I_r\)</span> of rank at most <span class="math inline">\(2^{(1-\epsilon_*/2)N_1}\)</span> for some <span class="math inline">\(\epsilon_*&gt;0\)</span>. Here we ask only for rank below <span class="math inline">\(r\)</span>.</p>
+<p>On the network of Problem <a href="#pr:contract" data-reference-type="ref" data-reference="pr:contract">W4.1.2</a> prescribe <span class="math inline">\(\mathfrak{u}\)</span> and set the high <span class="math inline">\(w-N_1\)</span> bits of <span class="math inline">\(x,y\)</span> to zero. At each remaining position take the <span class="math inline">\(x\)</span>-pin and the <span class="math inline">\(y\)</span>-pin, in that order, as a rail (Definition <a href="20261225T010000--signed-sums-over-internal-bits__workbook.html#def:rail" data-reference-type="ref" data-reference="b01-def:rail">91.4.1</a>). Order the rails from most to least significant. Write <span class="math inline">\(M(\mathfrak{u}),\widehat{M}(\mathfrak{u})\)</span> for the matrices of values with rows <span class="math inline">\(x\)</span> and columns <span class="math inline">\(y\)</span>, both in increasing order. Can one evaluator make their difference singular for every program?</p>
+<div id="hyp:rank" class="hypothesis" data-tex-kind="hypothesis" data-tex-number="W4.3.1">
+<p><strong>Hypothesis W4.3.1</strong> (Compression on the rails). <em>There is an evaluator such that <span class="math display">\[\operatorname{rank}_{\mathbb{Q}}\bigl(M(\mathfrak{u})-\widehat{M}(\mathfrak{u})\bigr)&lt;2^{N_1}
+    \qquad\text{for every program }\mathfrak{u}.\]</span></em></p>
+</div>
+<div id="pr:example" class="problem" data-tex-kind="problem" data-tex-number="W4.3.1" data-progress-ids="[&quot;E24Q&quot;,&quot;20261214T040000--a-program-that-adds-one-to-its-own-count__workbook.tex#pr:example&quot;]"><a class="stable-tag" href="tag/E24Q.html" title="Stable tag: cite as Tag E24Q">Tag E24Q</a>
+<p><strong>Problem W4.3.1</strong>. Take <span class="math inline">\(N_1=2\)</span> and the evaluator of Example <a href="#eg:constant" data-reference-type="ref" data-reference="eg:constant">W4.2.1</a>. Show that <span class="math inline">\(M(\mathfrak{u}_*)\)</span> has twos on the diagonal and ones elsewhere. Its difference from <span class="math inline">\(\widehat{M}(\mathfrak{u}_*)\)</span> has rank four although the matrices differ in only one entry per row.</p>
+</div>
+<p>Problems <a href="#pr:jump" data-reference-type="ref" data-reference="pr:jump">W4.2.1</a> and <a href="#pr:one" data-reference-type="ref" data-reference="pr:one">W4.2.2</a> give the following theorem since <span class="math inline">\(\mathbf{1}_{x=y}\)</span> is the <span class="math inline">\((x,y)\)</span>-entry of <span class="math inline">\(I_r\)</span>.</p>
+<div id="thm:diagonal" class="theorem" data-tex-kind="theorem" data-tex-number="W4.3.1"><a class="stable-tag" href="tag/E24R.html" title="Stable tag: cite as Tag E24R">Tag E24R</a>
+<p><strong>Theorem W4.3.1</strong>. <em>For each evaluator the program <span class="math inline">\(\mathfrak{u}_*\)</span> of Definition <a href="#def:replacement" data-reference-type="ref" data-reference="def:replacement">W4.2.2</a> satisfies <span class="math display">\[M(\mathfrak{u}_*)=\widehat{M}(\mathfrak{u}_*)+I_r .\]</span> The difference has rank <span class="math inline">\(r=2^{N_1}\)</span>, so Hypothesis <a href="#hyp:rank" data-reference-type="ref" data-reference="hyp:rank">W4.3.1</a> is false.</em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:back-count">Problem W4.6.1</a></div><!-- used-in:end -->
+</div>
+<p>Part XI uses dyadic sums of contractions (Definition <a href="20261225T010000--signed-sums-over-internal-bits__workbook.html#def:dyadic" data-reference-type="ref" data-reference="b01-def:dyadic">91.3.1</a>) to represent both branches.</p>
+<div id="pr:identity" class="problem" data-tex-kind="problem" data-tex-number="W4.3.2" data-progress-ids="[&quot;E24S&quot;,&quot;20261214T040000--a-program-that-adds-one-to-its-own-count__workbook.tex#pr:identity&quot;]"><a class="stable-tag" href="tag/E24S.html" title="Stable tag: cite as Tag E24S">Tag E24S</a>
+<p><strong>Problem W4.3.2</strong>. Express <span class="math inline">\(M(\mathfrak{u}_*)\)</span> as a dyadic sum with two descriptors of weight <span class="math inline">\(2^0\)</span> on the same ordered rails. Adapt Problem <a href="#pr:contract" data-reference-type="ref" data-reference="pr:contract">W4.1.2</a> to the evaluator with <span class="math inline">\(\mathfrak{u}_*\)</span> as data and realize <span class="math inline">\(I_r\)</span> by one equality table per rail.</p>
+</div>
+<h1 id="sec:errors">§W4.4. Combining two approximations <a class="stable-tag" href="tag/E24T.html" title="Stable tag: cite as Tag E24T">Tag E24T</a></h1>
+<p>In the proof of Theorem <a href="20261225T010000--signed-sums-over-internal-bits__workbook.html#thm:short" data-reference-type="ref" data-reference="b01-thm:short">91.1.1</a> under square exclusion (Definition <a href="20261223T010000--a-plane-or-a-short-approximation-to-the-identity__workbook.html#def:exclusion" data-reference-type="ref" data-reference="g1-def:exclusion">88.2.1</a>), three matrices <span class="math inline">\(M,\widehat{M},F\)</span> depend on a program. For every program, <span class="math inline">\(M-\widehat{M}\)</span> differs from a matrix <span class="math inline">\(Z\)</span> of small rank by a divisible error and a small real error, and <span class="math inline">\(F-\widehat{M}\)</span> is itself a sum of two such errors <span class="citation" data-cites="Tensor">[<a href="#ref-Tensor">Tensor</a>, eqs. (15.1) and (15.2), pp. 70, 72]</span>. One then chooses a program whose two branches give <span class="math inline">\(M=I_r+F\)</span> <span class="citation" data-cites="Tensor">[<a href="#ref-Tensor">Tensor</a>, §15.4, p. 74]</span>, as in Theorem <a href="#thm:diagonal" data-reference-type="ref" data-reference="thm:diagonal">W4.3.1</a> with <span class="math inline">\(F\)</span> in place of <span class="math inline">\(\widehat{M}\)</span>. How do the estimates combine? Take any integer <span class="math inline">\(N_1\ge1\)</span> and write <span class="math inline">\(r:=2^{N_1}\)</span>.</p>
+<div id="pr:errors" class="problem" data-tex-kind="problem" data-tex-number="W4.4.1" data-progress-ids="[&quot;E24U&quot;,&quot;20261214T040000--a-program-that-adds-one-to-its-own-count__workbook.tex#pr:errors&quot;]"><a class="stable-tag" href="tag/E24U.html" title="Stable tag: cite as Tag E24U">Tag E24U</a>
+<p><strong>Problem W4.4.1</strong>. Suppose <span class="math inline">\(M,\widehat{M},F,Z,G,L\)</span> are real <span class="math inline">\(r\)</span>-by-<span class="math inline">\(r\)</span> matrices satisfying <span class="math display">\[M=I_r+F,\qquad M-\widehat{M}=Z+G+L,\]</span> with <span class="math inline">\(G_{ij}\in2^{100N_1}\mathbb{Z}\)</span> and <span class="math inline">\(\lvert L_{ij}\rvert\le2^{-100N_1}\)</span> for every <span class="math inline">\(i,j\)</span>. If <span class="math inline">\((F-\widehat{M})_{ij}\in2^{20N_1}\mathbb{Z}+
+  [-2^{-19N_1},2^{-19N_1}]\)</span> for every <span class="math inline">\(i,j\)</span>, prove that <span class="math display">\[(I_r-Z)_{ij}\in2^{20N_1}\mathbb{Z}+[-2^{-18N_1},2^{-18N_1}]
+    \qquad\text{for every }i,j .\]</span></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:integral">Problem W4.4.2</a></div><!-- used-in:end -->
+</div>
+<div id="pr:integral" class="problem" data-tex-kind="problem" data-tex-number="W4.4.2" data-progress-ids="[&quot;E24V&quot;,&quot;20261214T040000--a-program-that-adds-one-to-its-own-count__workbook.tex#pr:integral&quot;]"><a class="stable-tag" href="tag/E24V.html" title="Stable tag: cite as Tag E24V">Tag E24V</a>
+<p><strong>Problem W4.4.2</strong>. Suppose <span class="math inline">\(Z\)</span> satisfies the conclusion of Problem <a href="#pr:errors" data-reference-type="ref" data-reference="pr:errors">W4.4.1</a> and has entries in <span class="math inline">\(2^{-b}\mathbb{Z}\)</span> for an integer <span class="math inline">\(0\le b&lt;18N_1\)</span>. Show that <span class="math inline">\(Z\)</span> is integral and congruent to <span class="math inline">\(I_r\)</span> modulo two, so <span class="math inline">\(\operatorname{rank}Z=r\)</span>. Which step fails for <span class="math inline">\(b=18N_1\)</span>?</p>
+</div>
+<h1 id="sec:rounds">§W4.5. Size per pin <a class="stable-tag" href="tag/E24W.html" title="Stable tag: cite as Tag E24W">Tag E24W</a></h1>
+<p>To fit the shortened computation into the original step bound, the proof iterates a size estimate <span class="citation" data-cites="Tensor">[<a href="#ref-Tensor">Tensor</a>, §14, proof of Theorem 9.1]</span>. To compare the result with a lower bound per pin, we adapt the calculation in <span class="citation" data-cites="Matrix">[<a href="#ref-Matrix">Matrix</a>, proof of Proposition 2.3, p. 8]</span>. How small does the size per pin become after a fixed number of rounds?</p>
+<div id="pr:rounds" class="problem" data-tex-kind="problem" data-tex-number="W4.5.1" data-progress-ids="[&quot;E24X&quot;,&quot;20261214T040000--a-program-that-adds-one-to-its-own-count__workbook.tex#pr:rounds&quot;]"><a class="stable-tag" href="tag/E24X.html" title="Stable tag: cite as Tag E24X">Tag E24X</a>
+<p><strong>Problem W4.5.1</strong>. Let <span class="math inline">\(h\)</span> tend to infinity with <span class="math inline">\(0&lt;\alpha&lt;\beta\)</span>, <span class="math inline">\(\gamma&gt;0\)</span> and an integer <span class="math inline">\(N_{\mathrm{rd}}&gt;2/\gamma\)</span> fixed. Start with a trivalent program of size at most <span class="math inline">\(h^2\)</span> per pin. In each round replace a program of size <span class="math inline">\(S\)</span> with <span class="math inline">\(n\ge1\)</span> pins by one of size at most <span class="math inline">\(d(h^{-\gamma}S+nh^{\alpha})\)</span> computing the product of <span class="math inline">\(d\)</span> copies of the old contraction on <span class="math inline">\(d\)</span> disjoint lists of <span class="math inline">\(n\)</span> pins. The positive integer <span class="math inline">\(d\)</span> may vary by round.</p>
+<p>Write <span class="math inline">\(c_i\)</span> for the size per pin after <span class="math inline">\(i\)</span> rounds. Show that <span class="math inline">\(c_{i+1}\le h^{-\gamma}c_i+h^{\alpha}\)</span> for <span class="math inline">\(0\le i&lt;N_{\mathrm{rd}}\)</span> and hence <span class="math display">\[c_{N_{\mathrm{rd}}}\le h^{2-\gamma N_{\mathrm{rd}}}
+    +h^{\alpha}\sum_{i=0}^{N_{\mathrm{rd}}-1}h^{-i\gamma}&lt;h^{\beta}\]</span> for all large <span class="math inline">\(h\)</span>. For <span class="math inline">\(h=16,\ \gamma=\alpha=1,\ \beta=2\)</span>, <span class="math inline">\(N_{\mathrm{rd}}=3\)</span>, check <span class="math inline">\(c_3\le137/8&lt;256\)</span>. Why must a lower bound of <span class="math inline">\(h^{\beta}\)</span> per pin applied directly to the final program cover every number of lists, even if the program connects them internally?</p>
+</div>
+<h1 id="sec:back">§W4.6. Looking back <a class="stable-tag" href="tag/E24Y.html" title="Stable tag: cite as Tag E24Y">Tag E24Y</a></h1>
+<p>The two branches give <span class="math inline">\(M-\widehat{M}=I_r\)</span> in Theorem <a href="#thm:diagonal" data-reference-type="ref" data-reference="thm:diagonal">W4.3.1</a> and <span class="math inline">\(M-F=I_r\)</span> in the proof of Theorem <a href="20261225T010000--signed-sums-over-internal-bits__workbook.html#thm:short" data-reference-type="ref" data-reference="b01-thm:short">91.1.1</a> <span class="citation" data-cites="Tensor">[<a href="#ref-Tensor">Tensor</a>, §15.4, p. 74]</span>.</p>
+<p>Let <span class="math inline">\(N_1\to\infty\)</span> with <span class="math inline">\(Z\)</span> as in the conclusion of Problem <a href="#pr:errors" data-reference-type="ref" data-reference="pr:errors">W4.4.1</a>, <span class="math inline">\(2^b Z\)</span> integral for an integer <span class="math inline">\(b\ge0\)</span> and <span class="math inline">\(\lg(1+b/N_1)/N_1\to0\)</span>. By Theorem <a href="20261223T010000--a-plane-or-a-short-approximation-to-the-identity__workbook.html#thm:rank" data-reference-type="ref" data-reference="g1-thm:rank">88.3.1</a> and Problem <a href="20261223T010000--a-plane-or-a-short-approximation-to-the-identity__workbook.html#pr:loss" data-reference-type="ref" data-reference="g1-pr:loss">88.4.2</a>, for each fixed <span class="math inline">\(\epsilon_*&gt;0\)</span> we eventually have <span class="math display">\[\operatorname{rank}_{\mathbb{Q}}Z\ge(1-o(1))\,\frac{2^{N_1}}{1+b/(20N_1)}
+  &gt;2^{(1-\epsilon_*/2)N_1}.\]</span> This rules out the rank bound in the conclusion of Theorem <a href="20261225T010000--signed-sums-over-internal-bits__workbook.html#thm:short" data-reference-type="ref" data-reference="b01-thm:short">91.1.1</a>. Thus square exclusion fails and, since a modular line exists (Theorem <a href="20261223T010000--a-plane-or-a-short-approximation-to-the-identity__workbook.html#thm:square" data-reference-type="ref" data-reference="g1-thm:square">88.2.1</a>), a modular plane exists (Problem <a href="20261223T010000--a-plane-or-a-short-approximation-to-the-identity__workbook.html#pr:plane" data-reference-type="ref" data-reference="g1-pr:plane">88.4.3</a>).</p>
+<p>Attempt these problems without consulting the chapter.</p>
+<div id="pr:back-count" class="problem" data-tex-kind="problem" data-tex-number="W4.6.1" data-progress-ids="[&quot;E24Z&quot;,&quot;20261214T040000--a-program-that-adds-one-to-its-own-count__workbook.tex#pr:back-count&quot;]" data-progress-review=""><a class="stable-tag" href="tag/E24Z.html" title="Stable tag: cite as Tag E24Z">Tag E24Z</a>
+<p><strong>Problem W4.6.1</strong>. <em>Reconstruct.</em> Outline the proof of Theorem <a href="#thm:diagonal" data-reference-type="ref" data-reference="thm:diagonal">W4.3.1</a>. Which choices precede supplying the completed program bits as data at initialization? Why is no recursive call needed?</p>
+</div>
+<div id="pr:back-extra" class="problem" data-tex-kind="problem" data-tex-number="W4.6.2" data-progress-ids="[&quot;E252&quot;,&quot;20261214T040000--a-program-that-adds-one-to-its-own-count__workbook.tex#pr:back-extra&quot;]" data-progress-review=""><a class="stable-tag" href="tag/E252.html" title="Stable tag: cite as Tag E252">Tag E252</a>
+<p><strong>Problem W4.6.2</strong>. <em>Vary it.</em> For each evaluator write <span class="math inline">\(\mathfrak{v}\)</span> for <span class="math inline">\(\mathfrak{u}_*\)</span> with the jump target <span class="math inline">\(6\)</span> in instruction <span class="math inline">\(4\)</span> replaced by <span class="math inline">\(12\)</span>. Show that <span class="math inline">\(M(\mathfrak{v})-\widehat{M}(\mathfrak{v})\)</span> has rank one. Why does the evaluator violate the equality in Hypothesis <a href="#hyp:scalar" data-reference-type="ref" data-reference="hyp:scalar">W4.2.1</a> at <span class="math inline">\(x=y=0\)</span> but satisfy the strict rank bound in Hypothesis <a href="#hyp:rank" data-reference-type="ref" data-reference="hyp:rank">W4.3.1</a> at this program?</p>
+</div>
+<h1 class="unnumbered" id="hints" data-workbook-navigation>Hints</h1>
+<h2 class="unnumbered" id="secinput">§<a href="#sec:input" data-reference-type="ref" data-reference="sec:input">W4.1</a></h2>
+<dl>
+<dt><a href="#pr:padding" data-reference-type="ref" data-reference="pr:padding">W4.1.1</a></dt>
+<dd>
+<p>The length of the list of guesses actually made.</p>
+</dd>
+<dt><a href="#pr:contract" data-reference-type="ref" data-reference="pr:contract">W4.1.2</a></dt>
+<dd>
+<p>Use the same input bits for both copies of the code.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secextra">§<a href="#sec:extra" data-reference-type="ref" data-reference="sec:extra">W4.2</a></h2>
+<dl>
+<dt><a href="#pr:jump" data-reference-type="ref" data-reference="pr:jump">W4.2.1</a></dt>
+<dd>
+<p>Compare the two instruction counters and the cells read.</p>
+</dd>
+<dt><a href="#pr:one" data-reference-type="ref" data-reference="pr:one">W4.2.2</a></dt>
+<dd>
+<p>Subtraction modulo <span class="math inline">\(2^w\)</span>.</p>
+</dd>
+<dt><a href="#pr:scalar" data-reference-type="ref" data-reference="pr:scalar">W4.2.3</a></dt>
+<dd>
+<p>The difference modulo the given integer.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secrails">§<a href="#sec:rails" data-reference-type="ref" data-reference="sec:rails">W4.3</a></h2>
+<dl>
+<dt><a href="#pr:example" data-reference-type="ref" data-reference="pr:example">W4.3.1</a></dt>
+<dd>
+<p>The two initial guesses that can contribute.</p>
+</dd>
+<dt><a href="#pr:identity" data-reference-type="ref" data-reference="pr:identity">W4.3.2</a></dt>
+<dd>
+<p>The product of equality indicators.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secerrors">§<a href="#sec:errors" data-reference-type="ref" data-reference="sec:errors">W4.4</a></h2>
+<dl>
+<dt><a href="#pr:errors" data-reference-type="ref" data-reference="pr:errors">W4.4.1</a></dt>
+<dd>
+<p>The triangle inequality and divisibility after subtracting <span class="math inline">\(F-\widehat{M}\)</span>.</p>
+</dd>
+<dt><a href="#pr:integral" data-reference-type="ref" data-reference="pr:integral">W4.4.2</a></dt>
+<dd>
+<p>The spacing of multiples of <span class="math inline">\(2^{-b}\)</span>.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secrounds">§<a href="#sec:rounds" data-reference-type="ref" data-reference="sec:rounds">W4.5</a></h2>
+<dl>
+<dt><a href="#pr:rounds" data-reference-type="ref" data-reference="pr:rounds">W4.5.1</a></dt>
+<dd>
+<p>A geometric sum.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secback">§<a href="#sec:back" data-reference-type="ref" data-reference="sec:back">W4.6</a></h2>
+<dl>
+<dt><a href="#pr:back-count" data-reference-type="ref" data-reference="pr:back-count">W4.6.1</a></dt>
+<dd>
+<p>Choose the evaluator first, then write the two branches. Compare the remaining times and count the paths.</p>
+</dd>
+<dt><a href="#pr:back-extra" data-reference-type="ref" data-reference="pr:back-extra">W4.6.2</a></dt>
+<dd>
+<p>Follow the nonzero guess, then compare the columns.</p>
+</dd>
+</dl>
+<h1 class="unnumbered" id="references" data-workbook-navigation>References</h1>
+<div class="thebibliography">
+<div class="bib-entry" id="ref-Circuits">
+<p><span class="bib-label">[Circuits]</span> OpenAI, <em>Circuit lower bounds for Hamiltonian cycle and the permanent</em>, preprint, 24 November 2026, <a href="https://github.com/openai/math" class="uri">https://github.com/openai/math</a>.</p>
+</div>
+<div class="bib-entry" id="ref-Matrix">
+<p><span class="bib-label">[Matrix]</span> OpenAI, <em>The matrix multiplication exponent is nine fourths</em>, preprint, 24 November 2026, <a href="https://github.com/openai/math" class="uri">https://github.com/openai/math</a>.</p>
+</div>
+<div class="bib-entry" id="ref-Tensor">
+<p><span class="bib-label">[Tensor]</span> OpenAI, <em>Arithmetic tensor geometry</em>, preprint, 11 December 2026 edition, <a href="https://github.com/openai/math" class="uri">https://github.com/openai/math</a>, commit <code>0a7d702</code>.</p>
+</div>
+</div>
+<script>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+document.querySelectorAll(".proof > p:first-child > .toggle-proof").forEach(function(caption) {
+  function flip(e) {
+    if (e.target.closest("a")) return;  // a link in the caption is only a link
+    if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault();
+    const folded = caption.closest(".proof").classList.toggle("folded");
+    caption.setAttribute("aria-expanded", String(!folded));
+  }
+  caption.addEventListener("click", flip);
+  caption.addEventListener("keydown", flip);
+});
+</script>
+<script>
+const toggleAll = document.querySelector("#toggle-all-proofs");
+if (toggleAll) toggleAll.addEventListener("click", function(e) {
+  e.preventDefault();
+  const captions = document.querySelectorAll(".proof > p:first-child > .toggle-proof");
+  const fold = [...captions].some(function(c) { return !c.closest(".proof").classList.contains("folded"); });
+  captions.forEach(function(c) {
+    c.closest(".proof").classList.toggle("folded", fold);
+    c.setAttribute("aria-expanded", String(!fold));
+  });
+});
+</script>
+
+</body>
+</html>

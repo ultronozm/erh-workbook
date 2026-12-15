@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net 'sha256-3skhaJz2nqgbShWRwsWS+ltl9pDpI350gpNfjknxuuI=' 'sha256-gQ3dwY3Sva6mUAsb8wGs8YnWmjfZRFnhJGWbdB3dg+M=' 'sha256-kP9DDJY0YzN2VDZMxY/2eXFMzPAiy/STzAKQZ7MwIgI=' 'sha256-zwqJ+w21btfhwtvUGNWRf5djVUZoNRboHUTiYEWw/RI='; connect-src 'self' https://api.anthropic.com https://api.openai.com; style-src 'self' 'unsafe-inline'; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src https://giscus.app">
+<meta name="color-scheme" content="light dark">
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Sums left outside the second compression</title>
+  <link rel="stylesheet" href="tex.css">
+<style>
+      .my-links-container {
+        position: absolute;
+        top: 0;
+        right: 0;
+        padding-right: 20px;
+        padding-top: 10px;
+      }
+      .my-link {
+        margin-left: 10px;
+      }
+      .my-links-container-2 { /* new CSS class for the second row */
+        position: absolute;
+        top: 40px; /* adjust this value based on the height of your links */
+        right: 0;
+        padding-right: 20px;
+      }
+      .my-link-2 {
+        margin-left: 10px;
+      }
+
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <script>window.MathJax = {tex: {macros: {"leansrc":["\\href{https://github.com/openai/math/blob/0a7d702/lean/#1\\#L#2}{#3}",3],"leanfile":["\\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}",2]}}};</script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml-full.js" integrity="sha384-NR8saakDju74wZ6sprPPhEoWbaP3iVtXVJH12mRSiaIgxMdi33mOQj8bnF2WxzY3" crossorigin="anonymous"></script>
+<meta name="tex-site:source" content="20261226T030000--sums-left-outside-the-second-compression__workbook.tex">
+<style>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+.proof .toggle-proof { cursor: pointer; }
+.proof.folded > :not(:first-child),
+.proof.folded > p:first-child > .proof-rest { display: none; }
+.proof.folded .toggle-proof::after { content: " (...)"; }
+</style>
+<script src="leanremark.js" defer></script>
+<meta name="workbook-chapter" content="97">
+<meta name="tex-site:chapter" content="97">
+<script type="application/json" id="tex-site-config">{"site":{"id":"erh-workbook","title":"ERH via exercises"},"modules":{"chapters":{"book":{"output":"erh-via-exercises.pdf","frontLinks":[],"siteUrl":"https://ultronozm.github.io/erh-workbook/","linkPrefix":" · "}},"comments":{"transport":"iframe","repo":"ultronozm/erh-workbook","repoId":"R_kgDOWSNxAA","category":"Announcements","categoryId":"DIC_kwDOWSNxAM4DNeLF","mapping":"pathname","strict":"0","reactionsEnabled":"1","emitMetadata":"0","inputPosition":"bottom","theme":"preferred_color_scheme","lang":"en"},"exercises":{"documents":["*__workbook.tex"],"environments":["problem"],"readingCards":{"exclude":["*--overview__workbook.tex"]},"hints":{"exclude":["*--overview__workbook.tex"]},"feedback":{"providers":["anthropic","openai"],"preamble":"ERH via exercises teaches OpenAI's proof of the extended Riemann hypothesis for Dedekind zeta functions. The reader is working through the exercises.","instruction":"Act as a referee for this solution, reading as a research mathematician reads a colleague's proof. Standard facts, and results that the reader cites by name or by formula, may be used without proof; do not ask for routine details that a competent reader supplies at once. First say in one line whether the argument is correct, correct with a gap, or wrong. If there is a genuine error, or a gap that is not routine to fill, identify the first one: quote the step, say what is missing, and, if it helps, give a one-line hint. Do not write out the proof or the computation. Mention minor points only if they are actual mistakes, at most two, one line each. Do not restate the solution, do not praise, do not pad; the review is at most about 120 words. If the solution is correct, say so in one line and stop. Write mathematics in standard LaTeX, expanding the sheet's own macros (for example \\mathbb{Q} for \\Q)."},"indexLinks":"chapters","reviewLabels":["pr:back-*"],"reviewName":"Looking back","shared":{"repo":"ultronozm/erh-workbook","repoId":"R_kgDOWSNxAA","category":"Solutions","categoryId":"DIC_kwDOWSNxAM4DNeca"}},"reference-previews":{"documents":["*__workbook.tex"]},"stable-tags":{"registry":"tags.tsv","firstTag":"E222","environments":["problem","theorem","proposition","lemma","definition"],"introductionFile":"tags-introduction.html.inc","listModules":["reference-previews"],"stylesheet":"site-theme.css"}}}</script>
+<link rel="stylesheet" href="tex-site/comments/comments.css">
+<script src="tex-site/comments/comments.js" defer></script>
+<link rel="stylesheet" href="tex-site/exercises/exercises.css">
+<script src="tex-site/exercises/exercises.js" defer></script>
+<link rel="stylesheet" href="tex-site/reference-previews/reference-preview.css">
+<script src="tex-site/reference-previews/reference-preview.js" defer></script>
+<link rel="stylesheet" href="tex-site/stable-tags/stable-tags.css">
+<link rel="alternate" type="text/plain" href="20261226T030000--sums-left-outside-the-second-compression__workbook.txt">
+<link rel="stylesheet" href="tex-site/search/backlinks.css" data-tex-site-backlinks>
+<link rel="stylesheet" href="site-theme.css">
+</head>
+<body>
+    <div class="my-links-container">
+2026-12-15 10:29:06
+      <a href="20261226T030000--sums-left-outside-the-second-compression__workbook.tex" class="my-link">tex</a>
+      <a href="20261226T030000--sums-left-outside-the-second-compression__workbook.pdf" class="my-link">pdf</a>
+      <a href="https://github.com/ultronozm/erh-workbook/commits/main/20261226T030000--sums-left-outside-the-second-compression__workbook.tex" class="my-link">history</a>
+
+      <a href="." class="my-link">home</a>
+    </div>
+<header id="title-block-header">
+<h1 class="title" data-workbook-navigation>Sums left outside the second compression <a class="stable-tag" href="tag/E4UK.html" title="Stable tag: cite as Tag E4UK">Tag E4UK</a></h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#sec:graph" id="toc-sec:graph">§97.1. One graph for all settings</a></li>
+<li><a href="#sec:maps" id="toc-sec:maps">§97.2. Grouping the remaining choices</a></li>
+<li><a href="#sec:rounds" id="toc-sec:rounds">§97.3. How far to compress</a></li>
+<li><a href="#sec:tails" id="toc-sec:tails">§97.4. The range of the new exponent</a></li>
+<li><a href="#sec:back" id="toc-sec:back">§97.5. Looking back</a></li>
+<li><a href="#hints" id="toc-hints">Hints</a>
+<ul>
+<li><a href="#secgraph" id="toc-secgraph">§97.1</a></li>
+<li><a href="#secmaps" id="toc-secmaps">§97.2</a></li>
+<li><a href="#secrounds" id="toc-secrounds">§97.3</a></li>
+<li><a href="#sectails" id="toc-sectails">§97.4</a></li>
+<li><a href="#secback" id="toc-secback">§97.5</a></li>
+</ul></li>
+</ul>
+</nav>
+<p><span id="chap" data-label="chap"></span></p>
+<h4 id="prerequisites." data-workbook-navigation>Prerequisites.</h4>
+<p>Signed contractions, machines, replicated graphs and plans (Chapters <a href="20261225T010000--signed-sums-over-internal-bits__workbook.html#chap" data-reference-type="ref" data-reference="b01-chap">91</a>–<a href="20261225T040000--tasks-messages-and-plans__workbook.html#chap" data-reference-type="ref" data-reference="b04-chap">94</a>), the controller (Chapter <a href="20261226T010000--subtracting-two-computations__workbook.html#chap" data-reference-type="ref" data-reference="b05-chap">95</a>) and routing (Chapter <a href="20261226T020000--routing-whole-intervals-of-pins__workbook.html#chap" data-reference-type="ref" data-reference="b06-chap">96</a>). Assume square exclusion, meaning that a modular line exists and no modular plane exists (Definition <a href="20261223T010000--a-plane-or-a-short-approximation-to-the-identity__workbook.html#def:exclusion" data-reference-type="ref" data-reference="g1-def:exclusion">88.2.1</a>). Write <span class="math inline">\(\lg:=\log_2\)</span>. Let <span class="math inline">\(h\)</span> grow through powers of two with the exponents and ratios of Chapter <a href="20261226T010000--subtracting-two-computations__workbook.html#chap" data-reference-type="ref" data-reference="b05-chap">95</a> fixed. All estimates hold for every program and all inputs of the prescribed sizes.</p>
+<p>In Chapter <a href="20261226T010000--subtracting-two-computations__workbook.html#chap" data-reference-type="ref" data-reference="b05-chap">95</a> the controller program <span class="math inline">\(\mathfrak{u}\)</span> specifies a sum <span class="math inline">\(M(\mathfrak{u})\)</span> of matrices on <span class="math inline">\(N_1\)</span> rails. Each term uses copies of one interpreter factor. Replacing their product by the accelerated sum gives <span class="math inline">\(\widehat{M}(\mathfrak{u})\)</span>. To arrange <span class="math inline">\(M(\mathfrak{u})=I_{2^{N_1}}+F(\mathfrak{u})\)</span> for one controller we need a sum <span class="math inline">\(F(\mathfrak{u})\)</span> that the original factors can evaluate. Our numerical goal <span class="citation" data-cites="Tensor">[<a href="#ref-Tensor">Tensor</a>, §15.3, (15.2)]</span> is to construct <span class="math inline">\(F(\mathfrak{u})\)</span> for every controller with the same advice. Write each entry as a sum of entries of plan values, assigning each summand a weight <span class="math inline">\(2^{j&#39;}\)</span> with <span class="math inline">\(j&#39;\in\mathbb{Z}\)</span>. We require, entrywise, <span id="eq:goal" class="math display">\[\begin{equation}
+\label{eq:goal}\tag{97.0.1}
+  \begin{gathered}
+    -30N_1\le j&#39;&lt;20N_1,\\
+    F(\mathfrak{u})-\widehat{M}(\mathfrak{u})
+    \in 2^{20N_1}\mathbb{Z}+[-2^{-19N_1},2^{-19N_1}].
+  \end{gathered}
+\end{equation}\]</span> The accelerated program already uses compression. We compress again to reduce the number of bits shared by tasks. We sum in <span class="math inline">\(\widehat{M}(\mathfrak{u})\)</span> over a selector, a shared binary string of the length prescribed by the selector and an accelerator descriptor. We sum over the string inside the graph and list the remaining pairs outside. Each occurrence counts separately in the unsigned bound for the discarded small terms. We postpone checking the pairs by tasks.</p>
+<h1 id="sec:graph">§97.1. One graph for all settings <a class="stable-tag" href="tag/E4UL.html" title="Stable tag: cite as Tag E4UL">Tag E4UL</a></h1>
+<p>To use one description for all terms we need a graph independent of the controller and its choices. How can it sum over strings whose length depends on the selector?</p>
+<p>Use the counts of <a href="20261225T030000--lanes-bundles-and-elementary-factors__workbook.html#eq:counts" data-reference-type="eqref" data-reference="b03-eq:counts">(93.1.1)</a>, in particular <span class="math inline">\(V=2^h\)</span>, <span class="math inline">\(N_0=R_TP_0=2^{h+o(h)}\)</span> and <span class="math inline">\(N_1=N_0/128\)</span> (Problem <a href="20261225T030000--lanes-bundles-and-elementary-factors__workbook.html#pr:height" data-reference-type="ref" data-reference="b03-pr:height">93.1.2</a>). There are <span class="math inline">\(R_T\)</span> copies of one elementary factor, a trivalent program of size at most <span class="math inline">\(V\)</span> with <span class="math inline">\(P_0\)</span> pins including <span class="math inline">\(P_1\)</span> disjoint rails. Each rail has one pin at each of <span class="math inline">\(-1,1\)</span>, in that order (Chapter <a href="20261225T010000--signed-sums-over-internal-bits__workbook.html#chap" data-reference-type="ref" data-reference="b01-chap">91</a>). In a replicated graph each base vertex has <span class="math inline">\(R_H\)</span> copies in lanes indexed by binary strings of length <span class="math inline">\(\lg R_H\)</span>. Base edges match lanes by exclusive or with prescribed strings. A pin bundle lists copies in increasing lane order. Interval <span class="math inline">\(n\)</span> occupies positions <span class="math inline">\(nQ,\ldots,(n+1)Q-1\)</span> for <span class="math inline">\(0\le n&lt;U_0\)</span>, with <span class="math inline">\(Q=R_H/U_0\)</span> (Definitions <a href="20261225T030000--lanes-bundles-and-elementary-factors__workbook.html#def:lanes" data-reference-type="ref" data-reference="b03-def:lanes">93.2.1</a> and <a href="20261225T030000--lanes-bundles-and-elementary-factors__workbook.html#def:bundle" data-reference-type="ref" data-reference="b03-def:bundle">93.2.3</a>). In a basic bound the exponent of <span class="math inline">\(h\)</span> is independent of the lane, pin, precision and capacity parameters (Definition <a href="20261225T030000--lanes-bundles-and-elementary-factors__workbook.html#def:basic" data-reference-type="ref" data-reference="b03-def:basic">93.3.1</a>).</p>
+<p>Use the choices of Section <a href="20261226T010000--subtracting-two-computations__workbook.html#sec:controller" data-reference-type="ref" data-reference="b05-sec:controller">95.3</a>, in particular <span class="math inline">\(0&lt;\epsilon&lt;a_*/10\)</span> for the compression constant <span class="math inline">\(0&lt;a_*&lt;.001\)</span> of <span class="citation" data-cites="Tensor">[<a href="#ref-Tensor">Tensor</a>, Lemma 10.1]</span>. In particular, <span class="math inline">\(c_*\)</span> exceeds the basic exponents for planning and execution by at least two, including products of overheads. Recall the program supplied by Theorem <a href="20261227T010000--one-accelerated-network-for-all-settings__workbook.html#thm:accelerate" data-reference-type="ref" data-reference="b11-thm:accelerate">101.1.1</a>(ii).</p>
+<div id="lem:format" class="lemma" data-tex-kind="lemma" data-tex-number="97.1.1"><a class="stable-tag" href="tag/E4UM.html" title="Stable tag: cite as Tag E4UM">Tag E4UM</a>
+<p><strong>Lemma 97.1.1</strong> (Proved in Chapter <a href="20261227T010000--one-accelerated-network-for-all-settings__workbook.html#chap" data-reference-type="ref" data-reference="b11-chap">101</a>). <em>Under square exclusion, for fixed <span class="math inline">\(\epsilon&gt;0\)</span>, sufficiently large fixed <span class="math inline">\(\gamma_H\)</span>, fixed positive integer <span class="math inline">\(\gamma_P\)</span> and all large <span class="math inline">\(h\)</span>, the product of <span class="math inline">\(R_T\)</span> copies of any elementary factor admits a replacement <span class="math inline">\(\widehat{A}\)</span> as in Chapter <a href="20261226T010000--subtracting-two-computations__workbook.html#chap" data-reference-type="ref" data-reference="b05-chap">95</a>. One replicated trivalent program with contraction <span class="math inline">\(A&#39;\)</span> gives, for every original pin assignment <span class="math inline">\(\xi\)</span>, <span class="math display">\[\widehat{A}(\xi)=\sum_{\theta\in\Theta}2^{j(\theta)}A_{\theta}(\xi),
+    \qquad A_{\theta}(\xi):=A&#39;(\xi,s(\theta)).\]</span> Here <span class="math inline">\(j(\theta)\in\mathbb{Z}\)</span> and <span class="math inline">\(\lvert j(\theta)\rvert\le V^3\)</span>. The program has size at most <span class="math inline">\(N_0h^{\epsilon}\)</span> and identical tables across lanes at each base. Corresponding pins in consecutive groups of <span class="math inline">\(R_H\)</span> factors form bundles in factor order. One Boolean circuit tests whether a bit string <span class="math inline">\(\theta\)</span> is a valid descriptor (<span class="math inline">\(\theta\in\Theta\)</span>) and on acceptance supplies <span class="math inline">\(j(\theta)\)</span> and the extra setting <span class="math inline">\(s(\theta)\)</span>. Circuit size, descriptor length and setting length including padding to whole bundles are <span class="math inline">\(V^{o(1)}\)</span>. Program and circuit may depend on the factor <span class="citation" data-cites="Tensor">[<a href="#ref-Tensor">Tensor</a>, §9.1, p. 35, and Theorem 9.1(2)]</span>.</em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#def:main">Definition 97.1.1</a>; <a href="20261226T060000--a-program-that-prints-its-own-plan__workbook.html">Chapter 100</a></div><!-- used-in:end -->
+</div>
+<p>Choose the program and circuit for the interpreter before choosing the controller. Recall from <a href="20261226T010000--subtracting-two-computations__workbook.html#eq:shared" data-reference-type="eqref" data-reference="b05-eq:shared">(95.3.1)</a> that <span class="math inline">\(\Lambda=\sigma N_0&lt;N_1/100\)</span> and <span class="math inline">\(R_TP_{\mathrm{w}}=16\Lambda\)</span>. Use the limits <span class="math inline">\(D_*,B_*,M_*\)</span> on advice bits, auxiliary output bits and steps in <a href="20261226T010000--subtracting-two-computations__workbook.html#eq:limits" data-reference-type="eqref" data-reference="b05-eq:limits">(95.3.2)</a> <span class="citation" data-cites="Tensor">[<a href="#ref-Tensor">Tensor</a>, §15.1, pp. 69–70]</span>. By Problems <a href="20261225T030000--lanes-bundles-and-elementary-factors__workbook.html#pr:powers" data-reference-type="ref" data-reference="b03-pr:powers">93.1.1</a> and <a href="20261226T010000--subtracting-two-computations__workbook.html#pr:fit" data-reference-type="ref" data-reference="b05-pr:fit">95.3.1</a>, for large <span class="math inline">\(h\)</span>, <span class="math inline">\(R_H\)</span> divides <span class="math inline">\(R_T,P_1,P_{\mathrm{w}},B_*/R_T,\Lambda\)</span>, <span class="math inline">\(B_*/R_T\ge h^2\)</span> and <span class="math inline">\(2P_1+P_{\mathrm{w}}+B_*/R_T&lt;P_0\)</span>.</p>
+<p>To supply the <span class="math inline">\(N_0\)</span> pins, use the controller of Definition <a href="20261226T010000--subtracting-two-computations__workbook.html#def:controller" data-reference-type="ref" data-reference="b05-def:controller">95.3.1</a> with advice <span class="math inline">\(Y\)</span>. Each retained selector <span class="math inline">\(\mathfrak{d}\)</span> gives the exponent <span class="math inline">\(j_{\mathfrak{d}}\)</span>, auxiliary bits, allocations and a length <span class="math inline">\(\ell\)</span> divisible by <span class="math inline">\(Q\)</span>. The singles in <a href="20261226T010000--subtracting-two-computations__workbook.html#eq:copies" data-reference-type="eqref" data-reference="b05-eq:copies">(95.3.3)</a> carry two copies of <span class="math inline">\(u\in\{0,1\}^{\ell}\)</span> padded with zeros. Intervals assigned to one factor need not be adjacent at the source. By Definition <a href="20261226T010000--subtracting-two-computations__workbook.html#def:sums" data-reference-type="ref" data-reference="b05-def:sums">95.3.2</a>, <span class="math inline">\(\widehat{M}(\mathfrak{u})\)</span> counts each such pair <span class="math inline">\((\mathfrak{d},u)\)</span> once with weight <span class="math inline">\(2^{j_{\mathfrak{d}}}\)</span>, even when settings coincide.</p>
+<p>The router of Theorem <a href="20261226T020000--routing-whole-intervals-of-pins__workbook.html#thm:router" data-reference-type="ref" data-reference="b06-thm:router">96.5.1</a> orders intervals within factors <span class="citation" data-cites="Tensor">[<a href="#ref-Tensor">Tensor</a>, §15.2]</span>. Write <span class="math inline">\(\operatorname{polylog}h:=(1+\lg h)^{O(1)}\)</span>.</p>
+<div id="lem:routers" class="lemma" data-tex-kind="lemma" data-tex-number="97.1.2"><a class="stable-tag" href="tag/E4UN.html" title="Stable tag: cite as Tag E4UN">Tag E4UN</a>
+<p><strong>Lemma 97.1.2</strong> (Proved in Chapter <a href="20261226T020000--routing-whole-intervals-of-pins__workbook.html#chap" data-reference-type="ref" data-reference="b06-chap">96</a>). <em>For <span class="math inline">\(n_{\mathrm{pos}}:=N_1\)</span> rails or <span class="math inline">\(n_{\mathrm{pos}}:=16\Lambda\)</span> single bits, one replicated trivalent router serves all the allocations above. Input bundles follow external order, with equal lanes paired in the two bundles of rail ends. From the allocation and advice independent of it, a deterministic algorithm gives the controls and the interval order at each factor, the same for both ends of a rail. For these controls and any data input, exactly one assignment of output and internal bits has nonzero weight, equal to one. Each factor receives its intervals in that order, with order preserved within each. Corresponding outputs in consecutive groups of <span class="math inline">\(R_H\)</span> factors form bundles in factor order. The base records meet the bounds of Chapter <a href="20261225T030000--lanes-bundles-and-elementary-factors__workbook.html#chap" data-reference-type="ref" data-reference="b03-chap">93</a>. Size is at most <span class="math inline">\(n_{\mathrm{pos}}\operatorname{polylog}h\)</span>. Only the first bit of each control interval is designated, with zeros elsewhere. There are at most <span class="math inline">\((n_{\mathrm{pos}}/Q)\operatorname{polylog}h\)</span> designated bits. Description, advice and planning cost <span class="math inline">\((n_{\mathrm{pos}}/R_H)h^{O(1)}\)</span> bits and steps with basic exponent.</em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261226T020000--routing-whole-intervals-of-pins__workbook.html">Chapter 96</a></div><!-- used-in:end -->
+</div>
+<p>We want one task to receive both ends of a rail with independent bits. We use the compression rule of <span class="citation" data-cites="Tensor">[<a href="#ref-Tensor">Tensor</a>, Lemma 10.1(2)]</span>. On public acceptance, intervals with the same number at one base vertex go intact to one task.</p>
+<div id="pr:rail" class="problem" data-tex-kind="problem" data-tex-number="97.1.1" data-progress-ids="[&quot;E4UP&quot;,&quot;20261226T030000--sums-left-outside-the-second-compression__workbook.tex#pr:rail&quot;]"><a class="stable-tag" href="tag/E4UP.html" title="Stable tag: cite as Tag E4UP">Tag E4UP</a>
+<p><strong>Problem 97.1.1</strong>. Insert one base vertex per rail bundle before the router. For rail <span class="math inline">\(i\)</span> use <span class="math inline">\(\mathbf{1}_{x_i=u&#39;}\mathbf{1}_{y_i=u&#39;&#39;}\)</span> on the exterior bits <span class="math inline">\(x_i,y_i\)</span> and their continuations <span class="math inline">\(u&#39;,u&#39;&#39;\)</span>. Show that contraction preserves every entry and the rule sends both ends of each rail interval to one task. Show that requiring all four bits to agree forces zero at <span class="math inline">\((x_i,y_i)=(0,1)\)</span>.</p>
+</div>
+<p>To vary <span class="math inline">\(\ell\)</span>, use one control bit per interval of the first <span class="math inline">\(\Lambda\)</span> positions. It is one for the first <span class="math inline">\(\ell/Q\)</span> intervals and zero for the rest. Supply it at the first position and zeros elsewhere. As in Chapter <a href="20261226T020000--routing-whole-intervals-of-pins__workbook.html#chap" data-reference-type="ref" data-reference="b06-chap">96</a>, simultaneously take the OR at each lane with its partner differing in the lowest bit, then the next lowest, and so on for <span class="math inline">\(\lg Q\)</span> layers. After layer <span class="math inline">\(t\)</span> the first <span class="math inline">\(2^t\)</span> bits of each interval carry its initial first bit and the rest are zero. Each bit goes to two OR gates by one copy table, so the extension is unique and each layer has trivalent size <span class="math inline">\(O(\Lambda)\)</span>.</p>
+<div id="pr:word" class="problem" data-tex-kind="problem" data-tex-number="97.1.2" data-progress-ids="[&quot;E4UQ&quot;,&quot;20261226T030000--sums-left-outside-the-second-compression__workbook.tex#pr:word&quot;]"><a class="stable-tag" href="tag/E4UQ.html" title="Stable tag: cite as Tag E4UQ">Tag E4UQ</a>
+<p><strong>Problem 97.1.2</strong>. With <span class="math inline">\(a_{\mathrm{act}}\)</span> the resulting control at a position, feed the two corresponding router inputs <span class="math inline">\(u&#39;,u&#39;&#39;\)</span> from a table <span class="math display">\[\mathbf{1}_{u&#39;=u&#39;&#39;}\mathbf{1}_{\,a_{\mathrm{act}}=1\ \mathrm{or}\ u&#39;=0}.\]</span> Force the final <span class="math inline">\(14\Lambda\)</span> bits to zero. Show that summing the internal bits here supplies <a href="20261226T010000--subtracting-two-computations__workbook.html#eq:copies" data-reference-type="eqref" data-reference="b05-eq:copies">(95.3.3)</a> once for each <span class="math inline">\(u\)</span>, also for <span class="math inline">\(\ell=0\)</span>. Show that allowing either common bit where <span class="math inline">\(a_{\mathrm{act}}=0\)</span> would give <span class="math inline">\(2^{\Lambda-\ell}\)</span> extensions per <span class="math inline">\(u\)</span> before routing.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261226T040000--distributing-the-side-computation__workbook.html">Chapter 98</a>; <a href="20261226T060000--a-program-that-prints-its-own-plan__workbook.html">Chapter 100</a></div><!-- used-in:end -->
+</div>
+<div id="def:main" class="definition" data-tex-kind="definition" data-tex-number="97.1.1"><a class="stable-tag" href="tag/E4UR.html" title="Stable tag: cite as Tag E4UR">Tag E4UR</a>
+<p><strong>Definition 97.1.1</strong>. The <em>main graph</em> is block <span class="math inline">\(0\)</span> formed by joining the routers with the preceding tables to the program of Lemma <a href="#lem:format" data-reference-type="ref" data-reference="lem:format">97.1.1</a>. In each consecutive group of <span class="math inline">\(R_H\)</span> factors join corresponding bundles lane by lane with zero displacement. Leave rails, auxiliary bits, settings <span class="math inline">\(s(\theta)\)</span> and controls open. Force other pins to zero by <span class="math inline">\(u&#39;\mapsto\mathbf{1}_{u&#39;=0}\)</span>. Write <span class="math inline">\(A_0(x,y,s)\)</span> for its contraction at row and column strings <span class="math inline">\(x,y\in\{0,1\}^{N_1}\)</span> and setting <span class="math inline">\(s\)</span> off the rails.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261226T040000--distributing-the-side-computation__workbook.html">Chapter 98</a>; <a href="20261226T060000--a-program-that-prints-its-own-plan__workbook.html">Chapter 100</a></div><!-- used-in:end -->
+</div>
+<div id="eg:main" class="example" data-tex-kind="example" data-tex-number="97.1.1">
+<p><strong>Example 97.1.1</strong>. Test only the copying tables, omitting global size and routing requirements. For <span class="math inline">\(Q=2,\Lambda=4,\ell=2\)</span> the controls <span class="math inline">\(1,0\)</span> give <span class="math inline">\(1100\)</span> after one OR layer. The padded copies <span class="math inline">\(u&#39;,u&#39;&#39;\)</span> together run through <span class="math display">\[00000000,\qquad 01000100,\qquad 10001000,\qquad 11001100 .\]</span> For external bits <span class="math inline">\(x,y\)</span> test <span class="math inline">\(\mathbf{1}_{u&#39;_1=x}\mathbf{1}_{u&#39;&#39;_2=y}\)</span>, counting from one. At <span class="math inline">\(x=1,y=0\)</span> only <span class="math inline">\(10001000\)</span> contributes, giving <span class="math inline">\(1\)</span>. With both controls zero <span class="math inline">\(u\)</span> is empty, the copies give <span class="math inline">\(00000000\)</span> and the entry is <span class="math inline">\(0\)</span>.</p>
+</div>
+<div id="pr:size" class="problem" data-tex-kind="problem" data-tex-number="97.1.3" data-progress-ids="[&quot;E4US&quot;,&quot;20261226T030000--sums-left-outside-the-second-compression__workbook.tex#pr:size&quot;]"><a class="stable-tag" href="tag/E4US.html" title="Stable tag: cite as Tag E4US">Tag E4US</a>
+<p><strong>Problem 97.1.3</strong>. Show that the graph has at most four places per vertex and <span class="math inline">\(o(N_0h^{2\epsilon})\)</span> vertices over all lanes. Add isolated bases of value one to reach <span class="math display">\[s_0:=\left\lceil N_0h^{2\epsilon}/R_H\right\rceil,\qquad
+    S:=R_Hs_0 .\]</span> Verify <span class="math inline">\(s_0\ge V^{.9}\)</span>, <span class="math inline">\(S\le V^{1.2}\)</span> and <span class="math inline">\(O(h)\)</span> bits per base record. Give one deterministic algorithm recovering each table in basic time from size parameters, record and lane.</p>
+<!-- used-in:start --><div class="used-in">Used in: Chapter 95: <a href="20261226T010000--subtracting-two-computations__workbook.html#thm:plan">Theorem 95.5.1</a>; <a href="20261226T040000--distributing-the-side-computation__workbook.html">Chapter 98</a>; <a href="20261226T050000--balancing-work-and-rails__workbook.html">Chapter 99</a>; <a href="20261226T060000--a-program-that-prints-its-own-plan__workbook.html">Chapter 100</a></div><!-- used-in:end -->
+</div>
+<h1 id="sec:maps">§97.2. Grouping the remaining choices <a class="stable-tag" href="tag/E4UT.html" title="Stable tag: cite as Tag E4UT">Tag E4UT</a></h1>
+<p>Compression limits the list length per output and exponent. How many choices remain after summing over the shared string?</p>
+<p>Given <span class="math inline">\(Y,\mathfrak{u}\)</span>, for each retained <span class="math inline">\(\mathfrak{d}\)</span> and <span class="math inline">\(\theta\in\Theta\)</span> write <span class="math inline">\(s_{\mathfrak{u},\mathfrak{d},\theta}\)</span> for the setting in Definition <a href="#def:main" data-reference-type="ref" data-reference="def:main">97.1.1</a> supplied by the controller, the routers, the controls for <span class="math inline">\(\ell\)</span> and the circuit of Lemma <a href="#lem:format" data-reference-type="ref" data-reference="lem:format">97.1.1</a>.</p>
+<div id="def:map" class="definition" data-tex-kind="definition" data-tex-number="97.2.1"><a class="stable-tag" href="tag/E4UU.html" title="Stable tag: cite as Tag E4UU">Tag E4UU</a>
+<p><strong>Definition 97.2.1</strong>. For an integer <span class="math inline">\(\lvert j_0\rvert\le V^4\)</span> the <em>exterior map</em> at <span class="math inline">\(j_0\)</span> sends a rational array <span class="math inline">\(B\)</span> on the pins of the main graph to the matrix on the rails <span class="math display">\[(\mathcal{L}_{\mathfrak{u},j_0}B)(x,y):=
+    \sum_{\substack{\mathfrak{d}\ \mathrm{retained},\ \theta\in\Theta\\
+        j_{\mathfrak{d}}+j(\theta)=j_0}}
+    B(x,y,s_{\mathfrak{u},\mathfrak{d},\theta}).\]</span></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:pairs">Problem 97.2.2</a>, <a href="#pr:advice">Problem 97.3.3</a>, <a href="#pr:side">Problem 97.3.4</a>; <a href="20261226T040000--distributing-the-side-computation__workbook.html">Chapter 98</a></div><!-- used-in:end -->
+</div>
+<div id="eg:twice" class="example" data-tex-kind="example" data-tex-number="97.2.1">
+<p><strong>Example 97.2.1</strong>. Suppose only <span class="math inline">\(0,1\)</span> are retained, with identical outputs of exponent <span class="math inline">\(2\)</span>, and <span class="math inline">\(\Theta\)</span> consists of one descriptor of exponent <span class="math inline">\(-3\)</span>. Where the selected entry of <span class="math inline">\(B\)</span> is <span class="math inline">\(5\)</span>, the map at <span class="math inline">\(-1\)</span> gives <span class="math inline">\(5+5=10\)</span> and all other maps give zero. With weight <span class="math inline">\(2^{-1}\)</span> the sum is <span class="math inline">\(5\)</span>. Listing the setting only once would give <span class="math inline">\(5/2\)</span>.</p>
+</div>
+<div id="pr:group" class="problem" data-tex-kind="problem" data-tex-number="97.2.1" data-progress-ids="[&quot;E4UV&quot;,&quot;20261226T030000--sums-left-outside-the-second-compression__workbook.tex#pr:group&quot;]"><a class="stable-tag" href="tag/E4UV.html" title="Stable tag: cite as Tag E4UV">Tag E4UV</a>
+<p><strong>Problem 97.2.1</strong>. Using <span class="math inline">\(\lvert j_{\mathfrak{d}}\rvert\le100N_1\)</span> from Definition <a href="20261226T010000--subtracting-two-computations__workbook.html#def:controller" data-reference-type="ref" data-reference="b05-def:controller">95.3.1</a>, check <span class="math inline">\(100N_1+V^3\le V^4\)</span> for large <span class="math inline">\(h\)</span> and show that <span class="math display">\[\widehat{M}(\mathfrak{u})=
+    \sum_{\lvert j_0\rvert\le V^4}2^{j_0}
+    \mathcal{L}_{\mathfrak{u},j_0}A_0 .\]</span> Encode <span class="math inline">\(j_0\)</span> in <span class="math inline">\(4h+2\)</span> bits with a unique representation of zero.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261226T060000--a-program-that-prints-its-own-plan__workbook.html">Chapter 100</a>; <a href="20261230T010000--the-compression-theorem__workbook.html">Chapter 125</a></div><!-- used-in:end -->
+</div>
+<div id="pr:pairs" class="problem" data-tex-kind="problem" data-tex-number="97.2.2" data-progress-ids="[&quot;E4UW&quot;,&quot;20261226T030000--sums-left-outside-the-second-compression__workbook.tex#pr:pairs&quot;]"><a class="stable-tag" href="tag/E4UW.html" title="Stable tag: cite as Tag E4UW">Tag E4UW</a>
+<p><strong>Problem 97.2.2</strong>. Each selector has at most <span class="math inline">\(M_*\)</span> bits (Definition <a href="20261226T010000--subtracting-two-computations__workbook.html#def:controller" data-reference-type="ref" data-reference="b05-def:controller">95.3.1</a>). Show that the sum in Definition <a href="#def:map" data-reference-type="ref" data-reference="def:map">97.2.1</a> has at most <span class="math inline">\(2^{M_*+1+V^{o(1)}}\)</span> terms, counting repetitions. Give a fixed-length encoding of the pairs using <span class="math inline">\(M_*+1+V^{o(1)}\)</span> bits with exactly one encoding per pair, distinguishing a selector from any extension by zeros.</p>
+</div>
+<h1 id="sec:rounds">§97.3. How far to compress <a class="stable-tag" href="tag/E4UX.html" title="Stable tag: cite as Tag E4UX">Tag E4UX</a></h1>
+<p>To leave room for checking pairs, how many halvings bring the message bound <span class="math inline">\(2^{-N_{\mathrm{rd}}}C_SS+Sh^{-.01}\)</span> below <span class="math inline">\(\Lambda/128\)</span> bits, with <span class="math inline">\(C_S\)</span> as in <span class="citation" data-cites="Tensor">[<a href="#ref-Tensor">Tensor</a>, Lemma 10.1]</span>?</p>
+<p>Recall the public checks for one block (Definition <a href="20261225T040000--tasks-messages-and-plans__workbook.html#def:report" data-reference-type="ref" data-reference="b04-def:report">94.3.1</a>). Both are deterministic on <span class="math inline">\(O(h)\)</span>-bit words and receive no pin bits or messages. Given sizes, advice, the input exponent <span class="math inline">\(j_0\)</span> and a common report <span class="math inline">\(\varrho\)</span>, the common check on acceptance gives integers <span class="math inline">\(j&#39;:=j&#39;(\varrho)\)</span> and <span class="math inline">\(W_0\ge0\)</span>. Given also the block description, ordered pin list and a local report <span class="math inline">\(\varrho_0\)</span> for <span class="math inline">\(\varrho\)</span>, the local check on acceptance gives a plan <span class="math inline">\(\Pi_0\)</span> on those pins with <span class="math inline">\(\sum_f\ell_f=W_0\)</span>. Both checks must pass for the reports to be valid.</p>
+<p>Before tasks run, the plan specifies headers, caps, pin assignments, message connections and lengths. Its value is the integer array <span class="math inline">\(A_{\Pi_0}(\xi)=\sum_{\eta}\prod_v A_v(\xi_v,\eta_v)\)</span> on pin assignments <span class="math inline">\(\xi\)</span>, summing over message assignments <span class="math inline">\(\eta\)</span> as in <a href="20261225T040000--tasks-messages-and-plans__workbook.html#eq:value" data-reference-type="eqref" data-reference="b04-eq:value">(94.2.1)</a>. An accepting choice is <span class="math inline">\(\eta\)</span> and one accepting path per task. For integral <span class="math inline">\(z\ge1\)</span>, real arrays of the same shape agree to precision <span class="math inline">\(z\)</span> if their difference lies entrywise in <span class="math inline">\(2^z\mathbb{Z}+[-2^{-z},2^{-z}]\)</span> (Definition <a href="20261225T010000--signed-sums-over-internal-bits__workbook.html#def:precision" data-reference-type="ref" data-reference="b01-def:precision">91.3.2</a>).</p>
+<p>Apply Theorem <a href="20261230T010000--the-compression-theorem__workbook.html#thm:compression" data-reference-type="ref" data-reference="b29-thm:compression">125.1.1</a> of Chapter <a href="20261230T010000--the-compression-theorem__workbook.html#chap" data-reference-type="ref" data-reference="b29-chap">125</a> to block <span class="math inline">\(0\)</span> alone <span class="citation" data-cites="Tensor">[<a href="#ref-Tensor">Tensor</a>, Lemma 10.1]</span>. Then <span class="math inline">\(S_0=S\)</span>, <span class="math inline">\(\sum_i W_i=W_0\)</span> and the two tensor products in <a href="20261230T010000--the-compression-theorem__workbook.html#eq:old" data-reference-type="eqref" data-reference="b29-eq:old">(125.1.2)</a> and <a href="20261230T010000--the-compression-theorem__workbook.html#eq:new" data-reference-type="eqref" data-reference="b29-eq:new">(125.1.3)</a> reduce to <span class="math inline">\(A_0\)</span> and <span class="math inline">\(A_{\Pi_0}\)</span>. Use the integers <span class="math inline">\(j_0\)</span> of Problem <a href="#pr:group" data-reference-type="ref" data-reference="pr:group">97.2.1</a> as descriptors, each with exponent <span class="math inline">\(j_0\)</span>. Their <span class="math inline">\(4h+2\)</span> bits meet the <span class="math inline">\(V^{o(1)}\)</span> length bound.</p>
+<div id="thm:input" class="theorem" data-tex-kind="theorem" data-tex-number="97.3.1"><a class="stable-tag" href="tag/E4UY.html" title="Stable tag: cite as Tag E4UY">Tag E4UY</a>
+<p><strong>Theorem 97.3.1</strong> (Compression). <em>Under square exclusion there are <span class="math inline">\(0&lt;a_*&lt;.001\)</span> and an integer <span class="math inline">\(C_S\ge1\)</span> with the following property. Fix the table rule below, with basic exponent <span class="math inline">\(C\)</span>, then <span class="math inline">\(\gamma_H\)</span> sufficiently large in terms of <span class="math inline">\(C\)</span>, then <span class="math inline">\(c_z&gt;0\)</span>. Let <span class="math inline">\(h\)</span> be large. Take one replicated graph block as in Definition <a href="20261225T030000--lanes-bundles-and-elementary-factors__workbook.html#def:block" data-reference-type="ref" data-reference="b03-def:block">93.2.2</a> with at most four places per vertex and entries in <span class="math inline">\(\{0,1,-1\}\)</span>. Each base has one <span class="math inline">\(O(h)\)</span>-bit record for all its copies. One deterministic algorithm recovers the table in basic time from size parameters, record and lane. Require <span class="math inline">\(s_0\ge V^{.9}\)</span> bases and <span class="math inline">\(S=R_Hs_0\le V^{1.2}\)</span> vertices. Take integers <span class="math inline">\(N_{\mathrm{rd}},z\)</span> satisfying <span class="math display">\[1\le N_{\mathrm{rd}}\le a_*\lg h,\qquad
+    X_0:=C_SS,\qquad X_*:=2^{-N_{\mathrm{rd}}}X_0,\qquad
+    h\le z\le c_zX_* .\]</span> One pair of checking programs and one task program serve all such blocks. The common advice depends only on the fixed rules, parameters and sizes <span class="math inline">\(h,N_{\mathrm{rd}},z,s_0\)</span>. Before choosing the exterior maps we obtain a report scheme for each integer <span class="math inline">\(\lvert j_0\rvert\le V^4\)</span>. The local check uses the block description.</em></p>
+<p><em>For each such <span class="math inline">\(j_0\)</span> let <span class="math inline">\(\mathcal{L}_{j_0}\)</span> map rational arrays on the block pins linearly to rational arrays on a common finite index set. Each output sums a list of signed input entries prescribed independently of their values, with repetitions allowed. For a given <span class="math inline">\(b_{\mathrm{list}}(h)=o(X_*)\)</span> the conclusions hold uniformly for all families with list lengths at most <span class="math inline">\(2^{b_{\mathrm{list}}(h)}\)</span> for all outputs and <span class="math inline">\(j_0\)</span>.</em></p>
+<ol>
+<li><p><em>(i) The arrays <span class="math display">\[\sum_{j_0}2^{j_0}\mathcal{L}_{j_0}A_0,\qquad
+      \sum_{j_0,\varrho,\varrho_0}2^{j&#39;}
+      \mathcal{L}_{j_0}A_{\Pi_0}\]</span> agree to precision <span class="math inline">\(z\)</span>. The second sum uses all valid reports for each <span class="math inline">\(j_0\)</span>. Per output entry it has at most <span class="math inline">\(2^{X_*+o(X_*)}\)</span> accepting choices in all, counting each list occurrence separately and ignoring signs and weights.</em></p></li>
+<li><p><em>(ii) For every valid pair of reports, even if tasks reject, intervals with the same number at one base vertex go intact to one task. Inputs are ordered by whole intervals and port strings. Counting each shared bit once, we have <span class="math display">\[W_0\le X_*+Sh^{-.01},\qquad L_v\le R_Hh^{O(1)},\qquad
+      \sum_v L_v\le Sh^{O(1)} .\]</span> Tasks use <span class="math inline">\(O(\lg h)\)</span>-bit words and make no output requests. With <span class="math inline">\(P_{\mathrm{ins}}\)</span> instruction pairs every cap satisfies <span class="math inline">\(2P_{\mathrm{ins}}+\#\text{header bits}+\#\text{input positions}\le L_v\)</span>.</em></p></li>
+<li><p><em>(iii) Given <span class="math inline">\(j_0\)</span>, the common report and check cost <span class="math inline">\(V^{o(1)}\)</span> bits and steps. The local data, report, check and plan production cost <span class="math inline">\(s_0h^{O(1)}\)</span> bits and steps. Use bounded fields and unique codes. Reject malformed or overlong codes and stop with rejection on timeout. Common advice takes <span class="math inline">\(V^{o(1)}\)</span> bits including the dictionary (Definition <a href="20261225T040000--tasks-messages-and-plans__workbook.html#def:dictionary" data-reference-type="ref" data-reference="b04-def:dictionary">94.1.2</a>). A query at a binary key of length <span class="math inline">\(k\le\lfloor h^{4/5}\rfloor\)</span> returns a value in <span class="math inline">\(\{0,1,-1\}\)</span> in <span class="math inline">\(k+2\)</span> steps besides assembling the key. All polynomial overheads are basic.</em></p></li>
+</ol>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:precision">Problem 97.3.2</a>, <a href="#thm:outside">Theorem 97.4.1</a>, <a href="#pr:back-exterior">Problem 97.5.1</a>; <a href="20261230T010000--the-compression-theorem__workbook.html">Chapter 125</a></div><!-- used-in:end -->
+</div>
+<p>Choose the least number of halvings giving <span class="math inline">\(X_*\le\Lambda/256\)</span>. This leaves half the proposed allowance for the term <span class="math inline">\(Sh^{-.01}\)</span>. <span class="math display">\[N_{\mathrm{rd}}:=\left\lceil\lg(256C_SS/\Lambda)\right\rceil,
+  \qquad X_*:=2^{-N_{\mathrm{rd}}}C_SS,\qquad z:=20N_1 .\]</span></p>
+<div id="pr:rounds" class="problem" data-tex-kind="problem" data-tex-number="97.3.1" data-progress-ids="[&quot;E4UZ&quot;,&quot;20261226T030000--sums-left-outside-the-second-compression__workbook.tex#pr:rounds&quot;]"><a class="stable-tag" href="tag/E4UZ.html" title="Stable tag: cite as Tag E4UZ">Tag E4UZ</a>
+<p><strong>Problem 97.3.1</strong>. Show that <span class="math inline">\(N_{\mathrm{rd}}=2\epsilon\lg h+O(1)\)</span>, hence <span class="math inline">\(1\le N_{\mathrm{rd}}\le a_*\lg h\)</span>. Prove <span class="math display">\[\Lambda/512&lt;X_*\le\Lambda/256,\qquad
+    X_*+Sh^{-.01}&lt;\Lambda/128 .\]</span></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261230T010000--the-compression-theorem__workbook.html">Chapter 125</a></div><!-- used-in:end -->
+</div>
+<div id="pr:precision" class="problem" data-tex-kind="problem" data-tex-number="97.3.2" data-progress-ids="[&quot;E4V2&quot;,&quot;20261226T030000--sums-left-outside-the-second-compression__workbook.tex#pr:precision&quot;]"><a class="stable-tag" href="tag/E4V2.html" title="Stable tag: cite as Tag E4V2">Tag E4V2</a>
+<p><strong>Problem 97.3.2</strong>. Prove <span class="math inline">\(h\le z\le(80/\sigma)X_*\)</span> and <span class="math inline">\(M_*+1+V^{o(1)}=o(X_*)\)</span>. Apply Theorem <a href="#thm:input" data-reference-type="ref" data-reference="thm:input">97.3.1</a> with <span class="math inline">\(\mathcal{L}_{j_0}:=\mathcal{L}_{\mathfrak{u},j_0}\)</span> to obtain agreement with <span class="math inline">\(\widehat{M}(\mathfrak{u})\)</span> to precision <span class="math inline">\(20N_1\)</span> after summing over all the pairs. Why is there no further loss for the number of exponents?</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:tails">Problem 97.4.1</a></div><!-- used-in:end -->
+</div>
+<p>The advice is an input to the controller and must serve every program.</p>
+<div id="pr:advice" class="problem" data-tex-kind="problem" data-tex-number="97.3.3" data-progress-ids="[&quot;E4V3&quot;,&quot;20261226T030000--sums-left-outside-the-second-compression__workbook.tex#pr:advice&quot;]"><a class="stable-tag" href="tag/E4V3.html" title="Stable tag: cite as Tag E4V3">Tag E4V3</a>
+<p><strong>Problem 97.3.3</strong>. Fit the base records, router advice, control locations, auxiliary and setting bundle orders, descriptor circuit and compression data into one <span class="math inline">\(Y\)</span> independent of <span class="math inline">\(\mathfrak{u}\)</span>. Show that common task code and dictionary together take <span class="math inline">\(V^{o(1)}\)</span> bits and that even counting <span class="math inline">\(j_0\)</span> and the reports separately the total is <span class="math inline">\(s_0h^{O(1)}+V^{o(1)}=o(D_*)\)</span> bits. Explain why we need not store the pairs in Definition <a href="#def:map" data-reference-type="ref" data-reference="def:map">97.2.1</a>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261226T040000--distributing-the-side-computation__workbook.html">Chapter 98</a></div><!-- used-in:end -->
+</div>
+<div id="pr:side" class="problem" data-tex-kind="problem" data-tex-number="97.3.4" data-progress-ids="[&quot;E4V4&quot;,&quot;20261226T030000--sums-left-outside-the-second-compression__workbook.tex#pr:side&quot;]"><a class="stable-tag" href="tag/E4V4.html" title="Stable tag: cite as Tag E4V4">Tag E4V4</a>
+<p><strong>Problem 97.3.4</strong>. Given parameters, <span class="math inline">\(Y,\mathfrak{u},j_0\)</span> and a proposed pair, give one deterministic test for membership in the sum of Definition <a href="#def:map" data-reference-type="ref" data-reference="def:map">97.2.1</a>. Allow <span class="math inline">\(M_*h^{O(1)}\)</span> steps on <span class="math inline">\(O(h)\)</span>-bit words (Chapter <a href="20261225T020000--one-trace-per-accepting-path__workbook.html#chap" data-reference-type="ref" data-reference="b02-chap">92</a>), with basic exponent. Reject malformed codes and check interval counts per factor. On acceptance write the setting in a layout independent of the pair, with <span class="math inline">\(B_*\)</span> auxiliary and <span class="math inline">\(V^{o(1)}\)</span> descriptor setting bits in whole intervals in bundle order. For controls write only the designated bits and bound their count by <span class="math inline">\((N_0/Q)\operatorname{polylog}h\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#thm:outside">Theorem 97.4.1</a>; <a href="20261226T040000--distributing-the-side-computation__workbook.html">Chapter 98</a></div><!-- used-in:end -->
+</div>
+<h1 id="sec:tails">§97.4. The range of the new exponent <a class="stable-tag" href="tag/E4V5.html" title="Stable tag: cite as Tag E4V5">Tag E4V5</a></h1>
+<p>The controller can specify exponents only up to <span class="math inline">\(100N_1\)</span> in absolute value. We therefore discard very large and very small weights before asking the original factors to run the plans. How much precision do we lose by restricting <span class="math inline">\(j&#39;\)</span> to the interval in <a href="#eq:goal" data-reference-type="eqref" data-reference="eq:goal">(97.0.1)</a>? Write <span class="math display">\[F(\mathfrak{u}):=
+  \sum_{\substack{j_0,\varrho,\varrho_0\ \mathrm{valid}\\
+      -30N_1\le j&#39;&lt;20N_1}}
+  2^{j&#39;}\mathcal{L}_{\mathfrak{u},j_0}A_{\Pi_0},\]</span> where <span class="math inline">\(\lvert j_0\rvert\le V^4\)</span> and validity refers to the public checks for <span class="math inline">\(j_0\)</span>.</p>
+<div id="pr:tails" class="problem" data-tex-kind="problem" data-tex-number="97.4.1" data-progress-ids="[&quot;E4V6&quot;,&quot;20261226T030000--sums-left-outside-the-second-compression__workbook.tex#pr:tails&quot;]"><a class="stable-tag" href="tag/E4V6.html" title="Stable tag: cite as Tag E4V6">Tag E4V6</a>
+<p><strong>Problem 97.4.1</strong>. Show that the omitted terms with <span class="math inline">\(j&#39;\ge20N_1\)</span> contribute multiples of <span class="math inline">\(2^{20N_1}\)</span> and that the sum of the absolute contributions with <span class="math inline">\(j&#39;&lt;-30N_1\)</span> is at most <span class="math display">\[2^{-30N_1+X_*+o(X_*)}\le 2^{-21N_1}\]</span> per entry. Combine the two estimates with the precision bound from Problem <a href="#pr:precision" data-reference-type="ref" data-reference="pr:precision">97.3.2</a> to obtain <a href="#eq:goal" data-reference-type="eqref" data-reference="eq:goal">(97.0.1)</a>.</p>
+<!-- used-in:start --><div class="used-in">Used in: Chapter 125: <a href="20261230T010000--the-compression-theorem__workbook.html#pr:tails">Problem 125.4.4</a></div><!-- used-in:end -->
+</div>
+<p>Problems <a href="#pr:rail" data-reference-type="ref" data-reference="pr:rail">97.1.1</a>–<a href="#pr:tails" data-reference-type="ref" data-reference="pr:tails">97.4.1</a> give the following result of <span class="citation" data-cites="Tensor">[<a href="#ref-Tensor">Tensor</a>, §15.3]</span>.</p>
+<div id="thm:outside" class="theorem" data-tex-kind="theorem" data-tex-number="97.4.1"><a class="stable-tag" href="tag/E4V7.html" title="Stable tag: cite as Tag E4V7">Tag E4V7</a>
+<p><strong>Theorem 97.4.1</strong>. <em>Under square exclusion, with the parameters and accelerated sum of Section <a href="#sec:graph" data-reference-type="ref" data-reference="sec:graph">97.1</a>, for all large <span class="math inline">\(h\)</span> one interval delivery rule and one advice string <span class="math inline">\(Y\)</span> of at most <span class="math inline">\(D_*\)</span> bits give <a href="#eq:goal" data-reference-type="eqref" data-reference="eq:goal">(97.0.1)</a> for every <span class="math inline">\(\mathfrak{u}\)</span>. Delivery order depends only on the allocations and advice and is the same at both ends of a rail. For every valid pair of reports the plan has at most <span class="math inline">\(4S\)</span> pins and satisfies Theorem <a href="#thm:input" data-reference-type="ref" data-reference="thm:input">97.3.1</a>(ii)–(iii) with <span class="math inline">\(X_*\le\Lambda/256\)</span>, even if tasks reject. Both ends of each rail interval reach one task and <span class="math inline">\(W_0&lt;\Lambda/128\)</span> before checking pairs. Reports, checks and plan production take <span class="math inline">\(s_0h^{O(1)}+V^{o(1)}\)</span> bits and steps. Common task code and dictionary together take <span class="math inline">\(V^{o(1)}\)</span> bits. One deterministic procedure checks each proposed pair and writes its setting on acceptance as in Problem <a href="#pr:side" data-reference-type="ref" data-reference="pr:side">97.3.4</a>.</em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261226T040000--distributing-the-side-computation__workbook.html">Chapter 98</a></div><!-- used-in:end -->
+</div>
+<div class="leanremark">
+<p><em>In the Lean formalization 1</em>. In <span class="citation" data-cites="OL">[<a href="#ref-OL">OL</a>]</span>, <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/Transcendence/Tensor/Diagonal/Near.lean#L19"><code>Near</code></a> expresses approximation of two real numbers modulo even integers. For integral <span class="math inline">\(z\ge1\)</span>, multiplying both entries by <span class="math inline">\(2^{1-z}\)</span> converts agreement to precision <span class="math inline">\(z\)</span> into this relation with tolerance <span class="math inline">\(2^{1-2z}\)</span>. <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/Transcendence/Tensor/Diagonal/Near.lean#L70"><code>Near.trans</code></a> adds the tolerances in two successive comparisons.</p>
+</div>
+<h1 id="sec:back">§97.5. Looking back <a class="stable-tag" href="tag/E4V8.html" title="Stable tag: cite as Tag E4V8">Tag E4V8</a></h1>
+<p>Recall the main graph and exterior map (Definitions <a href="#def:main" data-reference-type="ref" data-reference="def:main">97.1.1</a> and <a href="#def:map" data-reference-type="ref" data-reference="def:map">97.2.1</a>) and the approximation (Theorem <a href="#thm:outside" data-reference-type="ref" data-reference="thm:outside">97.4.1</a>). Attempt these problems without consulting the chapter.</p>
+<div id="pr:back-exterior" class="problem" data-tex-kind="problem" data-tex-number="97.5.1" data-progress-ids="[&quot;E4V9&quot;,&quot;20261226T030000--sums-left-outside-the-second-compression__workbook.tex#pr:back-exterior&quot;]" data-progress-review=""><a class="stable-tag" href="tag/E4V9.html" title="Stable tag: cite as Tag E4V9">Tag E4V9</a>
+<p><strong>Problem 97.5.1</strong>. <em>Reconstruct.</em> Outline the passage from the accelerated sum to <a href="#eq:goal" data-reference-type="eqref" data-reference="eq:goal">(97.0.1)</a>. You may look up the main graph, exterior map and compression input (Theorem <a href="#thm:input" data-reference-type="ref" data-reference="thm:input">97.3.1</a>). Which count controls the discarded small terms?</p>
+</div>
+<div id="pr:back-word" class="problem" data-tex-kind="problem" data-tex-number="97.5.2" data-progress-ids="[&quot;E4VA&quot;,&quot;20261226T030000--sums-left-outside-the-second-compression__workbook.tex#pr:back-word&quot;]" data-progress-review=""><a class="stable-tag" href="tag/E4VA.html" title="Stable tag: cite as Tag E4VA">Tag E4VA</a>
+<p><strong>Problem 97.5.2</strong>. <em>Why this way?</em> Suppose a retained selector <span class="math inline">\(\mathfrak{d}\)</span> with <span class="math inline">\(\ell=\Lambda\)</span> occurs with a valid descriptor <span class="math inline">\(\theta\)</span>. If we list each triple <span class="math inline">\((\mathfrak{d},\theta,u)\)</span> separately outside the graph, show that at <span class="math inline">\(j_0=j_{\mathfrak{d}}+j(\theta)\)</span> we have <span class="math inline">\(\lg(\text{list length})\ge\Lambda\ge256X_*\)</span>. Which hypothesis of compression fails if this happens for arbitrarily large <span class="math inline">\(h\)</span>?</p>
+</div>
+<h1 class="unnumbered" id="hints" data-workbook-navigation>Hints</h1>
+<h2 class="unnumbered" id="secgraph">§<a href="#sec:graph" data-reference-type="ref" data-reference="sec:graph">97.1</a></h2>
+<dl>
+<dt><a href="#pr:rail" data-reference-type="ref" data-reference="pr:rail">97.1.1</a></dt>
+<dd>
+<p>Two independent Kronecker deltas.</p>
+</dd>
+<dt><a href="#pr:word" data-reference-type="ref" data-reference="pr:word">97.1.2</a></dt>
+<dd>
+<p>Separate the active and inactive positions.</p>
+</dd>
+<dt><a href="#pr:size" data-reference-type="ref" data-reference="pr:size">97.1.3</a></dt>
+<dd>
+<p>Compare <span class="math inline">\(\operatorname{polylog}h\)</span> with <span class="math inline">\(h^{\epsilon}\)</span>.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secmaps">§<a href="#sec:maps" data-reference-type="ref" data-reference="sec:maps">97.2</a></h2>
+<dl>
+<dt><a href="#pr:group" data-reference-type="ref" data-reference="pr:group">97.2.1</a></dt>
+<dd>
+<p>Multiply the two weights before grouping.</p>
+</dd>
+<dt><a href="#pr:pairs" data-reference-type="ref" data-reference="pr:pairs">97.2.2</a></dt>
+<dd>
+<p>A delimiter for a variable-length binary string.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secrounds">§<a href="#sec:rounds" data-reference-type="ref" data-reference="sec:rounds">97.3</a></h2>
+<dl>
+<dt><a href="#pr:rounds" data-reference-type="ref" data-reference="pr:rounds">97.3.1</a></dt>
+<dd>
+<p>Take logarithms of <span class="math inline">\(S/\Lambda\)</span>.</p>
+</dd>
+<dt><a href="#pr:precision" data-reference-type="ref" data-reference="pr:precision">97.3.2</a></dt>
+<dd>
+<p>Compare each length with <span class="math inline">\(\sigma N_0\)</span>.</p>
+</dd>
+<dt><a href="#pr:advice" data-reference-type="ref" data-reference="pr:advice">97.3.3</a></dt>
+<dd>
+<p>One record per base or interval.</p>
+</dd>
+<dt><a href="#pr:side" data-reference-type="ref" data-reference="pr:side">97.3.4</a></dt>
+<dd>
+<p>Counters indexed by factor and the router planning bound.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="sectails">§<a href="#sec:tails" data-reference-type="ref" data-reference="sec:tails">97.4</a></h2>
+<dl>
+<dt><a href="#pr:tails" data-reference-type="ref" data-reference="pr:tails">97.4.1</a></dt>
+<dd>
+<p>Integrality and the unsigned count.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secback">§<a href="#sec:back" data-reference-type="ref" data-reference="sec:back">97.5</a></h2>
+<dl>
+<dt><a href="#pr:back-exterior" data-reference-type="ref" data-reference="pr:back-exterior">97.5.1</a></dt>
+<dd>
+<p>Group by weight, choose the number of halvings, then estimate the two tails separately.</p>
+</dd>
+<dt><a href="#pr:back-word" data-reference-type="ref" data-reference="pr:back-word">97.5.2</a></dt>
+<dd>
+<p>Hold the pair unchanged and count the possible shared strings, then compare with the allowed list length.</p>
+</dd>
+</dl>
+<h1 class="unnumbered" id="references" data-workbook-navigation>References</h1>
+<div class="thebibliography">
+<div class="bib-entry" id="ref-ERH">
+<p><span class="bib-label">[ERH]</span> OpenAI, <em>The extended Riemann hypothesis for Dedekind zeta functions</em>, preprint, 11 December 2026, <a href="https://github.com/openai/math" class="uri">https://github.com/openai/math</a>, commit <code>0a7d702</code>.</p>
+</div>
+<div class="bib-entry" id="ref-OL">
+<p><span class="bib-label">[OL]</span> OpenAI, Lean formalization accompanying [ERH], <a href="https://github.com/openai/math/tree/0a7d702/lean" class="uri">https://github.com/openai/math/tree/0a7d702/lean</a>.</p>
+</div>
+<div class="bib-entry" id="ref-Tensor">
+<p><span class="bib-label">[Tensor]</span> OpenAI, <em>Arithmetic tensor geometry</em>, preprint, 11 December 2026, <a href="https://github.com/openai/math" class="uri">https://github.com/openai/math</a>, commit <code>0a7d702</code>.</p>
+</div>
+</div>
+<script>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+document.querySelectorAll(".proof > p:first-child > .toggle-proof").forEach(function(caption) {
+  function flip(e) {
+    if (e.target.closest("a")) return;  // a link in the caption is only a link
+    if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault();
+    const folded = caption.closest(".proof").classList.toggle("folded");
+    caption.setAttribute("aria-expanded", String(!folded));
+  }
+  caption.addEventListener("click", flip);
+  caption.addEventListener("keydown", flip);
+});
+</script>
+<script>
+const toggleAll = document.querySelector("#toggle-all-proofs");
+if (toggleAll) toggleAll.addEventListener("click", function(e) {
+  e.preventDefault();
+  const captions = document.querySelectorAll(".proof > p:first-child > .toggle-proof");
+  const fold = [...captions].some(function(c) { return !c.closest(".proof").classList.contains("folded"); });
+  captions.forEach(function(c) {
+    c.closest(".proof").classList.toggle("folded", fold);
+    c.setAttribute("aria-expanded", String(!fold));
+  });
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net 'sha256-3skhaJz2nqgbShWRwsWS+ltl9pDpI350gpNfjknxuuI=' 'sha256-gQ3dwY3Sva6mUAsb8wGs8YnWmjfZRFnhJGWbdB3dg+M=' 'sha256-kP9DDJY0YzN2VDZMxY/2eXFMzPAiy/STzAKQZ7MwIgI=' 'sha256-qKXhPjk9/Fft9FtvwrXs/yYPdT7TYaolTl9GH+sClM8='; connect-src 'self' https://api.anthropic.com https://api.openai.com; style-src 'self' 'unsafe-inline'; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src https://giscus.app">
+<meta name="color-scheme" content="light dark">
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Translating the list and pricing one row</title>
+  <link rel="stylesheet" href="tex.css">
+<style>
+      .my-links-container {
+        position: absolute;
+        top: 0;
+        right: 0;
+        padding-right: 20px;
+        padding-top: 10px;
+      }
+      .my-link {
+        margin-left: 10px;
+      }
+      .my-links-container-2 { /* new CSS class for the second row */
+        position: absolute;
+        top: 40px; /* adjust this value based on the height of your links */
+        right: 0;
+        padding-right: 20px;
+      }
+      .my-link-2 {
+        margin-left: 10px;
+      }
+
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <script>window.MathJax = {tex: {macros: {"leansrc":["\\href{https://github.com/openai/math/blob/0a7d702/lean/#1\\#L#2}{#3}",3],"leanfile":["\\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}",2],"R":"\\mathbb{R}","HH":"\\mathcal{H}","ZZ":"\\mathcal{Z}"}}};</script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml-full.js" integrity="sha384-NR8saakDju74wZ6sprPPhEoWbaP3iVtXVJH12mRSiaIgxMdi33mOQj8bnF2WxzY3" crossorigin="anonymous"></script>
+<meta name="tex-site:source" content="20261218T070000--translating-the-list-and-pricing-one-row__workbook.tex">
+<style>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+.proof .toggle-proof { cursor: pointer; }
+.proof.folded > :not(:first-child),
+.proof.folded > p:first-child > .proof-rest { display: none; }
+.proof.folded .toggle-proof::after { content: " (...)"; }
+</style>
+<script src="leanremark.js" defer></script>
+<meta name="workbook-chapter" content="32">
+<meta name="tex-site:chapter" content="32">
+<script type="application/json" id="tex-site-config">{"site":{"id":"erh-workbook","title":"ERH via exercises"},"modules":{"chapters":{"book":{"output":"erh-via-exercises.pdf","frontLinks":[],"siteUrl":"https://ultronozm.github.io/erh-workbook/","linkPrefix":" · "}},"comments":{"transport":"iframe","repo":"ultronozm/erh-workbook","repoId":"R_kgDOWSNxAA","category":"Announcements","categoryId":"DIC_kwDOWSNxAM4DNeLF","mapping":"pathname","strict":"0","reactionsEnabled":"1","emitMetadata":"0","inputPosition":"bottom","theme":"preferred_color_scheme","lang":"en"},"exercises":{"documents":["*__workbook.tex"],"environments":["problem"],"readingCards":{"exclude":["*--overview__workbook.tex"]},"hints":{"exclude":["*--overview__workbook.tex"]},"feedback":{"providers":["anthropic","openai"],"preamble":"ERH via exercises teaches OpenAI's proof of the extended Riemann hypothesis for Dedekind zeta functions. The reader is working through the exercises.","instruction":"Act as a referee for this solution, reading as a research mathematician reads a colleague's proof. Standard facts, and results that the reader cites by name or by formula, may be used without proof; do not ask for routine details that a competent reader supplies at once. First say in one line whether the argument is correct, correct with a gap, or wrong. If there is a genuine error, or a gap that is not routine to fill, identify the first one: quote the step, say what is missing, and, if it helps, give a one-line hint. Do not write out the proof or the computation. Mention minor points only if they are actual mistakes, at most two, one line each. Do not restate the solution, do not praise, do not pad; the review is at most about 120 words. If the solution is correct, say so in one line and stop. Write mathematics in standard LaTeX, expanding the sheet's own macros (for example \\mathbb{Q} for \\Q)."},"indexLinks":"chapters","reviewLabels":["pr:back-*"],"reviewName":"Looking back","shared":{"repo":"ultronozm/erh-workbook","repoId":"R_kgDOWSNxAA","category":"Solutions","categoryId":"DIC_kwDOWSNxAM4DNeca"}},"reference-previews":{"documents":["*__workbook.tex"]},"stable-tags":{"registry":"tags.tsv","firstTag":"E222","environments":["problem","theorem","proposition","lemma","definition"],"introductionFile":"tags-introduction.html.inc","listModules":["reference-previews"],"stylesheet":"site-theme.css"}}}</script>
+<link rel="stylesheet" href="tex-site/comments/comments.css">
+<script src="tex-site/comments/comments.js" defer></script>
+<link rel="stylesheet" href="tex-site/exercises/exercises.css">
+<script src="tex-site/exercises/exercises.js" defer></script>
+<link rel="stylesheet" href="tex-site/reference-previews/reference-preview.css">
+<script src="tex-site/reference-previews/reference-preview.js" defer></script>
+<link rel="stylesheet" href="tex-site/stable-tags/stable-tags.css">
+<link rel="alternate" type="text/plain" href="20261218T070000--translating-the-list-and-pricing-one-row__workbook.txt">
+<link rel="stylesheet" href="site-theme.css">
+<link rel="stylesheet" href="tex-site/search/backlinks.css" data-tex-site-backlinks>
+</head>
+<body>
+    <div class="my-links-container">
+2026-12-15 00:21:45
+      <a href="20261218T070000--translating-the-list-and-pricing-one-row__workbook.tex" class="my-link">tex</a>
+      <a href="20261218T070000--translating-the-list-and-pricing-one-row__workbook.pdf" class="my-link">pdf</a>
+      <a href="https://github.com/ultronozm/erh-workbook/commits/main/20261218T070000--translating-the-list-and-pricing-one-row__workbook.tex" class="my-link">history</a>
+
+      <a href="." class="my-link">home</a>
+    </div>
+<header id="title-block-header">
+<h1 class="title" data-workbook-navigation>Translating the list and pricing one row <a class="stable-tag" href="tag/E32Q.html" title="Stable tag: cite as Tag E32Q">Tag E32Q</a></h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#sec:goal" id="toc-sec:goal">§32.1. One variable with several power indices</a></li>
+<li><a href="#sec:extrusion" id="toc-sec:extrusion">§32.2. Translating the list</a></li>
+<li><a href="#sec:profiles" id="toc-sec:profiles">§32.3. One row</a></li>
+<li><a href="#sec:extend" id="toc-sec:extend">§32.4. Extending pressure to signed functions</a></li>
+<li><a href="#sec:measure" id="toc-sec:measure">§32.5. The measure for a given profile</a></li>
+<li><a href="#sec:back" id="toc-sec:back">§32.6. Looking back</a></li>
+<li><a href="#hints" id="toc-hints">Hints</a>
+<ul>
+<li><a href="#secextrusion" id="toc-secextrusion">§32.2</a></li>
+<li><a href="#secprofiles" id="toc-secprofiles">§32.3</a></li>
+<li><a href="#secextend" id="toc-secextend">§32.4</a></li>
+<li><a href="#secmeasure" id="toc-secmeasure">§32.5</a></li>
+<li><a href="#secback" id="toc-secback">§32.6</a></li>
+</ul></li>
+</ul>
+</nav>
+<p><span id="chap" data-label="chap"></span></p>
+<h4 id="prerequisites." data-workbook-navigation>Prerequisites.</h4>
+<p>Placed tensors and geometric tensor functionals (Chapters <a href="20261215T015000--tensors-over-a-set__workbook.html#chap" data-reference-type="ref" data-reference="ts-chap">2</a> and <a href="20261215T020000--geometric-tensor-functionals__workbook.html#chap" data-reference-type="ref" data-reference="gt-chap">3</a>), sectors, taps and pressure (Chapter <a href="20261218T010000--finite-sectors-and-powers__workbook.html#chap" data-reference-type="ref" data-reference="b1-chap">26</a>) and Borel integration <span class="citation" data-cites="RCA">[<a href="#ref-RCA">RCA</a>, Chs. 1–2]</span>. We take <span class="math inline">\(t=1\)</span> throughout.</p>
+<h1 id="sec:goal">§32.1. One variable with several power indices <a class="stable-tag" href="tag/E32R.html" title="Stable tag: cite as Tag E32R">Tag E32R</a></h1>
+<p>Chapter <a href="20261218T060000--the-pressure-of-a-linear-model__workbook.html#chap" data-reference-type="ref" data-reference="b6-chap">31</a> bounds the pressure increase from tapping a linear form by treating it as an independent variable <span class="math inline">\(Y\)</span>. Each tap selects <span class="math inline">\(Y^n\)</span> with <em>power index</em> <span class="math inline">\(n\in\mathbb{Z}_{\ge0}\)</span>. Given one row and several taps of it, do the pressures <span class="math inline">\(F(A)\)</span> of the wires (Lemma <a href="#lem:wire" data-reference-type="ref" data-reference="lem:wire">32.1.1</a>) determine the joint pressure? For strict models the answer is <a href="#eq:goal" data-reference-type="eqref" data-reference="eq:goal">(32.1.1)</a>.</p>
+<p>Let <span class="math inline">\(Q\)</span> be a geometric tensor functional over a field <span class="math inline">\(k\)</span> (Definition <a href="20261215T020000--geometric-tensor-functionals__workbook.html#def:gtf" data-reference-type="ref" data-reference="gt-def:gtf">3.1.1</a>). Write <span class="math inline">\(O:=(0,0)\)</span>, <span class="math inline">\(P=(s,r)\in\mathbb{R}^2\)</span> and <span class="math inline">\(y_+:=\max(y,0)\)</span> for <span class="math inline">\(y\in\mathbb{R}\)</span>. Use the Euclidean inner product and norm of Definition <a href="20261215T015000--tensors-over-a-set__workbook.html#def:width" data-reference-type="ref" data-reference="ts-def:width">2.2.1</a>. As in Definition <a href="20261218T010000--finite-sectors-and-powers__workbook.html#def:bose" data-reference-type="ref" data-reference="b1-def:bose">26.2.1</a>, a pair <span class="math inline">\(C=(x,b)\in\mathbb{R}^2\times\mathbb{R}\)</span> denotes the affine function <span class="math inline">\(C(P):=x\cdot P+b\)</span> with intercept <span class="math inline">\(b\)</span>. Write <span class="math inline">\(0:=(O,0)\)</span> for the zero pair.</p>
+<p><span id="def:model" data-label="def:model"></span> Recall the linear model <span class="math inline">\(T\)</span> of Definition <a href="20261218T060000--the-pressure-of-a-linear-model__workbook.html#def:model" data-reference-type="ref" data-reference="b6-def:model">31.1.1</a> <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, (7.1) and §7.5]</span>. Here we write its list as rows <span class="math inline">\((Y_i,B_i)_{1\le i\le r_*}\)</span> and taps <span class="math inline">\((L_j,A_j)_{1\le j\le m}\)</span> for integers <span class="math inline">\(r_*,m\ge0\)</span>, where <span class="math inline">\(Y:=(Y_i)_i\)</span> is a tuple of indeterminates and <span class="math inline">\(L_j(Y)\)</span> are nonzero homogeneous linear forms over <span class="math inline">\(k\)</span>. Each row or tap at <span class="math inline">\((x,b)\)</span> gives a leg at <span class="math inline">\(x\)</span>. With brackets denoting coefficient extraction, strictness means <span class="math inline">\(A_j(O)&lt;B_i(O)\)</span> whenever <span class="math inline">\([Y_i]L_j\ne0\)</span>. At nonnegative integer indices <span class="math inline">\(e_i,n_j\)</span> the entry and score are <span class="math display">\[[Y_1^{e_1}\cdots Y_{r_*}^{e_{r_*}}]\prod_j L_j(Y)^{n_j},
+  \qquad \sum_j n_j A_j(O)-\sum_i e_i B_i(O).\]</span></p>
+<div id="eg:two" class="example" data-tex-kind="example" data-tex-number="32.1.1">
+<p><strong>Example 32.1.1</strong>. Take rows <span class="math inline">\(Y_1,Y_2\)</span> at <span class="math inline">\(0\)</span> and tap <span class="math inline">\(Y_1+2Y_2\)</span> at <span class="math inline">\(A_*:=((1,0),-\log 2)\)</span> over <span class="math inline">\(\mathbb{Q}\)</span>. For <span class="math inline">\((e_1,e_2,n_1)=(1,1,2)\)</span> the entry is <span class="math inline">\(4\)</span> and its score is <span class="math inline">\(-2\log 2\)</span>.</p>
+</div>
+<p>Recall from Definition <a href="20261218T010000--finite-sectors-and-powers__workbook.html#def:pressure" data-reference-type="ref" data-reference="b1-def:pressure">26.1.1</a> that the sector <span class="math inline">\(T_{N,\mathbf{d}}\)</span> of <span class="math inline">\(N\ge1\)</span> copies keeps words of prescribed row and tap totals <span class="math inline">\(\mathbf{d}:=((d_i)_i,(m_j)_j)\)</span>. Its entries are products over successive letters. Regroup legs at each point as in Definition <a href="20261215T015000--tensors-over-a-set__workbook.html#def:pushforward" data-reference-type="ref" data-reference="ts-def:pushforward">2.1.4</a>. Since <span class="math inline">\(T\)</span> is unmarked, Problem <a href="20261218T010000--finite-sectors-and-powers__workbook.html#pr:repeat" data-reference-type="ref" data-reference="b1-pr:repeat">26.1.2</a> gives its pressure <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Definition 7.1 and §7.1]</span> <span class="math display">\[R(T):=R_Q(T)=\sup_{N,\mathbf{d}}
+  \frac{Q(T_{N,\mathbf{d}})+\sum_j m_j A_j(O)-\sum_i d_i B_i(O)}{N}\in[0,+\infty].\]</span> Use <span class="math inline">\(Q(0)=-\infty\)</span>. Zero totals give the padded unit of rate zero.</p>
+<div id="eg:infinite" class="example" data-tex-kind="example" data-tex-number="32.1.2">
+<p><strong>Example 32.1.2</strong>. With one row <span class="math inline">\(Y\)</span> at <span class="math inline">\(0\)</span> and one tap of <span class="math inline">\(Y\)</span> at <span class="math inline">\((O,1)\)</span>, <span class="math inline">\(N=1\)</span> and equal totals <span class="math inline">\(d\)</span> give a single entry <span class="math inline">\(1\)</span> and rate <span class="math inline">\(d\)</span>, so <span class="math inline">\(R(T)=+\infty\)</span>.</p>
+</div>
+<p>Our goal for one row at <span class="math inline">\(B\)</span> in a strict model is <span id="eq:goal" class="math display">\[\begin{equation}
+\label{eq:goal}\tag{32.1.1}
+  R(T)=\int h(P)\,d\nu(P),\qquad
+  h:=\max(B,A_1,\ldots,A_m)-B ,
+\end{equation}\]</span> where the maximum is pointwise and <span class="math inline">\(\nu\)</span> is the Bose measure of Definition <a href="20261218T020000--from-a-band-of-powers-to-a-copy__workbook.html#def:measure" data-reference-type="ref" data-reference="b2-def:measure">27.2.2</a>. For a wire (Definition <a href="20261218T010000--finite-sectors-and-powers__workbook.html#def:wire" data-reference-type="ref" data-reference="b1-def:wire">26.2.2</a>) we have one row <span class="math inline">\(Y\)</span> at <span class="math inline">\(B\)</span> and just one tap of <span class="math inline">\(Y\)</span> at <span class="math inline">\(B+A\)</span>. Then <span class="math inline">\(h=A_+\)</span>. We use two results on wires <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, §7.4, (7.2)]</span>.</p>
+<div id="lem:wire" class="lemma" data-tex-kind="lemma" data-tex-number="32.1.1"><a class="stable-tag" href="tag/E32S.html" title="Stable tag: cite as Tag E32S">Tag E32S</a>
+<p><strong>Lemma 32.1.1</strong> (Wire pressures). <em>For every <span class="math inline">\(A=(x,-a)\)</span>, <span class="math inline">\(a&gt;0\)</span>, and every <span class="math inline">\(B\)</span>, the wire has pressure <span class="math inline">\(F(A)\)</span> by Problem <a href="20261218T010000--finite-sectors-and-powers__workbook.html#pr:wire-pressure" data-reference-type="ref" data-reference="b1-pr:wire-pressure">26.2.4</a>. There is a unique positive Borel measure <span class="math inline">\(\nu\)</span> on <span class="math inline">\(\mathbb{R}^2\setminus\{O\}\)</span> satisfying, for all such <span class="math inline">\(A\)</span>, <span class="math display">\[\int A(P)_+\,d\nu(P)=F(A),\qquad
+    F(A):=\begin{cases}
+      |x|\log(1/(1-e^{-a/|x|}))&amp;x\ne O,\\
+      0&amp;x=O .
+    \end{cases}\]</span> Theorem <a href="20261218T080000--the-measure-determined-by-a-wire__workbook.html#thm:bose" data-reference-type="ref" data-reference="b8-thm:bose">33.3.1</a> proves existence and uniqueness.</em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:back-layers">Problem 32.6.1</a></div><!-- used-in:end -->
+</div>
+<p>For <span class="math inline">\(A(O)&lt;0\)</span> we enlarge the list to raise <span class="math inline">\(h\)</span> by <span class="math inline">\(A_+\)</span> and pressure by <span class="math inline">\(F(A)\)</span>. We then represent pressure at a given <span class="math inline">\(h\)</span> by a positive measure satisfying the wire identities.</p>
+<h1 id="sec:extrusion">§32.2. Translating the list <a class="stable-tag" href="tag/E32T.html" title="Stable tag: cite as Tag E32T">Tag E32T</a></h1>
+<p>Chapter <a href="20261218T060000--the-pressure-of-a-linear-model__workbook.html#chap" data-reference-type="ref" data-reference="b6-chap">31</a> compares a model before and after adding a tap. In both strict models tap every listed form, rows included, at its pair plus the same <span class="math inline">\(A\)</span> with <span class="math inline">\(A(O)&lt;0\)</span>. Why is the pressure difference unchanged?</p>
+<div id="def:extrusion" class="definition" data-tex-kind="definition" data-tex-number="32.2.1"><a class="stable-tag" href="tag/E32U.html" title="Stable tag: cite as Tag E32U">Tag E32U</a>
+<p><strong>Definition 32.2.1</strong> (Layers). For <span class="math inline">\(A(O)&lt;0\)</span>, recall that extrusion of <span class="math inline">\(T\)</span> by <span class="math inline">\(A\)</span> (Definition <a href="20261218T060000--the-pressure-of-a-linear-model__workbook.html#def:extrusion" data-reference-type="ref" data-reference="b6-def:extrusion">31.4.1</a>) adds a tap of <span class="math inline">\(L\)</span> at <span class="math inline">\(C+A\)</span> for each <span class="math inline">\((L,C)\)</span> in its list, rows included. For each integer <span class="math inline">\(i\ge1\)</span>, <em>layer</em> <span class="math inline">\(i\)</span> consists of the taps of <span class="math inline">\(L\)</span> at <span class="math inline">\(C+iA\)</span> from the original list. For integers <span class="math inline">\(j\ge0\)</span> write <span class="math inline">\(T^{[j]}\)</span> for <span class="math inline">\(T\)</span> with layers <span class="math inline">\(1,\ldots,j\)</span> and <span class="math inline">\(R_j:=R(T^{[j]})\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:back-layers">Problem 32.6.1</a></div><!-- used-in:end -->
+</div>
+<div id="eg:layer" class="example" data-tex-kind="example" data-tex-number="32.2.1">
+<p><strong>Example 32.2.1</strong>. In Example <a href="#eg:two" data-reference-type="ref" data-reference="eg:two">32.1.1</a>, extrusion by <span class="math inline">\(A_*\)</span> adds taps of <span class="math inline">\(Y_1,Y_2\)</span> at <span class="math inline">\(A_*\)</span> and of <span class="math inline">\(Y_1+2Y_2\)</span> at <span class="math inline">\(2A_*\)</span>. At <span class="math inline">\(A_*\)</span> the old form is a linear combination of the new ones.</p>
+</div>
+<p>We recall Problem <a href="20261218T010000--finite-sectors-and-powers__workbook.html#pr:product" data-reference-type="ref" data-reference="b1-pr:product">26.1.3</a> and Lemma <a href="20261218T010000--finite-sectors-and-powers__workbook.html#lem:taps" data-reference-type="ref" data-reference="b1-lem:taps">26.3.1</a> <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, §7.1 and Lemma 7.4]</span>.</p>
+<div id="lem:taps" class="lemma" data-tex-kind="lemma" data-tex-number="32.2.1"><a class="stable-tag" href="tag/E32V.html" title="Stable tag: cite as Tag E32V">Tag E32V</a>
+<p><strong>Lemma 32.2.1</strong> (Products and taps). <em>For models on disjoint variables, multiply entries and keep separate legs. Then <span class="math display">\[R(T\otimes U)=R(T)+R(U).\]</span> Adding taps cannot lower pressure. The following additions preserve it in any finite succession, even in extensions retaining the rows and taps used.</em></p>
+<ul>
+<li><p><em>Tap a row at its own pair or a nonzero linear combination of tapped forms at their common pair.</em></p></li>
+<li><p><em>If a form has taps at <span class="math inline">\(C_1,\ldots,C_m\)</span>, <span class="math inline">\(m\ge1\)</span>, tap it at any <span class="math inline">\(C\)</span> with <span class="math inline">\(C(P)\le\max_i C_i(P)\)</span> for all <span class="math inline">\(P\)</span>.</em></p></li>
+</ul>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#lem:increment">Lemma 32.2.3</a>, <a href="#pr:back-layers">Problem 32.6.1</a></div><!-- used-in:end -->
+</div>
+<p>Recall Definition <a href="20261215T020000--geometric-tensor-functionals__workbook.html#def:gtf" data-reference-type="ref" data-reference="gt-def:gtf">3.1.1</a> and Problem <a href="20261215T020000--geometric-tensor-functionals__workbook.html#pr:one-point" data-reference-type="ref" data-reference="gt-pr:one-point">3.1.3</a>. Part VII proves joint convexity and translation invariance (Theorem <a href="20261220T020000--moving-all-the-legs-together__workbook.html#thm:joint" data-reference-type="ref" data-reference="ml-thm:joint">56.4.1</a>, <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, §4.2 and Lemma 4.4]</span>).</p>
+<div id="lem:placements" class="lemma" data-tex-kind="lemma" data-tex-number="32.2.2"><a class="stable-tag" href="tag/E32W.html" title="Stable tag: cite as Tag E32W">Tag E32W</a>
+<p><strong>Lemma 32.2.2</strong> (Placements). <em>Let <span class="math inline">\(U\)</span> be a nonzero tensor over <span class="math inline">\(k\)</span> on a finite leg set <span class="math inline">\(I\)</span>. For placements <span class="math inline">\(z,z&#39;\in(\mathbb{R}^2)^I\)</span> write <span class="math inline">\(Q(U;z):=Q(z_*U)\)</span>. Invertible <span class="math inline">\(k\)</span>-linear maps of the grouped spaces preserve this value, which is zero if all points coincide. For <span class="math inline">\(c&gt;0\)</span> and <span class="math inline">\(w\in\mathbb{R}^2\)</span> translating every point, <span class="math display">\[\begin{gathered}
+      Q(U;z+w)=Q(U;z),\qquad Q(U;cz)=cQ(U;z),\\
+      2Q(U;(z+z&#39;)/2)\le Q(U;z)+Q(U;z&#39;).
+    \end{gathered}\]</span></em></p>
+</div>
+<div id="pr:pairs" class="problem" data-tex-kind="problem" data-tex-number="32.2.1" data-progress-ids="[&quot;E32X&quot;,&quot;20261218T070000--translating-the-list-and-pricing-one-row__workbook.tex#pr:pairs&quot;]"><a class="stable-tag" href="tag/E32X.html" title="Stable tag: cite as Tag E32X">Tag E32X</a>
+<p><strong>Problem 32.2.1</strong>. Let <span class="math inline">\(\mathbf{C},\mathbf{C}&#39;\)</span> assign pairs to the same indexed rows and tapped forms. Without strictness, show that the pressure <span class="math inline">\(R(\mathbf{C})\)</span> is invariant under adding a common pair and that <span class="math display">\[R(c\mathbf{C})=cR(\mathbf{C})\quad(c&gt;0),\qquad
+    R(\mathbf{C}+\mathbf{C}&#39;)\le R(\mathbf{C})+R(\mathbf{C}&#39;).\]</span></p>
+</div>
+<div id="pr:finite" class="problem" data-tex-kind="problem" data-tex-number="32.2.2" data-progress-ids="[&quot;E32Y&quot;,&quot;20261218T070000--translating-the-list-and-pricing-one-row__workbook.tex#pr:finite&quot;]"><a class="stable-tag" href="tag/E32Y.html" title="Stable tag: cite as Tag E32Y">Tag E32Y</a>
+<p><strong>Problem 32.2.2</strong>. In a strict model prove <span class="math display">\[0\le R(T)\le\sum_j\sum_{i:[Y_i]L_j\ne0}F(A_j-B_i).\]</span></p>
+</div>
+<div id="pr:split" class="problem" data-tex-kind="problem" data-tex-number="32.2.3" data-progress-ids="[&quot;E32Z&quot;,&quot;20261218T070000--translating-the-list-and-pricing-one-row__workbook.tex#pr:split&quot;]"><a class="stable-tag" href="tag/E32Z.html" title="Stable tag: cite as Tag E32Z">Tag E32Z</a>
+<p><strong>Problem 32.2.3</strong>. Split the pair tuple of <span class="math inline">\(T^{[1]}\)</span> as a sum. In the first tuple keep each old <span class="math inline">\(C\)</span> and assign <span class="math inline">\(C\)</span> to its new tap. In the second put the old list at <span class="math inline">\(0\)</span> and new taps at <span class="math inline">\(A\)</span>. Prove the pressures are <span class="math inline">\(R_0\)</span> and <span class="math inline">\(r_*F(A)\)</span>, respectively, hence <span class="math inline">\(R_1\le R_0+r_*F(A)\)</span>.</p>
+</div>
+<p>To bound each increase by the first, we use the following case of Lemma <a href="20261218T050000--the-cost-of-another-decomposition__workbook.html#lem:increment" data-reference-type="ref" data-reference="b5-lem:increment">30.2.1</a>, whose proof uses neither result of this chapter <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Lemma 7.6]</span>.</p>
+<div id="lem:increment" class="lemma" data-tex-kind="lemma" data-tex-number="32.2.3"><a class="stable-tag" href="tag/E332.html" title="Stable tag: cite as Tag E332">Tag E332</a>
+<p><strong>Lemma 32.2.3</strong> (Independent variables). <em>For linear models <span class="math inline">\(U,M\)</span> over <span class="math inline">\(k\)</span>, let <span class="math inline">\(z=(z_i)_i\)</span> be a tuple of linear forms in the rows of <span class="math inline">\(U\)</span> indexed by the rows <span class="math inline">\(W:=(W_i)_i\)</span> of <span class="math inline">\(M\)</span>. For each <span class="math inline">\((L,C)\)</span> in the list of <span class="math inline">\(M\)</span>, suppose <span class="math inline">\(U\)</span> has a tap of <span class="math inline">\(L(z)\ne0\)</span> at <span class="math inline">\(C\)</span>, possibly supplied by Lemma <a href="#lem:taps" data-reference-type="ref" data-reference="lem:taps">32.2.1</a>. Extend <span class="math inline">\(M,U\)</span> to <span class="math inline">\(M&#39;,U&#39;\)</span> by tapping finitely many linear forms <span class="math inline">\(D_j(W)\)</span> and <span class="math inline">\(D_j(z)\ne0\)</span>, respectively, at matching pairs. If <span class="math inline">\(R(M),R(M&#39;)\)</span> are finite, <span class="math display">\[R(U&#39;)+R(M)\le R(U)+R(M&#39;).\]</span></em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:layer">Problem 32.2.4</a>, <a href="#pr:back-layers">Problem 32.6.1</a></div><!-- used-in:end -->
+</div>
+<div id="pr:layer" class="problem" data-tex-kind="problem" data-tex-number="32.2.4" data-progress-ids="[&quot;E333&quot;,&quot;20261218T070000--translating-the-list-and-pricing-one-row__workbook.tex#pr:layer&quot;]"><a class="stable-tag" href="tag/E333.html" title="Stable tag: cite as Tag E333">Tag E333</a>
+<p><strong>Problem 32.2.4</strong>. Let <span class="math inline">\(T\)</span> be strict and <span class="math inline">\(j\ge1\)</span>. Take <span class="math inline">\(U:=T^{[j-1]}\)</span>, <span class="math inline">\(z_i:=Y_i\)</span> and for <span class="math inline">\(M\)</span> take <span class="math inline">\(T\)</span> in independent variables with every pair translated by <span class="math inline">\((j-1)A\)</span>. Verify the hypotheses of Lemma <a href="#lem:increment" data-reference-type="ref" data-reference="lem:increment">32.2.3</a> with <span class="math inline">\(M&#39;\)</span> the extrusion of <span class="math inline">\(M\)</span> by <span class="math inline">\(A\)</span>, including the row taps for <span class="math inline">\(j=1\)</span>. Deduce <span class="math inline">\(R_j-R_{j-1}\le R_1-R_0\)</span>.</p>
+</div>
+<div id="pr:last" class="problem" data-tex-kind="problem" data-tex-number="32.2.5" data-progress-ids="[&quot;E334&quot;,&quot;20261218T070000--translating-the-list-and-pricing-one-row__workbook.tex#pr:last&quot;]"><a class="stable-tag" href="tag/E334.html" title="Stable tag: cite as Tag E334">Tag E334</a>
+<p><strong>Problem 32.2.5</strong>. For strict <span class="math inline">\(T\)</span> and <span class="math inline">\(n\ge1\)</span> keep the original rows of <span class="math inline">\(T^{[n]}\)</span> and only the tap at <span class="math inline">\(B_i+nA\)</span> from each <span class="math inline">\((Y_i,B_i)\)</span>. Show that <span class="math display">\[nr_*F(A)\le R_n\le R_0+n(R_1-R_0).\]</span> Deduce <span class="math inline">\(R_1-R_0\ge r_*F(A)\)</span>. Check the gain <span class="math inline">\(2\log 2\)</span> in Example <a href="#eg:layer" data-reference-type="ref" data-reference="eg:layer">32.2.1</a>.</p>
+</div>
+<p>Problems <a href="#pr:split" data-reference-type="ref" data-reference="pr:split">32.2.3</a>–<a href="#pr:last" data-reference-type="ref" data-reference="pr:last">32.2.5</a> give the following result <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Lemma 7.9]</span>.</p>
+<div id="lem:extrusion" class="lemma" data-tex-kind="lemma" data-tex-number="32.2.4"><a class="stable-tag" href="tag/E335.html" title="Stable tag: cite as Tag E335">Tag E335</a>
+<p><strong>Lemma 32.2.4</strong> (Extrusion). <em>For every strict linear model and every <span class="math inline">\(A=(x,-a)\)</span>, <span class="math inline">\(a&gt;0\)</span>, extrusion gives <span class="math inline">\(R_1-R_0=r_*F(A)=r_*\int A_+\,d\nu\)</span>.</em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261218T060000--the-pressure-of-a-linear-model__workbook.html">Chapter 31</a></div><!-- used-in:end -->
+</div>
+<h1 id="sec:profiles">§32.3. One row <a class="stable-tag" href="tag/E336.html" title="Stable tag: cite as Tag E336">Tag E336</a></h1>
+<p>To deduce <a href="#eq:goal" data-reference-type="eqref" data-reference="eq:goal">(32.1.1)</a> from wire pressures we ask two questions. Does pressure respect pointwise order on <span class="math inline">\(h\)</span>? Does adding <span class="math inline">\(A_+\)</span> cost <span class="math inline">\(F(A)\)</span> whenever <span class="math inline">\(A(O)&lt;0\)</span>?</p>
+<div id="def:profiles" class="definition" data-tex-kind="definition" data-tex-number="32.3.1"><a class="stable-tag" href="tag/E337.html" title="Stable tag: cite as Tag E337">Tag E337</a>
+<p><strong>Definition 32.3.1</strong>. The <em>profile</em> of a strict one-row model is <span class="math inline">\(h=\max(0,A_1-B,\ldots,A_m-B)\)</span> as in <a href="#eq:goal" data-reference-type="eqref" data-reference="eq:goal">(32.1.1)</a>. A <em>segment profile</em> is <span class="math inline">\(A_+\)</span> with <span class="math inline">\(A(O)&lt;0\)</span>. Write <span class="math inline">\(\mathcal{H}\)</span> for all one-row profiles and <span class="math inline">\(\mathcal{Z}\)</span> for finite sums of segment profiles, including zero.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261218T080000--the-measure-determined-by-a-wire__workbook.html">Chapter 33</a></div><!-- used-in:end -->
+</div>
+<p>For the one-row formula translate all pairs by <span class="math inline">\(-B\)</span> (Problem <a href="#pr:pairs" data-reference-type="ref" data-reference="pr:pairs">32.2.1</a>). Write <span class="math inline">\(A_j\)</span> for the translated tap pairs, so <span class="math inline">\(h=\max(0,A_1,\ldots,A_m)\)</span> with <span class="math inline">\(A_j(O)&lt;0\)</span>.</p>
+<div id="eg:sum" class="example" data-tex-kind="example" data-tex-number="32.3.1">
+<p><strong>Example 32.3.1</strong>. Take <span class="math inline">\(A(P):=s-1\)</span>, <span class="math inline">\(C(P):=r-1\)</span>. At <span class="math inline">\(P=(2,3)\)</span>, <span class="math inline">\(\max(0,A,C)\)</span> has value <span class="math inline">\(2\)</span>, whereas <span class="math inline">\(A_++C_+\)</span> has value <span class="math inline">\(3\)</span>. The sum is <span class="math inline">\(\max(0,A,C,A+C)\)</span>.</p>
+</div>
+<div id="pr:order" class="problem" data-tex-kind="problem" data-tex-number="32.3.1" data-progress-ids="[&quot;E338&quot;,&quot;20261218T070000--translating-the-list-and-pricing-one-row__workbook.tex#pr:order&quot;]"><a class="stable-tag" href="tag/E338.html" title="Stable tag: cite as Tag E338">Tag E338</a>
+<p><strong>Problem 32.3.1</strong>. Remove <span class="math inline">\(c\in k^{\times}\)</span> from a tap of <span class="math inline">\(cY\)</span> by an invertible diagonal map in each sector. For two models with row pair <span class="math inline">\(0\)</span> and profiles <span class="math inline">\(h\le h&#39;\)</span>, show that adding all taps of the first to the second preserves its pressure. Deduce that pressure depends only on the profile. Writing it as <span class="math inline">\(R(h)\)</span>, prove <span class="math inline">\(R(h)\le R(h&#39;)\)</span>.</p>
+</div>
+<div id="pr:sublinear" class="problem" data-tex-kind="problem" data-tex-number="32.3.2" data-progress-ids="[&quot;E339&quot;,&quot;20261218T070000--translating-the-list-and-pricing-one-row__workbook.tex#pr:sublinear&quot;]"><a class="stable-tag" href="tag/E339.html" title="Stable tag: cite as Tag E339">Tag E339</a>
+<p><strong>Problem 32.3.2</strong>. Prove that for <span class="math inline">\(h,h&#39;\in\mathcal{H}\)</span> and <span class="math inline">\(c\ge0\)</span>, <span class="math inline">\(h+h&#39;,ch\in\mathcal{H}\)</span> and <span class="math display">\[R(h+h&#39;)\le R(h)+R(h&#39;),\qquad R(ch)=cR(h).\]</span></p>
+</div>
+<div id="pr:exact" class="problem" data-tex-kind="problem" data-tex-number="32.3.3" data-progress-ids="[&quot;E33A&quot;,&quot;20261218T070000--translating-the-list-and-pricing-one-row__workbook.tex#pr:exact&quot;]"><a class="stable-tag" href="tag/E33A.html" title="Stable tag: cite as Tag E33A">Tag E33A</a>
+<p><strong>Problem 32.3.3</strong>. For <span class="math inline">\(h\in\mathcal{H}\)</span> and <span class="math inline">\(A(O)&lt;0\)</span> show that extrusion by <span class="math inline">\(A\)</span> changes <span class="math inline">\(h\)</span> to <span class="math inline">\(h+A_+\)</span>. Deduce for any finite sum <span class="math inline">\(Z:=\sum_i(C_i)_+\)</span> with <span class="math inline">\(C_i(O)&lt;0\)</span> that <span class="math display">\[R(h+Z)=R(h)+R(Z),\qquad R(Z)=\sum_i F(C_i).\]</span></p>
+</div>
+<h1 id="sec:extend">§32.4. Extending pressure to signed functions <a class="stable-tag" href="tag/E33B.html" title="Stable tag: cite as Tag E33B">Tag E33B</a></h1>
+<p>To represent <span class="math inline">\(R\)</span> at a chosen profile by a linear functional using real Hahn–Banach, we need a sublinear bound on a vector space of signed functions. A functional is <em>sublinear</em> if it is subadditive and homogeneous for nonnegative scalars. Profiles can grow linearly at infinity. How can we represent them by compactly supported functions without losing their order?</p>
+<p>Write <span class="math display">\[X:=\{(u,v)\in\mathbb{R}^2\times[0,\infty):|u|^2+v^2=1\}
+  \setminus\{(O,1)\}.\]</span> Open in the closed hemisphere, <span class="math inline">\(X\)</span> is locally compact and Hausdorff. Write <span class="math inline">\(C_c(X)\)</span> for the continuous real functions of compact support on <span class="math inline">\(X\)</span>.</p>
+<div id="def:homogeneous" class="definition" data-tex-kind="definition" data-tex-number="32.4.1"><a class="stable-tag" href="tag/E33C.html" title="Stable tag: cite as Tag E33C">Tag E33C</a>
+<p><strong>Definition 32.4.1</strong> (Homogenization). For a pair <span class="math inline">\(A=(x,b)\)</span> write <span class="math inline">\(\widetilde{A}(u,v):=x\cdot u+bv\)</span>. For <span class="math inline">\(h\in\mathcal{H}\)</span> choose any representation <span class="math inline">\(h=\max(0,A_1,\ldots,A_m)\)</span> with <span class="math inline">\(A_j(O)&lt;0\)</span>. Its <em>homogenization</em> on <span class="math inline">\(X\)</span> is <span class="math inline">\(\widetilde{h}:=\max(0,\widetilde{A}_1,\ldots,\widetilde{A}_m)\)</span>.</p>
+</div>
+<div id="eg:equator" class="example" data-tex-kind="example" data-tex-number="32.4.1">
+<p><strong>Example 32.4.1</strong>. With <span class="math inline">\(u=(u_1,u_2)\)</span>, the segment profile <span class="math inline">\((s-1)_+\)</span> gives <span class="math inline">\((u_1-v)_+\)</span>, with value <span class="math inline">\(1/5\)</span> at <span class="math inline">\(u=(4/5,0), v=3/5\)</span> and value <span class="math inline">\(1\)</span> at <span class="math inline">\(u=(1,0), v=0\)</span>.</p>
+</div>
+<div id="pr:compact" class="problem" data-tex-kind="problem" data-tex-number="32.4.1" data-progress-ids="[&quot;E33D&quot;,&quot;20261218T070000--translating-the-list-and-pricing-one-row__workbook.tex#pr:compact&quot;]"><a class="stable-tag" href="tag/E33D.html" title="Stable tag: cite as Tag E33D">Tag E33D</a>
+<p><strong>Problem 32.4.1</strong>. Prove <span class="math inline">\(\widetilde{h}(u,v)=v h(u/v)\)</span> for <span class="math inline">\(v&gt;0\)</span> and <span class="math inline">\(\widetilde{h}\in C_c(X)\)</span>. Show that homogenization is well defined, preserves sums and nonnegative multiples, and preserves and reflects order.</p>
+</div>
+<div id="pr:majorize" class="problem" data-tex-kind="problem" data-tex-number="32.4.2" data-progress-ids="[&quot;E33E&quot;,&quot;20261218T070000--translating-the-list-and-pricing-one-row__workbook.tex#pr:majorize&quot;]"><a class="stable-tag" href="tag/E33E.html" title="Stable tag: cite as Tag E33E">Tag E33E</a>
+<p><strong>Problem 32.4.2</strong>. For every <span class="math inline">\(g\in C_c(X)\)</span> prove that <span class="math inline">\(|g|\le\widetilde{Z}\)</span> for some <span class="math inline">\(Z\in\mathcal{Z}\)</span>.</p>
+</div>
+<p>A linear functional <span class="math inline">\(\ell\colon C_c(X)\to\mathbb{R}\)</span> is <em>positive</em> if <span class="math inline">\(g\ge0\)</span> implies <span class="math inline">\(\ell(g)\ge0\)</span>. We seek a positive <span class="math inline">\(\ell\)</span> with <span class="math inline">\(\ell(\widetilde{h})\le R(h)\)</span> and <span class="math inline">\(\ell(\widetilde{Z})=R(Z)\)</span> for all <span class="math inline">\(h\in\mathcal{H}\)</span>, <span class="math inline">\(Z\in\mathcal{Z}\)</span>. Then <span class="math inline">\(g\in C_c(X)\)</span> with <span class="math inline">\(g\le\widetilde{h}-\widetilde{Z}\)</span> gives <span class="math inline">\(\ell(g)\le R(h)-R(Z)\)</span>, suggesting the bound <span class="math display">\[L(g):=\inf_{\substack{h\in\mathcal{H},\ Z\in\mathcal{Z}\\
+      \widetilde{h}-\widetilde{Z}\ge g}}
+  \bigl(R(h)-R(Z)\bigr).\]</span></p>
+<div id="pr:inf" class="problem" data-tex-kind="problem" data-tex-number="32.4.3" data-progress-ids="[&quot;E33F&quot;,&quot;20261218T070000--translating-the-list-and-pricing-one-row__workbook.tex#pr:inf&quot;]"><a class="stable-tag" href="tag/E33F.html" title="Stable tag: cite as Tag E33F">Tag E33F</a>
+<p><strong>Problem 32.4.3</strong>. Prove that <span class="math inline">\(L\)</span> is finite, monotone and sublinear. Show that <span class="math inline">\(L(g)\ge-R(p_*)\)</span> whenever <span class="math inline">\(p_*\in\mathcal{H}\)</span> and <span class="math inline">\(\widetilde{p}_*\ge-g\)</span>.</p>
+</div>
+<div id="pr:signs" class="problem" data-tex-kind="problem" data-tex-number="32.4.4" data-progress-ids="[&quot;E33G&quot;,&quot;20261218T070000--translating-the-list-and-pricing-one-row__workbook.tex#pr:signs&quot;]"><a class="stable-tag" href="tag/E33G.html" title="Stable tag: cite as Tag E33G">Tag E33G</a>
+<p><strong>Problem 32.4.4</strong>. For <span class="math inline">\(h_0\in\mathcal{H}\)</span> and <span class="math inline">\(Z_0\in\mathcal{Z}\)</span> prove <span class="math inline">\(L(\widetilde{h}_0)=R(h_0)\)</span> and <span class="math inline">\(L(-\widetilde{Z}_0)=-R(Z_0)\)</span>.</p>
+</div>
+<h1 id="sec:measure">§32.5. The measure for a given profile <a class="stable-tag" href="tag/E33H.html" title="Stable tag: cite as Tag E33H">Tag E33H</a></h1>
+<p>For a positive Borel measure <span class="math inline">\(\lambda\)</span> on <span class="math inline">\(X\)</span> we will apply Lemma <a href="#lem:wire" data-reference-type="ref" data-reference="lem:wire">32.1.1</a> by sending <span class="math inline">\(v\,d\lambda\)</span> on <span class="math inline">\(X\cap\{v&gt;0\}\)</span> to the punctured plane by <span class="math inline">\((u,v)\mapsto u/v\)</span>. If <span class="math inline">\(\lambda\)</span> integrates every <span class="math inline">\((\widetilde{A})_+\)</span> to <span class="math inline">\(F(A)\)</span> for <span class="math inline">\(A(O)&lt;0\)</span>, can it charge the equator <span class="math inline">\(v=0\)</span>?</p>
+<p>For a chosen <span class="math inline">\(h_0\in\mathcal{H}\)</span> we seek such a measure with <span class="math inline">\(\int_X\widetilde{h}_0\,d\lambda=R(h_0)\)</span>.</p>
+<div id="fact:hb" class="fact" data-tex-kind="fact" data-tex-number="32.5.1">
+<p><strong>Fact 32.5.1</strong> (Hahn–Banach, <span><span class="citation" data-cites="FA">[<a href="#ref-FA">FA</a>, Theorem 3.2]</span></span>). <em>For sublinear <span class="math inline">\(p\colon V\to\mathbb{R}\)</span> on a real vector space, any linear <span class="math inline">\(f\le p\)</span> on a subspace extends to a linear <span class="math inline">\(\ell\le p\)</span> on <span class="math inline">\(V\)</span>.</em></p>
+</div>
+<div id="pr:support" class="problem" data-tex-kind="problem" data-tex-number="32.5.1" data-progress-ids="[&quot;E33J&quot;,&quot;20261218T070000--translating-the-list-and-pricing-one-row__workbook.tex#pr:support&quot;]"><a class="stable-tag" href="tag/E33J.html" title="Stable tag: cite as Tag E33J">Tag E33J</a>
+<p><strong>Problem 32.5.1</strong>. Find a linear <span class="math inline">\(\ell\le L\)</span> on <span class="math inline">\(C_c(X)\)</span> with <span class="math inline">\(\ell(\widetilde{h}_0)=R(h_0)\)</span>. Check <span class="math inline">\(\ell\le L\)</span> on <span class="math inline">\(\mathbb{R}\widetilde{h}_0\)</span>. Prove that <span class="math inline">\(\ell\)</span> is positive and <span class="math inline">\(\ell((\widetilde{A})_+)=F(A)\)</span> whenever <span class="math inline">\(A(O)&lt;0\)</span>.</p>
+</div>
+<div id="fact:riesz" class="fact" data-tex-kind="fact" data-tex-number="32.5.2">
+<p><strong>Fact 32.5.2</strong> (Riesz representation, <span><span class="citation" data-cites="RCA">[<a href="#ref-RCA">RCA</a>, Theorem 2.14]</span></span>). <em>For locally compact Hausdorff <span class="math inline">\(X\)</span>, every positive linear functional on <span class="math inline">\(C_c(X)\)</span> is integration against a positive Borel measure finite on compact sets.</em></p>
+</div>
+<p>For the complex version in the reference, extend <span class="math inline">\(\ell\)</span> from Problem <a href="#pr:support" data-reference-type="ref" data-reference="pr:support">32.5.1</a> by <span class="math inline">\(g+if\mapsto\ell(g)+i\ell(f)\)</span> for <span class="math inline">\(g,f\in C_c(X)\)</span>. Write <span class="math inline">\(\lambda\)</span> for the restriction of the representing measure to the Borel sets of <span class="math inline">\(X\)</span>.</p>
+<div id="pr:equator" class="problem" data-tex-kind="problem" data-tex-number="32.5.2" data-progress-ids="[&quot;E33K&quot;,&quot;20261218T070000--translating-the-list-and-pricing-one-row__workbook.tex#pr:equator&quot;]"><a class="stable-tag" href="tag/E33K.html" title="Stable tag: cite as Tag E33K">Tag E33K</a>
+<p><strong>Problem 32.5.2</strong>. For <span class="math inline">\(x\in\{(\pm1,0),(0,\pm1)\}\)</span> prove <span class="math display">\[\int_{v=0}(x\cdot u)_+\,d\lambda\le F(x,-a)\qquad(a&gt;0).\]</span> Deduce <span class="math inline">\(\lambda\{v=0\}=0\)</span>.</p>
+</div>
+<div id="pr:image" class="problem" data-tex-kind="problem" data-tex-number="32.5.3" data-progress-ids="[&quot;E33L&quot;,&quot;20261218T070000--translating-the-list-and-pricing-one-row__workbook.tex#pr:image&quot;]"><a class="stable-tag" href="tag/E33L.html" title="Stable tag: cite as Tag E33L">Tag E33L</a>
+<p><strong>Problem 32.5.3</strong>. For Borel <span class="math inline">\(D_*\subseteq\mathbb{R}^2\setminus\{O\}\)</span> write <span class="math display">\[\rho(D_*):=\int_{v&gt;0}\mathbf{1}_{D_*}(u/v)\,v\,d\lambda(u,v).\]</span> Prove that <span class="math inline">\(\rho\)</span> is a positive Borel measure with <span class="math inline">\(\int A_+\,d\rho=F(A)\)</span> for <span class="math inline">\(A(O)&lt;0\)</span>. Deduce <span class="math inline">\(\rho=\nu\)</span> and <span class="math inline">\(R(h_0)=\int h_0\,d\nu\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261218T080000--the-measure-determined-by-a-wire__workbook.html">Chapter 33</a></div><!-- used-in:end -->
+</div>
+<p>Undoing the translation by <span class="math inline">\(-B\)</span> in Problems <a href="#pr:order" data-reference-type="ref" data-reference="pr:order">32.3.1</a>–<a href="#pr:image" data-reference-type="ref" data-reference="pr:image">32.5.3</a> gives the following result <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Lemma 7.10]</span>.</p>
+<div id="thm:one" class="theorem" data-tex-kind="theorem" data-tex-number="32.5.1"><a class="stable-tag" href="tag/E33M.html" title="Stable tag: cite as Tag E33M">Tag E33M</a>
+<p><strong>Theorem 32.5.1</strong> (One row). <em>For a strict model <span class="math inline">\(T\)</span> over <span class="math inline">\(k\)</span> with one row at <span class="math inline">\(B\)</span> and taps at <span class="math inline">\(A_1,\ldots,A_m\)</span>, and any geometric tensor functional <span class="math inline">\(Q\)</span> over <span class="math inline">\(k\)</span>, <span class="math display">\[R_Q(T)=\int\bigl(\max(B,A_1,\ldots,A_m)-B\bigr)\,d\nu .\]</span></em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:back-coincident">Problem 32.6.2</a>; <a href="20261218T060000--the-pressure-of-a-linear-model__workbook.html">Chapter 31</a>; <a href="20261218T080000--the-measure-determined-by-a-wire__workbook.html">Chapter 33</a></div><!-- used-in:end -->
+</div>
+<div class="leanremark">
+<p><em>In the Lean formalization 1</em>. In <span class="citation" data-cites="OL">[<a href="#ref-OL">OL</a>]</span>, after we tap each row at its own pair for free, <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Pressure/Mask/ProofExtrusion.lean#L195"><code>cost_extrude</code></a> gives the increase under extrusion. For taps of <span class="math inline">\(Y\)</span> itself, including one at the row pair, <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Pressure/Mask/ProofScalar.lean#L130"><code>scalar_eq</code></a> verifies the upper and lower comparisons with differences of sums of segment profiles required by <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Pressure/Measure/Sandwich.lean#L332"><code>eq_integral_bose</code></a> to identify the pressure with the integral.</p>
+</div>
+<h1 id="sec:back">§32.6. Looking back <a class="stable-tag" href="tag/E33N.html" title="Stable tag: cite as Tag E33N">Tag E33N</a></h1>
+<p>Recall extrusion (Lemma <a href="#lem:extrusion" data-reference-type="ref" data-reference="lem:extrusion">32.2.4</a>) and the one-row formula (Theorem <a href="#thm:one" data-reference-type="ref" data-reference="thm:one">32.5.1</a>). Attempt these problems without consulting the chapter.</p>
+<div id="pr:back-layers" class="problem" data-tex-kind="problem" data-tex-number="32.6.1" data-progress-ids="[&quot;E33P&quot;,&quot;20261218T070000--translating-the-list-and-pricing-one-row__workbook.tex#pr:back-layers&quot;]" data-progress-review=""><a class="stable-tag" href="tag/E33P.html" title="Stable tag: cite as Tag E33P">Tag E33P</a>
+<p><strong>Problem 32.6.1</strong>. <em>Reconstruct.</em> Given the upper bound <span class="math inline">\(R_1-R_0\le r_*F(A)\)</span> for a strict model and <span class="math inline">\(A(O)&lt;0\)</span>, recover equality using the comparison with independent variables (Lemma <a href="#lem:increment" data-reference-type="ref" data-reference="lem:increment">32.2.3</a>), the rules for products and taps (Lemma <a href="#lem:taps" data-reference-type="ref" data-reference="lem:taps">32.2.1</a>) and the wire pressure (Lemma <a href="#lem:wire" data-reference-type="ref" data-reference="lem:wire">32.1.1</a>). You may look up Definition <a href="#def:extrusion" data-reference-type="ref" data-reference="def:extrusion">32.2.1</a>.</p>
+</div>
+<div id="pr:back-coincident" class="problem" data-tex-kind="problem" data-tex-number="32.6.2" data-progress-ids="[&quot;E33Q&quot;,&quot;20261218T070000--translating-the-list-and-pricing-one-row__workbook.tex#pr:back-coincident&quot;]" data-progress-review=""><a class="stable-tag" href="tag/E33Q.html" title="Stable tag: cite as Tag E33Q">Tag E33Q</a>
+<p><strong>Problem 32.6.2</strong>. <em>Extreme case.</em> In a strict one-row model put all taps at the row point. Prove <span class="math inline">\(R(T)=0\)</span> by Theorem <a href="#thm:one" data-reference-type="ref" data-reference="thm:one">32.5.1</a> and directly from sector scores. Show that for each <span class="math inline">\(N\ge1\)</span> only the all-zero totals attain the supremum.</p>
+</div>
+<h1 class="unnumbered" id="hints" data-workbook-navigation>Hints</h1>
+<h2 class="unnumbered" id="secextrusion">§<a href="#sec:extrusion" data-reference-type="ref" data-reference="sec:extrusion">32.2</a></h2>
+<dl>
+<dt><a href="#pr:pairs" data-reference-type="ref" data-reference="pr:pairs">32.2.1</a></dt>
+<dd>
+<p>Degree balance. Midpoint convexity for subadditivity.</p>
+</dd>
+<dt><a href="#pr:finite" data-reference-type="ref" data-reference="pr:finite">32.2.2</a></dt>
+<dd>
+<p>Tap each <span class="math inline">\(Y_i\)</span> occurring in <span class="math inline">\(L_j\)</span> at <span class="math inline">\(A_j\)</span>.</p>
+</dd>
+<dt><a href="#pr:split" data-reference-type="ref" data-reference="pr:split">32.2.3</a></dt>
+<dd>
+<p>In the second tuple keep only the new tap at <span class="math inline">\(A\)</span> from each row <span class="math inline">\(Y_i\)</span>.</p>
+</dd>
+<dt><a href="#pr:layer" data-reference-type="ref" data-reference="pr:layer">32.2.4</a></dt>
+<dd>
+<p>Translate both comparison models back.</p>
+</dd>
+<dt><a href="#pr:last" data-reference-type="ref" data-reference="pr:last">32.2.5</a></dt>
+<dd>
+<p>Evaluate <span class="math inline">\(F(nA)\)</span> by homogeneity, then let <span class="math inline">\(n\to\infty\)</span>.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secprofiles">§<a href="#sec:profiles" data-reference-type="ref" data-reference="sec:profiles">32.3</a></h2>
+<dl>
+<dt><a href="#pr:order" data-reference-type="ref" data-reference="pr:order">32.3.1</a></dt>
+<dd>
+<p>Use the tap total and pointwise domination.</p>
+</dd>
+<dt><a href="#pr:sublinear" data-reference-type="ref" data-reference="pr:sublinear">32.3.2</a></dt>
+<dd>
+<p>Pairwise sums (row at <span class="math inline">\(0+0\)</span>), then both projections.</p>
+</dd>
+<dt><a href="#pr:exact" data-reference-type="ref" data-reference="pr:exact">32.3.3</a></dt>
+<dd>
+<p>Compare each affine function with its translate.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secextend">§<a href="#sec:extend" data-reference-type="ref" data-reference="sec:extend">32.4</a></h2>
+<dl>
+<dt><a href="#pr:compact" data-reference-type="ref" data-reference="pr:compact">32.4.1</a></dt>
+<dd>
+<p>Use density of <span class="math inline">\(v&gt;0\)</span>. At the deleted point <span class="math inline">\((O,1)\)</span>, use the negative intercepts of the finitely many tap pairs.</p>
+</dd>
+<dt><a href="#pr:majorize" data-reference-type="ref" data-reference="pr:majorize">32.4.2</a></dt>
+<dd>
+<p>A finite subcover of the support, including its equatorial points.</p>
+</dd>
+<dt><a href="#pr:inf" data-reference-type="ref" data-reference="pr:inf">32.4.3</a></dt>
+<dd>
+<p>Majorize <span class="math inline">\(|g|\)</span> by <span class="math inline">\(\widetilde{p}_*\)</span>. Compare <span class="math inline">\(h+p_*\)</span> with <span class="math inline">\(Z\)</span>.</p>
+</dd>
+<dt><a href="#pr:signs" data-reference-type="ref" data-reference="pr:signs">32.4.4</a></dt>
+<dd>
+<p>Move the subtracted sum to the other side.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secmeasure">§<a href="#sec:measure" data-reference-type="ref" data-reference="sec:measure">32.5</a></h2>
+<dl>
+<dt><a href="#pr:support" data-reference-type="ref" data-reference="pr:support">32.5.1</a></dt>
+<dd>
+<p>Use subadditivity at opposite arguments.</p>
+</dd>
+<dt><a href="#pr:equator" data-reference-type="ref" data-reference="pr:equator">32.5.2</a></dt>
+<dd>
+<p>Let <span class="math inline">\(a\)</span> tend to infinity.</p>
+</dd>
+<dt><a href="#pr:image" data-reference-type="ref" data-reference="pr:image">32.5.3</a></dt>
+<dd>
+<p>Use <span class="math inline">\(v h(u/v)=\widetilde{h}(u,v)\)</span>, then Lemma <a href="#lem:wire" data-reference-type="ref" data-reference="lem:wire">32.1.1</a> for uniqueness.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secback">§<a href="#sec:back" data-reference-type="ref" data-reference="sec:back">32.6</a></h2>
+<dl>
+<dt><a href="#pr:back-layers" data-reference-type="ref" data-reference="pr:back-layers">32.6.1</a></dt>
+<dd>
+<p>Compare each step with the first, keep only the last translates of the row entries as taps, then average.</p>
+</dd>
+<dt><a href="#pr:back-coincident" data-reference-type="ref" data-reference="pr:back-coincident">32.6.2</a></dt>
+<dd>
+<p>Compare intercepts, then test for zero sector score.</p>
+</dd>
+</dl>
+<h1 class="unnumbered" id="references" data-workbook-navigation>References</h1>
+<div class="thebibliography">
+<div class="bib-entry" id="ref-ERH">
+<p><span class="bib-label">[ERH]</span> OpenAI, <em>The extended Riemann hypothesis for Dedekind zeta functions</em>, preprint, 11 December 2026, <a href="https://github.com/openai/math" class="uri">https://github.com/openai/math</a>, commit <code>0a7d702</code>.</p>
+</div>
+<div class="bib-entry" id="ref-FA">
+<p><span class="bib-label">[FA]</span> W. Rudin, <em>Functional Analysis</em>, second edition, McGraw–Hill, 1991.</p>
+</div>
+<div class="bib-entry" id="ref-OL">
+<p><span class="bib-label">[OL]</span> OpenAI, Lean formalization accompanying [ERH], <a href="https://github.com/openai/math/tree/0a7d702/lean" class="uri">https://github.com/openai/math/tree/0a7d702/lean</a>.</p>
+</div>
+<div class="bib-entry" id="ref-RCA">
+<p><span class="bib-label">[RCA]</span> W. Rudin, <em>Real and Complex Analysis</em>, third edition, McGraw–Hill, 1987.</p>
+</div>
+</div>
+<script>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+document.querySelectorAll(".proof > p:first-child > .toggle-proof").forEach(function(caption) {
+  function flip(e) {
+    if (e.target.closest("a")) return;  // a link in the caption is only a link
+    if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault();
+    const folded = caption.closest(".proof").classList.toggle("folded");
+    caption.setAttribute("aria-expanded", String(!folded));
+  }
+  caption.addEventListener("click", flip);
+  caption.addEventListener("keydown", flip);
+});
+</script>
+<script>
+const toggleAll = document.querySelector("#toggle-all-proofs");
+if (toggleAll) toggleAll.addEventListener("click", function(e) {
+  e.preventDefault();
+  const captions = document.querySelectorAll(".proof > p:first-child > .toggle-proof");
+  const fold = [...captions].some(function(c) { return !c.closest(".proof").classList.contains("folded"); });
+  captions.forEach(function(c) {
+    c.closest(".proof").classList.toggle("folded", fold);
+    c.setAttribute("aria-expanded", String(!fold));
+  });
+});
+</script>
+
+</body>
+</html>

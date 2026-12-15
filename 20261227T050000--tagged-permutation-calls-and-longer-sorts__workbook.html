@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net 'sha256-1V0LEVumev2giD1Zw93oRXZrVaP/aqruqi0srR3GTek=' 'sha256-3skhaJz2nqgbShWRwsWS+ltl9pDpI350gpNfjknxuuI=' 'sha256-gQ3dwY3Sva6mUAsb8wGs8YnWmjfZRFnhJGWbdB3dg+M=' 'sha256-kP9DDJY0YzN2VDZMxY/2eXFMzPAiy/STzAKQZ7MwIgI='; connect-src 'self' https://api.anthropic.com https://api.openai.com; style-src 'self' 'unsafe-inline'; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src https://giscus.app">
+<meta name="color-scheme" content="light dark">
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Tagged permutation calls and longer sorts</title>
+  <link rel="stylesheet" href="tex.css">
+<style>
+      .my-links-container {
+        position: absolute;
+        top: 0;
+        right: 0;
+        padding-right: 20px;
+        padding-top: 10px;
+      }
+      .my-link {
+        margin-left: 10px;
+      }
+      .my-links-container-2 { /* new CSS class for the second row */
+        position: absolute;
+        top: 40px; /* adjust this value based on the height of your links */
+        right: 0;
+        padding-right: 20px;
+      }
+      .my-link-2 {
+        margin-left: 10px;
+      }
+
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <script>window.MathJax = {tex: {macros: {"leansrc":["\\href{https://github.com/openai/math/blob/0a7d702/lean/#1\\#L#2}{#3}",3],"leanfile":["\\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}",2],"Tag":"\\operatorname{Tag}"}}};</script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml-full.js" integrity="sha384-NR8saakDju74wZ6sprPPhEoWbaP3iVtXVJH12mRSiaIgxMdi33mOQj8bnF2WxzY3" crossorigin="anonymous"></script>
+<meta name="tex-site:source" content="20261227T050000--tagged-permutation-calls-and-longer-sorts__workbook.tex">
+<style>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+.proof .toggle-proof { cursor: pointer; }
+.proof.folded > :not(:first-child),
+.proof.folded > p:first-child > .proof-rest { display: none; }
+.proof.folded .toggle-proof::after { content: " (...)"; }
+</style>
+<script src="leanremark.js" defer></script>
+<meta name="workbook-chapter" content="105">
+<meta name="tex-site:chapter" content="105">
+<script type="application/json" id="tex-site-config">{"site":{"id":"erh-workbook","title":"ERH via exercises"},"modules":{"chapters":{"book":{"output":"erh-via-exercises.pdf","frontLinks":[],"siteUrl":"https://ultronozm.github.io/erh-workbook/","linkPrefix":" · "}},"comments":{"transport":"iframe","repo":"ultronozm/erh-workbook","repoId":"R_kgDOWSNxAA","category":"Announcements","categoryId":"DIC_kwDOWSNxAM4DNeLF","mapping":"pathname","strict":"0","reactionsEnabled":"1","emitMetadata":"0","inputPosition":"bottom","theme":"preferred_color_scheme","lang":"en"},"exercises":{"documents":["*__workbook.tex"],"environments":["problem"],"readingCards":{"exclude":["*--overview__workbook.tex"]},"hints":{"exclude":["*--overview__workbook.tex"]},"feedback":{"providers":["anthropic","openai"],"preamble":"ERH via exercises teaches OpenAI's proof of the extended Riemann hypothesis for Dedekind zeta functions. The reader is working through the exercises.","instruction":"Act as a referee for this solution, reading as a research mathematician reads a colleague's proof. Standard facts, and results that the reader cites by name or by formula, may be used without proof; do not ask for routine details that a competent reader supplies at once. First say in one line whether the argument is correct, correct with a gap, or wrong. If there is a genuine error, or a gap that is not routine to fill, identify the first one: quote the step, say what is missing, and, if it helps, give a one-line hint. Do not write out the proof or the computation. Mention minor points only if they are actual mistakes, at most two, one line each. Do not restate the solution, do not praise, do not pad; the review is at most about 120 words. If the solution is correct, say so in one line and stop. Write mathematics in standard LaTeX, expanding the sheet's own macros (for example \\mathbb{Q} for \\Q)."},"indexLinks":"chapters","reviewLabels":["pr:back-*"],"reviewName":"Looking back","shared":{"repo":"ultronozm/erh-workbook","repoId":"R_kgDOWSNxAA","category":"Solutions","categoryId":"DIC_kwDOWSNxAM4DNeca"}},"reference-previews":{"documents":["*__workbook.tex"]},"stable-tags":{"registry":"tags.tsv","firstTag":"E222","environments":["problem","theorem","proposition","lemma","definition"],"introductionFile":"tags-introduction.html.inc","listModules":["reference-previews"],"stylesheet":"site-theme.css"}}}</script>
+<link rel="stylesheet" href="tex-site/comments/comments.css">
+<script src="tex-site/comments/comments.js" defer></script>
+<link rel="stylesheet" href="tex-site/exercises/exercises.css">
+<script src="tex-site/exercises/exercises.js" defer></script>
+<link rel="stylesheet" href="tex-site/reference-previews/reference-preview.css">
+<script src="tex-site/reference-previews/reference-preview.js" defer></script>
+<link rel="stylesheet" href="tex-site/stable-tags/stable-tags.css">
+<link rel="alternate" type="text/plain" href="20261227T050000--tagged-permutation-calls-and-longer-sorts__workbook.txt">
+<link rel="stylesheet" href="site-theme.css">
+<link rel="stylesheet" href="tex-site/search/backlinks.css" data-tex-site-backlinks>
+</head>
+<body>
+    <div class="my-links-container">
+2026-12-15 10:29:06
+      <a href="20261227T050000--tagged-permutation-calls-and-longer-sorts__workbook.tex" class="my-link">tex</a>
+      <a href="20261227T050000--tagged-permutation-calls-and-longer-sorts__workbook.pdf" class="my-link">pdf</a>
+      <a href="https://github.com/ultronozm/erh-workbook/commits/main/20261227T050000--tagged-permutation-calls-and-longer-sorts__workbook.tex" class="my-link">history</a>
+
+      <a href="." class="my-link">home</a>
+    </div>
+<header id="title-block-header">
+<h1 class="title" data-workbook-navigation>Tagged permutation calls and longer sorts <a class="stable-tag" href="tag/E52Z.html" title="Stable tag: cite as Tag E52Z">Tag E52Z</a></h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#sec:tag" id="toc-sec:tag">§105.1. One tag per output</a></li>
+<li><a href="#sec:columns" id="toc-sec:columns">§105.2. Four rounds of shorter sorts</a></li>
+<li><a href="#sec:lift" id="toc-sec:lift">§105.3. Counting positions through the recursion</a></li>
+<li><a href="#sec:verify" id="toc-sec:verify">§105.4. Checking the signed computation</a></li>
+<li><a href="#sec:back" id="toc-sec:back">§105.5. Looking back</a></li>
+<li><a href="#hints" id="toc-hints">Hints</a>
+<ul>
+<li><a href="#secback" id="toc-secback">§105.5</a></li>
+</ul></li>
+</ul>
+</nav>
+<p><span id="chap" data-label="chap"></span></p>
+<h4 id="prerequisites." data-workbook-navigation>Prerequisites.</h4>
+<p>Networks and Boolean circuits (Chapter <a href="20261225T010000--signed-sums-over-internal-bits__workbook.html#chap" data-reference-type="ref" data-reference="b01-chap">91</a>), signed machines and sorting by comparisons (Chapter <a href="20261225T020000--one-trace-per-accepting-path__workbook.html#chap" data-reference-type="ref" data-reference="b02-chap">92</a>), parameters and advice (Chapter <a href="20261225T030000--lanes-bundles-and-elementary-factors__workbook.html#chap" data-reference-type="ref" data-reference="b03-chap">93</a>), tagged permutation calls (Definition <a href="20261227T010000--one-accelerated-network-for-all-settings__workbook.html#def:tag" data-reference-type="ref" data-reference="b11-def:tag">101.2.2</a>). Number list positions from zero.</p>
+<p>To check a computation we sort the reads and writes by address and then by time. On a list of length <span class="math inline">\(N&#39;\ge1\)</span> the method of Theorem <a href="20261225T020000--one-trace-per-accepting-path__workbook.html#thm:bitonic" data-reference-type="ref" data-reference="b02-thm:bitonic">92.3.1</a> uses <span class="math inline">\(O(N&#39;\lg^2(2N&#39;))\)</span> comparisons. To shorten the program we allow an extra table checking a permutation of strings at just one length <span class="math inline">\(N\)</span>, a power of two at least <span class="math inline">\(16\)</span>. For <span class="math inline">\(N\le N&#39;\le N^c\)</span> with <span class="math inline">\(c\ge1\)</span> fixed, our goal is a network of size <span class="math inline">\(O_c(N&#39;\lg N)\)</span> to sort <span class="math inline">\(N&#39;\)</span> records of <span class="math inline">\(O(\lg N)\)</span> bits by prescribed bits of each record.</p>
+<p>We use <span class="math inline">\(O_c(1)\)</span> successive rounds of sorts of length <span class="math inline">\(N\)</span>, with padding and rearrangements prescribed independently of the entries. In each <em>round</em> the sorts act simultaneously on disjoint lists. The sorts and rearrangements together use <span class="math inline">\(O_c(N&#39;)\)</span> input positions including padding (Theorem <a href="#thm:lift" data-reference-type="ref" data-reference="thm:lift">105.3.1</a>). We first implement one short sort, then give the reduction in length. In the memory check we must count each accepting path exactly once, including its sign.</p>
+<h1 id="sec:tag">§105.1. One tag per output <a class="stable-tag" href="tag/E532.html" title="Stable tag: cite as Tag E532">Tag E532</a></h1>
+<p>To check a proposed sorted list we must know that each input position is used exactly once. How can we test this even when some entries coincide?</p>
+<p>Recall that <span class="math inline">\(\operatorname{Tag}(g,\beta)\)</span> checks a permutation of <span class="math inline">\(N=2^g\)</span> words of <span class="math inline">\(\beta\)</span> bits, with the input position of each output as its tag (Definition <a href="20261227T010000--one-accelerated-network-for-all-settings__workbook.html#def:tag" data-reference-type="ref" data-reference="b11-def:tag">101.2.2</a>). Size counts vertices and all argument places (Definition <a href="20261225T010000--signed-sums-over-internal-bits__workbook.html#def:network" data-reference-type="ref" data-reference="b01-def:network">91.1.1</a>). We read comparison bits most significant bit first.</p>
+<p>To count the sort once even when two inputs agree, we need a rule to choose between the two tag lists in Example <a href="20261227T010000--one-accelerated-network-for-all-settings__workbook.html#eg:tag" data-reference-type="ref" data-reference="b11-eg:tag">101.2.2</a>.</p>
+<div id="def:stable" class="definition" data-tex-kind="definition" data-tex-number="105.1.1"><a class="stable-tag" href="tag/E533.html" title="Stable tag: cite as Tag E533">Tag E533</a>
+<p><strong>Definition 105.1.1</strong>. Give the entries of a finite list values in a common totally ordered set. A <em>stable sort</em> permutes the entries into nondecreasing order of value, retaining their input order at equal values.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261228T080000--checking-the-routes-at-negligible-volume__workbook.html">Chapter 116</a></div><!-- used-in:end -->
+</div>
+<div id="eg:fields" class="example" data-tex-kind="example" data-tex-number="105.1.1">
+<p><strong>Example 105.1.1</strong>. Take pairs ordered by the first coordinate alone. The stable sort is <span class="math display">\[((3,0),(1,3),(1,2),(2,1))
+    \longmapsto ((1,3),(1,2),(2,1),(3,0)).\]</span> Both coordinates use the tags <span class="math inline">\((1,2,3,0)\)</span> of Example <a href="20261227T010000--one-accelerated-network-for-all-settings__workbook.html#eg:tag" data-reference-type="ref" data-reference="b11-eg:tag">101.2.2</a>. Sorting the two coordinates separately would start with <span class="math inline">\((1,0)\)</span>, absent from the input.</p>
+</div>
+<div id="pr:tags" class="problem" data-tex-kind="problem" data-tex-number="105.1.1" data-progress-ids="[&quot;E534&quot;,&quot;20261227T050000--tagged-permutation-calls-and-longer-sorts__workbook.tex#pr:tags&quot;]"><a class="stable-tag" href="tag/E534.html" title="Stable tag: cite as Tag E534">Tag E534</a>
+<p><strong>Problem 105.1.1</strong>. For <span class="math inline">\(g,\beta,N\)</span> as in Definition <a href="20261227T010000--one-accelerated-network-for-all-settings__workbook.html#def:tag" data-reference-type="ref" data-reference="b11-def:tag">101.2.2</a>, arrange strings of <span class="math inline">\(\beta\)</span> bits in <span class="math inline">\(N\)</span> rows and <span class="math inline">\(n_{\mathrm{fld}}\ge1\)</span> columns. Each entry to be sorted is a whole row. Before seeing the input, prescribe a nonempty ordered list of distinct bit positions common to all rows. Read these bits as the value of the row. Guess output rows and one tag per output row. Use one nonswitchable call per column, sharing tags across calls. Require adjacent outputs to be strictly increasing in lexicographic order of (value, tag). Prove that exactly one choice passes and gives the stable sort, even for identical entries.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:cost">Problem 105.1.2</a></div><!-- used-in:end -->
+</div>
+<p>To sort with calls and to implement a call by comparisons, we use the following bounds.</p>
+<div id="lem:gates" class="lemma" data-tex-kind="lemma" data-tex-number="105.1.1"><a class="stable-tag" href="tag/E535.html" title="Stable tag: cite as Tag E535">Tag E535</a>
+<p><strong>Lemma 105.1.1</strong> (Circuit and comparison bounds). <em></em></p>
+<ol>
+<li><p><em>(i) A circuit testing acceptance and sign gives a trivalent program of size <span class="math inline">\(O(1+n_{\mathrm{in}}+s_{\mathrm{g}})\)</span>, with one path of the given sign per accepted choice of the summed bits (Theorem <a href="20261225T010000--signed-sums-over-internal-bits__workbook.html#thm:circuit" data-reference-type="ref" data-reference="b01-thm:circuit">91.2.1</a>). Copies cost linear size (Problem <a href="20261225T010000--signed-sums-over-internal-bits__workbook.html#pr:copies" data-reference-type="ref" data-reference="b01-pr:copies">91.2.2</a>).</em></p></li>
+<li><p><em>(ii) The comparison and conditional exchange circuits of Problem <a href="20261225T020000--one-trace-per-accepting-path__workbook.html#pr:word" data-reference-type="ref" data-reference="b02-pr:word">92.2.2</a> cost linear size for strings of any positive length. For <span class="math inline">\(g\ge1\)</span>, Batcher’s network sorts <span class="math inline">\(2^g\)</span> entries in <span class="math inline">\(g(g+1)/2\)</span> layers of prescribed disjoint comparisons (Theorem <a href="20261225T020000--one-trace-per-accepting-path__workbook.html#thm:bitonic" data-reference-type="ref" data-reference="b02-thm:bitonic">92.3.1</a>).</em></p></li>
+</ol>
+</div>
+<div id="pr:cost" class="problem" data-tex-kind="problem" data-tex-number="105.1.2" data-progress-ids="[&quot;E536&quot;,&quot;20261227T050000--tagged-permutation-calls-and-longer-sorts__workbook.tex#pr:cost&quot;]"><a class="stable-tag" href="tag/E536.html" title="Stable tag: cite as Tag E536">Tag E536</a>
+<p><strong>Problem 105.1.2</strong>. Implement Problem <a href="#pr:tags" data-reference-type="ref" data-reference="pr:tags">105.1.1</a> with input and output pins. Counting all argument places and copies, prove the size bound <span class="math display">\[O\bigl(N n_{\mathrm{fld}}(\beta+g)\bigr).\]</span> For each input show that precisely one pair of output list and internal assignment has nonzero product, equal to <span class="math inline">\(+1\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:verify">Problem 105.4.2</a>; <a href="20261228T080000--checking-the-routes-at-negligible-volume__workbook.html">Chapter 116</a></div><!-- used-in:end -->
+</div>
+<p>Sorting the outputs back into input order lets us replace a call by trivalent tables at cost <span class="math inline">\(O(g^2)\)</span> per argument place. This is useful for the shortest addresses <span class="citation" data-cites="Tensor">[<a href="#ref-Tensor">Tensor</a>, end of the proof of Lemma 14.1]</span>.</p>
+<div id="pr:remove" class="problem" data-tex-kind="problem" data-tex-number="105.1.3" data-progress-ids="[&quot;E537&quot;,&quot;20261227T050000--tagged-permutation-calls-and-longer-sorts__workbook.tex#pr:remove&quot;]"><a class="stable-tag" href="tag/E537.html" title="Stable tag: cite as Tag E537">Tag E537</a>
+<p><strong>Problem 105.1.3</strong>. In either version of Definition <a href="20261227T010000--one-accelerated-network-for-all-settings__workbook.html#def:tag" data-reference-type="ref" data-reference="b11-def:tag">101.2.2</a>, sort the pairs <span class="math inline">\((\pi_i,u&#39;_i)\)</span> by tag. Give tests on the result and on the original pins implementing the table by a trivalent program of size <span class="math display">\[O\bigl(2^g(\beta+g)g^2\bigr).\]</span> Require one internal assignment of nonzero product, of sign <span class="math inline">\(+1\)</span>, where the table is one, and none where it is zero. How do you prevent free choices at flag zero?</p>
+</div>
+<p>Problem <a href="#pr:remove" data-reference-type="ref" data-reference="pr:remove">105.1.3</a> gives the bound used in Chapter <a href="20261227T010000--one-accelerated-network-for-all-settings__workbook.html#chap" data-reference-type="ref" data-reference="b11-chap">101</a>.</p>
+<div id="lem:remove" class="lemma" data-tex-kind="lemma" data-tex-number="105.1.2"><a class="stable-tag" href="tag/E538.html" title="Stable tag: cite as Tag E538">Tag E538</a>
+<p><strong>Lemma 105.1.2</strong>. <em>Each call of height <span class="math inline">\(g\)</span> and width <span class="math inline">\(\beta\)</span>, switchable or not, is the contraction of a trivalent program of size <span class="math inline">\(O(2^g(\beta+g)g^2)\)</span>. For each assignment of the call’s arguments there is exactly one path, of product <span class="math inline">\(+1\)</span>, if the call equals one there, and none otherwise.</em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261227T010000--one-accelerated-network-for-all-settings__workbook.html">Chapter 101</a></div><!-- used-in:end -->
+</div>
+<h1 id="sec:columns">§105.2. Four rounds of shorter sorts <a class="stable-tag" href="tag/E539.html" title="Stable tag: cite as Tag E539">Tag E539</a></h1>
+<p>To use calls of just one height we reduce the length of the sorts. Let <span class="math inline">\(D,\lambda\)</span> be powers of two with <span class="math inline">\(\lambda\ge2\)</span> and <span class="math inline">\(\lambda^2\le D/2\)</span>. Do four rounds of sorts of length <span class="math inline">\(D\)</span> suffice to sort <span class="math inline">\(\lambda D\)</span> entries stably? We follow Leighton’s column construction <span class="citation" data-cites="Euclidean">[<a href="#ref-Euclidean">Euclidean</a>, Lemma 14.2]</span>.</p>
+<p>Append the original position to the value as the last comparison field, carrying it with the entry throughout. This orders the entries distinctly, even if an intermediate rearrangement reverses two equal values. For padding adjoin formal entries ordered above all entries already present and among themselves by insertion position. Arrange <span class="math inline">\(\lambda D\)</span> entries in <span class="math inline">\(\lambda\)</span> columns of <span class="math inline">\(D\)</span> entries each, filling down the columns in order.</p>
+<ol>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(i)</span> Sort each column from top to bottom.</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(ii)</span> Deal each sorted column from the top to new columns <span class="math inline">\(0,\ldots,\lambda-1\)</span> cyclically, starting at zero for each source. In each destination concatenate contributions in source order. Sort each new column and read across rows from the top.</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(iii)</span> Sort consecutive blocks of <span class="math inline">\(D\)</span> entries starting at position zero.</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(iv)</span> Sort consecutive blocks of <span class="math inline">\(D\)</span> starting at position <span class="math inline">\(D/2\)</span>, with the first and last <span class="math inline">\(D/2\)</span> entries sorted separately. For each end append <span class="math inline">\(D/2\)</span> padding entries, sort and discard the last <span class="math inline">\(D/2\)</span>.</p></li>
+</ol>
+<p>To test for an inversion mark entries at most a chosen threshold in the augmented order by zero, the others by one. A sort places all its zeros first. Rearrangements prescribed independently of the entries act on the marks in exactly the same way.</p>
+<div id="eg:deal" class="example" data-tex-kind="example" data-tex-number="105.2.1">
+<p><strong>Example 105.2.1</strong>. Take <span class="math inline">\(D=16\)</span>, <span class="math inline">\(\lambda=2\)</span>, with nine zeros in the first column and seven in the second. They split as <span class="math inline">\(5+4\)</span> and <span class="math inline">\(4+3\)</span>, giving the new columns nine and seven zeros. The marks after reading by rows are <span class="math display">\[\underbrace{0\cdots0}_{14}\ 0\,1\mid 0\,1\
+    \underbrace{1\cdots1}_{14}.\]</span> The bar separates the two blocks in (iii), both already sorted. The block in (iv) on positions <span class="math inline">\(8,\ldots,23\)</span> has eight zeros and eight ones. Sorting it gives sixteen zeros followed by sixteen ones in the whole list.</p>
+</div>
+<div id="pr:deal" class="problem" data-tex-kind="problem" data-tex-number="105.2.1" data-progress-ids="[&quot;E53A&quot;,&quot;20261227T050000--tagged-permutation-calls-and-longer-sorts__workbook.tex#pr:deal&quot;]"><a class="stable-tag" href="tag/E53A.html" title="Stable tag: cite as Tag E53A">Tag E53A</a>
+<p><strong>Problem 105.2.1</strong>. Show that each destination receives <span class="math inline">\(D/\lambda\)</span> entries per source, so the deal is a prescribed permutation. For every threshold prove that the zero counts in any two new columns differ by at most <span class="math inline">\(\lambda\)</span>.</p>
+</div>
+<div id="pr:rows" class="problem" data-tex-kind="problem" data-tex-number="105.2.2" data-progress-ids="[&quot;E53B&quot;,&quot;20261227T050000--tagged-permutation-calls-and-longer-sorts__workbook.tex#pr:rows&quot;]"><a class="stable-tag" href="tag/E53B.html" title="Stable tag: cite as Tag E53B">Tag E53B</a>
+<p><strong>Problem 105.2.2</strong>. If the smallest and largest new zero counts are <span class="math inline">\(z_-\)</span> and <span class="math inline">\(z_+\)</span>, show that after (ii) the first <span class="math inline">\(\lambda z_-\)</span> marks are zero and the last <span class="math inline">\(\lambda(D-z_+)\)</span> are one, leaving an interval of length at most <span class="math inline">\(\lambda^2\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:shift">Problem 105.2.3</a></div><!-- used-in:end -->
+</div>
+<div id="pr:shift" class="problem" data-tex-kind="problem" data-tex-number="105.2.3" data-progress-ids="[&quot;E53C&quot;,&quot;20261227T050000--tagged-permutation-calls-and-longer-sorts__workbook.tex#pr:shift&quot;]"><a class="stable-tag" href="tag/E53C.html" title="Stable tag: cite as Tag E53C">Tag E53C</a>
+<p><strong>Problem 105.2.3</strong>. Show that (iii) preserves the zeros and ones outside the interval <span class="math inline">\([\lambda z_-,\lambda z_+)\)</span> of Problem <a href="#pr:rows" data-reference-type="ref" data-reference="pr:rows">105.2.2</a>. Prove that if the interval crosses a block boundary in (iii), it lies inside one block of (iv). Deduce that the four rounds sort the marks for every threshold and hence sort the entries stably by their original values.</p>
+</div>
+<h1 id="sec:lift">§105.3. Counting positions through the recursion <a class="stable-tag" href="tag/E53D.html" title="Stable tag: cite as Tag E53D">Tag E53D</a></h1>
+<p>To bound the network size for the memory check, including copies and padding, we count input positions. How many do the sorts of length <span class="math inline">\(N\)</span> and prescribed permutations use in all?</p>
+<p>Let <span class="math inline">\(N\ge16\)</span> be a power of two and <span class="math inline">\(N&#39;\ge N\)</span> an integer. Append each original position once, before padding to length <span class="math inline">\(N&#39;&#39;:=2^{\lceil\lg N&#39;\rceil}\)</span>. Write <span class="math display">\[\rho:=1+\frac{\lg N&#39;}{\lg N},\qquad
+  \mathcal{D}_0:=N,\qquad \mathcal{D}_{\ell+1}:=2^{\lfloor(5/4)\lg \mathcal{D}_{\ell}\rfloor}
+  \quad(\ell\ge0).\]</span> Start with the sort of length <span class="math inline">\(N&#39;&#39;\)</span> at depth zero. Replace each sort of length in <span class="math inline">\((\mathcal{D}_{\ell},\mathcal{D}_{\ell+1}]\)</span> by the four rounds of Section <a href="#sec:columns" data-reference-type="ref" data-reference="sec:columns">105.2</a> with <span class="math inline">\(D:=\mathcal{D}_{\ell}\)</span> and <span class="math inline">\(\lambda\)</span> equal to the length divided by <span class="math inline">\(D\)</span>. Its shorter sorts have depth one greater. Stop at length <span class="math inline">\(N\)</span>. Before returning its result, each sort discards as many final entries as it added.</p>
+<div id="eg:levels" class="example" data-tex-kind="example" data-tex-number="105.3.1">
+<p><strong>Example 105.3.1</strong>. For <span class="math inline">\(N=16\)</span> the lengths begin <span class="math inline">\(16,32,64,128,256,1024\)</span>. For <span class="math inline">\(N&#39;=41\)</span> append <span class="math inline">\(23\)</span> entries. Sorting <span class="math inline">\(64\)</span> uses <span class="math inline">\(2+2+2+3=9\)</span> sorts of <span class="math inline">\(32\)</span>, each of which uses nine sorts of <span class="math inline">\(16\)</span>. The <span class="math inline">\(81\)</span> sorts occupy <span class="math inline">\(16\)</span> successive rounds.</p>
+</div>
+<div id="pr:levels" class="problem" data-tex-kind="problem" data-tex-number="105.3.1" data-progress-ids="[&quot;E53E&quot;,&quot;20261227T050000--tagged-permutation-calls-and-longer-sorts__workbook.tex#pr:levels&quot;]"><a class="stable-tag" href="tag/E53E.html" title="Stable tag: cite as Tag E53E">Tag E53E</a>
+<p><strong>Problem 105.3.1</strong>. Show that <span class="math inline">\(\lg \mathcal{D}_{\ell+1}\ge(8/7)\lg \mathcal{D}_{\ell}\)</span> and <span class="math inline">\(\lambda^2\le D/2\)</span> at each replacement. Deduce that <span class="math inline">\(O(1+\lg \rho)\)</span> replacements along any branch suffice. Why would the recursion fail starting at <span class="math inline">\(8\)</span>?</p>
+</div>
+<div id="pr:counts" class="problem" data-tex-kind="problem" data-tex-number="105.3.2" data-progress-ids="[&quot;E53F&quot;,&quot;20261227T050000--tagged-permutation-calls-and-longer-sorts__workbook.tex#pr:counts&quot;]"><a class="stable-tag" href="tag/E53F.html" title="Stable tag: cite as Tag E53F">Tag E53F</a>
+<p><strong>Problem 105.3.2</strong>. For one replacement at length <span class="math inline">\(\lambda D\)</span> show that the four rounds use <span class="math inline">\(4\lambda+1\)</span> sorts of length <span class="math inline">\(D\)</span>, including the two padded end blocks. For the geometric sum over depths the crude bound <span class="math inline">\(8\lambda D\)</span> on the sum of their lengths suffices. Prove it and bound the total length of the prescribed permutations in this replacement by <span class="math inline">\(O(\lambda D)\)</span>.</p>
+</div>
+<div id="pr:total" class="problem" data-tex-kind="problem" data-tex-number="105.3.3" data-progress-ids="[&quot;E53G&quot;,&quot;20261227T050000--tagged-permutation-calls-and-longer-sorts__workbook.tex#pr:total&quot;]"><a class="stable-tag" href="tag/E53G.html" title="Stable tag: cite as Tag E53G">Tag E53G</a>
+<p><strong>Problem 105.3.3</strong>. Replace all sorts at one depth. Prove that this multiplies the number of successive rounds by at most four and the sum of sort lengths by at most eight. Sum the costs of the prescribed permutations over all depths. Show that for some absolute <span class="math inline">\(C_{\mathrm{lift}}&gt;0\)</span> the number of final rounds is <span class="math inline">\(O(\rho^{C_{\mathrm{lift}}})\)</span> and the total length of all final sorts and all prescribed permutations is <span class="math inline">\(O(N&#39;\rho^{C_{\mathrm{lift}}})\)</span>. For <span class="math inline">\(N&#39;\le N^c\)</span> with <span class="math inline">\(c\ge1\)</span> fixed, deduce <span class="math inline">\(O_c(1+N&#39;/N)\)</span> sorts of length <span class="math inline">\(N\)</span>.</p>
+</div>
+<p>For each padded sort the new entries must come last, even after earlier padding. The <em>augmented key</em> of a genuine entry is the triple (zero, value, original position). For padding it is the triple (one, depth of insertion, position in the padded list at insertion). Compare lexicographically. For bit strings use the fields in the order flag, depth, value, position, setting unused fields to zero.</p>
+<div id="eg:pad" class="example" data-tex-kind="example" data-tex-number="105.3.2">
+<p><strong>Example 105.3.2</strong>. For the <span class="math inline">\(41\)</span> inputs in Example <a href="#eg:levels" data-reference-type="ref" data-reference="eg:levels">105.3.1</a>, initial padding gets pairs <span class="math inline">\((0,41)\)</span> through <span class="math inline">\((0,63)\)</span>. Each padded end block of length <span class="math inline">\(32\)</span> adds <span class="math inline">\((1,16)\)</span> through <span class="math inline">\((1,31)\)</span>. Inside it, each padded end block of length <span class="math inline">\(16\)</span> adds <span class="math inline">\((2,8)\)</span> through <span class="math inline">\((2,15)\)</span>, which come last even after <span class="math inline">\((1,31)\)</span>.</p>
+</div>
+<div id="pr:padding" class="problem" data-tex-kind="problem" data-tex-number="105.3.4" data-progress-ids="[&quot;E53H&quot;,&quot;20261227T050000--tagged-permutation-calls-and-longer-sorts__workbook.tex#pr:padding&quot;]"><a class="stable-tag" href="tag/E53H.html" title="Stable tag: cite as Tag E53H">Tag E53H</a>
+<p><strong>Problem 105.3.4</strong>. Prove by induction that a padded sort returns exactly its input entries in order of augmented key after deleting as many final entries as were added. Why can disjoint blocks reuse the same padding labels? Show that a flag and two fields of <span class="math inline">\(\lceil\lg N&#39;\rceil\)</span> bits each suffice in addition to the value.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#thm:lift">Theorem 105.3.1</a></div><!-- used-in:end -->
+</div>
+<p>Problems <a href="#pr:deal" data-reference-type="ref" data-reference="pr:deal">105.2.1</a>–<a href="#pr:padding" data-reference-type="ref" data-reference="pr:padding">105.3.4</a> prove the lifting bound of <span class="citation" data-cites="Tensor">[<a href="#ref-Tensor">Tensor</a>, Lemma 10.3]</span>.</p>
+<div id="thm:lift" class="theorem" data-tex-kind="theorem" data-tex-number="105.3.1"><a class="stable-tag" href="tag/E53J.html" title="Stable tag: cite as Tag E53J">Tag E53J</a>
+<p><strong>Theorem 105.3.1</strong>. <em>Let <span class="math inline">\(N\ge16\)</span> be a power of two and <span class="math inline">\(N&#39;\ge N\)</span> an integer. One can stably sort <span class="math inline">\(N&#39;\)</span> entries using <span class="math inline">\(O(\lg N&#39;)\)</span> extra bits per entry, stable sorts of length <span class="math inline">\(N\)</span> on the augmented keys of Problem <a href="#pr:padding" data-reference-type="ref" data-reference="pr:padding">105.3.4</a>, prescribed permutations and padding. With <span class="math inline">\(\rho:=1+\lg(N&#39;)/\lg N\)</span>, for absolute <span class="math inline">\(C,C_{\mathrm{lift}}&gt;0\)</span> there are at most <span class="math inline">\(C\rho^{C_{\mathrm{lift}}}\)</span> rounds of disjoint sorts and at most <span class="math inline">\(CN&#39;\rho^{C_{\mathrm{lift}}}\)</span> input positions in sorts and permutations together. For <span class="math inline">\(N&#39;\le N^c\)</span> with <span class="math inline">\(c\ge1\)</span> fixed this gives <span class="math inline">\(O_c(1)\)</span> rounds and <span class="math inline">\(O_c(1+N&#39;/N)\)</span> sorts of length <span class="math inline">\(N\)</span>.</em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:records">Problem 105.4.1</a>, <a href="#pr:back-columns">Problem 105.5.1</a>; <a href="20261228T080000--checking-the-routes-at-negligible-volume__workbook.html">Chapter 116</a></div><!-- used-in:end -->
+</div>
+<h1 id="sec:verify">§105.4. Checking the signed computation <a class="stable-tag" href="tag/E53K.html" title="Stable tag: cite as Tag E53K">Tag E53K</a></h1>
+<p>To verify programs supplied at the pins we need one network for all program and data bits of the prescribed sizes. What size suffices to count their accepting paths with signs?</p>
+<p>As in <a href="20261225T030000--lanes-bundles-and-elementary-factors__workbook.html#eq:counts" data-reference-type="eqref" data-reference="b03-eq:counts">(93.1.1)</a>, let <span class="math inline">\(h\)</span> grow through powers of two, fix a positive integer <span class="math inline">\(\gamma_P\)</span> and write <span class="math inline">\(V:=2^h\)</span>, <span class="math inline">\(P_0:=V/h^{\gamma_P}\)</span>. Use the length chosen in <span class="citation" data-cites="Tensor">[<a href="#ref-Tensor">Tensor</a>, §11, Stages and their descriptors]</span>, <span id="eq:length" class="math display">\[\begin{equation}
+\label{eq:length}\tag{105.4.1}
+  g_0:=h-(\gamma_P+10)\lg h,\qquad
+  n_0:=2^{g_0}=P_0/h^{10}.
+\end{equation}\]</span> Thus <span class="math inline">\(g_0\sim h\)</span>, yet even a full list of <span class="math inline">\(n_0\)</span> entries of <span class="math inline">\(O(h)\)</span> bits occupies only <span class="math inline">\(O(P_0/h^9)\)</span> bits.</p>
+<p>The trace tests of Chapter <a href="20261225T020000--one-trace-per-accepting-path__workbook.html#chap" data-reference-type="ref" data-reference="b02-chap">92</a> implement the method of <span class="citation" data-cites="Tensor">[<a href="#ref-Tensor">Tensor</a>, §9.1, after Theorem 9.1]</span>.</p>
+<div id="lem:trace" class="lemma" data-tex-kind="lemma" data-tex-number="105.4.1"><a class="stable-tag" href="tag/E53L.html" title="Stable tag: cite as Tag E53L">Tag E53L</a>
+<p><strong>Lemma 105.4.1</strong> (Trace tests). <em>For the machine of Definition <a href="20261225T020000--one-trace-per-accepting-path__workbook.html#def:machine" data-reference-type="ref" data-reference="b02-def:machine">92.1.1</a> prescribe <span class="math inline">\(w\)</span>, instruction count, data and output addresses and step bound with <span class="math inline">\(1\le L_{\mathrm{ram}}&lt;2^w\)</span> in <a href="20261225T020000--one-trace-per-accepting-path__workbook.html#eq:length" data-reference-type="eqref" data-reference="b02-eq:length">(92.1.1)</a>. There are <span class="math inline">\(N&#39;=L_{\mathrm{ram}}+2L_{\mathrm{step}}\le3L_{\mathrm{ram}}\)</span> rows (Definition <a href="20261225T020000--one-trace-per-accepting-path__workbook.html#def:trace" data-reference-type="ref" data-reference="b02-def:trace">92.2.1</a>). Tests in time order cost <span class="math inline">\(O(w\lg w)\)</span> gates per row (Problem <a href="20261225T020000--one-trace-per-accepting-path__workbook.html#pr:local" data-reference-type="ref" data-reference="b02-pr:local">92.2.4</a>). For memory, stably sort the records by <span class="math inline">\((1-a_{\mathrm{acc}},a,t)\)</span> and compare neighbors (Problem <a href="20261225T020000--one-trace-per-accepting-path__workbook.html#pr:memory" data-reference-type="ref" data-reference="b02-pr:memory">92.4.1</a>). With <span class="math inline">\(t\)</span> encoded by quotient and remainder modulo three, the access bit, address, time and two words take <span class="math inline">\(4w+3\)</span> bits. Exactly one trace passes per accepting path, with sign given by the parity of the emission bits (Problems <a href="20261225T020000--one-trace-per-accepting-path__workbook.html#pr:path" data-reference-type="ref" data-reference="b02-pr:path">92.4.2</a> and <a href="20261225T020000--one-trace-per-accepting-path__workbook.html#pr:cost" data-reference-type="ref" data-reference="b02-pr:cost">92.4.3</a>).</em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:records">Problem 105.4.1</a>, <a href="#thm:verify">Theorem 105.4.2</a>; <a href="20261228T080000--checking-the-routes-at-negligible-volume__workbook.html">Chapter 116</a>: <a href="20261228T080000--checking-the-routes-at-negligible-volume__workbook.html#pr:back-radix">Problem 116.6.1</a></div><!-- used-in:end -->
+</div>
+<div id="pr:records" class="problem" data-tex-kind="problem" data-tex-number="105.4.1" data-progress-ids="[&quot;E53M&quot;,&quot;20261227T050000--tagged-permutation-calls-and-longer-sorts__workbook.tex#pr:records&quot;]"><a class="stable-tag" href="tag/E53M.html" title="Stable tag: cite as Tag E53M">Tag E53M</a>
+<p><strong>Problem 105.4.1</strong>. In Lemma <a href="#lem:trace" data-reference-type="ref" data-reference="lem:trace">105.4.1</a> suppose <span class="math inline">\(w\le Ch\)</span> for fixed <span class="math inline">\(C&gt;0\)</span>, <span class="math inline">\(L_{\mathrm{ram}}\le V^3\)</span> and <span class="math inline">\(h\)</span> sufficiently large. Show that <span class="math inline">\(N&#39;\le n_0^4\)</span>. Use Theorem <a href="#thm:lift" data-reference-type="ref" data-reference="thm:lift">105.3.1</a> with <span class="math inline">\(N:=n_0\)</span>, or pad directly if <span class="math inline">\(N&#39;&lt;n_0\)</span> using <span class="math inline">\(g_0\)</span> position bits even for <span class="math inline">\(N&#39;=1\)</span>, to show that the memory check needs <span class="math inline">\(O(1+L_{\mathrm{ram}}/n_0)\)</span> sorts of length <span class="math inline">\(n_0\)</span> on entries fitting in <span class="math inline">\(O(1)\)</span> strings of <span class="math inline">\(g_0\)</span> bits, including all comparison bits.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:verify">Problem 105.4.2</a></div><!-- used-in:end -->
+</div>
+<div id="pr:verify" class="problem" data-tex-kind="problem" data-tex-number="105.4.2" data-progress-ids="[&quot;E53N&quot;,&quot;20261227T050000--tagged-permutation-calls-and-longer-sorts__workbook.tex#pr:verify&quot;]"><a class="stable-tag" href="tag/E53N.html" title="Stable tag: cite as Tag E53N">Tag E53N</a>
+<p><strong>Problem 105.4.2</strong>. Under the hypotheses of Problem <a href="#pr:records" data-reference-type="ref" data-reference="pr:records">105.4.1</a>, use Problem <a href="#pr:cost" data-reference-type="ref" data-reference="pr:cost">105.1.2</a> to implement the sort with nonswitchable <span class="math inline">\(\operatorname{Tag}(g_0,g_0)\)</span> calls in size <span class="math inline">\(O((L_{\mathrm{ram}}+n_0)h)\)</span>. Fill unused bits of each string with zeros. Sum over trace bits and use the parity of the emission bits for the sign. Prove that the full check has size <span class="math inline">\(O((L_{\mathrm{ram}}+n_0)h\lg h)\)</span>. For each setting of the pins show that each accepting path gives exactly one internal assignment of nonzero product, with the correct sign, and that no other assignment has nonzero product.</p>
+</div>
+<p>For the instruction set of Chapter <a href="20261225T020000--one-trace-per-accepting-path__workbook.html#chap" data-reference-type="ref" data-reference="b02-chap">92</a>, Problems <a href="#pr:records" data-reference-type="ref" data-reference="pr:records">105.4.1</a> and <a href="#pr:verify" data-reference-type="ref" data-reference="pr:verify">105.4.2</a> give the bound of <span class="citation" data-cites="Tensor">[<a href="#ref-Tensor">Tensor</a>, (11.1)]</span> with a single logarithm.</p>
+<div id="thm:verify" class="theorem" data-tex-kind="theorem" data-tex-number="105.4.2"><a class="stable-tag" href="tag/E53P.html" title="Stable tag: cite as Tag E53P">Tag E53P</a>
+<p><strong>Theorem 105.4.2</strong>. <em>In Lemma <a href="#lem:trace" data-reference-type="ref" data-reference="lem:trace">105.4.1</a> suppose <span class="math inline">\(w\le Ch\)</span> for fixed <span class="math inline">\(C&gt;0\)</span>, <span class="math inline">\(L_{\mathrm{ram}}\le V^3\)</span> and <span class="math inline">\(h\)</span> sufficiently large in terms of <span class="math inline">\(C,\gamma_P\)</span>. One network of trivalent tables and nonswitchable <span class="math inline">\(\operatorname{Tag}(g_0,g_0)\)</span> calls of total size <span class="math inline">\(O((L_{\mathrm{ram}}+n_0)h\lg h)\)</span> works for all program, data and requested values at the pins. For each such pin assignment, internal assignments of nonzero product correspond bijectively to the accepting paths, with product equal to path sign.</em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261227T070000--from-a-compressed-stage-to-tagged-calls__workbook.html">Chapter 107</a>; <a href="20261228T080000--checking-the-routes-at-negligible-volume__workbook.html">Chapter 116</a></div><!-- used-in:end -->
+</div>
+<div class="leanremark">
+<p><em>In the Lean formalization 1</em>. For a linearly ordered type of entries and length <span class="math inline">\(2^{\ell_{\mathrm{sort}}}\)</span>, <span class="math inline">\(\ell_{\mathrm{sort}}\ge0\)</span> integral, <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/Transcendence/Tensor/Diagonal/HostNetwork.lean#L267"><code>sorter_eq_iff</code></a> in <span class="citation" data-cites="OL">[<a href="#ref-OL">OL</a>]</span> says the comparison sorter leaves its input unchanged exactly when the input is nondecreasing. Apply this test to the proposed output pairs (value, tag) in lexicographic order in Problem <a href="#pr:tags" data-reference-type="ref" data-reference="pr:tags">105.1.1</a>. Once the call has passed, the tags are distinct, so nondecreasing order of these pairs is strict. We use adjacent comparisons there to keep the cost linear.</p>
+</div>
+<h1 id="sec:back">§105.5. Looking back <a class="stable-tag" href="tag/E53Q.html" title="Stable tag: cite as Tag E53Q">Tag E53Q</a></h1>
+<p>Recall the permutation table (Definition <a href="20261227T010000--one-accelerated-network-for-all-settings__workbook.html#def:tag" data-reference-type="ref" data-reference="b11-def:tag">101.2.2</a>), the length bound (Theorem <a href="#thm:lift" data-reference-type="ref" data-reference="thm:lift">105.3.1</a>) and the signed count (Theorem <a href="#thm:verify" data-reference-type="ref" data-reference="thm:verify">105.4.2</a>). Attempt these problems without consulting the chapter.</p>
+<div id="pr:back-columns" class="problem" data-tex-kind="problem" data-tex-number="105.5.1" data-progress-ids="[&quot;E53R&quot;,&quot;20261227T050000--tagged-permutation-calls-and-longer-sorts__workbook.tex#pr:back-columns&quot;]" data-progress-review=""><a class="stable-tag" href="tag/E53R.html" title="Stable tag: cite as Tag E53R">Tag E53R</a>
+<p><strong>Problem 105.5.1</strong>. <em>Reconstruct.</em> Let <span class="math inline">\(N\ge16\)</span> be a power of two. Outline how stable sorts of length <span class="math inline">\(N\)</span> on the augmented keys of Theorem <a href="#thm:lift" data-reference-type="ref" data-reference="thm:lift">105.3.1</a> give a stable sort of any length <span class="math inline">\(N&#39;\)</span> between <span class="math inline">\(N\)</span> and <span class="math inline">\(N^3\)</span> in a bounded number of rounds with <span class="math inline">\(O(N&#39;)\)</span> positions in sorts and permutations. Where do the two different block boundaries enter?</p>
+</div>
+<div id="pr:back-equal" class="problem" data-tex-kind="problem" data-tex-number="105.5.2" data-progress-ids="[&quot;E53S&quot;,&quot;20261227T050000--tagged-permutation-calls-and-longer-sorts__workbook.tex#pr:back-equal&quot;]" data-progress-review=""><a class="stable-tag" href="tag/E53S.html" title="Stable tag: cite as Tag E53S">Tag E53S</a>
+<p><strong>Problem 105.5.2</strong>. <em>Why this way?</em> Take one call of height two with four identical input strings and no flag. Suppose the only order test is nondecreasing output value. Show that summing over tags and outputs now gives <span class="math inline">\(24\)</span> instead of <span class="math inline">\(1\)</span>. Would prescribing only the four identical data strings as padding, with no distinct position fields and no prescribed tags, change this count?</p>
+</div>
+<h1 class="unnumbered" id="hints" data-workbook-navigation>Hints</h1>
+<dl>
+<dt><a href="#pr:cost" data-reference-type="ref" data-reference="pr:cost">105.1.2</a></dt>
+<dd>
+<p>Trees of equality tables and a comparison of concatenated bits.</p>
+</dd>
+<dt><a href="#pr:remove" data-reference-type="ref" data-reference="pr:remove">105.1.3</a></dt>
+<dd>
+<p>Compare sorted tags with positions. Evaluate both tests.</p>
+</dd>
+<dt><a href="#pr:deal" data-reference-type="ref" data-reference="pr:deal">105.2.1</a></dt>
+<dd>
+<p>Division with remainder for each source.</p>
+</dd>
+<dt><a href="#pr:shift" data-reference-type="ref" data-reference="pr:shift">105.2.3</a></dt>
+<dd>
+<p>A boundary strictly inside the remaining interval.</p>
+</dd>
+<dt><a href="#pr:levels" data-reference-type="ref" data-reference="pr:levels">105.3.1</a></dt>
+<dd>
+<p>Divide <span class="math inline">\(\lg \mathcal{D}_{\ell}\)</span> by four with remainder.</p>
+</dd>
+<dt><a href="#pr:total" data-reference-type="ref" data-reference="pr:total">105.3.3</a></dt>
+<dd>
+<p>A geometric progression in the depth.</p>
+</dd>
+<dt><a href="#pr:records" data-reference-type="ref" data-reference="pr:records">105.4.1</a></dt>
+<dd>
+<p>Compare <span class="math inline">\(\lg(3V^3)\)</span> with <span class="math inline">\(4g_0\)</span>.</p>
+</dd>
+<dt><a href="#pr:verify" data-reference-type="ref" data-reference="pr:verify">105.4.2</a></dt>
+<dd>
+<p>Unique extensions in order of the rounds.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secback">§<a href="#sec:back" data-reference-type="ref" data-reference="sec:back">105.5</a></h2>
+<dl>
+<dt><a href="#pr:back-columns" data-reference-type="ref" data-reference="pr:back-columns">105.5.1</a></dt>
+<dd>
+<p>Balance the columns at a threshold, confine the disorder, then compare logarithms of successive lengths.</p>
+</dd>
+<dt><a href="#pr:back-equal" data-reference-type="ref" data-reference="pr:back-equal">105.5.2</a></dt>
+<dd>
+<p>Count source permutations, then check what prescribing the data forces about the sources.</p>
+</dd>
+</dl>
+<h1 class="unnumbered" id="references" data-workbook-navigation>References</h1>
+<div class="thebibliography">
+<div class="bib-entry" id="ref-Euclidean">
+<p><span class="bib-label">[Euclidean]</span> OpenAI, <em>Euclidean geometry in the asymptotic spectrum of tensors</em>, preprint, 24 November 2026, <a href="https://github.com/openai/math" class="uri">https://github.com/openai/math</a>, commit <code>0a7d702</code>.</p>
+</div>
+<div class="bib-entry" id="ref-OL">
+<p><span class="bib-label">[OL]</span> OpenAI, Lean formalization accompanying <em>The extended Riemann hypothesis for Dedekind zeta functions</em>, <a href="https://github.com/openai/math/tree/0a7d702/lean" class="uri">https://github.com/openai/math/tree/0a7d702/lean</a>.</p>
+</div>
+<div class="bib-entry" id="ref-Tensor">
+<p><span class="bib-label">[Tensor]</span> OpenAI, <em>Arithmetic tensor geometry</em>, preprint, 11 December 2026 edition, <a href="https://github.com/openai/math" class="uri">https://github.com/openai/math</a>, commit <code>0a7d702</code>.</p>
+</div>
+</div>
+<script>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+document.querySelectorAll(".proof > p:first-child > .toggle-proof").forEach(function(caption) {
+  function flip(e) {
+    if (e.target.closest("a")) return;  // a link in the caption is only a link
+    if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault();
+    const folded = caption.closest(".proof").classList.toggle("folded");
+    caption.setAttribute("aria-expanded", String(!folded));
+  }
+  caption.addEventListener("click", flip);
+  caption.addEventListener("keydown", flip);
+});
+</script>
+<script>
+const toggleAll = document.querySelector("#toggle-all-proofs");
+if (toggleAll) toggleAll.addEventListener("click", function(e) {
+  e.preventDefault();
+  const captions = document.querySelectorAll(".proof > p:first-child > .toggle-proof");
+  const fold = [...captions].some(function(c) { return !c.closest(".proof").classList.contains("folded"); });
+  captions.forEach(function(c) {
+    c.closest(".proof").classList.toggle("folded", fold);
+    c.setAttribute("aria-expanded", String(!fold));
+  });
+});
+</script>
+
+</body>
+</html>

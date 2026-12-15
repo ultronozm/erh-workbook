@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net 'sha256-3skhaJz2nqgbShWRwsWS+ltl9pDpI350gpNfjknxuuI=' 'sha256-DoG6PL2HuUYmhBI2xV6w1nlIl9QmCHT6woMIfH1V5aI=' 'sha256-gQ3dwY3Sva6mUAsb8wGs8YnWmjfZRFnhJGWbdB3dg+M=' 'sha256-kP9DDJY0YzN2VDZMxY/2eXFMzPAiy/STzAKQZ7MwIgI='; connect-src 'self' https://api.anthropic.com https://api.openai.com; style-src 'self' 'unsafe-inline'; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src https://giscus.app">
+<meta name="color-scheme" content="light dark">
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Reading a finite value</title>
+  <link rel="stylesheet" href="tex.css">
+<style>
+      .my-links-container {
+        position: absolute;
+        top: 0;
+        right: 0;
+        padding-right: 20px;
+        padding-top: 10px;
+      }
+      .my-link {
+        margin-left: 10px;
+      }
+      .my-links-container-2 { /* new CSS class for the second row */
+        position: absolute;
+        top: 40px; /* adjust this value based on the height of your links */
+        right: 0;
+        padding-right: 20px;
+      }
+      .my-link-2 {
+        margin-left: 10px;
+      }
+
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <script>window.MathJax = {tex: {macros: {"leansrc":["\\href{https://github.com/openai/math/blob/0a7d702/lean/#1\\#L#2}{#3}",3],"leanfile":["\\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}",2],"R":"\\mathbb{R}","Z":"\\mathbb{Z}","GHZ":"\\mathrm{GHZ}","conv":"\\operatorname{conv}","vertset":"\\operatorname{vert}","soft":"\\operatorname{soft}"}}};</script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml-full.js" integrity="sha384-NR8saakDju74wZ6sprPPhEoWbaP3iVtXVJH12mRSiaIgxMdi33mOQj8bnF2WxzY3" crossorigin="anonymous"></script>
+<meta name="tex-site:source" content="20261220T060000--reading-a-finite-value__workbook.tex">
+<style>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+.proof .toggle-proof { cursor: pointer; }
+.proof.folded > :not(:first-child),
+.proof.folded > p:first-child > .proof-rest { display: none; }
+.proof.folded .toggle-proof::after { content: " (...)"; }
+</style>
+<script src="leanremark.js" defer></script>
+<meta name="workbook-chapter" content="60">
+<meta name="tex-site:chapter" content="60">
+<script type="application/json" id="tex-site-config">{"site":{"id":"erh-workbook","title":"ERH via exercises"},"modules":{"chapters":{"book":{"output":"erh-via-exercises.pdf","frontLinks":[],"siteUrl":"https://ultronozm.github.io/erh-workbook/","linkPrefix":" · "}},"comments":{"transport":"iframe","repo":"ultronozm/erh-workbook","repoId":"R_kgDOWSNxAA","category":"Announcements","categoryId":"DIC_kwDOWSNxAM4DNeLF","mapping":"pathname","strict":"0","reactionsEnabled":"1","emitMetadata":"0","inputPosition":"bottom","theme":"preferred_color_scheme","lang":"en"},"exercises":{"documents":["*__workbook.tex"],"environments":["problem"],"readingCards":{"exclude":["*--overview__workbook.tex"]},"hints":{"exclude":["*--overview__workbook.tex"]},"feedback":{"providers":["anthropic","openai"],"preamble":"ERH via exercises teaches OpenAI's proof of the extended Riemann hypothesis for Dedekind zeta functions. The reader is working through the exercises.","instruction":"Act as a referee for this solution, reading as a research mathematician reads a colleague's proof. Standard facts, and results that the reader cites by name or by formula, may be used without proof; do not ask for routine details that a competent reader supplies at once. First say in one line whether the argument is correct, correct with a gap, or wrong. If there is a genuine error, or a gap that is not routine to fill, identify the first one: quote the step, say what is missing, and, if it helps, give a one-line hint. Do not write out the proof or the computation. Mention minor points only if they are actual mistakes, at most two, one line each. Do not restate the solution, do not praise, do not pad; the review is at most about 120 words. If the solution is correct, say so in one line and stop. Write mathematics in standard LaTeX, expanding the sheet's own macros (for example \\mathbb{Q} for \\Q)."},"indexLinks":"chapters","reviewLabels":["pr:back-*"],"reviewName":"Looking back","shared":{"repo":"ultronozm/erh-workbook","repoId":"R_kgDOWSNxAA","category":"Solutions","categoryId":"DIC_kwDOWSNxAM4DNeca"}},"reference-previews":{"documents":["*__workbook.tex"]},"stable-tags":{"registry":"tags.tsv","firstTag":"E222","environments":["problem","theorem","proposition","lemma","definition"],"introductionFile":"tags-introduction.html.inc","listModules":["reference-previews"],"stylesheet":"site-theme.css"}}}</script>
+<link rel="stylesheet" href="tex-site/comments/comments.css">
+<script src="tex-site/comments/comments.js" defer></script>
+<link rel="stylesheet" href="tex-site/exercises/exercises.css">
+<script src="tex-site/exercises/exercises.js" defer></script>
+<link rel="stylesheet" href="tex-site/reference-previews/reference-preview.css">
+<script src="tex-site/reference-previews/reference-preview.js" defer></script>
+<link rel="stylesheet" href="tex-site/stable-tags/stable-tags.css">
+<link rel="alternate" type="text/plain" href="20261220T060000--reading-a-finite-value__workbook.txt">
+<link rel="stylesheet" href="site-theme.css">
+<link rel="stylesheet" href="tex-site/search/backlinks.css" data-tex-site-backlinks>
+</head>
+<body>
+    <div class="my-links-container">
+2026-12-15 00:50:24
+      <a href="20261220T060000--reading-a-finite-value__workbook.tex" class="my-link">tex</a>
+      <a href="20261220T060000--reading-a-finite-value__workbook.pdf" class="my-link">pdf</a>
+      <a href="https://github.com/ultronozm/erh-workbook/commits/main/20261220T060000--reading-a-finite-value__workbook.tex" class="my-link">history</a>
+
+      <a href="." class="my-link">home</a>
+    </div>
+<header id="title-block-header">
+<h1 class="title" data-workbook-navigation>Reading a finite value <a class="stable-tag" href="tag/E3TG.html" title="Stable tag: cite as Tag E3TG">Tag E3TG</a></h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#sec:lists" id="toc-sec:lists">§60.1. Enlarging the polytopes one by one</a>
+<ul>
+<li><a href="#the-tensor-and-the-subtraction" id="toc-the-tensor-and-the-subtraction">The tensor and the subtraction</a></li>
+<li><a href="#a-decomposition-already-held" id="toc-a-decomposition-already-held">A decomposition already held</a></li>
+</ul></li>
+<li><a href="#sec:profiles" id="toc-sec:profiles">§60.2. Comparing two profiles</a>
+<ul>
+<li><a href="#an-independent-factor" id="toc-an-independent-factor">An independent factor</a></li>
+</ul></li>
+<li><a href="#sec:back" id="toc-sec:back">§60.3. Looking back</a></li>
+<li><a href="#hints" id="toc-hints">Hints</a>
+<ul>
+<li><a href="#seclists" id="toc-seclists">§60.1</a></li>
+<li><a href="#secprofiles" id="toc-secprofiles">§60.2</a></li>
+<li><a href="#secback" id="toc-secback">§60.3</a></li>
+</ul></li>
+</ul>
+</nav>
+<p><span id="chap" data-label="chap"></span></p>
+<h4 id="prerequisites." data-workbook-navigation>Prerequisites.</h4>
+<p>Chapters <a href="20261215T015000--tensors-over-a-set__workbook.html#chap" data-reference-type="ref" data-reference="ts-chap">2</a>–<a href="20261215T030000--the-excess-per-output__workbook.html#chap" data-reference-type="ref" data-reference="ex-chap">4</a>, especially signals and copies (Definitions <a href="20261215T030000--the-excess-per-output__workbook.html#def:label" data-reference-type="ref" data-reference="ex-def:label">4.1.1</a>, <a href="20261215T030000--the-excess-per-output__workbook.html#def:label-holding" data-reference-type="ref" data-reference="ex-def:label-holding">4.1.2</a> and <a href="20261215T030000--the-excess-per-output__workbook.html#def:label-copying" data-reference-type="ref" data-reference="ex-def:label-copying">4.1.3</a>). Placement convexity (Theorem <a href="20261220T020000--moving-all-the-legs-together__workbook.html#thm:joint" data-reference-type="ref" data-reference="ml-thm:joint">56.4.1</a>) gives nonnegativity after subtraction of the contribution from decompositions of zero. The copy bound (Theorem <a href="20261220T030000--copying-a-common-label__workbook.html#thm:copy" data-reference-type="ref" data-reference="cl-thm:copy">57.4.1</a>) controls the increase when a polytope is enlarged.</p>
+<p>Let <span class="math inline">\(p\)</span> be a geometric tensor functional over a field <span class="math inline">\(k\)</span> (Definition <a href="20261215T020000--geometric-tensor-functionals__workbook.html#def:gtf" data-reference-type="ref" data-reference="gt-def:gtf">3.1.1</a>). To bound the contribution of a residue to the value of <span class="math inline">\(p\)</span>, Part V sums over all triples in a finite residue group whose sum is that residue, copying each entry on a separate segment from <span class="math inline">\(O:=(0,0)\)</span> <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, §14.1 and proof of Proposition 14.3, pp. 91–92]</span>. How much larger is the increase in <span class="math inline">\(p\)</span> than for the residue zero?</p>
+<p>Start with pairs in <span class="math inline">\(M:=\mathbb{Z}/2\)</span> on unit segments <span class="math inline">\([O,D],[O,D&#39;]\)</span>, where <span class="math inline">\(D:=(1,0)\)</span> and <span class="math inline">\(D&#39;\in\mathbb{R}^2\)</span> is a unit vector. For <span class="math inline">\(X=M\)</span> or <span class="math inline">\(X=\{0\}\)</span>, replace <span class="math inline">\(\sum_{x\in X}e_x\)</span> at <span class="math inline">\(O\)</span> by <span class="math display">\[T_X:=\sum_{x\in X}\ \sum_{\substack{u,v\in M\\u+v=x}}
+  e_{(x,u,v)}\otimes e_u\otimes e_v
+  \in k^{M^3}\otimes k^M\otimes k^M,\]</span> with factors at <span class="math inline">\(O,D,D&#39;\)</span>, respectively, omitting duplicate copies of <span class="math inline">\(u,v\)</span> at <span class="math inline">\(O\)</span>. Even <span class="math inline">\(x=0\)</span> admits all pairs <span class="math inline">\((u,-u)\)</span>. Both initial vectors have value zero (Problem <a href="20261215T020000--geometric-tensor-functionals__workbook.html#pr:one-point" data-reference-type="ref" data-reference="gt-pr:one-point">3.1.3</a>). Thus the difference to compute is <span class="math inline">\(p(T_M)-p(T_{\{0\}})\)</span>. It is zero for <span class="math inline">\(D&#39;=-D\)</span> and <span class="math inline">\((1-1/\sqrt{2})\log 2\)</span> for <span class="math inline">\(D&#39;\perp D\)</span>, though in both cases the segments intersect only at <span class="math inline">\(O\)</span>. The difference is always nonnegative and depends only on the pointwise minimum of the two support functions (Definition <a href="20261215T015000--tensors-over-a-set__workbook.html#def:width" data-reference-type="ref" data-reference="ts-def:width">2.2.1</a>).</p>
+<h1 id="sec:lists">§60.1. Enlarging the polytopes one by one <a class="stable-tag" href="tag/E3TH.html" title="Stable tag: cite as Tag E3TH">Tag E3TH</a></h1>
+<p>The proof of Theorem <a href="20261220T070000--the-zero-sum-tensor__workbook.html#thm:baseline" data-reference-type="ref" data-reference="zs-thm:baseline">61.5.1</a> uses comparison under enlargement to compute the contribution from decompositions of zero. In <span class="math inline">\(T_X\)</span> replace the segments by polytopes <span class="math inline">\(R_1,R_2\)</span> containing <span class="math inline">\(O\)</span> and copy <span class="math inline">\(u\)</span> at every vertex of <span class="math inline">\(R_1\)</span> and <span class="math inline">\(v\)</span> at every vertex of <span class="math inline">\(R_2\)</span>. Can enlarging one <span class="math inline">\(R_i\)</span> decrease <span class="math inline">\(p(T_M)-p(T_{\{0\}})\)</span>? We first compare lists of equal length by inclusion of corresponding entries, then use that theorem to compare arbitrary lists.</p>
+<p>Write <span class="math inline">\(P:=(s,r)\in\mathbb{R}^2\)</span> and <span class="math inline">\(c_+:=\max(c,0)\)</span> for real <span class="math inline">\(c\)</span>. For nonempty compact <span class="math inline">\(U\subset\mathbb{R}^2\)</span> recall (Definition <a href="20261215T015000--tensors-over-a-set__workbook.html#def:width" data-reference-type="ref" data-reference="ts-def:width">2.2.1</a>) <span class="math display">\[h_U(P):=\max_{z\in U}z\cdot P,\qquad
+  W(U):=\int h_U\,d\mu,\]</span> where <span class="math inline">\(\mu\)</span> is half arc length on the unit circle. Taking the convex hull preserves <span class="math inline">\(h_U\)</span>, hence <span class="math inline">\(W(U)\)</span> (Problem <a href="20261215T015000--tensors-over-a-set__workbook.html#pr:width-hull" data-reference-type="ref" data-reference="ts-pr:width-hull">2.2.1</a>), since convex combinations preserve <span class="math inline">\(z\cdot P\le h_U(P)\)</span>. A <em>polytope</em> <span class="math inline">\(U\)</span> is the convex hull of a nonempty finite set in <span class="math inline">\(\mathbb{R}^2\)</span>. Its vertices <span class="math inline">\(\operatorname{vert}U\)</span> form the smallest such set (see just after Definition <a href="20261215T030000--the-excess-per-output__workbook.html#def:label-holding" data-reference-type="ref" data-reference="ex-def:label-holding">4.1.2</a>).</p>
+<div id="def:profile" class="definition" data-tex-kind="definition" data-tex-number="60.1.1"><a class="stable-tag" href="tag/E3TJ.html" title="Stable tag: cite as Tag E3TJ">Tag E3TJ</a>
+<p><strong>Definition 60.1.1</strong> (Profile <span><span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Definition 6.2]</span></span>). A <em>profile</em> is a function <span class="math inline">\(f\colon\mathbb{R}^2\to[0,\infty)\)</span> for which the plane has a finite cover by cones, each given by finitely many weak homogeneous linear inequalities, such that <span class="math inline">\(f\)</span> is linear on each cone. For a list <span class="math inline">\(R=(R_i)_{i=1}^{\ell}\)</span>, <span class="math inline">\(\ell\ge1\)</span>, of polytopes containing <span class="math inline">\(O\)</span>, write <span class="math inline">\(f_R:=\min_i h_{R_i}\)</span>. A <em>representation</em> of <span class="math inline">\(f\)</span> is such a list with <span class="math inline">\(f_R=f\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: Chapter 28: <a href="20261218T030000--radial-probes-and-copies-on-a-shell__workbook.html#def:read">Definition 28.3.1</a>; <a href="20261219T010000--sharing-a-difference__workbook.html">Chapter 34</a>; <a href="20261219T030000--a-digit-read-after-a-carry__workbook.html">Chapter 36</a>; <a href="20261219T070000--three-inductions-on-the-same-product__workbook.html">Chapter 40</a>; <a href="20261219T080000--the-increment-of-the-leading-coefficient__workbook.html">Chapter 41</a>; <a href="20261219T150000--raising-the-multiplicity-of-a-high-digit__workbook.html">Chapter 48</a> <details><summary>and 2 more</summary><div><a href="20261219T210000--a-correction-with-zero-read-increment__workbook.html">Chapter 54</a>; <a href="20261220T080000--combining-reads-of-zero-increment__workbook.html">Chapter 62</a></div></details></div><!-- used-in:end -->
+</div>
+<div id="eg:axes" class="example" data-tex-kind="example" data-tex-number="60.1.1">
+<p><strong>Example 60.1.1</strong>. The segments from <span class="math inline">\(O\)</span> to <span class="math inline">\(D\)</span> and to <span class="math inline">\((0,1)\)</span> have support functions <span class="math inline">\(s_+,r_+\)</span> and represent <span class="math inline">\(f(P):=\min(s_+,r_+)\)</span>. Thus <span class="math inline">\(f(2,1)=1\)</span> and <span class="math inline">\(f(2,-1)=0\)</span>.</p>
+</div>
+<p>Every profile <span class="math inline">\(f\)</span> is continuous and satisfies <span class="math inline">\(f(aP)=af(P)\)</span> for all <span class="math inline">\(P\in\mathbb{R}^2\)</span>, <span class="math inline">\(a\ge0\)</span>, since the cones are closed and <span class="math inline">\(f\)</span> is linear on each. Every <span class="math inline">\(f_R\)</span> is a profile. Each <span class="math inline">\(h_{R_i}\)</span> is a maximum of linear forms, one per vertex. Weak orderings of all these forms give cones on which <span class="math inline">\(f_R\)</span> is linear.</p>
+<p>Conversely, to represent a profile <span class="math inline">\(f\)</span>, cut the plane along the axes and the zero lines of all nonzero forms defining its covering cones. Each open sector has angle in <span class="math inline">\((0,\pi/2]\)</span>, and each of these forms has constant sign there. Thus the closure of the sector lies in a covering cone.</p>
+<div id="pr:clip" class="problem" data-tex-kind="problem" data-tex-number="60.1.1" data-progress-ids="[&quot;E3TK&quot;,&quot;20261220T060000--reading-a-finite-value__workbook.tex#pr:clip&quot;]"><a class="stable-tag" href="tag/E3TK.html" title="Stable tag: cite as Tag E3TK">Tag E3TK</a>
+<p><strong>Problem 60.1.1</strong>. Show that <span class="math inline">\(f\)</span> is Lipschitz. On one closed sector choose a linear form <span class="math inline">\(L\)</span> agreeing with <span class="math inline">\(f\)</span>. Take nonzero <span class="math inline">\(v,w\)</span>, one along each bounding ray, and write <span class="math inline">\(P=av+bw\)</span> on the plane. Show that there is a <span class="math inline">\(C&gt;0\)</span> such that, with equality on the sector, <span class="math display">\[L(P)+C\big((-a)_++(-b)_+\big)\ge f(P)\qquad(P\in\mathbb{R}^2).\]</span></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:represent">Problem 60.1.2</a></div><!-- used-in:end -->
+</div>
+<div id="pr:represent" class="problem" data-tex-kind="problem" data-tex-number="60.1.2" data-progress-ids="[&quot;E3TL&quot;,&quot;20261220T060000--reading-a-finite-value__workbook.tex#pr:represent&quot;]"><a class="stable-tag" href="tag/E3TL.html" title="Stable tag: cite as Tag E3TL">Tag E3TL</a>
+<p><strong>Problem 60.1.2</strong>. Express the majorant in Problem <a href="#pr:clip" data-reference-type="ref" data-reference="pr:clip">60.1.1</a> as a maximum of four linear forms and as <span class="math inline">\(h_U\)</span> for a polytope <span class="math inline">\(U\ni O\)</span>. Take <span class="math inline">\(U\)</span> to be the convex hull of <span class="math inline">\(O\)</span> and the four coefficient vectors. Deduce that every profile has a representation.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261219T010000--sharing-a-difference__workbook.html">Chapter 34</a>; <a href="20261219T070000--three-inductions-on-the-same-product__workbook.html">Chapter 40</a>; <a href="20261219T210000--a-correction-with-zero-read-increment__workbook.html">Chapter 54</a>; <a href="20261220T080000--combining-reads-of-zero-increment__workbook.html">Chapter 62</a></div><!-- used-in:end -->
+</div>
+<h2 id="the-tensor-and-the-subtraction" data-workbook-navigation>The tensor and the subtraction</h2>
+<p>We keep labels at <span class="math inline">\(O\)</span> to distinguish terms after copying. As in Definition <a href="20261220T030000--copying-a-common-label__workbook.html#def:context" data-reference-type="ref" data-reference="cl-def:context">57.1.1</a>, we allow an extra tensor factor depending on the label. Part IV needs nonnegativity after subtraction even when this factor depends on a whole sequence of labels retained at <span class="math inline">\(O\)</span> <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, §8.3.1]</span>.</p>
+<div id="def:context" class="definition" data-tex-kind="definition" data-tex-number="60.1.2"><a class="stable-tag" href="tag/E3TM.html" title="Stable tag: cite as Tag E3TM">Tag E3TM</a>
+<p><strong>Definition 60.1.2</strong> (Context with a full central label). Take a finite nonempty set <span class="math inline">\(E\)</span> of labels and a finite set <span class="math inline">\(S\subset\mathbb{R}^2\)</span> containing <span class="math inline">\(O\)</span>. For each <span class="math inline">\(z\in S\)</span> take a finite nonempty alphabet <span class="math inline">\(B_z\)</span>, a map <span class="math inline">\(\Phi_z\colon E\to B_z\)</span> and a nonzero finite-dimensional <span class="math inline">\(k\)</span>-space <span class="math inline">\(V_z\)</span>. For each <span class="math inline">\(\omega\in E\)</span> take <span class="math inline">\(A_{\omega}\in\bigotimes_{z\in S}V_z\)</span>. In the standard bases of <span class="math inline">\(k^{B_z}\)</span>, write <span class="math display">\[T:=\sum_{\omega\in E}
+    \Bigl(\bigotimes_{z\in S}e_{\Phi_z(\omega)}\Bigr)\otimes A_{\omega}
+    \in\bigotimes_{z\in S}(k^{B_z}\otimes V_z),\]</span> using the regrouping <span class="math inline">\((\bigotimes_z b_z)\otimes(\bigotimes_z v_z)\mapsto
+  \bigotimes_z(b_z\otimes v_z)\)</span> of Definition <a href="20261215T015000--tensors-over-a-set__workbook.html#def:tensor-product" data-reference-type="ref" data-reference="ts-def:tensor-product">2.1.3</a>. A <em>context</em> on <span class="math inline">\(E\)</span> over <span class="math inline">\(k\)</span> is the placed tensor <span class="math inline">\(T\)</span> with support <span class="math inline">\(S\)</span> and these data subject to the conditions that <span class="math inline">\(T\ne0\)</span> and <span class="math inline">\(\Phi_O\)</span> is injective. We call an injective <span class="math inline">\(\Phi_O\)</span> a <em>full central label</em>.</p>
+<p>For <span class="math inline">\(z\notin S\)</span> set <span class="math inline">\(B_z:=\{*\}\)</span> and <span class="math inline">\(\Phi_z(\omega):=*\)</span>. At each new point used, pad by the unit <span class="math inline">\(1_z\)</span> (Definition <a href="20261215T015000--tensors-over-a-set__workbook.html#def:xtensor" data-reference-type="ref" data-reference="ts-def:xtensor">2.1.1</a>). A <em>signal</em> on <span class="math inline">\(E\)</span> is a map <span class="math inline">\(x\colon E\to C\)</span> to any set <span class="math inline">\(C\)</span>. It is <em>held</em> at <span class="math inline">\(z\in\mathbb{R}^2\)</span> if <span class="math display">\[\Phi_z(\omega)=\Phi_z(\omega&#39;)\implies x(\omega)=x(\omega&#39;)
+    \qquad(\omega,\omega&#39;\in E).\]</span> To <em>copy</em> <span class="math inline">\(x\)</span> at <span class="math inline">\(z\)</span>, replace <span class="math inline">\(B_z,\Phi_z\)</span> by <span class="math inline">\(B_z\times C&#39;,(\Phi_z,x)\)</span>, with <span class="math inline">\(C&#39;\supseteq x(E)\)</span> finite, by default <span class="math inline">\(x(E)\)</span>, using the isomorphism <span class="math inline">\(e_b\otimes e_c\mapsto e_{(b,c)}\)</span> from <span class="math inline">\(k^{B_z}\otimes k^{C&#39;}\)</span> to <span class="math inline">\(k^{B_z\times C&#39;}\)</span>. On a polytope, holding and copying refer to all its vertices.</p>
+<p>For a finite nonempty set <span class="math inline">\(B\)</span>, a <em>fresh label</em> in <span class="math inline">\(B\)</span> is the signal <span class="math inline">\((\omega,b)\mapsto b\)</span> on <span class="math inline">\(E\times B\)</span> obtained by tensoring <span class="math inline">\(T\)</span> with <span class="math inline">\(\sum_{b\in B}e_b\in k^B\)</span> at <span class="math inline">\(O\)</span>. The old factors depend only on <span class="math inline">\(\omega\)</span>, the new one only on <span class="math inline">\(b\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#thm:read">Theorem 60.2.2</a>; <a href="20261218T040000--realizing-a-depth-derivation__workbook.html">Chapter 29</a>; Chapter 36: <a href="20261219T030000--a-digit-read-after-a-carry__workbook.html#def:context">Definition 36.1.1</a>; <a href="20261220T080000--combining-reads-of-zero-increment__workbook.html">Chapter 62</a>: <a href="20261220T080000--combining-reads-of-zero-increment__workbook.html#def:context">Definition 62.1.1</a>; Chapter 63: <a href="20261220T090000--interpolation-with-carries__workbook.html#def:context">Definition 63.1.1</a></div><!-- used-in:end -->
+</div>
+<div id="eg:bit" class="example" data-tex-kind="example" data-tex-number="60.1.2">
+<p><strong>Example 60.1.2</strong>. A fresh bit at <span class="math inline">\(O\)</span> alone has tensor <span class="math inline">\(e_0+e_1\)</span>. Copying it at <span class="math inline">\(D\)</span> gives the matrix <span class="math inline">\(\left(\begin{smallmatrix}1&amp;0\\0&amp;1\end{smallmatrix}\right)\)</span> with rows at <span class="math inline">\(O\)</span> and columns at <span class="math inline">\(D\)</span>.</p>
+</div>
+<p>By injectivity, <span class="math inline">\(O\)</span> holds every signal. Let <span class="math inline">\(T\)</span> be a context on <span class="math inline">\(E\)</span>, <span class="math inline">\(R=(R_i)_{i=1}^{\ell}\)</span> a list as in Definition <a href="#def:profile" data-reference-type="ref" data-reference="def:profile">60.1.1</a>, <span class="math inline">\(M\)</span> a finite abelian group and <span class="math inline">\(x\colon E\to M\)</span> a signal.</p>
+<div id="def:read" class="definition" data-tex-kind="definition" data-tex-number="60.1.3"><a class="stable-tag" href="tag/E3TN.html" title="Stable tag: cite as Tag E3TN">Tag E3TN</a>
+<p><strong>Definition 60.1.3</strong> (Finite read <span><span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Definition 6.2]</span></span>). The <em>read</em> or <em>mask</em> <span class="math inline">\(T[x;R]\)</span> is the placed tensor obtained from <span class="math inline">\(T\)</span> by summing over the label set <span class="math display">\[E[x;R]:=\{(\omega,u)\in E\times M^{\ell}:\textstyle\sum_i u_i=x(\omega)\}.\]</span> The entries <span class="math inline">\(u_i\)</span> of <span class="math inline">\(u\)</span> are the <em>shares</em>. For each <span class="math inline">\((\omega,u)\)</span>, retain the factors of the term for <span class="math inline">\(\omega\)</span>, append <span class="math inline">\(e_u\in k^{M^{\ell}}\)</span> at <span class="math inline">\(O\)</span> and copy each <span class="math inline">\(u_i\)</span> on <span class="math inline">\(R_i\)</span> with the full alphabet <span class="math inline">\(M\)</span>. Pull back old signals by <span class="math inline">\((\omega,u)\mapsto\omega\)</span>.</p>
+<p>The <em>zero-sum tensor</em> <span class="math inline">\(Z(R;M)\)</span> is the read on <span class="math inline">\(R\)</span> of the zero signal <span class="math inline">\(\{*\}\to M\)</span> over the unit <span class="math inline">\(1_O\)</span> with label set <span class="math inline">\(\{*\}\)</span> and tuple alphabet <span class="math inline">\(M^{\ell}\)</span>. The <em>baseline</em> and <em>normalized increment</em> are <span class="math display">\[B_p(R;M):=p(Z(R;M)),\qquad
+    I_p^T(x;R):=p(T[x;R])-p(T)-B_p(R;M).\]</span> Write <span class="math inline">\(I_p(x;R)\)</span> when <span class="math inline">\(T\)</span> is clear. For <span class="math inline">\(n\ge1\)</span> signals <span class="math inline">\(x_j\colon E\to M_j\)</span> in finite abelian groups and lists <span class="math inline">\(R^{(j)}\)</span> as above, write <span class="math inline">\(T_0:=T\)</span> and <span class="math inline">\(T_j:=T_{j-1}[x_j;R^{(j)}]\)</span> for <span class="math inline">\(1\le j\le n\)</span>. The <em>joint normalized increment</em> is <span class="math display">\[p(T_n)-p(T_0)-\sum_{j=1}^n B_p(R^{(j)};M_j).\]</span></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:scale">Problem 60.1.6</a>; <a href="20261218T030000--radial-probes-and-copies-on-a-shell__workbook.html">Chapter 28</a>: <a href="20261218T030000--radial-probes-and-copies-on-a-shell__workbook.html#def:read">Definition 28.3.1</a>; <a href="20261218T040000--realizing-a-depth-derivation__workbook.html">Chapter 29</a>; <a href="20261219T010000--sharing-a-difference__workbook.html">Chapter 34</a>; <a href="20261219T020000--three-choices-of-precision__workbook.html">Chapter 35</a> <details><summary>and 12 more</summary><div><a href="20261219T030000--a-digit-read-after-a-carry__workbook.html">Chapter 36</a>; <a href="20261219T040000--a-product-with-prescribed-directions__workbook.html">Chapter 37</a>; <a href="20261219T060000--splitting-an-integer-by-direction__workbook.html">Chapter 39</a>; Chapter 40: <a href="20261219T070000--three-inductions-on-the-same-product__workbook.html#thm:joint">Theorem 40.5.1</a>; <a href="20261219T080000--the-increment-of-the-leading-coefficient__workbook.html">Chapter 41</a>; <a href="20261219T150000--raising-the-multiplicity-of-a-high-digit__workbook.html">Chapter 48</a>; Chapter 54: <a href="20261219T210000--a-correction-with-zero-read-increment__workbook.html#def:read">Definition 54.1.1</a>; <a href="20261220T070000--the-zero-sum-tensor__workbook.html">Chapter 61</a>: <a href="20261220T070000--the-zero-sum-tensor__workbook.html#def:zero-sum">Definition 61.1.1</a>, <a href="20261220T070000--the-zero-sum-tensor__workbook.html#def:read">Definition 61.5.1</a>; <a href="20261220T080000--combining-reads-of-zero-increment__workbook.html">Chapter 62</a>: <a href="20261220T080000--combining-reads-of-zero-increment__workbook.html#def:read">Definition 62.1.2</a></div></details></div><!-- used-in:end -->
+</div>
+<div id="eg:shares" class="example" data-tex-kind="example" data-tex-number="60.1.3">
+<p><strong>Example 60.1.3</strong>. For <span class="math inline">\(M=\mathbb{Z}/2\)</span> and the two segments of Example <a href="#eg:axes" data-reference-type="ref" data-reference="eg:axes">60.1.1</a>, a term with <span class="math inline">\(x=1\)</span> gives the pairs <span class="math inline">\((0,1),(1,0)\)</span>. The zero-sum tensor uses <span class="math inline">\((0,0),(1,1)\)</span>.</p>
+</div>
+<p>Each <span class="math inline">\(\omega\)</span> admits the tuple <span class="math inline">\((x(\omega),0,\ldots,0)\)</span>. Since the label at <span class="math inline">\(O\)</span> distinguishes all pairs <span class="math inline">\((\omega,u)\)</span>, a nonzero term survives without cancellation. Thus <span class="math inline">\(T[x;R]\)</span> is again a context. Successive reads take all combinations of tuples for each <span class="math inline">\(\omega\)</span>, so the tensors for different orders are isomorphic by permuting factors at each point. By telescoping, the joint normalized increment equals <span class="math inline">\(\sum_{j=1}^n I_p^{T_{j-1}}(x_j;R^{(j)})\)</span>.</p>
+<p>To compute the two values in the introduction, recall the properties of <span class="math inline">\(p\)</span> (Definition <a href="20261215T020000--geometric-tensor-functionals__workbook.html#def:gtf" data-reference-type="ref" data-reference="gt-def:gtf">3.1.1</a>, <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, §4.2]</span>). It is finite off zero and <span class="math inline">\(-\infty\)</span> at zero, invariant under isomorphism, additive on products, nonincreasing under local linear maps and homogeneous of degree one under positive dilations. For <span class="math inline">\(n\ge1\)</span> placed tensors <span class="math inline">\(T^{(j)}\)</span> over <span class="math inline">\(k\)</span> supported in a finite nonempty <span class="math inline">\(S\subset\mathbb{R}^2\)</span>, write <span class="math inline">\(c_j:=p(T^{(j)})\)</span>, <span class="math inline">\(w:=W(S)\)</span>. Then (Definitions <a href="20261215T015000--tensors-over-a-set__workbook.html#def:directsum" data-reference-type="ref" data-reference="ts-def:directsum">2.1.6</a>, <a href="20261215T015000--tensors-over-a-set__workbook.html#def:width" data-reference-type="ref" data-reference="ts-def:width">2.2.1</a>) <span class="math display">\[p\Bigl(\bigoplus_S T^{(j)}\Bigr)=\operatorname{soft}_w(c_1,\dots,c_n)=
+  \begin{cases}
+    w\log\sum_{j=1}^n\exp(c_j/w),&amp;w&gt;0,\\
+    \max_j c_j,&amp;w=0,
+  \end{cases}\]</span> with <span class="math inline">\(\log 0:=-\infty\)</span>, <span class="math inline">\(\exp(-\infty):=0\)</span>. For such <span class="math inline">\(S\)</span> and nonzero placed tensors <span class="math inline">\(t\)</span> over <span class="math inline">\(k\)</span> recall (Problems <a href="20261215T020000--geometric-tensor-functionals__workbook.html#pr:one-point" data-reference-type="ref" data-reference="gt-pr:one-point">3.1.3</a> and <a href="20261215T020000--geometric-tensor-functionals__workbook.html#pr:ghz-value" data-reference-type="ref" data-reference="gt-pr:ghz-value">3.1.1</a>, <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, §4.2]</span>) <span class="math display">\[\lvert\operatorname{supp}t\rvert\le1\implies p(t)=0,\qquad
+  p(\mathrm{GHZ}_S(M))=W(S)\log\lvert M\rvert ,\]</span> where the <em>shared label</em> on <span class="math inline">\(S\)</span> is <span class="math inline">\(\mathrm{GHZ}_S(M):=\sum_{u\in M}\bigotimes_{z\in S}e_u
+\in\bigotimes_{z\in S}k^M\)</span> (Definition <a href="20261215T015000--tensors-over-a-set__workbook.html#def:directsum" data-reference-type="ref" data-reference="ts-def:directsum">2.1.6</a>). A <em>restriction</em> applies one linear map per point after padding (Definition <a href="20261215T015000--tensors-over-a-set__workbook.html#def:restriction" data-reference-type="ref" data-reference="ts-def:restriction">2.1.2</a>). Mutual restrictions preserve <span class="math inline">\(p\)</span>, so unused basis vectors may be dropped by inclusion and projection. At a point <span class="math inline">\(z\)</span> holding <span class="math inline">\(x\)</span>, a local map appends <span class="math inline">\(e_{x(\omega)}\)</span> to <span class="math inline">\(e_{\Phi_z(\omega)}\)</span> since <span class="math inline">\(\Phi_z(\omega)\)</span> determines <span class="math inline">\(x(\omega)\)</span>. Another erases the copy by sending each new basis vector to <span class="math inline">\(1\)</span>. Both maps act as the identity on <span class="math inline">\(V_z\)</span>.</p>
+<div id="pr:short" class="problem" data-tex-kind="problem" data-tex-number="60.1.3" data-progress-ids="[&quot;E3TP&quot;,&quot;20261220T060000--reading-a-finite-value__workbook.tex#pr:short&quot;]"><a class="stable-tag" href="tag/E3TP.html" title="Stable tag: cite as Tag E3TP">Tag E3TP</a>
+<p><strong>Problem 60.1.3</strong>. Show that <span class="math inline">\(T[x;(R_1)]\)</span> and <span class="math inline">\(T\)</span> with <span class="math inline">\(x\)</span> copied on <span class="math inline">\(R_1\)</span> are mutual restrictions, hence have equal values. Prove <span class="math display">\[B_p((R_1);M)=0,\qquad B_p((R_1,R_2);M)=W(R_1\cup R_2)\log\lvert M\rvert .\]</span></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261218T030000--radial-probes-and-copies-on-a-shell__workbook.html">Chapter 28</a>: <a href="20261218T030000--radial-probes-and-copies-on-a-shell__workbook.html#pr:back-shell">Problem 28.5.1</a></div><!-- used-in:end -->
+</div>
+<p>The width of a segment is its length and that of a triangle is half its perimeter (Problems <a href="20261215T015000--tensors-over-a-set__workbook.html#pr:width-segment" data-reference-type="ref" data-reference="ts-pr:width-segment">2.2.2</a> and <a href="20261215T015000--tensors-over-a-set__workbook.html#pr:width-perimeter" data-reference-type="ref" data-reference="ts-pr:width-perimeter">2.2.3</a>).</p>
+<div id="pr:two" class="problem" data-tex-kind="problem" data-tex-number="60.1.4" data-progress-ids="[&quot;E3TQ&quot;,&quot;20261220T060000--reading-a-finite-value__workbook.tex#pr:two&quot;]"><a class="stable-tag" href="tag/E3TQ.html" title="Stable tag: cite as Tag E3TQ">Tag E3TQ</a>
+<p><strong>Problem 60.1.4</strong>. Let <span class="math inline">\(x\)</span> be a fresh label ranging over <span class="math inline">\(M\)</span> at <span class="math inline">\(O\)</span> alone. Show that the two shares range independently and deduce <span class="math display">\[I_p(x;(R_1,R_2))=(\log\lvert M\rvert)\int\min(h_{R_1},h_{R_2})\,d\mu .\]</span> For <span class="math inline">\(M=\mathbb{Z}/2\)</span>, check the values of <span class="math inline">\(p(T_M)-p(T_{\{0\}})\)</span> for <span class="math inline">\(D&#39;=-D\)</span> and for <span class="math inline">\(D&#39;\)</span> perpendicular to <span class="math inline">\(D\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:back-read-intersection">Problem 60.3.2</a></div><!-- used-in:end -->
+</div>
+<h2 id="a-decomposition-already-held" data-workbook-navigation>A decomposition already held</h2>
+<p>We first show that the normalized increment vanishes if each summand of some decomposition of <span class="math inline">\(x\)</span> is held on its polytope. In <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, §5.1]</span> the geometric tensor functionals <span class="math inline">\(H,J\)</span> act on tensors over a number field <span class="math inline">\(K\)</span> and a residue field <span class="math inline">\(\mathbb{F}_q\)</span>, respectively. The arguments for <span class="math inline">\(H,J\)</span> in <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, §§6.1–6.2]</span> apply to every geometric <span class="math inline">\(p\)</span> since they use only the axioms of Definition <a href="20261215T020000--geometric-tensor-functionals__workbook.html#def:gtf" data-reference-type="ref" data-reference="gt-def:gtf">3.1.1</a> and their consequences. To insert copies inside a polytope holding a signal, we need the copy bound of Theorem <a href="20261220T030000--copying-a-common-label__workbook.html#thm:copy" data-reference-type="ref" data-reference="cl-thm:copy">57.4.1</a> <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Lemma 6.1]</span>.</p>
+<div id="lem:copy" class="lemma" data-tex-kind="lemma" data-tex-number="60.1.1"><a class="stable-tag" href="tag/E3TR.html" title="Stable tag: cite as Tag E3TR">Tag E3TR</a>
+<p><strong>Lemma 60.1.1</strong>. <em>Let <span class="math inline">\(p\)</span> be geometric over a field <span class="math inline">\(k\)</span>, <span class="math inline">\(T\)</span> a context over <span class="math inline">\(k\)</span> on <span class="math inline">\(E\)</span> with support <span class="math inline">\(F\)</span>, and <span class="math inline">\(\varnothing\ne S\subseteq S&#39;\)</span> finite sets of points. If <span class="math inline">\(x\colon E\to C\)</span> is held throughout <span class="math inline">\(S\)</span> and <span class="math inline">\(T&#39;\)</span> adds copies of <span class="math inline">\(x\)</span> to <span class="math inline">\(T\)</span> throughout <span class="math inline">\(S&#39;\)</span> with finite alphabet <span class="math inline">\(C\)</span>, then <span class="math display">\[0\le p(T&#39;)-p(T)\le (W(S&#39;)-W(S))\log\lvert C\rvert .\]</span></em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:back-read-comparison">Problem 60.3.1</a></div><!-- used-in:end -->
+</div>
+<p>Indeed, apply Theorem <a href="20261220T030000--copying-a-common-label__workbook.html#thm:copy" data-reference-type="ref" data-reference="cl-thm:copy">57.4.1</a> on <span class="math inline">\(F\cup S&#39;\)</span> after padding; erasing the copies gives the lower bound.</p>
+<p>If a polytope <span class="math inline">\(U\)</span> holds <span class="math inline">\(x\)</span>, adding finitely many points of <span class="math inline">\(U\)</span> to <span class="math inline">\(S:=\operatorname{vert}U\)</span> preserves the width. Thus by Lemma <a href="#lem:copy" data-reference-type="ref" data-reference="lem:copy">60.1.1</a> copying <span class="math inline">\(x\)</span> at those points preserves <span class="math inline">\(p\)</span>, even after a read, since the old indices remain.</p>
+<div id="pr:subtract" class="problem" data-tex-kind="problem" data-tex-number="60.1.5" data-progress-ids="[&quot;E3TS&quot;,&quot;20261220T060000--reading-a-finite-value__workbook.tex#pr:subtract&quot;]"><a class="stable-tag" href="tag/E3TS.html" title="Stable tag: cite as Tag E3TS">Tag E3TS</a>
+<p><strong>Problem 60.1.5</strong>. Suppose <span class="math inline">\(x=\sum_i v_i\)</span> with each signal <span class="math inline">\(v_i\colon E\to M\)</span> held on <span class="math inline">\(R_i\)</span>. Prove <span class="math inline">\(T[x;R]\cong T\otimes Z(R;M)\)</span> by local changes of basis and deduce <span class="math inline">\(I_p(x;R)=0\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261219T030000--a-digit-read-after-a-carry__workbook.html">Chapter 36</a>; <a href="20261220T080000--combining-reads-of-zero-increment__workbook.html">Chapter 62</a></div><!-- used-in:end -->
+</div>
+<p>For <span class="math inline">\(a\ge0\)</span> write <span class="math inline">\(aR:=(aR_i)_i\)</span>, with <span class="math inline">\(aR_i:=\{az:z\in R_i\}\)</span>, and <span class="math inline">\(I(a):=I_p(x;aR)\)</span>. Part V uses convexity of <span class="math inline">\(I\)</span> and <span class="math inline">\(I(0)=0\)</span> to deduce <span class="math inline">\(I(1)\ge I(\tau)/\tau\)</span> for <span class="math inline">\(0&lt;\tau\le1\)</span> <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, proof of Lemma 14.2]</span>. Here the same inequality gives nonnegativity once we know that <span class="math inline">\(I\)</span> vanishes near zero when <span class="math inline">\(x\)</span> is held on a polytope containing <span class="math inline">\(O\)</span> in its interior. For a nonzero tensor <span class="math inline">\(t\)</span> over <span class="math inline">\(k\)</span> with finite leg set and support <span class="math inline">\(A\)</span>, write <span class="math inline">\(p(t;\pi):=p(\pi_*t)\)</span> for placement by <span class="math inline">\(\pi\colon A\to\mathbb{R}^2\)</span> (Definitions <a href="20261215T015000--tensors-over-a-set__workbook.html#def:pushforward" data-reference-type="ref" data-reference="ts-def:pushforward">2.1.4</a>, <a href="20261215T015000--tensors-over-a-set__workbook.html#def:placed" data-reference-type="ref" data-reference="ts-def:placed">2.1.5</a>). We use joint convexity (Theorem <a href="20261220T020000--moving-all-the-legs-together__workbook.html#thm:joint" data-reference-type="ref" data-reference="ml-thm:joint">56.4.1</a>) to vary the scales of several reads and the movement bound (Problem <a href="20261215T020000--geometric-tensor-functionals__workbook.html#pr:movement" data-reference-type="ref" data-reference="gt-pr:movement">3.1.6</a>) to remove the hypothesis on <span class="math inline">\(x\)</span> <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Lemma 4.4 and (4.1)]</span>.</p>
+<div id="lem:move" class="lemma" data-tex-kind="lemma" data-tex-number="60.1.2"><a class="stable-tag" href="tag/E3TT.html" title="Stable tag: cite as Tag E3TT">Tag E3TT</a>
+<p><strong>Lemma 60.1.2</strong>. <em>For such <span class="math inline">\(t\)</span> with leg dimensions <span class="math inline">\(r_i\)</span>, placements <span class="math inline">\(\pi,\rho\)</span> and <span class="math inline">\(0\le b\le1\)</span>, <span class="math display">\[\begin{aligned}
+      p(t;(1-b)\pi+b\rho)&amp;\le(1-b)p(t;\pi)+b\,p(t;\rho),\\
+      \lvert p(t;\pi)-p(t;\rho)\rvert
+                         &amp;\le\sum_{i\in A}\lvert\pi(i)-\rho(i)\rvert\log r_i .
+    \end{aligned}\]</span></em></p>
+</div>
+<div id="pr:scale" class="problem" data-tex-kind="problem" data-tex-number="60.1.6" data-progress-ids="[&quot;E3TU&quot;,&quot;20261220T060000--reading-a-finite-value__workbook.tex#pr:scale&quot;]"><a class="stable-tag" href="tag/E3TU.html" title="Stable tag: cite as Tag E3TU">Tag E3TU</a>
+<p><strong>Problem 60.1.6</strong>. Prove <span class="math inline">\(B_p(aR;M)=aB_p(R;M)\)</span>. For the <span class="math inline">\(n\)</span> reads of Definition <a href="#def:read" data-reference-type="ref" data-reference="def:read">60.1.3</a> on <span class="math inline">\(a_j R^{(j)}\)</span>, give a single tensor <span class="math inline">\(t\)</span> and a placement <span class="math inline">\(\pi\)</span> affine in the scales such that <span class="math inline">\(p(t;\pi)=p(T_n)\)</span> even when some scales vanish. Prove that the joint normalized increment is convex in <span class="math inline">\((a_1,\ldots,a_n)\in[0,\infty)^n\)</span>.</p>
+</div>
+<div id="pr:near" class="problem" data-tex-kind="problem" data-tex-number="60.1.7" data-progress-ids="[&quot;E3TV&quot;,&quot;20261220T060000--reading-a-finite-value__workbook.tex#pr:near&quot;]"><a class="stable-tag" href="tag/E3TV.html" title="Stable tag: cite as Tag E3TV">Tag E3TV</a>
+<p><strong>Problem 60.1.7</strong>. Suppose a polytope containing <span class="math inline">\(O\)</span> in its interior holds <span class="math inline">\(x\)</span>. Prove that <span class="math inline">\(I_p(x;aR)=0\)</span> for all sufficiently small <span class="math inline">\(a\ge0\)</span> and deduce <span class="math inline">\(I_p(x;R)\ge0\)</span>.</p>
+</div>
+<div id="pr:square" class="problem" data-tex-kind="problem" data-tex-number="60.1.8" data-progress-ids="[&quot;E3TW&quot;,&quot;20261220T060000--reading-a-finite-value__workbook.tex#pr:square&quot;]"><a class="stable-tag" href="tag/E3TW.html" title="Stable tag: cite as Tag E3TW">Tag E3TW</a>
+<p><strong>Problem 60.1.8</strong>. For <span class="math inline">\(\varepsilon&gt;0\)</span> write <span class="math inline">\(T_{\varepsilon}\)</span> for <span class="math inline">\(T\)</span> with copies of <span class="math inline">\(x\)</span> at the four vertices of <span class="math inline">\([-\varepsilon,\varepsilon]^2\)</span>. Show that <span class="math inline">\(p(T_{\varepsilon})\)</span> and <span class="math inline">\(p(T_{\varepsilon}[x;R])\)</span> converge respectively to <span class="math inline">\(p(T)\)</span> and <span class="math inline">\(p(T[x;R])\)</span> as <span class="math inline">\(\varepsilon\downarrow0\)</span>. Deduce <span class="math inline">\(I_p(x;R)\ge0\)</span> in every context.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:back-read-comparison">Problem 60.3.1</a></div><!-- used-in:end -->
+</div>
+<div id="pr:nested" class="problem" data-tex-kind="problem" data-tex-number="60.1.9" data-progress-ids="[&quot;E3TX&quot;,&quot;20261220T060000--reading-a-finite-value__workbook.tex#pr:nested&quot;]"><a class="stable-tag" href="tag/E3TX.html" title="Stable tag: cite as Tag E3TX">Tag E3TX</a>
+<p><strong>Problem 60.1.9</strong>. For lists <span class="math inline">\(R,R&#39;\)</span> of equal length with <span class="math inline">\(R_i\subseteq R&#39;_i\)</span> for all <span class="math inline">\(i\)</span>, compare the successive normalized increments for reading <span class="math inline">\(x\)</span> on <span class="math inline">\(R&#39;\)</span> then <span class="math inline">\(R\)</span> and on <span class="math inline">\(R\)</span> then <span class="math inline">\(R&#39;\)</span>. Show that <span class="math inline">\(I_p^{T[x;R&#39;]}(x;R)=0\)</span> and deduce <span class="math inline">\(I_p(x;R)\le I_p(x;R&#39;)\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261220T070000--the-zero-sum-tensor__workbook.html">Chapter 61</a></div><!-- used-in:end -->
+</div>
+<h1 id="sec:profiles">§60.2. Comparing two profiles <a class="stable-tag" href="tag/E3TY.html" title="Stable tag: cite as Tag E3TY">Tag E3TY</a></h1>
+<p>In Part V comparison with the zero profile bounds the normalized increment for reading a residue on a list representing <span class="math inline">\(f\)</span> by <span class="math inline">\((\log\lvert M\rvert)\int f\,d\mu\)</span> <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, proof of Proposition 14.3, p. 91]</span>. For fixed <span class="math inline">\(T,p,M,x\)</span>, how much can this increment increase from a list representing <span class="math inline">\(f\)</span> to one representing <span class="math inline">\(g\)</span>? To subtract the change in baseline we use the following formula <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Theorem 6.3(2), (6.2)]</span>. Its proof in Theorem <a href="20261220T070000--the-zero-sum-tensor__workbook.html#thm:baseline" data-reference-type="ref" data-reference="zs-thm:baseline">61.5.1</a> needs only the comparison of Problem <a href="#pr:nested" data-reference-type="ref" data-reference="pr:nested">60.1.9</a> from this chapter.</p>
+<div id="thm:baseline" class="theorem" data-tex-kind="theorem" data-tex-number="60.2.1"><a class="stable-tag" href="tag/E3TZ.html" title="Stable tag: cite as Tag E3TZ">Tag E3TZ</a>
+<p><strong>Theorem 60.2.1</strong> (Baseline). <em>For every field <span class="math inline">\(k\)</span>, geometric tensor functional <span class="math inline">\(p\)</span> over <span class="math inline">\(k\)</span>, finite abelian group <span class="math inline">\(M\)</span> and nonempty finite list <span class="math inline">\(R\)</span> of polytopes containing <span class="math inline">\(O\)</span>, <span class="math display">\[B_p(R;M)=(\log\lvert M\rvert)
+    \int\Bigl(\sum_i h_{R_i}-f_R\Bigr)\,d\mu .\]</span></em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:back-read-comparison">Problem 60.3.1</a></div><!-- used-in:end -->
+</div>
+<div id="pr:split" class="problem" data-tex-kind="problem" data-tex-number="60.2.1" data-progress-ids="[&quot;E3U2&quot;,&quot;20261220T060000--reading-a-finite-value__workbook.tex#pr:split&quot;]"><a class="stable-tag" href="tag/E3U2.html" title="Stable tag: cite as Tag E3U2">Tag E3U2</a>
+<p><strong>Problem 60.2.1</strong>. Show that duplicating an entry <span class="math inline">\(U\)</span> of <span class="math inline">\(R\)</span> adds <span class="math inline">\(W(U)\log\lvert M\rvert\)</span> to both the value after the read and the baseline, preserving the normalized increment.</p>
+</div>
+<p>To compare lists <span class="math inline">\(R,R&#39;\)</span> of lengths <span class="math inline">\(\ell,\ell&#39;\)</span> representing <span class="math inline">\(f,g\)</span>, repeat entries as in Problem <a href="#pr:split" data-reference-type="ref" data-reference="pr:split">60.2.1</a> to give both lists length <span class="math inline">\(\ell\ell&#39;\)</span>. Write <span class="math inline">\(\widetilde{R}_{ij}:=R_i\)</span>, <span class="math inline">\(\widetilde{R}&#39;_{ij}:=R&#39;_j\)</span> for <span class="math inline">\(1\le i\le\ell\)</span>, <span class="math inline">\(1\le j\le\ell&#39;\)</span>. For polytopes <span class="math inline">\(U,V\)</span> write <span class="math inline">\(U\vee V:=\operatorname{conv}(U\cup V)\)</span>.</p>
+<div id="pr:hulls" class="problem" data-tex-kind="problem" data-tex-number="60.2.2" data-progress-ids="[&quot;E3U3&quot;,&quot;20261220T060000--reading-a-finite-value__workbook.tex#pr:hulls&quot;]"><a class="stable-tag" href="tag/E3U3.html" title="Stable tag: cite as Tag E3U3">Tag E3U3</a>
+<p><strong>Problem 60.2.2</strong>. Write <span class="math inline">\(L\)</span> for the list with entries <span class="math inline">\(L_{ij}:=R_i\vee R&#39;_j\)</span>. Prove that <span class="math inline">\(f_L=\max(f,g)\)</span>. Deduce <span class="math inline">\(I_p(x;R&#39;)\le I_p(x;L)\)</span> by comparing <span class="math inline">\(\widetilde{R}&#39;\)</span> with <span class="math inline">\(L\)</span>.</p>
+</div>
+<div id="pr:raw" class="problem" data-tex-kind="problem" data-tex-number="60.2.3" data-progress-ids="[&quot;E3U4&quot;,&quot;20261220T060000--reading-a-finite-value__workbook.tex#pr:raw&quot;]"><a class="stable-tag" href="tag/E3U4.html" title="Stable tag: cite as Tag E3U4">Tag E3U4</a>
+<p><strong>Problem 60.2.3</strong>. In <span class="math inline">\(T[x;\widetilde{R}]\)</span>, copy each share <span class="math inline">\(u_{ij}\)</span> also on <span class="math inline">\(L_{ij}\)</span>. Show that erasing the original copies on the <span class="math inline">\(R_i\)</span> preserves <span class="math inline">\(p\)</span>. Prove the bound before subtraction <span class="math display">\[p(T[x;L])-p(T[x;\widetilde{R}])
+    \le (\log\lvert M\rvert)\sum_{i,j}\bigl(W(L_{ij})-W(R_i)\bigr).\]</span></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:compare">Problem 60.2.4</a></div><!-- used-in:end -->
+</div>
+<div id="pr:compare" class="problem" data-tex-kind="problem" data-tex-number="60.2.4" data-progress-ids="[&quot;E3U5&quot;,&quot;20261220T060000--reading-a-finite-value__workbook.tex#pr:compare&quot;]"><a class="stable-tag" href="tag/E3U5.html" title="Stable tag: cite as Tag E3U5">Tag E3U5</a>
+<p><strong>Problem 60.2.4</strong>. Subtract <span class="math inline">\(B_p(L;M)-B_p(\widetilde{R};M)\)</span> from both sides of the bound in Problem <a href="#pr:raw" data-reference-type="ref" data-reference="pr:raw">60.2.3</a> and deduce <span class="math display">\[I_p(x;R&#39;)-I_p(x;R)\le
+    (\log\lvert M\rvert)\int(g-f)_+\,d\mu .\]</span> Deduce that <span class="math inline">\(I_p(x;R)\)</span> depends only on the profile, is nondecreasing in it and vanishes at zero. Show that replacing any one list by another representing the same profile preserves the joint normalized increment.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261218T030000--radial-probes-and-copies-on-a-shell__workbook.html">Chapter 28</a>; <a href="20261219T080000--the-increment-of-the-leading-coefficient__workbook.html">Chapter 41</a></div><!-- used-in:end -->
+</div>
+<p>For <span class="math inline">\(a\ge0\)</span>, <span class="math inline">\(h_{aU}(P)=\max_{z\in U}a(z\cdot P)=a h_U(P)\)</span>, so <span class="math inline">\(f_{aR}=af_R\)</span>. Using these representatives at all scales, Problems <a href="#pr:represent" data-reference-type="ref" data-reference="pr:represent">60.1.2</a> and <a href="#pr:subtract" data-reference-type="ref" data-reference="pr:subtract">60.1.5</a>–<a href="#pr:compare" data-reference-type="ref" data-reference="pr:compare">60.2.4</a> give the finite read theorem <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Theorem 6.3(1), (3), (4)]</span>.</p>
+<div id="thm:read" class="theorem" data-tex-kind="theorem" data-tex-number="60.2.2"><a class="stable-tag" href="tag/E3U6.html" title="Stable tag: cite as Tag E3U6">Tag E3U6</a>
+<p><strong>Theorem 60.2.2</strong> (Finite reads). <em>Let <span class="math inline">\(T\)</span> be a context on <span class="math inline">\(E\)</span> over a field <span class="math inline">\(k\)</span> (Definition <a href="#def:context" data-reference-type="ref" data-reference="def:context">60.1.2</a>), <span class="math inline">\(p\)</span> geometric over <span class="math inline">\(k\)</span>, <span class="math inline">\(M\)</span> a finite abelian group and <span class="math inline">\(x\colon E\to M\)</span> a signal. For these data <span class="math inline">\(I_p(x;R)\)</span> depends on the list <span class="math inline">\(R\)</span> only through <span class="math inline">\(f_R\)</span>. Write <span class="math inline">\(I_p(x;f)\)</span> for this increment when <span class="math inline">\(f_R=f\)</span>. It is nonnegative, nondecreasing in <span class="math inline">\(f\)</span>, and for all profiles <span class="math inline">\(f,g\)</span> <span class="math display">\[I_p(x;0)=0,\qquad
+    I_p(x;g)-I_p(x;f)\le(\log\lvert M\rvert)\int(g-f)_+\,d\mu .\]</span> For <span class="math inline">\(n\ge1\)</span> signals <span class="math inline">\(x_j\colon E\to M_j\)</span> in finite abelian groups and <span class="math inline">\(n\)</span> profiles <span class="math inline">\(f_j\)</span>, the joint normalized increment at <span class="math inline">\(a_j f_j\)</span> is independent of the representations and convex in <span class="math inline">\((a_j)_{j=1}^n\in[0,\infty)^n\)</span>.</em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:back-read-comparison">Problem 60.3.1</a>; <a href="20261218T030000--radial-probes-and-copies-on-a-shell__workbook.html">Chapter 28</a>; <a href="20261218T040000--realizing-a-depth-derivation__workbook.html">Chapter 29</a>: <a href="20261218T040000--realizing-a-depth-derivation__workbook.html#lem:baseline">Lemma 29.3.1</a>, <a href="20261218T040000--realizing-a-depth-derivation__workbook.html#pr:back-probe-orders">Problem 29.5.1</a>; <a href="20261219T010000--sharing-a-difference__workbook.html">Chapter 34</a> <details><summary>and 8 more</summary><div><a href="20261219T020000--three-choices-of-precision__workbook.html">Chapter 35</a>; <a href="20261219T030000--a-digit-read-after-a-carry__workbook.html">Chapter 36</a>; <a href="20261219T040000--a-product-with-prescribed-directions__workbook.html">Chapter 37</a>; <a href="20261219T060000--splitting-an-integer-by-direction__workbook.html">Chapter 39</a>: <a href="20261219T060000--splitting-an-integer-by-direction__workbook.html#pr:back-fan">Problem 39.5.1</a>; <a href="20261219T080000--the-increment-of-the-leading-coefficient__workbook.html">Chapter 41</a>; <a href="20261219T150000--raising-the-multiplicity-of-a-high-digit__workbook.html">Chapter 48</a>; <a href="20261220T080000--combining-reads-of-zero-increment__workbook.html">Chapter 62</a></div></details></div><!-- used-in:end -->
+</div>
+<h2 id="an-independent-factor" data-workbook-navigation>An independent factor</h2>
+<p>To measure the contribution of a fresh label, Part V uses the baseline formula with the negative of the label as an extra share in a zero-sum tuple <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, proof of Proposition 14.3, p. 92]</span>.</p>
+<div id="pr:fresh" class="problem" data-tex-kind="problem" data-tex-number="60.2.5" data-progress-ids="[&quot;E3U7&quot;,&quot;20261220T060000--reading-a-finite-value__workbook.tex#pr:fresh&quot;]"><a class="stable-tag" href="tag/E3U7.html" title="Stable tag: cite as Tag E3U7">Tag E3U7</a>
+<p><strong>Problem 60.2.5</strong>. Let <span class="math inline">\(x\)</span> be a fresh label ranging over <span class="math inline">\(M\)</span> at <span class="math inline">\(O\)</span>, copied on a polytope <span class="math inline">\(U\ni O\)</span> and nowhere else. No other factor depends on <span class="math inline">\(x\)</span>. Show that in the fresh factor alone the pairs <span class="math inline">\((x,u)\)</span> for the read on <span class="math inline">\(R\)</span> give each zero-sum tuple <span class="math inline">\((u_1,\dots,u_{\ell},-x)\)</span> exactly once. Deduce <span class="math display">\[I_p(x;R)=B_p((R_1,\dots,R_{\ell},U);M)
+    -B_p(R;M)-W(U)\log\lvert M\rvert .\]</span></p>
+</div>
+<p>For <span class="math inline">\(f:=f_R\)</span>, substituting Theorem <a href="#thm:baseline" data-reference-type="ref" data-reference="thm:baseline">60.2.1</a> in Problem <a href="#pr:fresh" data-reference-type="ref" data-reference="pr:fresh">60.2.5</a> and factoring out <span class="math inline">\(\log\lvert M\rvert\)</span> leaves <span class="math inline">\(f-\min(f,h_U)\)</span> under the integral <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Corollary 6.4]</span>.</p>
+<div id="cor:fresh" class="corollary" data-tex-kind="corollary" data-tex-number="60.2.3">
+<p><strong>Corollary 60.2.3</strong>. <em>For <span class="math inline">\(x,U\)</span> as in Problem <a href="#pr:fresh" data-reference-type="ref" data-reference="pr:fresh">60.2.5</a> and every profile <span class="math inline">\(f\)</span>, <span class="math display">\[I_p(x;f)=(\log\lvert M\rvert)\int(f-h_U)_+\,d\mu .\]</span> For a fresh label at <span class="math inline">\(O\)</span> alone, <span class="math inline">\(I_p(x;f)=(\log\lvert M\rvert)\int f\,d\mu\)</span> since the copy on <span class="math inline">\(\{O\}\)</span> is redundant.</em></p>
+</div>
+<div class="leanremark">
+<p><em>In the Lean formalization 1</em>. In <span class="citation" data-cites="OL">[<a href="#ref-OL">OL</a>]</span>, <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Read/Representation.lean#L131"><code>Profile.exists_mask</code></a> gives finite sets whose convex hulls with <span class="math inline">\(O\)</span> represent the profile. The theorem <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Read/CostBounds.lean#L94"><code>finiteRead</code></a> proves <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Read/FiniteRead.lean#L23"><code>FiniteRead</code></a>, including single-scale convexity for centered label tensors with unit coefficients. Problem <a href="#pr:scale" data-reference-type="ref" data-reference="pr:scale">60.1.6</a> uses joint placement convexity for several scales and arbitrary extra factors.</p>
+</div>
+<h1 id="sec:back">§60.3. Looking back <a class="stable-tag" href="tag/E3U8.html" title="Stable tag: cite as Tag E3U8">Tag E3U8</a></h1>
+<p>Recall the read (Definition <a href="#def:read" data-reference-type="ref" data-reference="def:read">60.1.3</a>), comparison (Theorem <a href="#thm:read" data-reference-type="ref" data-reference="thm:read">60.2.2</a>) and fresh label formula (Corollary <a href="#cor:fresh" data-reference-type="ref" data-reference="cor:fresh">60.2.3</a>). Attempt these problems without consulting the chapter.</p>
+<div id="pr:back-read-comparison" class="problem" data-tex-kind="problem" data-tex-number="60.3.1" data-progress-ids="[&quot;E3U9&quot;,&quot;20261220T060000--reading-a-finite-value__workbook.tex#pr:back-read-comparison&quot;]" data-progress-review=""><a class="stable-tag" href="tag/E3U9.html" title="Stable tag: cite as Tag E3U9">Tag E3U9</a>
+<p><strong>Problem 60.3.1</strong>. <em>Reconstruct.</em> From nonnegativity in every context (Problem <a href="#pr:square" data-reference-type="ref" data-reference="pr:square">60.1.8</a>), the copy bound (Lemma <a href="#lem:copy" data-reference-type="ref" data-reference="lem:copy">60.1.1</a>) and the baseline formula (Theorem <a href="#thm:baseline" data-reference-type="ref" data-reference="thm:baseline">60.2.1</a>), recover the one-sided bound of Theorem <a href="#thm:read" data-reference-type="ref" data-reference="thm:read">60.2.2</a>. Which inequality follows by reversing the order of the two reads, and why does only <span class="math inline">\((g-f)_+\)</span> remain in the integral?</p>
+</div>
+<div id="pr:back-read-intersection" class="problem" data-tex-kind="problem" data-tex-number="60.3.2" data-progress-ids="[&quot;E3UA&quot;,&quot;20261220T060000--reading-a-finite-value__workbook.tex#pr:back-read-intersection&quot;]" data-progress-review=""><a class="stable-tag" href="tag/E3UA.html" title="Stable tag: cite as Tag E3UA">Tag E3UA</a>
+<p><strong>Problem 60.3.2</strong>. <em>Vary it.</em> For Example <a href="#eg:axes" data-reference-type="ref" data-reference="eg:axes">60.1.1</a> and a fresh label at <span class="math inline">\(O\)</span> with <span class="math inline">\(\lvert M\rvert&gt;1\)</span>, why does substituting the support function of the intersection for the minimum in the two-share integral (Problem <a href="#pr:two" data-reference-type="ref" data-reference="pr:two">60.1.4</a>) give zero instead of a positive increment?</p>
+</div>
+<h1 class="unnumbered" id="hints" data-workbook-navigation>Hints</h1>
+<h2 class="unnumbered" id="seclists">§<a href="#sec:lists" data-reference-type="ref" data-reference="sec:lists">60.1</a></h2>
+<dl>
+<dt><a href="#pr:clip" data-reference-type="ref" data-reference="pr:clip">60.1.1</a></dt>
+<dd>
+<p>Split a segment at sector boundaries. Compare with <span class="math inline">\(a_+v+b_+w\)</span>.</p>
+</dd>
+<dt><a href="#pr:represent" data-reference-type="ref" data-reference="pr:represent">60.1.2</a></dt>
+<dd>
+<p>To combine the two positive parts, use <span class="math inline">\(\max_i A_i+\max_j B_j=\max_{i,j}(A_i+B_j)\)</span>.</p>
+</dd>
+<dt><a href="#pr:short" data-reference-type="ref" data-reference="pr:short">60.1.3</a></dt>
+<dd>
+<p>Negation on the second alphabet.</p>
+</dd>
+<dt><a href="#pr:two" data-reference-type="ref" data-reference="pr:two">60.1.4</a></dt>
+<dd>
+<p>Two shared labels and a redundant central index.</p>
+</dd>
+<dt><a href="#pr:subtract" data-reference-type="ref" data-reference="pr:subtract">60.1.5</a></dt>
+<dd>
+<p>Translation by the locally determined summand.</p>
+</dd>
+<dt><a href="#pr:scale" data-reference-type="ref" data-reference="pr:scale">60.1.6</a></dt>
+<dd>
+<p>Keep a separate leg for each original vertex copy.</p>
+</dd>
+<dt><a href="#pr:near" data-reference-type="ref" data-reference="pr:near">60.1.7</a></dt>
+<dd>
+<p>Insert copies of <span class="math inline">\(x\)</span> at the vertices of <span class="math inline">\(aR_1\)</span> first. Use <span class="math inline">\(x=x+0+\cdots+0\)</span> to show vanishing near zero, then convexity to bound the increment at scale one.</p>
+</dd>
+<dt><a href="#pr:square" data-reference-type="ref" data-reference="pr:square">60.1.8</a></dt>
+<dd>
+<p>Move the four copies to <span class="math inline">\(O\)</span>.</p>
+</dd>
+<dt><a href="#pr:nested" data-reference-type="ref" data-reference="pr:nested">60.1.9</a></dt>
+<dd>
+<p>Decompose <span class="math inline">\(x\)</span> into the shares of the larger read and compare the two sums of increments.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secprofiles">§<a href="#sec:profiles" data-reference-type="ref" data-reference="sec:profiles">60.2</a></h2>
+<dl>
+<dt><a href="#pr:split" data-reference-type="ref" data-reference="pr:split">60.2.1</a></dt>
+<dd>
+<p>The sum and the first share as new coordinates.</p>
+</dd>
+<dt><a href="#pr:hulls" data-reference-type="ref" data-reference="pr:hulls">60.2.2</a></dt>
+<dd>
+<p>Choose minimizing indices separately at each <span class="math inline">\(P\)</span>.</p>
+</dd>
+<dt><a href="#pr:raw" data-reference-type="ref" data-reference="pr:raw">60.2.3</a></dt>
+<dd>
+<p>Compare each vertex set with the union of the two vertex sets by the copy bound.</p>
+</dd>
+<dt><a href="#pr:compare" data-reference-type="ref" data-reference="pr:compare">60.2.4</a></dt>
+<dd>
+<p>Cancel widths. Represent zero by one entry. Make the other reads first.</p>
+</dd>
+<dt><a href="#pr:fresh" data-reference-type="ref" data-reference="pr:fresh">60.2.5</a></dt>
+<dd>
+<p>Recover <span class="math inline">\(x\)</span> from the last coordinate <span class="math inline">\(-x\)</span>.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secback">§<a href="#sec:back" data-reference-type="ref" data-reference="sec:back">60.3</a></h2>
+<dl>
+<dt><a href="#pr:back-read-comparison" data-reference-type="ref" data-reference="pr:back-read-comparison">60.3.1</a></dt>
+<dd>
+<p>Compare both orders, repeat entries, take pairwise hulls.</p>
+</dd>
+<dt><a href="#pr:back-read-intersection" data-reference-type="ref" data-reference="pr:back-read-intersection">60.3.2</a></dt>
+<dd>
+<p>Find the intersection, then test the minimum inside the first quadrant.</p>
+</dd>
+</dl>
+<h1 class="unnumbered" id="references" data-workbook-navigation>References</h1>
+<div class="thebibliography">
+<div class="bib-entry" id="ref-ERH">
+<p><span class="bib-label">[ERH]</span> OpenAI, <em>The extended Riemann hypothesis for Dedekind zeta functions</em>, preprint, 11 December 2026, <a href="https://github.com/openai/math" class="uri">https://github.com/openai/math</a>, commit <code>0a7d702</code>.</p>
+</div>
+<div class="bib-entry" id="ref-OL">
+<p><span class="bib-label">[OL]</span> OpenAI, Lean formalization accompanying [ERH], <a href="https://github.com/openai/math/tree/0a7d702/lean" class="uri">https://github.com/openai/math/tree/0a7d702/lean</a>.</p>
+</div>
+</div>
+<script>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+document.querySelectorAll(".proof > p:first-child > .toggle-proof").forEach(function(caption) {
+  function flip(e) {
+    if (e.target.closest("a")) return;  // a link in the caption is only a link
+    if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault();
+    const folded = caption.closest(".proof").classList.toggle("folded");
+    caption.setAttribute("aria-expanded", String(!folded));
+  }
+  caption.addEventListener("click", flip);
+  caption.addEventListener("keydown", flip);
+});
+</script>
+<script>
+const toggleAll = document.querySelector("#toggle-all-proofs");
+if (toggleAll) toggleAll.addEventListener("click", function(e) {
+  e.preventDefault();
+  const captions = document.querySelectorAll(".proof > p:first-child > .toggle-proof");
+  const fold = [...captions].some(function(c) { return !c.closest(".proof").classList.contains("folded"); });
+  captions.forEach(function(c) {
+    c.closest(".proof").classList.toggle("folded", fold);
+    c.setAttribute("aria-expanded", String(!fold));
+  });
+});
+</script>
+
+</body>
+</html>

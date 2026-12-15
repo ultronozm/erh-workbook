@@ -1,0 +1,475 @@
+\newcommand{\leansrc}[3]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1\#L#2}{#3}}
+\newcommand{\leanfile}[2]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}}
+\newcommand{\polylog}{\operatorname{polylog}}
+\newcommand{\hi}{H_{\mathrm{hi}}}
+\newcommand{\lo}{H_{\mathrm{lo}}}
+\newcommand{\cut}{P_{\mathrm{cut}}}
+\title{Checking and evaluating the tables}
+
+\paragraph{Prerequisites.}
+Lanes, plans, expansion and reports (Definitions~\ref{b03-def:lanes}
+and~\ref{b04-def:plan}, Theorems~\ref{b42-thm:rounds}
+and~\ref{b43-thm:reports}).  As \(h\) grows, fix the expansion rules,
+table algorithm, positive integers \(\gamma_H,\gamma_P\) and precision
+and capacity requirements.  A basic bound is \(O(h^C)\) with \(C\)
+independent of these integers and requirements (Definition~\ref{b03-def:basic}).
+
+\section{Verifying the reports}\label{sec:target}
+
+Theorem~\ref{b45-thm:realize} uses the costs per position to set
+task caps and counts accepting paths.  Can the tasks check the
+reports and evaluate the final product without guessing bits
+already summed out?
+
+Use Section~\ref{b29-sec:target} with \eqref{b29-eq:size} and
+\eqref{b29-eq:range}.  For the expansion in Theorem~\ref{b42-thm:rounds},
+the public checks issue plans from reported totals before the tasks
+guess a history \(\psi\) (Definition~\ref{b42-def:history}).
+The target at pins \(\xi\) and final strings \(\eta\) is the
+product \(A_{\psi}(\xi,\eta)\) of Definition~\ref{b42-def:term}.
+
+\begin{definition}\label{def:pass}
+  To \emph{send} a string is to share a proposed message
+  (Definition~\ref{b04-def:message}) and require the sender to compare
+  it bitwise with its result.  In a \emph{pass} one task per
+  participating base processes its lanes in order, allowing indexed reads.
+\end{definition}
+
+\begin{example}\label{eg:copy}
+  Send \(101\) with three length bits and five data bits,
+  padding on the right with zeros.  Of \(256\) proposals only
+  \(011\,10100\) passes even if the receiver ignores padding.
+  Four such slots take \(32\) bits.
+\end{example}
+
+We prove the local construction of \cite[\S10.6, pp.~48--49]{Tensor}.
+\begin{lemma}\label{lem:tasks}
+  Under the hypotheses of Theorems~\ref{b42-thm:rounds}
+  and~\ref{b43-thm:reports}, one program on \(O(\lg h)\)-bit words
+  and a common dictionary (Definition~\ref{b04-def:dictionary})
+  suffice.  Use boundedly many passes per step, with basic
+  header length and basic counts of whole intervals and ports.
+  With \(P_{\mathrm{ins}}\) instruction pairs, store the header
+  then whole inputs in plan order from cell \(2P_{\mathrm{ins}}\),
+  one bit per cell, without output requests.
+
+  Before imposing caps, guess only canonical histogram and level
+  words, each once.  Check loads, all trials, histograms, energies,
+  correction and exponent totals, then final widths and padding.
+  Check every proposed transfer in full at its source, including padding
+  to prescribed capacities independent of contents.  Reject any
+  failure.  Simultaneous acceptance verifies the reports and
+  decisions already issued.
+
+  On correct data query once per final position, rejecting zeros
+  and otherwise emitting the product per base.  Verification tasks
+  accept with sign \(+1\).  Problems~\ref{pr:trials}, \ref{pr:cost}
+  and~\ref{pr:work} give the costs.
+\end{lemma}
+
+\section{Describing a table}\label{sec:tree}
+
+To fit the query in the allotted space we specify the operations
+that produce a table.  How many bits does their description take?
+
+In the prepared network (Definition~\ref{b41-def:prepared}) each
+position starts with a product of \(w_*\) tables.  Active fields
+are summed on arcs and padded cuts are held for the final sum
+(Definitions~\ref{b40-def:field} and~\ref{b40-def:pad}).
+For indexing examples alone use any power-of-two lane counts,
+compatible groups and sufficient padding.
+
+\begin{example}\label{eg:bottom}
+  For the grouping alone take eight lanes and \(w_*=4\).
+  With \(c_e=101\) the four lanes \(000,001,010,011\) go
+  to \(101,100,111,110\) in order.  The source field \(1011\)
+  thus appears as \(0111\) in increasing target order.
+\end{example}
+
+At each occurrence (Definition~\ref{b38-def:occurrence}) the ordered
+widths select a template and copy count by Lemma~\ref{b38-lem:sub}.
+The histogram (Definition~\ref{b38-def:hist}) determines widths and
+increments.  Each supply begins with the codewords in copy order
+(Definition~\ref{b38-def:codeword}).  The tests in \eqref{b38-eq:identity}
+are part of the local sums, before taking the digit of
+Definition~\ref{b42-def:history}.
+
+By Problem~\ref{b42-pr:lists} the operations can be specified in
+\(\polylog h\) time without evaluating the tables.
+Theorem~\ref{b41-thm:rounds}(ii) bounds the load by \(h^{.252}\)
+and the node count of Definition~\ref{b41-def:nodes} by \(h^{.002}\)
+along histories passing the tests.  Reject invalid counts, lengths
+and addresses before use.
+
+\begin{example}\label{eg:counts}
+  For the counters take terms of exponents \(0,4,-5\), the
+  last two high and low corrections respectively.  At \(m_0=2\)
+  both orders \(2231,1223\) give histogram \((1,2,1)\),
+  weighted counts \(4,2\) and \(\Delta_o=3\).
+\end{example}
+
+\begin{example}\label{eg:record}
+  To illustrate a table record, take the ordinary choices of Example~\ref{b42-eg:level} for the
+  two tables \(A,B\) of Example~\ref{b42-eg:row}.  Write \(x\) for
+  the pin.  The leaves are \(A(x,u),B(v)\) with separate two-bit
+  ends \(u,v\) in source order.  The root sums over \(u,v\) and
+  an eight-bit supply \(s\), then takes level one.  Writing each
+  segment as (offset from zero, length), the codewords occupy \((0,3),(3,3)\) of \(s\).
+  Both must be \(000\).  Copies zero and one compare \((0,1),(1,1)\)
+  of each end respectively with \((6,1),(7,1)\) of \(s\).
+  Thus the root takes the signed digit of
+  \[
+    \sum_{u,v,s}A(x,u)B(v)\mathbf{1}_{s=000\,000\,u}\mathbf{1}_{v=u}.
+  \]
+
+  For this tree alone reserve a leading bit \(1\) for the indicated
+  operations, widths, maps and offsets.  Encode \(0,1,-1\) by
+  \(00,01,10\), respectively.  At \(x=1\) the key, in order of
+  tree code, two leaf tables, five two-bit counts, two-bit level
+  and pin, is
+  \[
+    1\quad 01010100\,10001000\quad 01010101\quad
+    10\,00\,00\,00\,00\quad 01\quad 1 .
+  \]
+  It has \(1+16+8+10+2+1=38\) bits.  The sum is \(-2\), so the
+  answer is \(-1\).
+\end{example}
+
+We adapt the interval construction in the proof of
+\cite[Lemma~13.3, p.~69]{Euclidean} to the digit choices.
+
+\begin{definition}\label{def:record}
+  A \emph{table record} is a finite ordered rooted tree of
+  operations with ordered argument lists and widths, satisfying
+  the following conditions.
+  \begin{enumerate}
+  \item[(i)] Leaves specify original groups and displacements,
+    scalar ones or indicators of equality or bit rearrangement.
+    Internal nodes specify regrouping or substitution as above.
+    Substitution nodes list template, site and histogram for
+    each assigned map and one digit level after the local sum.
+    Header indices name base records and coordinate maps.
+  \item[(ii)] A \emph{segment} is the substring at offset \(a\)
+    of length \(b\) in a named field of width \(w\),
+    \(0\le a\le a+b\le w\).  Name each child and field,
+    fill every input slot by ordered segments, identify only
+    strings of equal width and give one range per independent summed string.
+    Inherit pins and cuts in child order, grouping \(w_*\) copies
+    of a pin at a leaf.  A cut records true width \(w\) and
+    requires zeros out to the length \(\cut\) of Problem~\ref{b41-pr:cuts}.
+  \end{enumerate}
+\end{definition}
+
+\begin{example}\label{eg:split}
+  Join \(101\) and \(01\) from consecutive source lanes and split
+  after two bits.
+  The outputs are \(10,101\).  The second uses segments
+  \((2,1)\) of the first input and \((0,2)\) of the second.
+  A leaf records these pairs before seeing the inputs and
+  tests the indicated rearrangement.
+\end{example}
+
+\begin{problem}\label{pr:segments}
+  Join fields in source order and split at prescribed offsets.
+  Show that intersecting half-open intervals gives the segments at
+  both ends of a translated arc, even with empty fields.
+  In Example~\ref{eg:split} show why sorting by target lane
+  can change the result if translation swaps the lanes.
+\end{problem}
+% End problem: E5T7
+
+\begin{problem}\label{pr:record}
+  Suppose the header lists have basic length.  Show that the tree can
+  be encoded in \(O(h^{.004}\polylog h)\) bits including padding,
+  even allowing each node a list of all its inherited arguments.
+  Require a unique encoding with all spare bits zero.
+  Why could a full base record in one leaf already exceed this estimate?
+\end{problem}
+% End problem: E5T8
+
+\section{Checking in lane order}\label{sec:checks}
+
+Reported totals determine headers before tasks run.
+How do tasks verify them?  Write \(\iota=(\gamma,\lambda)\)
+as in Definition~\ref{b39-def:coset}, with \(\hi\) high indices
+and \(\lo=Q/w_*\) low indices.  Only high bits are consumed.
+Propositions~\ref{b40-prop:lists} and~\ref{b42-prop:lists} supply
+the ordered lists at low index zero.  Each use translates all
+low indices by one known displacement, even at width zero.
+
+Theorem~\ref{b43-thm:reports} supplies the public decisions, including
+the placement and exponent update \eqref{b42-eq:update}.  The local
+check compares the totals of Definitions~\ref{b43-def:reports}
+and~\ref{b43-def:common}, including the message length \(W_i\).
+Only the public checks need global \(O(h)\)-bit arithmetic.  Give
+each task its own decisions and statistics in \(O(\lg h)\)-bit words.
+
+\begin{problem}\label{pr:transfer}
+  Send a low coset in source order with table record slot capacities
+  independent of contents.  Show how to read by index and renumber
+  header references on receipt with a basic header listing no low
+  indices.  Compare every proposed slot including padding at its source.
+\end{problem}
+% End problem: E5TA
+
+At grouping the public checks give \(t_v\) from \eqref{b39-eq:size}
+and the first map passing \eqref{b39-eq:tests}.  Cut each arc
+incident to an exceptional base once in all lanes, including empty
+fields (Theorem~\ref{b40-thm:repack}).  To verify the load report
+of Definition~\ref{b43-def:row}, scan the groups and slices of
+Definition~\ref{b39-def:tests} for every trial permutation.
+Problem~\ref{b43-pr:scan}(i) gives the following cost
+\cite[\S10.6, p.~48]{Tensor}.
+
+\begin{lemma}[Scan]\label{lem:scan}
+  Given \(t_v\) and one such map, scan by group suffix then
+  varying prefix, reading the pre-cut loads by index.
+  For loads at most \(h^{.252}\), this gives all slice sums
+  and the sum \(U_v\) of squared group loads in \(\polylog h\) work per position on
+  \(O(\lg h)\)-bit words.
+\end{lemma}
+
+\begin{problem}\label{pr:trials}
+  From verified widths check the load statistics, then those of every map
+  even after the first success.  Use \(O(h^{.10}\polylog h)\)
+  steps per position without retransmitting table records.
+  Why does this order work though \(t_v\) depends on reports
+  from several bases?  Leave global comparisons to public checks.
+\end{problem}
+% End problem: E5TC
+
+In Example~\ref{eg:counts} the histogram fixes the total codeword
+length but allows both orders.
+
+\begin{proposition}\label{prop:passes}
+  Three passes per substitution suffice to check the local statistics
+  in Definition~\ref{b43-def:reports}(ii).
+  \begin{enumerate}
+  \item[(i)] The first listed contributor gathers widths, derives the
+    demand and checks one guessed histogram per occurrence against
+    the template and copy count.
+  \item[(ii)] For its assigned occurrences each base sends supply
+    widths and map descriptions for each placement.  It checks its
+    totals for both scaled correction counts, the exponent increments
+    and the energies of all placements.
+  \item[(iii)] At each resulting base a task assembles the chosen
+    trees, guesses one level per result and checks the level sum.
+  \end{enumerate}
+\end{proposition}
+
+\begin{problem}\label{pr:passes}
+  Prove Proposition~\ref{prop:passes}.  Show that simultaneous
+  acceptance forces the reported statistics for the guessed choices.
+  Why can the public checks select the placement without using
+  the resulting trees?
+\end{problem}
+% End problem: E5TE
+
+\needspace{8\baselineskip}
+\begin{problem}\label{pr:cost}
+  Starting with group table records, bound work and message bits
+  for checking and assembly by \(O(h^{.008}\polylog h)\) per
+  position per step apart from basic setup per task and
+  Problem~\ref{pr:trials}.  Include regrouping.  Reject malformed
+  guesses and nonzero spare bits in guesses and messages.
+  Use no actual field bits.
+\end{problem}
+% End problem: E5TF
+
+\section{Supplying the arguments}\label{sec:arcs}
+
+One final task per base receives its table records by Problem~\ref{pr:transfer}
+and must locate their arguments.  Which message lengths and interval
+endpoints can the plan prescribe before guesses determine widths?
+
+\needspace{9\baselineskip}
+\begin{problem}\label{pr:active}
+  Give both ports of a final active arc one message of reported
+  total width in source lane order.  Locate fields and check
+  the total at both ends in one scan by verified widths.
+  For parsing alone verify the assignment for widths \(2,0,1,3\),
+  displacement \(01\) and message \(101011\).
+  \[
+    \begin{array}{c|cccc}
+      \text{target lane}&0&1&2&3\\ \hline
+      \text{field}&\text{empty}&10&011&1
+    \end{array}
+  \]
+\end{problem}
+% End problem: E5TH
+
+A cut can precede many placements, so lanes of one base may
+reach different tasks.
+Use new coordinates just before merging (Problem~\ref{b40-pr:inverse}).
+For the linear part \(T_0\) of the map from new to old lanes,
+taking differences gives displacement \(T_0^{-1}c_e\).
+
+\begin{example}\label{eg:cut}
+  To illustrate the ordering, use two high bits and one low bit,
+  displacement \(101\) in the new coordinates and padding to
+  three bits.  From high index \(01\) the two source lanes
+  \(010,011\) go to \(111,110\).  Fields \(1,01\) thus give the
+  message \(100\,010\).  The target at low index zero takes
+  \(010\) and checks its last bit.
+\end{example}
+
+\begin{problem}\label{pr:cut}
+  For each cut arc and new source high index before merging,
+  prescribe one message of \(\lo\cut\) bits in source low order.
+  Show that public lists
+  determine both final ports even on one task.  Recover each
+  field and check every padding bit at both ends, including
+  the whole slot at width zero.
+\end{problem}
+% End problem: E5TJ
+
+In the lane order of Definition~\ref{b03-def:bundle},
+pin interval \(0\le n<U_0\) has initial high index \(n\),
+length \(Q:=R_H/U_0\) and offset \(nQ\).
+
+\begin{problem}\label{pr:interval}
+  Show that intervals of one number at one original base reach
+  one task intact.  Bound header length and counts of intervals
+  and ports (including table record ports) per task by basic quantities.
+  Order whole intervals and messages and locate their bits
+  without listing low lanes.
+\end{problem}
+% End problem: E5TK
+
+\section{One query per position}\label{sec:key}
+
+Summing over \(b\) bits takes \(2^b\) terms, more than polynomially
+many if \(b/\lg h\to\infty\).  How can one lookup per position
+meet the work bound?  Common advice depends only on fixed rules
+and parameters, \(h\), rounds \(N_{\mathrm{rd}}\), precision \(z\)
+and padded base counts \((s_i)_i\) (Theorem~\ref{b29-thm:compression}).
+A key of \(k\le\ell_{\mathrm{key}}:=\lfloor h^{4/5}\rfloor\) bits
+costs one step per transmitted bit \cite[\S10.6, p.~49]{Tensor},
+\(k+2\) steps besides assembly in Definition~\ref{b04-def:dictionary}.
+
+\begin{example}\label{eg:sum}
+  A node joins two tables on one bit \(u\) and sums it out.
+  For pin \(x\) the two entries are \((-1)^x\) and \(1\)
+  for either \(u\).  At \(x=1\) the sum is \(-2\).
+  Its signed digits at levels zero and one are \(0,-1\).
+  A query at level one returns \(-1\) once.
+\end{example}
+
+\begin{problem}\label{pr:evaluate}
+  Supply the tree, original leaf tables and ordered active,
+  cut and pin strings with lengths.  Resolve header references
+  to local argument numbers and displacements.  Give a finite
+  recursion returning zero on malformed trees or keys.  Prove
+  it gives the ternary entry on valid data, testing codeword
+  lists inside local sums.
+  In Example~\ref{eg:sum} show that taking level one before
+  summation gives zero.  Deduce that rejecting zeros and otherwise
+  multiplying signs evaluates the product at one base.
+\end{problem}
+% End problem: E5TM
+
+\begin{problem}\label{pr:key}
+  Allow \(w_*\) different original tables at each group leaf.
+  Show that these and all the actual arguments take
+  \(O(h^{.002}h^{.252})\) bits.  Include the tree, local
+  displacements and length fields and show that the key fits
+  in \(\ell_{\mathrm{key}}\) bits for large \(h\).
+  With \(V:=2^h\), deduce that \(2^{O(h^{.8})}=V^{o(1)}\)
+  advice bits suffice for all answers.
+\end{problem}
+% End problem: E5TN
+
+In a uniform block each base record supplies one table for all
+lanes (Definition~\ref{b29-def:base}).  To save work avoid writing it
+once per lane.
+
+\begin{problem}\label{pr:work}
+  (i) In a uniform block give one table per leaf with a repetition
+  bit.  Without padding keys to maximum length, bound assembly
+  and lookup including initialization by \(O(h^{.008}\polylog h)\)
+  per position plus \(\polylog h\) per argument bit per end
+  after basic setup per task.  Charge all \(\cut\) bits per cut
+  at each port even at width zero.  Use no machine guesses in evaluation.
+
+  (ii) For varying tables simulate their generation from header
+  data on \(O(\lg h)\)-bit words in basic work per position.
+\end{problem}
+% End problem: E5TP
+
+Problems~\ref{pr:segments}--\ref{pr:work} prove Lemma~\ref{lem:tasks}.
+
+\begin{leanremark}
+  In \cite{OL},
+  \leansrc{OAI/NumberTheory/Transcendence/Tensor/Diagonal/GrammarSpec.lean}{60}{\nolinkurl{Slab.value}}
+  sums products of integer weights over one state per vertex
+  in a related calculation.  The two components of each message
+  must occur in reverse order at opposite ends of an edge
+  (\leansrc{OAI/NumberTheory/Transcendence/Tensor/Diagonal/GrammarSocket.lean}{191}{\nolinkurl{Map.Match}}).
+  At a vertex marked by terminal \(i\) the state bit must equal
+  the prescribed bit \(x_i\).
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall the table records (Definition~\ref{def:record}) and the construction
+of the tasks (Lemma~\ref{lem:tasks}).
+Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-table-check}
+  \emph{Reconstruct.}  Given the translated lists and reports of
+  Section~\ref{sec:checks}, outline the checks for one substitution
+  with two placements.  Which words does the machine guess and
+  which variables does the dictionary sum over?
+\end{problem}
+% End problem: E5TR
+
+\begin{problem}\label{pr:back-table-padding}
+  \emph{Why this way?}  After initial grouping take an isolated
+  base without pins and a common nonzero scalar table.
+  For its \(R_H/w_*\) queries show that repeating a nonempty
+  description per copy costs at least \(R_H\) steps, whereas
+  the repetition bit gives total query cost \(o(R_H)\).
+\end{problem}
+% End problem: E5TS
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:tree}}
+\begin{description}
+\item[\ref{pr:segments}] Prefix sums in one order.
+\item[\ref{pr:record}] Number nodes in traversal order.
+\end{description}
+
+\subsection*{\S\ref{sec:checks}}
+\begin{description}
+\item[\ref{pr:transfer}] Exclusive or is its own inverse.
+\item[\ref{pr:trials}] Indexed access in the proposed order.
+\item[\ref{pr:passes}] Separate width calculations from placement.
+\item[\ref{pr:cost}] Quadratic scans of padded table records.
+\end{description}
+
+\subsection*{\S\ref{sec:arcs}}
+\begin{description}
+\item[\ref{pr:active}] Prefix sums after translation to source order.
+\item[\ref{pr:cut}] Compose translations of low bits.
+\item[\ref{pr:interval}] Trace one final low coset backwards.
+\end{description}
+
+\subsection*{\S\ref{sec:key}}
+\begin{description}
+\item[\ref{pr:evaluate}] Induction from the leaves.
+\item[\ref{pr:key}] Count fields where they first become arguments.
+\item[\ref{pr:work}] Precomputed starting addresses and lengths.
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-table-check}] Gather widths, compare costs, separate levels from sums.
+\item[\ref{pr:back-table-padding}] Count leaves, then charge the submitted bits.
+\end{description}
+
+\begin{thebibliography}{Euclidean}
+\bibitem[Euclidean]{Euclidean} OpenAI, \emph{Euclidean geometry in the asymptotic spectrum of tensors}, preprint, 24~November 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[OL]{OL} OpenAI, Lean formalization accompanying [ERH], \url{https://github.com/openai/math/tree/0a7d702/lean}.
+\bibitem[Tensor]{Tensor} OpenAI, \emph{Arithmetic tensor geometry}, preprint, 11~December 2026 edition, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\end{thebibliography}

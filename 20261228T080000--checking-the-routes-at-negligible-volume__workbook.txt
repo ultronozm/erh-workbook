@@ -1,0 +1,477 @@
+\newcommand{\leansrc}[3]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1\#L#2}{#3}}
+\newcommand{\leanfile}[2]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}}
+\newcommand{\Tag}{\operatorname{Tag}}
+\title{Checking the routes at negligible volume}
+
+\paragraph{Prerequisites.}
+Networks, traces and tagged calls (Definitions~\ref{b01-def:network},
+\ref{b02-def:trace} and~\ref{b11-def:tag}).
+Let \(h\) grow through powers of two.  Fix \(0<\kappa,\tau<1\).
+Constants may depend on these and the routing parameters.
+Thresholds for \(h\) and bounds subscripted \(c\) may also depend
+on the fixed positive integer precision rate \(c\).  Number positions from zero.
+
+\section{One record per row}\label{sec:records}
+
+Under square exclusion (Definition~\ref{g1-def:exclusion}),
+Lemma~\ref{b18-lem:layer} replaces tagged permutations by shorter
+calls.  A deterministic program checks permutations and substitution
+counts and computes tags and flags without reading the data strings.
+Can we verify this at negligible size and volume per parent
+\cite[\S13.3]{Tensor}?
+
+Take \((\lg h)^2\le g\le h\), \(n=2^g\) and \(R=R(g)=n\beta(g)\)
+as in \eqref{b19-eq:parameters}.  A parent is a nonswitchable
+\(\Tag(g,\beta(g))\) testing that the tags permute the positions
+and each output equals the input at its tag (Definitions~\ref{b11-def:tag}
+and~\ref{b12-def:cell}).  Physical volume sums the input data
+bits of all calls.  Cutting deletes their tests and keeps their
+bits, one per edge (Definition~\ref{b12-def:volumes}).
+
+As in Definition~\ref{b01-def:network}, size counts tables and
+argument places.  A path assigns the internal bits with nonzero
+product of the tables, here calls and trivalent tables with entries
+\(0,\pm1\).  Count also any pins left free.
+
+To check memory we sort accesses a few bits at a time, moving several
+records in one string.  How can a scan check consecutive accesses
+when sorting leaves gaps?
+
+Prescribe the machine format of Definition~\ref{b02-def:machine}
+with word length \(w\ge12\), instruction count, step bound
+\(L_{\mathrm{step}}\) and ordered data and output addresses.
+Assume \(1\le L_{\mathrm{ram}}<2^w\) in \eqref{b02-eq:length},
+counting advice as data and output requests with multiplicity.
+
+\begin{theorem}\label{thm:verify}
+  There is an exponent \(0<d'<1/10\) independent of \(c\) with the
+  following property.  Fix the constants and logarithmic exponent in
+  \(w=O(g)\), \(L_{\mathrm{ram}}=O_c(n\operatorname{polylog}g)\).
+  For all sufficiently large \(h\) and every integer \(\widetilde{g}\) with
+  \begin{equation}\label{eq:height}
+    (\tau/2)g^{1-d'}\le\widetilde{g}\le(2/\tau)g^{1-d'}
+  \end{equation}
+  one network per such format checks acceptance for all programs
+  containing neither guesses nor sign emissions and all data and
+  requested values at the pins.  It uses only
+  trivalent tables and nonswitchable \(\Tag(\widetilde{g},\beta(\widetilde{g}))\)
+  calls, with size and physical volume both \(o(R)\).  Each accepted
+  input has exactly one path, of product \(+1\), and each rejected
+  input has none.
+\end{theorem}
+
+Theorem~\ref{b15-thm:verify} checks traces with calls of height
+\(g_0\sim h\) from \eqref{b15-eq:length}.  Here the calls must have volume \(o(R)\), which is why
+we pack several records into one string.
+
+By Lemma~\ref{b15-lem:trace}, the \(L_{\mathrm{ram}}+2L_{\mathrm{step}}\)
+rows of a trace admit time-order checks of initialization, processor
+transitions, acceptance and final reads in \(O(w\lg w)\) gates
+per row \cite[\S9.1, pp.~35--36]{Tensor}.  For memory, sort records
+\((a_{\mathrm{acc}},a,t,u_-,u_+)\) by \((1-a_{\mathrm{acc}},a,t)\),
+with access bit, address, time (quotient and remainder modulo three),
+old and new words.  At each address the first access must have
+old word zero and each later one the preceding new word.  This gives one trace per accepting run.  By
+Theorem~\ref{b01-thm:circuit} the trivalent size is linear in
+inputs and gates with one positive path per accepted choice.
+Comparison, selection and addition cost linear size in the bit
+length (Problem~\ref{b02-pr:word}).
+
+\begin{definition}\label{def:entry}
+  An \emph{entry} consists of a presence bit and a record field of
+  prescribed length.  A \emph{real entry} has bit one and a trace
+  record, even without access.  A \emph{dummy} has all bits zero.
+\end{definition}
+
+\begin{example}\label{eg:scan}
+  Display \((a,t,u_-,u_+)\) for accesses and a dash for a dummy.
+  \[
+    (30,25,0,5),\quad -,\quad (30,31,5,5),\quad -,\quad (31,34,0,7).
+  \]
+  Suppose the access at time \(31\) is a read.  It must give \(5\) despite the gap.
+  At time \(34\) we reach a new address, so the old word must be zero.
+\end{example}
+
+\begin{problem}\label{pr:scan}
+  Pad the trace list with just enough dummies to reach at least \(n\)
+  entries.  Show that the keys and records have \(O(g)\) bits.
+  If after sorting there are \(O_c(n\operatorname{polylog}g)\)
+  entries, implement the final scan in \(O(g)\) gates per entry even
+  with gaps.  Deduce that the tests outside sorting have size
+  \(O_c(ng\operatorname{polylog}g)=o(R)\).
+\end{problem}
+% End problem: E5CM
+
+\section{Several records in one string}\label{sec:pack}
+
+Write \(N:=2^{\widetilde{g}}\) for the number of strings in a call.
+For \(N\) entries, one call checks the permutation
+and trivalent tables check strict increase of (output key, source
+position).  How many records per string suffice to absorb the overhead
+of longer sorts in Theorem~\ref{thm:verify}?  Stable sorting
+preserves input order at ties (Definition~\ref{b15-def:stable}).
+We use Problem~\ref{b15-pr:cost} for one field and
+Theorem~\ref{b15-thm:lift} \cite[Lemma~10.3 and \S13.3]{Tensor}.
+
+\needspace{5\baselineskip}
+\begin{lemma}\label{lem:lift}
+  For \(N\ge16\) and positive integral width \(\beta\), take keys
+  in a prescribed nonempty ordered list of distinct bit positions,
+  most significant first.  One \(\Tag(\widetilde{g},\beta)\) and
+  trivalent tables give a stable sort of size \(O(N(\beta+\widetilde{g}))\)
+  with one positive extension per input, including the output list.
+
+  For \(N'\ge N\), a stable sort of \(N'\) entries uses sorts of
+  length \(N\), prescribed permutations and padding, with \(O(\lg N')\)
+  extra bits per entry.  Break ties by current position and order
+  padding last by insertion depth and position, setting unused bits
+  to zero.  Sorts and permutations together use at most
+  \(C N'(1+\lg(N')/\widetilde{g})^{C_0}\) input positions for
+  absolute \(C,C_0\ge1\).
+\end{lemma}
+
+For a list of \(n\) records, the factor with exponent
+\(C_0\) grows like \(g^{d'C_0}\).  We pay it only on a shorter
+list by grouping the records.  Choose \(0<d'<1/10\)
+so small that
+\begin{equation}\label{eq:fit}
+  1+d'(C_0+2)<(1+\kappa)(1-d').
+\end{equation}
+Write \(B_{\mathrm{pack}}:=2^{\lfloor d'(C_0+2)\lg g\rfloor}\)
+for the number of entries per group.
+
+\begin{problem}\label{pr:fit}
+  Show that such a choice is possible independently of \(c\).
+  For any list length
+  \(n\le L'\ll_c n\operatorname{polylog}g\)
+  prove
+  \[
+    (1+\lg(L')/\widetilde{g})^{C_0}=O(B_{\mathrm{pack}}),\qquad
+    B_{\mathrm{pack}}g=o(\beta(\widetilde{g})).
+  \]
+  Thus \(B_{\mathrm{pack}}\) records and \(O(g)\) extra bits for
+  Lemma~\ref{lem:lift} fit in one string.
+\end{problem}
+% End problem: E5CQ
+
+\section{Inserting the gaps}\label{sec:gaps}
+
+To move a group as one entry we need a common key.  How can we form
+groups while counting each trace once?  Split each binary trace key
+(first field most significant) from the right into digits of
+\(\lfloor\widetilde{g}/3\rfloor\) bits, padding on the left with zeros.
+
+\begin{definition}\label{def:pass}
+  A \emph{radix pass} on one digit is a stable sort of the real
+  records by that digit, ignoring dummies in reading the result.
+  A \emph{pack} consists of \(B_{\mathrm{pack}}\) consecutive entries
+  starting at a multiple of \(B_{\mathrm{pack}}\), with all real
+  records in it of the same digit.  It is \emph{empty} if it has no
+  real entries.  Its key is a bit indicating emptiness followed by
+  the common digit, or zero in the digit field for an empty pack.
+\end{definition}
+
+\begin{example}\label{eg:blocks}
+  To preview just the ordering rule, take \(\widetilde{g}=4\),
+  one-bit digits and packs of two.  Group the entries into two segments
+  of eight, displaying records by key.  Within segments sort stably
+  by low bit, dummies last.  Insert dummies to complete pairs and
+  append empty pairs to reach twelve entries per segment.
+  \[
+    \begin{array}{c|c}
+      \text{before}&\text{after grouping into packs}\\ \hline
+      5,2,4,3,6,7,-,-&(2,4)(6,-)(5,3)(7,-)(-,-)(-,-)\\
+      1,0,9,-,-,-,-,-&(0,-)(1,9)(-,-)(-,-)(-,-)(-,-)
+    \end{array}
+  \]
+  Sorting the packs stably gives the real list
+  \(2,4,6,0,5,3,7,1,9\).  The \(0\) follows \(6\) because its segment came second.
+\end{example}
+
+Write \(D_{\mathrm{dig}}:=2^{\lfloor\widetilde{g}/3\rfloor}\)
+for the number of possible digits.  Pad the list at the end to
+a multiple of \(N/2\) and use consecutive segments of \(N/2\) entries.
+Within each segment sort stably by the complement of the presence
+bit followed by the current digit, putting dummies last.  For
+this sort append \(N/2\) further dummies and discard the last
+\(N/2\) outputs.  Use zeros in all unused bits of call strings.
+
+\needspace{9\baselineskip}
+\begin{problem}\label{pr:round}
+  After sorting, pad each maximal run of real entries of one digit
+  with trailing dummies to the next multiple of \(B_{\mathrm{pack}}\)
+  (possibly unchanged).  Round the old dummy suffix separately if nonempty.
+  For large \(h\) prove that
+  \[
+    N_+:=N/2+D_{\mathrm{dig}}B_{\mathrm{pack}}<N
+  \]
+  suffices, filling to this length with dummies.  Give a scan
+  computing the new position of each old entry, including each
+  old dummy, in \(O(\widetilde{g})\) gates per entry.
+\end{problem}
+% End problem: E5CT
+
+A tag specifies a source, whereas the scan gives a destination.
+To use the scan directly, place the old list on the \emph{output}
+side of the call.
+
+\begin{example}\label{eg:reverse}
+  In the first segment of Example~\ref{eg:blocks} the first eight
+  outputs \(2,4,6,5,3,7,-,-\) have tags \(0,1,2,4,5,6,8,9\).
+  The last eight outputs are dummies.  Requiring their tags to
+  increase gives \(3,7,10,11,12,13,14,15\).  The first twelve
+  inputs are now exactly the first row of packs.
+\end{example}
+
+\begin{problem}\label{pr:reverse}
+  Use one more call per segment.  The local sort and scan prescribe
+  its first \(N/2\) outputs and their tags.  Require dummy outputs
+  and strictly increasing tags within the remaining suffix.  Prove
+  that exactly one choice of remaining tags and input list passes,
+  giving the required packs in the first \(N_+\) inputs.
+  Bound the comparison cost by \(O(N\widetilde{g})\).
+\end{problem}
+% End problem: E5CU
+
+Concatenate enlarged segments in order.  Compute each nonempty pack's
+digit from its first real entry.  Use Lemma~\ref{lem:lift} to sort
+packs by the keys of Definition~\ref{def:pass}.  Throughout the
+reduction break ties by pack position in the current concatenation.
+If necessary append empty packs to reach \(N\) and drop as many at
+the end after sorting.
+Unpack in order, retaining dummies.
+
+\begin{problem}\label{pr:stable}
+  Prove that real records of equal digit retain their order
+  within a pack, across packs of one segment and across segments.
+  Deduce that this is a radix pass.  Why do the input entries
+  force all intermediate lists, even for empty packs?
+\end{problem}
+% End problem: E5CV
+
+\begin{problem}\label{pr:digits}
+  Process the digits from least to most significant.  Prove that
+  after each pass the real list is stably sorted by the suffix of
+  the key processed so far.  For the keys of Example~\ref{eg:blocks}
+  check that after two passes the real list is
+  \(4,0,5,1,9,2,6,3,7\).  Show that \(0\) and \(5\)
+  would reverse order if we sorted individual records on the
+  second pass by second bit and then by original record position.
+\end{problem}
+% End problem: E5CW
+
+\section{The cost of verification}\label{sec:volume}
+
+To finish Theorem~\ref{thm:verify} we must allow for the entries
+each pass adds to separate different digits.  The keys have
+\(O(g)\) bits, so there are \(O(g/\widetilde{g})\) passes.
+Is the physical volume of all their calls still \(o(R)\)?
+
+\begin{example}\label{eg:length}
+  In Example~\ref{eg:blocks}, \(N=16\) and \(N_+=12\).
+  The first pass takes \(16\) entries to \(24\), increasing the
+  segment count from two to three.  The next gives \(36\) entries.
+\end{example}
+
+Starting from the padded trace of Problem~\ref{pr:scan}, write \(L'\)
+for the number of entries at the start of the current pass.
+
+\begin{problem}\label{pr:length}
+  Show that the next length is
+  \[
+    N_+\lceil 2L'/N\rceil
+    \le (1+2B_{\mathrm{pack}}2^{-2\widetilde{g}/3})L'+N .
+  \]
+  Prove that throughout, even after the last pass, the length is
+  \(O_c(n\operatorname{polylog}g)\).
+\end{problem}
+% End problem: E5CY
+
+\needspace{10\baselineskip}
+\begin{problem}\label{pr:positions}
+  Prove \(L'/B_{\mathrm{pack}}>N\) for large \(h\).
+  Count all positions in calls and prescribed permutations of
+  one pass, including the two calls per segment.  Use
+  Problem~\ref{pr:length} and then Problem~\ref{pr:fit} to prove
+  \[
+    O\left(L'+\frac{L'}{B_{\mathrm{pack}}}
+      (1+\lg(L')/\widetilde{g})^{C_0}\right)=O(L').
+  \]
+  Show that the trivalent size per pass is
+  \(O(L'\beta(\widetilde{g}))\), including the formation of pack
+  keys, padding, copying and all comparisons.
+\end{problem}
+% End problem: E5CZ
+
+\begin{problem}\label{pr:volume}
+  Bound the sorting network's size and physical volume by
+  \[
+    O_c\left(n\operatorname{polylog}g\,
+      \beta(\widetilde{g})g/\widetilde{g}\right)
+    =O_c(Rg^{-d'\kappa}\operatorname{polylog}g)=o(R).
+  \]
+  Combine this with the trace tests to prove Theorem~\ref{thm:verify}.
+  Why can the same network serve all inputs of the given format?
+\end{problem}
+% End problem: E5D2
+
+\section{After cutting the calls}\label{sec:cut}
+
+When later layers replace the shorter calls of Chapter~\ref{b18-chap},
+the number of paths outside them bounds amplification of the absolute
+error \cite[\S14, Propagation of numerical errors]{Tensor}.  Can we
+bound the logarithm of this count per input data bit independently
+of \(c\), even if false traces pass?
+
+Assume square exclusion and take \(\tau=2^{-W_0}\) as in
+\eqref{b19-eq:parameters}.  Each of \(r_c\) cells has \(m_c\)
+parents.  A valid history gives a permutation and histograms of
+term counts by round (Definitions~\ref{b22-def:history}
+and~\ref{b20-def:histogram}).  The settings of
+Definition~\ref{b25-def:settings} include tags, flags and contributions
+to the cell record of Definition~\ref{b18-def:record}, which totals
+exponent increments and corrected widths by round, three costs
+and the enabled count.
+
+For a list \(\rho\) of histories in cell \(i\), \(T_i(\rho)\)
+in Problem~\ref{b18-pr:product} is the product of \eqref{b25-eq:sum}
+over the parents on disjoint arguments, including tag tests and
+omitting powers of two \cite[\S13.2, Separating the cells after truncation]{Tensor}.
+The switchable calls moving the strings are the \emph{data calls}.
+We use Theorem~\ref{b25-thm:packing}
+\cite[\S13.3, Packing the links into calls]{Tensor}.
+
+\begin{lemma}[Data and control]\label{lem:data}
+  Take \(c_L,c_H\) in terms of \(c\) as in Problem~\ref{b18-pr:errors},
+  large \(h\) and \(r_c,m_c\ge1\) with \(U:=r_cm_cR\le2^{2h}\).
+  For some integer \(g_{\mathrm{off}}\ge0\) independent of \(c\),
+  one network serves all cells.
+  \begin{enumerate}
+  \item[(i)] A deterministic program of the format in
+    Theorem~\ref{thm:verify} checks histories and computes settings
+    per parent with \(L_{\mathrm{ram}}=O_c(n\operatorname{polylog}g)\).
+    The prescribed fields take \(o(R)\) bits per parent.
+  \item[(ii)] At these settings the cell network gives \(T_i(\rho)\)
+    on a record match and zero otherwise.  Its size is
+    \(O_c(m_cR\operatorname{polylog}h)\).  Its data calls have
+    height \(g'=\lfloor\tau g\rfloor-g_{\mathrm{off}}\), width
+    \(\beta(g')\) and physical volume \(O(m_cR)\).
+  \item[(iii)] With these calls cut, at arbitrary settings the
+    flag count is still checked.  Each assignment to \(O(m_cR)\)
+    specified bits, including external bits and call arguments,
+    has at most one nonzero extension.  This bit bound and the
+    physical bound are independent of \(c\).
+  \end{enumerate}
+\end{lemma}
+
+\begin{problem}\label{pr:totals}
+  Sum over histories and settings.  Apply Theorem~\ref{thm:verify}
+  to Lemma~\ref{lem:data}(i) per parent, prescribing program and advice
+  and testing all output words.  With the record as sole extra setting,
+  prove that the array is \(D_i=\sum_{\rho}T_i(\rho)\) over valid
+  lists giving this record, even for an empty sum.  Why is each list
+  counted once even at identical settings?  Bound the added size
+  and physical volume by \(o(m_cR)\) per cell, including wiring
+  for histories and settings.
+\end{problem}
+% End problem: E5D5
+
+\begin{problem}\label{pr:paths}
+  Keep the record prescribed, cut all calls and free the external
+  bits.  Bound the removed calls' total argument count by \(O(m_cR)\).
+  Allow all histories, settings and verification bits, including false
+  traces.  Use Lemma~\ref{lem:data}(iii) to bound the path count by
+  \(2^{B_0m_cR}\) with \(B_0\) independent of \(c\) and the recorded
+  flag count still enforced.  Why would counting all data gates fail?
+\end{problem}
+% End problem: E5D6
+
+For descriptor \(\theta'\) this gives \(D_i(\theta')\) of
+Problem~\ref{b18-pr:product}.  If histories realize the records
+with \(K_{\tau}\le12U\), Theorem~\ref{b25-thm:packing} gives
+enabled volume at most \(25U\), below the \(100U\) cap of
+Problem~\ref{b18-pr:retain}.  Problems~\ref{pr:totals} and~\ref{pr:paths}
+give the following bounds without a cost restriction
+\cite[Lemma~13.1(2)]{Tensor}.
+\begin{theorem}\label{thm:cell}
+  Under the hypotheses of Lemma~\ref{lem:data} and
+  \eqref{eq:height} with \(d'\) as in \eqref{eq:fit},
+  one network with the cell record as its only additional setting
+  realizes \(D_i\) of Problem~\ref{pr:totals}.  It retains the size
+  and data volume bounds of Lemma~\ref{lem:data}, adding
+  nonswitchable \(\Tag(\widetilde{g},\beta(\widetilde{g}))\) calls
+  of physical volume \(o(m_cR)\).  With the record prescribed,
+  all calls cut and external bits free, the recorded flag count is
+  still enforced and the path count
+  is at most \(2^{B_0m_cR}\) with \(B_0\) independent of \(c\).
+\end{theorem}
+
+\begin{leanremark}
+  In the comparison sorter of \cite{OL} each processor holds
+  \(2^b\) ordered positions.  Processors check their initial
+  entries, each comparison with the prescribed partner and that
+  their final entries equal their inputs.
+  \leansrc{OAI/NumberTheory/Transcendence/Tensor/Diagonal/HostNetwork.lean}{298}{\nolinkurl{checkSorted_iff}}
+  gives success exactly when the inputs concatenated in site
+  order are nondecreasing and the trace is the sorter's own.
+  Here Problem~\ref{pr:reverse} also has to force
+  the tags at dummy outputs.
+\end{leanremark}
+
+\needspace{14\baselineskip}
+\section{Looking back}\label{sec:back}
+
+Recall the verification and cell bounds
+(Theorems~\ref{thm:verify} and~\ref{thm:cell}).
+Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-radix}
+  \emph{Reconstruct.}  Outline the proof of Theorem~\ref{thm:verify}
+  from the trace tests (Lemma~\ref{b15-lem:trace}) and the reduction
+  to short sorts (Lemma~\ref{lem:lift}).  Where does packing save
+  a power of the address length, and what gives the final saving
+  in volume?
+\end{problem}
+% End problem: E5D9
+
+\begin{problem}\label{pr:back-gaps}
+  \emph{Why this way?}  In the reverse call of Example~\ref{eg:reverse}
+  take \(N=16\) with the first eight outputs prescribed and their
+  tags \(0,1,2,4,5,6,8,9\).  Keep the last eight outputs dummy
+  but omit the order test on their tags.
+  Show that the same list of packs now contributes \(40320\)
+  times in place of once.  Show that requiring the entire tag
+  list to increase would instead give zero.
+\end{problem}
+% End problem: E5DA
+
+\section*{Hints}
+
+\begin{description}
+\item[\ref{pr:scan}] The preceding access and a bit for its existence.
+\item[\ref{pr:fit}] Compare powers of \(g\).
+\item[\ref{pr:round}] Count the intervals, then use divisibility.
+  Round the next position by its low bits.
+\item[\ref{pr:reverse}] The complement of the prescribed tags.
+\item[\ref{pr:stable}] The order of segments before sorting packs.
+\item[\ref{pr:digits}] Lexicographic order of a digit and a suffix.
+\item[\ref{pr:length}] A finite geometric sum and \(N/n\).
+\item[\ref{pr:positions}] Count packs after rounding.
+\item[\ref{pr:volume}] The ratio of width to height.
+\item[\ref{pr:totals}] Deterministic replay for each history.
+\item[\ref{pr:paths}] Count independent choices before deterministic evaluation.
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-radix}] Sort within segments, separate the digits,
+  then compare the number of packs with the cost of the longer sort.
+\item[\ref{pr:back-gaps}] Count bijections on the complement,
+  then inspect the join between the two tag lists.
+\end{description}
+
+\begin{thebibliography}{Tensor}
+\bibitem[Euclidean]{Euclidean} OpenAI, \emph{Euclidean geometry in the asymptotic spectrum of tensors}, preprint, 24~November 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[OL]{OL} OpenAI, Lean formalization accompanying \emph{The extended Riemann hypothesis for Dedekind zeta functions}, \url{https://github.com/openai/math/tree/0a7d702/lean}.
+\bibitem[Tensor]{Tensor} OpenAI, \emph{Arithmetic tensor geometry}, preprint, repository edition of 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\end{thebibliography}

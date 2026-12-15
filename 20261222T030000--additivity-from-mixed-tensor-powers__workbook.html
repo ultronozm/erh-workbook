@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net 'sha256-3skhaJz2nqgbShWRwsWS+ltl9pDpI350gpNfjknxuuI=' 'sha256-gQ3dwY3Sva6mUAsb8wGs8YnWmjfZRFnhJGWbdB3dg+M=' 'sha256-kP9DDJY0YzN2VDZMxY/2eXFMzPAiy/STzAKQZ7MwIgI=' 'sha256-r5v1oMlU9EvSSch3iGx1p2HvqaeNoEmxUhHt0BrdodE='; connect-src 'self' https://api.anthropic.com https://api.openai.com; style-src 'self' 'unsafe-inline'; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src https://giscus.app">
+<meta name="color-scheme" content="light dark">
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Additivity from mixed tensor powers</title>
+  <link rel="stylesheet" href="tex.css">
+<style>
+      .my-links-container {
+        position: absolute;
+        top: 0;
+        right: 0;
+        padding-right: 20px;
+        padding-top: 10px;
+      }
+      .my-link {
+        margin-left: 10px;
+      }
+      .my-links-container-2 { /* new CSS class for the second row */
+        position: absolute;
+        top: 40px; /* adjust this value based on the height of your links */
+        right: 0;
+        padding-right: 20px;
+      }
+      .my-link-2 {
+        margin-left: 10px;
+      }
+
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <script>window.MathJax = {tex: {macros: {"leansrc":["\\href{https://github.com/openai/math/blob/0a7d702/lean/#1\\#L#2}{#3}",3],"leanfile":["\\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}",2],"Q":"\\mathbb{Q}","R":"\\mathbb{R}","Z":"\\mathbb{Z}","HH":"\\mathcal{H}","LL":"\\mathscr{L}","soft":"\\operatorname{soft}"}}};</script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml-full.js" integrity="sha384-NR8saakDju74wZ6sprPPhEoWbaP3iVtXVJH12mRSiaIgxMdi33mOQj8bnF2WxzY3" crossorigin="anonymous"></script>
+<meta name="tex-site:source" content="20261222T030000--additivity-from-mixed-tensor-powers__workbook.tex">
+<style>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+.proof .toggle-proof { cursor: pointer; }
+.proof.folded > :not(:first-child),
+.proof.folded > p:first-child > .proof-rest { display: none; }
+.proof.folded .toggle-proof::after { content: " (...)"; }
+</style>
+<script src="leanremark.js" defer></script>
+<meta name="workbook-chapter" content="75">
+<meta name="tex-site:chapter" content="75">
+<script type="application/json" id="tex-site-config">{"site":{"id":"erh-workbook","title":"ERH via exercises"},"modules":{"chapters":{"book":{"output":"erh-via-exercises.pdf","frontLinks":[],"siteUrl":"https://ultronozm.github.io/erh-workbook/","linkPrefix":" · "}},"comments":{"transport":"iframe","repo":"ultronozm/erh-workbook","repoId":"R_kgDOWSNxAA","category":"Announcements","categoryId":"DIC_kwDOWSNxAM4DNeLF","mapping":"pathname","strict":"0","reactionsEnabled":"1","emitMetadata":"0","inputPosition":"bottom","theme":"preferred_color_scheme","lang":"en"},"exercises":{"documents":["*__workbook.tex"],"environments":["problem"],"readingCards":{"exclude":["*--overview__workbook.tex"]},"hints":{"exclude":["*--overview__workbook.tex"]},"feedback":{"providers":["anthropic","openai"],"preamble":"ERH via exercises teaches OpenAI's proof of the extended Riemann hypothesis for Dedekind zeta functions. The reader is working through the exercises.","instruction":"Act as a referee for this solution, reading as a research mathematician reads a colleague's proof. Standard facts, and results that the reader cites by name or by formula, may be used without proof; do not ask for routine details that a competent reader supplies at once. First say in one line whether the argument is correct, correct with a gap, or wrong. If there is a genuine error, or a gap that is not routine to fill, identify the first one: quote the step, say what is missing, and, if it helps, give a one-line hint. Do not write out the proof or the computation. Mention minor points only if they are actual mistakes, at most two, one line each. Do not restate the solution, do not praise, do not pad; the review is at most about 120 words. If the solution is correct, say so in one line and stop. Write mathematics in standard LaTeX, expanding the sheet's own macros (for example \\mathbb{Q} for \\Q)."},"indexLinks":"chapters","reviewLabels":["pr:back-*"],"reviewName":"Looking back","shared":{"repo":"ultronozm/erh-workbook","repoId":"R_kgDOWSNxAA","category":"Solutions","categoryId":"DIC_kwDOWSNxAM4DNeca"}},"reference-previews":{"documents":["*__workbook.tex"]},"stable-tags":{"registry":"tags.tsv","firstTag":"E222","environments":["problem","theorem","proposition","lemma","definition"],"introductionFile":"tags-introduction.html.inc","listModules":["reference-previews"],"stylesheet":"site-theme.css"}}}</script>
+<link rel="stylesheet" href="tex-site/comments/comments.css">
+<script src="tex-site/comments/comments.js" defer></script>
+<link rel="stylesheet" href="tex-site/exercises/exercises.css">
+<script src="tex-site/exercises/exercises.js" defer></script>
+<link rel="stylesheet" href="tex-site/reference-previews/reference-preview.css">
+<script src="tex-site/reference-previews/reference-preview.js" defer></script>
+<link rel="stylesheet" href="tex-site/stable-tags/stable-tags.css">
+<link rel="alternate" type="text/plain" href="20261222T030000--additivity-from-mixed-tensor-powers__workbook.txt">
+<link rel="stylesheet" href="site-theme.css">
+<link rel="stylesheet" href="tex-site/search/backlinks.css" data-tex-site-backlinks>
+</head>
+<body>
+    <div class="my-links-container">
+2026-12-15 03:26:24
+      <a href="20261222T030000--additivity-from-mixed-tensor-powers__workbook.tex" class="my-link">tex</a>
+      <a href="20261222T030000--additivity-from-mixed-tensor-powers__workbook.pdf" class="my-link">pdf</a>
+      <a href="https://github.com/ultronozm/erh-workbook/commits/main/20261222T030000--additivity-from-mixed-tensor-powers__workbook.tex" class="my-link">history</a>
+
+      <a href="." class="my-link">home</a>
+    </div>
+<header id="title-block-header">
+<h1 class="title" data-workbook-navigation>Additivity from mixed tensor powers <a class="stable-tag" href="tag/E48Y.html" title="Stable tag: cite as Tag E48Y">Tag E48Y</a></h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#sec:power" id="toc-sec:power">§75.1. The cost of a power</a></li>
+<li><a href="#sec:short" id="toc-sec:short">§75.2. Short decompositions</a></li>
+<li><a href="#sec:mixed" id="toc-sec:mixed">§75.3. Varying the exponents</a></li>
+<li><a href="#sec:maximum" id="toc-sec:maximum">§75.4. An additive maximizer</a></li>
+<li><a href="#sec:back" id="toc-sec:back">§75.5. Looking back</a></li>
+<li><a href="#hints" id="toc-hints">Hints</a>
+<ul>
+<li><a href="#secpower" id="toc-secpower">§75.1</a></li>
+<li><a href="#secshort" id="toc-secshort">§75.2</a></li>
+<li><a href="#secmixed" id="toc-secmixed">§75.3</a></li>
+<li><a href="#secmaximum" id="toc-secmaximum">§75.4</a></li>
+<li><a href="#secback" id="toc-secback">§75.5</a></li>
+</ul></li>
+</ul>
+</nav>
+<p><span id="chap" data-label="chap"></span></p>
+<h4 id="prerequisites." data-workbook-navigation>Prerequisites.</h4>
+<p>Placed tensors and geometric tensor functionals (Chapters <a href="20261215T015000--tensors-over-a-set__workbook.html#chap" data-reference-type="ref" data-reference="ts-chap">2</a> and <a href="20261215T020000--geometric-tensor-functionals__workbook.html#chap" data-reference-type="ref" data-reference="gt-chap">3</a>), placed arrays at a finite place (Chapter <a href="20261220T010000--reduction-at-a-finite-place__workbook.html#chap" data-reference-type="ref" data-reference="rf-chap">55</a>) and differentiation in several variables. In limits fix the field, place, geometric functional, parameter <span class="math inline">\(\beta\)</span> and point set. Fix the base array for powers of one array and the list of arrays for mixed powers.</p>
+<h1 id="sec:power">§75.1. The cost of a power <a class="stable-tag" href="tag/E48Z.html" title="Stable tag: cite as Tag E48Z">Tag E48Z</a></h1>
+<p>To compare decompositions at several places we need bounds for the same power at each place. In the local envelope of Definition <a href="20261222T020000--forcing-the-value-of-every-shared-label__workbook.html#def:envelope" data-reference-type="ref" data-reference="f2-def:envelope">74.2.1</a>, do the infima over decompositions of successive powers, divided by the exponent, converge?</p>
+<p>Let <span class="math inline">\(F&#39;\subset\overline{\mathbb{Q}}\)</span> be a number field, <span class="math inline">\(v\)</span> a finite place over a prime <span class="math inline">\(p\)</span>, <span class="math inline">\(\beta&gt;0\)</span> and <span class="math inline">\(B\subset\mathbb{R}^2\)</span> finite and nonempty. Use the absolute value extending <span class="math inline">\(\lvert\cdot\rvert_p\)</span> and write <span class="math inline">\(R_v:=\{a\in F&#39;:\lvert a\rvert_v\le1\}\)</span>. We use the notation of Section <a href="20261222T010000--one-functional-for-all-number-fields__workbook.html#sec:target" data-reference-type="ref" data-reference="f1-sec:target">73.1</a> for arrays, products, restrictions, <span class="math inline">\(W\)</span>, <span class="math inline">\(\operatorname{soft}\)</span> and the entry maximum norm <span class="math inline">\(F&#39;_v\)</span>. Unless otherwise specified, arrays, extra factors and padding stay on <span class="math inline">\(B\)</span>. Let <span class="math inline">\(\mathcal{H}\)</span> be any geometric tensor functional over <span class="math inline">\(F&#39;\)</span>. For <span class="math inline">\(U\ne0\)</span> and <span class="math inline">\(a\in(F&#39;)^{\times}\)</span>, recall that <span class="math inline">\(\mathcal{H}(aU)=\mathcal{H}(U)\ge0\)</span>, with equality to zero if the support has at most one point (Problems <a href="20261215T020000--geometric-tensor-functionals__workbook.html#pr:scale-entries" data-reference-type="ref" data-reference="gt-pr:scale-entries">3.1.2</a> and <a href="20261215T020000--geometric-tensor-functionals__workbook.html#pr:one-point" data-reference-type="ref" data-reference="gt-pr:one-point">3.1.3</a>). In product bases the norm satisfies <span class="math display">\[F&#39;_v(U\otimes V)=\max_{j,k}\lvert U_jV_k\rvert_v=F&#39;_v(U)F&#39;_v(V).\]</span></p>
+<p>For <span class="math inline">\(M\ge1\)</span> arrays <span class="math inline">\(T_i\)</span> in one format, the ultrametric inequality and folding give (Problem <a href="20261215T020000--geometric-tensor-functionals__workbook.html#pr:folding" data-reference-type="ref" data-reference="gt-pr:folding">3.1.8</a>, <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, (4.2)]</span>) <span class="math display">\[F&#39;_v\Bigl(\sum_i T_i\Bigr)\le\max_i F&#39;_v(T_i),\qquad
+  \mathcal{H}\Bigl(\sum_i T_i\Bigr)
+  \le\max_i\mathcal{H}(T_i)+W(B)\log M .\]</span> The ordinary triangle inequality gives only <span class="math inline">\(M\max_i F&#39;_v(T_i)\)</span>, adding <span class="math inline">\(\beta\log M\)</span> to <span class="math inline">\(\beta\log\max_i F&#39;_v(T_i)\)</span>. For equal geometric values and equal norms this explains the coefficient <span class="math inline">\(W(B)+\beta\)</span> in <span class="citation" data-cites="Arithmetic">[<a href="#ref-Arithmetic">Arithmetic</a>, §A7]</span>. At finite places the ultrametric inequality saves the <span class="math inline">\(\beta\log M\)</span> term.</p>
+<div class="recalleddefinition">
+<p><strong>Definition 1</strong> (Recalled from Definition <a href="20261222T020000--forcing-the-value-of-every-shared-label__workbook.html#def:envelope" data-reference-type="ref" data-reference="f2-def:envelope">74.2.1</a>). For arrays on <span class="math inline">\(B\)</span> write <span class="math inline">\(c_v(U):=\mathcal{H}(U)+\beta\log F&#39;_v(U)\)</span>, <span class="math inline">\(w_B:=W(B)+\beta\)</span> and <span class="math display">\[r_B(U):=\inf_{U=\sum_i U_i}\operatorname{soft}_{w_B}((c_v(U_i))_i),
+    \qquad p_v(U):=\lim_{n\to\infty}\frac{r_B(U^n)}{n}.\]</span> The infimum runs over nonempty finite sums over <span class="math inline">\(F&#39;\)</span> in the format of <span class="math inline">\(U\)</span> on <span class="math inline">\(B\)</span>. We call <span class="math inline">\(c_v\)</span> the <em>cost</em> and <span class="math inline">\(p_v\)</span>, when the limit exists, the <em>envelope</em>. All three functions take value <span class="math inline">\(-\infty\)</span> at zero.</p>
+</div>
+<div id="eg:diagonal" class="example" data-tex-kind="example" data-tex-number="75.1.1">
+<p><strong>Example 75.1.1</strong>. Take <span class="math inline">\(v\mid2\)</span>, <span class="math inline">\(\beta=1\)</span> and <span class="math inline">\(B\)</span> two points a unit apart. For a nonzero matrix <span class="math inline">\(M\)</span> with one leg at each point, Problem <a href="20261215T015000--tensors-over-a-set__workbook.html#pr:width-segment" data-reference-type="ref" data-reference="ts-pr:width-segment">2.2.2</a> and Theorem <a href="20261215T020000--geometric-tensor-functionals__workbook.html#thm:two-points" data-reference-type="ref" data-reference="gt-thm:two-points">3.2.1</a> give (see also <span class="citation" data-cites="Arithmetic">[<a href="#ref-Arithmetic">Arithmetic</a>, §A1, matrix example]</span>) <span class="math display">\[W(B)=1,\qquad \mathcal{H}(M)=\log\operatorname{rank} M.\]</span> For <span class="math inline">\(U:=\operatorname{diag}(1,16)\)</span>, separating the diagonal entries gives costs <span class="math inline">\(0,-4\log 2\)</span>. Thus <span class="math inline">\(r_B(U)\le 2\log(5/4)&lt;\log 2=c_v(U)\)</span>.</p>
+</div>
+<p>For each nonzero product <span class="math inline">\(T:=\bigotimes_{i=1}^s A_i\)</span> on <span class="math inline">\(B\)</span>, we construct a function <span class="math inline">\(P\le p_v\)</span> additive on products on <span class="math inline">\(B\)</span> with <span class="math inline">\(p_v(T)=P(T)=\sum_i P(A_i)\)</span>, as needed at each finite place in Theorem <a href="20261222T020000--forcing-the-value-of-every-shared-label__workbook.html#thm:envelope" data-reference-type="ref" data-reference="f2-thm:envelope">74.2.1</a>. We differentiate in the exponents of the factors.</p>
+<div id="pr:bounds" class="problem" data-tex-kind="problem" data-tex-number="75.1.1" data-progress-ids="[&quot;E492&quot;,&quot;20261222T030000--additivity-from-mixed-tensor-powers__workbook.tex#pr:bounds&quot;]"><a class="stable-tag" href="tag/E492.html" title="Stable tag: cite as Tag E492">Tag E492</a>
+<p><strong>Problem 75.1.1</strong>. Show that <span class="math inline">\(\beta\log F&#39;_v(U)\le r_B(U)\le c_v(U)\)</span>. If <span class="math inline">\(B\)</span> is a singleton, prove <span class="math inline">\(p_v(U)=r_B(U)=\beta\log F&#39;_v(U)\)</span>.</p>
+</div>
+<div id="pr:combine" class="problem" data-tex-kind="problem" data-tex-number="75.1.2" data-progress-ids="[&quot;E493&quot;,&quot;20261222T030000--additivity-from-mixed-tensor-powers__workbook.tex#pr:combine&quot;]"><a class="stable-tag" href="tag/E493.html" title="Stable tag: cite as Tag E493">Tag E493</a>
+<p><strong>Problem 75.1.2</strong>. For <span class="math inline">\(U_1,\ldots,U_m\)</span> in one format, <span class="math inline">\(m\ge1\)</span>, and any <span class="math inline">\(U,V\)</span>, prove <span class="math display">\[r_B\Bigl(\sum_i U_i\Bigr)\le\operatorname{soft}_{w_B}((r_B(U_i))_i),
+    \qquad r_B(U\otimes V)\le r_B(U)+r_B(V).\]</span></p>
+</div>
+<p>Padding, reordering legs with their points, regrouping and local basis permutations preserve <span class="math inline">\(r_B\)</span> and hence <span class="math inline">\(p_v\)</span> when defined. They give cost-preserving bijections on decompositions.</p>
+<div id="pr:limit" class="problem" data-tex-kind="problem" data-tex-number="75.1.3" data-progress-ids="[&quot;E494&quot;,&quot;20261222T030000--additivity-from-mixed-tensor-powers__workbook.tex#pr:limit&quot;]"><a class="stable-tag" href="tag/E494.html" title="Stable tag: cite as Tag E494">Tag E494</a>
+<p><strong>Problem 75.1.3</strong>. For <span class="math inline">\(U\ne0\)</span> divide <span class="math inline">\(n\)</span> by each positive integer <span class="math inline">\(j\)</span> to prove existence of the limit and <span class="math display">\[\beta\log F&#39;_v(U)\le p_v(U)=\inf_{j\ge1}r_B(U^j)/j\le c_v(U).\]</span> Deduce <span class="math inline">\(p_v(U^j)=jp_v(U)\)</span> and <span class="math inline">\(p_v(U\otimes V)\le p_v(U)+p_v(V)\)</span> for every <span class="math inline">\(V\)</span>.</p>
+</div>
+<h1 id="sec:short">§75.2. Short decompositions <a class="stable-tag" href="tag/E495.html" title="Stable tag: cite as Tag E495">Tag E495</a></h1>
+<p>Problem <a href="20261222T020000--forcing-the-value-of-every-shared-label__workbook.html#pr:low" data-reference-type="ref" data-reference="f2-pr:low">74.2.2</a> sums the terms of a decomposition of <span class="math inline">\(U^n\)</span> whose geometric values lie below a threshold. For each <span class="math inline">\(U\ne0\)</span>, can we decompose every sufficiently large power <span class="math inline">\(U^n\)</span> in its own format into <span class="math inline">\(m_n\)</span> nonzero terms with <span class="math inline">\(\log m_n=o(n)\)</span> and maximum cost at most <span class="math inline">\(np_v(U)+o(n)\)</span>?</p>
+<div id="def:short" class="definition" data-tex-kind="definition" data-tex-number="75.2.1"><a class="stable-tag" href="tag/E496.html" title="Stable tag: cite as Tag E496">Tag E496</a>
+<p><strong>Definition 75.2.1</strong>. For <span class="math inline">\(U\ne0\)</span> a sequence of ordinary decompositions <span class="math inline">\(U^n=\sum_{i=1}^{m_n}U_{i,n}\)</span> into nonzero arrays along powers <span class="math inline">\(n\to\infty\)</span> is <em>short</em> if <span class="math inline">\(\log m_n=o(n)\)</span>.</p>
+</div>
+<p>For <span class="math inline">\(U\ne0\)</span> fix <span class="math inline">\(j\ge1\)</span> and a decomposition <span class="math inline">\(U^j=\sum_{i=1}^b V_i\)</span> into nonzero arrays. Write <span class="math inline">\(s:=\operatorname{soft}_{w_B}((c_v(V_i))_i)\)</span>. A <em>word</em> of length <span class="math inline">\(\ell\ge1\)</span> is a tuple <span class="math inline">\((i_1,\ldots,i_{\ell})\in\{1,\ldots,b\}^{\ell}\)</span>. Its product is <span class="math inline">\(\bigotimes_{q=1}^{\ell}V_{i_q}\)</span> in that order. Its <em>type</em> is the vector <span class="math inline">\(k=(k_i)_i\)</span> counting occurrences of each index <span class="math inline">\(i\)</span>.</p>
+<div id="eg:words" class="example" data-tex-kind="example" data-tex-number="75.2.1">
+<p><strong>Example 75.2.1</strong>. In Example <a href="#eg:diagonal" data-reference-type="ref" data-reference="eg:diagonal">75.1.1</a> write <span class="math inline">\(U=\operatorname{diag}(1,0)+C\)</span> with <span class="math inline">\(C:=\operatorname{diag}(0,16)\)</span>. Distinct words in <span class="math inline">\(U^n\)</span> contribute to distinct diagonal entries. Grouping by the number of copies of <span class="math inline">\(C\)</span> gives <span class="math inline">\(n+1\)</span> nonzero sums, a short sequence since <span class="math inline">\(\log(n+1)=o(n)\)</span>. In <span class="math inline">\(U^3\)</span> a single <span class="math inline">\(C\)</span> can occupy any of three positions. Each of these products has sole nonzero entry <span class="math inline">\(16\)</span> and costs <span class="math inline">\(-4\log 2\)</span>. Their sum has rank three and norm <span class="math inline">\(1/16\)</span>, hence cost <span class="math inline">\(\log 3-4\log 2\)</span>.</p>
+</div>
+<div id="pr:types" class="problem" data-tex-kind="problem" data-tex-number="75.2.1" data-progress-ids="[&quot;E497&quot;,&quot;20261222T030000--additivity-from-mixed-tensor-powers__workbook.tex#pr:types&quot;]"><a class="stable-tag" href="tag/E497.html" title="Stable tag: cite as Tag E497">Tag E497</a>
+<p><strong>Problem 75.2.1</strong>. For any occurring type <span class="math inline">\(k\)</span>, show that its word products have common geometric value <span class="math inline">\(\sum_i k_i\mathcal{H}(V_i)\)</span> and common norm <span class="math inline">\(\prod_i F&#39;_v(V_i)^{k_i}\)</span>. If there are <span class="math inline">\(M\)</span> such words and their common cost is <span class="math inline">\(a\)</span>, prove <span class="math inline">\(M e^{a/w_B}\le e^{\ell s/w_B}\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:type-sum">Problem 75.2.2</a></div><!-- used-in:end -->
+</div>
+<div id="pr:type-sum" class="problem" data-tex-kind="problem" data-tex-number="75.2.2" data-progress-ids="[&quot;E498&quot;,&quot;20261222T030000--additivity-from-mixed-tensor-powers__workbook.tex#pr:type-sum&quot;]"><a class="stable-tag" href="tag/E498.html" title="Stable tag: cite as Tag E498">Tag E498</a>
+<p><strong>Problem 75.2.2</strong>. Bound the cost of the sum of the <span class="math inline">\(M\)</span> products in Problem <a href="#pr:types" data-reference-type="ref" data-reference="pr:types">75.2.1</a> by <span class="math inline">\(a+W(B)\log M\)</span>, hence by <span class="math inline">\(\ell s\)</span>. Explain why <span class="math inline">\(w_B\)</span> in place of <span class="math inline">\(W(B)\)</span> in the first bound would suffice.</p>
+</div>
+<div id="pr:short" class="problem" data-tex-kind="problem" data-tex-number="75.2.3" data-progress-ids="[&quot;E499&quot;,&quot;20261222T030000--additivity-from-mixed-tensor-powers__workbook.tex#pr:short&quot;]"><a class="stable-tag" href="tag/E499.html" title="Stable tag: cite as Tag E499">Tag E499</a>
+<p><strong>Problem 75.2.3</strong>. For <span class="math inline">\(n=j\ell+d\)</span>, <span class="math inline">\(0\le d&lt;j\)</span>, <span class="math inline">\(\ell\ge1\)</span>, decompose <span class="math inline">\(U^n\)</span> into at most <span class="math inline">\((\ell+1)^b\)</span> nonzero summands of cost at most <span class="math inline">\(\ell s+c_v(U^d)\)</span>. For each integer <span class="math inline">\(k\ge1\)</span> choose <span class="math inline">\(j_k\)</span> and a decomposition of <span class="math inline">\(U^{j_k}\)</span> with <span class="math inline">\(s_k/j_k&lt;p_v(U)+1/k\)</span>, writing <span class="math inline">\(s_k\)</span> for its soft maximum of costs. Keeping this choice fixed as <span class="math inline">\(n\)</span> grows, find strictly increasing integer thresholds <span class="math inline">\(N_k\ge j_k\)</span> so that for <span class="math inline">\(n\ge N_k\)</span> the resulting number <span class="math inline">\(m_{n,k}\)</span> of terms satisfies <span class="math inline">\(\log m_{n,k}\le n/k\)</span> and the maximum cost is at most <span class="math inline">\(n(p_v(U)+2/k)\)</span>. Taking <span class="math inline">\(m_n:=m_{n,k}\)</span> for <span class="math inline">\(N_k\le n&lt;N_{k+1}\)</span>, deduce a short sequence with maximum cost at most <span class="math inline">\(np_v(U)+o(n)\)</span>.</p>
+</div>
+<p>Temporarily write <span class="math inline">\(p_{v,B}\)</span> for <span class="math inline">\(p_v\)</span> to indicate the ambient set and <span class="math inline">\(\tau_z U\)</span> for the array on <span class="math inline">\(B+z\)</span> obtained by adding <span class="math inline">\(z\in\mathbb{R}^2\)</span> to each position of <span class="math inline">\(U\)</span>. For any geometric <span class="math inline">\(\mathcal{H}\)</span> over <span class="math inline">\(F&#39;\)</span> we have (Theorem <a href="20261220T020000--moving-all-the-legs-together__workbook.html#thm:joint" data-reference-type="ref" data-reference="ml-thm:joint">56.4.1</a>, <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, §4.2 and Lemma 4.4]</span>) <span class="math display">\[\mathcal{H}(\tau_z U)=\mathcal{H}(U)\qquad(z\in\mathbb{R}^2,\ U\ne0).\]</span></p>
+<div id="pr:converse" class="problem" data-tex-kind="problem" data-tex-number="75.2.4" data-progress-ids="[&quot;E49A&quot;,&quot;20261222T030000--additivity-from-mixed-tensor-powers__workbook.tex#pr:converse&quot;]"><a class="stable-tag" href="tag/E49A.html" title="Stable tag: cite as Tag E49A">Tag E49A</a>
+<p><strong>Problem 75.2.4</strong>. A short sequence with maximum cost at most <span class="math inline">\(na+o(n)\)</span>, <span class="math inline">\(a\in\mathbb{R}\)</span>, implies <span class="math inline">\(p_{v,B}(U)\le a\)</span>, even along a subsequence. Deduce for every <span class="math inline">\(U\)</span> on <span class="math inline">\(B\)</span>, finite <span class="math inline">\(B&#39;\supseteq B\)</span> and <span class="math inline">\(z\in\mathbb{R}^2\)</span> <span class="math display">\[p_{v,B&#39;}(U)=p_{v,B}(U)=p_{v,B+z}(\tau_z U).\]</span></p>
+</div>
+<h1 id="sec:mixed">§75.3. Varying the exponents <a class="stable-tag" href="tag/E49B.html" title="Stable tag: cite as Tag E49B">Tag E49B</a></h1>
+<p>To obtain <span class="math inline">\(P(A)\)</span> we vary the exponent of <span class="math inline">\(A\)</span> in a product. How do bounds on the increment of <span class="math inline">\(p_v\)</span> from adjoining <span class="math inline">\(A\)</span> control the derivative with respect to its exponent?</p>
+<div id="pr:extract" class="problem" data-tex-kind="problem" data-tex-number="75.3.1" data-progress-ids="[&quot;E49C&quot;,&quot;20261222T030000--additivity-from-mixed-tensor-powers__workbook.tex#pr:extract&quot;]"><a class="stable-tag" href="tag/E49C.html" title="Stable tag: cite as Tag E49C">Tag E49C</a>
+<p><strong>Problem 75.3.1</strong>. For <span class="math inline">\(Q\in\{r_B,p_v\}\)</span> prove <span class="math inline">\(Q(aU)=Q(U)+\beta\log\lvert a\rvert_v\)</span> for <span class="math inline">\(a\in(F&#39;)^{\times}\)</span>, and <span class="math inline">\(Q(A&#39;)\le Q(A)\)</span> for a restriction <span class="math inline">\(A\to A&#39;\)</span> over <span class="math inline">\(R_v\)</span>, even after tensoring the map with identities. For <span class="math inline">\(U,A\ne0\)</span> extract an entry of <span class="math inline">\(A\)</span> of absolute value <span class="math inline">\(F&#39;_v(A)\)</span> to deduce <span class="math display">\[\beta\log F&#39;_v(A)\le Q(U\otimes A)-Q(U)\le Q(A).\]</span></p>
+</div>
+<div id="def:mixed" class="definition" data-tex-kind="definition" data-tex-number="75.3.1"><a class="stable-tag" href="tag/E49D.html" title="Stable tag: cite as Tag E49D">Tag E49D</a>
+<p><strong>Definition 75.3.1</strong>. Fix a list <span class="math inline">\(A_1,\ldots,A_b\)</span> of distinct nonzero arrays on <span class="math inline">\(B\)</span>, <span class="math inline">\(b\ge1\)</span>. Write <span class="math inline">\([A_i]\)</span> for the <span class="math inline">\(i\)</span>-th coordinate vector in <span class="math inline">\(\mathbb{R}^b\)</span>. For <span class="math inline">\(x\in\mathbb{Z}_{\ge0}^b\)</span> the <em>mixed power</em> and its value are <span class="math display">\[U(x):=\bigotimes_{i=1}^b A_i^{x_i},\qquad f(x):=p_v(U(x)).\]</span></p>
+</div>
+<div id="eg:scalars" class="example" data-tex-kind="example" data-tex-number="75.3.1">
+<p><strong>Example 75.3.1</strong>. For the scalars <span class="math inline">\(1,c\)</span> with <span class="math inline">\(c\in F&#39;\setminus\{0,1\}\)</span>, we have <span class="math inline">\(f(x)=x_2\beta\log\lvert c\rvert_v\)</span> by Problem <a href="#pr:extract" data-reference-type="ref" data-reference="pr:extract">75.3.1</a>. For <span class="math inline">\(v\mid2\)</span>, <span class="math inline">\(c=4\)</span>, <span class="math inline">\(\beta=1\)</span> the slope in the second coordinate is <span class="math inline">\(-2\log 2\)</span>.</p>
+</div>
+<div id="pr:extend" class="problem" data-tex-kind="problem" data-tex-number="75.3.2" data-progress-ids="[&quot;E49E&quot;,&quot;20261222T030000--additivity-from-mixed-tensor-powers__workbook.tex#pr:extend&quot;]"><a class="stable-tag" href="tag/E49E.html" title="Stable tag: cite as Tag E49E">Tag E49E</a>
+<p><strong>Problem 75.3.2</strong>. Show that <span class="math inline">\(f(x)\)</span> and <span class="math inline">\(r_B(U(x))\)</span> are Lipschitz for <span class="math inline">\(\lVert x\rVert_1:=\sum_i\lvert x_i\rvert\)</span>, with a common constant depending on the list. Extend <span class="math inline">\(f\)</span> to rational vectors <span class="math inline">\(x\ge0\)</span> by <span class="math inline">\(f(x):=f(mx)/m\)</span> for any positive integer <span class="math inline">\(m\)</span> clearing the denominators, then by continuity to real <span class="math inline">\(x\ge0\)</span>. Prove the extension is well defined and <em>sublinear</em>, that is, <span class="math display">\[f(tx)=tf(x),\qquad f(x+y)\le f(x)+f(y)\qquad(t\ge0,\ x,y\ge0).\]</span></p>
+</div>
+<p>When we bound <span class="math inline">\(r_B((A+C)^m)\)</span> by expanding in one format, the number of copies of <span class="math inline">\(A\)</span> giving the largest contribution may vary with <span class="math inline">\(m\)</span>.</p>
+<div id="pr:vary" class="problem" data-tex-kind="problem" data-tex-number="75.3.3" data-progress-ids="[&quot;E49F&quot;,&quot;20261222T030000--additivity-from-mixed-tensor-powers__workbook.tex#pr:vary&quot;]"><a class="stable-tag" href="tag/E49F.html" title="Stable tag: cite as Tag E49F">Tag E49F</a>
+<p><strong>Problem 75.3.3</strong>. Let <span class="math inline">\(N\to\infty\)</span> through any sequence of positive integers. If <span class="math inline">\(x_N\in\mathbb{Z}_{\ge0}^b\)</span> and <span class="math inline">\(x_N/N\to x\)</span>, prove <span class="math inline">\(r_B(U(x_N))/N\to f(x)\)</span>.</p>
+</div>
+<div id="pr:relations" class="problem" data-tex-kind="problem" data-tex-number="75.3.4" data-progress-ids="[&quot;E49G&quot;,&quot;20261222T030000--additivity-from-mixed-tensor-powers__workbook.tex#pr:relations&quot;]"><a class="stable-tag" href="tag/E49G.html" title="Stable tag: cite as Tag E49G">Tag E49G</a>
+<p><strong>Problem 75.3.4</strong>. In each assertion assume all indicated arrays belong to the list. For <span class="math inline">\(x\ge0\)</span>, <span class="math inline">\(u\ge0\)</span>, prove <span class="math display">\[f(x+u[A&#39;])\le f(x+u[A])\quad
+    \text{for a restriction \(A\to A&#39;\) over \(R_v\)},\]</span> with equality for padding, reordering, regrouping or permuting basis indices as above. For <span class="math inline">\(a\in(F&#39;)^{\times}\)</span> prove <span class="math display">\[f(x+u[aA])=f(x+u[A])+u\beta\log\lvert a\rvert_v,\qquad
+    f(x+u[A\otimes C])=f(x+u[A]+u[C]).\]</span></p>
+</div>
+<p>The sum bound in Problem <a href="#pr:combine" data-reference-type="ref" data-reference="pr:combine">75.1.2</a> is for <span class="math inline">\(r_B\)</span>. To count terms before taking the limit we use the <em>binary entropy</em> <span class="math inline">\(h(t):=-t\log t-(1-t)\log(1-t)\)</span> on <span class="math inline">\([0,1]\)</span>, with <span class="math inline">\(0\log 0:=0\)</span>. Write <span class="math inline">\(d(t):=t[A]+(1-t)[C]\)</span> for listed <span class="math inline">\(A,C\)</span>.</p>
+<div id="pr:entropy" class="problem" data-tex-kind="problem" data-tex-number="75.3.5" data-progress-ids="[&quot;E49H&quot;,&quot;20261222T030000--additivity-from-mixed-tensor-powers__workbook.tex#pr:entropy&quot;]"><a class="stable-tag" href="tag/E49H.html" title="Stable tag: cite as Tag E49H">Tag E49H</a>
+<p><strong>Problem 75.3.5</strong>. Suppose <span class="math inline">\(A,C,A+C\)</span> are listed, with <span class="math inline">\(A,C\)</span> in one format. For <span class="math inline">\(x\in\mathbb{Q}_{\ge0}^b\)</span>, <span class="math inline">\(u\in\mathbb{Q}_{&gt;0}\)</span>, take a positive integer <span class="math inline">\(N\)</span> with <span class="math inline">\(Nx,Nu\)</span> integral and write <span class="math inline">\(m:=Nu\)</span>. Expand the <span class="math inline">\(m\)</span> copies of <span class="math inline">\(A+C\)</span> to prove <span class="math display">\[\begin{aligned}
+      &amp;r_B(U(Nx+m[A+C]))\le w_B\log(m+1)\\
+      &amp;\quad+\max_{k\in\{0,\ldots,m\}}
+        \left\{r_B(U(Nx+md(k/m)))+w_B\log\binom{m}{k}\right\}.
+    \end{aligned}\]</span> Show <span class="math inline">\(\log\binom{m}{k}\le m h(k/m)\)</span> for each such <span class="math inline">\(k\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:entropy-limit">Problem 75.3.6</a>, <a href="#pr:derivative">Problem 75.4.1</a></div><!-- used-in:end -->
+</div>
+<div id="pr:entropy-limit" class="problem" data-tex-kind="problem" data-tex-number="75.3.6" data-progress-ids="[&quot;E49J&quot;,&quot;20261222T030000--additivity-from-mixed-tensor-powers__workbook.tex#pr:entropy-limit&quot;]"><a class="stable-tag" href="tag/E49J.html" title="Stable tag: cite as Tag E49J">Tag E49J</a>
+<p><strong>Problem 75.3.6</strong>. In Problem <a href="#pr:entropy" data-reference-type="ref" data-reference="pr:entropy">75.3.5</a> let <span class="math inline">\(N\to\infty\)</span> through multiples of a common denominator of <span class="math inline">\(x,u\)</span>. Take a subsequence on which <span class="math inline">\(k/m\)</span> converges for maximizing counts <span class="math inline">\(k\)</span>. Deduce first for rational and then for real <span class="math inline">\(x\ge0,\ u\ge0\)</span> <span id="eq:entropy" class="math display">\[\begin{equation}
+\label{eq:entropy}\tag{75.3.1}
+    f(x+u[A+C])\le
+    \max_{0\le t\le1}\{f(x+u d(t))+w_B u h(t)\}.
+\end{equation}\]</span></p>
+</div>
+<h1 id="sec:maximum">§75.4. An additive maximizer <a class="stable-tag" href="tag/E49K.html" title="Stable tag: cite as Tag E49K">Tag E49K</a></h1>
+<p>We seek a maximizer at a given nonzero array <span class="math inline">\(T\)</span> for the finite comparison of Theorem <a href="20261222T020000--forcing-the-value-of-every-shared-label__workbook.html#thm:finite" data-reference-type="ref" data-reference="f2-thm:finite">74.5.1</a>.</p>
+<div class="recalleddefinition">
+<p><strong>Definition 2</strong> (Recalled from Definition <a href="20261222T020000--forcing-the-value-of-every-shared-label__workbook.html#def:class" data-reference-type="ref" data-reference="f2-def:class">74.2.2</a>). Write <span class="math inline">\(\mathscr{L}_v(B)\)</span> for the class of functions <span class="math inline">\(P\)</span> on arrays on <span class="math inline">\(B\)</span> with values in <span class="math inline">\(\mathbb{R}\cup\{-\infty\}\)</span> satisfying the following conditions for all arrays on <span class="math inline">\(B\)</span>.</p>
+<ul>
+<li><p><span class="math inline">\(P(U)=-\infty\)</span> exactly for <span class="math inline">\(U=0\)</span>. Padding by units, reordering legs with their points, regrouping in product bases and permuting basis indices at each point preserve <span class="math inline">\(P\)</span>.</p></li>
+<li><p><span class="math inline">\(P(U\otimes V)=P(U)+P(V)\)</span> and <span class="math inline">\(P(aU)=P(U)+\beta\log\lvert a\rvert_v\)</span> for <span class="math inline">\(a\in(F&#39;)^{\times}\)</span>. Restrictions over <span class="math inline">\(R_v\)</span> cannot increase <span class="math inline">\(P\)</span>.</p></li>
+<li><p><span class="math inline">\(P\le p_v\)</span> and for <span class="math inline">\(U,V\)</span> in one format, <span class="math inline">\(P(U+V)\le\operatorname{soft}_{w_B}(P(U),P(V))\)</span>.</p></li>
+</ul>
+</div>
+<div id="eg:norm" class="example" data-tex-kind="example" data-tex-number="75.4.1">
+<p><strong>Example 75.4.1</strong>. The function <span class="math inline">\(U\mapsto\beta\log F&#39;_v(U)\)</span> belongs to <span class="math inline">\(\mathscr{L}_v(B)\)</span> by multiplicativity, the ultrametric inequality and Problem <a href="#pr:limit" data-reference-type="ref" data-reference="pr:limit">75.1.3</a>. In particular, matrices over <span class="math inline">\(R_v\)</span> cannot increase the entry maximum norm. For the data of Example <a href="#eg:diagonal" data-reference-type="ref" data-reference="eg:diagonal">75.1.1</a> it gives value zero to both <span class="math inline">\(\operatorname{diag}(1,16)\)</span> and <span class="math inline">\(\operatorname{diag}(1,1)\)</span>.</p>
+</div>
+<p>Can some <span class="math inline">\(P\in\mathscr{L}_v(B)\)</span> attain <span class="math inline">\(p_v(T)\)</span> at <span class="math inline">\(T\)</span>? We impose no direct sum rule. For the ordinary sum bound we take right difference quotients at <span class="math inline">\(u=0\)</span> in <a href="#eq:entropy" data-reference-type="eqref" data-reference="eq:entropy">(75.3.1)</a>. The sublinear function <span class="math inline">\(f\)</span> is convex, so the following fact applies after extension by <span class="math inline">\(+\infty\)</span> outside the nonnegative orthant.</p>
+<div id="fact:dense" class="fact" data-tex-kind="fact" data-tex-number="75.4.1">
+<p><strong>Fact 75.4.1</strong>. <em>A convex function <span class="math inline">\(\mathbb{R}^b\to\mathbb{R}\cup\{+\infty\}\)</span> finite somewhere is differentiable on a dense subset of the interior of the set where it is finite <span class="citation" data-cites="Rock">[<a href="#ref-Rock">Rock</a>, Theorem 25.5]</span>.</em></p>
+</div>
+<p>Let <span class="math inline">\(x\)</span> have all coordinates positive and <span class="math inline">\(f\)</span> be differentiable at <span class="math inline">\(x\)</span>. Write <span class="math inline">\(g:=\nabla f(x)\)</span> and <span class="math inline">\(g_A:=g\cdot[A]\)</span> for each listed <span class="math inline">\(A\)</span>.</p>
+<div id="pr:derivative" class="problem" data-tex-kind="problem" data-tex-number="75.4.1" data-progress-ids="[&quot;E49L&quot;,&quot;20261222T030000--additivity-from-mixed-tensor-powers__workbook.tex#pr:derivative&quot;]"><a class="stable-tag" href="tag/E49L.html" title="Stable tag: cite as Tag E49L">Tag E49L</a>
+<p><strong>Problem 75.4.1</strong>. For <span class="math inline">\(A,C,A+C\)</span> as in Problem <a href="#pr:entropy" data-reference-type="ref" data-reference="pr:entropy">75.3.5</a>, prove <span class="math inline">\(f(x+u d(t))=f(x)+u g\cdot d(t)+o(u)\)</span> as <span class="math inline">\(u\downarrow0\)</span> uniformly for <span class="math inline">\(0\le t\le1\)</span>. Deduce from <a href="#eq:entropy" data-reference-type="eqref" data-reference="eq:entropy">(75.3.1)</a> <span class="math display">\[g_{A+C}\le\max_{0\le t\le1}
+    \{t g_A+(1-t)g_C+w_B h(t)\}=\operatorname{soft}_{w_B}(g_A,g_C).\]</span> Check that the maximum occurs at <span class="math inline">\(t=e^{g_A/w_B}/(e^{g_A/w_B}+e^{g_C/w_B})\)</span>.</p>
+</div>
+<div id="pr:gradient" class="problem" data-tex-kind="problem" data-tex-number="75.4.2" data-progress-ids="[&quot;E49M&quot;,&quot;20261222T030000--additivity-from-mixed-tensor-powers__workbook.tex#pr:gradient&quot;]"><a class="stable-tag" href="tag/E49M.html" title="Stable tag: cite as Tag E49M">Tag E49M</a>
+<p><strong>Problem 75.4.2</strong>. Assign <span class="math inline">\(-\infty\)</span> to zero. Show that <span class="math inline">\(A\mapsto g_A\)</span> satisfies every instance of the rules in Definition <a href="20261222T020000--forcing-the-value-of-every-shared-label__workbook.html#def:class" data-reference-type="ref" data-reference="f2-def:class">74.2.2</a> in which all nonzero inputs and outputs are listed. Prove also <span class="math display">\[\beta\log F&#39;_v(A)\le g_A\le p_v(A),\qquad
+    g_{A\otimes C}=g_A+g_C\]</span> whenever the indicated arrays are listed.</p>
+</div>
+<div id="pr:target" class="problem" data-tex-kind="problem" data-tex-number="75.4.3" data-progress-ids="[&quot;E49N&quot;,&quot;20261222T030000--additivity-from-mixed-tensor-powers__workbook.tex#pr:target&quot;]"><a class="stable-tag" href="tag/E49N.html" title="Stable tag: cite as Tag E49N">Tag E49N</a>
+<p><strong>Problem 75.4.3</strong>. Show <span class="math inline">\(g\cdot x=f(x)\)</span>. For any listed <span class="math inline">\(T\)</span>, choose points of differentiability <span class="math inline">\(x_j\to[T]\)</span> with all coordinates positive. Show <span class="math inline">\(\nabla f(x_j)\cdot[T]\to p_v(T)\)</span>.</p>
+</div>
+<div id="fact:compact" class="fact" data-tex-kind="fact" data-tex-number="75.4.2">
+<p><strong>Fact 75.4.2</strong>. <em>A product of compact intervals is compact for pointwise convergence. In a compact space a family of closed sets with every finite intersection nonempty has nonempty intersection (Fact <a href="20261220T050000--strict-spectral-comparison__workbook.html#fact:choice" data-reference-type="ref" data-reference="sc-fact:choice">59.3.1</a>, <span class="citation" data-cites="Mu">[<a href="#ref-Mu">Mu</a>, Theorems 26.9 and 37.3]</span>).</em></p>
+</div>
+<p>Use one grouped leg at each <span class="math inline">\(z\in B\)</span> with basis indexed by <span class="math inline">\(\{1,\ldots,r_z\}\)</span>, <span class="math inline">\(r_z\ge1\)</span>. Identify <span class="math inline">\(P\)</span> with its values on the nonzero arrays in these formats. Reindex inputs and outputs, including products, by local basis bijections. These are restrictions over <span class="math inline">\(R_v\)</span> in both directions, and two choices differ by permutations. Thus evaluation at any nonzero array is a coordinate projection.</p>
+<div id="pr:compact" class="problem" data-tex-kind="problem" data-tex-number="75.4.4" data-progress-ids="[&quot;E49P&quot;,&quot;20261222T030000--additivity-from-mixed-tensor-powers__workbook.tex#pr:compact&quot;]"><a class="stable-tag" href="tag/E49P.html" title="Stable tag: cite as Tag E49P">Tag E49P</a>
+<p><strong>Problem 75.4.4</strong>. Show that <span class="math inline">\(\mathscr{L}_v(B)\)</span> is a closed subset of <span class="math inline">\(\prod_{A\ne0}[\beta\log F&#39;_v(A),p_v(A)]\)</span> in these formats. For <span class="math inline">\(T\ne0\)</span> impose also <span class="math inline">\(P(T)=p_v(T)\)</span>. Show that any finite collection of these constraints holds at a limit of gradients on one finite list. Fill unused coordinates arbitrarily within their intervals. Deduce the existence of <span class="math inline">\(P\in\mathscr{L}_v(B)\)</span> attaining <span class="math inline">\(p_v(T)\)</span>. Check attainment also for <span class="math inline">\(T=0\)</span>.</p>
+</div>
+<p>Problems <a href="#pr:bounds" data-reference-type="ref" data-reference="pr:bounds">75.1.1</a>–<a href="#pr:compact" data-reference-type="ref" data-reference="pr:compact">75.4.4</a> prove the assertion needed in Theorem <a href="20261222T020000--forcing-the-value-of-every-shared-label__workbook.html#thm:envelope" data-reference-type="ref" data-reference="f2-thm:envelope">74.2.1</a> by adapting <span class="citation" data-cites="Arithmetic">[<a href="#ref-Arithmetic">Arithmetic</a>, §A7, Short decompositions and Lemma A.10]</span> at a finite place for any given geometric functional, retaining only the rules of Definition <a href="20261222T020000--forcing-the-value-of-every-shared-label__workbook.html#def:class" data-reference-type="ref" data-reference="f2-def:class">74.2.2</a>.</p>
+<div id="thm:envelope" class="theorem" data-tex-kind="theorem" data-tex-number="75.4.1"><a class="stable-tag" href="tag/E49Q.html" title="Stable tag: cite as Tag E49Q">Tag E49Q</a>
+<p><strong>Theorem 75.4.1</strong>. <em>For every number field <span class="math inline">\(F&#39;\)</span>, geometric tensor functional <span class="math inline">\(\mathcal{H}\)</span> over <span class="math inline">\(F&#39;\)</span>, finite place <span class="math inline">\(v\)</span>, <span class="math inline">\(\beta&gt;0\)</span> and finite nonempty <span class="math inline">\(B\subset\mathbb{R}^2\)</span>, the limit defining <span class="math inline">\(p_v(U)\)</span> exists for every array <span class="math inline">\(U\)</span> on <span class="math inline">\(B\)</span>. It is unchanged by enlarging <span class="math inline">\(B\)</span> or translating all positions together and cannot increase under restrictions over <span class="math inline">\(R_v\)</span>. For all arrays <span class="math inline">\(U,V\)</span> on <span class="math inline">\(B\)</span>, <span class="math display">\[p_v(U\otimes V)\le p_v(U)+p_v(V),\qquad
+    \beta\log F&#39;_v(U)\le p_v(U)=\max_{P\in\mathscr{L}_v(B)}P(U)\le c_v(U).\]</span> The class <span class="math inline">\(\mathscr{L}_v(B)\)</span> is compact for pointwise convergence off zero. For each nonzero array <span class="math inline">\(U\)</span> on <span class="math inline">\(B\)</span> there is a short sequence of decompositions of <span class="math inline">\(U^n\)</span> for all large <span class="math inline">\(n\)</span> with maximum cost at most <span class="math inline">\(np_v(U)+o(n)\)</span>.</em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261222T020000--forcing-the-value-of-every-shared-label__workbook.html">Chapter 74</a></div><!-- used-in:end -->
+</div>
+<div class="leanremark">
+<p><em>In the Lean formalization 1</em>. For <span class="math inline">\(\beta=1\)</span>, <span class="math inline">\(w&gt;0\)</span> and a chosen <span class="math inline">\(T\ne0\)</span>, <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Price/Envelope/Minorant.lean#L271"><code>exists_minorant</code></a> in <span class="citation" data-cites="OL">[<a href="#ref-OL">OL</a>]</span> gives a function <span class="math inline">\(m\le c_v\)</span> additive on products and satisfying the ordinary sum bound with <span class="math inline">\(\operatorname{soft}_w\)</span>. For each real <span class="math inline">\(b&gt;m(T)\)</span> and all sufficiently large <span class="math inline">\(n\)</span> there is a finite decomposition <span class="math inline">\(T^n=\sum_i U_i\)</span> with <span class="math inline">\(\operatorname{soft}_w((c_v(U_i))_i)&lt;nb\)</span>. The proof applies <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Price/Envelope/Extract.lean#L61"><code>OrbitCone.extract</code></a> to <span class="math inline">\(U\mapsto\inf_{U=\sum_i U_i}\sum_i e^{c_v(U_i)/w}\)</span>, obtaining a multiplicative function without differentiating mixed powers.</p>
+</div>
+<h1 id="sec:back">§75.5. Looking back <a class="stable-tag" href="tag/E49R.html" title="Stable tag: cite as Tag E49R">Tag E49R</a></h1>
+<p>Recall short decompositions (Definition <a href="#def:short" data-reference-type="ref" data-reference="def:short">75.2.1</a>) and the maximum formula (Theorem <a href="#thm:envelope" data-reference-type="ref" data-reference="thm:envelope">75.4.1</a>). Attempt these problems without consulting the chapter.</p>
+<div id="pr:back-maximizer" class="problem" data-tex-kind="problem" data-tex-number="75.5.1" data-progress-ids="[&quot;E49S&quot;,&quot;20261222T030000--additivity-from-mixed-tensor-powers__workbook.tex#pr:back-maximizer&quot;]" data-progress-review=""><a class="stable-tag" href="tag/E49S.html" title="Stable tag: cite as Tag E49S">Tag E49S</a>
+<p><strong>Problem 75.5.1</strong>. <em>Reconstruct.</em> Outline the proof of the maximum formula by mixed powers. You may look up Definitions <a href="20261222T020000--forcing-the-value-of-every-shared-label__workbook.html#def:envelope" data-reference-type="ref" data-reference="f2-def:envelope">74.2.1</a> and <a href="20261222T020000--forcing-the-value-of-every-shared-label__workbook.html#def:class" data-reference-type="ref" data-reference="f2-def:class">74.2.2</a> and use density of differentiability points (Fact <a href="#fact:dense" data-reference-type="ref" data-reference="fact:dense">75.4.1</a>) and compactness of products (Fact <a href="#fact:compact" data-reference-type="ref" data-reference="fact:compact">75.4.2</a>). Where does <span class="math inline">\(w_B\)</span> enter?</p>
+</div>
+<div id="pr:back-uniform" class="problem" data-tex-kind="problem" data-tex-number="75.5.2" data-progress-ids="[&quot;E49T&quot;,&quot;20261222T030000--additivity-from-mixed-tensor-powers__workbook.tex#pr:back-uniform&quot;]" data-progress-review=""><a class="stable-tag" href="tag/E49T.html" title="Stable tag: cite as Tag E49T">Tag E49T</a>
+<p><strong>Problem 75.5.2</strong>. <em>Vary it.</em> At an interior differentiability point <span class="math inline">\(x\)</span>, suppose that as <span class="math inline">\(u\downarrow0\)</span>, <a href="#eq:entropy" data-reference-type="eqref" data-reference="eq:entropy">(75.3.1)</a> holds with the maximum replaced by the value at <span class="math inline">\(t_u\in[0,1]\)</span> plus <span class="math inline">\(o(u)\)</span>. What uniform estimate gives <span class="math inline">\(g_{A+C}\le\operatorname{soft}_{w_B}(g_A,g_C)\)</span> without convergence of <span class="math inline">\(t_u\)</span>?</p>
+</div>
+<h1 class="unnumbered" id="hints" data-workbook-navigation>Hints</h1>
+<h2 class="unnumbered" id="secpower">§<a href="#sec:power" data-reference-type="ref" data-reference="sec:power">75.1</a></h2>
+<dl>
+<dt><a href="#pr:bounds" data-reference-type="ref" data-reference="pr:bounds">75.1.1</a></dt>
+<dd>
+<p>Use a largest entry and the ultrametric inequality.</p>
+</dd>
+<dt><a href="#pr:combine" data-reference-type="ref" data-reference="pr:combine">75.1.2</a></dt>
+<dd>
+<p>Concatenate or multiply decompositions, then take infima.</p>
+</dd>
+<dt><a href="#pr:limit" data-reference-type="ref" data-reference="pr:limit">75.1.3</a></dt>
+<dd>
+<p>Use the finitely many remainders and regroup the products.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secshort">§<a href="#sec:short" data-reference-type="ref" data-reference="sec:short">75.2</a></h2>
+<dl>
+<dt><a href="#pr:types" data-reference-type="ref" data-reference="pr:types">75.2.1</a></dt>
+<dd>
+<p>Expand the <span class="math inline">\(\ell\)</span>-th power of a sum of exponentials.</p>
+</dd>
+<dt><a href="#pr:type-sum" data-reference-type="ref" data-reference="pr:type-sum">75.2.2</a></dt>
+<dd>
+<p>Use folding and the ultrametric inequality separately.</p>
+</dd>
+<dt><a href="#pr:short" data-reference-type="ref" data-reference="pr:short">75.2.3</a></dt>
+<dd>
+<p>Discard zero sums and use polynomial growth for each <span class="math inline">\(k\)</span>.</p>
+</dd>
+<dt><a href="#pr:converse" data-reference-type="ref" data-reference="pr:converse">75.2.4</a></dt>
+<dd>
+<p>Transport the decompositions both ways and compare <span class="math inline">\(w_B\log m_n\)</span> with <span class="math inline">\(w_{B&#39;}\log m_n\)</span>.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secmixed">§<a href="#sec:mixed" data-reference-type="ref" data-reference="sec:mixed">75.3</a></h2>
+<dl>
+<dt><a href="#pr:extract" data-reference-type="ref" data-reference="pr:extract">75.3.1</a></dt>
+<dd>
+<p>Apply the map to every summand and use inverse scaling.</p>
+</dd>
+<dt><a href="#pr:extend" data-reference-type="ref" data-reference="pr:extend">75.3.2</a></dt>
+<dd>
+<p>Change one coordinate at a time, then take common denominators.</p>
+</dd>
+<dt><a href="#pr:vary" data-reference-type="ref" data-reference="pr:vary">75.3.3</a></dt>
+<dd>
+<p>Compare <span class="math inline">\(x_N\)</span> with <span class="math inline">\(\lfloor N/m\rfloor y\)</span> for <span class="math inline">\(y\in\mathbb{Z}_{\ge0}^b\)</span> and an integer <span class="math inline">\(m\ge1\)</span> with <span class="math inline">\(y/m\)</span> close to <span class="math inline">\(x\)</span>. Use both Lipschitz bounds.</p>
+</dd>
+<dt><a href="#pr:relations" data-reference-type="ref" data-reference="pr:relations">75.3.4</a></dt>
+<dd>
+<p>Start with integer exponents and use product bases.</p>
+</dd>
+<dt><a href="#pr:entropy" data-reference-type="ref" data-reference="pr:entropy">75.3.5</a></dt>
+<dd>
+<p>Use permutations and the binomial theorem.</p>
+</dd>
+<dt><a href="#pr:entropy-limit" data-reference-type="ref" data-reference="pr:entropy-limit">75.3.6</a></dt>
+<dd>
+<p>Use convergence for varying counts, then continuity.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secmaximum">§<a href="#sec:maximum" data-reference-type="ref" data-reference="sec:maximum">75.4</a></h2>
+<dl>
+<dt><a href="#pr:derivative" data-reference-type="ref" data-reference="pr:derivative">75.4.1</a></dt>
+<dd>
+<p>Use total differentiability and one-variable calculus.</p>
+</dd>
+<dt><a href="#pr:gradient" data-reference-type="ref" data-reference="pr:gradient">75.4.2</a></dt>
+<dd>
+<p>Iterate the bounds in Problem <a href="#pr:extract" data-reference-type="ref" data-reference="pr:extract">75.3.1</a> for <span class="math inline">\(u\)</span> copies of <span class="math inline">\(A\)</span>, clear denominators and pass to real <span class="math inline">\(x,u\ge0\)</span>. Take right derivatives of the bounds and substitutions.</p>
+</dd>
+<dt><a href="#pr:target" data-reference-type="ref" data-reference="pr:target">75.4.3</a></dt>
+<dd>
+<p>Differentiate along the ray and use boundedness of the gradient.</p>
+</dd>
+<dt><a href="#pr:compact" data-reference-type="ref" data-reference="pr:compact">75.4.4</a></dt>
+<dd>
+<p>Extract an entry and use finite-dimensional compactness.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secback">§<a href="#sec:back" data-reference-type="ref" data-reference="sec:back">75.5</a></h2>
+<dl>
+<dt><a href="#pr:back-maximizer" data-reference-type="ref" data-reference="pr:back-maximizer">75.5.1</a></dt>
+<dd>
+<p>Expand a power of a sum, then differentiate near the axis.</p>
+</dd>
+<dt><a href="#pr:back-uniform" data-reference-type="ref" data-reference="pr:back-uniform">75.5.2</a></dt>
+<dd>
+<p>Bound the directions, then include the entropy in the maximum.</p>
+</dd>
+</dl>
+<h1 class="unnumbered" id="references" data-workbook-navigation>References</h1>
+<div class="thebibliography">
+<div class="bib-entry" id="ref-Arithmetic">
+<p><span class="bib-label">[Arithmetic]</span> OpenAI, <em>Adelic comparison for tensors and Hodge filtrations</em>, preprint, 11 December 2026, <a href="https://github.com/openai/math" class="uri">https://github.com/openai/math</a>, commit <code>0a7d702</code>.</p>
+</div>
+<div class="bib-entry" id="ref-ERH">
+<p><span class="bib-label">[ERH]</span> OpenAI, <em>The extended Riemann hypothesis for Dedekind zeta functions</em>, preprint, 11 December 2026, <a href="https://github.com/openai/math" class="uri">https://github.com/openai/math</a>, commit <code>0a7d702</code>.</p>
+</div>
+<div class="bib-entry" id="ref-Mu">
+<p><span class="bib-label">[Mu]</span> J. R. Munkres, <em>Topology</em>, 2nd ed., Prentice Hall, 2000.</p>
+</div>
+<div class="bib-entry" id="ref-OL">
+<p><span class="bib-label">[OL]</span> OpenAI, Lean formalization accompanying [ERH], <a href="https://github.com/openai/math/tree/0a7d702/lean" class="uri">https://github.com/openai/math/tree/0a7d702/lean</a>.</p>
+</div>
+<div class="bib-entry" id="ref-Rock">
+<p><span class="bib-label">[Rock]</span> R. T. Rockafellar, <em>Convex Analysis</em>, Princeton University Press, 1970.</p>
+</div>
+</div>
+<script>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+document.querySelectorAll(".proof > p:first-child > .toggle-proof").forEach(function(caption) {
+  function flip(e) {
+    if (e.target.closest("a")) return;  // a link in the caption is only a link
+    if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault();
+    const folded = caption.closest(".proof").classList.toggle("folded");
+    caption.setAttribute("aria-expanded", String(!folded));
+  }
+  caption.addEventListener("click", flip);
+  caption.addEventListener("keydown", flip);
+});
+</script>
+<script>
+const toggleAll = document.querySelector("#toggle-all-proofs");
+if (toggleAll) toggleAll.addEventListener("click", function(e) {
+  e.preventDefault();
+  const captions = document.querySelectorAll(".proof > p:first-child > .toggle-proof");
+  const fold = [...captions].some(function(c) { return !c.closest(".proof").classList.contains("folded"); });
+  captions.forEach(function(c) {
+    c.closest(".proof").classList.toggle("folded", fold);
+    c.setAttribute("aria-expanded", String(!fold));
+  });
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,474 @@
+\newcommand{\leansrc}[3]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1\#L#2}{#3}}
+\newcommand{\leanfile}[2]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\GHZ}{\mathrm{GHZ}}
+\title{Factoring two crossed wires}
+
+\paragraph{Prerequisites.}
+Tensor products and wires (Definitions~\ref{ts-def:tensor-product}
+and~\ref{ts-def:directsum}), determinants, elementary calculus and
+discrete probability.  For \(x>0\) write \(\log_2 x:=\log x/\log 2\).
+In estimates as \(N\to\infty\) the real parameters \(t,u,\sigma\)
+are fixed.  In estimates as \(x\to\infty\) the parameter
+\(\epsilon\), when present, is fixed.
+
+\section{Two cuts of four legs}\label{sec:cuts}
+
+For the parallelogram law on the dual space in Problem~\ref{e7-pr:law}
+we write a product of two wires as a sum of two arrays and factor
+each as a matrix.
+
+Work over \(\Z\).  For distinct \(x,y\) and a finite nonempty set
+\(B\), recall that the wire on \(x,y\) is
+\(\GHZ_{\{x,y\}}(B)=\sum_{b\in B}e_b\otimes e_b\) in the standard
+bases of \(\Z^B\).  Write \(\mathbf{1}_P\) for \(1\) if \(P\) holds
+and \(0\) otherwise.
+
+Call the four distinct index positions \(X_+,X_-,Y_+,Y_-\), in
+that order, the \emph{legs}.  Take wires on \(X_+,X_-\) and
+\(Y_+,Y_-\) with finite nonempty basis sets \(B_X,B_Y\) of sizes \(d_X,d_Y\),
+respectively.  After padding and regrouping, apply the unit
+isomorphisms \(v\otimes1\mapsto v\) and \(1\otimes v\mapsto v\)
+to the product of Definition~\ref{ts-def:tensor-product}.
+In the standard product bases the tensor
+product of the wires has entries
+\[
+  T_{ij\alpha\beta}:=\mathbf{1}_{i=j}\mathbf{1}_{\alpha=\beta}
+  \qquad(i,j\in B_X,\ \alpha,\beta\in B_Y).
+\]
+
+\begin{definition}\label{def:cuts}
+  A \emph{cut} lists the row legs of a matrix to the left of a bar
+  and the column legs to the right.  Call \(X_+Y_+\mid X_-Y_-\)
+  and \(X_+Y_-\mid X_-Y_+\) the \(+\) and \(-\) cuts, respectively.
+
+  For finite sets \(D,V,W\) let \(F\in\Z^{D\times V\times W\times W}\).
+  For an integer \(r\ge0\) write \([r]:=\{1,\dots,r\}\).
+  An \emph{integral factorization of \(F\) of inner dimension \(r\)}
+  on the \(+\) cut consists of arrays
+  \(L\in\Z^{D\times W\times [r]}\) and \(R\in\Z^{[r]\times V\times W}\)
+  such that
+  \[
+    F_{ij\alpha\beta}=\sum_{k=1}^{r} L_{i\alpha k} R_{kj\beta}
+    \qquad(i\in D,\ j\in V,\ \alpha,\beta\in W).
+  \]
+  On the \(-\) cut interchange \(\alpha,\beta\) on the right only.
+  For \(r=0\) the empty sum gives the zero array.
+\end{definition}
+
+At given growth rates of \(d_X,d_Y\), can we lower an exponential
+upper bound on one inner dimension by raising the bound on the other?
+
+\begin{example}\label{eg:binary}
+  On either cut \(T\) is an identity matrix of size \(d_Xd_Y\).
+  Yet for \(B_X=B_Y=\{1,2\}\), writing
+  \(J:=\left(\begin{smallmatrix}0&1\\-1&0\end{smallmatrix}\right)\), we have
+  \[
+    T_{ij\alpha\beta}=J_{i\alpha}J_{j\beta}
+    +\mathbf{1}_{i=\beta}\mathbf{1}_{j=\alpha}.
+  \]
+  Indeed \(J_{i\alpha}J_{j\beta}\) is the determinant of the
+  array obtained from the \(2\times2\) identity by selecting rows
+  \(i,\alpha\) and columns \(j,\beta\), allowing repetitions.
+  Each summand factors with inner dimension one on its own cut.
+\end{example}
+
+For \(r>0\) the common index \(k\) represents a wire joining the
+two factors.  On the \(+\) cut the sum is
+\(\sum_{k,\ell=1}^{r}L_{i\alpha k}\mathbf{1}_{k=\ell}R_{\ell j\beta}\).
+We prove the following tradeoff \cite[Theorem~4.1]{Euclidean}.
+
+\begin{theorem}[Shifted crossing]\label{thm:crossing}
+  Let \(t,u>0\) be real, write \(S_0:=t^2+u^2\) and take
+  \(-S_0<\sigma<S_0\).  For every sufficiently large integer \(N\)
+  there are positive integers \(d_X,d_Y,r_+,r_-\) with
+  \[
+    \log_2 d_X=Nt+o(N),\qquad \log_2 d_Y=Nu+o(N)
+  \]
+  and an ordinary sum \(T=T_++T_-\) of integer arrays such that
+  \(T_{\pm}\) admit integral factorizations on the respective cuts
+  of inner dimensions
+  \[
+    r_{\pm}\le 2^{N\sqrt{S_0\pm\sigma}+o(N)}.
+  \]
+  Applying \(\Z\to k\) entrywise gives the same identities over
+  any field \(k\).
+\end{theorem}
+
+\section{Adding the blocks}\label{sec:blocks}
+
+For Theorem~\ref{thm:crossing} we label the wires by finite sets
+of integers.  We group pairs of indices of the first wire by
+prescribing their common cardinality and their two weighted sums.
+To obtain \(\sigma\) we shift the bounds on the inner indices in
+opposite directions by an integer, leaving \(B_X,B_Y\) unchanged.
+How much does it cost in inner dimension to combine separate
+factorizations for these groups?
+
+\begin{definition}\label{def:states}
+  A \emph{state} is a finite subset \(I\) of \(\Z_{\ge0}\).  Its
+  \emph{energy} and the count up to a real bound \(x\) are
+  \[
+    h(I):=\sum_{i\in I}(i+1/2),\qquad
+    d(x):=\lvert\{I:h(I)\le x\}\rvert .
+  \]
+  For real \(H_*,E_*\ge1\) take
+  \[
+    B_X:=\{I\ne\varnothing:h(I)\le H_*\},\qquad
+    B_Y:=\{\alpha:h(\alpha)\le E_*\},
+  \]
+  where \(I,\alpha\) range over states.
+\end{definition}
+
+Every element of a state counted by \(d(x)\) is at most \(x-1/2\),
+so the count is finite.  For \(x<0\) even the empty state is excluded.
+
+\begin{example}\label{eg:states}
+  At \(H_*=E_*=4\), the states \(\{0,3\},\{1,2\}\) both have energy
+  \(4\) and belong to both sets.  The empty state belongs only to \(B_Y\).
+\end{example}
+
+The calculation in Theorem~\ref{e9-thm:cuts} gives the following matrix
+\(C\) in place of the first identity matrix in \(T\).  To recover
+the first wire by an integral change of basis we must invert \(C\)
+over \(\Z\).
+
+\begin{definition}\label{def:pairing}
+  Write \(C\) for the integer matrix on \(B_X\times B_X\) with
+  \(C_{IJ_*}:=0\) if \(\lvert I\rvert\ne\lvert J_*\rvert\), and otherwise
+  \[
+    C_{IJ_*}:=(-1)^{\binom{m}{2}+\sum_{i\in I}i}
+    \det\left[\binom{i+j}{i}\right]_{i\in I,\,j\in J_*},
+    \qquad m:=\lvert I\rvert=\lvert J_*\rvert .
+  \]
+  Order the rows and columns in this determinant by increasing index.
+\end{definition}
+
+\begin{problem}\label{pr:small}
+  Check \(d(0)=1,\ d(1)=2,\ d(2)=4\).  At \(H_*=2\), show that
+  the submatrix of \(C\) on \(\{0\},\{1\}\), in that order, is
+  \(\left(\begin{smallmatrix}1&1\\-1&-2\end{smallmatrix}\right)\).
+\end{problem}
+% End problem: E45P
+
+\begin{definition}\label{def:block}
+  For \(m\in\Z_{\ge1}\) and \(h_1,h_2\in\mathbb{R}\) write
+  \[
+    U_{m,h_1}:=\{I\in B_X:\lvert I\rvert=m,\ h(I)=h_1\}.
+  \]
+  A \emph{block} indexed by \((m,h_1,h_2)\) is a nonempty product
+  \(U_{m,h_1}\times U_{m,h_2}\).
+\end{definition}
+
+\begin{example}\label{eg:block}
+  At \(H_*=4\) the block indexed by \((2,4,4)\) consists of the
+  four ordered pairs from \(\{\{0,3\},\{1,2\}\}\).
+\end{example}
+
+For each integer \(s\), the proof of Theorem~\ref{e9-thm:cuts}
+takes the coefficient
+of \(z^{-s-1}w^s\) in an identity in the formal variables \(z,w\)
+\cite[\S4.1, equation~(4.1) on p.~17 and factorizations on p.~18]{Euclidean}.
+On each block \((m,h_1,h_2)\), with \(\alpha,\beta\in B_Y\), it gives
+\[
+  C_{IJ_*}\mathbf{1}_{\alpha=\beta}
+  =(T_+)_{IJ_*\alpha\beta}+(T_-)_{IJ_*\alpha\beta},
+\]
+where the two integer arrays admit integral factorizations on the
+respective cuts of inner dimensions at most
+\((h_1+h_2)d(E_*+H_*\pm s)\).
+
+\begin{problem}\label{pr:blocks}
+  Show that there are at most \((2H_*)^3\) blocks and that \(h_1+h_2\)
+  is an integer at most \(2H_*\) on each block.
+\end{problem}
+% End problem: E45R
+
+\begin{problem}\label{pr:sum}
+  For \(H_*,E_*\ge1\) and one integer \(s\) common to all blocks,
+  extend the factors of Theorem~\ref{e9-thm:cuts} by zero and sum their
+  products over the blocks separately for each cut.  Show that
+  this decomposes the full array
+  \(C_{IJ_*}\mathbf{1}_{\alpha=\beta}\) on \(B_X^2\times B_Y^2\).
+  Prove that the two sums have integral factorizations on their
+  respective cuts with inner dimensions at most
+  \begin{equation}\label{eq:sizes}
+    (2H_*)^4 d(E_*+H_*\pm s).
+  \end{equation}
+\end{problem}
+% End problem: E45S
+
+\section{Recovering the first wire}\label{sec:pascal}
+
+To keep both bounds in \eqref{eq:sizes} we want to act on the
+\(I\) index alone.  Why is \(C\) invertible over \(\Z\) even after
+the energy cutoff?
+
+Write \(M:=\lfloor H_*-1/2\rfloor\) and
+\(P_{ij}:=\binom{i}{j}\) for \(0\le i,j\le M\), with zero entries
+for \(j>i\).  For a matrix \(Q\) with ordered index sets write
+\(Q_{I,K}\) for the submatrix on rows \(I\) and columns \(K\),
+both in increasing order.
+
+\begin{problem}\label{pr:pascal}
+  Prove \((PP^{\mathsf{T}})_{ij}=\binom{i+j}{i}\).
+\end{problem}
+% End problem: E45U
+
+\begin{problem}\label{pr:minor}
+  Take \(I\in B_X\) and \(K\subseteq\{0,\dots,M\}\) with
+  \(\lvert I\rvert=\lvert K\rvert=m\).  List their elements as
+  \(i_1<\cdots<i_m\) and \(k_1<\cdots<k_m\), respectively.
+  Prove that \(\det P_{I,K}\ne0\) implies \(k_v\le i_v\) for every
+  \(v\), and hence \(K\in B_X\).
+\end{problem}
+% End problem: E45V
+
+\begin{fact}[Cauchy--Binet, {\cite[\S0.8.7]{HJ}}]\label{fact:binet}
+  For square rational matrices \(A,B\) indexed by \(0,\dots,M\)
+  and index sets \(I,J_*\) of size \(m\ge1\),
+  \[
+    \det(AB)_{I,J_*}=
+    \sum_{\substack{K\subseteq\{0,\dots,M\}\\\lvert K\rvert=m}}
+    \det A_{I,K}\det B_{K,J_*}.
+  \]
+\end{fact}
+
+\begin{problem}\label{pr:gram}
+  For \(I,J_*\in B_X\) of size \(m\), show that the energy cutoff
+  permits the following restriction of the sum in Fact~\ref{fact:binet}.
+  \[
+    \det (PP^{\mathsf{T}})_{I,J_*}
+    =\sum_{\substack{K\in B_X\\\lvert K\rvert=m}}
+    \det P_{I,K}\det P_{J_*,K}.
+  \]
+\end{problem}
+% End problem: E45W
+
+\begin{problem}\label{pr:triangular}
+  For each occurring size \(m\), list the states of size \(m\) in
+  \(B_X\) in lexicographic order.
+  Show that the matrix with entries \(\det P_{I,K}\) on this list is
+  lower triangular with ones on the diagonal.  Deduce from
+  Problem~\ref{pr:gram} that \(\det C=\pm1\).
+\end{problem}
+% End problem: E45X
+
+\begin{problem}\label{pr:inverse}
+  For the same \(H_*,E_*,s\) as in Problem~\ref{pr:sum}, apply
+  \(C^{-1}\) at \(X_+\) to the sum obtained there.
+  Show that this gives \(T=T_++T_-\) with
+  \[
+    d_X=d(H_*)-1,\qquad d_Y=d(E_*),
+  \]
+  preserving integrality and both bounds \eqref{eq:sizes}.
+\end{problem}
+% End problem: E45Y
+
+\section{Counting states}\label{sec:count}
+
+To choose \(H_*,E_*\) and \(s\) in \eqref{eq:sizes}, we need the
+leading term of \(\log d(x)\) as \(x\to\infty\).  How can we estimate
+\(d(x)\) by including integers independently in a random state?
+
+Give a state \(I\) weight \(e^{-\lambda h(I)}\), where \(\lambda>0\).
+The weight factors over \(i\in I\).  Write
+\[
+  w_i:=i+1/2\quad(i\in\Z_{\ge0}),\qquad
+  \mathcal{Z}(\lambda):=\sum_I e^{-\lambda h(I)}
+\]
+with the sum over all states, including the empty state.
+
+\begin{problem}\label{pr:product}
+  Show that
+  \[
+    \mathcal{Z}(\lambda)=\prod_{i\ge0}(1+e^{-\lambda w_i})<\infty .
+  \]
+  Under the probability
+  \(\Pr_{\lambda}(I):=e^{-\lambda h(I)}/\mathcal{Z}(\lambda)\),
+  show that the indicators \(\mathbf{1}_{i\in I}\) are independent,
+  with means \(p_i:=1/(e^{\lambda w_i}+1)\).
+\end{problem}
+% End problem: E462
+
+Write \(A_*:=\int_0^{\infty}\log(1+e^{-x})\,d x\), finite and positive
+since the integrand lies between \(0\) and \(e^{-x}\).
+
+\begin{problem}\label{pr:midpoint}
+  For continuous \(f\) on \([0,\infty)\) with
+  \(\lvert f(x)\rvert\le B e^{-x/2}\) for some \(B>0\), prove
+  \[
+    \lambda\sum_{i\ge0}f(\lambda w_i)
+    \longrightarrow\int_0^{\infty} f(x)\,d x
+    \qquad(\lambda\downarrow0).
+  \]
+  Deduce \(\log\mathcal{Z}(\lambda)\sim A_*/\lambda\).
+\end{problem}
+% End problem: E463
+
+\begin{problem}\label{pr:moments}
+  Write \(\mu_{\lambda},V_{\lambda}\) for the mean and variance of
+  \(h(I)\) under \(\Pr_{\lambda}\).  Prove, as \(\lambda\downarrow0\),
+  \[
+    \mu_{\lambda}=\sum_{i\ge0} w_i p_i\sim A_*/\lambda^2,\qquad
+    V_{\lambda}=\sum_{i\ge0} w_i^2 p_i(1-p_i)=O(\lambda^{-3}).
+  \]
+  For the mean, show that \(\int_0^{\infty} x/(e^x+1)\,d x=A_*\).
+\end{problem}
+% End problem: E464
+
+\begin{problem}\label{pr:upper}
+  Prove \(d(x)\le e^{\lambda x}\mathcal{Z}(\lambda)\) for every
+  \(\lambda>0\).  For \(x>0\) minimize \(\lambda x+A_*/\lambda\)
+  at \(\lambda=\sqrt{A_*/x}\) to deduce
+  \[
+    \limsup_{x\to\infty}\frac{\log d(x)}{\sqrt{x}}\le2\sqrt{A_*}.
+  \]
+\end{problem}
+% End problem: E465
+
+For the lower bound we want probability tending to one in an
+interval ending at \(x\).  For the choice in Problem~\ref{pr:upper},
+the estimate \(\mu_{\lambda}=x+o(x)\) gives no positive lower bound
+for \(x-\mu_{\lambda}\).  For \(x>0\) take
+\[
+  0<\epsilon<1/2,\qquad
+  \lambda:=\sqrt{A_*/((1-\epsilon)x)} .
+\]
+
+\begin{problem}\label{pr:window}
+  Show that \(\mu_{\lambda}=(1-\epsilon)x+o(x)\) and that
+  \[
+    \Pr_{\lambda}\big((1-2\epsilon)x\le h(I)\le x\big)=1-o(1)
+    \qquad(x\to\infty).
+  \]
+\end{problem}
+% End problem: E466
+
+\begin{problem}\label{pr:lower}
+  Prove \(d(x)\ge(1-o(1))\mathcal{Z}(\lambda)e^{\lambda(1-2\epsilon)x}\).
+  Deduce
+  \[
+    \liminf_{x\to\infty}\frac{\log d(x)}{\sqrt{x}}
+    \ge\sqrt{A_*}\left(\sqrt{1-\epsilon}
+      +\frac{1-2\epsilon}{\sqrt{1-\epsilon}}\right).
+  \]
+\end{problem}
+% End problem: E467
+
+Letting \(\epsilon\downarrow0\) in Problem~\ref{pr:lower} and using
+Problem~\ref{pr:upper} gives the count in base two.
+
+\begin{lemma}\label{lem:count}
+  As \(x\to\infty\),
+  \[
+    \log_2 d(x)\sim c_*\sqrt{x},\qquad
+    c_*:=\frac{2\sqrt{A_*}}{\log 2}.
+  \]
+\end{lemma}
+
+\section{Choosing the cutoffs}\label{sec:scaling}
+
+For Theorem~\ref{thm:crossing} we need logarithms of order \(N\).
+By Lemma~\ref{lem:count} this calls for energy bounds of order \(N^2\).
+Which shift gives the coefficients \(\sqrt{S_0\pm\sigma}\) of \(N\)
+in the base-two logarithms of the bounds in \eqref{eq:sizes}?
+
+\begin{problem}\label{pr:scale}
+  With \(t,u,S_0,\sigma\) as in Theorem~\ref{thm:crossing}, take
+  \[
+    H_*:=(Nt/c_*)^2,\qquad E_*:=(Nu/c_*)^2,\qquad
+    s:=\lfloor \sigma N^2/c_*^2\rfloor .
+  \]
+  Show that both shifted bounds \(E_*+H_*\pm s\) tend to infinity
+  and that
+  \[
+    \log_2\big((2H_*)^4d(E_*+H_*\pm s)\big)
+    =N\sqrt{S_0\pm\sigma}+o(N).
+  \]
+  For \(N\) large enough that \(H_*,E_*\ge1\), use the dimensions
+  in Problem~\ref{pr:inverse} to verify the two asymptotics for
+  \(\log_2 d_X,\log_2 d_Y\) in Theorem~\ref{thm:crossing}.
+  Deduce the theorem, including the assertion over every field.
+\end{problem}
+% End problem: E46A
+
+\begin{leanremark}
+  In \cite{OL},
+  \leansrc{OAI/NumberTheory/Transcendence/Shared/SpectralBooks/Fermion.lean}{504}{\nolinkurl{pairing_left_inverse}}
+  supplies the integral inverse used by
+  \leansrc{OAI/NumberTheory/Transcendence/Shared/SpectralBooks/Fermion.lean}{189}{\nolinkurl{exists_integral_factors}}.
+  With cutoffs on twice the energy,
+  \leansrc{OAI/NumberTheory/Transcendence/Shared/SpectralBooks/Energy.lean}{677}{\nolinkurl{exists_scaled_dimensions}}
+  gives the four limiting exponents used in
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/TensorRate/Crossing.lean}{53}{\nolinkurl{shifted}}
+  over an arbitrary field.
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall shifted crossing (Theorem~\ref{thm:crossing}) and the count of
+states (Lemma~\ref{lem:count}).
+Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-crossing}
+  \emph{Reconstruct.}  Given the factorizations on a block
+  (Theorem~\ref{e9-thm:cuts}) and the asymptotic count of states
+  (Lemma~\ref{lem:count}), outline the proof of shifted crossing.
+  Why does applying \(C^{-1}\) to recover the first wire leave
+  both inner dimensions unchanged?
+  You may look up the definitions of states and \(C\).
+\end{problem}
+% End problem: E46C
+
+\begin{problem}\label{pr:back-extreme}
+  \emph{Extreme case.}  Take \(t=u=1\).  Check that at \(\sigma=0\)
+  both coefficients \(\sqrt{S_0\pm\sigma}\) are \(\sqrt{2}\), and
+  that they tend to \(2\) and \(0\) as \(\sigma\uparrow2\).
+  With the cutoffs and shift of Problem~\ref{pr:scale}, which
+  application of Lemma~\ref{lem:count} fails at \(\sigma=2\)?
+  For \(d_X=d_Y=2^N\) give a decomposition directly with
+  \(r_+\le2^{2N+o(N)}\) and \(r_-\le2^{o(N)}\).
+\end{problem}
+% End problem: E46D
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:blocks}}
+\begin{description}
+\item[\ref{pr:blocks}] The positive integers \(m,2h_1,2h_2\).
+\item[\ref{pr:sum}] Separate conditions on \(I,J_*\) and disjoint union of inner index sets.
+\end{description}
+
+\subsection*{\S\ref{sec:pascal}}
+\begin{description}
+\item[\ref{pr:pascal}] Coefficient of \(z^i\) in \((1+z)^i(1+z)^j\).
+\item[\ref{pr:minor}] The first \(v\) rows.
+\item[\ref{pr:gram}] Which column sets can give nonzero minors?
+\item[\ref{pr:triangular}] Componentwise order and row signs.
+\item[\ref{pr:inverse}] The factor containing \(I\) on each cut.
+\end{description}
+
+\subsection*{\S\ref{sec:count}}
+\begin{description}
+\item[\ref{pr:product}] Finite products with finitely many prescribed indicators.
+\item[\ref{pr:midpoint}] Midpoint sums on compact intervals and a geometric tail.
+\item[\ref{pr:moments}] Increasing partial sums and their squares, then integration by parts.
+\item[\ref{pr:window}] Compare \((h(I)-\mu_{\lambda})^2\) outside the interval with
+  \((\epsilon x/2)^2\).
+\item[\ref{pr:lower}] An upper bound on the mass of one state in the interval.
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-crossing}] Combine the blocks, express \(C\) using Pascal
+  minors, then choose the cutoffs and shift.
+\item[\ref{pr:back-extreme}] Inspect the smaller energy bound, then use just one cut.
+\end{description}
+
+\begin{thebibliography}{Euclidean}
+\bibitem[ERH]{ERH} OpenAI, \emph{The extended Riemann hypothesis for Dedekind zeta functions}, preprint, 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[Euclidean]{Euclidean} OpenAI, \emph{Euclidean geometry in the asymptotic spectrum of tensors}, preprint, 24~November 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[HJ]{HJ} R.~A.~Horn and C.~R.~Johnson, \emph{Matrix Analysis}, 2nd ed., Cambridge University Press, 2013.
+\bibitem[OL]{OL} OpenAI, Lean formalization accompanying [ERH], \url{https://github.com/openai/math/tree/0a7d702/lean}.
+\end{thebibliography}

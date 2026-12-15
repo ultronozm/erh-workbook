@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net 'sha256-3skhaJz2nqgbShWRwsWS+ltl9pDpI350gpNfjknxuuI=' 'sha256-MQEopYUmeKl39bnwuSPXhl2c+uJhrX3GzVzwxnL/WzI=' 'sha256-gQ3dwY3Sva6mUAsb8wGs8YnWmjfZRFnhJGWbdB3dg+M=' 'sha256-kP9DDJY0YzN2VDZMxY/2eXFMzPAiy/STzAKQZ7MwIgI='; connect-src 'self' https://api.anthropic.com https://api.openai.com; style-src 'self' 'unsafe-inline'; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src https://giscus.app">
+<meta name="color-scheme" content="light dark">
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Tag certificates and the tag test</title>
+  <link rel="stylesheet" href="tex.css">
+<style>
+      .my-links-container {
+        position: absolute;
+        top: 0;
+        right: 0;
+        padding-right: 20px;
+        padding-top: 10px;
+      }
+      .my-link {
+        margin-left: 10px;
+      }
+      .my-links-container-2 { /* new CSS class for the second row */
+        position: absolute;
+        top: 40px; /* adjust this value based on the height of your links */
+        right: 0;
+        padding-right: 20px;
+      }
+      .my-link-2 {
+        margin-left: 10px;
+      }
+
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <script>window.MathJax = {tex: {macros: {"leansrc":["\\href{https://github.com/openai/math/blob/0a7d702/lean/#1\\#L#2}{#3}",3],"leanfile":["\\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}",2],"R":"\\mathbb{R}","Q":"\\mathbb{Q}","M":"\\mathcal{M}","A":"\\mathcal{A}","Frob":"\\operatorname{Frob}","spec":"\\operatorname{spec}","dist":"\\operatorname{dist}"}}};</script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml-full.js" integrity="sha384-NR8saakDju74wZ6sprPPhEoWbaP3iVtXVJH12mRSiaIgxMdi33mOQj8bnF2WxzY3" crossorigin="anonymous"></script>
+<meta name="tex-site:source" content="20261217T050000--tag-certificates-and-the-tag-test__workbook.tex">
+<style>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+.proof .toggle-proof { cursor: pointer; }
+.proof.folded > :not(:first-child),
+.proof.folded > p:first-child > .proof-rest { display: none; }
+.proof.folded .toggle-proof::after { content: " (...)"; }
+</style>
+<script src="leanremark.js" defer></script>
+<meta name="workbook-chapter" content="16">
+<meta name="tex-site:chapter" content="16">
+<script type="application/json" id="tex-site-config">{"site":{"id":"erh-workbook","title":"ERH via exercises"},"modules":{"chapters":{"book":{"output":"erh-via-exercises.pdf","frontLinks":[],"siteUrl":"https://ultronozm.github.io/erh-workbook/","linkPrefix":" · "}},"comments":{"transport":"iframe","repo":"ultronozm/erh-workbook","repoId":"R_kgDOWSNxAA","category":"Announcements","categoryId":"DIC_kwDOWSNxAM4DNeLF","mapping":"pathname","strict":"0","reactionsEnabled":"1","emitMetadata":"0","inputPosition":"bottom","theme":"preferred_color_scheme","lang":"en"},"exercises":{"documents":["*__workbook.tex"],"environments":["problem"],"readingCards":{"exclude":["*--overview__workbook.tex"]},"hints":{"exclude":["*--overview__workbook.tex"]},"feedback":{"providers":["anthropic","openai"],"preamble":"ERH via exercises teaches OpenAI's proof of the extended Riemann hypothesis for Dedekind zeta functions. The reader is working through the exercises.","instruction":"Act as a referee for this solution, reading as a research mathematician reads a colleague's proof. Standard facts, and results that the reader cites by name or by formula, may be used without proof; do not ask for routine details that a competent reader supplies at once. First say in one line whether the argument is correct, correct with a gap, or wrong. If there is a genuine error, or a gap that is not routine to fill, identify the first one: quote the step, say what is missing, and, if it helps, give a one-line hint. Do not write out the proof or the computation. Mention minor points only if they are actual mistakes, at most two, one line each. Do not restate the solution, do not praise, do not pad; the review is at most about 120 words. If the solution is correct, say so in one line and stop. Write mathematics in standard LaTeX, expanding the sheet's own macros (for example \\mathbb{Q} for \\Q)."},"indexLinks":"chapters","reviewLabels":["pr:back-*"],"reviewName":"Looking back","shared":{"repo":"ultronozm/erh-workbook","repoId":"R_kgDOWSNxAA","category":"Solutions","categoryId":"DIC_kwDOWSNxAM4DNeca"}},"reference-previews":{"documents":["*__workbook.tex"]},"stable-tags":{"registry":"tags.tsv","firstTag":"E222","environments":["problem","theorem","proposition","lemma","definition"],"introductionFile":"tags-introduction.html.inc","listModules":["reference-previews"],"stylesheet":"site-theme.css"}}}</script>
+<link rel="stylesheet" href="tex-site/comments/comments.css">
+<script src="tex-site/comments/comments.js" defer></script>
+<link rel="stylesheet" href="tex-site/exercises/exercises.css">
+<script src="tex-site/exercises/exercises.js" defer></script>
+<link rel="stylesheet" href="tex-site/reference-previews/reference-preview.css">
+<script src="tex-site/reference-previews/reference-preview.js" defer></script>
+<link rel="stylesheet" href="tex-site/stable-tags/stable-tags.css">
+<link rel="alternate" type="text/plain" href="20261217T050000--tag-certificates-and-the-tag-test__workbook.txt">
+<link rel="stylesheet" href="tex-site/search/backlinks.css" data-tex-site-backlinks>
+<link rel="stylesheet" href="site-theme.css">
+</head>
+<body>
+    <div class="my-links-container">
+2026-12-15 00:21:45
+      <a href="20261217T050000--tag-certificates-and-the-tag-test__workbook.tex" class="my-link">tex</a>
+      <a href="20261217T050000--tag-certificates-and-the-tag-test__workbook.pdf" class="my-link">pdf</a>
+      <a href="https://github.com/ultronozm/erh-workbook/commits/main/20261217T050000--tag-certificates-and-the-tag-test__workbook.tex" class="my-link">history</a>
+
+      <a href="." class="my-link">home</a>
+    </div>
+<header id="title-block-header">
+<h1 class="title" data-workbook-navigation>Tag certificates and the tag test <a class="stable-tag" href="tag/E2JL.html" title="Stable tag: cite as Tag E2JL">Tag E2JL</a></h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#sec:rules" id="toc-sec:rules">§16.1. Certificates at one place</a></li>
+<li><a href="#sec:transfer" id="toc-sec:transfer">§16.2. Transfer to a finite derivation</a></li>
+<li><a href="#sec:test" id="toc-sec:test">§16.3. The test at one frequency</a></li>
+<li><a href="#sec:back" id="toc-sec:back">§16.4. Looking back</a></li>
+<li><a href="#hints" id="toc-hints">Hints</a>
+<ul>
+<li><a href="#secrules" id="toc-secrules">§16.1</a></li>
+<li><a href="#sectransfer" id="toc-sectransfer">§16.2</a></li>
+<li><a href="#sectest" id="toc-sectest">§16.3</a></li>
+<li><a href="#secback" id="toc-secback">§16.4</a></li>
+</ul></li>
+</ul>
+</nav>
+<p><span id="chap" data-label="chap"></span></p>
+<h4 id="prerequisites." data-workbook-navigation>Prerequisites.</h4>
+<p>We use Chapters <a href="20261215T010000--frobenius-classes-and-regular-data__workbook.html#chap" data-reference-type="ref" data-reference="fr-chap">1</a>, <a href="20261215T015000--tensors-over-a-set__workbook.html#chap" data-reference-type="ref" data-reference="ts-chap">2</a> and <a href="20261215T030000--the-excess-per-output__workbook.html#chap" data-reference-type="ref" data-reference="ex-chap">4</a>–<a href="20261215T060000--the-proof-from-four-statements__workbook.html#chap" data-reference-type="ref" data-reference="pf-chap">7</a>. As <span class="math inline">\(X\to\infty\)</span> the regular family and the admissible family over it are fixed (Definitions <a href="20261215T010000--frobenius-classes-and-regular-data__workbook.html#def:regular" data-reference-type="ref" data-reference="fr-def:regular">1.2.3</a> and <a href="20261215T050000--admissible-families__workbook.html#def:admissible" data-reference-type="ref" data-reference="ad-def:admissible">6.1.3</a>).</p>
+<p>Take a place <span class="math inline">\(v\mid p\)</span> counted in the prime sum <a href="20261215T010000--frobenius-classes-and-regular-data__workbook.html#eq:excess" data-reference-type="eqref" data-reference="fr-eq:excess">(1.3.1)</a> at <span class="math inline">\(\lambda\in\mathcal{R}\)</span>, so <span class="math inline">\(p\lambda/X\in L^{\circ}\)</span>. The model of Problem <a href="20261215T060000--the-proof-from-four-statements__workbook.html#pr:tag-surplus" data-reference-type="ref" data-reference="pf-pr:tag-surplus">7.2.3</a> counts this place <span class="math inline">\(m\)</span> times per output. To justify this multiplicity, Chapter <a href="20261217T060000--three-ranges-of-primes__workbook.html#chap" data-reference-type="ref" data-reference="a6-chap">17</a> needs the same place <span class="math inline">\(v\)</span> at every <span class="math inline">\(\lambda&#39;/X\)</span> in a short interval around <span class="math inline">\(\lambda/X\)</span>. Under (T1) and (T2), the tag test (A7) says that <span class="math inline">\(\iota(\overline{g(y_j)})\)</span> passes tag <span class="math inline">\(m\)</span> at every momentum <span class="math inline">\(P\in\mathcal{M}\)</span> of frequency <span class="math inline">\(s(P)=1\)</span> for every output <span class="math inline">\(y_j\)</span> (Definitions <a href="20261215T040000--virtual-spectral-algebras__workbook.html#def:momenta" data-reference-type="ref" data-reference="vs-def:momenta">5.2.1</a>, <a href="20261215T040000--virtual-spectral-algebras__workbook.html#def:vsa" data-reference-type="ref" data-reference="vs-def:vsa">5.3.2</a> and <a href="20261215T050000--admissible-families__workbook.html#def:adm-test" data-reference-type="ref" data-reference="ad-def:adm-test">6.1.2</a>). Here <span class="math inline">\(g(y_j):=g\circ y_j\)</span> and the bar denotes reduction modulo <span class="math inline">\(v\)</span>. How can we apply the test throughout the interval?</p>
+<h4 id="prerequisites-from-part-iv" data-workbook-navigation>Prerequisites from Part IV</h4>
+<p>We use the definitions and statements of Chapters <a href="20261218T010000--finite-sectors-and-powers__workbook.html#chap" data-reference-type="ref" data-reference="b1-chap">26</a> and <a href="20261218T020000--from-a-band-of-powers-to-a-copy__workbook.html#chap" data-reference-type="ref" data-reference="b2-chap">27</a>. Let <span class="math inline">\(v\mid p\)</span> be a finite place of a number field <span class="math inline">\(F\)</span> and write <span class="math inline">\(R_v:=\mathcal{O}_{F,v}\)</span> for the localization at <span class="math inline">\(v\)</span>. For a centered label tensor <span class="math inline">\(T\)</span> use the base change <span class="math inline">\(T_{R_v}\)</span> along <span class="math inline">\(\mathbb{Z}\to R_v\)</span>, retaining the labeling <span class="math inline">\(\Phi\)</span> on the finite nonempty set <span class="math inline">\(E\)</span> (Definitions <a href="20261215T015000--tensors-over-a-set__workbook.html#def:base-change" data-reference-type="ref" data-reference="ts-def:base-change">2.1.7</a>, <a href="20261215T030000--the-excess-per-output__workbook.html#def:label" data-reference-type="ref" data-reference="ex-def:label">4.1.1</a> and <a href="20261215T030000--the-excess-per-output__workbook.html#def:label-holding" data-reference-type="ref" data-reference="ex-def:label-holding">4.1.2</a>). Thus <span class="math inline">\(\Phi_O\)</span> at <span class="math inline">\(O:=(0,0)\)</span> is injective, and <span class="math inline">\(u\)</span> holds a function if it factors through <span class="math inline">\(\Phi_u\)</span> (singleton index off the support of <span class="math inline">\(T\)</span>).</p>
+<p><span id="def:system" data-label="def:system"></span> We use unmarked <em>integral Bose systems</em> over <span class="math inline">\(T_{R_v}\)</span> (Definition <a href="20261218T010000--finite-sectors-and-powers__workbook.html#def:bose" data-reference-type="ref" data-reference="b1-def:bose">26.2.1</a>, <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, (7.1), §9.1]</span>). Write <span class="math inline">\(P=(s,r)\)</span> and <span class="math inline">\(D:=(1,0)\)</span>. A pair <span class="math inline">\((u,c)\)</span> represents <span class="math inline">\(u\cdot P+c\)</span>, with physical intercept <span class="math inline">\(c/t\)</span> at scale <span class="math inline">\(t&gt;0\)</span>. For rows <span class="math inline">\(Y=(Y_i)\)</span> at <span class="math inline">\((u_i,c_i)\)</span> and taps of signals <span class="math inline">\(z_j:E\to R_v[Y]\)</span> at <span class="math inline">\((w_j,b_j)\)</span>, recall the entry and score at label <span class="math inline">\(\omega\)</span> and degrees <span class="math inline">\(d,n\)</span> from <a href="20261218T010000--finite-sectors-and-powers__workbook.html#eq:bose" data-reference-type="eqref" data-reference="b1-eq:bose">(26.2.1)</a>, <span class="math display">\[[Y^d]\Bigl(\Psi_{\omega}\prod_j z_j(\omega,Y)^{n_j}\Bigr),
+  \qquad \frac{\sum_j b_j n_j-\sum_i c_i d_i}{t}.\]</span> The weight <span class="math inline">\(\Psi_{\omega}\in R_v[[Y]]\)</span> has constant term one. A <em>label function</em> is a map <span class="math inline">\(E\to R_v\)</span>. Scalars acting on signals also lie in <span class="math inline">\(R_v\)</span>. Divisibility by <span class="math inline">\(p\)</span> requires every coefficient in <span class="math inline">\(pR_v\)</span>, or in <span class="math inline">\(pR_w\)</span> at <span class="math inline">\(w\mid v\)</span>.</p>
+<p><span id="def:read" data-label="def:read"></span> Recall from Definitions <a href="20261218T010000--finite-sectors-and-powers__workbook.html#def:tapped" data-reference-type="ref" data-reference="b1-def:tapped">26.3.1</a> and <a href="20261218T020000--from-a-band-of-powers-to-a-copy__workbook.html#def:read" data-reference-type="ref" data-reference="b2-def:read">27.1.1</a> that a profile is continuous and piecewise affine (PL) on a finite polyhedral subdivision of the plane. A read by taps of <span class="math inline">\(z\)</span> on <span class="math inline">\(K_z\)</span> uses taps of <span class="math inline">\(z\)</span> whose affine functions have maximum <span class="math inline">\(K_z\)</span>. Lemma <a href="20261218T010000--finite-sectors-and-powers__workbook.html#lem:taps" data-reference-type="ref" data-reference="b1-lem:taps">26.3.1</a> allows successive taps of a row at its pair, a label function held at <span class="math inline">\(u\)</span> at <span class="math inline">\((u,0)\)</span>, zero at any pair and <span class="math inline">\(z\)</span> at any pair dominated by <span class="math inline">\(K_z\)</span>. We may also tap linear combinations at a common pair and products at a common point, adding intercepts for products. An <em>actual read</em> of <span class="math inline">\(z\)</span> on <span class="math inline">\(G\)</span> is a read by decomposition using these rules <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Lemma 7.4, Definition 7.11 and §9.1]</span>. It gives identities <span class="math inline">\(z=\sum_j z_{ij}\)</span> at each label and reads by taps of <span class="math inline">\(z_{ij}\)</span> on <span class="math inline">\(K_{ij}\)</span> with <span class="math inline">\(G\le\max_i\min_j K_{ij}\)</span>. All lists in a read are finite and nonempty.</p>
+<p><span id="def:mask" data-label="def:mask"></span> Recall from Definition <a href="20261218T020000--from-a-band-of-powers-to-a-copy__workbook.html#def:mask" data-reference-type="ref" data-reference="b2-def:mask">27.2.1</a> that a mask on <span class="math inline">\(z\)</span> gives a read on the minimum of its convex clauses <span class="math inline">\(f_0,\ldots,f_r\)</span>. For <span class="math inline">\(j&gt;0\)</span>, <span class="math inline">\(f_j\)</span> is affine near <span class="math inline">\(O\)</span> with <span class="math inline">\(f_j(O)&gt;f_0(O)\)</span>. The mask adds fresh rows <span class="math inline">\(Z_j\)</span> at these affine pieces and taps each <span class="math inline">\(Z_j\)</span>, including <span class="math inline">\(Z_0:=z-\sum_{j=1}^r Z_j\)</span>, at the affine pieces of <span class="math inline">\(f_j\)</span> except for the row’s own pair when <span class="math inline">\(j&gt;0\)</span>. A sensor (Definition <a href="20261218T020000--from-a-band-of-powers-to-a-copy__workbook.html#def:sensor" data-reference-type="ref" data-reference="b2-def:sensor">27.2.3</a>) is a mask with two clauses <span class="math inline">\(f^+,f^-\)</span> in <span class="math inline">\(s\)</span> of positive and negative slopes respectively, <span class="math inline">\(f^+(0)&lt;0&lt;f^-(0)\)</span> and <span class="math inline">\(\max_s\min(f^+(s),f^-(s))&gt;0\)</span>.</p>
+<h1 id="sec:rules">§16.1. Certificates at one place <a class="stable-tag" href="tag/E2JM.html" title="Stable tag: cite as Tag E2JM">Tag E2JM</a></h1>
+<p>We specify which polynomial calculations can certify a tag at one place.</p>
+<div id="eg:row" class="example" data-tex-kind="example" data-tex-number="16.1.1">
+<p><strong>Example 16.1.1</strong>. With weight one, a row <span class="math inline">\(Y\)</span> at <span class="math inline">\((-D,1)\)</span> and a tap of <span class="math inline">\(z-Y\)</span> at <span class="math inline">\((D,-1)\)</span> for a label function <span class="math inline">\(z\)</span>, the entry at <span class="math inline">\(d=1,n=3\)</span> is <span class="math inline">\(-3z(\omega)^2\)</span>, of score <span class="math inline">\(-4/t\)</span>.</p>
+</div>
+<div id="eg:tent" class="example" data-tex-kind="example" data-tex-number="16.1.2">
+<p><strong>Example 16.1.2</strong>. In Example <a href="#eg:row" data-reference-type="ref" data-reference="eg:row">16.1.1</a>, <span class="math inline">\(z=(z-Y)+Y\)</span> gives an actual read on <span class="math inline">\(\min(s-1,1-s)=-|s-1|\)</span>, a nonconvex profile.</p>
+</div>
+<p>Recall the infimal convolution of profiles <span class="math inline">\(F_1,F_2\)</span> (Section <a href="20261218T010000--finite-sectors-and-powers__workbook.html#sec:profiles" data-reference-type="ref" data-reference="b1-sec:profiles">26.4</a>), <span class="math display">\[(F_1*F_2)(P)=\inf_{Q\in\mathbb{R}^2}\bigl(F_1(Q)+F_2(P-Q)\bigr).\]</span> We use the following properties proved in Problems <a href="20261218T010000--finite-sectors-and-powers__workbook.html#pr:min" data-reference-type="ref" data-reference="b1-pr:min">26.4.2</a> and <a href="20261218T010000--finite-sectors-and-powers__workbook.html#pr:pl" data-reference-type="ref" data-reference="b1-pr:pl">26.4.3</a> <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Remark 7.5]</span>.</p>
+<div id="lem:pl" class="lemma" data-tex-kind="lemma" data-tex-number="16.1.1"><a class="stable-tag" href="tag/E2JN.html" title="Stable tag: cite as Tag E2JN">Tag E2JN</a>
+<p><strong>Lemma 16.1.1</strong>. <em>Every profile is a finite minimum of finite maxima of affine functions. A convex profile is the maximum of its affine pieces on cells with interior. If <span class="math inline">\(F_1*F_2\)</span> is finite everywhere, it too is PL.</em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261217T070000--how-often-does-a-power-occur__workbook.html">Chapter 18</a></div><!-- used-in:end -->
+</div>
+<div id="def:certificate" class="definition" data-tex-kind="definition" data-tex-number="16.1.1"><a class="stable-tag" href="tag/E2JP.html" title="Stable tag: cite as Tag E2JP">Tag E2JP</a>
+<p><strong>Definition 16.1.1</strong> (Tag certificates, <span><span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Definition 9.1]</span></span>). Let <span class="math inline">\(1\le m&lt;p\)</span> be an integer. A <em>certificate</em> on a signal <span class="math inline">\(x\)</span> at a <em>tag</em> <span class="math inline">\(j\in\{1,\ldots,m\}\)</span> with profile <span class="math inline">\(L_x\)</span> is a finite derivation by these rules.</p>
+<ol>
+<li><p>An actual read gives its profile at every tag. A multiple of <span class="math inline">\(p\)</span> has every profile at every tag.</p></li>
+<li><p>If <span class="math inline">\(x^p\equiv z\pmod{pR_v[Y]}\)</span> at every label and <span class="math inline">\(z\)</span> has an actual read on <span class="math inline">\(G\)</span>, certify <span class="math inline">\(x\)</span> at tag one on <span class="math inline">\(G(pP)/p\)</span>.</p></li>
+<li><p>At a common tag take minima for sums, finite nonempty maxima for alternatives on one signal, or decrease a profile pointwise.</p></li>
+<li><p>Given a tag-<span class="math inline">\(a\)</span> certificate on <span class="math inline">\(x\)</span> with profile <span class="math inline">\(L_x\)</span> and a read of <span class="math inline">\(y\)</span> by taps on <span class="math inline">\(K_y\)</span>, certify <span class="math inline">\(xy\)</span> at tag <span class="math inline">\(a\)</span> on <span class="math inline">\(L_x*K_y\)</span>.</p></li>
+<li><p>Given the data of the preceding rule and also a tag-<span class="math inline">\(b\)</span> certificate on <span class="math inline">\(y\)</span> with profile <span class="math inline">\(L_y\)</span> and a read of <span class="math inline">\(x\)</span> by taps on <span class="math inline">\(K_x\)</span>, if <span class="math inline">\(a+b\le m\)</span>, certify <span class="math inline">\(xy\)</span> at tag <span class="math inline">\(a+b\)</span> on <span id="eq:product" class="math display">\[\begin{equation}
+\label{eq:product}\tag{16.1.1}
+      \min\{(L_x*K_y)(P),\ (K_x*L_y)(P),\ K_x(0)+K_y(P)\}.
+\end{equation}\]</span></p></li>
+</ol>
+<p>Both product rules require finite convolutions and allow either order of the factors.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261217T060000--three-ranges-of-primes__workbook.html">Chapter 17</a>; <a href="20261217T070000--how-often-does-a-power-occur__workbook.html">Chapter 18</a>; <a href="20261217T080000--one-sector-at-every-place__workbook.html">Chapter 19</a>; <a href="20261217T090000--failure-sets-and-finite-cuts__workbook.html">Chapter 20</a>; <a href="20261217T100000--a-limiting-algebra-of-counterexamples__workbook.html">Chapter 21</a>: <a href="20261217T100000--a-limiting-algebra-of-counterexamples__workbook.html#lem:recall">Lemma 21.1.1</a> <details><summary>and 4 more</summary><div><a href="20261217T110000--lowering-intercepts-at-one-prime__workbook.html">Chapter 22</a>; <a href="20261217T120000--eliminating-an-exponential-factor__workbook.html">Chapter 23</a>; <a href="20261217T130000--adding-the-tags-of-two-factors__workbook.html">Chapter 24</a>; <a href="20261217T140000--dwork-s-slope__workbook.html">Chapter 25</a></div></details></div><!-- used-in:end -->
+</div>
+<p>In both product rules we take infima over planar splittings, then extend the profiles to <span class="math inline">\(\mathcal{M}\)</span>. Adding tags also uses <span class="math inline">\(P=0+P\)</span>.</p>
+<div id="eg:five" class="example" data-tex-kind="example" data-tex-number="16.1.3">
+<p><strong>Example 16.1.3</strong>. Take <span class="math inline">\(F=\mathbb{Q}\)</span>, <span class="math inline">\(p=5\)</span>, <span class="math inline">\(m=2\)</span> and the coordinate functions <span class="math inline">\(x,y\)</span> on <span class="math inline">\(E=\{2,3\}^2\)</span> held at <span class="math inline">\(O\)</span>. Start with four taps, of <span class="math inline">\(x\)</span> at <span class="math inline">\((\pm2D,-10)\)</span> and of <span class="math inline">\(y\)</span> at <span class="math inline">\((\pm D,-5)\)</span>, giving <span class="math inline">\(K_x:=2|s|-10\)</span>, <span class="math inline">\(K_y:=|s|-5\)</span>. Since <span class="math inline">\(2^5\equiv2\pmod{5}\)</span> and <span class="math inline">\(3^5\equiv3\pmod{5}\)</span>, the second rule gives tag one on <span class="math inline">\(L_x:=2|s|-2\)</span>, <span class="math inline">\(L_y:=|s|-1\)</span>, respectively.</p>
+</div>
+<div id="pr:order" class="problem" data-tex-kind="problem" data-tex-number="16.1.1" data-progress-ids="[&quot;E2JQ&quot;,&quot;20261217T050000--tag-certificates-and-the-tag-test__workbook.tex#pr:order&quot;]"><a class="stable-tag" href="tag/E2JQ.html" title="Stable tag: cite as Tag E2JQ">Tag E2JQ</a>
+<p><strong>Problem 16.1.1</strong>. In Example <a href="#eg:five" data-reference-type="ref" data-reference="eg:five">16.1.3</a> at <span class="math inline">\(P=12D\)</span>, show that the three entries of <a href="#eq:product" data-reference-type="eqref" data-reference="eq:product">(16.1.1)</a> are <span class="math inline">\(5,1,-3\)</span>. Reversing the factors improves the value given by this rule from <span class="math inline">\(-3\)</span> to <span class="math inline">\(1\)</span>.</p>
+</div>
+<div id="pr:lower" class="problem" data-tex-kind="problem" data-tex-number="16.1.2" data-progress-ids="[&quot;E2JR&quot;,&quot;20261217T050000--tag-certificates-and-the-tag-test__workbook.tex#pr:lower&quot;]"><a class="stable-tag" href="tag/E2JR.html" title="Stable tag: cite as Tag E2JR">Tag E2JR</a>
+<p><strong>Problem 16.1.2</strong>. Prove that a certified profile persists at all lower positive tags.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261217T090000--failure-sets-and-finite-cuts__workbook.html">Chapter 20</a></div><!-- used-in:end -->
+</div>
+<div id="pr:scalar" class="problem" data-tex-kind="problem" data-tex-number="16.1.3" data-progress-ids="[&quot;E2JS&quot;,&quot;20261217T050000--tag-certificates-and-the-tag-test__workbook.tex#pr:scalar&quot;]"><a class="stable-tag" href="tag/E2JS.html" title="Stable tag: cite as Tag E2JS">Tag E2JS</a>
+<p><strong>Problem 16.1.3</strong>. Show that any scalar in <span class="math inline">\(R_v\)</span> has a read by taps on <span class="math inline">\(C\lVert P\rVert_{\infty}\)</span> for every <span class="math inline">\(C&gt;0\)</span>. For each profile <span class="math inline">\(L_x\)</span> show that convolution with this function fixes <span class="math inline">\(L_x\)</span> for sufficiently large <span class="math inline">\(C\)</span>. Deduce that multiplying <span class="math inline">\(x\)</span> by the scalar preserves its certificates at the same tags and profiles.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261217T090000--failure-sets-and-finite-cuts__workbook.html">Chapter 20</a></div><!-- used-in:end -->
+</div>
+<h1 id="sec:transfer">§16.2. Transfer to a finite derivation <a class="stable-tag" href="tag/E2JT.html" title="Stable tag: cite as Tag E2JT">Tag E2JT</a></h1>
+<p>For one derivation on a compact set of targets we allow low-cost polynomial decompositions in place of the cuts in (V3) (Definitions <a href="20261215T040000--virtual-spectral-algebras__workbook.html#def:affine-cut" data-reference-type="ref" data-reference="vs-def:affine-cut">5.3.1</a> and <a href="20261215T040000--virtual-spectral-algebras__workbook.html#def:vsa" data-reference-type="ref" data-reference="vs-def:vsa">5.3.2</a>).</p>
+<p>The row rule restores each omitted tap of a mask. Thus by Lemma <a href="#lem:pl" data-reference-type="ref" data-reference="lem:pl">16.1.1</a> each <span class="math inline">\(Z_j\)</span> is read by taps on <span class="math inline">\(f_j\)</span>, giving an actual read of <span class="math inline">\(z=\sum_{j=0}^r Z_j\)</span> on <span class="math inline">\(\min_j f_j\)</span> (Definition <a href="20261218T020000--from-a-band-of-powers-to-a-copy__workbook.html#def:mask" data-reference-type="ref" data-reference="b2-def:mask">27.2.1</a>, <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, §7.6, p. 54]</span>). Example <a href="#eg:tent" data-reference-type="ref" data-reference="eg:tent">16.1.2</a> is the mask with clauses <span class="math inline">\(s-1,1-s\)</span>.</p>
+<p>To measure the positive excess over a prior read, use the scaled Bose measures of Definition <a href="20261218T020000--from-a-band-of-powers-to-a-copy__workbook.html#def:measure" data-reference-type="ref" data-reference="b2-def:measure">27.2.2</a> <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, §7.4, p. 50]</span>. Let <span class="math inline">\(U\)</span> have density <span class="math inline">\(e^{-u}\)</span> on <span class="math inline">\(u&gt;0\)</span> and <span class="math inline">\(Z\)</span> be an independent centered planar Gaussian with covariance <span class="math inline">\(I_2\)</span>. By Theorem <a href="20261218T080000--the-measure-determined-by-a-wire__workbook.html#thm:bose" data-reference-type="ref" data-reference="b8-thm:bose">33.3.1</a>, for Borel <span class="math inline">\(B\subseteq\mathbb{R}^2\setminus\{O\}\)</span>, <span class="math display">\[\nu_t(B)=\frac{2}{t}\sum_{h\ge1}
+  \Pr\{t\sqrt{2U}\,Z/h\in B\}\qquad(t&gt;0).\]</span></p>
+<div id="def:program" class="definition" data-tex-kind="definition" data-tex-number="16.2.1"><a class="stable-tag" href="tag/E2JU.html" title="Stable tag: cite as Tag E2JU">Tag E2JU</a>
+<p><strong>Definition 16.2.1</strong> (Virtual program, <span><span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, §10.1]</span></span>). A <em>virtual program</em> adds a finite sequence of masks to an integral Bose system. At step <span class="math inline">\(i\)</span> specify an input polynomial in the current rows and an actual read on <span class="math inline">\(G_i\)</span> before the addition. Require <span class="math inline">\(F_i(0)&lt;G_i(0)\)</span> for the mask profile <span class="math inline">\(F_i\)</span>. Retain rows, taps and weights by inclusion. The <em>integral bound</em> is <span class="math display">\[\limsup_{t\to\infty}\sum_i\int (F_i-G_i)_+\,d\nu_t\in[0,+\infty],
+    \qquad a_+:=\max(a,0),\]</span> with real <span class="math inline">\(t\)</span> and all system data and displayed profiles fixed. The program <em>gives</em> a certificate if the certificate holds in the enlarged system.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261217T060000--three-ranges-of-primes__workbook.html">Chapter 17</a>; <a href="20261217T070000--how-often-does-a-power-occur__workbook.html">Chapter 18</a>; <a href="20261217T080000--one-sector-at-every-place__workbook.html">Chapter 19</a>; <a href="20261217T090000--failure-sets-and-finite-cuts__workbook.html">Chapter 20</a>; <a href="20261217T100000--a-limiting-algebra-of-counterexamples__workbook.html">Chapter 21</a></div><!-- used-in:end -->
+</div>
+<div id="eg:zero" class="example" data-tex-kind="example" data-tex-number="16.2.1">
+<p><strong>Example 16.2.1</strong>. In Example <a href="#eg:tent" data-reference-type="ref" data-reference="eg:tent">16.1.2</a>, <span class="math inline">\(O\)</span> holds <span class="math inline">\(z\)</span>, so take <span class="math inline">\(G_1:=0\)</span>. The one-step program has bound zero since <span class="math inline">\(-|s-1|\le0\)</span>, strictly at zero.</p>
+</div>
+<div id="pr:concatenate" class="problem" data-tex-kind="problem" data-tex-number="16.2.1" data-progress-ids="[&quot;E2JV&quot;,&quot;20261217T050000--tag-certificates-and-the-tag-test__workbook.tex#pr:concatenate&quot;]"><a class="stable-tag" href="tag/E2JV.html" title="Stable tag: cite as Tag E2JV">Tag E2JV</a>
+<p><strong>Problem 16.2.1</strong>. Adjoin rows and taps, keeping the labeling and all old rows and taps. Show that inclusion of polynomial rings preserves reads and certificates. Replay a program with fresh row names and unchanged bound. Deduce that two programs from the same system concatenate with at most the sum of their bounds, retaining all certificates up to renaming.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261217T060000--three-ranges-of-primes__workbook.html">Chapter 17</a>; <a href="20261217T080000--one-sector-at-every-place__workbook.html">Chapter 19</a>; <a href="20261217T090000--failure-sets-and-finite-cuts__workbook.html">Chapter 20</a>; Chapter 21: <a href="20261217T100000--a-limiting-algebra-of-counterexamples__workbook.html#lem:recall">Lemma 21.1.1</a></div><!-- used-in:end -->
+</div>
+<p>Targets can have infinite vertical coordinate even at finite frequency. Recall that <span class="math inline">\(\mathcal{M}\)</span> is the compact closure of the plane in <span class="math inline">\([-\infty,\infty]^{\mathbb{R}^2}\)</span> with coordinates <span class="math inline">\(u\cdot P\)</span>, including <span class="math inline">\(s(P)=D\cdot P\)</span> (Definition <a href="20261215T040000--virtual-spectral-algebras__workbook.html#def:momenta" data-reference-type="ref" data-reference="vs-def:momenta">5.2.1</a>).</p>
+<div id="pr:extend" class="problem" data-tex-kind="problem" data-tex-number="16.2.2" data-progress-ids="[&quot;E2JW&quot;,&quot;20261217T050000--tag-certificates-and-the-tag-test__workbook.tex#pr:extend&quot;]"><a class="stable-tag" href="tag/E2JW.html" title="Stable tag: cite as Tag E2JW">Tag E2JW</a>
+<p><strong>Problem 16.2.2</strong>. Show that every profile extends uniquely and continuously to <span class="math inline">\(\mathcal{M}\)</span> with values in <span class="math inline">\([-\infty,\infty]\)</span>. In particular a profile depending only on <span class="math inline">\(s\)</span> takes its ordinary value wherever <span class="math inline">\(s\)</span> is finite, even if <span class="math inline">\(r\)</span> is infinite.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261217T060000--three-ranges-of-primes__workbook.html">Chapter 17</a>; Chapter 19: <a href="20261217T080000--one-sector-at-every-place__workbook.html#lem:profiles">Lemma 19.1.3</a>; <a href="20261217T090000--failure-sets-and-finite-cuts__workbook.html">Chapter 20</a>; Chapter 21: <a href="20261217T100000--a-limiting-algebra-of-counterexamples__workbook.html#lem:recall">Lemma 21.1.1</a></div><!-- used-in:end -->
+</div>
+<p>Assume now that <span class="math inline">\(v\)</span> is unramified. The exponent of <span class="math inline">\(v\)</span> in <span class="math inline">\(p\mathcal{O}_F\)</span> is one, so localization gives <span class="math inline">\(vR_v=pR_v\)</span>. Write <span class="math inline">\(k:=R_v/pR_v\)</span>, and denote reduction by a bar. Recall that in a virtual spectral algebra <span class="math inline">\(\mathcal{A}\)</span> for <span class="math inline">\(k,E,m\)</span> with <span class="math inline">\(k\)</span>-algebra map <span class="math inline">\(\iota:k^E\to\mathcal{A}\)</span>, an element <span class="math inline">\(x\)</span> passes tag <span class="math inline">\(j\)</span> at <span class="math inline">\(Q\)</span> if <span class="math inline">\(Q\notin\operatorname{spec}_j(x)\)</span> (Definition <a href="20261215T040000--virtual-spectral-algebras__workbook.html#def:vsa" data-reference-type="ref" data-reference="vs-def:vsa">5.3.2</a>). The following input is Theorem <a href="20261217T100000--a-limiting-algebra-of-counterexamples__workbook.html#thm:transfer" data-reference-type="ref" data-reference="a10-thm:transfer">21.5.1</a>, proved using Proposition <a href="20261217T090000--failure-sets-and-finite-cuts__workbook.html#prop:gap" data-reference-type="ref" data-reference="a9-prop:gap">20.2.3</a> and Lemma <a href="20261217T090000--failure-sets-and-finite-cuts__workbook.html#lem:cutmask" data-reference-type="ref" data-reference="a9-lem:cutmask">20.5.1</a>.</p>
+<div id="thm:transfer" class="theorem" data-tex-kind="theorem" data-tex-number="16.2.1"><a class="stable-tag" href="tag/E2JX.html" title="Stable tag: cite as Tag E2JX">Tag E2JX</a>
+<p><strong>Theorem 16.2.1</strong> (Transfer, <span><span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Theorem 10.1]</span></span>). <em>Start with an integral Bose system as in Definition <a href="20261218T010000--finite-sectors-and-powers__workbook.html#def:bose" data-reference-type="ref" data-reference="b1-def:bose">26.2.1</a> at an unramified <span class="math inline">\(v\mid p\)</span>, with <span class="math inline">\(1\le m&lt;p\)</span>. Let <span class="math inline">\(D_0\subseteq\mathcal{M}\)</span> be compact, <span class="math inline">\(g_*:D_0\to(0,\infty)\)</span> continuous, <span class="math inline">\(z:E\to R_v\)</span> and <span class="math inline">\(1\le b\le m\)</span> a tag. For each <span class="math inline">\(P\in D_0\)</span>, consider every virtual spectral algebra for <span class="math inline">\(k,E,m\)</span> with every map <span class="math inline">\(\iota\)</span> as above satisfying <span id="eq:initial" class="math display">\[\begin{equation}
+\label{eq:initial}\tag{16.2.1}
+    L_x(Q)&gt;g_*(P)\quad\Longrightarrow\quad
+    \iota(\overline{x})\text{ passes tag }j\text{ at }Q
+\end{equation}\]</span> for every <span class="math inline">\(x:E\to R_v\)</span>, every tag-<span class="math inline">\(j\)</span> certificate on <span class="math inline">\(x\)</span> with profile <span class="math inline">\(L_x\)</span> in the starting system and every <span class="math inline">\(Q\in\mathcal{M}\)</span>. Suppose that in each case <span class="math inline">\(\iota(\overline{z})\)</span> passes tag <span class="math inline">\(b\)</span> at <span class="math inline">\(P\)</span>. Then for every <span class="math inline">\(\epsilon&gt;0\)</span> one virtual program of integral bound at most <span class="math inline">\(\epsilon\)</span> gives <span class="math inline">\(z\)</span> a tag-<span class="math inline">\(b\)</span> certificate on a single profile <span class="math inline">\(L_z\)</span> with <span class="math display">\[L_z(P)&gt;g_*(P)\qquad(P\in D_0).\]</span></em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:back-eligible">Problem 16.4.1</a>; <a href="20261217T090000--failure-sets-and-finite-cuts__workbook.html">Chapter 20</a></div><!-- used-in:end -->
+</div>
+<h1 id="sec:test">§16.3. The test at one frequency <a class="stable-tag" href="tag/E2JY.html" title="Stable tag: cite as Tag E2JY">Tag E2JY</a></h1>
+<p>To obtain the output certificates by Theorem <a href="#thm:transfer" data-reference-type="ref" data-reference="thm:transfer">16.2.1</a> we must deduce (T1) and (T2) of the tag test (Definition <a href="20261215T050000--admissible-families__workbook.html#def:adm-test" data-reference-type="ref" data-reference="ad-def:adm-test">6.1.2</a>) after dilation from <a href="#eq:initial" data-reference-type="eqref" data-reference="eq:initial">(16.2.1)</a>. How does the single number <span class="math inline">\(g_*(P)\)</span> used at every <span class="math inline">\(Q\)</span> become the threshold <span class="math inline">\(3/4\)</span> in both conditions?</p>
+<p>Take a sufficiently large scale <span class="math inline">\(X\)</span> of the admissible family. Recall from Definition <a href="20261215T010000--frobenius-classes-and-regular-data__workbook.html#def:regular" data-reference-type="ref" data-reference="fr-def:regular">1.2.3</a> that <span class="math inline">\(K/\mathbb{Q}\)</span> is finite Galois, <span class="math inline">\(g\in\operatorname{Gal}(K/\mathbb{Q})\)</span>, <span class="math inline">\(0&lt;\delta&lt;10^{-3}\)</span>, <span class="math inline">\(\xi:=\delta/1000\)</span> and <span class="math inline">\(m:=q^u\asymp X^{1/2-\delta}\)</span> with <span class="math inline">\(q\)</span> a digit prime and <span class="math inline">\(u\ge1\)</span> integral. The core <span class="math inline">\(L^{\circ}\subset(0,\infty)\)</span> is nonempty and compact.</p>
+<p>Take <span class="math inline">\(T\)</span> with labeling <span class="math inline">\(\Phi\)</span> on <span class="math inline">\(E\)</span>, low signals <span class="math inline">\(x_i:E\to\mathcal{O}_K\)</span> for <span class="math inline">\(i\in I\)</span> finite and outputs <span class="math inline">\(y_j:E\to\mathcal{O}_K\)</span> for <span class="math inline">\(1\le j\le n\)</span>, <span class="math inline">\(n\ge1\)</span>, from Definition <a href="20261215T050000--admissible-families__workbook.html#def:adm-size" data-reference-type="ref" data-reference="ad-def:adm-size">6.1.1</a>. Write <span class="math inline">\(g(z):=g\circ z\)</span>. Each <span class="math inline">\(x_i\)</span> has frequency band <span class="math inline">\(\mathcal{F}_i\)</span> and destination <span class="math inline">\(V_i:=v_iD\)</span>, <span class="math inline">\(v_i&gt;0\)</span>. For a sensor with affine clauses <span class="math inline">\(f^+,f^-\)</span>, use the pair <span class="math inline">\((aD,b)\)</span> for <span class="math inline">\(s\mapsto as+b\)</span>. With <span class="math inline">\(Z_1=-Y\)</span> the sensor on <span class="math inline">\(x_i\)</span> has a row <span class="math inline">\(Y\)</span> at <span class="math inline">\(f^-\)</span> and a tap of <span class="math inline">\(x_i+Y\)</span> at <span class="math inline">\(f^+\)</span> (Problem <a href="20261218T020000--from-a-band-of-powers-to-a-copy__workbook.html#pr:sensor" data-reference-type="ref" data-reference="b2-pr:sensor">27.2.1</a>, <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, §11.1, (11.1)]</span>). We need just the following bound from Proposition <a href="20261217T040000--low-sensors__workbook.html#prop:low-cost" data-reference-type="ref" data-reference="a4-prop:low-cost">15.2.2</a> <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, §12.1.1]</span>.</p>
+<div id="lem:low" class="lemma" data-tex-kind="lemma" data-tex-number="16.3.1"><a class="stable-tag" href="tag/E2JZ.html" title="Stable tag: cite as Tag E2JZ">Tag E2JZ</a>
+<p><strong>Lemma 16.3.1</strong> (Low sensors). <em>At each sufficiently large scale of an admissible family there are <span class="math inline">\(\rho&gt;0\)</span> and, for each <span class="math inline">\(i\)</span>, a finite nonempty list of sensors on <span class="math inline">\(x_i\)</span> with affine clauses in <span class="math inline">\(s\)</span>. The maximum <span class="math inline">\(W_i\)</span> of their profiles satisfies, for <span class="math inline">\(s&gt;0\)</span>, <span class="math display">\[\operatorname{dist}(\log s,\log\mathcal{F}_i)\le\rho
+    \quad\Longrightarrow\quad W_i(s)\ge v_i s .\]</span></em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#lem:eligible">Lemma 16.3.2</a>, <a href="#pr:back-eligible">Problem 16.4.1</a></div><!-- used-in:end -->
+</div>
+<p>Choose any lists and common radius <span class="math inline">\(\rho\)</span> satisfying Lemma <a href="#lem:low" data-reference-type="ref" data-reference="lem:low">16.3.1</a>. Then take an unramified prime <span class="math inline">\(p\ge X/m^{5\xi}\)</span> and a place <span class="math inline">\(v\mid p\)</span> of <span class="math inline">\(K\)</span> with arithmetic Frobenius <span class="math inline">\(\operatorname{Frob}_v=g^{-1}\)</span> (Definition <a href="20261215T010000--frobenius-classes-and-regular-data__workbook.html#def:frob" data-reference-type="ref" data-reference="fr-def:frob">1.1.1</a>). Take <span class="math inline">\(F=K\)</span> and identify <span class="math inline">\(\mathcal{O}_K/v\)</span> with <span class="math inline">\(k\)</span> by the map induced by localization. Start with <span class="math inline">\(T_{R_v}\)</span>, just these sensors and weight one.</p>
+<div id="pr:range" class="problem" data-tex-kind="problem" data-tex-number="16.3.1" data-progress-ids="[&quot;E2K2&quot;,&quot;20261217T050000--tag-certificates-and-the-tag-test__workbook.tex#pr:range&quot;]"><a class="stable-tag" href="tag/E2K2.html" title="Stable tag: cite as Tag E2K2">Tag E2K2</a>
+<p><strong>Problem 16.3.1</strong>. Show that <span class="math inline">\(m&lt;p\)</span> for all these places.</p>
+</div>
+<div id="pr:sign" class="problem" data-tex-kind="problem" data-tex-number="16.3.2" data-progress-ids="[&quot;E2K3&quot;,&quot;20261217T050000--tag-certificates-and-the-tag-test__workbook.tex#pr:sign&quot;]"><a class="stable-tag" href="tag/E2K3.html" title="Stable tag: cite as Tag E2K3">Tag E2K3</a>
+<p><strong>Problem 16.3.2</strong>. Give an actual read of <span class="math inline">\(x_i\)</span> on <span class="math inline">\(W_i\)</span> using the taps of <span class="math inline">\(x_i+Y\)</span>.</p>
+</div>
+<div id="def:eligible" class="definition" data-tex-kind="definition" data-tex-number="16.3.1"><a class="stable-tag" href="tag/E2K4.html" title="Stable tag: cite as Tag E2K4">Tag E2K4</a>
+<p><strong>Definition 16.3.1</strong>. For <span class="math inline">\(p,\rho\)</span> as above, <span class="math inline">\(\sigma&gt;0\)</span> is <em>eligible</em> if <span class="math inline">\(\operatorname{dist}(\log(p\sigma),\log L^{\circ})\le\rho\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261217T090000--failure-sets-and-finite-cuts__workbook.html">Chapter 20</a>; <a href="20261217T100000--a-limiting-algebra-of-counterexamples__workbook.html">Chapter 21</a></div><!-- used-in:end -->
+</div>
+<div id="eg:eligible" class="example" data-tex-kind="example" data-tex-number="16.3.1">
+<p><strong>Example 16.3.1</strong>. For <span class="math inline">\(\theta:=\max L^{\circ}\)</span>, <span class="math inline">\(e^{\rho/2}\theta/p\)</span> is eligible with log distance <span class="math inline">\(\rho/2\)</span>.</p>
+</div>
+<p>For a compact set <span class="math inline">\(B\)</span> of eligible frequencies write <span class="math inline">\(D_0:=s^{-1}(B)\)</span> and <span class="math inline">\(g_*:=3s/4\)</span> on <span class="math inline">\(D_0\)</span>.</p>
+<div id="pr:compact" class="problem" data-tex-kind="problem" data-tex-number="16.3.3" data-progress-ids="[&quot;E2K5&quot;,&quot;20261217T050000--tag-certificates-and-the-tag-test__workbook.tex#pr:compact&quot;]"><a class="stable-tag" href="tag/E2K5.html" title="Stable tag: cite as Tag E2K5">Tag E2K5</a>
+<p><strong>Problem 16.3.3</strong>. Show that the eligible set is <span class="math inline">\(\bigcup_{\theta\in L^{\circ}}[e^{-\rho}\theta/p,e^{\rho}\theta/p]\)</span>, that it and <span class="math inline">\(D_0\)</span> are compact and that <span class="math inline">\(g_*\)</span> is positive and continuous.</p>
+</div>
+<p>Recall (A7). For any <span class="math inline">\(\theta\in L^{\circ}\)</span> and any virtual spectral algebra for <span class="math inline">\(k,E,m\)</span> with map <span class="math inline">\(\iota\)</span>, suppose that for all <span class="math inline">\(R\in\mathcal{M}\)</span> the following hold with this one <span class="math inline">\(\theta\)</span>.</p>
+<dl>
+<dt>(T1)</dt>
+<dd>
+<p>For <span class="math inline">\(u\in\mathbb{R}^2\)</span> holding <span class="math inline">\(f\in k^E\)</span> in <span class="math inline">\(T\)</span>, if <span class="math inline">\(u\cdot R&gt;3/4\)</span>, then <span class="math inline">\(\iota(f)\)</span> passes tag <span class="math inline">\(m\)</span> at <span class="math inline">\(R\)</span>.</p>
+</dd>
+<dt>(T2)</dt>
+<dd>
+<p>For each <span class="math inline">\(i\)</span>, if <span class="math inline">\(s(R)\)</span> is finite, <span class="math inline">\(\theta s(R)\in\operatorname{int}\mathcal{F}_i\)</span> and <span class="math inline">\(V_i\cdot R&gt;3/4\)</span>, then <span class="math inline">\(\iota(\overline{g(x_i)})\)</span> passes tag one at <span class="math inline">\(R\)</span>.</p>
+</dd>
+</dl>
+<p>Then each <span class="math inline">\(\iota(\overline{g(y_j)})\)</span> passes tag <span class="math inline">\(m\)</span> at every <span class="math inline">\(R\)</span> of frequency one.</p>
+<p>For <span class="math inline">\(B=\varnothing\)</span> there is no target to test. Take <span class="math inline">\(P\in D_0\)</span>, write <span class="math inline">\(\sigma:=s(P)\)</span> and choose <span class="math inline">\(\theta\in L^{\circ}\)</span> with <span class="math inline">\(|\log(p\sigma/\theta)|\le\rho\)</span>. Take any <span class="math inline">\(\mathcal{A},\iota\)</span> satisfying <a href="#eq:initial" data-reference-type="eqref" data-reference="eq:initial">(16.2.1)</a> at <span class="math inline">\(P\)</span>.</p>
+<div id="pr:dilation" class="problem" data-tex-kind="problem" data-tex-number="16.3.4" data-progress-ids="[&quot;E2K6&quot;,&quot;20261217T050000--tag-certificates-and-the-tag-test__workbook.tex#pr:dilation&quot;]"><a class="stable-tag" href="tag/E2K6.html" title="Stable tag: cite as Tag E2K6">Tag E2K6</a>
+<p><strong>Problem 16.3.4</strong>. Coordinatewise division by <span class="math inline">\(\sigma\)</span>, fixing both infinities, is a homeomorphism of <span class="math inline">\(\mathcal{M}\)</span> preserving the closure of the graph of planar addition (Definition <a href="20261215T040000--virtual-spectral-algebras__workbook.html#def:splitting" data-reference-type="ref" data-reference="vs-def:splitting">5.2.2</a>). For <span class="math inline">\(Q\in\mathcal{M}\)</span>, <span class="math inline">\(u\in\mathbb{R}^2\setminus\{O\}\)</span> and <span class="math inline">\(c\in\mathbb{R}\)</span>, the cut by <span class="math inline">\(u\cdot R+c\)</span> at <span class="math inline">\(R=Q/\sigma\)</span> corresponds to that by <span class="math inline">\(u\cdot Q+\sigma c\)</span>.</p>
+</div>
+<div id="pr:transport" class="problem" data-tex-kind="problem" data-tex-number="16.3.5" data-progress-ids="[&quot;E2K7&quot;,&quot;20261217T050000--tag-certificates-and-the-tag-test__workbook.tex#pr:transport&quot;]"><a class="stable-tag" href="tag/E2K7.html" title="Stable tag: cite as Tag E2K7">Tag E2K7</a>
+<p><strong>Problem 16.3.5</strong>. Keep the algebra and <span class="math inline">\(\iota\)</span>, and replace each spectrum by <span class="math inline">\(\operatorname{spec}&#39;_j(x):=\{Q/\sigma:Q\in\operatorname{spec}_j(x)\}\)</span>. Verify (V1)–(V3) of Definition <a href="20261215T040000--virtual-spectral-algebras__workbook.html#def:vsa" data-reference-type="ref" data-reference="vs-def:vsa">5.3.2</a>, including the maximum at the splitting <span class="math inline">\(0=0+0\)</span> and the linear maps for cuts. Passing at <span class="math inline">\(R\)</span> now means passing at <span class="math inline">\(\sigma R\)</span> before rescaling.</p>
+</div>
+<div id="pr:held" class="problem" data-tex-kind="problem" data-tex-number="16.3.6" data-progress-ids="[&quot;E2K8&quot;,&quot;20261217T050000--tag-certificates-and-the-tag-test__workbook.tex#pr:held&quot;]"><a class="stable-tag" href="tag/E2K8.html" title="Stable tag: cite as Tag E2K8">Tag E2K8</a>
+<p><strong>Problem 16.3.6</strong>. Lift <span class="math inline">\(f\in k^E\)</span> to <span class="math inline">\(x:E\to R_v\)</span> retaining every holding point. If <span class="math inline">\(u\)</span> holds <span class="math inline">\(f\)</span>, certify <span class="math inline">\(x\)</span> at tag <span class="math inline">\(m\)</span> on <span class="math inline">\(u\cdot Q\)</span>. Deduce (T1) for the new spectra from <a href="#eq:initial" data-reference-type="eqref" data-reference="eq:initial">(16.2.1)</a>.</p>
+</div>
+<div id="pr:frob" class="problem" data-tex-kind="problem" data-tex-number="16.3.7" data-progress-ids="[&quot;E2K9&quot;,&quot;20261217T050000--tag-certificates-and-the-tag-test__workbook.tex#pr:frob&quot;]"><a class="stable-tag" href="tag/E2K9.html" title="Stable tag: cite as Tag E2K9">Tag E2K9</a>
+<p><strong>Problem 16.3.7</strong>. By Problem <a href="20261215T050000--admissible-families__workbook.html#pr:adm-frobenius" data-reference-type="ref" data-reference="ad-pr:adm-frobenius">6.1.1</a>, <span class="math inline">\(g(x_i)^p\equiv x_i\pmod{v}\)</span> pointwise. Show that this gives a certificate on <span class="math inline">\(g(x_i)\)</span> at tag one with profile <span class="math inline">\(Q\mapsto
+  W_i(p s(Q))/p\)</span> on the plane. Where is unramifiedness used?</p>
+</div>
+<p>Covering the logarithmic neighborhood <span class="math inline">\(\mathcal{F}_i(\rho)\)</span> of radius <span class="math inline">\(\rho\)</span> around <span class="math inline">\(\mathcal{F}_i\)</span> (Section <a href="20261217T040000--low-sensors__workbook.html#sec:cover" data-reference-type="ref" data-reference="a4-sec:cover">15.1</a>) lets us use the same place <span class="math inline">\(v\mid p\)</span> throughout any compact interval of eligible frequencies. For each such <span class="math inline">\(\sigma\)</span> the choice of <span class="math inline">\(\theta\)</span> above gives <span class="math inline">\(e^{-\rho}\le p\sigma/\theta\le e^{\rho}\)</span>. Thus <span class="math inline">\(\theta s/\sigma\in\mathcal{F}_i\)</span> implies <span class="math inline">\(ps\in\mathcal{F}_i(\rho)\)</span> for all <span class="math inline">\(i,s\)</span> with this same <span class="math inline">\(\theta\)</span>.</p>
+<div id="pr:band" class="problem" data-tex-kind="problem" data-tex-number="16.3.8" data-progress-ids="[&quot;E2KA&quot;,&quot;20261217T050000--tag-certificates-and-the-tag-test__workbook.tex#pr:band&quot;]"><a class="stable-tag" href="tag/E2KA.html" title="Stable tag: cite as Tag E2KA">Tag E2KA</a>
+<p><strong>Problem 16.3.8</strong>. For every <span class="math inline">\(R\)</span> and <span class="math inline">\(i\)</span> satisfying the hypotheses of (T2), show that <span class="math display">\[p s(\sigma R)=(p\sigma/\theta)\,\theta s(R),\qquad
+    W_i(p s(\sigma R))/p\ge V_i\cdot(\sigma R)&gt;3\sigma/4 .\]</span> Deduce (T2) for the new spectra.</p>
+</div>
+<div id="pr:output" class="problem" data-tex-kind="problem" data-tex-number="16.3.9" data-progress-ids="[&quot;E2KB&quot;,&quot;20261217T050000--tag-certificates-and-the-tag-test__workbook.tex#pr:output&quot;]"><a class="stable-tag" href="tag/E2KB.html" title="Stable tag: cite as Tag E2KB">Tag E2KB</a>
+<p><strong>Problem 16.3.9</strong>. Apply (A7) at <span class="math inline">\(P/\sigma\)</span>. Deduce that each <span class="math inline">\(\iota(\overline{g(y_j)})\)</span> passes tag <span class="math inline">\(m\)</span> at <span class="math inline">\(P\)</span> in the original algebra.</p>
+</div>
+<p>For <span class="math inline">\(\epsilon&gt;0\)</span>, Problems <a href="#pr:compact" data-reference-type="ref" data-reference="pr:compact">16.3.3</a> and <a href="#pr:output" data-reference-type="ref" data-reference="pr:output">16.3.9</a> let us apply Theorem <a href="#thm:transfer" data-reference-type="ref" data-reference="thm:transfer">16.2.1</a> with tolerance <span class="math inline">\(\epsilon/n\)</span> per output. Concatenation (Problem <a href="#pr:concatenate" data-reference-type="ref" data-reference="pr:concatenate">16.2.1</a>) gives the following.</p>
+<div id="lem:eligible" class="lemma" data-tex-kind="lemma" data-tex-number="16.3.2"><a class="stable-tag" href="tag/E2KC.html" title="Stable tag: cite as Tag E2KC">Tag E2KC</a>
+<p><strong>Lemma 16.3.2</strong> (<span><span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Lemma 12.2]</span></span>). <em>At each sufficiently large scale of an admissible family choose any sensor lists and radius <span class="math inline">\(\rho\)</span> satisfying Lemma <a href="#lem:low" data-reference-type="ref" data-reference="lem:low">16.3.1</a>. For every unramified <span class="math inline">\(p\ge X/m^{5\xi}\)</span>, <span class="math inline">\(v\mid p\)</span> with <span class="math inline">\(\operatorname{Frob}_v=g^{-1}\)</span>, compact set <span class="math inline">\(B\)</span> of eligible frequencies and <span class="math inline">\(\epsilon&gt;0\)</span>, start from <span class="math inline">\(T_{R_v}\)</span> with just those sensors and weight one. One virtual program of integral bound at most <span class="math inline">\(\epsilon\)</span> gives each <span class="math inline">\(g(y_j)\)</span> a tag-<span class="math inline">\(m\)</span> certificate on a profile <span class="math inline">\(L_j\)</span> with <span class="math display">\[L_j(P)&gt;3s(P)/4\qquad(P\in s^{-1}(B)).\]</span></em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:back-eligible">Problem 16.4.1</a>; <a href="20261217T060000--three-ranges-of-primes__workbook.html">Chapter 17</a>; <a href="20261217T090000--failure-sets-and-finite-cuts__workbook.html">Chapter 20</a>; <a href="20261217T100000--a-limiting-algebra-of-counterexamples__workbook.html">Chapter 21</a></div><!-- used-in:end -->
+</div>
+<div class="leanremark">
+<p><em>In the Lean formalization 1</em>. In <span class="citation" data-cites="OL">[<a href="#ref-OL">OL</a>]</span>, <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Activation/Low/Dilation.lean#L120"><code>SpectralAlgebra.normalize_pass</code></a> gives the dilation rule, <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Activation/Low/Test.lean#L105"><code>LowSensors.pass</code></a> applies the formal test of Chapter <a href="20261215T050000--admissible-families__workbook.html#chap" data-reference-type="ref" data-reference="ad-chap">6</a> with the enlarged holding relation and the closed band, and <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Activation/Low/Final.lean#L23"><code>LowSensors.eligible</code></a> applies transfer on the inverse image of one closed frequency interval for one output.</p>
+</div>
+<h1 id="sec:back">§16.4. Looking back <a class="stable-tag" href="tag/E2KD.html" title="Stable tag: cite as Tag E2KD">Tag E2KD</a></h1>
+<p>Recall Definition <a href="#def:certificate" data-reference-type="ref" data-reference="def:certificate">16.1.1</a>, Theorem <a href="#thm:transfer" data-reference-type="ref" data-reference="thm:transfer">16.2.1</a> and Lemma <a href="#lem:eligible" data-reference-type="ref" data-reference="lem:eligible">16.3.2</a>. Attempt these problems without consulting the chapter.</p>
+<div id="pr:back-eligible" class="problem" data-tex-kind="problem" data-tex-number="16.4.1" data-progress-ids="[&quot;E2KE&quot;,&quot;20261217T050000--tag-certificates-and-the-tag-test__workbook.tex#pr:back-eligible&quot;]" data-progress-review=""><a class="stable-tag" href="tag/E2KE.html" title="Stable tag: cite as Tag E2KE">Tag E2KE</a>
+<p><strong>Problem 16.4.1</strong>. <em>Reconstruct.</em> Outline the proof of Lemma <a href="#lem:eligible" data-reference-type="ref" data-reference="lem:eligible">16.3.2</a> from the low sensor bound (Lemma <a href="#lem:low" data-reference-type="ref" data-reference="lem:low">16.3.1</a>), the tag test (Definition <a href="20261215T050000--admissible-families__workbook.html#def:adm-test" data-reference-type="ref" data-reference="ad-def:adm-test">6.1.2</a>) and transfer (Theorem <a href="#thm:transfer" data-reference-type="ref" data-reference="thm:transfer">16.2.1</a>). You may look up the definitions of a certificate and a virtual program. Which of the dilation, core point, program and output profiles may depend on <span class="math inline">\(P\in s^{-1}(B)\)</span>?</p>
+</div>
+<div id="pr:back-band" class="problem" data-tex-kind="problem" data-tex-number="16.4.2" data-progress-ids="[&quot;E2KF&quot;,&quot;20261217T050000--tag-certificates-and-the-tag-test__workbook.tex#pr:back-band&quot;]" data-progress-review=""><a class="stable-tag" href="tag/E2KF.html" title="Stable tag: cite as Tag E2KF">Tag E2KF</a>
+<p><strong>Problem 16.4.2</strong>. <em>Why this way?</em> Let <span class="math inline">\(\lambda&gt;0\)</span>. If <span class="math inline">\(\sigma=\lambda/X\)</span> and <span class="math inline">\(\theta:=p\lambda/X\in L^{\circ}\)</span>, why does <span class="math inline">\(W_i(s)\ge v_i s\)</span> on <span class="math inline">\(\mathcal{F}_i\)</span> alone suffice at <span class="math inline">\(\sigma\)</span>? For an eligible frequency <span class="math inline">\(\sigma&#39;\)</span> with <span class="math inline">\(p\sigma&#39;\notin L^{\circ}\)</span>, why does the proof use a neighborhood of each <span class="math inline">\(\mathcal{F}_i\)</span> and one <span class="math inline">\(\theta\)</span> for all <span class="math inline">\(i\)</span> and all test momenta?</p>
+</div>
+<h1 class="unnumbered" id="hints" data-workbook-navigation>Hints</h1>
+<h2 class="unnumbered" id="secrules">§<a href="#sec:rules" data-reference-type="ref" data-reference="sec:rules">16.1</a></h2>
+<dl>
+<dt><a href="#pr:order" data-reference-type="ref" data-reference="pr:order">16.1.1</a></dt>
+<dd>
+<p>Use the triangle inequality.</p>
+</dd>
+<dt><a href="#pr:lower" data-reference-type="ref" data-reference="pr:lower">16.1.2</a></dt>
+<dd>
+<p>Induct on the derivation. Try one factor first.</p>
+</dd>
+<dt><a href="#pr:scalar" data-reference-type="ref" data-reference="pr:scalar">16.1.3</a></dt>
+<dd>
+<p>Use signed coordinates and a Lipschitz bound.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="sectransfer">§<a href="#sec:transfer" data-reference-type="ref" data-reference="sec:transfer">16.2</a></h2>
+<dl>
+<dt><a href="#pr:concatenate" data-reference-type="ref" data-reference="pr:concatenate">16.2.1</a></dt>
+<dd>
+<p>Induct on the rules. Rename the rows and use subadditivity of limsup.</p>
+</dd>
+<dt><a href="#pr:extend" data-reference-type="ref" data-reference="pr:extend">16.2.2</a></dt>
+<dd>
+<p>Use finite minima and maxima, then density.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="sectest">§<a href="#sec:test" data-reference-type="ref" data-reference="sec:test">16.3</a></h2>
+<dl>
+<dt><a href="#pr:compact" data-reference-type="ref" data-reference="pr:compact">16.3.3</a></dt>
+<dd>
+<p>Use closed inverse images and attainment of distance.</p>
+</dd>
+<dt><a href="#pr:dilation" data-reference-type="ref" data-reference="pr:dilation">16.3.4</a></dt>
+<dd>
+<p>Start on the ambient product.</p>
+</dd>
+<dt><a href="#pr:transport" data-reference-type="ref" data-reference="pr:transport">16.3.5</a></dt>
+<dd>
+<p>Transport the side maps for the corresponding cut.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secback">§<a href="#sec:back" data-reference-type="ref" data-reference="sec:back">16.4</a></h2>
+<dl>
+<dt><a href="#pr:back-eligible" data-reference-type="ref" data-reference="pr:back-eligible">16.4.1</a></dt>
+<dd>
+<p>Normalize, test, undo the dilation and transfer.</p>
+</dd>
+<dt><a href="#pr:back-band" data-reference-type="ref" data-reference="pr:back-band">16.4.2</a></dt>
+<dd>
+<p>Compare the two band arguments at an endpoint, then check the quantifiers in the test.</p>
+</dd>
+</dl>
+<h1 class="unnumbered" id="references" data-workbook-navigation>References</h1>
+<div class="thebibliography">
+<div class="bib-entry" id="ref-ERH">
+<p><span class="bib-label">[ERH]</span> OpenAI, <em>The extended Riemann hypothesis for Dedekind zeta functions</em>, preprint, 11 December 2026, <a href="https://github.com/openai/math" class="uri">https://github.com/openai/math</a>, commit <code>0a7d702</code>.</p>
+</div>
+<div class="bib-entry" id="ref-OL">
+<p><span class="bib-label">[OL]</span> OpenAI, Lean formalization accompanying [ERH], <a href="https://github.com/openai/math/tree/0a7d702/lean" class="uri">https://github.com/openai/math/tree/0a7d702/lean</a>.</p>
+</div>
+</div>
+<script>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+document.querySelectorAll(".proof > p:first-child > .toggle-proof").forEach(function(caption) {
+  function flip(e) {
+    if (e.target.closest("a")) return;  // a link in the caption is only a link
+    if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault();
+    const folded = caption.closest(".proof").classList.toggle("folded");
+    caption.setAttribute("aria-expanded", String(!folded));
+  }
+  caption.addEventListener("click", flip);
+  caption.addEventListener("keydown", flip);
+});
+</script>
+<script>
+const toggleAll = document.querySelector("#toggle-all-proofs");
+if (toggleAll) toggleAll.addEventListener("click", function(e) {
+  e.preventDefault();
+  const captions = document.querySelectorAll(".proof > p:first-child > .toggle-proof");
+  const fold = [...captions].some(function(c) { return !c.closest(".proof").classList.contains("folded"); });
+  captions.forEach(function(c) {
+    c.closest(".proof").classList.toggle("folded", fold);
+    c.setAttribute("aria-expanded", String(!fold));
+  });
+});
+</script>
+
+</body>
+</html>

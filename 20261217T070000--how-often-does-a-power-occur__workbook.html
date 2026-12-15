@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net 'sha256-3skhaJz2nqgbShWRwsWS+ltl9pDpI350gpNfjknxuuI=' 'sha256-gQ3dwY3Sva6mUAsb8wGs8YnWmjfZRFnhJGWbdB3dg+M=' 'sha256-kP9DDJY0YzN2VDZMxY/2eXFMzPAiy/STzAKQZ7MwIgI=' 'sha256-wLzgRwkbUifXdPBNDAElQdWPM9CR2xzbQDPTmM37pSo='; connect-src 'self' https://api.anthropic.com https://api.openai.com; style-src 'self' 'unsafe-inline'; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src https://giscus.app">
+<meta name="color-scheme" content="light dark">
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>How often does a power occur?</title>
+  <link rel="stylesheet" href="tex.css">
+<style>
+      .my-links-container {
+        position: absolute;
+        top: 0;
+        right: 0;
+        padding-right: 20px;
+        padding-top: 10px;
+      }
+      .my-link {
+        margin-left: 10px;
+      }
+      .my-links-container-2 { /* new CSS class for the second row */
+        position: absolute;
+        top: 40px; /* adjust this value based on the height of your links */
+        right: 0;
+        padding-right: 20px;
+      }
+      .my-link-2 {
+        margin-left: 10px;
+      }
+
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <script>window.MathJax = {tex: {macros: {"leansrc":["\\href{https://github.com/openai/math/blob/0a7d702/lean/#1\\#L#2}{#3}",3],"leanfile":["\\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}",2],"Q":"\\mathbb{Q}","R":"\\mathbb{R}","C":"\\mathbb{C}","OK":"\\mathcal{O}_K"}}};</script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml-full.js" integrity="sha384-NR8saakDju74wZ6sprPPhEoWbaP3iVtXVJH12mRSiaIgxMdi33mOQj8bnF2WxzY3" crossorigin="anonymous"></script>
+<meta name="tex-site:source" content="20261217T070000--how-often-does-a-power-occur__workbook.tex">
+<style>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+.proof .toggle-proof { cursor: pointer; }
+.proof.folded > :not(:first-child),
+.proof.folded > p:first-child > .proof-rest { display: none; }
+.proof.folded .toggle-proof::after { content: " (...)"; }
+</style>
+<script src="leanremark.js" defer></script>
+<meta name="workbook-chapter" content="18">
+<meta name="tex-site:chapter" content="18">
+<script type="application/json" id="tex-site-config">{"site":{"id":"erh-workbook","title":"ERH via exercises"},"modules":{"chapters":{"book":{"output":"erh-via-exercises.pdf","frontLinks":[],"siteUrl":"https://ultronozm.github.io/erh-workbook/","linkPrefix":" · "}},"comments":{"transport":"iframe","repo":"ultronozm/erh-workbook","repoId":"R_kgDOWSNxAA","category":"Announcements","categoryId":"DIC_kwDOWSNxAM4DNeLF","mapping":"pathname","strict":"0","reactionsEnabled":"1","emitMetadata":"0","inputPosition":"bottom","theme":"preferred_color_scheme","lang":"en"},"exercises":{"documents":["*__workbook.tex"],"environments":["problem"],"readingCards":{"exclude":["*--overview__workbook.tex"]},"hints":{"exclude":["*--overview__workbook.tex"]},"feedback":{"providers":["anthropic","openai"],"preamble":"ERH via exercises teaches OpenAI's proof of the extended Riemann hypothesis for Dedekind zeta functions. The reader is working through the exercises.","instruction":"Act as a referee for this solution, reading as a research mathematician reads a colleague's proof. Standard facts, and results that the reader cites by name or by formula, may be used without proof; do not ask for routine details that a competent reader supplies at once. First say in one line whether the argument is correct, correct with a gap, or wrong. If there is a genuine error, or a gap that is not routine to fill, identify the first one: quote the step, say what is missing, and, if it helps, give a one-line hint. Do not write out the proof or the computation. Mention minor points only if they are actual mistakes, at most two, one line each. Do not restate the solution, do not praise, do not pad; the review is at most about 120 words. If the solution is correct, say so in one line and stop. Write mathematics in standard LaTeX, expanding the sheet's own macros (for example \\mathbb{Q} for \\Q)."},"indexLinks":"chapters","reviewLabels":["pr:back-*"],"reviewName":"Looking back","shared":{"repo":"ultronozm/erh-workbook","repoId":"R_kgDOWSNxAA","category":"Solutions","categoryId":"DIC_kwDOWSNxAM4DNeca"}},"reference-previews":{"documents":["*__workbook.tex"]},"stable-tags":{"registry":"tags.tsv","firstTag":"E222","environments":["problem","theorem","proposition","lemma","definition"],"introductionFile":"tags-introduction.html.inc","listModules":["reference-previews"],"stylesheet":"site-theme.css"}}}</script>
+<link rel="stylesheet" href="tex-site/comments/comments.css">
+<script src="tex-site/comments/comments.js" defer></script>
+<link rel="stylesheet" href="tex-site/exercises/exercises.css">
+<script src="tex-site/exercises/exercises.js" defer></script>
+<link rel="stylesheet" href="tex-site/reference-previews/reference-preview.css">
+<script src="tex-site/reference-previews/reference-preview.js" defer></script>
+<link rel="stylesheet" href="tex-site/stable-tags/stable-tags.css">
+<link rel="alternate" type="text/plain" href="20261217T070000--how-often-does-a-power-occur__workbook.txt">
+<link rel="stylesheet" href="site-theme.css">
+<link rel="stylesheet" href="tex-site/search/backlinks.css" data-tex-site-backlinks>
+</head>
+<body>
+    <div class="my-links-container">
+2026-12-15 00:21:45
+      <a href="20261217T070000--how-often-does-a-power-occur__workbook.tex" class="my-link">tex</a>
+      <a href="20261217T070000--how-often-does-a-power-occur__workbook.pdf" class="my-link">pdf</a>
+      <a href="https://github.com/ultronozm/erh-workbook/commits/main/20261217T070000--how-often-does-a-power-occur__workbook.tex" class="my-link">history</a>
+
+      <a href="." class="my-link">home</a>
+    </div>
+<header id="title-block-header">
+<h1 class="title" data-workbook-navigation>How often does a power occur? <a class="stable-tag" href="tag/E2LG.html" title="Stable tag: cite as Tag E2LG">Tag E2LG</a></h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#sec:degrees" id="toc-sec:degrees">§18.1. One bound for a whole clause</a></li>
+<li><a href="#sec:norm" id="toc-sec:norm">§18.2. The norm of one sector</a></li>
+<li><a href="#sec:variation" id="toc-sec:variation">§18.3. Varying the intercepts</a></li>
+<li><a href="#sec:gain" id="toc-sec:gain">§18.4. When the gain exceeds the size bound</a></li>
+<li><a href="#sec:back" id="toc-sec:back">§18.5. Looking back</a></li>
+<li><a href="#hints" id="toc-hints">Hints</a>
+<ul>
+<li><a href="#secback" id="toc-secback">§18.5</a></li>
+</ul></li>
+</ul>
+</nav>
+<p><span id="chap" data-label="chap"></span></p>
+<p>Chapter <a href="20261217T060000--three-ranges-of-primes__workbook.html#chap" data-reference-type="ref" data-reference="a6-chap">17</a> needs a bound for the increase in barred normalized pressure with one term per added sensor, independent of its number of facets. We apply the model of Problem <a href="20261217T020000--sensors-and-the-two-estimates__workbook.html#pr:one-power" data-reference-type="ref" data-reference="a2-pr:one-power">13.1.1</a> to all the facets of a sensor together. Given the comparison of Theorem <a href="20261217T080000--one-sector-at-every-place__workbook.html#thm:activation" data-reference-type="ref" data-reference="a8-thm:activation">19.4.1</a>, we bound one sensor’s barred activation in terms of its barred normalized tap degree, then the pressure increase for a list.</p>
+<h4 id="prerequisites." data-workbook-navigation>Prerequisites.</h4>
+<p>Centered label tensors and copies (Definitions <a href="20261215T030000--the-excess-per-output__workbook.html#def:label" data-reference-type="ref" data-reference="ex-def:label">4.1.1</a> and <a href="20261215T030000--the-excess-per-output__workbook.html#def:label-copying" data-reference-type="ref" data-reference="ex-def:label-copying">4.1.3</a>), comparison, sensors, activation and tag certificates (Chapters <a href="20261217T010000--one-comparison-pair__workbook.html#chap" data-reference-type="ref" data-reference="a1-chap">12</a>, <a href="20261217T020000--sensors-and-the-two-estimates__workbook.html#chap" data-reference-type="ref" data-reference="a2-chap">13</a>, <a href="20261217T040000--low-sensors__workbook.html#chap" data-reference-type="ref" data-reference="a4-chap">15</a> and <a href="20261217T050000--tag-certificates-and-the-tag-test__workbook.html#chap" data-reference-type="ref" data-reference="a5-chap">16</a>), Chapters <a href="20261218T010000--finite-sectors-and-powers__workbook.html#chap" data-reference-type="ref" data-reference="b1-chap">26</a> and <a href="20261218T020000--from-a-band-of-powers-to-a-copy__workbook.html#chap" data-reference-type="ref" data-reference="b2-chap">27</a> (definitions and statements), Rademacher’s theorem <span class="citation" data-cites="Hei">[<a href="#ref-Hei">Hei</a>, Theorem 3.1]</span>. As <span class="math inline">\(t\to\infty\)</span>, the field, functional, tensor and finite sensor lists, including placements, intercepts and size bounds, are fixed.</p>
+<p>Let <span class="math inline">\(K\subset\overline{\mathbb{Q}}\)</span> be a number field and <span class="math inline">\(Q\)</span> a geometric tensor functional over <span class="math inline">\(K\)</span> (Definition <a href="20261215T020000--geometric-tensor-functionals__workbook.html#def:gtf" data-reference-type="ref" data-reference="gt-def:gtf">3.1.1</a>). Take a centered label tensor <span class="math inline">\(T\)</span>, viewed over <span class="math inline">\(K\)</span>, with any ordinary copies included. Each label <span class="math inline">\(\omega\)</span> in a finite nonempty set <span class="math inline">\(E\)</span> gives one basis tensor, and the index at <span class="math inline">\(O:=(0,0)\)</span> determines <span class="math inline">\(\omega\)</span>. Write <span class="math inline">\(s=s(P)\)</span> for the first coordinate of <span class="math inline">\(P\in\mathbb{R}^2\)</span>.</p>
+<p>In an unmarked Bose system (Definition <a href="20261218T010000--finite-sectors-and-powers__workbook.html#def:bose" data-reference-type="ref" data-reference="b1-def:bose">26.2.1</a>) rows select coefficients in variables <span class="math inline">\(Y\)</span> and taps select powers of signals <span class="math inline">\(E\to K[Y]\)</span>. At scale <span class="math inline">\(t&gt;0\)</span> a pair <span class="math inline">\((u,a_i)\in\mathbb{R}^2\times\mathbb{R}\)</span> places degree leg <span class="math inline">\(i\)</span> at <span class="math inline">\(u\)</span> with score <span class="math inline">\(\rho_i:=a_i/t\)</span> per degree on a tap and <span class="math inline">\(\rho_i:=-a_i/t\)</span> on a row. A displayed profile <span class="math inline">\(G\)</span>, continuous and affine on each cell of a finite polyhedral subdivision of the plane, represents <span class="math inline">\(P\mapsto G(tP)/t\)</span>.</p>
+<p>Recall from Definitions <a href="20261218T010000--finite-sectors-and-powers__workbook.html#def:tapped" data-reference-type="ref" data-reference="b1-def:tapped">26.3.1</a> and <a href="20261218T020000--from-a-band-of-powers-to-a-copy__workbook.html#def:read" data-reference-type="ref" data-reference="b2-def:read">27.1.1</a> that an actual read of <span class="math inline">\(z\)</span> on <span class="math inline">\(G_z\)</span> gives decompositions <span class="math inline">\(z=\sum_b x_{ab}\)</span> at every label with <span class="math inline">\(G_z\le\max_a\min_b G_{ab}\)</span>. Each <span class="math inline">\(G_{ab}\)</span> is the maximum of the affine functions <span class="math inline">\(u\cdot P+a_i\)</span> of taps of <span class="math inline">\(x_{ab}\)</span>, including taps obtained by Lemma <a href="20261218T010000--finite-sectors-and-powers__workbook.html#lem:taps" data-reference-type="ref" data-reference="b1-lem:taps">26.3.1</a>. All lists in a read are finite and nonempty. The central index gives each <span class="math inline">\(z:E\to\mathcal{O}_K\)</span> a tap at <span class="math inline">\((O,0)\)</span>, hence a read on zero.</p>
+<p>A mask splits its input using fresh rows and taps the summands on convex clauses. Its profile is their minimum. A sensor on <span class="math inline">\(z\)</span> has two clauses <span class="math inline">\(f^+,f^-\)</span>, finite maxima of affine functions of <span class="math inline">\(s\)</span> with positive and negative slopes, respectively. We have <span class="math inline">\(f^+(0)&lt;0&lt;f^-(0)\)</span>, <span class="math inline">\(f^-\)</span> is affine near zero and <span class="math inline">\(W_*:=\min(f^+,f^-)\)</span> has positive maximum (Definitions <a href="20261218T020000--from-a-band-of-powers-to-a-copy__workbook.html#def:mask" data-reference-type="ref" data-reference="b2-def:mask">27.2.1</a> and <a href="20261218T020000--from-a-band-of-powers-to-a-copy__workbook.html#def:sensor" data-reference-type="ref" data-reference="b2-def:sensor">27.2.3</a>). We list each clause by its facets, the distinct affine pieces on open intervals, each once. Write <span class="math inline">\(f^-_0\)</span> for the facet of <span class="math inline">\(f^-\)</span> at zero (Definition <a href="20261217T020000--sensors-and-the-two-estimates__workbook.html#def:sensor" data-reference-type="ref" data-reference="a2-def:sensor">13.2.1</a>).</p>
+<p>The sector <span class="math inline">\(T_{N,\mathbf{d}}\)</span> of Definition <a href="20261218T010000--finite-sectors-and-powers__workbook.html#def:pressure" data-reference-type="ref" data-reference="b1-def:pressure">26.1.1</a> keeps all words of length <span class="math inline">\(N\ge1\)</span> on ordinary legs and all such words of nonnegative integers of sum <span class="math inline">\(d_i\)</span> on degree leg <span class="math inline">\(i\)</span>, multiplying entries over the copies. By Problem <a href="20261218T010000--finite-sectors-and-powers__workbook.html#pr:repeat" data-reference-type="ref" data-reference="b1-pr:repeat">26.1.2</a> the pressure <span class="math inline">\(R_Q\)</span> is the supremum over <span class="math inline">\(N,\mathbf{d}\)</span> of the rates <span class="math inline">\((Q(T_{N,\mathbf{d}})+\rho\cdot\mathbf{d})/N\)</span>. To obtain <span class="math inline">\(\widehat{R}_Q\)</span> for finite pressures, subtract each dummy pressure, that of the sensor alone on zero over the unit (Definitions <a href="20261218T020000--from-a-band-of-powers-to-a-copy__workbook.html#def:mask" data-reference-type="ref" data-reference="b2-def:mask">27.2.1</a> and <a href="20261217T020000--sensors-and-the-two-estimates__workbook.html#def:normalized" data-reference-type="ref" data-reference="a2-def:normalized">13.4.2</a>).</p>
+<p>At a place <span class="math inline">\(v\)</span> of <span class="math inline">\(K\)</span> above a prime <span class="math inline">\(p\)</span> use integral Bose systems with coefficients and scalars in <span class="math inline">\(R_v:=\{x\in K:\lvert x\rvert_v\le1\}\)</span>. For integers <span class="math inline">\(1\le j\le m&lt;p\)</span> a tag-<span class="math inline">\(j\)</span> certificate derives a profile on a signal by the rules of Definition <a href="20261217T050000--tag-certificates-and-the-tag-test__workbook.html#def:certificate" data-reference-type="ref" data-reference="a5-def:certificate">16.1.1</a> <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Definition 9.1]</span>. Recall from Definition <a href="20261217T050000--tag-certificates-and-the-tag-test__workbook.html#def:program" data-reference-type="ref" data-reference="a5-def:program">16.2.1</a> that a virtual program adds finitely many masks in succession and gives certificates in the final system. Each mask profile <span class="math inline">\(F_i\)</span> satisfies <span class="math inline">\(F_i(O)&lt;G_i(O)\)</span> for a prior actual read of its input on <span class="math inline">\(G_i\)</span>. With <span class="math inline">\(u_+:=\max(u,0)\)</span> and the scaled Bose measure <span class="math inline">\(\nu_t\)</span> of Definition <a href="20261218T020000--from-a-band-of-powers-to-a-copy__workbook.html#def:measure" data-reference-type="ref" data-reference="b2-def:measure">27.2.2</a>, the integral bound is <span class="math inline">\(\limsup_{t\to\infty}\sum_i\int(F_i-G_i)_+\,d\nu_t\)</span> over real <span class="math inline">\(t&gt;0\)</span> with profiles fixed <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, §10.1 and §11.2.2, pp. 75–76]</span>.</p>
+<h1 id="sec:degrees">§18.1. One bound for a whole clause <a class="stable-tag" href="tag/E2LH.html" title="Stable tag: cite as Tag E2LH">Tag E2LH</a></h1>
+<p>The binomial bound needs the total degree of the positive-slope taps divided by <span class="math inline">\(tN\)</span> at scale <span class="math inline">\(t\)</span> in <span class="math inline">\(N\)</span> copies. How large can this ratio be when the rate differs from the pressure by <span class="math inline">\(o(1)\)</span>?</p>
+<p>Take a finite list of sensors indexed by <span class="math inline">\(j\)</span>, allowing repetitions. For each choose a <em>logarithmic size bound</em> <span class="math inline">\(\eta_j\ge0\)</span> with <span class="math inline">\(\lvert\sigma(z_j(\omega))\rvert\le e^{\eta_j}\)</span> for all <span class="math inline">\(\omega\)</span> and embeddings <span class="math inline">\(\sigma:K\hookrightarrow\mathbb{C}\)</span>. A star denotes the current sensor, with <span class="math inline">\(z:=z_j\)</span>, <span class="math inline">\(\eta_z:=\eta_j\)</span> even in sums. Index the disjoint union of the facet lists by <span class="math inline">\(i\)</span>.</p>
+<p>Recall the sensor array of Definition <a href="20261217T020000--sensors-and-the-two-estimates__workbook.html#def:array" data-reference-type="ref" data-reference="a2-def:array">13.3.1</a>. Substituting <span class="math inline">\(Z_1=-Y\)</span> for the fresh row variable in the mask gives <span class="math inline">\(z-Z_1=z+Y\)</span> and recovers the array up to diagonal signs (Problem <a href="20261218T020000--from-a-band-of-powers-to-a-copy__workbook.html#pr:sensor" data-reference-type="ref" data-reference="b2-pr:sensor">27.2.1</a>). The row at <span class="math inline">\(f^-_0\)</span> selects a coefficient in <span class="math inline">\(Y\)</span>. Each other facet gives one tap. For tap index sums <span class="math inline">\(a_+,a_-\)</span> on the two clauses and row index <span class="math inline">\(e\)</span>, this sensor contributes the factor <span class="math inline">\([Y^e](z(\omega)+Y)^{a_+}Y^{a_-}\)</span> at label <span class="math inline">\(\omega\)</span>. To count the exponent <span class="math inline">\(A-j\)</span> of <span class="math inline">\(z\)</span> in <span class="math inline">\([Y^j](z+Y)^A\)</span> for integers <span class="math inline">\(0\le j\le A\)</span>, change the scores per degree by opposite amounts. Raising the tap and row intercepts by <span class="math inline">\(u\)</span> adds <span class="math inline">\(uA/t-uj/t=u(A-j)/t\)</span> to the score.</p>
+<p><span id="def:activation" data-label="def:activation"></span> Recall from Definitions <a href="20261217T040000--low-sensors__workbook.html#def:activation" data-reference-type="ref" data-reference="a4-def:activation">15.3.1</a> and <a href="20261217T060000--three-ranges-of-primes__workbook.html#def:active" data-reference-type="ref" data-reference="a6-def:active">17.2.1</a> that for tap totals <span class="math inline">\(d_+,d_-\)</span> and row total <span class="math inline">\(d_0\)</span> in a nonzero sector, the activation and normalized tap degree are <span class="math display">\[k_*=\frac{d_++d_--d_0}{tN},\qquad D_f=\frac{d_+}{tN}.\]</span> A cutoff is a number <span class="math inline">\(s_0&gt;0\)</span> with <span class="math inline">\(f^+&lt;\min(0,f^-)\)</span> on <span class="math inline">\(s\le s_0\)</span>. In sums <span class="math inline">\(s_0\)</span> refers to the current sensor.</p>
+<div id="eg:facets" class="example" data-tex-kind="example" data-tex-number="18.1.1">
+<p><strong>Example 18.1.1</strong>. Take <span class="math inline">\(f^+:=\max(2s-1,3s-3)\)</span>, <span class="math inline">\(f^-:=\max(4-2s,3-s)\)</span>. A cutoff is <span class="math inline">\(1/3\)</span>. For one label with <span class="math inline">\(z=2\)</span>, <span class="math inline">\(N=1\)</span>, <span class="math inline">\(t=2\)</span> and degrees <span class="math inline">\(1,2\)</span> on <span class="math inline">\(f^+\)</span>, <span class="math inline">\(1\)</span> on the tap of <span class="math inline">\(f^-\)</span> and <span class="math inline">\(2\)</span> on its row, the entry is <span class="math inline">\([Y^2](2+Y)^3Y=12\)</span>, with <span class="math inline">\(k_*=1\)</span> and <span class="math inline">\(D_f=3/2\)</span>.</p>
+</div>
+<p>By Problem <a href="20261217T020000--sensors-and-the-two-estimates__workbook.html#pr:coefficient" data-reference-type="ref" data-reference="a2-pr:coefficient">13.3.1</a>, for <span class="math inline">\(h:=a_++a_--e\)</span> the coefficient is <span class="math inline">\(\binom{a_+}{h}z(\omega)^h\)</span> if <span class="math inline">\(0\le h\le a_+\)</span>, zero otherwise. In a nonzero entry <span class="math inline">\(\sum h=tNk_*\)</span> over the copies.</p>
+<div id="pr:exponent" class="problem" data-tex-kind="problem" data-tex-number="18.1.1" data-progress-ids="[&quot;E2LJ&quot;,&quot;20261217T070000--how-often-does-a-power-occur__workbook.tex#pr:exponent&quot;]"><a class="stable-tag" href="tag/E2LJ.html" title="Stable tag: cite as Tag E2LJ">Tag E2LJ</a>
+<p><strong>Problem 18.1.1</strong>. Deduce that all sector entries lie in <span class="math inline">\(\mathcal{O}_K\)</span> and that <span class="math inline">\(0\le k_*\le D_f\)</span> in every nonzero sector.</p>
+</div>
+<p>Integrate unscaled profiles against <span class="math inline">\(\nu_t\)</span>, where <span class="math inline">\(\nu_t(A)=t^{-1}\nu(A/t)\)</span> for Borel <span class="math inline">\(A\subseteq\mathbb{R}^2\setminus\{O\}\)</span> and <span class="math inline">\(\nu\)</span> is the Bose measure at scale one (Definition <a href="20261218T020000--from-a-band-of-powers-to-a-copy__workbook.html#def:measure" data-reference-type="ref" data-reference="b2-def:measure">27.2.2</a>, <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, §7.4, p. 50]</span>). To compare rates after score changes we use the mask and envelope bounds of Theorem <a href="20261218T020000--from-a-band-of-powers-to-a-copy__workbook.html#thm:mask" data-reference-type="ref" data-reference="b2-thm:mask">27.2.2</a> and Proposition <a href="20261218T020000--from-a-band-of-powers-to-a-copy__workbook.html#prop:envelope" data-reference-type="ref" data-reference="b2-prop:envelope">27.3.1</a> and the tails of Lemma <a href="20261218T020000--from-a-band-of-powers-to-a-copy__workbook.html#lem:measure" data-reference-type="ref" data-reference="b2-lem:measure">27.2.1</a>, proved in Proposition <a href="20261218T080000--the-measure-determined-by-a-wire__workbook.html#prop:scale" data-reference-type="ref" data-reference="b8-prop:scale">33.4.1</a> <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Lemma 7.7, Theorems 7.8, 7.12, Remark 7.13 and (11.1)]</span>.</p>
+<div id="thm:pressure" class="theorem" data-tex-kind="theorem" data-tex-number="18.1.1"><a class="stable-tag" href="tag/E2LK.html" title="Stable tag: cite as Tag E2LK">Tag E2LK</a>
+<p><strong>Theorem 18.1.1</strong> (Pressure comparison). <em>For each <span class="math inline">\(t&gt;0\)</span> and each sensor list, even with nonpositive peaks, each dummy pressure <span class="math inline">\(R_{\mathrm{dum}}\)</span> is finite. Write <span class="math inline">\(M_*:=\max(f^+,f^-)-f^-_0\)</span>. Then <span class="math display">\[R_{\mathrm{dum}}=\int M_*\,d\nu_t,\qquad
+    \nu_t\{\pm s&gt;u\}=\frac{1}{t(e^{u/t}-1)}\le\frac{1}{u}
+    \quad(u&gt;0)\]</span> for either sign. From one system of finite pressure with an actual read of <span class="math inline">\(z\)</span> on <span class="math inline">\(G_z\ge0\)</span>, consider adding a sensor on <span class="math inline">\(z\)</span> with a fresh row. Thus <span class="math inline">\(W_*(0)&lt;0\le G_z(0)\)</span>. For the change <span class="math inline">\(C\)</span> in <span class="math inline">\(\widehat{R}_Q\)</span> and the changes <span class="math inline">\(C_1,C_2\)</span> for two alternative such additions, <span class="math display">\[0\le C\le\int (W_*(s)-G_z(P))_+\,d\nu_t(P),\quad
+    C_1-C_2\le\int\big((W_{*,1})_+-(W_{*,2})_+\big)_+\,d\nu_t .\]</span> The second bound uses the zero read, so each <em>envelope</em>, the maximum of the read and the added profile, is <span class="math inline">\((W_{*,j})_+\)</span>. An absent addition has zero envelope and increment.</em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#def:increment">Definition 18.3.1</a>, <a href="#pr:back-clause">Problem 18.5.1</a></div><!-- used-in:end -->
+</div>
+<p>Without sensors every rate equals <span class="math inline">\(Q(T)\)</span> by regrouping and (G3) of Definition <a href="20261215T020000--geometric-tensor-functionals__workbook.html#def:gtf" data-reference-type="ref" data-reference="gt-def:gtf">3.1.1</a>. Each <span class="math inline">\((W_*)_+\)</span> has compact support in <span class="math inline">\(s&gt;0\)</span>, so successive additions and the positive tail bound give finite pressure and bounded <span class="math inline">\(\widehat{R}_Q\)</span> as <span class="math inline">\(t\to\infty\)</span>.</p>
+<p>For each integer <span class="math inline">\(t\ge1\)</span> choose a nonzero sector <span class="math inline">\(T_t:=T_{N,\mathbf{d}}\)</span> of rate at least <span class="math inline">\(R_Q-\delta_t\)</span>, with <span class="math inline">\(\delta_t&gt;0\)</span> tending to zero. Keep this choice, including <span class="math inline">\(N=N(t)\)</span>, in every comparison at the original intercepts. Take the next shifts sufficiently small independently of <span class="math inline">\(t\)</span> to retain all facets and the row.</p>
+<div id="pr:truncation" class="problem" data-tex-kind="problem" data-tex-number="18.1.2" data-progress-ids="[&quot;E2LL&quot;,&quot;20261217T070000--how-often-does-a-power-occur__workbook.tex#pr:truncation&quot;]"><a class="stable-tag" href="tag/E2LL.html" title="Stable tag: cite as Tag E2LL">Tag E2LL</a>
+<p><strong>Problem 18.1.2</strong>. Show that every sensor has a cutoff. For one sensor with cutoff <span class="math inline">\(s_0\)</span>, raise all its <span class="math inline">\(f^+\)</span>-intercepts by the same sufficiently small <span class="math inline">\(\epsilon&gt;0\)</span>. Prove that the changes satisfy <span class="math display">\[0\le\Delta((W_*)_+)+\Delta M_*
+    \le\epsilon\mathbf{1}_{\{s&gt;s_0\}} .\]</span></p>
+</div>
+<div id="pr:cutoff" class="problem" data-tex-kind="problem" data-tex-number="18.1.3" data-progress-ids="[&quot;E2LM&quot;,&quot;20261217T070000--how-often-does-a-power-occur__workbook.tex#pr:cutoff&quot;]"><a class="stable-tag" href="tag/E2LM.html" title="Stable tag: cite as Tag E2LM">Tag E2LM</a>
+<p><strong>Problem 18.1.3</strong>. Compare the rate of <span class="math inline">\(T_t\)</span> at the raised intercepts with the new pressure. Prove <span class="math display">\[\epsilon D_f\le\frac{\epsilon}{t(e^{s_0/t}-1)}+\delta_t
+    \le\frac{\epsilon}{s_0}+\delta_t .\]</span></p>
+</div>
+<div id="pr:tails" class="problem" data-tex-kind="problem" data-tex-number="18.1.4" data-progress-ids="[&quot;E2LN&quot;,&quot;20261217T070000--how-often-does-a-power-occur__workbook.tex#pr:tails&quot;]"><a class="stable-tag" href="tag/E2LN.html" title="Stable tag: cite as Tag E2LN">Tag E2LN</a>
+<p><strong>Problem 18.1.4</strong>. Starting again at the original scores, raise all <span class="math inline">\(f^-\)</span>-intercepts except that of the row by <span class="math inline">\(\epsilon&gt;0\)</span>. Find <span class="math inline">\(u&gt;0\)</span> such that for every sufficiently small <span class="math inline">\(\epsilon\)</span> the clause is unchanged on <span class="math inline">\([-u,u]\)</span>. Prove <span class="math inline">\(\epsilon d_-/(tN)\le 2\epsilon/u+\delta_t\)</span> and deduce <span class="math inline">\(d_i=O(tN)\)</span> on every degree leg, including rows.</p>
+</div>
+<h1 id="sec:norm">§18.2. The norm of one sector <a class="stable-tag" href="tag/E2LP.html" title="Stable tag: cite as Tag E2LP">Tag E2LP</a></h1>
+<p>The adelic inequality needs the norms at infinity of the same <span class="math inline">\(T_t\)</span> used at the selected finite places. At <span class="math inline">\(v\mid\infty\)</span> use ordinary modulus for one embedding <span class="math inline">\(\sigma_v\)</span> representing <span class="math inline">\(v\)</span>. How large is the Euclidean norm <span class="math inline">\(F_v(A):=(\sum_j\lvert\sigma_v(A_j)\rvert^2)^{1/2}\)</span> for <span class="math inline">\(A=T_t\)</span> (Section <a href="20261217T010000--one-comparison-pair__workbook.html#sec:local" data-reference-type="ref" data-reference="a1-sec:local">12.2</a>)?</p>
+<div id="pr:entries" class="problem" data-tex-kind="problem" data-tex-number="18.2.1" data-progress-ids="[&quot;E2LQ&quot;,&quot;20261217T070000--how-often-does-a-power-occur__workbook.tex#pr:entries&quot;]"><a class="stable-tag" href="tag/E2LQ.html" title="Stable tag: cite as Tag E2LQ">Tag E2LQ</a>
+<p><strong>Problem 18.2.1</strong>. On a leg of total degree <span class="math inline">\(d&#39;\)</span> show that the number of words is <span class="math inline">\(\binom{N-1+d&#39;}{N-1}\le[e(1+d&#39;/N)]^N\)</span>. Including the ordinary legs, show that the logarithm of the number of entries of <span class="math inline">\(T_t\)</span> is <span class="math inline">\(O(N\log(2+t))\)</span>.</p>
+</div>
+<p>Write <span class="math inline">\(L(x,y):=x\log(ey/x)\)</span> for <span class="math inline">\(0&lt;x\le y\)</span> and <span class="math inline">\(L(0,y):=0\)</span> for <span class="math inline">\(y\ge0\)</span>.</p>
+<div id="pr:binomial" class="problem" data-tex-kind="problem" data-tex-number="18.2.2" data-progress-ids="[&quot;E2LR&quot;,&quot;20261217T070000--how-often-does-a-power-occur__workbook.tex#pr:binomial&quot;]"><a class="stable-tag" href="tag/E2LR.html" title="Stable tag: cite as Tag E2LR">Tag E2LR</a>
+<p><strong>Problem 18.2.2</strong>. In a nonzero entry show that the product of one sensor’s binomial coefficients is at most <span class="math inline">\(\binom{tND_f}{tNk_*}\)</span>. Including the powers of <span class="math inline">\(z\)</span>, bound this sensor’s factor in absolute value at every embedding by <span class="math inline">\(\exp(tN(k_*\eta_z+L(k_*,D_f)))\)</span>.</p>
+</div>
+<p>To differentiate we need simultaneous limits for all intercepts <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, §11, Data and order of limits]</span>. Take bars along one ultrafilter on the positive integers containing all cofinite sets (Definition <a href="20261217T020000--sensors-and-the-two-estimates__workbook.html#def:bar" data-reference-type="ref" data-reference="a2-def:bar">13.4.3</a>). We prove the extension and convergence statements for any nonempty index set.</p>
+<div id="def:filter" class="definition" data-tex-kind="definition" data-tex-number="18.2.1"><a class="stable-tag" href="tag/E2LS.html" title="Stable tag: cite as Tag E2LS">Tag E2LS</a>
+<p><strong>Definition 18.2.1</strong>. An <em>ultrafilter</em> <span class="math inline">\(\mathfrak{F}\)</span> on a nonempty set <span class="math inline">\(I\)</span> is a family of subsets closed under supersets and finite intersections, excluding the empty set and containing exactly one of each set and its complement. Its members are <em>large</em> for <span class="math inline">\(\mathfrak{F}\)</span>. A map <span class="math inline">\(a:I\to X\)</span> to a topological space <em>converges</em> to <span class="math inline">\(x\in X\)</span> along <span class="math inline">\(\mathfrak{F}\)</span> if <span class="math inline">\(a^{-1}(V)\)</span> is large for every neighborhood <span class="math inline">\(V\)</span> of <span class="math inline">\(x\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261217T100000--a-limiting-algebra-of-counterexamples__workbook.html">Chapter 21</a>; <a href="20261221T010000--spectral-spaces-and-their-limits__workbook.html">Chapter 64</a></div><!-- used-in:end -->
+</div>
+<div id="eg:filter" class="example" data-tex-kind="example" data-tex-number="18.2.1">
+<p><strong>Example 18.2.1</strong>. On <span class="math inline">\(\{1,2\}\)</span> the subsets containing <span class="math inline">\(1\)</span> form an ultrafilter along which every map <span class="math inline">\(a\)</span> converges to <span class="math inline">\(a(1)\)</span>.</p>
+</div>
+<p>A family of subsets has the <em>finite intersection property</em> if each finite subfamily has nonempty intersection.</p>
+<div id="fact:choice" class="fact" data-tex-kind="fact" data-tex-number="18.2.1">
+<p><strong>Fact 18.2.1</strong> (Fact <a href="20261220T050000--strict-spectral-comparison__workbook.html#fact:choice" data-reference-type="ref" data-reference="sc-fact:choice">59.3.1</a>). <em>A nonempty partially ordered set in which every chain has an upper bound has a maximal element. In a compact Hausdorff space any family of closed sets with the finite intersection property has a common point.</em></p>
+</div>
+<div id="pr:bar" class="problem" data-tex-kind="problem" data-tex-number="18.2.3" data-progress-ids="[&quot;E2LT&quot;,&quot;20261217T070000--how-often-does-a-power-occur__workbook.tex#pr:bar&quot;]"><a class="stable-tag" href="tag/E2LT.html" title="Stable tag: cite as Tag E2LT">Tag E2LT</a>
+<p><strong>Problem 18.2.3</strong>. On any nonempty set extend any family with the finite intersection property to an ultrafilter. Show that every map to a compact Hausdorff space has a unique limit along it. In particular a map to a finite discrete set is constant on a large set. Extend the cofinite family on the positive integers and deduce that every bounded real sequence has a unique barred limit along any such extension. For bounded sequences in a closed subset of <span class="math inline">\(\mathbb{R}^d\)</span>, show that bars commute with every continuous real function on that subset.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261217T020000--sensors-and-the-two-estimates__workbook.html">Chapter 13</a>; <a href="20261217T100000--a-limiting-algebra-of-counterexamples__workbook.html">Chapter 21</a>; <a href="20261221T010000--spectral-spaces-and-their-limits__workbook.html">Chapter 64</a></div><!-- used-in:end -->
+</div>
+<p>Recall from Problem <a href="20261217T020000--sensors-and-the-two-estimates__workbook.html#pr:differences" data-reference-type="ref" data-reference="a2-pr:differences">13.4.5</a> that bars preserve eventual weak inequalities, finite sums, differences and ordinary limits.</p>
+<div id="fact:norm" class="fact" data-tex-kind="fact" data-tex-number="18.2.2">
+<p><strong>Fact 18.2.2</strong> (Fact <a href="20261215T010000--frobenius-classes-and-regular-data__workbook.html#fact:norm" data-reference-type="ref" data-reference="fr-fact:norm">1.5.1</a>). <em>For <span class="math inline">\(0\ne c\in\mathcal{O}_K\)</span>, <span class="math inline">\(\prod_{\sigma:K\hookrightarrow\mathbb{C}}\lvert\sigma(c)\rvert
+  =\lvert N_{K/\mathbb{Q}}(c)\rvert\ge1\)</span>.</em></p>
+</div>
+<div id="pr:norm" class="problem" data-tex-kind="problem" data-tex-number="18.2.4" data-progress-ids="[&quot;E2LU&quot;,&quot;20261217T070000--how-often-does-a-power-occur__workbook.tex#pr:norm&quot;]"><a class="stable-tag" href="tag/E2LU.html" title="Stable tag: cite as Tag E2LU">Tag E2LU</a>
+<p><strong>Problem 18.2.4</strong>. Show that <span class="math inline">\(L\)</span> is continuous on <span class="math inline">\(0\le x\le y\)</span>. Bound <span class="math inline">\(\log F_v(T_t)/(tN)\)</span> above by <span class="math inline">\(\sum_{\mathrm{all}}(k_*\eta_z+L(k_*,D_f))+o(1)\)</span>, summing over sensors, and below by a constant independent of <span class="math inline">\(t\)</span>.</p>
+</div>
+<p>Problems <a href="#pr:exponent" data-reference-type="ref" data-reference="pr:exponent">18.1.1</a>–<a href="#pr:tails" data-reference-type="ref" data-reference="pr:tails">18.1.4</a> and <a href="#pr:entries" data-reference-type="ref" data-reference="pr:entries">18.2.1</a>–<a href="#pr:norm" data-reference-type="ref" data-reference="pr:norm">18.2.4</a> give the following sector bounds <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Lemma 11.1 and (11.2)]</span>.</p>
+<div id="lem:sector" class="lemma" data-tex-kind="lemma" data-tex-number="18.2.1"><a class="stable-tag" href="tag/E2LV.html" title="Stable tag: cite as Tag E2LV">Tag E2LV</a>
+<p><strong>Lemma 18.2.1</strong> (Sector bounds). <em>For any such choices of <span class="math inline">\(T_t\)</span>, the entries are integral and <span class="math inline">\(d_i/(tN)\)</span> stays bounded on each degree leg. For each sensor with cutoff <span class="math inline">\(s_0\)</span>, <span class="math inline">\(0\le k_*\le D_f\)</span> and <span class="math inline">\(0\le\bar{k}_*\le\overline{D_f}\le1/s_0\)</span>. For every infinite place <span class="math inline">\(v\)</span>, <span class="math inline">\(\log F_v(T_t)/(tN)\)</span> is bounded and, with the empty sum zero, <span class="math display">\[\overline{\frac{\log F_v(T_t)}{tN}}\le
+    \mathcal{U}:=\sum_{\mathrm{all}}
+    \big(\bar{k}_*\eta_z+L(\bar{k}_*,\overline{D_f})\big).\]</span></em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#prop:cost">Proposition 18.3.1</a>; <a href="20261217T040000--low-sensors__workbook.html">Chapter 15</a>; <a href="20261217T060000--three-ranges-of-primes__workbook.html">Chapter 17</a>; Chapter 19: <a href="20261217T080000--one-sector-at-every-place__workbook.html#lem:sector">Lemma 19.1.2</a></div><!-- used-in:end -->
+</div>
+<h1 id="sec:variation">§18.3. Varying the intercepts <a class="stable-tag" href="tag/E2LW.html" title="Stable tag: cite as Tag E2LW">Tag E2LW</a></h1>
+<p>A certificate at one place may cover only part of the interval where <span class="math inline">\(W_*\ge0\)</span>. Separate sensors would each cost a binomial term. How can we divide the activation <span class="math inline">\(\bar{k}_*\)</span> among the facets while retaining just one binomial term per sensor?</p>
+<div id="def:increment" class="definition" data-tex-kind="definition" data-tex-number="18.3.1"><a class="stable-tag" href="tag/E2LX.html" title="Stable tag: cite as Tag E2LX">Tag E2LX</a>
+<p><strong>Definition 18.3.1</strong>. Split the sensors into old and new. Vary the vector <span class="math inline">\(\mathbf{a}\)</span> of new intercepts, retaining all slopes, facets and row choices. The <em>increment</em> is <span class="math display">\[B(\mathbf{a}):=\overline{\widehat{R}_Q(\mathrm{all})}
+    -\overline{\widehat{R}_Q(\mathrm{old})}\]</span> whenever the sensor conditions hold, allowing also nonpositive new peaks as in Theorem <a href="#thm:pressure" data-reference-type="ref" data-reference="thm:pressure">18.1.1</a>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:shift">Problem 18.3.2</a>; Chapter 19: <a href="20261217T080000--one-sector-at-every-place__workbook.html#lem:increment">Lemma 19.1.1</a></div><!-- used-in:end -->
+</div>
+<p>We differentiate only where all peaks are positive. Recall from Definition <a href="20261217T060000--three-ranges-of-primes__workbook.html#def:active" data-reference-type="ref" data-reference="a6-def:active">17.2.1</a> that the active set of a new facet <span class="math inline">\(A_i\)</span> in clause <span class="math inline">\(f^{\pm}\)</span> is <span class="math inline">\(\{s:A_i(s)=f^{\pm}(s)=W_*(s)\ge0\}\)</span>. A facet is <em>active</em> if this set is nonempty, <em>inactive</em> otherwise.</p>
+<div id="eg:active" class="example" data-tex-kind="example" data-tex-number="18.3.1">
+<p><strong>Example 18.3.1</strong>. In Example <a href="#eg:facets" data-reference-type="ref" data-reference="eg:facets">18.1.1</a> the peak is <span class="math inline">\(5/3\)</span> at <span class="math inline">\(4/3\)</span>. The active sets for <span class="math inline">\(2s-1\)</span> and <span class="math inline">\(3-s\)</span> are <span class="math inline">\([1/2,4/3]\)</span> and <span class="math inline">\([4/3,3]\)</span>, respectively. The row and <span class="math inline">\(3s-3\)</span> are inactive.</p>
+</div>
+<div id="fact:rademacher" class="fact" data-tex-kind="fact" data-tex-number="18.3.1">
+<p><strong>Fact 18.3.1</strong> (Rademacher, <span><span class="citation" data-cites="Hei">[<a href="#ref-Hei">Hei</a>, Theorem 3.1]</span></span>). <em>A Lipschitz real function on an open subset of a finite-dimensional Euclidean space is totally differentiable Lebesgue almost everywhere.</em></p>
+</div>
+<div id="pr:lipschitz" class="problem" data-tex-kind="problem" data-tex-number="18.3.1" data-progress-ids="[&quot;E2LY&quot;,&quot;20261217T070000--how-often-does-a-power-occur__workbook.tex#pr:lipschitz&quot;]"><a class="stable-tag" href="tag/E2LY.html" title="Stable tag: cite as Tag E2LY">Tag E2LY</a>
+<p><strong>Problem 18.3.1</strong>. With slopes and row choices unchanged, show that the sensor conditions, including retention of every facet, define an open set of intercepts. Show that <span class="math inline">\(B\)</span> is coordinatewise nondecreasing and locally Lipschitz there, hence differentiable almost everywhere.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261217T060000--three-ranges-of-primes__workbook.html">Chapter 17</a>; Chapter 19: <a href="20261217T080000--one-sector-at-every-place__workbook.html#lem:increment">Lemma 19.1.1</a></div><!-- used-in:end -->
+</div>
+<p>At a point <span class="math inline">\(\mathbf{a}\)</span> of total differentiability write <span class="math inline">\(b_i:=\partial_iB(\mathbf{a})\)</span>. Recall from Problems <a href="20261217T020000--sensors-and-the-two-estimates__workbook.html#pr:reward" data-reference-type="ref" data-reference="a2-pr:reward">13.4.1</a> and <a href="20261217T020000--sensors-and-the-two-estimates__workbook.html#pr:dummy-shift" data-reference-type="ref" data-reference="a2-pr:dummy-shift">13.4.3</a> that a common shift <span class="math inline">\(u_j\in\mathbb{R}\)</span> of sensor <span class="math inline">\(j\)</span>’s intercepts preserves its dummy pressure and adds <span class="math inline">\(u_j k_*\)</span> to the rate of <span class="math inline">\(T_t\)</span>. The same calculation applies at nonpositive peak.</p>
+<div id="pr:shift" class="problem" data-tex-kind="problem" data-tex-number="18.3.2" data-progress-ids="[&quot;E2LZ&quot;,&quot;20261217T070000--how-often-does-a-power-occur__workbook.tex#pr:shift&quot;]"><a class="stable-tag" href="tag/E2LZ.html" title="Stable tag: cite as Tag E2LZ">Tag E2LZ</a>
+<p><strong>Problem 18.3.2</strong>. Let <span class="math inline">\(\mathbf{u}\)</span> have coordinate <span class="math inline">\(u_j\)</span> on every facet of new sensor <span class="math inline">\(j\)</span>, with <span class="math inline">\(\mathbf{a}+\mathbf{u}\)</span> in the domain of Definition <a href="#def:increment" data-reference-type="ref" data-reference="def:increment">18.3.1</a>. Using the sectors chosen at <span class="math inline">\(\mathbf{a}\)</span>, prove <span class="math display">\[B(\mathbf{a}+\mathbf{u})-B(\mathbf{a})
+    \ge\sum_{j\text{ new}}u_j\bar{k}_* .\]</span> At a differentiability point deduce <span class="math inline">\(b_i\ge0\)</span> and <span class="math inline">\(\sum_{i\text{ on sensor }j}b_i=\bar{k}_*\)</span> for each new sensor <span class="math inline">\(j\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261217T040000--low-sensors__workbook.html">Chapter 15</a>; Chapter 19: <a href="20261217T080000--one-sector-at-every-place__workbook.html#lem:sector">Lemma 19.1.2</a></div><!-- used-in:end -->
+</div>
+<div id="pr:inactive" class="problem" data-tex-kind="problem" data-tex-number="18.3.3" data-progress-ids="[&quot;E2M2&quot;,&quot;20261217T070000--how-often-does-a-power-occur__workbook.tex#pr:inactive&quot;]"><a class="stable-tag" href="tag/E2M2.html" title="Stable tag: cite as Tag E2M2">Tag E2M2</a>
+<p><strong>Problem 18.3.3</strong>. Show that an inactive facet stays inactive under small perturbations. Varying just its intercept, prove that a change in <span class="math inline">\((W_*)_+\)</span> would require activity at an intermediate parameter. Deduce <span class="math inline">\(b_i=0\)</span> wherever <span class="math inline">\(B\)</span> is differentiable and facet <span class="math inline">\(i\)</span> inactive.</p>
+<!-- used-in:start --><div class="used-in">Used in: Chapter 19: <a href="20261217T080000--one-sector-at-every-place__workbook.html#lem:sector">Lemma 19.1.2</a></div><!-- used-in:end -->
+</div>
+<p>By Problems <a href="#pr:shift" data-reference-type="ref" data-reference="pr:shift">18.3.2</a> and <a href="#pr:inactive" data-reference-type="ref" data-reference="pr:inactive">18.3.3</a>, at every point <span class="math inline">\(\mathbf{a}\)</span> of total differentiability and for any sectors as in Lemma <a href="#lem:sector" data-reference-type="ref" data-reference="lem:sector">18.2.1</a> at <span class="math inline">\(\mathbf{a}\)</span>, the <span class="math inline">\(b_i\)</span> on each new sensor are nonnegative, vanish on inactive facets and sum to <span class="math inline">\(\bar{k}_*\)</span> <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, §11.2.1]</span>.</p>
+<p>A prior read replaces the peak in the bound for <span class="math inline">\(B\)</span> by the supremum of the positive excess over that read. This uses Theorem <a href="#thm:pressure" data-reference-type="ref" data-reference="thm:pressure">18.1.1</a> even when the lowered peak is zero.</p>
+<div id="pr:peak" class="problem" data-tex-kind="problem" data-tex-number="18.3.4" data-progress-ids="[&quot;E2M3&quot;,&quot;20261217T070000--how-often-does-a-power-occur__workbook.tex#pr:peak&quot;]"><a class="stable-tag" href="tag/E2M3.html" title="Stable tag: cite as Tag E2M3">Tag E2M3</a>
+<p><strong>Problem 18.3.4</strong>. Given reads on <span class="math inline">\(G_z\ge0\)</span> in the old system, write <span class="math inline">\(P_*:=\sup_{P\in\mathbb{R}^2}(W_*(s(P))-G_z(P))_+\)</span> for each new sensor. Prove <span class="math inline">\(P_*\le\max W_*&lt;f^-(0)\)</span>. Lower all intercepts of each new sensor by its <span class="math inline">\(P_*\)</span>. Show that the resulting increment vanishes and deduce <span class="math inline">\(B(\mathbf{a})\le\sum_{\mathrm{new}}P_*\bar{k}_*\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#prop:cost">Proposition 18.3.1</a></div><!-- used-in:end -->
+</div>
+<p>Problems <a href="#pr:shift" data-reference-type="ref" data-reference="pr:shift">18.3.2</a> and <a href="#pr:peak" data-reference-type="ref" data-reference="pr:peak">18.3.4</a> give the following cost bound <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, (11.4)]</span>.</p>
+<div id="prop:cost" class="proposition" data-tex-kind="proposition" data-tex-number="18.3.1"><a class="stable-tag" href="tag/E2M4.html" title="Stable tag: cite as Tag E2M4">Tag E2M4</a>
+<p><strong>Proposition 18.3.1</strong>. <em>Given the prior reads of Problem <a href="#pr:peak" data-reference-type="ref" data-reference="pr:peak">18.3.4</a>, any sectors chosen as in Lemma <a href="#lem:sector" data-reference-type="ref" data-reference="lem:sector">18.2.1</a> for the full list at the original <span class="math inline">\(\mathbf{a}\)</span> give <span class="math inline">\(0\le B(\mathbf{a})\le\sum_{\mathrm{new}}P_*\bar{k}_*\)</span>, even without differentiability. For <span class="math inline">\(G_z=0\)</span>, <span class="math inline">\(P_*=\max W_*\)</span>.</em></p>
+</div>
+<h1 id="sec:gain">§18.4. When the gain exceeds the size bound <a class="stable-tag" href="tag/E2M5.html" title="Stable tag: cite as Tag E2M5">Tag E2M5</a></h1>
+<p>Chapter <a href="20261217T060000--three-ranges-of-primes__workbook.html#chap" data-reference-type="ref" data-reference="a6-chap">17</a> adds sensors in stages. If all new sensors have cutoff <span class="math inline">\(S/2\)</span> and peak at most <span class="math inline">\(CS\)</span>, with <span class="math inline">\(C,S&gt;0\)</span>, how does the old contribution to the bound for <span class="math inline">\(B\)</span> depend on <span class="math inline">\(S\)</span>?</p>
+<p>For <span class="math inline">\(v\mid v_0\)</span> in a number field <span class="math inline">\(F\)</span> write <span class="math inline">\(n_v:=[F_v:\mathbb{Q}_{v_0}]/[F:\mathbb{Q}]\)</span>. Extend the usual absolute values. Use <span class="math inline">\(F_v(A):=\max_j\lvert A_j\rvert_v\)</span> at finite places and the Euclidean norm at infinity. We recall Theorem <a href="20261217T010000--one-comparison-pair__workbook.html#thm:adelic" data-reference-type="ref" data-reference="a1-thm:adelic">12.3.1</a> (also Theorem <a href="20261220T010000--reduction-at-a-finite-place__workbook.html#thm:adelic" data-reference-type="ref" data-reference="rf-thm:adelic">55.2.1</a>) <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Theorem 4.2]</span>.</p>
+<div id="thm:adelic" class="theorem" data-tex-kind="theorem" data-tex-number="18.4.1"><a class="stable-tag" href="tag/E2M6.html" title="Stable tag: cite as Tag E2M6">Tag E2M6</a>
+<p><strong>Theorem 18.4.1</strong> (Adelic comparison). <em>There exists a geometric functional <span class="math inline">\(H_{\infty}\)</span> over <span class="math inline">\(\overline{\mathbb{Q}}\)</span> with the following property for every number field <span class="math inline">\(F\subset\overline{\mathbb{Q}}\)</span> and <span class="math inline">\(\beta&gt;0\)</span>. At each finite <span class="math inline">\(v\)</span> the class of functionals <span class="math inline">\(\mathcal{P}\)</span> at <span class="math inline">\((v,\beta)\)</span> over <span class="math inline">\(F\)</span> (Definition <a href="20261220T010000--reduction-at-a-finite-place__workbook.html#def:local" data-reference-type="ref" data-reference="rf-def:local">55.1.2</a>) satisfying <span class="math inline">\(\mathcal{P}(A)\le H_{\infty}(A)+\beta\log F_v(A)\)</span> on all nonzero placed arrays over <span class="math inline">\(F\)</span> is nonempty. Here <span class="math inline">\(H_{\infty}(A):=H_{\infty}(A_{\overline{\mathbb{Q}}})\)</span>. For the pointwise supremum <span class="math inline">\(\mathcal{P}^{\sup}_v\)</span> of this class and every such <span class="math inline">\(A\)</span>, the finite-place sum converges and <span class="math display">\[0\le\sum_{v\ \mathrm{finite}}n_v(\mathcal{P}^{\sup}_v(A)-H_{\infty}(A))
+    +\beta\sum_{v\mid\infty}n_v\log F_v(A).\]</span></em></p>
+</div>
+<p>Take <span class="math inline">\(H\)</span> to be the restriction to <span class="math inline">\(K\)</span> of the same <span class="math inline">\(H_{\infty}\)</span> as in Definition <a href="20261217T010000--one-comparison-pair__workbook.html#def:pair" data-reference-type="ref" data-reference="a1-def:pair">12.4.1</a> and Chapter <a href="20261217T060000--three-ranges-of-primes__workbook.html#chap" data-reference-type="ref" data-reference="a6-chap">17</a>. In the preceding bounds take <span class="math inline">\(Q=H\)</span>. At a point <span class="math inline">\(\mathbf{a}\)</span> of total differentiability write <span class="math inline">\(B:=B(\mathbf{a})\)</span> and take any sectors in Lemma <a href="#lem:sector" data-reference-type="ref" data-reference="lem:sector">18.2.1</a> for this <span class="math inline">\(H\)</span> and the full list at <span class="math inline">\(\mathbf{a}\)</span>.</p>
+<div id="def:gains" class="definition" data-tex-kind="definition" data-tex-number="18.4.1"><a class="stable-tag" href="tag/E2M7.html" title="Stable tag: cite as Tag E2M7">Tag E2M7</a>
+<p><strong>Definition 18.4.1</strong>. Choose an integer <span class="math inline">\(m\ge1\)</span>, a finite set <span class="math inline">\(V\)</span> of finite places of <span class="math inline">\(K\)</span> and an integer <span class="math inline">\(\tau_i(v)\)</span> for each new facet <span class="math inline">\(i\)</span> and <span class="math inline">\(v\in V\)</span>. Write <span class="math inline">\(p:=p(v)\)</span> for the rational prime below <span class="math inline">\(v\)</span>. Require <span class="math inline">\(p&gt;m\)</span> and <span class="math inline">\(0\le\tau_i(v)\le m\)</span>. The <em>gain</em> of facet <span class="math inline">\(i\)</span> is <span class="math display">\[\gamma_i:=\sum_{v\in V} n_v\,\tau_i(v)d_p\log p,\qquad
+    d_p:=(p-1)/p^2 .\]</span></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261217T080000--one-sector-at-every-place__workbook.html">Chapter 19</a></div><!-- used-in:end -->
+</div>
+<div id="eg:gain" class="example" data-tex-kind="example" data-tex-number="18.4.1">
+<p><strong>Example 18.4.1</strong>. In Example <a href="#eg:facets" data-reference-type="ref" data-reference="eg:facets">18.1.1</a> over <span class="math inline">\(\mathbb{Q}\)</span>, take <span class="math inline">\(m=1\)</span> and just the place above <span class="math inline">\(2\)</span>. Assign tag one to both active facets and zero elsewhere. Each active facet has gain <span class="math inline">\((\log 2)/4\)</span>.</p>
+</div>
+<p>Compute the convolutions in the certificate rules on the plane before extending profiles to momentum space <span class="math inline">\(\mathcal{M}\)</span>, the closure of <span class="math inline">\(\{(u\cdot P)_{u\in\mathbb{R}^2}:P\in\mathbb{R}^2\}\)</span> in <span class="math inline">\([-\infty,\infty]^{\mathbb{R}^2}\)</span> (Definition <a href="20261215T040000--virtual-spectral-algebras__workbook.html#def:momenta" data-reference-type="ref" data-reference="vs-def:momenta">5.2.1</a>). Here <span class="math inline">\(s(P)\)</span> is the <span class="math inline">\((1,0)\)</span>-coordinate. Write each profile as finite minima and maxima of affine functions (Lemma <a href="20261217T050000--tag-certificates-and-the-tag-test__workbook.html#lem:pl" data-reference-type="ref" data-reference="a5-lem:pl">16.1.1</a>). Evaluate <span class="math inline">\(u\cdot P+c\)</span> by adding <span class="math inline">\(c\)</span> to the <span class="math inline">\(u\)</span>-coordinate, then take those minima and maxima. This extension to <span class="math inline">\([-\infty,\infty]\)</span> is continuous and unique by density.</p>
+<p>Theorem <a href="20261217T080000--one-sector-at-every-place__workbook.html#thm:activation" data-reference-type="ref" data-reference="a8-thm:activation">19.4.1</a> gives the following inequality <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Theorem 11.2]</span>.</p>
+<div id="thm:activation" class="theorem" data-tex-kind="theorem" data-tex-number="18.4.2"><a class="stable-tag" href="tag/E2M8.html" title="Stable tag: cite as Tag E2M8">Tag E2M8</a>
+<p><strong>Theorem 18.4.2</strong> (Activation inequality). <em>For the data above, suppose that whenever <span class="math inline">\(\tau_i(v)&gt;0\)</span> the active set of <span class="math inline">\(i\)</span> is nonempty and has a closed neighborhood <span class="math inline">\(Y_{i,v}\subset(0,\infty)\)</span> with the following property. For every <span class="math inline">\(\epsilon&gt;0\)</span>, starting with just <span class="math inline">\(T\)</span> and the old sensors, some virtual program at <span class="math inline">\(v\)</span> of integral bound at most <span class="math inline">\(\epsilon\)</span> gives a tag-<span class="math inline">\(\tau_i(v)\)</span> certificate on the input of this sensor with profile <span class="math inline">\(L_{i,v,\epsilon}\)</span> satisfying <span class="math display">\[L_{i,v,\epsilon}(P)&gt;W_*(s(P))\qquad
+    (P\in\mathcal{M},\ s(P)\in Y_{i,v}).\]</span> Then for every such choice of sectors at <span class="math inline">\(\mathbf{a}\)</span>, <span class="math display">\[\sum_{i\text{ a new facet}} b_i\gamma_i\le\mathcal{U}.\]</span></em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261217T080000--one-sector-at-every-place__workbook.html">Chapter 19</a></div><!-- used-in:end -->
+</div>
+<p>Assume the hypotheses of Theorem <a href="#thm:activation" data-reference-type="ref" data-reference="thm:activation">18.4.2</a> throughout this section. On each new sensor take <span class="math inline">\(\Gamma_*\le\gamma_i\)</span> for every active facet <span class="math inline">\(i\)</span>. Write <span class="math inline">\(\mathcal{U}_{\mathrm{old}}\)</span> for the sum of the old terms in <span class="math inline">\(\mathcal{U}\)</span> for the full list and <span class="math inline">\(U\)</span> for a real upper bound on this sum.</p>
+<div id="pr:single" class="problem" data-tex-kind="problem" data-tex-number="18.4.1" data-progress-ids="[&quot;E2M9&quot;,&quot;20261217T070000--how-often-does-a-power-occur__workbook.tex#pr:single&quot;]"><a class="stable-tag" href="tag/E2M9.html" title="Stable tag: cite as Tag E2M9">Tag E2M9</a>
+<p><strong>Problem 18.4.1</strong>. Prove <span class="math inline">\(\sum_{\mathrm{new}}\bar{k}_*\Gamma_*\le\mathcal{U}\)</span>. With one new sensor and none old, deduce <span class="math inline">\(\bar{k}_*\le e\overline{D_f}\exp(\eta_z-\Gamma_*)\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:cancel">Problem 18.4.3</a></div><!-- used-in:end -->
+</div>
+<p>To bound the old terms separately we use <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, (11.7)]</span>.</p>
+<div id="pr:linear" class="problem" data-tex-kind="problem" data-tex-number="18.4.2" data-progress-ids="[&quot;E2MA&quot;,&quot;20261217T070000--how-often-does-a-power-occur__workbook.tex#pr:linear&quot;]"><a class="stable-tag" href="tag/E2MA.html" title="Stable tag: cite as Tag E2MA">Tag E2MA</a>
+<p><strong>Problem 18.4.2</strong>. For <span class="math inline">\(R\in\mathbb{R}\)</span> prove <span class="math inline">\(L(x,y)\le Rx+ye^{-R}\)</span> for <span class="math inline">\(0\le x\le y\)</span>. Deduce that <span class="math inline">\(U:=\sum_{\mathrm{old}}(1+\eta_z)/s_0\)</span>, with one cutoff per old sensor, works independently of the new list.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261217T040000--low-sensors__workbook.html">Chapter 15</a></div><!-- used-in:end -->
+</div>
+<div id="pr:cancel" class="problem" data-tex-kind="problem" data-tex-number="18.4.3" data-progress-ids="[&quot;E2MB&quot;,&quot;20261217T070000--how-often-does-a-power-occur__workbook.tex#pr:cancel&quot;]"><a class="stable-tag" href="tag/E2MB.html" title="Stable tag: cite as Tag E2MB">Tag E2MB</a>
+<p><strong>Problem 18.4.3</strong> (<span><span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, (11.8)]</span></span>). For <span class="math inline">\(a&gt;0\)</span> and any <span class="math inline">\(U\ge\mathcal{U}_{\mathrm{old}}\)</span>, take <span class="math inline">\(R:=\Gamma_*-\eta_z-a\)</span> to cancel <span class="math inline">\(\bar{k}_*\Gamma_*\)</span> in Problem <a href="#pr:single" data-reference-type="ref" data-reference="pr:single">18.4.1</a> and prove <span class="math display">\[a\sum_{\mathrm{new}}\bar{k}_*
+    \le U+\sum_{\mathrm{new}}\overline{D_f}\exp(\eta_z+a-\Gamma_*).\]</span></p>
+</div>
+<p>Call a common lower bound <span class="math inline">\(r_*&gt;0\)</span> for <span class="math inline">\(\Gamma_*-\eta_z\)</span> on the new list a <em>surplus</em>. Problem <a href="#pr:cancel" data-reference-type="ref" data-reference="pr:cancel">18.4.3</a> with <span class="math inline">\(a=r_*/2\)</span> gives the first bound <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Corollary 11.3, (11.9)]</span>. Proposition <a href="#prop:cost" data-reference-type="ref" data-reference="prop:cost">18.3.1</a> and Lemma <a href="#lem:sector" data-reference-type="ref" data-reference="lem:sector">18.2.1</a> give the second.</p>
+<div id="cor:surplus" class="corollary" data-tex-kind="corollary" data-tex-number="18.4.3">
+<p><strong>Corollary 18.4.3</strong> (Surplus). <em>In Theorem <a href="#thm:activation" data-reference-type="ref" data-reference="thm:activation">18.4.2</a> take <span class="math inline">\(U\ge\mathcal{U}_{\mathrm{old}}\)</span> and a nonempty new list with surplus <span class="math inline">\(r_*\)</span> and one cutoff <span class="math inline">\(s_0\)</span> per sensor. For prior reads as in Proposition <a href="#prop:cost" data-reference-type="ref" data-reference="prop:cost">18.3.1</a>, <span class="math display">\[\frac{r_*}{2}\sum_{\mathrm{new}}\bar{k}_*
+    \le U+e^{-r_*/2}\sum_{\mathrm{new}}\overline{D_f},\qquad
+    0\le B\le\frac{2\max_{\mathrm{new}}P_*}{r_*}
+    \left(U+e^{-r_*/2}\sum_{\mathrm{new}}\frac{1}{s_0}\right).\]</span></em></p>
+</div>
+<div id="pr:scale" class="problem" data-tex-kind="problem" data-tex-number="18.4.4" data-progress-ids="[&quot;E2MC&quot;,&quot;20261217T070000--how-often-does-a-power-occur__workbook.tex#pr:scale&quot;]"><a class="stable-tag" href="tag/E2MC.html" title="Stable tag: cite as Tag E2MC">Tag E2MC</a>
+<p><strong>Problem 18.4.4</strong> (<span><span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, end of §11.3]</span></span>). In Corollary <a href="#cor:surplus" data-reference-type="ref" data-reference="cor:surplus">18.4.3</a> suppose each of the <span class="math inline">\(n\ge1\)</span> new sensors has cutoff <span class="math inline">\(S/2\)</span> and peak at most <span class="math inline">\(CS\)</span>, with <span class="math inline">\(C,S&gt;0\)</span>. Show that <span class="math inline">\(B\le 2C(SU+2ne^{-r_*/2})/r_*\)</span>, so the old contribution <span class="math inline">\(2CSU/r_*\)</span> tends to zero with <span class="math inline">\(S\)</span> for fixed <span class="math inline">\(U,C,r_*\)</span>.</p>
+</div>
+<div class="leanremark">
+<p><em>In the Lean formalization 1</em>. In <span class="citation" data-cites="OL">[<a href="#ref-OL">OL</a>]</span>, <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Activation/Sensor/Defs.lean#L47"><code>Sensors.bar</code></a> uses <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Activation/Sensor/Defs.lean#L20"><code>barFilter</code></a> on real scales tending to infinity. <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Activation/Gain/Variation.lean#L231"><code>penalty_bound</code></a> chooses a differentiability point internally. The bound in <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Activation/Gain/Statement.lean#L47"><code>Gain.Law</code></a> uses a common peak bound and a common height bound.</p>
+</div>
+<h1 id="sec:back">§18.5. Looking back <a class="stable-tag" href="tag/E2MD.html" title="Stable tag: cite as Tag E2MD">Tag E2MD</a></h1>
+<p>Recall Lemma <a href="#lem:sector" data-reference-type="ref" data-reference="lem:sector">18.2.1</a>, Proposition <a href="#prop:cost" data-reference-type="ref" data-reference="prop:cost">18.3.1</a> and Corollary <a href="#cor:surplus" data-reference-type="ref" data-reference="cor:surplus">18.4.3</a>. Attempt these problems without consulting the chapter.</p>
+<div id="pr:back-clause" class="problem" data-tex-kind="problem" data-tex-number="18.5.1" data-progress-ids="[&quot;E2ME&quot;,&quot;20261217T070000--how-often-does-a-power-occur__workbook.tex#pr:back-clause&quot;]" data-progress-review=""><a class="stable-tag" href="tag/E2ME.html" title="Stable tag: cite as Tag E2ME">Tag E2ME</a>
+<p><strong>Problem 18.5.1</strong>. <em>Reconstruct.</em> For one sensor with many facets, recover the bound on <span class="math inline">\(\overline{D_f}\)</span> from the pressure comparison (Theorem <a href="#thm:pressure" data-reference-type="ref" data-reference="thm:pressure">18.1.1</a>) and bound the product of its binomial coefficients in one nonzero entry. You may look up the sensor array (Definition <a href="20261217T020000--sensors-and-the-two-estimates__workbook.html#def:array" data-reference-type="ref" data-reference="a2-def:array">13.3.1</a>) and the activation and cutoff (Definitions <a href="20261217T040000--low-sensors__workbook.html#def:activation" data-reference-type="ref" data-reference="a4-def:activation">15.3.1</a> and <a href="20261217T060000--three-ranges-of-primes__workbook.html#def:active" data-reference-type="ref" data-reference="a6-def:active">17.2.1</a>).</p>
+</div>
+<div id="pr:back-signs" class="problem" data-tex-kind="problem" data-tex-number="18.5.2" data-progress-ids="[&quot;E2MF&quot;,&quot;20261217T070000--how-often-does-a-power-occur__workbook.tex#pr:back-signs&quot;]" data-progress-review=""><a class="stable-tag" href="tag/E2MF.html" title="Stable tag: cite as Tag E2MF">Tag E2MF</a>
+<p><strong>Problem 18.5.2</strong>. <em>Why this way?</em> At a differentiability point, how do the difference quotients for common shifts of either sign determine the sum of the derivatives on one sensor without differentiating term by term? Why choose the sectors before the shift?</p>
+</div>
+<h1 class="unnumbered" id="hints" data-workbook-navigation>Hints</h1>
+<dl>
+<dt><a href="#pr:truncation" data-reference-type="ref" data-reference="pr:truncation">18.1.2</a></dt>
+<dd>
+<p>Use <span class="math inline">\(\min+\max\)</span> and monotone truncation.</p>
+</dd>
+<dt><a href="#pr:tails" data-reference-type="ref" data-reference="pr:tails">18.1.4</a></dt>
+<dd>
+<p>Use the strict gap at zero and both tails.</p>
+</dd>
+<dt><a href="#pr:binomial" data-reference-type="ref" data-reference="pr:binomial">18.2.2</a></dt>
+<dd>
+<p>Use the central index and Vandermonde’s identity.</p>
+</dd>
+<dt><a href="#pr:bar" data-reference-type="ref" data-reference="pr:bar">18.2.3</a></dt>
+<dd>
+<p>Use maximality, then closures of images of large sets.</p>
+</dd>
+<dt><a href="#pr:lipschitz" data-reference-type="ref" data-reference="pr:lipschitz">18.3.1</a></dt>
+<dd>
+<p>Use strict maximizers and a common compact interval in <span class="math inline">\(s&gt;0\)</span>.</p>
+</dd>
+<dt><a href="#pr:shift" data-reference-type="ref" data-reference="pr:shift">18.3.2</a></dt>
+<dd>
+<p>Test the new supremum on <span class="math inline">\(T_t\)</span>.</p>
+</dd>
+<dt><a href="#pr:linear" data-reference-type="ref" data-reference="pr:linear">18.4.2</a></dt>
+<dd>
+<p>Maximize the logarithmic expression minus the linear term on the positive half-line.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secback">§<a href="#sec:back" data-reference-type="ref" data-reference="sec:back">18.5</a></h2>
+<dl>
+<dt><a href="#pr:back-clause" data-reference-type="ref" data-reference="pr:back-clause">18.5.1</a></dt>
+<dd>
+<p>Raise one clause, combine integrands, count across copies.</p>
+</dd>
+<dt><a href="#pr:back-signs" data-reference-type="ref" data-reference="pr:back-signs">18.5.2</a></dt>
+<dd>
+<p>Keep the same sector, pass to bars, then compare the two signs.</p>
+</dd>
+</dl>
+<h1 class="unnumbered" id="references" data-workbook-navigation>References</h1>
+<div class="thebibliography">
+<div class="bib-entry" id="ref-ERH">
+<p><span class="bib-label">[ERH]</span> OpenAI, <em>The extended Riemann hypothesis for Dedekind zeta functions</em>, preprint, 11 December 2026, <a href="https://github.com/openai/math" class="uri">https://github.com/openai/math</a>, commit <code>0a7d702</code>.</p>
+</div>
+<div class="bib-entry" id="ref-Hei">
+<p><span class="bib-label">[Hei]</span> J. Heinonen, <em>Lectures on Lipschitz Analysis</em>, University of Jyväskylä, Report 100, 2005.</p>
+</div>
+<div class="bib-entry" id="ref-OL">
+<p><span class="bib-label">[OL]</span> OpenAI, Lean formalization accompanying [ERH], <a href="https://github.com/openai/math/tree/0a7d702/lean" class="uri">https://github.com/openai/math/tree/0a7d702/lean</a>.</p>
+</div>
+</div>
+<script>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+document.querySelectorAll(".proof > p:first-child > .toggle-proof").forEach(function(caption) {
+  function flip(e) {
+    if (e.target.closest("a")) return;  // a link in the caption is only a link
+    if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault();
+    const folded = caption.closest(".proof").classList.toggle("folded");
+    caption.setAttribute("aria-expanded", String(!folded));
+  }
+  caption.addEventListener("click", flip);
+  caption.addEventListener("keydown", flip);
+});
+</script>
+<script>
+const toggleAll = document.querySelector("#toggle-all-proofs");
+if (toggleAll) toggleAll.addEventListener("click", function(e) {
+  e.preventDefault();
+  const captions = document.querySelectorAll(".proof > p:first-child > .toggle-proof");
+  const fold = [...captions].some(function(c) { return !c.closest(".proof").classList.contains("folded"); });
+  captions.forEach(function(c) {
+    c.closest(".proof").classList.toggle("folded", fold);
+    c.setAttribute("aria-expanded", String(!fold));
+  });
+});
+</script>
+
+</body>
+</html>

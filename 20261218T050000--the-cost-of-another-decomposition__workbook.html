@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net 'sha256-3skhaJz2nqgbShWRwsWS+ltl9pDpI350gpNfjknxuuI=' 'sha256-JjxcTi9/UqjfeKobmXtIxxAPf4ZgafAGhYU9ovYaaoo=' 'sha256-gQ3dwY3Sva6mUAsb8wGs8YnWmjfZRFnhJGWbdB3dg+M=' 'sha256-kP9DDJY0YzN2VDZMxY/2eXFMzPAiy/STzAKQZ7MwIgI='; connect-src 'self' https://api.anthropic.com https://api.openai.com; style-src 'self' 'unsafe-inline'; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src https://giscus.app">
+<meta name="color-scheme" content="light dark">
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>The cost of another decomposition</title>
+  <link rel="stylesheet" href="tex.css">
+<style>
+      .my-links-container {
+        position: absolute;
+        top: 0;
+        right: 0;
+        padding-right: 20px;
+        padding-top: 10px;
+      }
+      .my-link {
+        margin-left: 10px;
+      }
+      .my-links-container-2 { /* new CSS class for the second row */
+        position: absolute;
+        top: 40px; /* adjust this value based on the height of your links */
+        right: 0;
+        padding-right: 20px;
+      }
+      .my-link-2 {
+        margin-left: 10px;
+      }
+
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <script>window.MathJax = {tex: {macros: {"leansrc":["\\href{https://github.com/openai/math/blob/0a7d702/lean/#1\\#L#2}{#3}",3],"leanfile":["\\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}",2],"R":"\\mathbb{R}"}}};</script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml-full.js" integrity="sha384-NR8saakDju74wZ6sprPPhEoWbaP3iVtXVJH12mRSiaIgxMdi33mOQj8bnF2WxzY3" crossorigin="anonymous"></script>
+<meta name="tex-site:source" content="20261218T050000--the-cost-of-another-decomposition__workbook.tex">
+<style>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+.proof .toggle-proof { cursor: pointer; }
+.proof.folded > :not(:first-child),
+.proof.folded > p:first-child > .proof-rest { display: none; }
+.proof.folded .toggle-proof::after { content: " (...)"; }
+</style>
+<script src="leanremark.js" defer></script>
+<meta name="workbook-chapter" content="30">
+<meta name="tex-site:chapter" content="30">
+<script type="application/json" id="tex-site-config">{"site":{"id":"erh-workbook","title":"ERH via exercises"},"modules":{"chapters":{"book":{"output":"erh-via-exercises.pdf","frontLinks":[],"siteUrl":"https://ultronozm.github.io/erh-workbook/","linkPrefix":" · "}},"comments":{"transport":"iframe","repo":"ultronozm/erh-workbook","repoId":"R_kgDOWSNxAA","category":"Announcements","categoryId":"DIC_kwDOWSNxAM4DNeLF","mapping":"pathname","strict":"0","reactionsEnabled":"1","emitMetadata":"0","inputPosition":"bottom","theme":"preferred_color_scheme","lang":"en"},"exercises":{"documents":["*__workbook.tex"],"environments":["problem"],"readingCards":{"exclude":["*--overview__workbook.tex"]},"hints":{"exclude":["*--overview__workbook.tex"]},"feedback":{"providers":["anthropic","openai"],"preamble":"ERH via exercises teaches OpenAI's proof of the extended Riemann hypothesis for Dedekind zeta functions. The reader is working through the exercises.","instruction":"Act as a referee for this solution, reading as a research mathematician reads a colleague's proof. Standard facts, and results that the reader cites by name or by formula, may be used without proof; do not ask for routine details that a competent reader supplies at once. First say in one line whether the argument is correct, correct with a gap, or wrong. If there is a genuine error, or a gap that is not routine to fill, identify the first one: quote the step, say what is missing, and, if it helps, give a one-line hint. Do not write out the proof or the computation. Mention minor points only if they are actual mistakes, at most two, one line each. Do not restate the solution, do not praise, do not pad; the review is at most about 120 words. If the solution is correct, say so in one line and stop. Write mathematics in standard LaTeX, expanding the sheet's own macros (for example \\mathbb{Q} for \\Q)."},"indexLinks":"chapters","reviewLabels":["pr:back-*"],"reviewName":"Looking back","shared":{"repo":"ultronozm/erh-workbook","repoId":"R_kgDOWSNxAA","category":"Solutions","categoryId":"DIC_kwDOWSNxAM4DNeca"}},"reference-previews":{"documents":["*__workbook.tex"]},"stable-tags":{"registry":"tags.tsv","firstTag":"E222","environments":["problem","theorem","proposition","lemma","definition"],"introductionFile":"tags-introduction.html.inc","listModules":["reference-previews"],"stylesheet":"site-theme.css"}}}</script>
+<link rel="stylesheet" href="tex-site/comments/comments.css">
+<script src="tex-site/comments/comments.js" defer></script>
+<link rel="stylesheet" href="tex-site/exercises/exercises.css">
+<script src="tex-site/exercises/exercises.js" defer></script>
+<link rel="stylesheet" href="tex-site/reference-previews/reference-preview.css">
+<script src="tex-site/reference-previews/reference-preview.js" defer></script>
+<link rel="stylesheet" href="tex-site/stable-tags/stable-tags.css">
+<link rel="alternate" type="text/plain" href="20261218T050000--the-cost-of-another-decomposition__workbook.txt">
+<link rel="stylesheet" href="site-theme.css">
+<link rel="stylesheet" href="tex-site/search/backlinks.css" data-tex-site-backlinks>
+</head>
+<body>
+    <div class="my-links-container">
+2026-12-15 00:21:45
+      <a href="20261218T050000--the-cost-of-another-decomposition__workbook.tex" class="my-link">tex</a>
+      <a href="20261218T050000--the-cost-of-another-decomposition__workbook.pdf" class="my-link">pdf</a>
+      <a href="https://github.com/ultronozm/erh-workbook/commits/main/20261218T050000--the-cost-of-another-decomposition__workbook.tex" class="my-link">history</a>
+
+      <a href="." class="my-link">home</a>
+    </div>
+<header id="title-block-header">
+<h1 class="title" data-workbook-navigation>The cost of another decomposition <a class="stable-tag" href="tag/E2YK.html" title="Stable tag: cite as Tag E2YK">Tag E2YK</a></h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#sec:goal" id="toc-sec:goal">§30.1. The mask inequality</a></li>
+<li><a href="#sec:transfer" id="toc-sec:transfer">§30.2. Translating independent variables</a></li>
+<li><a href="#sec:tree" id="toc-sec:tree">§30.3. Choosing the rows</a></li>
+<li><a href="#sec:rank" id="toc-sec:rank">§30.4. A path and a cycle</a></li>
+<li><a href="#sec:back" id="toc-sec:back">§30.5. Looking back</a></li>
+<li><a href="#hints" id="toc-hints">Hints</a>
+<ul>
+<li><a href="#secback" id="toc-secback">§30.5</a></li>
+</ul></li>
+</ul>
+</nav>
+<p><span id="chap" data-label="chap"></span></p>
+<h4 id="prerequisites." data-workbook-navigation>Prerequisites.</h4>
+<p>Chapters <a href="20261215T015000--tensors-over-a-set__workbook.html#chap" data-reference-type="ref" data-reference="ts-chap">2</a>–<a href="20261215T030000--the-excess-per-output__workbook.html#chap" data-reference-type="ref" data-reference="ex-chap">4</a>, <a href="20261218T010000--finite-sectors-and-powers__workbook.html#chap" data-reference-type="ref" data-reference="b1-chap">26</a> and <a href="20261218T020000--from-a-band-of-powers-to-a-copy__workbook.html#chap" data-reference-type="ref" data-reference="b2-chap">27</a>. In pressure limits only the copy count <span class="math inline">\(N\)</span>, degree totals and any marker order vary. Bounds may depend on the sequence.</p>
+<h1 id="sec:goal">§30.1. The mask inequality <a class="stable-tag" href="tag/E2YL.html" title="Stable tag: cite as Tag E2YL">Tag E2YL</a></h1>
+<p>To append the index <span class="math inline">\(z:=x_i\bmod\alpha\)</span> at <span class="math inline">\(V_i\)</span> with alphabet <span class="math inline">\(\mathbb{F}_q\)</span> (Definition <a href="20261215T030000--the-excess-per-output__workbook.html#def:Tplus" data-reference-type="ref" data-reference="ex-def:Tplus">4.2.2</a>), Chapter <a href="20261218T020000--from-a-band-of-powers-to-a-copy__workbook.html#chap" data-reference-type="ref" data-reference="b2-chap">27</a> combines several expressions for <span class="math inline">\(z\)</span> as a sum. For polynomial signals and pressure as in Chapter <a href="20261218T010000--finite-sectors-and-powers__workbook.html#chap" data-reference-type="ref" data-reference="b1-chap">26</a>, we bound the pressure after adding another expression by the old pressure plus the pressure of that addition alone at <span class="math inline">\(z=0\)</span> and an error. How can we compare with independent variables while keeping all the sums equal?</p>
+<p>Let <span class="math inline">\(Q\)</span> be a geometric tensor functional over a field <span class="math inline">\(k\)</span> (Definition <a href="20261215T020000--geometric-tensor-functionals__workbook.html#def:gtf" data-reference-type="ref" data-reference="gt-def:gtf">3.1.1</a>) or a local functional at <span class="math inline">\((v,\beta)\)</span> over a number field <span class="math inline">\(k\subset\overline{\mathbb{Q}}\)</span>, with <span class="math inline">\(v\mid p\)</span> finite, <span class="math inline">\(|p|_v=p^{-1}\)</span> and <span class="math inline">\(\beta&gt;0\)</span> (Definition <a href="20261220T010000--reduction-at-a-finite-place__workbook.html#def:local" data-reference-type="ref" data-reference="rf-def:local">55.1.2</a>). Locally require, for every nonzero placed array <span class="math inline">\(A\)</span> with entries <span class="math inline">\(A_j\)</span>, <span class="math display">\[Q(A)\le H_{\infty}(A_{\overline{\mathbb{Q}}})+\beta\log\max_j |A_j|_v,\]</span> with <span class="math inline">\(H_{\infty}\)</span> as in Theorem <a href="20261220T010000--reduction-at-a-finite-place__workbook.html#thm:adelic" data-reference-type="ref" data-reference="rf-thm:adelic">55.2.1</a> <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Theorem 4.2, (4.3)]</span>. Locally take all coefficients, multipliers and restriction matrices over <span class="math inline">\(R_v:=\{c\in k:|c|_v\le1\}\)</span>. Reduction is entrywise modulo the maximal ideal of <span class="math inline">\(R_v\)</span>.</p>
+<p><span id="def:pressure" data-label="def:pressure"></span> Recall from Definition <a href="20261218T010000--finite-sectors-and-powers__workbook.html#def:pressure" data-reference-type="ref" data-reference="b1-def:pressure">26.1.1</a> that the pressure <span class="math inline">\(R(U):=R_Q(U)\)</span> is the supremum of <span class="math inline">\(\limsup (Q(V)+C(V))/N\)</span> over sequences of sectors <span class="math inline">\(V\)</span> of <span class="math inline">\(U\)</span> with score <span class="math inline">\(C(V)\)</span>, length <span class="math inline">\(N\to\infty\)</span> and all totals and marker orders <span class="math inline">\(O(N)\)</span>.</p>
+<p><span id="def:bose" data-label="def:bose"></span> Write <span class="math inline">\(O:=(0,0)\)</span> and <span class="math inline">\(s\)</span> for the first coordinate of <span class="math inline">\(P\in\mathbb{R}^2\)</span>. A pair <span class="math inline">\((x,b)\)</span> denotes <span class="math inline">\(x\cdot P+b\)</span>. In a Bose system <span class="math inline">\(U\)</span> with rows <span class="math inline">\(Y_i\)</span> at <span class="math inline">\((x_i,c_i)\)</span> and taps of <span class="math inline">\(u_j\)</span> at <span class="math inline">\((y_j,b_j)\)</span>, recall the entry and score at label <span class="math inline">\(\omega\in E\)</span>, degrees <span class="math inline">\(\mathbf{e},\mathbf{n}\)</span> and scale <span class="math inline">\(t&gt;0\)</span> (Definition <a href="20261218T010000--finite-sectors-and-powers__workbook.html#def:bose" data-reference-type="ref" data-reference="b1-def:bose">26.2.1</a>) <span class="math display">\[[Y^{\mathbf{e}}]\Bigl(\Psi_{\omega}\prod_j u_j(\omega)^{n_j}\Bigr),
+  \qquad \frac{\sum_j b_j n_j-\sum_i c_i e_i}{t}.\]</span> Copies have separate rows <span class="math inline">\(Y:=(Y_i)_i\)</span>. In a marked system the weights and initial taps may involve the common marker <span class="math inline">\(\mathsf{S}\)</span> of charge <span class="math inline">\(\gamma\)</span>. Extract <span class="math inline">\([\mathsf{S}^{j_*}]\)</span> from the product of entries and add <span class="math inline">\(\gamma j_*\)</span> to the sum of scores. Signals read, substituted or masked are maps <span class="math inline">\(E\to k[Y]\)</span>.</p>
+<p>Recall Problems <a href="20261218T010000--finite-sectors-and-powers__workbook.html#pr:product" data-reference-type="ref" data-reference="b1-pr:product">26.1.3</a>, <a href="20261218T010000--finite-sectors-and-powers__workbook.html#pr:comparison" data-reference-type="ref" data-reference="b1-pr:comparison">26.1.5</a> and Lemma <a href="20261218T010000--finite-sectors-and-powers__workbook.html#lem:taps" data-reference-type="ref" data-reference="b1-lem:taps">26.3.1</a> <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, §7.1, Lemmas 7.2 and 7.4]</span>.</p>
+<div id="lem:rules" class="lemma" data-tex-kind="lemma" data-tex-number="30.1.1"><a class="stable-tag" href="tag/E2YM.html" title="Stable tag: cite as Tag E2YM">Tag E2YM</a>
+<p><strong>Lemma 30.1.1</strong> (Pressure rules). <em></em></p>
+<ol>
+<li><p><em>(i) For nonzero arrays <span class="math inline">\(U,V\)</span> with separate legs and at most one marked factor, <span class="math inline">\(R(U\otimes V)=R(U)+R(V)\)</span>.</em></p></li>
+<li><p><em>(ii) On a fixed finite set of points, suppose along every target sequence each nonzero sector is a sum of <span class="math inline">\(\exp(o(N))\)</span> restrictions of source sectors at the same <span class="math inline">\(N\)</span>, with totals and any marker order <span class="math inline">\(O(N)\)</span> and scores at least the target score, uniformly over summands. Then <span class="math inline">\(R(\text{target})\le R(\text{source})\)</span>.</em></p></li>
+<li><p><em>(iii) Deleting taps cannot raise pressure. One may add a duplicate with the same or a lower intercept and tap linear combinations at a common pair without changing pressure.</em></p></li>
+</ol>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:back-path">Problem 30.5.1</a></div><!-- used-in:end -->
+</div>
+<p><span id="def:mask" data-label="def:mask"></span> A read of <span class="math inline">\(z\)</span> on <span class="math inline">\(G\)</span> uses expressions <span class="math inline">\(z=\sum_j u_{ij}\)</span> with <span class="math inline">\(G\le G_*:=\max_i\min_j G_{ij}\)</span>, where <span class="math inline">\(G_{ij}\)</span> is the maximum of the tap pairs for <span class="math inline">\(u_{ij}\)</span> in the read (Definitions <a href="20261218T010000--finite-sectors-and-powers__workbook.html#def:tapped" data-reference-type="ref" data-reference="b1-def:tapped">26.3.1</a> and <a href="20261218T020000--from-a-band-of-powers-to-a-copy__workbook.html#def:read" data-reference-type="ref" data-reference="b2-def:read">27.1.1</a>). All lists are finite and nonempty. The read may use taps obtainable by Lemma <a href="20261218T010000--finite-sectors-and-powers__workbook.html#lem:taps" data-reference-type="ref" data-reference="b1-lem:taps">26.3.1</a>.</p>
+<p>A mask on <span class="math inline">\(z\)</span> (Definition <a href="20261218T020000--from-a-band-of-powers-to-a-copy__workbook.html#def:mask" data-reference-type="ref" data-reference="b2-def:mask">27.2.1</a>) has convex piecewise affine clauses <span class="math inline">\(f_0,\ldots,f_r\)</span>, <span class="math inline">\(r\ge0\)</span>, with minimum <span class="math inline">\(f\)</span>. For <span class="math inline">\(j&gt;0\)</span>, <span class="math inline">\(f_j(O)&gt;f_0(O)\)</span> and <span class="math inline">\(f_j\)</span> is affine near <span class="math inline">\(O\)</span>. The mask adds rows <span class="math inline">\(Z_j\)</span> at these affine pieces <span class="math inline">\(B_j\)</span> for <span class="math inline">\(j&gt;0\)</span>. With <span class="math inline">\(Z_0:=z-\sum_{j=1}^r Z_j\)</span>, it taps each <span class="math inline">\(Z_j\)</span> at every affine piece of <span class="math inline">\(f_j\)</span>, omitting <span class="math inline">\(B_j\)</span> for <span class="math inline">\(j&gt;0\)</span>. The dummy uses just these additions for <span class="math inline">\(z=0\)</span> over the unit, unmarked with weight one.</p>
+<p>For <span class="math inline">\(j&gt;0\)</span> every other piece <span class="math inline">\(A\)</span> of <span class="math inline">\(f_j\)</span> has <span class="math inline">\(A(O)&lt;B_j(O)\)</span>. Indeed <span class="math inline">\(A-B_j\le0\)</span> near <span class="math inline">\(O\)</span> by Problem <a href="20261218T010000--finite-sectors-and-powers__workbook.html#pr:min" data-reference-type="ref" data-reference="b1-pr:min">26.4.2</a>, and an affine function with a local maximum is constant.</p>
+<div id="eg:paths" class="example" data-tex-kind="example" data-tex-number="30.1.1">
+<p><strong>Example 30.1.1</strong>. Tap <span class="math inline">\(u_1,u_2,u_3\)</span> and <span class="math inline">\(z:=u_1+u_2+u_3\)</span> at <span class="math inline">\(4,3-s,5,2s-4\)</span> respectively. Use exactly the expressions <span class="math inline">\(u_1+u_2+u_3\)</span> and <span class="math inline">\(z\)</span> for the read, with one indicated tap per summand. Then <span class="math inline">\(G_*=\max(\min(4,3-s,5),2s-4)\)</span>. The mask with clauses <span class="math inline">\(2,3,4\)</span> has rows at <span class="math inline">\(3,4\)</span> and taps <span class="math inline">\(z-Z_1-Z_2\)</span> at <span class="math inline">\(2\)</span>. We have <span class="math inline">\(G_*=3\)</span> at <span class="math inline">\(s=0\)</span> and <span class="math inline">\(G_*=1\)</span> at <span class="math inline">\(s=2\)</span>.</p>
+</div>
+<p>Write <span class="math inline">\(y_+:=\max(y,0)\)</span>. Recall Definition <a href="20261218T020000--from-a-band-of-powers-to-a-copy__workbook.html#def:measure" data-reference-type="ref" data-reference="b2-def:measure">27.2.2</a> and Theorem <a href="20261218T080000--the-measure-determined-by-a-wire__workbook.html#thm:bose" data-reference-type="ref" data-reference="b8-thm:bose">33.3.1</a> <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, §7.4, (7.2)]</span>.</p>
+<div id="lem:measure" class="lemma" data-tex-kind="lemma" data-tex-number="30.1.2"><a class="stable-tag" href="tag/E2YN.html" title="Stable tag: cite as Tag E2YN">Tag E2YN</a>
+<p><strong>Lemma 30.1.2</strong>. <em>There is a unique positive Borel measure <span class="math inline">\(\nu\)</span> on <span class="math inline">\(\mathbb{R}^2\setminus\{O\}\)</span> satisfying <span class="math inline">\(\int(x\cdot P-a)_+\,d\nu(P)=|x|\log\frac{1}{1-e^{-a/|x|}}\)</span> for <span class="math inline">\(x\ne O\)</span>, <span class="math inline">\(a&gt;0\)</span>. At scale <span class="math inline">\(t&gt;0\)</span> write <span class="math inline">\(\nu_t(C):=t^{-1}\nu(C/t)\)</span> for Borel <span class="math inline">\(C\subseteq\mathbb{R}^2\setminus\{O\}\)</span>.</em></p>
+</div>
+<p>For <span class="math inline">\(x=(1,0)\)</span> and <span class="math inline">\(a=\log 2\)</span> the integral is <span class="math inline">\(\log 2\)</span>.</p>
+<p>Write <span class="math inline">\(R_0,R_1\)</span> for the pressures before and after the mask and <span class="math inline">\(R_{\rm d}\)</span> for its dummy pressure. Given a read on <span class="math inline">\(G\)</span>, we aim to prove the mask inequality of Theorem <a href="20261218T020000--from-a-band-of-powers-to-a-copy__workbook.html#thm:mask" data-reference-type="ref" data-reference="b2-thm:mask">27.2.2</a> <span id="eq:goal" class="math display">\[\begin{equation}
+\label{eq:goal}\tag{30.1.1}
+  R_0+R_{\rm d}\le R_1\le R_0+R_{\rm d}+\int(f-G)_+\,d\nu_t
+  \qquad(f(O)&lt;G(O)).
+\end{equation}\]</span> We model the summands by differences along paths with common endpoints.</p>
+<h1 id="sec:transfer">§30.2. Translating independent variables <a class="stable-tag" href="tag/E2YP.html" title="Stable tag: cite as Tag E2YP">Tag E2YP</a></h1>
+<p>To bound <span class="math inline">\(R_1\)</span>, model the additions to <span class="math inline">\(U\)</span> with independent variables. When is the pressure of the enlarged system plus that of the old model at most the pressure of <span class="math inline">\(U\)</span> plus that of the enlarged model?</p>
+<p>For models over the unit use one label and pad the scalar unit at <span class="math inline">\(O\)</span> by <span class="math inline">\(k\to k^{\{*\}}\)</span>, <span class="math inline">\(1\mapsto e_*\)</span>.</p>
+<div id="def:model" class="definition" data-tex-kind="definition" data-tex-number="30.2.1"><a class="stable-tag" href="tag/E2YQ.html" title="Stable tag: cite as Tag E2YQ">Tag E2YQ</a>
+<p><strong>Definition 30.2.1</strong> (Independent model). For a finite tuple of signals <span class="math inline">\(\mathbf{z}:=(z_i)_i\)</span> in <span class="math inline">\(U\)</span>, take an unmarked <em>independent model</em> <span class="math inline">\(M_0\)</span> over the unit with weight one. Use independent rows <span class="math inline">\(W_i\)</span> at pairs <span class="math inline">\(C_i\)</span> and taps of homogeneous linear forms <span class="math inline">\(L_a(W)\)</span> over <span class="math inline">\(k\)</span> at pairs <span class="math inline">\(A_a\)</span>. Form <span class="math inline">\(M_1\)</span> by adding fresh rows <span class="math inline">\(Z_{\ell}\)</span> at <span class="math inline">\(B_{\ell}\)</span> and taps of <span class="math inline">\(Q_j\in k[W,Z]\)</span> at <span class="math inline">\(D&#39;_j\)</span>. Either list of additions may be empty. Require taps in <span class="math inline">\(U\)</span> of <span class="math inline">\(z_i\)</span> at <span class="math inline">\(C_i\)</span> and <span class="math inline">\(L_a(\mathbf{z})\)</span> at <span class="math inline">\(A_a\)</span>. Form <span class="math inline">\(U&#39;\)</span> by adding <span class="math inline">\(Z_{\ell}\)</span> at <span class="math inline">\(B_{\ell}\)</span> and taps of <span class="math inline">\(Q_j(\mathbf{z},Z)\)</span> at <span class="math inline">\(D&#39;_j\)</span> to <span class="math inline">\(U\)</span>, keeping all old data including the weight and any charge.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#lem:increment">Lemma 30.2.1</a>, <a href="#pr:model-bound">Problem 30.3.8</a>, <a href="#pr:back-path">Problem 30.5.1</a></div><!-- used-in:end -->
+</div>
+<div id="eg:shift" class="example" data-tex-kind="example" data-tex-number="30.2.1">
+<p><strong>Example 30.2.1</strong>. For signals tapped at <span class="math inline">\(3,4\)</span> with sum tapped at <span class="math inline">\(1\)</span>, use rows <span class="math inline">\(W_1,W_2\)</span> at <span class="math inline">\(3,4\)</span> and tap <span class="math inline">\(W_1+W_2\)</span> at <span class="math inline">\(1\)</span>. Adding a tap of <span class="math inline">\(W_1 W_2\)</span> at <span class="math inline">\(0\)</span> models tapping their product there.</p>
+</div>
+<div id="pr:shift" class="problem" data-tex-kind="problem" data-tex-number="30.2.1" data-progress-ids="[&quot;E2YR&quot;,&quot;20261218T050000--the-cost-of-another-decomposition__workbook.tex#pr:shift&quot;]"><a class="stable-tag" href="tag/E2YR.html" title="Stable tag: cite as Tag E2YR">Tag E2YR</a>
+<p><strong>Problem 30.2.1</strong>. In <span class="math inline">\(U\otimes M_1\)</span> substitute <span class="math inline">\(W+\mathbf{z}\)</span> for <span class="math inline">\(W\)</span> in all model taps, one variable at a time. For the product <span class="math inline">\(F\)</span> of model tap powers in one copy and <span class="math inline">\(n\in\mathbb{Z}_{\ge0}\)</span> prove <span class="math display">\[[W_i^n]F(W_i+z_i)=\sum_{j\ge0}\binom{n+j}{j}z_i^j[W_i^{n+j}]F(W_i).\]</span> Over <span class="math inline">\(\mathbb{Q}\)</span> check <span class="math inline">\([W_i](W_i+2)^3=12\)</span>.</p>
+</div>
+<div id="pr:matrix" class="problem" data-tex-kind="problem" data-tex-number="30.2.2" data-progress-ids="[&quot;E2YS&quot;,&quot;20261218T050000--the-cost-of-another-decomposition__workbook.tex#pr:matrix&quot;]"><a class="stable-tag" href="tag/E2YS.html" title="Stable tag: cite as Tag E2YS">Tag E2YS</a>
+<p><strong>Problem 30.2.2</strong>. Use a separate tap of <span class="math inline">\(z_i\)</span> at <span class="math inline">\(C_i\)</span>. For <span class="math inline">\(a,d\in\mathbb{Z}_{\ge0}\)</span> take input row and tap words <span class="math inline">\(m,j\)</span> and output row word <span class="math inline">\(n\)</span> in <span class="math inline">\(\mathbb{Z}_{\ge0}^N\)</span> of sums <span class="math inline">\(d+a,a,d\)</span>, respectively. Verify that the score is unchanged and that the matrix <span class="math display">\[\mathbf{1}_{m=n+j}\prod_{h=1}^N\binom{m_h}{j_h},\]</span> with integer entries mapped into <span class="math inline">\(k\)</span>, gives the terms of extra total <span class="math inline">\(a\)</span> even with a marker.</p>
+</div>
+<div id="pr:totals" class="problem" data-tex-kind="problem" data-tex-number="30.2.3" data-progress-ids="[&quot;E2YT&quot;,&quot;20261218T050000--the-cost-of-another-decomposition__workbook.tex#pr:totals&quot;]"><a class="stable-tag" href="tag/E2YT.html" title="Stable tag: cite as Tag E2YT">Tag E2YT</a>
+<p><strong>Problem 30.2.3</strong>. Along a target sequence with totals <span class="math inline">\(O(N)\)</span>, write <span class="math inline">\(D_*\)</span> for the sum of old model tap totals and <span class="math inline">\(D_j\)</span> for the new tap totals. Show that each contributing tuple <span class="math inline">\((a_i)_i\)</span> of extra totals satisfies <span class="math inline">\(\sum_i a_i\le D_*+\sum_{j:Q_j\ne0}D_j\deg_W Q_j\)</span>, using total degree in <span class="math inline">\(W\)</span>. Deduce that polynomially many tuples suffice and <span class="math inline">\(R(\text{translated product})\le R(U\otimes M_1)\)</span>.</p>
+</div>
+<div id="pr:restore" class="problem" data-tex-kind="problem" data-tex-number="30.2.4" data-progress-ids="[&quot;E2YU&quot;,&quot;20261218T050000--the-cost-of-another-decomposition__workbook.tex#pr:restore&quot;]"><a class="stable-tag" href="tag/E2YU.html" title="Stable tag: cite as Tag E2YU">Tag E2YU</a>
+<p><strong>Problem 30.2.4</strong>. Show that replacing the translated old taps by taps of <span class="math inline">\(L_a(W)\)</span> at <span class="math inline">\(A_a\)</span> cannot increase the pressure of the translated product. Keep the taps of <span class="math inline">\(Q_j(W+\mathbf{z},Z)\)</span>.</p>
+</div>
+<div id="pr:face" class="problem" data-tex-kind="problem" data-tex-number="30.2.5" data-progress-ids="[&quot;E2YV&quot;,&quot;20261218T050000--the-cost-of-another-decomposition__workbook.tex#pr:face&quot;]"><a class="stable-tag" href="tag/E2YV.html" title="Stable tag: cite as Tag E2YV">Tag E2YV</a>
+<p><strong>Problem 30.2.5</strong>. Restrict the choice of sectors to those with sum of <span class="math inline">\(W\)</span>-row totals <span class="math inline">\(D_*\)</span>. Show that only the constant terms in <span class="math inline">\(W\)</span> of the new factors contribute in every copy. Deduce that these sectors recover every nonzero sector of <span class="math inline">\(U&#39;\otimes M_0\)</span> by regrouping, with the same score.</p>
+</div>
+<p>By Lemma <a href="#lem:rules" data-reference-type="ref" data-reference="lem:rules">30.1.1</a>(ii), Problems <a href="#pr:shift" data-reference-type="ref" data-reference="pr:shift">30.2.1</a>–<a href="#pr:face" data-reference-type="ref" data-reference="pr:face">30.2.5</a> give <span class="math inline">\(R(U&#39;\otimes M_0)\le R(U\otimes M_1)\)</span>. Additivity with <span class="math inline">\(M_0,M_1\)</span> unmarked gives the following.</p>
+<div id="lem:increment" class="lemma" data-tex-kind="lemma" data-tex-number="30.2.1"><a class="stable-tag" href="tag/E2YW.html" title="Stable tag: cite as Tag E2YW">Tag E2YW</a>
+<p><strong>Lemma 30.2.1</strong> (Independent variables, <span><span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Lemma 7.6]</span></span>). <em>In Definition <a href="#def:model" data-reference-type="ref" data-reference="def:model">30.2.1</a>, if both model pressures are finite, <span class="math display">\[R(U&#39;)+R(M_0)\le R(U)+R(M_1).\]</span></em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261218T060000--the-pressure-of-a-linear-model__workbook.html">Chapter 31</a>; <a href="20261218T070000--translating-the-list-and-pricing-one-row__workbook.html">Chapter 32</a></div><!-- used-in:end -->
+</div>
+<h1 id="sec:tree">§30.3. Choosing the rows <a class="stable-tag" href="tag/E2YX.html" title="Stable tag: cite as Tag E2YX">Tag E2YX</a></h1>
+<p>Lemma <a href="#lem:increment" data-reference-type="ref" data-reference="lem:increment">30.2.1</a> requires finite model pressures. Which summands can we take as independent variables for the upper bound?</p>
+<p>A <em>linear model</em> is an unmarked system over the unit with weight one and only rows and taps of nonzero linear forms. List the coordinate forms at their row pairs and the tapped forms at their tap pairs. A <em>basis</em> is a sublist forming a basis of all linear forms in the rows. Write <span class="math inline">\(w(P)\)</span> for the largest sum of pair values at <span class="math inline">\(P\)</span> over bases. For the dummy in Example <a href="#eg:paths" data-reference-type="ref" data-reference="eg:paths">30.1.1</a> the largest sum is <span class="math inline">\(3+4=7\)</span>, attained by the two rows.</p>
+<p>The proofs of the basis formula (Theorem <a href="20261218T060000--the-pressure-of-a-linear-model__workbook.html#thm:basis" data-reference-type="ref" data-reference="b6-thm:basis">31.5.4</a>) and its application to the dummy (Proposition <a href="20261218T060000--the-pressure-of-a-linear-model__workbook.html#prop:dummy" data-reference-type="ref" data-reference="b6-prop:dummy">31.5.5</a>) use only Lemma <a href="#lem:increment" data-reference-type="ref" data-reference="lem:increment">30.2.1</a> from this chapter <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Theorem 7.8, (7.3) and §7.6]</span>.</p>
+<div id="thm:linear" class="theorem" data-tex-kind="theorem" data-tex-number="30.3.1"><a class="stable-tag" href="tag/E2YY.html" title="Stable tag: cite as Tag E2YY">Tag E2YY</a>
+<p><strong>Theorem 30.3.1</strong> (Linear model). <em>In a linear model write <span class="math inline">\(C_i\)</span> for the row pairs. Suppose each tap has intercept strictly below that of every row with nonzero coefficient in its form. In the local case require the same sublists to be bases before and after reduction modulo <span class="math inline">\(v\)</span>. Then <span class="math display">\[R=\int\Bigl(w(P)-\sum_i C_i(P)\Bigr)\,d\nu_t(P)&lt;\infty .\]</span> For the dummy with <span class="math inline">\(r&gt;0\)</span> these hypotheses hold over every field with the same bases, and <span class="math inline">\(w=\sum_{j=0}^r f_j-f\)</span>. For <span class="math inline">\(r=0\)</span> the dummy has only zero taps and <span class="math inline">\(R_{\rm d}=0\)</span>.</em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:back-path">Problem 30.5.1</a>; <a href="20261218T060000--the-pressure-of-a-linear-model__workbook.html">Chapter 31</a></div><!-- used-in:end -->
+</div>
+<div id="pr:dummy" class="problem" data-tex-kind="problem" data-tex-number="30.3.1" data-progress-ids="[&quot;E2YZ&quot;,&quot;20261218T050000--the-cost-of-another-decomposition__workbook.tex#pr:dummy&quot;]"><a class="stable-tag" href="tag/E2YZ.html" title="Stable tag: cite as Tag E2YZ">Tag E2YZ</a>
+<p><strong>Problem 30.3.1</strong>. For two clauses (<span class="math inline">\(r=1\)</span>) deduce <span class="math inline">\(R_{\rm d}=\int(\max(f_0,f_1)-B_1)\,d\nu_t\)</span>.</p>
+</div>
+<div id="pr:lower" class="problem" data-tex-kind="problem" data-tex-number="30.3.2" data-progress-ids="[&quot;E2Z2&quot;,&quot;20261218T050000--the-cost-of-another-decomposition__workbook.tex#pr:lower&quot;]"><a class="stable-tag" href="tag/E2Z2.html" title="Stable tag: cite as Tag E2Z2">Tag E2Z2</a>
+<p><strong>Problem 30.3.2</strong>. Equate total mask row degree and total mask tap degree. Show that the resulting sectors include all nonzero sectors of the old system times the dummy, with identical entries after regrouping. Deduce the lower bound in <a href="#eq:goal" data-reference-type="eqref" data-reference="eq:goal">(30.1.1)</a> without assuming any prior read.</p>
+</div>
+<p>For the upper bound we attach a graph to the read (Definition <a href="20261218T020000--from-a-band-of-powers-to-a-copy__workbook.html#def:read" data-reference-type="ref" data-reference="b2-def:read">27.1.1</a>). Take two vertices <span class="math inline">\(v_0\ne v_1\)</span>. For each expression <span class="math inline">\(z=\sum_{j=1}^{n_i}u_{ij}\)</span> take vertices <span class="math inline">\(v_0=a_{i0},a_{i1},\ldots,a_{in_i}=v_1\)</span>, those with <span class="math inline">\(0&lt;j&lt;n_i\)</span> being new and distinct for distinct <span class="math inline">\((i,j)\)</span>. The <em>step</em> <span class="math inline">\((i,j)\)</span> is the set of edges from <span class="math inline">\(a_{i,j-1}\)</span> to <span class="math inline">\(a_{ij}\)</span>, one for each pair at which <span class="math inline">\(u_{ij}\)</span> is tapped in the read. That pair is the <em>weight</em> of the edge. Give each vertex <span class="math inline">\(a\ne v_0\)</span> an indeterminate <span class="math inline">\(p_a\)</span>, set <span class="math inline">\(p_{v_0}:=0\)</span> and give each edge <span class="math inline">\(a\to c\)</span> the form <span class="math inline">\(p_c-p_a\)</span>. A <em>path sum</em> is the sum of the forms along a directed path from <span class="math inline">\(v_0\)</span> to <span class="math inline">\(v_1\)</span>, taking one edge per step.</p>
+<div id="pr:potentials" class="problem" data-tex-kind="problem" data-tex-number="30.3.3" data-progress-ids="[&quot;E2Z3&quot;,&quot;20261218T050000--the-cost-of-another-decomposition__workbook.tex#pr:potentials&quot;]"><a class="stable-tag" href="tag/E2Z3.html" title="Stable tag: cite as Tag E2Z3">Tag E2Z3</a>
+<p><strong>Problem 30.3.3</strong>. Show that every path sum equals <span class="math inline">\(p_{v_1}\)</span> and that substituting actual partial sums for the <span class="math inline">\(p_a\)</span> gives the prescribed summand on every edge simultaneously.</p>
+</div>
+<div id="pr:forest" class="problem" data-tex-kind="problem" data-tex-number="30.3.4" data-progress-ids="[&quot;E2Z4&quot;,&quot;20261218T050000--the-cost-of-another-decomposition__workbook.tex#pr:forest&quot;]"><a class="stable-tag" href="tag/E2Z4.html" title="Stable tag: cite as Tag E2Z4">Tag E2Z4</a>
+<p><strong>Problem 30.3.4</strong>. Show over every field that the edge forms are independent precisely on forests, ignoring orientations and counting two parallel edges as a cycle. Deduce that bases are spanning trees and that in tree coordinates every edge form has coefficients <span class="math inline">\(0,1,-1\)</span>.</p>
+</div>
+<p>A tree gives rows, but ties in intercepts may violate the strict inequalities of Theorem <a href="#thm:linear" data-reference-type="ref" data-reference="thm:linear">30.3.1</a>. Assume <span class="math inline">\(f(O)&lt;G(O)\)</span>.</p>
+<div id="pr:lower-pairs" class="problem" data-tex-kind="problem" data-tex-number="30.3.5" data-progress-ids="[&quot;E2Z5&quot;,&quot;20261218T050000--the-cost-of-another-decomposition__workbook.tex#pr:lower-pairs&quot;]"><a class="stable-tag" href="tag/E2Z5.html" title="Stable tag: cite as Tag E2Z5">Tag E2Z5</a>
+<p><strong>Problem 30.3.5</strong>. For <span class="math inline">\(0&lt;\epsilon&lt;(G(O)-f(O))/2\)</span>, lower each old edge intercept by less than <span class="math inline">\(\epsilon\)</span> to make all distinct. Show that adding the resulting taps preserves pressure. Write <span class="math inline">\(G_{\epsilon}\)</span> for the maximum over paths of the minimum over steps of the largest perturbed weight on that step. Show <span class="math inline">\(G_*-\epsilon\le G_{\epsilon}\le G_*\)</span>.</p>
+</div>
+<div id="pr:exchange" class="problem" data-tex-kind="problem" data-tex-number="30.3.6" data-progress-ids="[&quot;E2Z6&quot;,&quot;20261218T050000--the-cost-of-another-decomposition__workbook.tex#pr:exchange&quot;]"><a class="stable-tag" href="tag/E2Z6.html" title="Stable tag: cite as Tag E2Z6">Tag E2Z6</a>
+<p><strong>Problem 30.3.6</strong>. Choose a spanning tree of maximum intercept sum. Show that each omitted edge has smaller intercept than every edge on the tree path joining its ends. Deduce that the tree path joining the terminals <span class="math inline">\(v_0,v_1\)</span> has every intercept greater than <span class="math inline">\(f(O)\)</span>.</p>
+</div>
+<p>Use the tree forms as rows at their perturbed pairs, and tap the remaining forms at theirs. This gives <span class="math inline">\(M_0\)</span>. For <span class="math inline">\(M_1\)</span> draw one more path from <span class="math inline">\(v_0\)</span> to <span class="math inline">\(v_1\)</span> with fresh interior vertices. Use one step per clause in order, with parallel edges for its pieces. Extend the tree by the edges at <span class="math inline">\(B_j\)</span> for <span class="math inline">\(j&gt;0\)</span>, taking their forms as rows <span class="math inline">\(Z_j\)</span>. Tap all remaining new edge forms at their pairs.</p>
+<div id="pr:extend" class="problem" data-tex-kind="problem" data-tex-number="30.3.7" data-progress-ids="[&quot;E2Z7&quot;,&quot;20261218T050000--the-cost-of-another-decomposition__workbook.tex#pr:extend&quot;]"><a class="stable-tag" href="tag/E2Z7.html" title="Stable tag: cite as Tag E2Z7">Tag E2Z7</a>
+<p><strong>Problem 30.3.7</strong>. Verify that the extension is a tree and that the first step has form <span class="math inline">\(p_{v_1}-\sum_{j&gt;0}Z_j\)</span>. Check the strict intercept inequalities for both models, including all parallels.</p>
+</div>
+<div id="pr:model-bound" class="problem" data-tex-kind="problem" data-tex-number="30.3.8" data-progress-ids="[&quot;E2Z8&quot;,&quot;20261218T050000--the-cost-of-another-decomposition__workbook.tex#pr:model-bound&quot;]"><a class="stable-tag" href="tag/E2Z8.html" title="Stable tag: cite as Tag E2Z8">Tag E2Z8</a>
+<p><strong>Problem 30.3.8</strong>. Adjoin any missing taps for the read and the lowered taps as auxiliary taps, without changing <span class="math inline">\(R_0\)</span>. Take the summands on the old tree edges as <span class="math inline">\(\mathbf{z}\)</span> in Definition <a href="#def:model" data-reference-type="ref" data-reference="def:model">30.2.1</a>. Verify the tap hypotheses and show that the new path gives precisely the mask on <span class="math inline">\(z\)</span>. Deduce <span class="math inline">\(R_1+R(M_0)\le R_0+R(M_1)\)</span>, using that deleting the auxiliary taps after the addition cannot raise pressure.</p>
+</div>
+<h1 id="sec:rank">§30.4. A path and a cycle <a class="stable-tag" href="tag/E2Z9.html" title="Stable tag: cite as Tag E2Z9">Tag E2Z9</a></h1>
+<p>To account for the dummy pressure, compare <span class="math inline">\(M_1\)</span> with <span class="math inline">\(M_0\)</span> times the dummy. In the latter graph keep the old graph intact and identify the two ends of a separate copy of the new path. Its sum is then zero. The resulting cycle gives the dummy forms in the same row coordinates <span class="math inline">\(Z_j\)</span>. For <span class="math inline">\(r=0\)</span> each edge of the sole new step becomes a zero loop. Discard all such loops when taking bases. The two lists have identical row pairs. When do the maximum basis weights differ?</p>
+<p>Evaluate the perturbed old pairs and unchanged new pairs at <span class="math inline">\(P\)</span>. For <span class="math inline">\(h\in\mathbb{R}\)</span> retain edges of weight at least <span class="math inline">\(h\)</span>, counting a step once if any of its edges remains. For <span class="math inline">\(M_1\)</span> and <span class="math inline">\(M_0\)</span> times the dummy, respectively, write <span class="math inline">\(\rho_1(h),\rho_{\rm d}(h)\)</span> for the ranks of the retained forms and <span class="math inline">\(w_1(P),w_{\rm d}(P)\)</span> for the maximum basis weights before thresholding.</p>
+<div id="pr:partial" class="problem" data-tex-kind="problem" data-tex-number="30.4.1" data-progress-ids="[&quot;E2ZA&quot;,&quot;20261218T050000--the-cost-of-another-decomposition__workbook.tex#pr:partial&quot;]"><a class="stable-tag" href="tag/E2ZA.html" title="Stable tag: cite as Tag E2ZA">Tag E2ZA</a>
+<p><strong>Problem 30.4.1</strong>. If only a proper subset of new steps remains, show that the rank increase over the retained old graph is the number of these steps in both lists.</p>
+</div>
+<div id="pr:complete" class="problem" data-tex-kind="problem" data-tex-number="30.4.2" data-progress-ids="[&quot;E2ZB&quot;,&quot;20261218T050000--the-cost-of-another-decomposition__workbook.tex#pr:complete&quot;]"><a class="stable-tag" href="tag/E2ZB.html" title="Stable tag: cite as Tag E2ZB">Tag E2ZB</a>
+<p><strong>Problem 30.4.2</strong>. When all new steps remain, show the cycle adds <span class="math inline">\(r\)</span> to the old rank and the path adds <span class="math inline">\(r+1\)</span> exactly when the old terminals are disconnected, and <span class="math inline">\(r\)</span> otherwise. Include <span class="math inline">\(r=0\)</span>. Deduce <span class="math display">\[\rho_1(h)-\rho_{\rm d}(h)
+    =\mathbf{1}_{\{G_{\epsilon}(P)&lt;h\le f(P)\}} .\]</span> Check the increases <span class="math inline">\(3\)</span> and <span class="math inline">\(2\)</span> in Example <a href="#eg:paths" data-reference-type="ref" data-reference="eg:paths">30.1.1</a> at <span class="math inline">\(s=h=2\)</span>, with <span class="math inline">\(G=G_*\)</span>.</p>
+</div>
+<div id="pr:integrate" class="problem" data-tex-kind="problem" data-tex-number="30.4.3" data-progress-ids="[&quot;E2ZC&quot;,&quot;20261218T050000--the-cost-of-another-decomposition__workbook.tex#pr:integrate&quot;]"><a class="stable-tag" href="tag/E2ZC.html" title="Stable tag: cite as Tag E2ZC">Tag E2ZC</a>
+<p><strong>Problem 30.4.3</strong>. Scan each list in nonincreasing order of weight, breaking ties arbitrarily. Keep a form if it increases the rank. Show that for every <span class="math inline">\(h\)</span> the resulting basis contains as many forms of weight at least <span class="math inline">\(h\)</span> as the rank at <span class="math inline">\(h\)</span>. Integrate in <span class="math inline">\(h\)</span> from a common lower limit below all weights in both lists at <span class="math inline">\(P\)</span> to deduce <span class="math display">\[w_1(P)-w_{\rm d}(P)=(f(P)-G_{\epsilon}(P))_+ .\]</span> Cancel the common row terms and show that the integral of this difference against <span class="math inline">\(\nu_t\)</span> equals <span class="math inline">\(R(M_1)-R(M_0)-R_{\rm d}\)</span>.</p>
+</div>
+<p>As in Chapter <a href="20261218T060000--the-pressure-of-a-linear-model__workbook.html#chap" data-reference-type="ref" data-reference="b6-chap">31</a>, applying Lemma <a href="#lem:measure" data-reference-type="ref" data-reference="lem:measure">30.1.2</a> in the four signed coordinate directions with <span class="math inline">\(a=\delta/4\)</span> gives <span class="math inline">\(\int_{|P|\ge\delta}(1+|P|)\,d\nu&lt;\infty\)</span> for <span class="math inline">\(\delta&gt;0\)</span>.</p>
+<div id="pr:limit" class="problem" data-tex-kind="problem" data-tex-number="30.4.4" data-progress-ids="[&quot;E2ZD&quot;,&quot;20261218T050000--the-cost-of-another-decomposition__workbook.tex#pr:limit&quot;]"><a class="stable-tag" href="tag/E2ZD.html" title="Stable tag: cite as Tag E2ZD">Tag E2ZD</a>
+<p><strong>Problem 30.4.4</strong>. By rescaling deduce <span class="math inline">\(\int_{|P|\ge\delta}(1+|P|)\,d\nu_t&lt;\infty\)</span> for every <span class="math inline">\(\delta&gt;0\)</span>. Show that <span class="math inline">\((f-G_{\epsilon})_+\)</span> vanishes on a common disk about <span class="math inline">\(O\)</span>. Pass to the limit <span class="math inline">\(\epsilon\downarrow0\)</span> at fixed <span class="math inline">\(t\)</span> and deduce the upper bound in <a href="#eq:goal" data-reference-type="eqref" data-reference="eq:goal">(30.1.1)</a>.</p>
+</div>
+<p>Problems <a href="#pr:dummy" data-reference-type="ref" data-reference="pr:dummy">30.3.1</a>–<a href="#pr:limit" data-reference-type="ref" data-reference="pr:limit">30.4.4</a> give the estimate stated in Theorem <a href="20261218T020000--from-a-band-of-powers-to-a-copy__workbook.html#thm:mask" data-reference-type="ref" data-reference="b2-thm:mask">27.2.2</a> <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Theorem 7.12]</span>.</p>
+<div id="thm:mask" class="theorem" data-tex-kind="theorem" data-tex-number="30.4.1"><a class="stable-tag" href="tag/E2ZE.html" title="Stable tag: cite as Tag E2ZE">Tag E2ZE</a>
+<p><strong>Theorem 30.4.1</strong> (Mask inequality). <em>For either <span class="math inline">\(Q\)</span> of Section <a href="#sec:goal" data-reference-type="ref" data-reference="sec:goal">30.1</a>, in any Bose system at scale <span class="math inline">\(t&gt;0\)</span>, possibly marked, add a mask on a signal <span class="math inline">\(z\)</span>. The dummy pressure is finite and independent of field and functional. For two clauses it equals <span class="math inline">\(\int(\max(f_0,f_1)-B_1)\,d\nu_t\)</span>. We have <span class="math inline">\(R_1\ge R_0+R_{\rm d}\)</span>. Given a read of <span class="math inline">\(z\)</span> on <span class="math inline">\(G\)</span> with <span class="math inline">\(f(O)&lt;G(O)\)</span>, both bounds in <a href="#eq:goal" data-reference-type="eqref" data-reference="eq:goal">(30.1.1)</a> hold. For finite <span class="math inline">\(R_0\)</span> these bound <span class="math inline">\(R_1-R_0-R_{\rm d}\)</span> between zero and the error integral.</em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261217T030000--recovering-an-exact-output__workbook.html">Chapter 14</a>; <a href="20261217T080000--one-sector-at-every-place__workbook.html">Chapter 19</a>; <a href="20261217T090000--failure-sets-and-finite-cuts__workbook.html">Chapter 20</a>; <a href="20261217T120000--eliminating-an-exponential-factor__workbook.html">Chapter 23</a>; <a href="20261218T040000--realizing-a-depth-derivation__workbook.html">Chapter 29</a></div><!-- used-in:end -->
+</div>
+<div class="leanremark">
+<p><em>In the Lean formalization 1</em>. In <span class="citation" data-cites="OL">[<a href="#ref-OL">OL</a>]</span>, <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Pressure/Bose/Increment.lean#L44"><code>Bose.increment</code></a> treats new linear taps. Lemma <a href="#lem:increment" data-reference-type="ref" data-reference="lem:increment">30.2.1</a> follows the paper in allowing new rows and polynomial taps. For unmarked systems, <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Pressure/Mask/ProofPath.lean#L145"><code>BoseInsertion.Setup.path_bound</code></a> bounds the cost of adding taps of a common sum for distinct old intercepts and a strict gap at the origin. <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Pressure/Mask/Proof.lean#L343"><code>Mask.law_of_bose</code></a> derives the unmarked mask and single-tap bounds from <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Pressure/Bose/Law.lean#L93"><code>Bose.Law</code></a>, with the dummy pressure defined by an integral.</p>
+</div>
+<h1 id="sec:back">§30.5. Looking back <a class="stable-tag" href="tag/E2ZF.html" title="Stable tag: cite as Tag E2ZF">Tag E2ZF</a></h1>
+<p>Recall the comparison with independent variables (Lemma <a href="#lem:increment" data-reference-type="ref" data-reference="lem:increment">30.2.1</a>) and the mask inequality (Theorem <a href="#thm:mask" data-reference-type="ref" data-reference="thm:mask">30.4.1</a>). Attempt these problems without consulting the chapter.</p>
+<div id="pr:back-path" class="problem" data-tex-kind="problem" data-tex-number="30.5.1" data-progress-ids="[&quot;E2ZG&quot;,&quot;20261218T050000--the-cost-of-another-decomposition__workbook.tex#pr:back-path&quot;]" data-progress-review=""><a class="stable-tag" href="tag/E2ZG.html" title="Stable tag: cite as Tag E2ZG">Tag E2ZG</a>
+<p><strong>Problem 30.5.1</strong>. <em>Reconstruct.</em> Outline the proof of the mask inequality from the pressure rules (Lemma <a href="#lem:rules" data-reference-type="ref" data-reference="lem:rules">30.1.1</a>) and the basis formula (Theorem <a href="#thm:linear" data-reference-type="ref" data-reference="thm:linear">30.3.1</a>). Include the translation giving the comparison with independent variables. You may look up Definitions <a href="20261218T020000--from-a-band-of-powers-to-a-copy__workbook.html#def:read" data-reference-type="ref" data-reference="b2-def:read">27.1.1</a>, <a href="20261218T020000--from-a-band-of-powers-to-a-copy__workbook.html#def:mask" data-reference-type="ref" data-reference="b2-def:mask">27.2.1</a> and <a href="#def:model" data-reference-type="ref" data-reference="def:model">30.2.1</a>.</p>
+</div>
+<div id="pr:back-terminals" class="problem" data-tex-kind="problem" data-tex-number="30.5.2" data-progress-ids="[&quot;E2ZH&quot;,&quot;20261218T050000--the-cost-of-another-decomposition__workbook.tex#pr:back-terminals&quot;]" data-progress-review=""><a class="stable-tag" href="tag/E2ZH.html" title="Stable tag: cite as Tag E2ZH">Tag E2ZH</a>
+<p><strong>Problem 30.5.2</strong>. <em>Why this way?</em> Give the two old paths in Example <a href="#eg:paths" data-reference-type="ref" data-reference="eg:paths">30.1.1</a> separate endpoints and attach the mask to the three-step path. With <span class="math inline">\(G=G_*\)</span>, <span class="math inline">\(s=4\)</span>, <span class="math inline">\(h=2\)</span>, show that the difference of the two rank increases becomes one instead of zero. Which identity has been lost?</p>
+</div>
+<h1 class="unnumbered" id="hints" data-workbook-navigation>Hints</h1>
+<dl>
+<dt><a href="#pr:totals" data-reference-type="ref" data-reference="pr:totals">30.2.3</a></dt>
+<dd>
+<p>Count weak compositions with bounded sum.</p>
+</dd>
+<dt><a href="#pr:restore" data-reference-type="ref" data-reference="pr:restore">30.2.4</a></dt>
+<dd>
+<p>The linear-combination rule at a common pair.</p>
+</dd>
+<dt><a href="#pr:face" data-reference-type="ref" data-reference="pr:face">30.2.5</a></dt>
+<dd>
+<p>Use homogeneity of the restored factors.</p>
+</dd>
+<dt><a href="#pr:forest" data-reference-type="ref" data-reference="pr:forest">30.3.4</a></dt>
+<dd>
+<p>Use a leaf and a signed sum around a cycle.</p>
+</dd>
+<dt><a href="#pr:exchange" data-reference-type="ref" data-reference="pr:exchange">30.3.6</a></dt>
+<dd>
+<p>The cut of a tree edge.</p>
+</dd>
+<dt><a href="#pr:integrate" data-reference-type="ref" data-reference="pr:integrate">30.4.3</a></dt>
+<dd>
+<p>Integrate indicators for individual basis members.</p>
+</dd>
+<dt><a href="#pr:limit" data-reference-type="ref" data-reference="pr:limit">30.4.4</a></dt>
+<dd>
+<p>Use the largest absolute coordinate and uniform convergence.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secback">§<a href="#sec:back" data-reference-type="ref" data-reference="sec:back">30.5</a></h2>
+<dl>
+<dt><a href="#pr:back-path" data-reference-type="ref" data-reference="pr:back-path">30.5.1</a></dt>
+<dd>
+<p>Compare homogeneous degrees, match scores, then test connectivity at each threshold.</p>
+</dd>
+<dt><a href="#pr:back-terminals" data-reference-type="ref" data-reference="pr:back-terminals">30.5.2</a></dt>
+<dd>
+<p>Test each old path separately, then compare their potential differences.</p>
+</dd>
+</dl>
+<h1 class="unnumbered" id="references" data-workbook-navigation>References</h1>
+<div class="thebibliography">
+<div class="bib-entry" id="ref-ERH">
+<p><span class="bib-label">[ERH]</span> OpenAI, <em>The extended Riemann hypothesis for Dedekind zeta functions</em>, preprint, 11 December 2026, <a href="https://github.com/openai/math" class="uri">https://github.com/openai/math</a>, commit <code>0a7d702</code>.</p>
+</div>
+<div class="bib-entry" id="ref-OL">
+<p><span class="bib-label">[OL]</span> OpenAI, Lean formalization accompanying [ERH], <a href="https://github.com/openai/math/tree/0a7d702/lean" class="uri">https://github.com/openai/math/tree/0a7d702/lean</a>.</p>
+</div>
+</div>
+<script>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+document.querySelectorAll(".proof > p:first-child > .toggle-proof").forEach(function(caption) {
+  function flip(e) {
+    if (e.target.closest("a")) return;  // a link in the caption is only a link
+    if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault();
+    const folded = caption.closest(".proof").classList.toggle("folded");
+    caption.setAttribute("aria-expanded", String(!folded));
+  }
+  caption.addEventListener("click", flip);
+  caption.addEventListener("keydown", flip);
+});
+</script>
+<script>
+const toggleAll = document.querySelector("#toggle-all-proofs");
+if (toggleAll) toggleAll.addEventListener("click", function(e) {
+  e.preventDefault();
+  const captions = document.querySelectorAll(".proof > p:first-child > .toggle-proof");
+  const fold = [...captions].some(function(c) { return !c.closest(".proof").classList.contains("folded"); });
+  captions.forEach(function(c) {
+    c.closest(".proof").classList.toggle("folded", fold);
+    c.setAttribute("aria-expanded", String(!fold));
+  });
+});
+</script>
+
+</body>
+</html>

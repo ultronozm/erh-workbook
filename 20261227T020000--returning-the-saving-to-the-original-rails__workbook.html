@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net 'sha256-3skhaJz2nqgbShWRwsWS+ltl9pDpI350gpNfjknxuuI=' 'sha256-gQ3dwY3Sva6mUAsb8wGs8YnWmjfZRFnhJGWbdB3dg+M=' 'sha256-kP9DDJY0YzN2VDZMxY/2eXFMzPAiy/STzAKQZ7MwIgI=' 'sha256-zwqJ+w21btfhwtvUGNWRf5djVUZoNRboHUTiYEWw/RI='; connect-src 'self' https://api.anthropic.com https://api.openai.com; style-src 'self' 'unsafe-inline'; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src https://giscus.app">
+<meta name="color-scheme" content="light dark">
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Returning the saving to the original rails</title>
+  <link rel="stylesheet" href="tex.css">
+<style>
+      .my-links-container {
+        position: absolute;
+        top: 0;
+        right: 0;
+        padding-right: 20px;
+        padding-top: 10px;
+      }
+      .my-link {
+        margin-left: 10px;
+      }
+      .my-links-container-2 { /* new CSS class for the second row */
+        position: absolute;
+        top: 40px; /* adjust this value based on the height of your links */
+        right: 0;
+        padding-right: 20px;
+      }
+      .my-link-2 {
+        margin-left: 10px;
+      }
+
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <script>window.MathJax = {tex: {macros: {"leansrc":["\\href{https://github.com/openai/math/blob/0a7d702/lean/#1\\#L#2}{#3}",3],"leanfile":["\\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}",2]}}};</script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml-full.js" integrity="sha384-NR8saakDju74wZ6sprPPhEoWbaP3iVtXVJH12mRSiaIgxMdi33mOQj8bnF2WxzY3" crossorigin="anonymous"></script>
+<meta name="tex-site:source" content="20261227T020000--returning-the-saving-to-the-original-rails__workbook.tex">
+<style>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+.proof .toggle-proof { cursor: pointer; }
+.proof.folded > :not(:first-child),
+.proof.folded > p:first-child > .proof-rest { display: none; }
+.proof.folded .toggle-proof::after { content: " (...)"; }
+</style>
+<script src="leanremark.js" defer></script>
+<meta name="workbook-chapter" content="102">
+<meta name="tex-site:chapter" content="102">
+<script type="application/json" id="tex-site-config">{"site":{"id":"erh-workbook","title":"ERH via exercises"},"modules":{"chapters":{"book":{"output":"erh-via-exercises.pdf","frontLinks":[],"siteUrl":"https://ultronozm.github.io/erh-workbook/","linkPrefix":" · "}},"comments":{"transport":"iframe","repo":"ultronozm/erh-workbook","repoId":"R_kgDOWSNxAA","category":"Announcements","categoryId":"DIC_kwDOWSNxAM4DNeLF","mapping":"pathname","strict":"0","reactionsEnabled":"1","emitMetadata":"0","inputPosition":"bottom","theme":"preferred_color_scheme","lang":"en"},"exercises":{"documents":["*__workbook.tex"],"environments":["problem"],"readingCards":{"exclude":["*--overview__workbook.tex"]},"hints":{"exclude":["*--overview__workbook.tex"]},"feedback":{"providers":["anthropic","openai"],"preamble":"ERH via exercises teaches OpenAI's proof of the extended Riemann hypothesis for Dedekind zeta functions. The reader is working through the exercises.","instruction":"Act as a referee for this solution, reading as a research mathematician reads a colleague's proof. Standard facts, and results that the reader cites by name or by formula, may be used without proof; do not ask for routine details that a competent reader supplies at once. First say in one line whether the argument is correct, correct with a gap, or wrong. If there is a genuine error, or a gap that is not routine to fill, identify the first one: quote the step, say what is missing, and, if it helps, give a one-line hint. Do not write out the proof or the computation. Mention minor points only if they are actual mistakes, at most two, one line each. Do not restate the solution, do not praise, do not pad; the review is at most about 120 words. If the solution is correct, say so in one line and stop. Write mathematics in standard LaTeX, expanding the sheet's own macros (for example \\mathbb{Q} for \\Q)."},"indexLinks":"chapters","reviewLabels":["pr:back-*"],"reviewName":"Looking back","shared":{"repo":"ultronozm/erh-workbook","repoId":"R_kgDOWSNxAA","category":"Solutions","categoryId":"DIC_kwDOWSNxAM4DNeca"}},"reference-previews":{"documents":["*__workbook.tex"]},"stable-tags":{"registry":"tags.tsv","firstTag":"E222","environments":["problem","theorem","proposition","lemma","definition"],"introductionFile":"tags-introduction.html.inc","listModules":["reference-previews"],"stylesheet":"site-theme.css"}}}</script>
+<link rel="stylesheet" href="tex-site/comments/comments.css">
+<script src="tex-site/comments/comments.js" defer></script>
+<link rel="stylesheet" href="tex-site/exercises/exercises.css">
+<script src="tex-site/exercises/exercises.js" defer></script>
+<link rel="stylesheet" href="tex-site/reference-previews/reference-preview.css">
+<script src="tex-site/reference-previews/reference-preview.js" defer></script>
+<link rel="stylesheet" href="tex-site/stable-tags/stable-tags.css">
+<link rel="alternate" type="text/plain" href="20261227T020000--returning-the-saving-to-the-original-rails__workbook.txt">
+<link rel="stylesheet" href="tex-site/search/backlinks.css" data-tex-site-backlinks>
+<link rel="stylesheet" href="site-theme.css">
+</head>
+<body>
+    <div class="my-links-container">
+2026-12-15 10:29:06
+      <a href="20261227T020000--returning-the-saving-to-the-original-rails__workbook.tex" class="my-link">tex</a>
+      <a href="20261227T020000--returning-the-saving-to-the-original-rails__workbook.pdf" class="my-link">pdf</a>
+      <a href="https://github.com/ultronozm/erh-workbook/commits/main/20261227T020000--returning-the-saving-to-the-original-rails__workbook.tex" class="my-link">history</a>
+
+      <a href="." class="my-link">home</a>
+    </div>
+<header id="title-block-header">
+<h1 class="title" data-workbook-navigation>Returning the saving to the original rails <a class="stable-tag" href="tag/E4YG.html" title="Stable tag: cite as Tag E4YG">Tag E4YG</a></h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#sec:target" id="toc-sec:target">§102.1. One decrease in size</a></li>
+<li><a href="#sec:heights" id="toc-sec:heights">§102.2. Which heights to use</a></li>
+<li><a href="#sec:balance" id="toc-sec:balance">§102.3. Distributing the enabled calls</a></li>
+<li><a href="#sec:step" id="toc-sec:step">§102.4. Replacing all parents at once</a></li>
+<li><a href="#sec:finish" id="toc-sec:finish">§102.5. The cost of the descent</a></li>
+<li><a href="#sec:back" id="toc-sec:back">§102.6. Looking back</a></li>
+<li><a href="#hints" id="toc-hints">Hints</a>
+<ul>
+<li><a href="#secheights" id="toc-secheights">§102.2</a></li>
+<li><a href="#secbalance" id="toc-secbalance">§102.3</a></li>
+<li><a href="#secstep" id="toc-secstep">§102.4</a></li>
+<li><a href="#secfinish" id="toc-secfinish">§102.5</a></li>
+<li><a href="#secback" id="toc-secback">§102.6</a></li>
+</ul></li>
+</ul>
+</nav>
+<p><span id="chap" data-label="chap"></span></p>
+<h4 id="prerequisites." data-workbook-navigation>Prerequisites.</h4>
+<p>Chapters <a href="20261225T010000--signed-sums-over-internal-bits__workbook.html#chap" data-reference-type="ref" data-reference="b01-chap">91</a>–<a href="20261225T030000--lanes-bundles-and-elementary-factors__workbook.html#chap" data-reference-type="ref" data-reference="b03-chap">93</a> and <a href="20261227T010000--one-accelerated-network-for-all-settings__workbook.html#chap" data-reference-type="ref" data-reference="b11-chap">101</a>. Assume square exclusion throughout. A modular line exists and no modular plane exists (Definition <a href="20261223T010000--a-plane-or-a-short-approximation-to-the-identity__workbook.html#def:exclusion" data-reference-type="ref" data-reference="g1-def:exclusion">88.2.1</a>). Let <span class="math inline">\(h\)</span> grow through powers of two with <span class="math inline">\(\gamma_H,\gamma_P\)</span> fixed.</p>
+<h1 id="sec:target">§102.1. One decrease in size <a class="stable-tag" href="tag/E4YH.html" title="Stable tag: cite as Tag E4YH">Tag E4YH</a></h1>
+<p>Chapter <a href="20261227T010000--one-accelerated-network-for-all-settings__workbook.html#chap" data-reference-type="ref" data-reference="b11-chap">101</a> passes repeatedly from one trivalent stage to another on the same pins. What size suffices in one step if we allow low-rank matrices, a divisible error and a small error?</p>
+<p>Recall from <a href="20261225T030000--lanes-bundles-and-elementary-factors__workbook.html#eq:counts" data-reference-type="eqref" data-reference="b03-eq:counts">(93.1.1)</a> that <span class="math inline">\(V=2^h\)</span>, <span class="math inline">\(R_T=2^{(\lg h)^4}\)</span>, <span class="math inline">\(P_0=V/h^{\gamma_P}\)</span>, <span class="math inline">\(N_0=R_TP_0\)</span> and <span class="math inline">\(N_1=N_0/128\)</span>. At a setting <span class="math inline">\(s\)</span> off the rails, <span class="math inline">\(A(s)\)</span> is the matrix in rail order (Definition <a href="20261225T010000--signed-sums-over-internal-bits__workbook.html#def:rail" data-reference-type="ref" data-reference="b01-def:rail">91.4.1</a>), with <span class="math inline">\(\nu(A(s))=2\lg\operatorname{rank}_{\mathbb{Q}}A(s)\)</span> for rational entries (Problem <a href="20261223T010000--a-plane-or-a-short-approximation-to-the-identity__workbook.html#pr:rank" data-reference-type="ref" data-reference="g1-pr:rank">88.2.2</a>).</p>
+<p>A stage (Definition <a href="20261227T010000--one-accelerated-network-for-all-settings__workbook.html#def:stage" data-reference-type="ref" data-reference="b11-def:stage">101.2.1</a>) represents <span class="math inline">\(\sum_{\theta\in\Theta}2^{j(\theta)}A_{\theta}\)</span> on the original pins with <span class="math inline">\(R_T/b_{\mathrm{f}}\)</span> identical blocks of <span class="math inline">\(b_{\mathrm{f}}\)</span> slots. A tagged stage also allows calls permuting <span class="math inline">\(2^g\)</span> words of <span class="math inline">\(\beta\)</span> bits by their tags, with or without a flag (Definition <a href="20261227T010000--one-accelerated-network-for-all-settings__workbook.html#def:tag" data-reference-type="ref" data-reference="b11-def:tag">101.2.2</a>).</p>
+<p>We prove the tagged bound in the proof of <span class="citation" data-cites="Tensor">[<a href="#ref-Tensor">Tensor</a>, Lemma 14.1, pp. 65–68]</span> for <span class="math inline">\(k=1,\ P_1/P_0=1/128\)</span>.</p>
+<div id="lem:descent" class="lemma" data-tex-kind="lemma" data-tex-number="102.1.1"><a class="stable-tag" href="tag/E4YJ.html" title="Stable tag: cite as Tag E4YJ">Tag E4YJ</a>
+<p><strong>Lemma 102.1.1</strong> (One descent). <em>Assume square exclusion. There is a fixed <span class="math inline">\(0&lt;a_*&lt;.001\)</span> with the following property. Fix <span class="math inline">\(0&lt;\kappa&lt;a_*/10\)</span>, take <span class="math inline">\(\gamma_H\)</span> sufficiently large independently of <span class="math inline">\(\gamma_P\)</span> and fix <span class="math inline">\(\gamma_P\ge1\)</span>. Fix <span class="math inline">\(C&gt;0\)</span> and <span class="math inline">\(D_{\mathrm{in}}(h)=V^{o(1)}\)</span>. For large <span class="math inline">\(h\)</span> let a trivalent stage represent <span class="math inline">\(A\)</span>, with <span class="math inline">\(\lg b_{\mathrm{f}}\le C(\lg h)^2\)</span>, descriptor length, total setting length and circuit size at most <span class="math inline">\(D_{\mathrm{in}}(h)\)</span> and size at most <span class="math inline">\(Y\)</span>, where <span class="math inline">\(N_0\le Y\le R_TV\)</span>. Write <span class="math inline">\(D_0:=Yh^{-a_*}+N_0\)</span>. There is a tagged stage representing <span class="math inline">\(A&#39;\)</span> on the same pins with <span class="math display">\[\text{size } O(D_0h^{3\kappa}\operatorname{polylog}h),
+    \qquad \text{all call heights below } (\lg h)^2.\]</span> The occupancy is multiplied by a power of two at most <span class="math inline">\(2^{O((\lg h)^2)}\)</span>. For some arrays <span class="math inline">\(B_{\zeta},G,L\)</span> on the original pins and every setting <span class="math inline">\(s\)</span> off the rails, <span class="math display">\[A(s)-A&#39;(s)=\sum_{\zeta}B_{\zeta}(s)+G(s)+L(s),
+    \qquad \nu(B_{\zeta}(s))\le(2-\delta_0)N_1 .\]</span></em></p>
+<ol>
+<li><p><em>(i) There are at most <span class="math inline">\(2^{V^{o(1)}}\)</span> arrays <span class="math inline">\(B_{\zeta}\)</span>, with entries in <span class="math inline">\(2^{-b}\mathbb{Z}\)</span> for a common integer <span class="math inline">\(0\le b\le N_0h^{O(1)}\)</span>.</em></p></li>
+<li><p><em>(ii) Entrywise, <span class="math inline">\(G\in2^{1800N_1}\mathbb{Z}\)</span> and <span class="math inline">\(\lvert L\rvert\le2^{-1800N_1}\)</span>.</em></p></li>
+</ol>
+<p><em>The threshold, bounds and gap <span class="math inline">\(\delta_0&gt;0\)</span> may depend on <span class="math inline">\(C,D_{\mathrm{in}}\)</span> but are uniform over the stages and settings.</em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#lem:start">Lemma 102.2.1</a>, <a href="#lem:errors">Lemma 102.5.1</a>, <a href="#pr:finish">Problem 102.5.3</a>; <a href="20261227T010000--one-accelerated-network-for-all-settings__workbook.html">Chapter 101</a>; <a href="20261227T030000--identities-in-series-on-a-rail__workbook.html">Chapter 103</a>; <a href="20261227T070000--from-a-compressed-stage-to-tagged-calls__workbook.html">Chapter 107</a></div><!-- used-in:end -->
+</div>
+<p>To keep the saving on <span class="math inline">\(Y\)</span> we shorten the calls, setting aside terms of low rank on the original rails.</p>
+<h4 id="constants-in-order-of-choice." data-workbook-navigation>Constants in order of choice.</h4>
+<p>Take <span class="math inline">\(a_*\)</span> from Theorem <a href="20261230T010000--the-compression-theorem__workbook.html#thm:compression" data-reference-type="ref" data-reference="b29-thm:compression">125.1.1</a> and <span class="math inline">\(0&lt;\kappa&lt;a_*/10\)</span>. In Lemma <a href="20261227T080000--one-layer-of-routing__workbook.html#lem:layer" data-reference-type="ref" data-reference="b18-lem:layer">108.1.1</a> choose the height parameter <span class="math inline">\(\tau=2^{-W_0}\)</span> with <span class="math inline">\(13/W_0&lt;\kappa\)</span> (<span class="math inline">\(W_0\)</span> a positive integer). This fixes integers <span class="math inline">\(M_{\mathrm{r}}\ge1\)</span>, <span class="math inline">\(g_{\mathrm{off}}\ge0\)</span>, a real <span class="math inline">\(0&lt;d&#39;&lt;1/10\)</span> and a rule for the number <span class="math inline">\(N_c\)</span> of identities per call. Choose <span class="math inline">\(\gamma_H\)</span> as in Lemma <a href="20261227T070000--from-a-compressed-stage-to-tagged-calls__workbook.html#lem:speed" data-reference-type="ref" data-reference="b17-lem:speed">107.1.1</a>, then <span class="math inline">\(\gamma_P\ge1\)</span>. Choose <span class="math inline">\(C_0\ge1\)</span> to exceed twice the constant in the physical volume bound at the next height in Lemma <a href="20261227T080000--one-layer-of-routing__workbook.html#lem:layer" data-reference-type="ref" data-reference="b18-lem:layer">108.1.1</a>(ii), then a power of two <span class="math inline">\(d_b\ge16C_0\)</span> for the number of blocks per cell. The bounds on added incidences and on paths with calls cut determine <span class="math inline">\(C_1\)</span> in Lemma <a href="20261227T040000--two-errors-through-one-descent__workbook.html#lem:errors" data-reference-type="ref" data-reference="b14-lem:errors">104.1.1</a>. Fix an integer precision rate <span class="math inline">\(c&gt;C_1+5000\)</span>, then take <span class="math inline">\(h\)</span> sufficiently large.</p>
+<h1 id="sec:heights">§102.2. Which heights to use <a class="stable-tag" href="tag/E4YK.html" title="Stable tag: cite as Tag E4YK">Tag E4YK</a></h1>
+<p>To bound the cost of the replacements, how many heights at or above <span class="math inline">\((\lg h)^2\)</span> must we process before sorting directly?</p>
+<div id="def:volumes" class="definition" data-tex-kind="definition" data-tex-number="102.2.1"><a class="stable-tag" href="tag/E4YL.html" title="Stable tag: cite as Tag E4YL">Tag E4YL</a>
+<p><strong>Definition 102.2.1</strong>. The <em>volume</em> of a call of height <span class="math inline">\(g\)</span> and width <span class="math inline">\(\beta\)</span> is its number <span class="math inline">\(2^g\beta\)</span> of input data bits. Here we use <span class="math inline">\(\beta(g):=\lceil g^{1+\kappa}\rceil\)</span> and write <span class="math inline">\(R(g):=2^g\beta(g)\)</span>. A call is <em>enabled</em> if it is nonswitchable or has flag one. The <em>physical volume</em> sums all call volumes. At each assignment the <em>enabled count</em> counts enabled calls and the <em>enabled volume</em> sums their volumes. To <em>cut</em> a call is to remove its table, keeping all bits, including one per edge between removed tables.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261227T040000--two-errors-through-one-descent__workbook.html">Chapter 104</a>; <a href="20261227T070000--from-a-compressed-stage-to-tagged-calls__workbook.html">Chapter 107</a>; <a href="20261227T080000--one-layer-of-routing__workbook.html">Chapter 108</a>; <a href="20261228T070000--packing-the-links-into-calls__workbook.html">Chapter 115</a>; <a href="20261228T080000--checking-the-routes-at-negligible-volume__workbook.html">Chapter 116</a></div><!-- used-in:end -->
+</div>
+<div id="eg:volumes" class="example" data-tex-kind="example" data-tex-number="102.2.1">
+<p><strong>Example 102.2.1</strong>. For <span class="math inline">\(0&lt;\kappa&lt;1/10000\)</span> and <span class="math inline">\(g=2\)</span> we have <span class="math inline">\(\beta(g)=3\)</span> and <span class="math inline">\(R(g)=12\)</span>. One nonswitchable call and two with flags <span class="math inline">\(1,0\)</span> have physical volume <span class="math inline">\(36\)</span>, enabled count two and enabled volume <span class="math inline">\(24\)</span>. Cutting the last call removes the test for eight zero words and tags <span class="math inline">\(0,1,2,3\)</span>.</p>
+</div>
+<p>The exact expansion of Problem <a href="20261227T010000--one-accelerated-network-for-all-settings__workbook.html#pr:remove" data-reference-type="ref" data-reference="b11-pr:remove">101.2.1</a> costs <span class="math inline">\(O(g^2)\)</span> per incidence. This would lose the saving <span class="math inline">\(h^{-a_*}\)</span> at <span class="math inline">\(g\asymp h\)</span> but costs only <span class="math inline">\(O((\lg h)^4)\)</span> below the cutoff.</p>
+<p>Arrays agree to precision <span class="math inline">\(z\)</span> if their difference belongs entrywise to <span class="math inline">\(2^z\mathbb{Z}+[-2^{-z},2^{-z}]\)</span> (Definition <a href="20261225T010000--signed-sums-over-internal-bits__workbook.html#def:precision" data-reference-type="ref" data-reference="b01-def:precision">91.3.2</a>). We use Lemma <a href="20261227T070000--from-a-compressed-stage-to-tagged-calls__workbook.html#lem:speed" data-reference-type="ref" data-reference="b17-lem:speed">107.1.1</a> for the first reduction <span class="citation" data-cites="Tensor">[<a href="#ref-Tensor">Tensor</a>, Lemma 11.1]</span>.</p>
+<div id="lem:start" class="lemma" data-tex-kind="lemma" data-tex-number="102.2.1"><a class="stable-tag" href="tag/E4YM.html" title="Stable tag: cite as Tag E4YM">Tag E4YM</a>
+<p><strong>Lemma 102.2.1</strong>. <em>Under the hypotheses of Lemma <a href="#lem:descent" data-reference-type="ref" data-reference="lem:descent">102.1.1</a> with <span class="math inline">\(Y\le V^{1.1}\)</span>, a tagged stage of size <span class="math inline">\(O(D_0h^{\kappa}\operatorname{polylog}h)\)</span> agrees with <span class="math inline">\(A\)</span> to precision <span class="math inline">\(2048N_1\)</span>. Occupancy is multiplied by a power of two at most <span class="math inline">\(h^{O(1)}\)</span>. Its calls are nonswitchable of height <span class="math inline">\(g_0=h-(\gamma_P+10)\lg h\)</span> and width <span class="math inline">\(\beta(g_0)\)</span> (see <a href="20261227T050000--tagged-permutation-calls-and-longer-sorts__workbook.html#eq:length" data-reference-type="eqref" data-reference="b15-eq:length">(105.4.1)</a>).</em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:start">Problem 102.3.1</a>, <a href="#pr:blocks">Problem 102.4.3</a>; <a href="20261227T040000--two-errors-through-one-descent__workbook.html">Chapter 104</a></div><!-- used-in:end -->
+</div>
+<p>Lemma <a href="20261227T080000--one-layer-of-routing__workbook.html#lem:layer" data-reference-type="ref" data-reference="b18-lem:layer">108.1.1</a> replaces calls of height <span class="math inline">\(g\)</span> jointly. In the retained products, calls at the <em>next height</em> <span class="math inline">\(g&#39;\)</span> move words and calls at a <em>verification height</em> <span class="math inline">\(\widetilde{g}\)</span> check the substitution. For <span class="math inline">\((\lg h)^2\le g\le h\)</span> we use <span id="eq:shorter" class="math display">\[\begin{equation}
+\label{eq:shorter}\tag{102.2.1}
+  g&#39;:=\lfloor\tau g\rfloor-g_{\mathrm{off}},\qquad
+  (\tau/2)g^{1-d&#39;}\le \widetilde{g}\le(2/\tau)g^{1-d&#39;}
+\end{equation}\]</span> with <span class="math inline">\(\widetilde{g}\)</span> integral. Starting at <span class="math inline">\(g_0\)</span>, iterate until the first height below the cutoff. Write <span id="eq:schedule" class="math display">\[\begin{equation}
+\label{eq:schedule}\tag{102.2.2}
+  \begin{gathered}
+    g_{\ell+1}:=\lfloor\tau g_{\ell}\rfloor-g_{\mathrm{off}}
+    \quad(g_{\ell}\ge(\lg h)^2),\qquad
+    \ell_{\mathrm{end}}:=\min\{\ell\ge0:g_{\ell}&lt;(\lg h)^2\},\\
+    R_{\ell}:=R(g_{\ell}),\qquad
+    \mathcal{W}_{\ell}:=2^{13\ell}\lceil D_0h^{2\kappa}\rceil
+    \quad(0\le\ell\le\ell_{\mathrm{end}}).
+  \end{gathered}
+\end{equation}\]</span></p>
+<div id="eg:schedule" class="example" data-tex-kind="example" data-tex-number="102.2.2">
+<p><strong>Example 102.2.2</strong>. For the recursion alone take <span class="math inline">\(g_0=1000\)</span>, <span class="math inline">\(\tau=1/4\)</span>, <span class="math inline">\(g_{\mathrm{off}}=1\)</span>, cutoff <span class="math inline">\(16\)</span> and <span class="math inline">\(d&#39;=1/2\)</span>. The heights are <span class="math inline">\(1000,249,61,14\)</span>, so <span class="math inline">\(\ell_{\mathrm{end}}=3\)</span>. Take the first later height at most <span class="math inline">\(\sqrt{g_{\ell}}\)</span>, or <span class="math inline">\(\lfloor\sqrt{g_{\ell}}\rfloor\)</span> if none qualifies. Steps zero and one verify at height <span class="math inline">\(14\)</span>, step two at <span class="math inline">\(7\)</span>.</p>
+</div>
+<p>The factor <span class="math inline">\(2^{13}\)</span> leaves room for the enabled volume from routing. Even <span class="math inline">\(1/16\)</span> of the next allowance exceeds <span class="math inline">\(200\mathcal{W}_{\ell}\)</span>, since <span class="math inline">\(2^{13}/16=512\)</span>. The choice <span class="math inline">\(13/W_0&lt;\kappa\)</span> limits the accumulated growth.</p>
+<div id="pr:height" class="problem" data-tex-kind="problem" data-tex-number="102.2.1" data-progress-ids="[&quot;E4YN&quot;,&quot;20261227T020000--returning-the-saving-to-the-original-rails__workbook.tex#pr:height&quot;]"><a class="stable-tag" href="tag/E4YN.html" title="Stable tag: cite as Tag E4YN">Tag E4YN</a>
+<p><strong>Problem 102.2.1</strong>. Use <span class="math inline">\(2^{g_0}=P_0/h^{10}\)</span> to prove <span class="math inline">\(R_TR_0=o(N_0)\)</span>. Prove <span class="math inline">\(\ell_{\mathrm{end}}\le1+\lg h/\lg(1/\tau)\)</span> and, for <span class="math inline">\(0\le\ell\le\ell_{\mathrm{end}}\)</span>, <span class="math display">\[g_{\ell}&gt;0,\qquad R_TR_{\ell}=o(N_0),\qquad
+    N_0\le\mathcal{W}_{\ell}=O(D_0h^{3\kappa})
+    =N_0h^{O(1)}.\]</span></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261227T040000--two-errors-through-one-descent__workbook.html">Chapter 104</a></div><!-- used-in:end -->
+</div>
+<div id="pr:delay" class="problem" data-tex-kind="problem" data-tex-number="102.2.2" data-progress-ids="[&quot;E4YP&quot;,&quot;20261227T020000--returning-the-saving-to-the-original-rails__workbook.tex#pr:delay&quot;]"><a class="stable-tag" href="tag/E4YP.html" title="Stable tag: cite as Tag E4YP">Tag E4YP</a>
+<p><strong>Problem 102.2.2</strong>. For <span class="math inline">\(\ell&lt;\ell_{\mathrm{end}}\)</span> take the first later height in the list ending with <span class="math inline">\(g_{\ell_{\mathrm{end}}}\)</span> that is at most <span class="math inline">\(g_{\ell}^{1-d&#39;}\)</span> as the verification height <span class="math inline">\(\widetilde{g}\)</span>. If there is none, take <span class="math inline">\(\lfloor g_{\ell}^{1-d&#39;}\rfloor\)</span>. Verify <a href="#eq:shorter" data-reference-type="eqref" data-reference="eq:shorter">(102.2.1)</a> and show that the latter choice is below <span class="math inline">\((\lg h)^2\)</span>. Why is <span class="math inline">\(\widetilde{g}&lt;g_{\ell+1}\)</span> for all large <span class="math inline">\(h\)</span>?</p>
+</div>
+<h1 id="sec:balance">§102.3. Distributing the enabled calls <a class="stable-tag" href="tag/E4YQ.html" title="Stable tag: cite as Tag E4YQ">Tag E4YQ</a></h1>
+<p>One network must serve every group of blocks. How many enabled old calls must it handle given only the block counts?</p>
+<p>Recall that a path has nonzero product of table entries (Definition <a href="20261225T010000--signed-sums-over-internal-bits__workbook.html#def:network" data-reference-type="ref" data-reference="b01-def:network">91.1.1</a>). With calls cut, include the free bits in the assignment.</p>
+<div id="def:balanced" class="definition" data-tex-kind="definition" data-tex-number="102.3.1"><a class="stable-tag" href="tag/E4YR.html" title="Stable tag: cite as Tag E4YR">Tag E4YR</a>
+<p><strong>Definition 102.3.1</strong>. For <span class="math inline">\(0\le\ell\le\ell_{\mathrm{end}}\)</span> and <span class="math inline">\(C_0\ge1\)</span> a tagged stage is <em>balanced at height <span class="math inline">\(g_{\ell}\)</span></em> if the following conditions hold.</p>
+<ol>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(i)</span> Each call of height at least <span class="math inline">\((\lg h)^2\)</span> has height <span class="math inline">\(g_{\ell}\)</span> or a later height in the list and width <span class="math inline">\(\beta\)</span> at that height.</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(ii)</span> For each valid <span class="math inline">\(\theta\)</span> the circuit gives a <em>prescribed count</em> <span class="math inline">\(a_i\)</span> for block <span class="math inline">\(i\)</span>, an integer between zero and the number of calls of height <span class="math inline">\(g_{\ell}\)</span> there.</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(iii)</span> At height <span class="math inline">\(g_{\ell}\)</span> the bounds are <span id="eq:bounds" class="math display">\[\begin{equation}
+\label{eq:bounds}\tag{102.3.1}
+      \text{physical volume}\le C_0\mathcal{W}_{\ell},\qquad
+      R_{\ell}\sum_i a_i\le\mathcal{W}_{\ell}/16 .
+\end{equation}\]</span></p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(iv)</span> At the settings for <span class="math inline">\(\theta\)</span>, with all calls cut, each path has exactly <span class="math inline">\(a_i\)</span> enabled calls at <span class="math inline">\(g_{\ell}\)</span> in block <span class="math inline">\(i\)</span>.</p></li>
+</ol>
+</div>
+<div id="eg:balanced" class="example" data-tex-kind="example" data-tex-number="102.3.1">
+<p><strong>Example 102.3.1</strong>. For the bounds alone take one block with the three calls of Example <a href="#eg:volumes" data-reference-type="ref" data-reference="eg:volumes">102.2.1</a>, <span class="math inline">\(C_0=1\)</span> and <span class="math inline">\(\mathcal{W}_{\ell}=384\)</span>. Prescribe the flags by extra pins. Even after cutting, <span class="math inline">\(a_1=2\)</span> and <span class="math inline">\(R_{\ell}a_1=24=\mathcal{W}_{\ell}/16\)</span>.</p>
+</div>
+<div id="pr:start" class="problem" data-tex-kind="problem" data-tex-number="102.3.1" data-progress-ids="[&quot;E4YS&quot;,&quot;20261227T020000--returning-the-saving-to-the-original-rails__workbook.tex#pr:start&quot;]"><a class="stable-tag" href="tag/E4YS.html" title="Stable tag: cite as Tag E4YS">Tag E4YS</a>
+<p><strong>Problem 102.3.1</strong>. Show that <span class="math inline">\(R_TV=V^{1+o(1)}\)</span>, so Lemma <a href="#lem:start" data-reference-type="ref" data-reference="lem:start">102.2.1</a> applies. Use its size bound <span class="math inline">\(o(\mathcal{W}_0)\)</span> and the absence of flags to show that its output is balanced at <span class="math inline">\(g_0\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:propagate">Problem 102.4.4</a></div><!-- used-in:end -->
+</div>
+<p>To replace several tables together we group them with the rails that will carry the rank estimate.</p>
+<div id="def:cell" class="definition" data-tex-kind="definition" data-tex-number="102.3.2"><a class="stable-tag" href="tag/E4YT.html" title="Stable tag: cite as Tag E4YT">Tag E4YT</a>
+<p><strong>Definition 102.3.2</strong>. Let <span class="math inline">\(r_c,m_c,q_{\mathrm{row}}\)</span> be positive integers and <span class="math inline">\(N_c\)</span> a nonnegative integer. A partition of the vertices into <em>cells</em> indexed by <span class="math inline">\(1\le i\le r_c\)</span>, arranged in ordered rows, with designated tables called <em>parents</em>, must satisfy the following conditions.</p>
+<ol>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(i)</span> <span class="math inline">\(r_c\mid N_1\)</span>, <span class="math inline">\(q_{\mathrm{row}}\mid r_c\)</span> and each row has <span class="math inline">\(q_{\mathrm{row}}\)</span> cells.</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(ii)</span> No edge joins different cells. Each cell contains both pins of <span class="math inline">\(N_1/r_c\)</span> rails.</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(iii)</span> Each cell has <span class="math inline">\(m_c\)</span> parents. Every parent argument is joined inside its cell.</p></li>
+</ol>
+<p>Each parent has <span class="math inline">\(N_c\)</span> reserved binary identities <span class="math inline">\(I_2\)</span>, its <em>catalysts</em>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#thm:rail">Theorem 102.4.2</a>; <a href="20261227T030000--identities-in-series-on-a-rail__workbook.html">Chapter 103</a>: <a href="20261227T030000--identities-in-series-on-a-rail__workbook.html#thm:rail">Theorem 103.4.1</a>, <a href="20261227T030000--identities-in-series-on-a-rail__workbook.html#pr:back-rail-length">Problem 103.5.1</a>; <a href="20261227T040000--two-errors-through-one-descent__workbook.html">Chapter 104</a>; <a href="20261227T080000--one-layer-of-routing__workbook.html">Chapter 108</a> <details><summary>and 2 more</summary><div><a href="20261228T070000--packing-the-links-into-calls__workbook.html">Chapter 115</a>; <a href="20261228T080000--checking-the-routes-at-negligible-volume__workbook.html">Chapter 116</a></div></details></div><!-- used-in:end -->
+</div>
+<p>At step <span class="math inline">\(\ell&lt;\ell_{\mathrm{end}}\)</span> start with a balanced stage. Write <span class="math inline">\(r_c:=R_T/(b_{\mathrm{f}}d_b)\)</span>. For each descriptor deal blocks cyclically to <span class="math inline">\(r_c\)</span> groups in decreasing order of <span class="math inline">\(a_i\)</span>, breaking ties by index. Each cell consists of the <span class="math inline">\(d_b\)</span> blocks of one group and their new tables. To leave spare parents for matching, write <span id="eq:parents" class="math display">\[\begin{equation}
+\label{eq:parents}\tag{102.3.2}
+  m_c:=\left\lceil\frac{\mathcal{W}_{\ell}}{r_c R_{\ell}}\right\rceil
+  \quad\text{parents per cell},\qquad U_{\ell}^{\mathrm{par}}:=r_cm_cR_{\ell} .
+\end{equation}\]</span> Here each parent is a nonswitchable call of height <span class="math inline">\(g_{\ell}\)</span> serving one enabled call or taking zero words and identity tags.</p>
+<div id="eg:deal" class="example" data-tex-kind="example" data-tex-number="102.3.2">
+<p><strong>Example 102.3.2</strong>. For the distribution alone take <span class="math inline">\(C_0=2\)</span>, <span class="math inline">\(d_b=32\)</span>, <span class="math inline">\(r_c=2\)</span> and <span class="math inline">\(\mathcal{W}_{\ell}/R_{\ell}=257\)</span>. Give each block eight calls. For positive counts <span class="math inline">\(8,5,3\)</span> the physical and prescribed volumes are <span class="math inline">\(512R_{\ell}\)</span> and <span class="math inline">\(16R_{\ell}\)</span>. The counts split as <span class="math inline">\(8+3=11\)</span> and <span class="math inline">\(5\)</span>, with <span class="math inline">\(256\)</span> old calls and <span class="math inline">\(129\)</span> parents per cell.</p>
+</div>
+<div id="pr:deal" class="problem" data-tex-kind="problem" data-tex-number="102.3.2" data-progress-ids="[&quot;E4YU&quot;,&quot;20261227T020000--returning-the-saving-to-the-original-rails__workbook.tex#pr:deal&quot;]"><a class="stable-tag" href="tag/E4YU.html" title="Stable tag: cite as Tag E4YU">Tag E4YU</a>
+<p><strong>Problem 102.3.2</strong>. Check that each group contains both pins of <span class="math inline">\(N_1/r_c\)</span> rails. Show that each cell has at most <span class="math inline">\(C_0m_c\)</span> old calls of height <span class="math inline">\(g_{\ell}\)</span>. Prove that its prescribed enabled count is at most the average plus one block’s number of positions, hence at most <span class="math display">\[\frac{1}{R_{\ell}}\left(
+      \frac{\mathcal{W}_{\ell}}{16r_c}
+      +\frac{C_0\mathcal{W}_{\ell}}{r_cd_b}\right)
+    \le\frac{\mathcal{W}_{\ell}}{8r_c R_{\ell}}\le\frac{m_c}{8}.\]</span></p>
+</div>
+<div id="pr:round" class="problem" data-tex-kind="problem" data-tex-number="102.3.3" data-progress-ids="[&quot;E4YV&quot;,&quot;20261227T020000--returning-the-saving-to-the-original-rails__workbook.tex#pr:round&quot;]"><a class="stable-tag" href="tag/E4YV.html" title="Stable tag: cite as Tag E4YV">Tag E4YV</a>
+<p><strong>Problem 102.3.3</strong>. Use <span class="math inline">\(r_c\le R_T\)</span> to bound the rounding cost for large <span class="math inline">\(h\)</span>. Prove <span class="math display">\[V^{.9}\le\mathcal{W}_{\ell}\le U_{\ell}^{\mathrm{par}}
+    \le\mathcal{W}_{\ell}+r_c R_{\ell}\le2\mathcal{W}_{\ell}\le V^2 .\]</span></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261227T040000--two-errors-through-one-descent__workbook.html">Chapter 104</a></div><!-- used-in:end -->
+</div>
+<p>To give enabled calls distinct parents with boundedly many choices per call, we use Theorem <a href="20261228T090000--sparse-matching-in-linear-time__workbook.html#thm:matching" data-reference-type="ref" data-reference="b27-thm:matching">117.1.1</a>, including its word bound <span class="citation" data-cites="Tensor">[<a href="#ref-Tensor">Tensor</a>, Lemma 10.2]</span>.</p>
+<div id="lem:matching" class="lemma" data-tex-kind="lemma" data-tex-number="102.3.1"><a class="stable-tag" href="tag/E4YW.html" title="Stable tag: cite as Tag E4YW">Tag E4YW</a>
+<p><strong>Lemma 102.3.1</strong>. <em>For fixed <span class="math inline">\(C_0\ge1\)</span> and positive integers <span class="math inline">\(m_c,n_{\mathrm{call}}\)</span> with <span class="math inline">\(n_{\mathrm{call}}\le C_0m_c\)</span>, there is a bipartite graph on <span class="math inline">\(n_{\mathrm{call}}\)</span> inputs and <span class="math inline">\(m_c\)</span> outputs with degrees <span class="math inline">\(O_{C_0}(1)\)</span>. Supply neighbor lists on both sides before marking at most <span class="math inline">\(m_c/2\)</span> inputs by one bit per input. A deterministic algorithm assigns the marked inputs to distinct neighboring outputs in <span class="math inline">\(O_{C_0}(m_c)\)</span> operations on <span class="math inline">\(O_{C_0}(\lg(2m_c))\)</span>-bit words, using <span class="math inline">\(O_{C_0}(m_c)\)</span> words including the lists.</em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:plan">Problem 102.3.4</a>, <a href="#pr:back-parents">Problem 102.6.1</a>; <a href="20261228T090000--sparse-matching-in-linear-time__workbook.html">Chapter 117</a></div><!-- used-in:end -->
+</div>
+<p>For the checks we use Theorem <a href="20261225T020000--one-trace-per-accepting-path__workbook.html#thm:trace" data-reference-type="ref" data-reference="b02-thm:trace">92.4.2</a>. With machine dimensions, step bound and address lists prescribed as in Definition <a href="20261225T020000--one-trace-per-accepting-path__workbook.html#def:machine" data-reference-type="ref" data-reference="b02-def:machine">92.1.1</a> and <span class="math inline">\(1\le L_{\mathrm{ram}}&lt;2^w\)</span>, one trivalent program of size <span class="math inline">\(O(L_{\mathrm{ram}}w^3)\)</span> has one path per accepting path, preserving signs for every program, data and output assignment. By Theorem <a href="20261225T010000--signed-sums-over-internal-bits__workbook.html#thm:circuit" data-reference-type="ref" data-reference="b01-thm:circuit">91.2.1</a> (also Lemma <a href="20261225T020000--one-trace-per-accepting-path__workbook.html#lem:circuit" data-reference-type="ref" data-reference="b02-lem:circuit">92.4.1</a>), a Boolean test of positive sign has trivalent size <span class="math inline">\(O(1+n_{\mathrm{in}}+s_{\mathrm{g}})\)</span> with one path on success and none on failure.</p>
+<div id="pr:plan" class="problem" data-tex-kind="problem" data-tex-number="102.3.4" data-progress-ids="[&quot;E4YX&quot;,&quot;20261227T020000--returning-the-saving-to-the-original-rails__workbook.tex#pr:plan&quot;]"><a class="stable-tag" href="tag/E4YX.html" title="Stable tag: cite as Tag E4YX">Tag E4YX</a>
+<p><strong>Problem 102.3.4</strong>. Match enabled old calls of height <span class="math inline">\(g_{\ell}\)</span> in one cell to parents by Lemma <a href="#lem:matching" data-reference-type="ref" data-reference="lem:matching">102.3.1</a>. From the flags check the prescribed counts, rejecting mismatches, and supply one bit per edge indicating the deterministic matching. Prove trivalent size <span class="math inline">\(m_ch^{O(1)}=o(m_cR_{\ell})\)</span> suffices including graph data, with a unique extension, of sign <span class="math inline">\(+1\)</span>, for correct counts. Include the case of no old calls.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:prepare">Problem 102.5.1</a></div><!-- used-in:end -->
+</div>
+<div id="pr:connect" class="problem" data-tex-kind="problem" data-tex-number="102.3.5" data-progress-ids="[&quot;E4YY&quot;,&quot;20261227T020000--returning-the-saving-to-the-original-rails__workbook.tex#pr:connect&quot;]"><a class="stable-tag" href="tag/E4YY.html" title="Stable tag: cite as Tag E4YY">Tag E4YY</a>
+<p><strong>Problem 102.3.5</strong>. Copy both word lists and tags of each matched call to its parent. Test the disabled pattern on unmatched calls and give unused parents zero words and identity tags. Join all parent arguments inside the cell. Show that each passing assignment extends uniquely with added product <span class="math inline">\(+1\)</span>, and failure gives no extension. Deduce entrywise preservation.</p>
+</div>
+<div id="pr:checks" class="problem" data-tex-kind="problem" data-tex-number="102.3.6" data-progress-ids="[&quot;E4YZ&quot;,&quot;20261227T020000--returning-the-saving-to-the-original-rails__workbook.tex#pr:checks&quot;]"><a class="stable-tag" href="tag/E4YZ.html" title="Stable tag: cite as Tag E4YZ">Tag E4YZ</a>
+<p><strong>Problem 102.3.6</strong>. Bound the cost per cell by <span class="math inline">\(O(m_cR_{\ell})\)</span>, including copies of the edge bits. Show that the count checks persist even when all parents are cut.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:prepare">Problem 102.5.1</a></div><!-- used-in:end -->
+</div>
+<h1 id="sec:step">§102.4. Replacing all parents at once <a class="stable-tag" href="tag/E4Z2.html" title="Stable tag: cite as Tag E4Z2">Tag E4Z2</a></h1>
+<p>Each inserted identity has value two between points two units apart. How does a saving of <span class="math inline">\(U_{\ell}^{\mathrm{par}}/(2M_{\mathrm{r}})\)</span> on the total value <span class="math inline">\(2r_cm_cN_c\)</span> of the identities bound the rank on the rails? Do enough blocks remain for the next step?</p>
+<p>For an ordinary real spectral line <span class="math inline">\(\phi_i\)</span> (Definition <a href="20261227T030000--identities-in-series-on-a-rail__workbook.html#def:line" data-reference-type="ref" data-reference="b13-def:line">103.1.2</a>), evaluate a cell array <span class="math inline">\(D_i\)</span> with parent arguments at zero and the arguments of each identity at <span class="math inline">\(-1,1\)</span>. We first use Lemma <a href="20261227T080000--one-layer-of-routing__workbook.html#lem:layer" data-reference-type="ref" data-reference="b18-lem:layer">108.1.1</a> at <span class="math inline">\(g=g_{\ell}\)</span> with <a href="#eq:shorter" data-reference-type="eqref" data-reference="eq:shorter">(102.2.1)</a> and the bounds of Problem <a href="#pr:round" data-reference-type="ref" data-reference="pr:round">102.3.3</a>.</p>
+<div id="lem:layer" class="lemma" data-tex-kind="lemma" data-tex-number="102.4.1"><a class="stable-tag" href="tag/E4Z3.html" title="Stable tag: cite as Tag E4Z3">Tag E4Z3</a>
+<p><strong>Lemma 102.4.1</strong>. <em>With <span class="math inline">\(N_c=O(R_{\ell})\)</span> as above, the product of all parents and catalysts, before reconnection, agrees to precision <span class="math inline">\(cU_{\ell}^{\mathrm{par}}\)</span> with <span class="math inline">\(\sum_{\theta&#39;}2^{\Delta j(\theta&#39;)}\bigotimes_i D_i(\theta&#39;)\)</span> in <a href="20261227T080000--one-layer-of-routing__workbook.html#eq:layer" data-reference-type="eqref" data-reference="b18-eq:layer">(108.1.2)</a>. The arrays are integral. Each descriptor has one <span class="math inline">\(O_c(h)\)</span>-bit record per cell. Validity, exponent of magnitude <span class="math inline">\(O_c(U_{\ell}^{\mathrm{par}})\)</span>, class, settings and enabled counts take <span class="math inline">\(V^{o(1)}\)</span> gates.</em></p>
+<ol>
+<li><p><em>(i) For each product set aside and all independent choices of the lines, <span class="math inline">\(\sum_i\phi_i(D_i(\theta&#39;))\le
+    2r_cm_cN_c-U_{\ell}^{\mathrm{par}}/(2M_{\mathrm{r}})\)</span>.</em></p></li>
+<li><p><em>(ii) For all retained descriptors one network of size <span class="math inline">\(O_c(m_cR_{\ell}\operatorname{polylog}h)\)</span> realizes each cell array on the same ordered arguments with just its cell record as setting. Its only calls are switchable at <span class="math inline">\(g_{\ell+1}\)</span> and nonswitchable at <span class="math inline">\(\widetilde{g}\)</span>, of physical volumes <span class="math inline">\(O(m_cR_{\ell})\)</span> and <span class="math inline">\(o(m_cR_{\ell})\)</span> per cell respectively. Prescribed enabled counts at <span class="math inline">\(g_{\ell+1}\)</span> give total volume at most <span class="math inline">\(100U_{\ell}^{\mathrm{par}}\)</span>. At each prescribed setting, cut all calls and free their incidences and the parent and identity arguments. The trivalent part still checks the cell count and has at most <span class="math inline">\(2^{O(m_cR_{\ell})}\)</span> paths per cell including free bits.</em></p></li>
+</ol>
+<p><em>Bounds hold throughout this range. The reserve, physical bound at <span class="math inline">\(g_{\ell+1}\)</span> and constant in the path exponent are independent of <span class="math inline">\(c\)</span>.</em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:combine">Problem 102.4.1</a>, <a href="#pr:propagate">Problem 102.4.4</a>, <a href="#pr:back-parents">Problem 102.6.1</a></div><!-- used-in:end -->
+</div>
+<p>We insert the catalysts by Theorem <a href="20261227T030000--identities-in-series-on-a-rail__workbook.html#thm:rail" data-reference-type="ref" data-reference="b13-thm:rail">103.4.1</a>.</p>
+<div id="thm:rail" class="theorem" data-tex-kind="theorem" data-tex-number="102.4.2"><a class="stable-tag" href="tag/E4Z4.html" title="Stable tag: cite as Tag E4Z4">Tag E4Z4</a>
+<p><strong>Theorem 102.4.2</strong>. <em>For the cells of Definition <a href="#def:cell" data-reference-type="ref" data-reference="def:cell">102.3.2</a> suppose <span class="math inline">\((q_{\mathrm{row}}-1)N_1/r_c\ge m_cN_c\)</span>. Each cell’s catalysts can be inserted in series on distinct rails of other cells in its row, in cell order, by the same rule in every row using only cell positions and local rail and pair numbers.</em></p>
+<ol>
+<li><p><em>(i) The matrix at every setting is unchanged.</em></p></li>
+<li><p><em>(ii) Keep these joins and substitute tables <span class="math inline">\(D_i\)</span> for the parents and catalysts. If <span class="math inline">\(\sum_i\phi_i(D_i)\le2r_cm_cN_c-\Delta\)</span> for some <span class="math inline">\(\Delta&gt;0\)</span> and every independent choice of lines, then <span class="math inline">\(4q_{\mathrm{row}}\nu(B)\le8q_{\mathrm{row}}N_1-\Delta\)</span> for the resulting matrix <span class="math inline">\(B\)</span> at every setting.</em></p></li>
+</ol>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:combine">Problem 102.4.1</a>, <a href="#pr:row">Problem 102.4.2</a>, <a href="#pr:prepare">Problem 102.5.1</a></div><!-- used-in:end -->
+</div>
+<div id="pr:combine" class="problem" data-tex-kind="problem" data-tex-number="102.4.1" data-progress-ids="[&quot;E4Z5&quot;,&quot;20261227T020000--returning-the-saving-to-the-original-rails__workbook.tex#pr:combine&quot;]"><a class="stable-tag" href="tag/E4Z5.html" title="Stable tag: cite as Tag E4Z5">Tag E4Z5</a>
+<p><strong>Problem 102.4.1</strong>. Insert the catalysts by Theorem <a href="#thm:rail" data-reference-type="ref" data-reference="thm:rail">102.4.2</a> and substitute a product <span class="math inline">\(\bigotimes_i D_i(\theta&#39;)\)</span> set aside, keeping the joins. Show that at each setting <span class="math display">\[4q_{\mathrm{row}}\nu(B)\le
+    8q_{\mathrm{row}}N_1-U_{\ell}^{\mathrm{par}}/(2M_{\mathrm{r}}).\]</span> Which hypothesis does Lemma <a href="#lem:layer" data-reference-type="ref" data-reference="lem:layer">102.4.1</a>(i) supply?</p>
+</div>
+<p>By Problem <a href="20261227T030000--identities-in-series-on-a-rail__workbook.html#pr:gap" data-reference-type="ref" data-reference="b13-pr:gap">103.4.5</a>, <span class="math inline">\(q_{\mathrm{row}}\le
+C_{\mathrm{row}}U_{\ell}^{\mathrm{par}}/N_1\)</span> gives the common gap <span class="math inline">\(\delta_0=1/(8M_{\mathrm{r}}C_{\mathrm{row}})\)</span> even after weighting.</p>
+<div id="pr:row" class="problem" data-tex-kind="problem" data-tex-number="102.4.2" data-progress-ids="[&quot;E4Z6&quot;,&quot;20261227T020000--returning-the-saving-to-the-original-rails__workbook.tex#pr:row&quot;]"><a class="stable-tag" href="tag/E4Z6.html" title="Stable tag: cite as Tag E4Z6">Tag E4Z6</a>
+<p><strong>Problem 102.4.2</strong>. Choose a power of two <span class="math inline">\(q_{\mathrm{row}}\asymp
+  \mathcal{W}_{\ell}/N_1\)</span> satisfying the inequality of Theorem <a href="#thm:rail" data-reference-type="ref" data-reference="thm:rail">102.4.2</a> with <span class="math inline">\(C_{\mathrm{row}}\)</span> independent of the step.</p>
+</div>
+<div id="pr:blocks" class="problem" data-tex-kind="problem" data-tex-number="102.4.3" data-progress-ids="[&quot;E4Z7&quot;,&quot;20261227T020000--returning-the-saving-to-the-original-rails__workbook.tex#pr:blocks&quot;]"><a class="stable-tag" href="tag/E4Z7.html" title="Stable tag: cite as Tag E4Z7">Tag E4Z7</a>
+<p><strong>Problem 102.4.3</strong>. Make each row one new block. Show that <span class="math inline">\(d_bq_{\mathrm{row}}=h^{O(1)}\)</span>. Including Lemma <a href="#lem:start" data-reference-type="ref" data-reference="lem:start">102.2.1</a>, bound the total occupancy multiplier by <span class="math inline">\(2^{O((\lg h)^2)}\)</span> and justify all divisions into cells and rows by comparing with <span class="math inline">\(\lg R_T\)</span>.</p>
+</div>
+<div id="pr:propagate" class="problem" data-tex-kind="problem" data-tex-number="102.4.4" data-progress-ids="[&quot;E4Z8&quot;,&quot;20261227T020000--returning-the-saving-to-the-original-rails__workbook.tex#pr:propagate&quot;]"><a class="stable-tag" href="tag/E4Z8.html" title="Stable tag: cite as Tag E4Z8">Tag E4Z8</a>
+<p><strong>Problem 102.4.4</strong>. Starting with Problem <a href="#pr:start" data-reference-type="ref" data-reference="pr:start">102.3.1</a>, suppose balance has held through <span class="math inline">\(g_{\ell}\)</span>. Apply Lemma <a href="#lem:layer" data-reference-type="ref" data-reference="lem:layer">102.4.1</a>(ii). Sum over the preceding steps to show that all verification calls due at <span class="math inline">\(g_{\ell+1}\)</span> have total volume <span class="math inline">\(o(\mathcal{W}_{\ell})\)</span>. Deduce the prescribed bound in <a href="#eq:bounds" data-reference-type="eqref" data-reference="eq:bounds">(102.3.1)</a> there, even at the last height, from <span class="math inline">\(200\mathcal{W}_{\ell}+o(\mathcal{W}_{\ell})
+  &lt;\mathcal{W}_{\ell+1}/16\)</span>. Show that the same <span class="math inline">\(C_0\)</span> suffices and that the count checks persist. Deduce balance at <span class="math inline">\(g_{\ell+1}\)</span> provided the circuit and exponent bounds hold.</p>
+</div>
+<div id="pr:settings" class="problem" data-tex-kind="problem" data-tex-number="102.4.5" data-progress-ids="[&quot;E4Z9&quot;,&quot;20261227T020000--returning-the-saving-to-the-original-rails__workbook.tex#pr:settings&quot;]"><a class="stable-tag" href="tag/E4Z9.html" title="Stable tag: cite as Tag E4Z9">Tag E4Z9</a>
+<p><strong>Problem 102.4.5</strong>. Append the new descriptor and add exponents. Bound descriptor and total setting lengths by <span class="math inline">\(V^{o(1)}\)</span> throughout. Why can the descriptor omit individual flags?</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261227T040000--two-errors-through-one-descent__workbook.html">Chapter 104</a></div><!-- used-in:end -->
+</div>
+<div id="pr:update" class="problem" data-tex-kind="problem" data-tex-number="102.4.6" data-progress-ids="[&quot;E4ZA&quot;,&quot;20261227T020000--returning-the-saving-to-the-original-rails__workbook.tex#pr:update&quot;]"><a class="stable-tag" href="tag/E4ZA.html" title="Stable tag: cite as Tag E4ZA">Tag E4ZA</a>
+<p><strong>Problem 102.4.6</strong>. Show that sorting counts, updating the permutation and supplying settings and counts take <span class="math inline">\(V^{o(1)}\)</span> gates. Reject counts exceeding the number of positions in a block. Why does this discard only zero terms?</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261227T040000--two-errors-through-one-descent__workbook.html">Chapter 104</a></div><!-- used-in:end -->
+</div>
+<h1 id="sec:finish">§102.5. The cost of the descent <a class="stable-tag" href="tag/E4ZB.html" title="Stable tag: cite as Tag E4ZB">Tag E4ZB</a></h1>
+<p>To iterate the construction in Chapter <a href="20261227T010000--one-accelerated-network-for-all-settings__workbook.html#chap" data-reference-type="ref" data-reference="b11-chap">101</a>, what size remains after the last replacement? We first account for the errors, since their amplification determines the precision rate.</p>
+<p>The numerical input is Lemma <a href="20261227T040000--two-errors-through-one-descent__workbook.html#lem:errors" data-reference-type="ref" data-reference="b14-lem:errors">104.1.1</a>.</p>
+<div id="lem:errors" class="lemma" data-tex-kind="lemma" data-tex-number="102.5.1"><a class="stable-tag" href="tag/E4ZC.html" title="Stable tag: cite as Tag E4ZC">Tag E4ZC</a>
+<p><strong>Lemma 102.5.1</strong>. <em>For a descent satisfying <span class="upright">(D1)–(D5)</span> of Definition <a href="20261227T040000--two-errors-through-one-descent__workbook.html#def:descent" data-reference-type="ref" data-reference="b14-def:descent">104.1.1</a> there is a fixed integer <span class="math inline">\(C_1\ge1\)</span> such that for any fixed integer <span class="math inline">\(c&gt;C_1+5000\)</span> the following rule suffices. At each step keep exactly the old descriptors <span class="math inline">\(\theta\)</span> with <span class="math display">\[-2048N_1-(C_1+2)\mathcal{W}_{\ell}\le j(\theta)&lt;2048N_1 .\]</span> Append each valid new string <span class="math inline">\(\theta&#39;\)</span> unambiguously, add exponents and continue only with retained products. Index each product set aside by <span class="math inline">\(\zeta:=(\ell,\theta,\theta&#39;)\)</span> with <span class="math inline">\(\theta\)</span> the full old string. Write <span class="math inline">\(B_{\zeta}\)</span> for its weighted array after reconnection and <span class="math inline">\(A&#39;\)</span> for the final retained sum. Then <span class="math inline">\(A-A&#39;=\sum_{\zeta}B_{\zeta}+G+L\)</span> on the original pins, with final exponents <span class="math inline">\(\lvert j\rvert\le V^3\)</span> and the bounds of Lemma <a href="#lem:descent" data-reference-type="ref" data-reference="lem:descent">102.1.1</a> on term count, denominators and errors.</em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:window">Problem 102.5.2</a></div><!-- used-in:end -->
+</div>
+<p>Problems <a href="#pr:height" data-reference-type="ref" data-reference="pr:height">102.2.1</a> and <a href="#pr:round" data-reference-type="ref" data-reference="pr:round">102.3.3</a> give (D1), Lemma <a href="#lem:start" data-reference-type="ref" data-reference="lem:start">102.2.1</a> gives (D2), and Lemma <a href="#lem:layer" data-reference-type="ref" data-reference="lem:layer">102.4.1</a> and Problem <a href="#pr:settings" data-reference-type="ref" data-reference="pr:settings">102.4.5</a> give (D4) and (D5), since <span class="math inline">\(m_cR_{\ell}=U_{\ell}^{\mathrm{par}}/r_c\)</span>.</p>
+<div id="pr:prepare" class="problem" data-tex-kind="problem" data-tex-number="102.5.1" data-progress-ids="[&quot;E4ZD&quot;,&quot;20261227T020000--returning-the-saving-to-the-original-rails__workbook.tex#pr:prepare&quot;]"><a class="stable-tag" href="tag/E4ZD.html" title="Stable tag: cite as Tag E4ZD">Tag E4ZD</a>
+<p><strong>Problem 102.5.1</strong>. Verify (D3). Show that the preparation of Problems <a href="#pr:plan" data-reference-type="ref" data-reference="pr:plan">102.3.4</a>–<a href="#pr:checks" data-reference-type="ref" data-reference="pr:checks">102.3.6</a> and Theorem <a href="#thm:rail" data-reference-type="ref" data-reference="thm:rail">102.4.2</a> adds at most <span class="math inline">\(C_{\mathrm{add}}\mathcal{W}_{\ell}\)</span> incidences with <span class="math inline">\(C_{\mathrm{add}}\)</span> independent of <span class="math inline">\(c\)</span>, including the <span class="math inline">\(4N_1+4r_cm_cN_c\)</span> places of Problem <a href="20261227T030000--identities-in-series-on-a-rail__workbook.html#pr:count" data-reference-type="ref" data-reference="b13-pr:count">103.2.3</a>. What happens to the old trivalent tables when all calls and inserted identities are cut?</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261227T040000--two-errors-through-one-descent__workbook.html">Chapter 104</a></div><!-- used-in:end -->
+</div>
+<div id="pr:window" class="problem" data-tex-kind="problem" data-tex-number="102.5.2" data-progress-ids="[&quot;E4ZE&quot;,&quot;20261227T020000--returning-the-saving-to-the-original-rails__workbook.tex#pr:window&quot;]"><a class="stable-tag" href="tag/E4ZE.html" title="Stable tag: cite as Tag E4ZE">Tag E4ZE</a>
+<p><strong>Problem 102.5.2</strong>. Implement the exponent test of Lemma <a href="#lem:errors" data-reference-type="ref" data-reference="lem:errors">102.5.1</a> within <span class="math inline">\(V^{o(1)}\)</span> gates. Deduce that the retained sums are stages throughout the descent.</p>
+</div>
+<div id="pr:finish" class="problem" data-tex-kind="problem" data-tex-number="102.5.3" data-progress-ids="[&quot;E4ZF&quot;,&quot;20261227T020000--returning-the-saving-to-the-original-rails__workbook.tex#pr:finish&quot;]"><a class="stable-tag" href="tag/E4ZF.html" title="Stable tag: cite as Tag E4ZF">Tag E4ZF</a>
+<p><strong>Problem 102.5.3</strong>. Sum the network sizes to obtain a tagged stage of size <span class="math inline">\(O_c(D_0h^{3\kappa}\operatorname{polylog}h)\)</span> with all heights below <span class="math inline">\((\lg h)^2\)</span>. Conclude Lemma <a href="#lem:descent" data-reference-type="ref" data-reference="lem:descent">102.1.1</a>.</p>
+</div>
+<div class="leanremark">
+<p><em>In the Lean formalization 1</em>. In <span class="citation" data-cites="OL">[<a href="#ref-OL">OL</a>]</span>, <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/Transcendence/Tensor/Diagonal/GrammarSpec.lean#L113"><code>HasCompression</code></a> requires the bound in <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/Transcendence/Tensor/Diagonal/GrammarSpec.lean#L95"><code>Grammar.Compression.bounds</code></a>.</p>
+</div>
+<h1 id="sec:back">§102.6. Looking back <a class="stable-tag" href="tag/E4ZG.html" title="Stable tag: cite as Tag E4ZG">Tag E4ZG</a></h1>
+<p>Recall the descent (Lemma <a href="#lem:descent" data-reference-type="ref" data-reference="lem:descent">102.1.1</a>) and the two volumes (Definition <a href="#def:volumes" data-reference-type="ref" data-reference="def:volumes">102.2.1</a>). Attempt these problems without consulting the chapter.</p>
+<div id="pr:back-parents" class="problem" data-tex-kind="problem" data-tex-number="102.6.1" data-progress-ids="[&quot;E4ZH&quot;,&quot;20261227T020000--returning-the-saving-to-the-original-rails__workbook.tex#pr:back-parents&quot;]" data-progress-review=""><a class="stable-tag" href="tag/E4ZH.html" title="Stable tag: cite as Tag E4ZH">Tag E4ZH</a>
+<p><strong>Problem 102.6.1</strong>. <em>Reconstruct.</em> Start with identical lists of call positions per block and prescribed counts enforced even after cutting. Outline how to pass from the two volume bounds at one height to the same bounds at the next, given sparse matching (Lemma <a href="#lem:matching" data-reference-type="ref" data-reference="lem:matching">102.3.1</a>) and the simultaneous replacement (Lemma <a href="#lem:layer" data-reference-type="ref" data-reference="lem:layer">102.4.1</a>). Where does the freedom to choose a small ratio of heights enter the total size?</p>
+</div>
+<div id="pr:back-flag" class="problem" data-tex-kind="problem" data-tex-number="102.6.2" data-progress-ids="[&quot;E4ZJ&quot;,&quot;20261227T020000--returning-the-saving-to-the-original-rails__workbook.tex#pr:back-flag&quot;]" data-progress-review=""><a class="stable-tag" href="tag/E4ZJ.html" title="Stable tag: cite as Tag E4ZJ">Tag E4ZJ</a>
+<p><strong>Problem 102.6.2</strong>. <em>Why this way?</em> Give an example with one switchable call in which every passing path has flag zero but a path with flag one appears when the call is cut. Without a separate count check, which bound on the number of marked inputs can no longer be inferred from the prescribed counts after cutting?</p>
+</div>
+<h1 class="unnumbered" id="hints" data-workbook-navigation>Hints</h1>
+<h2 class="unnumbered" id="secheights">§<a href="#sec:heights" data-reference-type="ref" data-reference="sec:heights">102.2</a></h2>
+<dl>
+<dt><a href="#pr:height" data-reference-type="ref" data-reference="pr:height">102.2.1</a></dt>
+<dd>
+<p>A geometric progression and the last step above the cutoff.</p>
+</dd>
+<dt><a href="#pr:delay" data-reference-type="ref" data-reference="pr:delay">102.2.2</a></dt>
+<dd>
+<p>Compare with the height just before crossing the threshold.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secbalance">§<a href="#sec:balance" data-reference-type="ref" data-reference="sec:balance">102.3</a></h2>
+<dl>
+<dt><a href="#pr:start" data-reference-type="ref" data-reference="pr:start">102.3.1</a></dt>
+<dd>
+<p>Compare powers of <span class="math inline">\(\lg h\)</span> with powers of <span class="math inline">\(h\)</span>.</p>
+</dd>
+<dt><a href="#pr:deal" data-reference-type="ref" data-reference="pr:deal">102.3.2</a></dt>
+<dd>
+<p>Compare each pick after the first with the preceding round.</p>
+</dd>
+<dt><a href="#pr:round" data-reference-type="ref" data-reference="pr:round">102.3.3</a></dt>
+<dd>
+<p>The cost of one parent per cell.</p>
+</dd>
+<dt><a href="#pr:plan" data-reference-type="ref" data-reference="pr:plan">102.3.4</a></dt>
+<dd>
+<p>Request the edge indicators as machine outputs.</p>
+</dd>
+<dt><a href="#pr:checks" data-reference-type="ref" data-reference="pr:checks">102.3.6</a></dt>
+<dd>
+<p>Bounded degrees and <span class="math inline">\(g\le\beta(g)\)</span>.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secstep">§<a href="#sec:step" data-reference-type="ref" data-reference="sec:step">102.4</a></h2>
+<dl>
+<dt><a href="#pr:row" data-reference-type="ref" data-reference="pr:row">102.4.2</a></dt>
+<dd>
+<p>Round up a sufficiently large multiple of <span class="math inline">\(U_{\ell}^{\mathrm{par}}/N_1\)</span>.</p>
+</dd>
+<dt><a href="#pr:blocks" data-reference-type="ref" data-reference="pr:blocks">102.4.3</a></dt>
+<dd>
+<p>Add binary logarithms of all proposed multipliers.</p>
+</dd>
+<dt><a href="#pr:propagate" data-reference-type="ref" data-reference="pr:propagate">102.4.4</a></dt>
+<dd>
+<p>Sum the uniform little-oh bounds geometrically.</p>
+</dd>
+<dt><a href="#pr:update" data-reference-type="ref" data-reference="pr:update">102.4.6</a></dt>
+<dd>
+<p>Compare all pairs of records, breaking ties by index.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secfinish">§<a href="#sec:finish" data-reference-type="ref" data-reference="sec:finish">102.5</a></h2>
+<dl>
+<dt><a href="#pr:finish" data-reference-type="ref" data-reference="pr:finish">102.5.3</a></dt>
+<dd>
+<p>Sum the allowances geometrically.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secback">§<a href="#sec:back" data-reference-type="ref" data-reference="sec:back">102.6</a></h2>
+<dl>
+<dt><a href="#pr:back-parents" data-reference-type="ref" data-reference="pr:back-parents">102.6.1</a></dt>
+<dd>
+<p>Balance whole blocks, match inside each cell, then sum the costs over the successive heights.</p>
+</dd>
+<dt><a href="#pr:back-flag" data-reference-type="ref" data-reference="pr:back-flag">102.6.2</a></dt>
+<dd>
+<p>Start with the disabled pattern, then add an equality test involving the flag.</p>
+</dd>
+</dl>
+<h1 class="unnumbered" id="references" data-workbook-navigation>References</h1>
+<div class="thebibliography">
+<div class="bib-entry" id="ref-ERH">
+<p><span class="bib-label">[ERH]</span> OpenAI, <em>The extended Riemann hypothesis for Dedekind zeta functions</em>, preprint, 11 December 2026, <a href="https://github.com/openai/math" class="uri">https://github.com/openai/math</a>, commit <code>0a7d702</code>.</p>
+</div>
+<div class="bib-entry" id="ref-OL">
+<p><span class="bib-label">[OL]</span> OpenAI, Lean formalization accompanying [ERH], <a href="https://github.com/openai/math/tree/0a7d702/lean" class="uri">https://github.com/openai/math/tree/0a7d702/lean</a>.</p>
+</div>
+<div class="bib-entry" id="ref-Tensor">
+<p><span class="bib-label">[Tensor]</span> OpenAI, <em>Arithmetic tensor geometry</em>, preprint, 11 December 2026, <a href="https://github.com/openai/math" class="uri">https://github.com/openai/math</a>, commit <code>0a7d702</code>.</p>
+</div>
+</div>
+<script>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+document.querySelectorAll(".proof > p:first-child > .toggle-proof").forEach(function(caption) {
+  function flip(e) {
+    if (e.target.closest("a")) return;  // a link in the caption is only a link
+    if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault();
+    const folded = caption.closest(".proof").classList.toggle("folded");
+    caption.setAttribute("aria-expanded", String(!folded));
+  }
+  caption.addEventListener("click", flip);
+  caption.addEventListener("keydown", flip);
+});
+</script>
+<script>
+const toggleAll = document.querySelector("#toggle-all-proofs");
+if (toggleAll) toggleAll.addEventListener("click", function(e) {
+  e.preventDefault();
+  const captions = document.querySelectorAll(".proof > p:first-child > .toggle-proof");
+  const fold = [...captions].some(function(c) { return !c.closest(".proof").classList.contains("folded"); });
+  captions.forEach(function(c) {
+    c.closest(".proof").classList.toggle("folded", fold);
+    c.setAttribute("aria-expanded", String(!fold));
+  });
+});
+</script>
+
+</body>
+</html>

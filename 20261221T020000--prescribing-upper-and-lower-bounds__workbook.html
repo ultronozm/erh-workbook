@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net 'sha256-3skhaJz2nqgbShWRwsWS+ltl9pDpI350gpNfjknxuuI=' 'sha256-gQ3dwY3Sva6mUAsb8wGs8YnWmjfZRFnhJGWbdB3dg+M=' 'sha256-kP9DDJY0YzN2VDZMxY/2eXFMzPAiy/STzAKQZ7MwIgI=' 'sha256-nUJZ+ZEVpa5YrYIQs4FGCZdTScwjVR9azOcPoHfu0Iw='; connect-src 'self' https://api.anthropic.com https://api.openai.com; style-src 'self' 'unsafe-inline'; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src https://giscus.app">
+<meta name="color-scheme" content="light dark">
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Prescribing upper and lower bounds</title>
+  <link rel="stylesheet" href="tex.css">
+<style>
+      .my-links-container {
+        position: absolute;
+        top: 0;
+        right: 0;
+        padding-right: 20px;
+        padding-top: 10px;
+      }
+      .my-link {
+        margin-left: 10px;
+      }
+      .my-links-container-2 { /* new CSS class for the second row */
+        position: absolute;
+        top: 40px; /* adjust this value based on the height of your links */
+        right: 0;
+        padding-right: 20px;
+      }
+      .my-link-2 {
+        margin-left: 10px;
+      }
+
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <script>window.MathJax = {tex: {macros: {"leansrc":["\\href{https://github.com/openai/math/blob/0a7d702/lean/#1\\#L#2}{#3}",3],"leanfile":["\\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}",2],"R":"\\mathbb{R}","GHZ":"\\mathrm{GHZ}"}}};</script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml-full.js" integrity="sha384-NR8saakDju74wZ6sprPPhEoWbaP3iVtXVJH12mRSiaIgxMdi33mOQj8bnF2WxzY3" crossorigin="anonymous"></script>
+<meta name="tex-site:source" content="20261221T020000--prescribing-upper-and-lower-bounds__workbook.tex">
+<style>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+.proof .toggle-proof { cursor: pointer; }
+.proof.folded > :not(:first-child),
+.proof.folded > p:first-child > .proof-rest { display: none; }
+.proof.folded .toggle-proof::after { content: " (...)"; }
+</style>
+<script src="leanremark.js" defer></script>
+<meta name="workbook-chapter" content="65">
+<meta name="tex-site:chapter" content="65">
+<script type="application/json" id="tex-site-config">{"site":{"id":"erh-workbook","title":"ERH via exercises"},"modules":{"chapters":{"book":{"output":"erh-via-exercises.pdf","frontLinks":[],"siteUrl":"https://ultronozm.github.io/erh-workbook/","linkPrefix":" · "}},"comments":{"transport":"iframe","repo":"ultronozm/erh-workbook","repoId":"R_kgDOWSNxAA","category":"Announcements","categoryId":"DIC_kwDOWSNxAM4DNeLF","mapping":"pathname","strict":"0","reactionsEnabled":"1","emitMetadata":"0","inputPosition":"bottom","theme":"preferred_color_scheme","lang":"en"},"exercises":{"documents":["*__workbook.tex"],"environments":["problem"],"readingCards":{"exclude":["*--overview__workbook.tex"]},"hints":{"exclude":["*--overview__workbook.tex"]},"feedback":{"providers":["anthropic","openai"],"preamble":"ERH via exercises teaches OpenAI's proof of the extended Riemann hypothesis for Dedekind zeta functions. The reader is working through the exercises.","instruction":"Act as a referee for this solution, reading as a research mathematician reads a colleague's proof. Standard facts, and results that the reader cites by name or by formula, may be used without proof; do not ask for routine details that a competent reader supplies at once. First say in one line whether the argument is correct, correct with a gap, or wrong. If there is a genuine error, or a gap that is not routine to fill, identify the first one: quote the step, say what is missing, and, if it helps, give a one-line hint. Do not write out the proof or the computation. Mention minor points only if they are actual mistakes, at most two, one line each. Do not restate the solution, do not praise, do not pad; the review is at most about 120 words. If the solution is correct, say so in one line and stop. Write mathematics in standard LaTeX, expanding the sheet's own macros (for example \\mathbb{Q} for \\Q)."},"indexLinks":"chapters","reviewLabels":["pr:back-*"],"reviewName":"Looking back","shared":{"repo":"ultronozm/erh-workbook","repoId":"R_kgDOWSNxAA","category":"Solutions","categoryId":"DIC_kwDOWSNxAM4DNeca"}},"reference-previews":{"documents":["*__workbook.tex"]},"stable-tags":{"registry":"tags.tsv","firstTag":"E222","environments":["problem","theorem","proposition","lemma","definition"],"introductionFile":"tags-introduction.html.inc","listModules":["reference-previews"],"stylesheet":"site-theme.css"}}}</script>
+<link rel="stylesheet" href="tex-site/comments/comments.css">
+<script src="tex-site/comments/comments.js" defer></script>
+<link rel="stylesheet" href="tex-site/exercises/exercises.css">
+<script src="tex-site/exercises/exercises.js" defer></script>
+<link rel="stylesheet" href="tex-site/reference-previews/reference-preview.css">
+<script src="tex-site/reference-previews/reference-preview.js" defer></script>
+<link rel="stylesheet" href="tex-site/stable-tags/stable-tags.css">
+<link rel="alternate" type="text/plain" href="20261221T020000--prescribing-upper-and-lower-bounds__workbook.txt">
+<link rel="stylesheet" href="site-theme.css">
+<link rel="stylesheet" href="tex-site/search/backlinks.css" data-tex-site-backlinks>
+</head>
+<body>
+    <div class="my-links-container">
+2026-12-15 03:26:24
+      <a href="20261221T020000--prescribing-upper-and-lower-bounds__workbook.tex" class="my-link">tex</a>
+      <a href="20261221T020000--prescribing-upper-and-lower-bounds__workbook.pdf" class="my-link">pdf</a>
+      <a href="https://github.com/ultronozm/erh-workbook/commits/main/20261221T020000--prescribing-upper-and-lower-bounds__workbook.tex" class="my-link">history</a>
+
+      <a href="." class="my-link">home</a>
+    </div>
+<header id="title-block-header">
+<h1 class="title" data-workbook-navigation>Prescribing upper and lower bounds <a class="stable-tag" href="tag/E3Y8.html" title="Stable tag: cite as Tag E3Y8">Tag E3Y8</a></h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#sec:test" id="toc-sec:test">§65.1. A test on products</a></li>
+<li><a href="#sec:compact" id="toc-sec:compact">§65.2. Reduction to finitely many bounds</a></li>
+<li><a href="#sec:separate" id="toc-sec:separate">§65.3. Separation and strict comparison</a></li>
+<li><a href="#sec:exact" id="toc-sec:exact">§65.4. Exact prescriptions on a subset</a></li>
+<li><a href="#sec:back" id="toc-sec:back">§65.5. Looking back</a></li>
+<li><a href="#hints" id="toc-hints">Hints</a>
+<ul>
+<li><a href="#sectest" id="toc-sectest">§65.1</a></li>
+<li><a href="#seccompact" id="toc-seccompact">§65.2</a></li>
+<li><a href="#secseparate" id="toc-secseparate">§65.3</a></li>
+<li><a href="#secexact" id="toc-secexact">§65.4</a></li>
+<li><a href="#secback" id="toc-secback">§65.5</a></li>
+</ul></li>
+</ul>
+</nav>
+<p><span id="chap" data-label="chap"></span></p>
+<h4 id="prerequisites." data-workbook-navigation>Prerequisites.</h4>
+<p>Tensors over a set (Chapter <a href="20261215T015000--tensors-over-a-set__workbook.html#chap" data-reference-type="ref" data-reference="ts-chap">2</a>), spectral points and their normalization on subsets (Chapters <a href="20261220T030000--copying-a-common-label__workbook.html#chap" data-reference-type="ref" data-reference="cl-chap">57</a> and <a href="20261220T040000--changing-the-field__workbook.html#chap" data-reference-type="ref" data-reference="cf-chap">58</a>), strict spectral comparison (Chapter <a href="20261220T050000--strict-spectral-comparison__workbook.html#chap" data-reference-type="ref" data-reference="sc-chap">59</a>), compactness in the product topology <span class="citation" data-cites="Mu">[<a href="#ref-Mu">Mu</a>, §§19, 26–27, 37]</span> and integration against finite measures <span class="citation" data-cites="RCA">[<a href="#ref-RCA">RCA</a>, Ch. 1]</span>.</p>
+<h1 id="sec:test">§65.1. A test on products <a class="stable-tag" href="tag/E3Y9.html" title="Stable tag: cite as Tag E3Y9">Tag E3Y9</a></h1>
+<p>Over a finite field, Part V adds a point <span class="math inline">\(o\)</span> to a finite set <span class="math inline">\(B_0\)</span> of at least two points <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, §16.2, proof of Claim 16.5]</span>. It needs a spectral point <span class="math inline">\(\chi\)</span> on <span class="math inline">\(B:=B_0\cup\{o\}\)</span> and <span class="math inline">\(\lambda&gt;0\)</span> such that, after padding to <span class="math inline">\(B\)</span>, <span class="math inline">\(\log\chi(X)/\lambda\)</span> equals a given spectral functional on all nonzero <span class="math inline">\(B_0\)</span>-tensors <span class="math inline">\(X\)</span> and is at most given bounds on two tensors involving <span class="math inline">\(o\)</span>. We first replace <span class="math inline">\(\log\chi(X)\)</span> by its integral against a finite measure on the set of spectral points and give a criterion for such a measure to exist (Theorem <a href="#thm:fit" data-reference-type="ref" data-reference="thm:fit">65.3.1</a>). We then show that for almost every <span class="math inline">\(\chi\)</span>, one nonnegative multiple of the given functional gives <span class="math inline">\(\log\chi(X)\)</span> for all nonzero <span class="math inline">\(B_0\)</span>-tensors <span class="math inline">\(X\)</span> (Theorem <a href="#thm:proportional" data-reference-type="ref" data-reference="thm:proportional">65.4.1</a>).</p>
+<p>Let <span class="math inline">\(k\)</span> be a field and <span class="math inline">\(B\)</span> a finite set with <span class="math inline">\(\lvert B\rvert\ge2\)</span>. A <em><span class="math inline">\(B\)</span>-tensor over <span class="math inline">\(k\)</span></em> consists of a <em>support</em> <span class="math inline">\(S\subseteq B\)</span>, nonzero finite-dimensional <span class="math inline">\(k\)</span>-spaces <span class="math inline">\(V_x\)</span> for <span class="math inline">\(x\in S\)</span> and an element of <span class="math inline">\(\bigotimes_{x\in S}V_x\)</span>. Write <span class="math inline">\(0\)</span> for any zero element. The <em>unit</em> is <span class="math inline">\(1\in k\)</span> on empty support. To <em>pad</em> a tensor, adjoin <span class="math inline">\(1\in k\)</span> at each missing point. We call <span class="math inline">\(V\)</span> a <em>restriction</em> of <span class="math inline">\(U\)</span>, written <span class="math inline">\(V\le U\)</span>, if one linear map per point takes <span class="math inline">\(U\)</span> to <span class="math inline">\(V\)</span> after padding to <span class="math inline">\(B\)</span> (Definitions <a href="20261215T015000--tensors-over-a-set__workbook.html#def:xtensor" data-reference-type="ref" data-reference="ts-def:xtensor">2.1.1</a> and <a href="20261215T015000--tensors-over-a-set__workbook.html#def:restriction" data-reference-type="ref" data-reference="ts-def:restriction">2.1.2</a>).</p>
+<p>For the <em>tensor product</em> <span class="math inline">\(U\otimes V\)</span>, pad to the union <span class="math inline">\(F\)</span> of the supports. With <span class="math inline">\(V_x,W_x\)</span> the resulting spaces, regroup by point <span class="math display">\[\Bigl(\bigotimes_{x\in F} V_x\Bigr)\otimes\Bigl(\bigotimes_{x\in F} W_x\Bigr)
+  \longrightarrow\bigotimes_{x\in F}(V_x\otimes W_x).\]</span> Write <span class="math inline">\(U^j:=U^{\otimes j}\)</span> for integers <span class="math inline">\(j\ge1\)</span>. For the <em>direct sum</em> <span class="math inline">\(U\oplus_S V\)</span>, pad to a nonempty <span class="math inline">\(S\subseteq B\)</span> containing <span class="math inline">\(F\)</span> and add the images under the tensor products of the block inclusions (Definitions <a href="20261215T015000--tensors-over-a-set__workbook.html#def:tensor-product" data-reference-type="ref" data-reference="ts-def:tensor-product">2.1.3</a> and <a href="20261215T015000--tensors-over-a-set__workbook.html#def:directsum" data-reference-type="ref" data-reference="ts-def:directsum">2.1.6</a>). For nonempty <span class="math inline">\(A\subseteq B\)</span> and integers <span class="math inline">\(r\ge1\)</span> the <em>shared label</em> on <span class="math inline">\(A\)</span> is <span class="math inline">\(\mathrm{GHZ}_A(r):=\sum_{i=1}^r\bigotimes_{x\in A} e_i\)</span> in the standard bases of the spaces <span class="math inline">\(k^r\)</span> at <span class="math inline">\(x\in A\)</span>. It is binary for <span class="math inline">\(r=2\)</span>. For integers <span class="math inline">\(C\ge1\)</span> write <span id="eq:copies" class="math display">\[\begin{equation}
+\label{eq:copies}\tag{65.1.1}
+  C U:=\mathrm{GHZ}_B(C)\otimes U .
+\end{equation}\]</span> The local maps <span class="math inline">\(e_i\otimes v\mapsto v\)</span> into block <span class="math inline">\(i\)</span> take it to the direct sum on <span class="math inline">\(B\)</span> of <span class="math inline">\(C\)</span> copies of <span class="math inline">\(U\)</span>.</p>
+<p>Recall Definition <a href="20261220T030000--copying-a-common-label__workbook.html#def:spectrum" data-reference-type="ref" data-reference="cl-def:spectrum">57.2.1</a> <span class="citation" data-cites="Euclidean">[<a href="#ref-Euclidean">Euclidean</a>, §2.1]</span>. A <em>spectral point</em> on <span class="math inline">\(B\)</span> over <span class="math inline">\(k\)</span> is a function <span class="math inline">\(\chi\)</span> from <span class="math inline">\(B\)</span>-tensors to <span class="math inline">\(\mathbb{R}_{\ge0}\)</span> satisfying, for all <span class="math inline">\(U,V\)</span>, <span class="math display">\[\begin{gathered}
+    \chi(0)=0,\quad\chi(1)=1,\quad V\le U\ \Longrightarrow\ \chi(V)\le\chi(U),\\
+    \chi(U\otimes V)=\chi(U)\chi(V),\qquad
+    \chi(U\oplus_B V)=\chi(U)+\chi(V).
+  \end{gathered}\]</span> The <em>spectrum</em> <span class="math inline">\(\Omega:=X_B(k)\)</span> is the set of these points with the topology of pointwise convergence, one coordinate per array in <span class="math inline">\(\bigotimes_{x\in B}k^{n_x}\)</span> for all integers <span class="math inline">\(n_x\ge1\)</span>, after padding to <span class="math inline">\(B\)</span> and choosing bases. For <span class="math inline">\(\varnothing\ne A\subsetneq B\)</span>, write <span class="math inline">\(M_A(X)\)</span> for the matrix of the padded array with row indices on <span class="math inline">\(A\)</span> and column indices on <span class="math inline">\(B\setminus A\)</span>. By Problems <a href="20261220T030000--copying-a-common-label__workbook.html#pr:rank" data-reference-type="ref" data-reference="cl-pr:rank">57.2.1</a>–<a href="20261220T030000--copying-a-common-label__workbook.html#pr:compact" data-reference-type="ref" data-reference="cl-pr:compact">57.2.3</a>, <span class="math display">\[\chi_A:=\bigl(X\mapsto\operatorname{rank}_k M_A(X)\bigr)\in\Omega,\quad
+  \Omega\ \text{is compact},\quad
+  \chi(X)\ge1\quad(X\ne0,\ \chi\in\Omega).\]</span> Thus <span class="math inline">\(\Omega\)</span> is nonempty, and it is Hausdorff as a subspace of a product of real lines. Isomorphic tensors give the same values by mutual restriction. For <span class="math inline">\(X\ne0\)</span> write <span class="math inline">\(f_X(\chi):=\log\chi(X)\)</span>, continuous and nonnegative on <span class="math inline">\(\Omega\)</span>.</p>
+<div id="def:bounds" class="definition" data-tex-kind="definition" data-tex-number="65.1.1"><a class="stable-tag" href="tag/E3YA.html" title="Stable tag: cite as Tag E3YA">Tag E3YA</a>
+<p><strong>Definition 65.1.1</strong>. A <em>prescription</em> consists of a nonzero <span class="math inline">\(B\)</span>-tensor <span class="math inline">\(X\)</span>, a real <span class="math inline">\(b\)</span> and a direction, <em>upper</em>, <em>lower</em> or <em>exact</em>. For a finite nonnegative Borel measure <span class="math inline">\(\nu\)</span> on <span class="math inline">\(\Omega\)</span> write <span class="math inline">\(I_{\nu}(X):=\int_{\Omega} f_X\,d\nu\)</span>. The measure <em>meets</em> the prescription if <span class="math inline">\(I_{\nu}(X)\le b\)</span>, <span class="math inline">\(I_{\nu}(X)\ge b\)</span> or <span class="math inline">\(I_{\nu}(X)=b\)</span>, respectively. Split each exact prescription into one upper and one lower prescription. An <em>upper product</em> <span class="math inline">\((U,u)\)</span> is obtained by multiplying the tensors and adding the bounds in a finite list of upper prescriptions, allowing repetitions. Likewise define a <em>lower product</em> <span class="math inline">\((V,v)\)</span>. The empty list gives <span class="math inline">\((1,0)\)</span>.</p>
+</div>
+<div id="eg:three" class="example" data-tex-kind="example" data-tex-number="65.1.1">
+<p><strong>Example 65.1.1</strong>. Take <span class="math inline">\(B:=\{1,2,3\}\)</span>. For <span class="math inline">\(i=1,2\)</span> write <span class="math inline">\(\chi_i:=\chi_{\{i\}}\)</span>. Write <span class="math inline">\(X_i\)</span> for the identity matrix of size two at <span class="math inline">\(i,3\)</span>, padded at the remaining point. Its matrix rank is two if the partition separates <span class="math inline">\(i\)</span> from <span class="math inline">\(3\)</span> and one otherwise. Thus <span class="math display">\[\begin{array}{c|cc}
+      &amp;X_1&amp;X_2\\ \hline
+      \chi_1&amp;2&amp;1\\
+      \chi_2&amp;1&amp;2
+    \end{array}
+    \qquad
+    I_{\nu}(X_1)=I_{\nu}(X_2)=\tfrac{1}{2}\log 2\]</span> for the probability <span class="math inline">\(\nu\)</span> assigning mass <span class="math inline">\(1/2\)</span> to each point <span class="math inline">\(\chi_i\)</span>. With these exact prescriptions an upper product is <span class="math inline">\((X_1^2\otimes X_2,\tfrac{3}{2}\log 2)\)</span>.</p>
+</div>
+<p>From now on all lists, upper products and lower products are formed from the entries of one family of prescriptions, with repetitions allowed. Suppose a finite list of upper entries <span class="math inline">\((A_i,a_i)\)</span>, <span class="math inline">\(1\le i\le r\)</span>, satisfies <span id="eq:positive" class="math display">\[\begin{equation}
+\label{eq:positive}\tag{65.1.2}
+  g(\chi):=\sum_{i=1}^r f_{A_i}(\chi)&gt;0\qquad(\chi\in\Omega).
+\end{equation}\]</span> We prove sufficiency in <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Lemma 16.3, p. 101]</span> and show that the <em>product test</em> is necessary. It requires that for every upper product <span class="math inline">\((U,u)\)</span> and lower product <span class="math inline">\((V,v)\)</span>, <span id="eq:test" class="math display">\[\begin{equation}
+\label{eq:test}\tag{65.1.3}
+  \bigl(\exists\,C\in\mathbb{Z}_{\ge1}\quad
+  \forall\,j\in\mathbb{Z}_{\ge1}\quad V^j\le\mathrm{GHZ}_B(C)\otimes U^j\bigr)
+  \quad\Longrightarrow\quad v\le u .
+\end{equation}\]</span></p>
+<div id="pr:necessary" class="problem" data-tex-kind="problem" data-tex-number="65.1.1" data-progress-ids="[&quot;E3YB&quot;,&quot;20261221T020000--prescribing-upper-and-lower-bounds__workbook.tex#pr:necessary&quot;]"><a class="stable-tag" href="tag/E3YB.html" title="Stable tag: cite as Tag E3YB">Tag E3YB</a>
+<p><strong>Problem 65.1.1</strong>. Suppose <span class="math inline">\(\nu\)</span> meets all the prescriptions. For products as in <a href="#eq:test" data-reference-type="eqref" data-reference="eq:test">(65.1.3)</a> and an integer <span class="math inline">\(C\ge1\)</span> giving the indicated restrictions, show that <span class="math inline">\(jv\le ju+\nu(\Omega)\log C\)</span> for every <span class="math inline">\(j\ge1\)</span>. Deduce <a href="#eq:test" data-reference-type="eqref" data-reference="eq:test">(65.1.3)</a> without using <a href="#eq:positive" data-reference-type="eqref" data-reference="eq:positive">(65.1.2)</a>.</p>
+</div>
+<h1 id="sec:compact">§65.2. Reduction to finitely many bounds <a class="stable-tag" href="tag/E3YC.html" title="Stable tag: cite as Tag E3YC">Tag E3YC</a></h1>
+<p>For sufficiency we will separate the bounds from a closed convex cone in finite dimensions. Why do finite lists containing that of <a href="#eq:positive" data-reference-type="eqref" data-reference="eq:positive">(65.1.2)</a> suffice?</p>
+<div id="pr:mass" class="problem" data-tex-kind="problem" data-tex-number="65.2.1" data-progress-ids="[&quot;E3YD&quot;,&quot;20261221T020000--prescribing-upper-and-lower-bounds__workbook.tex#pr:mass&quot;]"><a class="stable-tag" href="tag/E3YD.html" title="Stable tag: cite as Tag E3YD">Tag E3YD</a>
+<p><strong>Problem 65.2.1</strong>. Show that <span class="math inline">\(\eta:=\min_{\Omega}g&gt;0\)</span> and that <span class="math inline">\(\eta\,\nu(\Omega)\le\sum_{i=1}^r a_i\)</span> if <span class="math inline">\(\nu\)</span> meets the upper bounds in <a href="#eq:positive" data-reference-type="eqref" data-reference="eq:positive">(65.1.2)</a>.</p>
+</div>
+<p>For nonempty <span class="math inline">\(A\subseteq B\)</span> the local maps <span class="math inline">\(k\oplus k\to k^2\)</span> taking the two units to <span class="math inline">\(e_1,e_2\)</span> give <span class="math inline">\(1\oplus_A1\cong\mathrm{GHZ}_A(2)\)</span> (Definition <a href="20261215T015000--tensors-over-a-set__workbook.html#def:directsum" data-reference-type="ref" data-reference="ts-def:directsum">2.1.6</a>).</p>
+<div id="pr:wire" class="problem" data-tex-kind="problem" data-tex-number="65.2.2" data-progress-ids="[&quot;E3YE&quot;,&quot;20261221T020000--prescribing-upper-and-lower-bounds__workbook.tex#pr:wire&quot;]"><a class="stable-tag" href="tag/E3YE.html" title="Stable tag: cite as Tag E3YE">Tag E3YE</a>
+<p><strong>Problem 65.2.2</strong>. In Example <a href="#eg:three" data-reference-type="ref" data-reference="eg:three">65.1.1</a> take the two upper prescriptions. Show that <span class="math inline">\(\mathrm{GHZ}_B(2)\le X_1\otimes X_2\)</span>. Deduce <span class="math inline">\(\eta=\log 2\)</span> and <span class="math inline">\(\nu(\Omega)\le1\)</span> for any measure meeting both bounds.</p>
+</div>
+<p>Compactness of the tuples of integrals will give one measure for the whole family by the finite intersection property. Write <span class="math inline">\(C(Y)\)</span> for the real continuous functions on a compact Hausdorff space <span class="math inline">\(Y\)</span>, with <span class="math inline">\(\|h\|_{\infty}:=\max_Y|h|\)</span> for <span class="math inline">\(Y\ne\varnothing\)</span>.</p>
+<div id="fact:compact" class="fact" data-tex-kind="fact" data-tex-number="65.2.1">
+<p><strong>Fact 65.2.1</strong>. <em></em></p>
+<ol>
+<li><p><em>(i) Any product of compact real intervals is compact in the product topology (Tychonoff, Fact <a href="20261220T030000--copying-a-common-label__workbook.html#fact:product" data-reference-type="ref" data-reference="cl-fact:product">57.2.1</a>, <span class="citation" data-cites="Mu">[<a href="#ref-Mu">Mu</a>, Theorem 37.3]</span>).</em></p></li>
+<li><p><em>(ii) For compact Hausdorff <span class="math inline">\(Y\)</span>, every real linear <span class="math inline">\(L\colon C(Y)\to\mathbb{R}\)</span> with <span class="math inline">\(L(h)\ge0\)</span> for <span class="math inline">\(h\ge0\)</span> has the form <span class="math inline">\(L(h)=\int_Y h\,d\nu\)</span> for all <span class="math inline">\(h\in C(Y)\)</span> with a finite nonnegative Borel measure <span class="math inline">\(\nu\)</span>. Apply Riesz representation (Fact <a href="20261218T070000--translating-the-list-and-pricing-one-row__workbook.html#fact:riesz" data-reference-type="ref" data-reference="b7-fact:riesz">32.5.2</a>, <span class="citation" data-cites="RCA">[<a href="#ref-RCA">RCA</a>, Theorem 2.14]</span>) to <span class="math inline">\(h+it\mapsto L(h)+iL(t)\)</span>, <span class="math inline">\(h,t\in C(Y)\)</span>, and restrict the measure to the Borel sets.</em></p></li>
+</ol>
+</div>
+<div id="pr:compact" class="problem" data-tex-kind="problem" data-tex-number="65.2.3" data-progress-ids="[&quot;E3YF&quot;,&quot;20261221T020000--prescribing-upper-and-lower-bounds__workbook.tex#pr:compact&quot;]"><a class="stable-tag" href="tag/E3YF.html" title="Stable tag: cite as Tag E3YF">Tag E3YF</a>
+<p><strong>Problem 65.2.3</strong>. Let <span class="math inline">\(M\ge0\)</span>. As <span class="math inline">\(\nu\)</span> ranges over finite nonnegative Borel measures on <span class="math inline">\(\Omega\)</span> of mass at most <span class="math inline">\(M\)</span>, show that the tuples <span class="math display">\[\left(\int_{\Omega} h\,d\nu\right)_{h\in C(\Omega)}
+    \in\prod_{h\in C(\Omega)}[-M\|h\|_{\infty},M\|h\|_{\infty}]\]</span> form a closed, hence compact, set.</p>
+</div>
+<div id="pr:finite" class="problem" data-tex-kind="problem" data-tex-number="65.2.4" data-progress-ids="[&quot;E3YG&quot;,&quot;20261221T020000--prescribing-upper-and-lower-bounds__workbook.tex#pr:finite&quot;]"><a class="stable-tag" href="tag/E3YG.html" title="Stable tag: cite as Tag E3YG">Tag E3YG</a>
+<p><strong>Problem 65.2.4</strong>. Suppose every finite list containing the list in <a href="#eq:positive" data-reference-type="eqref" data-reference="eq:positive">(65.1.2)</a> admits a measure meeting its bounds. Prove that one measure meets all the prescriptions, even for an arbitrary set of prescriptions.</p>
+</div>
+<h1 id="sec:separate">§65.3. Separation and strict comparison <a class="stable-tag" href="tag/E3YH.html" title="Stable tag: cite as Tag E3YH">Tag E3YH</a></h1>
+<p>For sufficiency, how does a finite list containing that of <a href="#eq:positive" data-reference-type="eqref" data-reference="eq:positive">(65.1.2)</a> and admitting no measure give products violating <a href="#eq:test" data-reference-type="eqref" data-reference="eq:test">(65.1.3)</a>?</p>
+<p>Number the entries <span class="math inline">\((T_i,c_i)\)</span>, <span class="math inline">\(1\le i\le n\)</span>, of a finite list, placing the <span class="math inline">\(r\)</span> upper entries of <a href="#eq:positive" data-reference-type="eqref" data-reference="eq:positive">(65.1.2)</a> first with their multiplicities. Write <span class="math inline">\(\epsilon_i:=1\)</span> for upper bounds and <span class="math inline">\(\epsilon_i:=-1\)</span> for lower bounds. Define <span class="math inline">\(z(\chi),b\in\mathbb{R}^n\)</span> by <span class="math display">\[z_i(\chi):=\epsilon_i f_{T_i}(\chi),\qquad b_i:=\epsilon_i c_i .\]</span> Then <span class="math inline">\(\nu\)</span> meets the list if and only if <span class="math inline">\(\int_{\Omega} z\,d\nu\le b\)</span> coordinatewise.</p>
+<div id="pr:cone" class="problem" data-tex-kind="problem" data-tex-number="65.3.1" data-progress-ids="[&quot;E3YJ&quot;,&quot;20261221T020000--prescribing-upper-and-lower-bounds__workbook.tex#pr:cone&quot;]"><a class="stable-tag" href="tag/E3YJ.html" title="Stable tag: cite as Tag E3YJ">Tag E3YJ</a>
+<p><strong>Problem 65.3.1</strong>. Keeping <span class="math inline">\(T_i,\epsilon_i\)</span> unchanged, vary the real bounds <span class="math inline">\(c_i\)</span>. Show that the vectors <span class="math inline">\(b\)</span> for which a measure meets the list form the closed convex cone <span class="math display">\[\mathcal{C}:=\left\{\int_{\Omega} z\,d\nu+u:
+      \nu\ \text{a finite nonnegative Borel measure on }\Omega,\,
+      u\in\mathbb{R}_{\ge0}^n\right\}.\]</span></p>
+</div>
+<div id="pr:separate" class="problem" data-tex-kind="problem" data-tex-number="65.3.2" data-progress-ids="[&quot;E3YK&quot;,&quot;20261221T020000--prescribing-upper-and-lower-bounds__workbook.tex#pr:separate&quot;]"><a class="stable-tag" href="tag/E3YK.html" title="Stable tag: cite as Tag E3YK">Tag E3YK</a>
+<p><strong>Problem 65.3.2</strong>. Suppose <span class="math inline">\(b\notin\mathcal{C}\)</span>. Show that there is a nearest point <span class="math inline">\(y\in\mathcal{C}\)</span> to <span class="math inline">\(b\)</span> for Euclidean distance. Prove that <span class="math inline">\(d:=y-b\)</span> satisfies <span class="math inline">\(d\cdot y=0\)</span> and <span class="math display">\[d\cdot b&lt;0,\qquad d\cdot x\ge0\quad(x\in\mathcal{C}).\]</span> Deduce <span class="math inline">\(d_i\ge0\)</span> for every <span class="math inline">\(i\)</span> and <span class="math inline">\(d\cdot z(\chi)\ge0\)</span> for every <span class="math inline">\(\chi\)</span>.</p>
+</div>
+<p>For strict spectral comparison (Theorem <a href="20261220T050000--strict-spectral-comparison__workbook.html#thm:strict" data-reference-type="ref" data-reference="sc-thm:strict">59.5.1</a>) we need strict inequality at every <span class="math inline">\(\chi\)</span>. We use <a href="#eq:positive" data-reference-type="eqref" data-reference="eq:positive">(65.1.2)</a> again to obtain it while keeping the value at <span class="math inline">\(b\)</span> negative. Continue to assume <span class="math inline">\(b\notin\mathcal{C}\)</span>, with <span class="math inline">\(d\)</span> as in Problem <a href="#pr:separate" data-reference-type="ref" data-reference="pr:separate">65.3.2</a>.</p>
+<div id="pr:strict" class="problem" data-tex-kind="problem" data-tex-number="65.3.3" data-progress-ids="[&quot;E3YL&quot;,&quot;20261221T020000--prescribing-upper-and-lower-bounds__workbook.tex#pr:strict&quot;]"><a class="stable-tag" href="tag/E3YL.html" title="Stable tag: cite as Tag E3YL">Tag E3YL</a>
+<p><strong>Problem 65.3.3</strong>. Write <span class="math inline">\(h\)</span> for the vector with ones in the first <span class="math inline">\(r\)</span> positions and zeros elsewhere. For all sufficiently small <span class="math inline">\(t&gt;0\)</span>, show that <span class="math inline">\(d&#39;:=d+th\)</span> satisfies <span class="math display">\[d&#39;\cdot b&lt;0,\qquad \min_{\chi\in\Omega}d&#39;\cdot z(\chi)&gt;0 .\]</span></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:integer">Problem 65.3.4</a></div><!-- used-in:end -->
+</div>
+<div id="pr:integer" class="problem" data-tex-kind="problem" data-tex-number="65.3.4" data-progress-ids="[&quot;E3YM&quot;,&quot;20261221T020000--prescribing-upper-and-lower-bounds__workbook.tex#pr:integer&quot;]"><a class="stable-tag" href="tag/E3YM.html" title="Stable tag: cite as Tag E3YM">Tag E3YM</a>
+<p><strong>Problem 65.3.4</strong>. Prove that some <span class="math inline">\(m\in\mathbb{Z}_{\ge0}^n\)</span> satisfies both strict inequalities of Problem <a href="#pr:strict" data-reference-type="ref" data-reference="pr:strict">65.3.3</a> in place of <span class="math inline">\(d&#39;\)</span>. Using multiplicities <span class="math inline">\(m_i\)</span>, form an upper product <span class="math inline">\((U,u)\)</span> and a lower product <span class="math inline">\((V,v)\)</span> with <span class="math display">\[u&lt;v,\qquad \chi(U)&gt;\chi(V)\quad(\chi\in\Omega).\]</span></p>
+</div>
+<p>By Theorem <a href="20261220T050000--strict-spectral-comparison__workbook.html#thm:strict" data-reference-type="ref" data-reference="sc-thm:strict">59.5.1</a> <span class="citation" data-cites="Euclidean">[<a href="#ref-Euclidean">Euclidean</a>, Lemma 2.2]</span>, for nonzero <span class="math inline">\(B\)</span>-tensors <span class="math inline">\(U,V\)</span> over any field <span class="math inline">\(k\)</span>, with <span class="math inline">\(B\)</span> finite and <span class="math inline">\(\lvert B\rvert\ge2\)</span>, <span class="math display">\[\bigl(\forall\,\chi\in X_B(k),\ \chi(V)&lt;\chi(U)\bigr)
+  \ \Longrightarrow\
+  \exists\,C\in\mathbb{Z}_{\ge1}\quad
+  \forall\,j\in\mathbb{Z}_{\ge1}\quad V^j\le C U^j .\]</span></p>
+<div id="pr:sufficient" class="problem" data-tex-kind="problem" data-tex-number="65.3.5" data-progress-ids="[&quot;E3YN&quot;,&quot;20261221T020000--prescribing-upper-and-lower-bounds__workbook.tex#pr:sufficient&quot;]"><a class="stable-tag" href="tag/E3YN.html" title="Stable tag: cite as Tag E3YN">Tag E3YN</a>
+<p><strong>Problem 65.3.5</strong>. Assuming <a href="#eq:test" data-reference-type="eqref" data-reference="eq:test">(65.1.3)</a>, rule out <span class="math inline">\(b\notin\mathcal{C}\)</span> for every finite list containing that of <a href="#eq:positive" data-reference-type="eqref" data-reference="eq:positive">(65.1.2)</a>. Deduce that one measure meets all the prescriptions.</p>
+</div>
+<p>Problems <a href="#pr:necessary" data-reference-type="ref" data-reference="pr:necessary">65.1.1</a>, <a href="#pr:finite" data-reference-type="ref" data-reference="pr:finite">65.2.4</a> and <a href="#pr:sufficient" data-reference-type="ref" data-reference="pr:sufficient">65.3.5</a> give the following criterion.</p>
+<div id="thm:fit" class="theorem" data-tex-kind="theorem" data-tex-number="65.3.1"><a class="stable-tag" href="tag/E3YP.html" title="Stable tag: cite as Tag E3YP">Tag E3YP</a>
+<p><strong>Theorem 65.3.1</strong> (Simultaneous bounds). <em>Let <span class="math inline">\(k\)</span> be a field and <span class="math inline">\(B\)</span> a finite set with <span class="math inline">\(\lvert B\rvert\ge2\)</span>. Suppose an arbitrary family of prescriptions contains a finite list of upper bounds satisfying <a href="#eq:positive" data-reference-type="eqref" data-reference="eq:positive">(65.1.2)</a>. The family passes the product test <a href="#eq:test" data-reference-type="eqref" data-reference="eq:test">(65.1.3)</a> if and only if some finite nonnegative Borel measure on <span class="math inline">\(X_B(k)\)</span> meets all its prescriptions.</em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:back-two-strict">Problem 65.5.1</a>; <a href="20261219T120000--unfolding-two-pages__workbook.html">Chapter 45</a></div><!-- used-in:end -->
+</div>
+<h1 id="sec:exact">§65.4. Exact prescriptions on a subset <a class="stable-tag" href="tag/E3YQ.html" title="Stable tag: cite as Tag E3YQ">Tag E3YQ</a></h1>
+<p>Part V rescales the logarithm of one spectral point to recover the old values. When does almost every point give one factor for all nonzero old tensors?</p>
+<p>Recall Definition <a href="20261220T030000--copying-a-common-label__workbook.html#def:functional" data-reference-type="ref" data-reference="cl-def:functional">57.2.2</a>. For finite <span class="math inline">\(S\)</span> with <span class="math inline">\(\lvert S\rvert\ge2\)</span>, a point <span class="math inline">\(\psi\in X_S(k)\)</span> and a real <span class="math inline">\(a\ge0\)</span> give a <em>spectral functional</em> <span class="math inline">\(Q\)</span> of <em>scale</em> <span class="math inline">\(a\)</span> on <span class="math inline">\(S\)</span>-tensors over <span class="math inline">\(k\)</span> with values in <span class="math inline">\(\mathbb{R}\cup\{-\infty\}\)</span>. Write <span class="math display">\[Q(0):=-\infty,\qquad Q(X):=a\log\psi(X)\quad(X\ne0).\]</span> Its <em>width</em> on <span class="math inline">\(\varnothing\ne A\subseteq S\)</span> is <span class="math inline">\(Q(\mathrm{GHZ}_A(2))/\log 2\)</span>. The width on <span class="math inline">\(S\)</span> is <span class="math inline">\(a\)</span> since <span class="math inline">\(\psi(1\oplus_S1)=2\)</span> (Problem <a href="20261220T030000--copying-a-common-label__workbook.html#pr:diagonal" data-reference-type="ref" data-reference="cl-pr:diagonal">57.2.5</a>).</p>
+<p>Let <span class="math inline">\(B_0\subseteq B\)</span> have at least two points. Write <span class="math inline">\(\iota X\)</span> for a <span class="math inline">\(B_0\)</span>-tensor <span class="math inline">\(X\)</span> padded to <span class="math inline">\(B\)</span> and <span class="math inline">\(w_{\chi}:=f_{\iota\mathrm{GHZ}_{B_0}(2)}(\chi)/\log 2\)</span> for <span class="math inline">\(\chi\in\Omega\)</span>. By Theorem <a href="20261220T040000--changing-the-field__workbook.html#thm:subset" data-reference-type="ref" data-reference="cf-thm:subset">58.3.1</a> <span class="citation" data-cites="Euclidean">[<a href="#ref-Euclidean">Euclidean</a>, §2.2]</span>, if <span class="math inline">\(w_{\chi}&gt;0\)</span>, then <span class="math inline">\(\psi_{\chi}(X):=\chi(\iota X)^{1/w_{\chi}}\)</span> on all <span class="math inline">\(B_0\)</span>-tensors defines a point of <span class="math inline">\(X_{B_0}(k)\)</span>. For every <span class="math inline">\(\chi\in\Omega\)</span> and every nonzero <span class="math inline">\(B_0\)</span>-tensor <span class="math inline">\(X\)</span>, <span class="math display">\[f_{\iota X}(\chi)=
+  \begin{cases}
+    w_{\chi}\log\psi_{\chi}(X),&amp; w_{\chi}&gt;0,\\
+    0,&amp; w_{\chi}=0 .
+  \end{cases}\]</span></p>
+<div id="eg:zero" class="example" data-tex-kind="example" data-tex-number="65.4.1">
+<p><strong>Example 65.4.1</strong>. Take <span class="math inline">\(\nu\)</span> from Example <a href="#eg:three" data-reference-type="ref" data-reference="eg:three">65.1.1</a> and <span class="math inline">\(B_0:=\{1,3\}\)</span>. Then <span class="math inline">\(w_{\chi_1}=1\)</span> and <span class="math inline">\(w_{\chi_2}=0\)</span>. Thus <span class="math inline">\(I_{\nu}(\iota X)\)</span> is half the logarithm of the matrix rank of <span class="math inline">\(X\)</span> after padding to <span class="math inline">\(B_0\)</span>, for every nonzero <span class="math inline">\(B_0\)</span>-tensor <span class="math inline">\(X\)</span>.</p>
+</div>
+<p>Let <span class="math inline">\(\nu\)</span> be any finite nonnegative Borel measure on <span class="math inline">\(\Omega\)</span>. Let <span class="math inline">\(J_0\)</span> be a spectral functional of scale <span class="math inline">\(w_0&gt;0\)</span> on <span class="math inline">\(B_0\)</span> over <span class="math inline">\(k\)</span>, and assume <span id="eq:old" class="math display">\[\begin{equation}
+\label{eq:old}\tag{65.4.1}
+  I_{\nu}(\iota X)=J_0(X)\qquad
+  \text{for every nonzero \(B_0\)-tensor \(X\)}.
+\end{equation}\]</span> If <span class="math inline">\(f_{\iota X}(\chi)\)</span> is proportional to <span class="math inline">\(J_0(X)\)</span> for all nonzero <span class="math inline">\(B_0\)</span>-tensors <span class="math inline">\(X\)</span>, the binary shared label determines the factor <span class="math inline">\(\lambda_{\chi}:=w_{\chi}/w_0\)</span>. When adding <span class="math inline">\(o\)</span>, Part V selects such a <span class="math inline">\(\chi\)</span> with <span class="math inline">\(\lambda_{\chi}&gt;0\)</span> so that <span class="math inline">\(T\mapsto\log\chi(T)/\lambda_{\chi}\)</span> on nonzero <span class="math inline">\(B\)</span>-tensors also meets the two extra upper bounds <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, §16.2, proof of Claim 16.5]</span>.</p>
+<div id="pr:weight" class="problem" data-tex-kind="problem" data-tex-number="65.4.1" data-progress-ids="[&quot;E3YR&quot;,&quot;20261221T020000--prescribing-upper-and-lower-bounds__workbook.tex#pr:weight&quot;]"><a class="stable-tag" href="tag/E3YR.html" title="Stable tag: cite as Tag E3YR">Tag E3YR</a>
+<p><strong>Problem 65.4.1</strong>. Prove <span class="math inline">\(\int_{\Omega}\lambda_{\chi}\,d\nu(\chi)=1\)</span> and <span class="math inline">\(f_{\iota X}(\chi)=\lambda_{\chi}J_0(X)\)</span> for all nonzero <span class="math inline">\(X\)</span> on <span class="math inline">\(B_0\)</span> wherever <span class="math inline">\(\lambda_{\chi}=0\)</span>.</p>
+</div>
+<p>On <span class="math inline">\(\Omega_+:=\{\chi\in\Omega:w_{\chi}&gt;0\}\)</span> define the probability <span class="math inline">\(\mu(E):=\int_E\lambda_{\chi}\,d\nu(\chi)\)</span> for Borel <span class="math inline">\(E\subseteq\Omega_+\)</span> (Problem <a href="#pr:weight" data-reference-type="ref" data-reference="pr:weight">65.4.1</a>). For every nonzero <span class="math inline">\(B_0\)</span>-tensor <span class="math inline">\(T\)</span> write <span class="math inline">\(Y_T(\chi):=f_{\iota T}(\chi)/w_{\chi}\)</span> on <span class="math inline">\(\Omega_+\)</span> and <span class="math inline">\(c_T:=J_0(T)/w_0\)</span>. In the next three problems fix a nonzero <span class="math inline">\(B_0\)</span>-tensor <span class="math inline">\(X\)</span>.</p>
+<div id="pr:mean" class="problem" data-tex-kind="problem" data-tex-number="65.4.2" data-progress-ids="[&quot;E3YS&quot;,&quot;20261221T020000--prescribing-upper-and-lower-bounds__workbook.tex#pr:mean&quot;]"><a class="stable-tag" href="tag/E3YS.html" title="Stable tag: cite as Tag E3YS">Tag E3YS</a>
+<p><strong>Problem 65.4.2</strong>. Show that <span class="math inline">\(\int_{\Omega_+}Y_X\,d\mu=c_X\)</span>.</p>
+</div>
+<p>To prove that <span class="math inline">\(Y_X\)</span> is constant almost surely, we need a second identity for it. We take a direct sum with the unit on <span class="math inline">\(B_0\)</span> so that <a href="#eq:old" data-reference-type="eqref" data-reference="eq:old">(65.4.1)</a> still applies.</p>
+<div id="pr:transform" class="problem" data-tex-kind="problem" data-tex-number="65.4.3" data-progress-ids="[&quot;E3YT&quot;,&quot;20261221T020000--prescribing-upper-and-lower-bounds__workbook.tex#pr:transform&quot;]"><a class="stable-tag" href="tag/E3YT.html" title="Stable tag: cite as Tag E3YT">Tag E3YT</a>
+<p><strong>Problem 65.4.3</strong>. Write <span class="math inline">\(\phi(t):=\log(1+e^t)\)</span> for <span class="math inline">\(t\in\mathbb{R}\)</span>. For <span class="math inline">\(Z:=X\oplus_{B_0}1\)</span> show that <span class="math inline">\(Y_Z=\phi(Y_X)\)</span> on <span class="math inline">\(\Omega_+\)</span> and <span class="math inline">\(c_Z=\phi(c_X)\)</span>. Deduce <span class="math inline">\(\int_{\Omega_+}\phi(Y_X)\,d\mu=\phi(c_X)\)</span>.</p>
+</div>
+<div id="pr:tangent" class="problem" data-tex-kind="problem" data-tex-number="65.4.4" data-progress-ids="[&quot;E3YU&quot;,&quot;20261221T020000--prescribing-upper-and-lower-bounds__workbook.tex#pr:tangent&quot;]"><a class="stable-tag" href="tag/E3YU.html" title="Stable tag: cite as Tag E3YU">Tag E3YU</a>
+<p><strong>Problem 65.4.4</strong>. Prove <span class="math inline">\(\phi(t)&gt;\phi(c)+\phi&#39;(c)(t-c)\)</span> for distinct real <span class="math inline">\(t,c\)</span>. Deduce <span class="math inline">\(Y_X=c_X\)</span> almost everywhere for <span class="math inline">\(\mu\)</span>, and then <span class="math inline">\(f_{\iota X}(\chi)=\lambda_{\chi}J_0(X)\)</span> almost everywhere for <span class="math inline">\(\nu\)</span> on <span class="math inline">\(\Omega\)</span>.</p>
+</div>
+<div id="pr:all" class="problem" data-tex-kind="problem" data-tex-number="65.4.5" data-progress-ids="[&quot;E3YV&quot;,&quot;20261221T020000--prescribing-upper-and-lower-bounds__workbook.tex#pr:all&quot;]"><a class="stable-tag" href="tag/E3YV.html" title="Stable tag: cite as Tag E3YV">Tag E3YV</a>
+<p><strong>Problem 65.4.5</strong>. Suppose <span class="math inline">\(k\)</span> is countable. Show that the nonzero <span class="math inline">\(B_0\)</span>-tensors have only countably many isomorphism classes and that <span class="math inline">\(f_{\iota X}\)</span> depends only on the class of <span class="math inline">\(X\)</span>. Deduce that there is a set of full <span class="math inline">\(\nu\)</span>-measure on which <span class="math inline">\(f_{\iota X}(\chi)=\lambda_{\chi}J_0(X)\)</span> for all such <span class="math inline">\(X\)</span>.</p>
+</div>
+<p>Problems <a href="#pr:weight" data-reference-type="ref" data-reference="pr:weight">65.4.1</a>–<a href="#pr:all" data-reference-type="ref" data-reference="pr:all">65.4.5</a> extend the argument for <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Equation (16.2), p. 101]</span> from finite to countable fields.</p>
+<div id="thm:proportional" class="theorem" data-tex-kind="theorem" data-tex-number="65.4.1"><a class="stable-tag" href="tag/E3YW.html" title="Stable tag: cite as Tag E3YW">Tag E3YW</a>
+<p><strong>Theorem 65.4.1</strong> (Proportionality). <em>Let <span class="math inline">\(k\)</span> be a countable field, <span class="math inline">\(B\)</span> finite, <span class="math inline">\(B_0\subseteq B\)</span> with <span class="math inline">\(\lvert B_0\rvert\ge2\)</span>, and <span class="math inline">\(\nu\)</span> a finite nonnegative Borel measure on <span class="math inline">\(X_B(k)\)</span>. Suppose <a href="#eq:old" data-reference-type="eqref" data-reference="eq:old">(65.4.1)</a> holds for a spectral functional <span class="math inline">\(J_0\)</span> of scale <span class="math inline">\(w_0&gt;0\)</span> on <span class="math inline">\(B_0\)</span>. Then <span class="math display">\[\lambda_{\chi}:=\frac{\log\chi(\iota\mathrm{GHZ}_{B_0}(2))}{w_0\log 2},
+    \qquad \int\lambda_{\chi}\,d\nu(\chi)=1 ,\]</span> and for <span class="math inline">\(\nu\)</span>-almost every <span class="math inline">\(\chi\)</span>, simultaneously for all nonzero <span class="math inline">\(B_0\)</span>-tensors <span class="math inline">\(X\)</span>, <span class="math display">\[\log\chi(\iota X)=\lambda_{\chi}J_0(X).\]</span></em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:overlap">Problem 65.4.6</a>, <a href="#pr:back-two-strict">Problem 65.5.1</a>; <a href="20261219T120000--unfolding-two-pages__workbook.html">Chapter 45</a></div><!-- used-in:end -->
+</div>
+<p>When Part V joins two sets along a common subset <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Lemma 16.8, p. 105]</span>, it needs one factor for both sets.</p>
+<div id="pr:overlap" class="problem" data-tex-kind="problem" data-tex-number="65.4.6" data-progress-ids="[&quot;E3YX&quot;,&quot;20261221T020000--prescribing-upper-and-lower-bounds__workbook.tex#pr:overlap&quot;]"><a class="stable-tag" href="tag/E3YX.html" title="Stable tag: cite as Tag E3YX">Tag E3YX</a>
+<p><strong>Problem 65.4.6</strong>. Assume the hypotheses of Theorem <a href="#thm:proportional" data-reference-type="ref" data-reference="thm:proportional">65.4.1</a> for <span class="math inline">\(B_i,J_i\)</span> in place of <span class="math inline">\(B_0,J_0\)</span>, <span class="math inline">\(i=1,2\)</span>, with the same <span class="math inline">\(\nu\)</span>. Write <span class="math inline">\(\lambda_{i,\chi}\)</span> for the factors and suppose <span class="math inline">\(A:=B_1\cap B_2\ne\varnothing\)</span>. With <span class="math inline">\(\iota_i\)</span> denoting padding from <span class="math inline">\(A\)</span> to <span class="math inline">\(B_i\)</span>, assume <span class="math inline">\(J_1(\iota_1\mathrm{GHZ}_A(2))=J_2(\iota_2\mathrm{GHZ}_A(2))&gt;0\)</span>. Prove <span class="math inline">\(\lambda_{1,\chi}=\lambda_{2,\chi}\)</span> <span class="math inline">\(\nu\)</span>-almost everywhere.</p>
+<!-- used-in:start --><div class="used-in">Used in: Chapter 45: <a href="20261219T120000--unfolding-two-pages__workbook.html#pr:common">Problem 45.2.3</a></div><!-- used-in:end -->
+</div>
+<div class="leanremark">
+<p><em>In the Lean formalization 1</em>. In <span class="citation" data-cites="OL">[<a href="#ref-OL">OL</a>]</span>, <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Reflection/Mirror/FitTheorem.lean#L306"><code>fit_prices</code></a> is a separate selection theorem over any field other than a number field, on an arbitrary set of sites. The systems <span class="math inline">\(L,U\)</span> of lower and upper bounds on nonzero tensor objects each contain <span class="math inline">\((1,0)\)</span>, are closed under products with addition of bounds and satisfy <span class="math inline">\(L(X,r),\,U(Y,u),\,X\le Y\Rightarrow r\le u\)</span>. Take <span class="math inline">\(L(A,R)\)</span> with <span class="math inline">\(R&gt;0\)</span> and <span class="math inline">\(U(T,M)\)</span>. Suppose there is a site <span class="math inline">\(o\)</span> such that for every <span class="math inline">\(x\)</span>, including <span class="math inline">\(o\)</span>, the binary identity with legs at <span class="math inline">\(x,o\)</span> represents <span class="math inline">\(T\)</span>, or both sites lie in the image of one map from a nonempty set with a prescribed log price. Both systems specify that price on every mapped nonzero tensor, and some tensor of price <span class="math inline">\(R\)</span> maps to <span class="math inline">\(A\)</span>. The theorem gives a real log price <span class="math inline">\(q\)</span> in bits, with <span class="math inline">\(q(0)=0\)</span>, <span class="math inline">\(q(A)=R\)</span> and <span class="math inline">\(q(T)\le M\)</span>, preserving every such mapped price. In the comparisons above, <span class="math inline">\(r=u\)</span> implies <span class="math inline">\(q(X)=q(Y)\)</span>. The applications <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Reflection/Mirror/FitAddProof.lean#L20"><code>add_point</code></a> and <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Reflection/Mirror/FitUnfoldProof.lean#L24"><code>unfold_pages</code></a> concern adding one point and joining two copies of the plane.</p>
+</div>
+<h1 id="sec:back">§65.5. Looking back <a class="stable-tag" href="tag/E3YY.html" title="Stable tag: cite as Tag E3YY">Tag E3YY</a></h1>
+<p>Recall Theorems <a href="#thm:fit" data-reference-type="ref" data-reference="thm:fit">65.3.1</a> and <a href="#thm:proportional" data-reference-type="ref" data-reference="thm:proportional">65.4.1</a> on simultaneous bounds and proportionality. Attempt these problems without consulting the chapter.</p>
+<div id="pr:back-two-strict" class="problem" data-tex-kind="problem" data-tex-number="65.5.1" data-progress-ids="[&quot;E3YZ&quot;,&quot;20261221T020000--prescribing-upper-and-lower-bounds__workbook.tex#pr:back-two-strict&quot;]" data-progress-review=""><a class="stable-tag" href="tag/E3YZ.html" title="Stable tag: cite as Tag E3YZ">Tag E3YZ</a>
+<p><strong>Problem 65.5.1</strong>. <em>Reconstruct.</em> For finitely many prescriptions in Theorem <a href="#thm:fit" data-reference-type="ref" data-reference="thm:fit">65.3.1</a>, suppose the signed bound vector lies outside the closed cone of attainable vectors. Outline how to contradict the product condition using strict spectral comparison (Theorem <a href="20261220T050000--strict-spectral-comparison__workbook.html#thm:strict" data-reference-type="ref" data-reference="sc-thm:strict">59.5.1</a>). Where is strictness needed for the bounds, and where for the spectral values? Which strict inequality forces proportionality in Theorem <a href="#thm:proportional" data-reference-type="ref" data-reference="thm:proportional">65.4.1</a>?</p>
+</div>
+<div id="pr:back-two-wires" class="problem" data-tex-kind="problem" data-tex-number="65.5.2" data-progress-ids="[&quot;E3Z2&quot;,&quot;20261221T020000--prescribing-upper-and-lower-bounds__workbook.tex#pr:back-two-wires&quot;]" data-progress-review=""><a class="stable-tag" href="tag/E3Z2.html" title="Stable tag: cite as Tag E3Z2">Tag E3Z2</a>
+<p><strong>Problem 65.5.2</strong>. <em>Why this way?</em> You may look up Example <a href="#eg:three" data-reference-type="ref" data-reference="eg:three">65.1.1</a>. Take its probability and two ranks, with <span class="math inline">\(B_0:=\{1,2\}\)</span>. Show that both ranks give the same values on every <span class="math inline">\(B_0\)</span>-tensor padded to <span class="math inline">\(B\)</span>, yet neither unit point mass meets both upper bounds on <span class="math inline">\(X_1,X_2\)</span>. Why is every single upper bound met by this probability also met by at least one of the two point masses?</p>
+</div>
+<h1 class="unnumbered" id="hints" data-workbook-navigation>Hints</h1>
+<h2 class="unnumbered" id="sectest">§<a href="#sec:test" data-reference-type="ref" data-reference="sec:test">65.1</a></h2>
+<dl>
+<dt><a href="#pr:necessary" data-reference-type="ref" data-reference="pr:necessary">65.1.1</a></dt>
+<dd>
+<p>Multiplicativity and additivity on <span class="math inline">\(B\)</span>.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="seccompact">§<a href="#sec:compact" data-reference-type="ref" data-reference="sec:compact">65.2</a></h2>
+<dl>
+<dt><a href="#pr:wire" data-reference-type="ref" data-reference="pr:wire">65.2.2</a></dt>
+<dd>
+<p>At <span class="math inline">\(3\)</span> keep only equal indices.</p>
+</dd>
+<dt><a href="#pr:compact" data-reference-type="ref" data-reference="pr:compact">65.2.3</a></dt>
+<dd>
+<p>Linearity, positivity and the bound at <span class="math inline">\(1\)</span> as closed conditions. Riesz representation.</p>
+</dd>
+<dt><a href="#pr:finite" data-reference-type="ref" data-reference="pr:finite">65.2.4</a></dt>
+<dd>
+<p>The finite intersection property.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secseparate">§<a href="#sec:separate" data-reference-type="ref" data-reference="sec:separate">65.3</a></h2>
+<dl>
+<dt><a href="#pr:cone" data-reference-type="ref" data-reference="pr:cone">65.3.1</a></dt>
+<dd>
+<p>Bound masses by the first <span class="math inline">\(r\)</span> coordinates. Use <span class="math inline">\(p\mapsto(p_{z_1},\ldots,p_{z_n})\)</span> on integral tuples and sequential compactness in <span class="math inline">\(\mathbb{R}^n\)</span>.</p>
+</dd>
+<dt><a href="#pr:separate" data-reference-type="ref" data-reference="pr:separate">65.3.2</a></dt>
+<dd>
+<p>Differentiate squared distance along a segment.</p>
+</dd>
+<dt><a href="#pr:integer" data-reference-type="ref" data-reference="pr:integer">65.3.4</a></dt>
+<dd>
+<p>Uniform boundedness of the coordinates on <span class="math inline">\(\Omega\)</span>.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secexact">§<a href="#sec:exact" data-reference-type="ref" data-reference="sec:exact">65.4</a></h2>
+<dl>
+<dt><a href="#pr:transform" data-reference-type="ref" data-reference="pr:transform">65.4.3</a></dt>
+<dd>
+<p>Additivity of a spectral point on <span class="math inline">\(B_0\)</span>.</p>
+</dd>
+<dt><a href="#pr:tangent" data-reference-type="ref" data-reference="pr:tangent">65.4.4</a></dt>
+<dd>
+<p>Integrate the difference from the tangent line.</p>
+</dd>
+<dt><a href="#pr:overlap" data-reference-type="ref" data-reference="pr:overlap">65.4.6</a></dt>
+<dd>
+<p>The binary shared label on the intersection.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secback">§<a href="#sec:back" data-reference-type="ref" data-reference="sec:back">65.5</a></h2>
+<dl>
+<dt><a href="#pr:back-two-strict" data-reference-type="ref" data-reference="pr:back-two-strict">65.5.1</a></dt>
+<dd>
+<p>Separate, perturb and clear denominators. For proportionality compare a function with its tangent.</p>
+</dd>
+<dt><a href="#pr:back-two-wires" data-reference-type="ref" data-reference="pr:back-two-wires">65.5.2</a></dt>
+<dd>
+<p>The two matrix flattenings on the old set, then minimum versus mean.</p>
+</dd>
+</dl>
+<h1 class="unnumbered" id="references" data-workbook-navigation>References</h1>
+<div class="thebibliography">
+<div class="bib-entry" id="ref-ERH">
+<p><span class="bib-label">[ERH]</span> OpenAI, <em>The extended Riemann hypothesis for Dedekind zeta functions</em>, preprint, 11 December 2026, <a href="https://github.com/openai/math" class="uri">https://github.com/openai/math</a>, commit <code>0a7d702</code>.</p>
+</div>
+<div class="bib-entry" id="ref-Euclidean">
+<p><span class="bib-label">[Euclidean]</span> OpenAI, <em>Euclidean geometry in the asymptotic spectrum of tensors</em>, preprint, 24 November 2026, <a href="https://github.com/openai/math" class="uri">https://github.com/openai/math</a>, commit <code>0a7d702</code>.</p>
+</div>
+<div class="bib-entry" id="ref-Mu">
+<p><span class="bib-label">[Mu]</span> J. R. Munkres, <em>Topology</em>, 2nd ed., Prentice Hall, 2000.</p>
+</div>
+<div class="bib-entry" id="ref-OL">
+<p><span class="bib-label">[OL]</span> OpenAI, Lean formalization accompanying [ERH], <a href="https://github.com/openai/math/tree/0a7d702/lean" class="uri">https://github.com/openai/math/tree/0a7d702/lean</a>.</p>
+</div>
+<div class="bib-entry" id="ref-RCA">
+<p><span class="bib-label">[RCA]</span> W. Rudin, <em>Real and Complex Analysis</em>, third edition, McGraw–Hill, 1987.</p>
+</div>
+</div>
+<script>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+document.querySelectorAll(".proof > p:first-child > .toggle-proof").forEach(function(caption) {
+  function flip(e) {
+    if (e.target.closest("a")) return;  // a link in the caption is only a link
+    if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault();
+    const folded = caption.closest(".proof").classList.toggle("folded");
+    caption.setAttribute("aria-expanded", String(!folded));
+  }
+  caption.addEventListener("click", flip);
+  caption.addEventListener("keydown", flip);
+});
+</script>
+<script>
+const toggleAll = document.querySelector("#toggle-all-proofs");
+if (toggleAll) toggleAll.addEventListener("click", function(e) {
+  e.preventDefault();
+  const captions = document.querySelectorAll(".proof > p:first-child > .toggle-proof");
+  const fold = [...captions].some(function(c) { return !c.closest(".proof").classList.contains("folded"); });
+  captions.forEach(function(c) {
+    c.closest(".proof").classList.toggle("folded", fold);
+    c.setAttribute("aria-expanded", String(!fold));
+  });
+});
+</script>
+
+</body>
+</html>

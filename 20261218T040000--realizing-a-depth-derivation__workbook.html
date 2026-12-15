@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net 'sha256-3skhaJz2nqgbShWRwsWS+ltl9pDpI350gpNfjknxuuI=' 'sha256-gQ3dwY3Sva6mUAsb8wGs8YnWmjfZRFnhJGWbdB3dg+M=' 'sha256-kP9DDJY0YzN2VDZMxY/2eXFMzPAiy/STzAKQZ7MwIgI=' 'sha256-yhODNFWK18ggFziAlmrensLYVbZESSyhvlgDEa7jcd4='; connect-src 'self' https://api.anthropic.com https://api.openai.com; style-src 'self' 'unsafe-inline'; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src https://giscus.app">
+<meta name="color-scheme" content="light dark">
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Realizing a depth derivation</title>
+  <link rel="stylesheet" href="tex.css">
+<style>
+      .my-links-container {
+        position: absolute;
+        top: 0;
+        right: 0;
+        padding-right: 20px;
+        padding-top: 10px;
+      }
+      .my-link {
+        margin-left: 10px;
+      }
+      .my-links-container-2 { /* new CSS class for the second row */
+        position: absolute;
+        top: 40px; /* adjust this value based on the height of your links */
+        right: 0;
+        padding-right: 20px;
+      }
+      .my-link-2 {
+        margin-left: 10px;
+      }
+
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <script>window.MathJax = {tex: {macros: {"leansrc":["\\href{https://github.com/openai/math/blob/0a7d702/lean/#1\\#L#2}{#3}",3],"leanfile":["\\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}",2],"F":"\\mathbb{F}","R":"\\mathbb{R}"}}};</script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml-full.js" integrity="sha384-NR8saakDju74wZ6sprPPhEoWbaP3iVtXVJH12mRSiaIgxMdi33mOQj8bnF2WxzY3" crossorigin="anonymous"></script>
+<meta name="tex-site:source" content="20261218T040000--realizing-a-depth-derivation__workbook.tex">
+<style>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+.proof .toggle-proof { cursor: pointer; }
+.proof.folded > :not(:first-child),
+.proof.folded > p:first-child > .proof-rest { display: none; }
+.proof.folded .toggle-proof::after { content: " (...)"; }
+</style>
+<script src="leanremark.js" defer></script>
+<meta name="workbook-chapter" content="29">
+<meta name="tex-site:chapter" content="29">
+<script type="application/json" id="tex-site-config">{"site":{"id":"erh-workbook","title":"ERH via exercises"},"modules":{"chapters":{"book":{"output":"erh-via-exercises.pdf","frontLinks":[],"siteUrl":"https://ultronozm.github.io/erh-workbook/","linkPrefix":" · "}},"comments":{"transport":"iframe","repo":"ultronozm/erh-workbook","repoId":"R_kgDOWSNxAA","category":"Announcements","categoryId":"DIC_kwDOWSNxAM4DNeLF","mapping":"pathname","strict":"0","reactionsEnabled":"1","emitMetadata":"0","inputPosition":"bottom","theme":"preferred_color_scheme","lang":"en"},"exercises":{"documents":["*__workbook.tex"],"environments":["problem"],"readingCards":{"exclude":["*--overview__workbook.tex"]},"hints":{"exclude":["*--overview__workbook.tex"]},"feedback":{"providers":["anthropic","openai"],"preamble":"ERH via exercises teaches OpenAI's proof of the extended Riemann hypothesis for Dedekind zeta functions. The reader is working through the exercises.","instruction":"Act as a referee for this solution, reading as a research mathematician reads a colleague's proof. Standard facts, and results that the reader cites by name or by formula, may be used without proof; do not ask for routine details that a competent reader supplies at once. First say in one line whether the argument is correct, correct with a gap, or wrong. If there is a genuine error, or a gap that is not routine to fill, identify the first one: quote the step, say what is missing, and, if it helps, give a one-line hint. Do not write out the proof or the computation. Mention minor points only if they are actual mistakes, at most two, one line each. Do not restate the solution, do not praise, do not pad; the review is at most about 120 words. If the solution is correct, say so in one line and stop. Write mathematics in standard LaTeX, expanding the sheet's own macros (for example \\mathbb{Q} for \\Q)."},"indexLinks":"chapters","reviewLabels":["pr:back-*"],"reviewName":"Looking back","shared":{"repo":"ultronozm/erh-workbook","repoId":"R_kgDOWSNxAA","category":"Solutions","categoryId":"DIC_kwDOWSNxAM4DNeca"}},"reference-previews":{"documents":["*__workbook.tex"]},"stable-tags":{"registry":"tags.tsv","firstTag":"E222","environments":["problem","theorem","proposition","lemma","definition"],"introductionFile":"tags-introduction.html.inc","listModules":["reference-previews"],"stylesheet":"site-theme.css"}}}</script>
+<link rel="stylesheet" href="tex-site/comments/comments.css">
+<script src="tex-site/comments/comments.js" defer></script>
+<link rel="stylesheet" href="tex-site/exercises/exercises.css">
+<script src="tex-site/exercises/exercises.js" defer></script>
+<link rel="stylesheet" href="tex-site/reference-previews/reference-preview.css">
+<script src="tex-site/reference-previews/reference-preview.js" defer></script>
+<link rel="stylesheet" href="tex-site/stable-tags/stable-tags.css">
+<link rel="alternate" type="text/plain" href="20261218T040000--realizing-a-depth-derivation__workbook.txt">
+<link rel="stylesheet" href="tex-site/search/backlinks.css" data-tex-site-backlinks>
+<link rel="stylesheet" href="site-theme.css">
+</head>
+<body>
+    <div class="my-links-container">
+2026-12-15 00:21:45
+      <a href="20261218T040000--realizing-a-depth-derivation__workbook.tex" class="my-link">tex</a>
+      <a href="20261218T040000--realizing-a-depth-derivation__workbook.pdf" class="my-link">pdf</a>
+      <a href="https://github.com/ultronozm/erh-workbook/commits/main/20261218T040000--realizing-a-depth-derivation__workbook.tex" class="my-link">history</a>
+
+      <a href="." class="my-link">home</a>
+    </div>
+<header id="title-block-header">
+<h1 class="title" data-workbook-navigation>Realizing a depth derivation <a class="stable-tag" href="tag/E2XD.html" title="Stable tag: cite as Tag E2XD">Tag E2XD</a></h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#sec:approx" id="toc-sec:approx">§29.1. Approximating the requests</a></li>
+<li><a href="#sec:realize" id="toc-sec:realize">§29.2. Substituting for indeterminates</a></li>
+<li><a href="#sec:finite" id="toc-sec:finite">§29.3. Finite reads in a sector</a></li>
+<li><a href="#sec:shell" id="toc-sec:shell">§29.4. Completing a shell</a></li>
+<li><a href="#sec:back" id="toc-sec:back">§29.5. Looking back</a></li>
+<li><a href="#hints" id="toc-hints">Hints</a>
+<ul>
+<li><a href="#secapprox" id="toc-secapprox">§29.1</a></li>
+<li><a href="#secrealize" id="toc-secrealize">§29.2</a></li>
+<li><a href="#secshell" id="toc-secshell">§29.4</a></li>
+<li><a href="#secback" id="toc-secback">§29.5</a></li>
+</ul></li>
+</ul>
+</nav>
+<p><span id="chap" data-label="chap"></span></p>
+<h4 id="prerequisites." data-workbook-navigation>Prerequisites.</h4>
+<p>Chapters <a href="20261215T015000--tensors-over-a-set__workbook.html#chap" data-reference-type="ref" data-reference="ts-chap">2</a>–<a href="20261215T030000--the-excess-per-output__workbook.html#chap" data-reference-type="ref" data-reference="ex-chap">4</a> on placed tensors and copies, Chapters <a href="20261218T010000--finite-sectors-and-powers__workbook.html#chap" data-reference-type="ref" data-reference="b1-chap">26</a>–<a href="20261218T030000--radial-probes-and-copies-on-a-shell__workbook.html#chap" data-reference-type="ref" data-reference="b3-chap">28</a> on pressure and probes, and dominated convergence. The tensor, functional and probe list are fixed as the pressure scale <span class="math inline">\(t&gt;0\)</span> tends to infinity.</p>
+<p>Let <span class="math inline">\(q\)</span> be prime, <span class="math inline">\(k:=\mathbb{F}_q\)</span>, <span class="math inline">\(J\)</span> any geometric tensor functional over <span class="math inline">\(k\)</span> (Definition <a href="20261215T020000--geometric-tensor-functionals__workbook.html#def:gtf" data-reference-type="ref" data-reference="gt-def:gtf">3.1.1</a>) and <span class="math inline">\(T\)</span> a centered label tensor after base change to <span class="math inline">\(k\)</span>. Its summand for <span class="math inline">\(\omega\)</span> in a finite nonempty set <span class="math inline">\(E\)</span> has indices <span class="math inline">\(\Phi_V(\omega)\)</span> at points <span class="math inline">\(V\)</span> of the plane, constant off a finite set, with <span class="math inline">\(\Phi_O\)</span> injective at <span class="math inline">\(O:=(0,0)\)</span>. A <em>genuine signal</em> is a function <span class="math inline">\(x\colon E\to k\)</span>. A point <span class="math inline">\(V\)</span> <em>holds</em> <span class="math inline">\(x\)</span> if <span class="math inline">\(x\)</span> factors through <span class="math inline">\(\Phi_V\)</span>. Write <span class="math inline">\(T[x_i\mathbin{\text{@}}V_i]_i\)</span> for copies appending <span class="math inline">\(x_i(\omega)\)</span> at <span class="math inline">\(V_i\)</span> with alphabet <span class="math inline">\(k\)</span> (Definitions <a href="20261215T030000--the-excess-per-output__workbook.html#def:label" data-reference-type="ref" data-reference="ex-def:label">4.1.1</a>–<a href="20261215T030000--the-excess-per-output__workbook.html#def:label-copying" data-reference-type="ref" data-reference="ex-def:label-copying">4.1.3</a>).</p>
+<p>Write <span class="math inline">\(P=(s,r)\in\mathbb{R}^2\)</span> and <span class="math inline">\(c_+:=\max(c,0)\)</span> for real <span class="math inline">\(c\)</span>. For <span class="math inline">\(P=a\vartheta\ne O\)</span>, <span class="math inline">\(a&gt;0\)</span>, <span class="math inline">\(\vartheta\in S^1\)</span>, write <span class="math inline">\(d\Lambda(P):=d\mu(\vartheta)\,d a/a^2\)</span>, with <span class="math inline">\(\mu\)</span> half arc length on the unit circle <span class="math inline">\(S^1\)</span>. Compare functions pointwise.</p>
+<p>We prove the probe rules (Theorem <a href="20261218T030000--radial-probes-and-copies-on-a-shell__workbook.html#thm:probe-rules" data-reference-type="ref" data-reference="b3-thm:probe-rules">28.3.1</a>) for every such <span class="math inline">\(J\)</span> by the argument of <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Theorem 8.2, §§8.2–8.3]</span>, using the general finite read theorems of Chapters <a href="20261220T060000--reading-a-finite-value__workbook.html#chap" data-reference-type="ref" data-reference="rv-chap">60</a> and <a href="20261220T070000--the-zero-sum-tensor__workbook.html#chap" data-reference-type="ref" data-reference="zs-chap">61</a>. The rules enter Theorem <a href="20261215T060000--the-proof-from-four-statements__workbook.html#thm:pair" data-reference-type="ref" data-reference="pf-thm:pair">7.1.3</a>(c). The arithmetic bound in part (b) does not use them.</p>
+<h1 id="sec:approx">§29.1. Approximating the requests <a class="stable-tag" href="tag/E2XE.html" title="Stable tag: cite as Tag E2XE">Tag E2XE</a></h1>
+<p>To compare probes with copies we approximate their profiles from below.</p>
+<p><span id="def:depth" data-label="def:depth"></span> Recall probes, probe lists, depth bounds and the rules (i)–(iv) of Definition <a href="20261218T030000--radial-probes-and-copies-on-a-shell__workbook.html#def:probe-depth" data-reference-type="ref" data-reference="b3-def:probe-depth">28.2.1</a>. Write commas for concatenation of lists. We seek a real <span class="math inline">\(C(\mathcal{L})\)</span> for each list, independent of order and jointly convex in positive multipliers of the profiles. We require <span class="math inline">\(C(\varnothing)=0\)</span>. If a genuine <span class="math inline">\(x\)</span> has depth at least <span class="math inline">\(g\)</span> after <span class="math inline">\(\mathcal{L}\)</span>, we require for every probe profile <span class="math inline">\(f\)</span> <span id="eq:change" class="math display">\[\begin{equation}
+\label{eq:change}\tag{29.1.1}
+  0\le C(\mathcal{L},(x,f))-C(\mathcal{L})
+  \le \int(f-g)_+\,d\Lambda .
+\end{equation}\]</span> Part V uses these properties through Problem <a href="20261218T030000--radial-probes-and-copies-on-a-shell__workbook.html#pr:secant" data-reference-type="ref" data-reference="b3-pr:secant">28.3.2</a>.</p>
+<p>To define <span class="math inline">\(C\)</span> we let the approximation errors tend to zero at fixed <span class="math inline">\(t\)</span>, then take an upper limit as <span class="math inline">\(t\to\infty\)</span>. How do the errors affect pressure at scale <span class="math inline">\(t\)</span>?</p>
+<p><span id="def:bose" data-label="def:bose"></span> We use unmarked Bose systems <span class="math inline">\(A\)</span> of weight one over <span class="math inline">\(T\)</span> (Definitions <a href="20261218T010000--finite-sectors-and-powers__workbook.html#def:pressure" data-reference-type="ref" data-reference="b1-def:pressure">26.1.1</a> and <a href="20261218T010000--finite-sectors-and-powers__workbook.html#def:bose" data-reference-type="ref" data-reference="b1-def:bose">26.2.1</a>). A pair <span class="math inline">\((V,b)\)</span> denotes <span class="math inline">\(V\cdot P+b\)</span>. At scale <span class="math inline">\(t\)</span> a displayed profile <span class="math inline">\(F\)</span> represents <span class="math inline">\(P\mapsto F(tP)/t\)</span>. For rows <span class="math inline">\(Y_i\)</span> at <span class="math inline">\((V_i,c_i)\)</span> and taps of <span class="math inline">\(u_j\in k^E[Y]\)</span> at <span class="math inline">\((W_j,b_j)\)</span>, the entry and score at degrees <span class="math inline">\(d,n\)</span> are <span class="math display">\[A(\Phi(\omega),d,n)=[Y^d]\prod_j u_j(\omega,Y)^{n_j},
+  \qquad \frac{\sum_j b_j n_j-\sum_i c_i d_i}{t}.\]</span> Here <span class="math inline">\(\Phi(\omega):=(\Phi_V(\omega))_V\)</span> on the support of <span class="math inline">\(T\)</span>. In a sector <span class="math inline">\(U\)</span> of length <span class="math inline">\(N\)</span> the degrees on each leg form a word with prescribed total. By repetition (Problem <a href="20261218T010000--finite-sectors-and-powers__workbook.html#pr:repeat" data-reference-type="ref" data-reference="b1-pr:repeat">26.1.2</a>), <span class="math inline">\(R_J(A)\)</span> is the supremum of <span class="math inline">\((J(U)+\operatorname{score}(U))/N\)</span> over all such sectors. Without rows or taps <span class="math inline">\(R_J(T)=J(T)\)</span>.</p>
+<div id="eg:words" class="example" data-tex-kind="example" data-tex-number="29.1.1">
+<p><strong>Example 29.1.1</strong>. For <span class="math inline">\(N=2\)</span>, no rows and one tap of a genuine <span class="math inline">\(x\)</span> with total one, the degree factor over <span class="math inline">\((\omega_1,\omega_2)\)</span> is <span class="math inline">\(x(\omega_2)e_{(0,1)}+x(\omega_1)e_{(1,0)}\)</span>.</p>
+</div>
+<div id="lem:convex" class="lemma" data-tex-kind="lemma" data-tex-number="29.1.1"><a class="stable-tag" href="tag/E2XF.html" title="Stable tag: cite as Tag E2XF">Tag E2XF</a>
+<p><strong>Lemma 29.1.1</strong> (Problem <a href="20261218T010000--finite-sectors-and-powers__workbook.html#pr:convex" data-reference-type="ref" data-reference="b1-pr:convex">26.1.6</a>, <span><span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, §7.1]</span></span>). <em>For a fixed nonzero array of coefficients with separate leg indices, write <span class="math inline">\(R(v)\)</span> for its pressure, possibly <span class="math inline">\(+\infty\)</span>, with all positions and scores per degree given by <span class="math inline">\(v\)</span>. For any two choices <span class="math inline">\(v,w\)</span>, <span class="math inline">\(0&lt;\theta&lt;1\)</span> and <span class="math inline">\(a&gt;0\)</span>, <span class="math display">\[R(\theta v+(1-\theta)w)\le\theta R(v)+(1-\theta)R(w),\qquad
+    R(av)=aR(v).\]</span></em></p>
+</div>
+<p><span id="def:read" data-label="def:read"></span> Recall from Definitions <a href="20261218T010000--finite-sectors-and-powers__workbook.html#def:tapped" data-reference-type="ref" data-reference="b1-def:tapped">26.3.1</a> and <a href="20261218T020000--from-a-band-of-powers-to-a-copy__workbook.html#def:read" data-reference-type="ref" data-reference="b2-def:read">27.1.1</a> that a read by taps of <span class="math inline">\(u\)</span> on <span class="math inline">\(G\)</span> uses taps of <span class="math inline">\(u\)</span> whose affine functions have maximum <span class="math inline">\(G\)</span>. <span id="lem:taps" data-label="lem:taps"></span> From now on a read by taps of <span class="math inline">\(u\)</span> on <span class="math inline">\(G\)</span> may use taps of <span class="math inline">\(u\)</span> that are not in the system but can be added to it by Lemma <a href="20261218T010000--finite-sectors-and-powers__workbook.html#lem:taps" data-reference-type="ref" data-reference="b1-lem:taps">26.3.1</a>. In particular, we can tap a row at its own pair, zero at any pair and a genuine signal held at <span class="math inline">\(V\)</span> at <span class="math inline">\((V,0)\)</span>, all without changing pressure.</p>
+<p>A read by decomposition, or read, of <span class="math inline">\(z\)</span> on <span class="math inline">\(G\)</span> uses expressions <span class="math inline">\(z=\sum_j u_{ij}\)</span> in <span class="math inline">\(k^E[Y]\)</span>, one for each <span class="math inline">\(i\)</span>, with reads by taps of <span class="math inline">\(u_{ij}\)</span> on <span class="math inline">\(F_{ij}\)</span> and <span class="math inline">\(G\le\max_i\min_j F_{ij}\)</span>. The lists in either kind of read are finite and nonempty.</p>
+<p><span id="def:mask" data-label="def:mask"></span> To supply one decomposition we use a mask (Definition <a href="20261218T020000--from-a-band-of-powers-to-a-copy__workbook.html#def:mask" data-reference-type="ref" data-reference="b2-def:mask">27.2.1</a>). Its convex PL clauses <span class="math inline">\(F_j\)</span> have minimum <span class="math inline">\(\widetilde{f}\)</span>. For <span class="math inline">\(j&gt;0\)</span>, <span class="math inline">\(F_j(O)&gt;F_0(O)\)</span> and <span class="math inline">\(F_j\)</span> is affine near <span class="math inline">\(O\)</span>. With fresh rows <span class="math inline">\(Z_j\)</span> for <span class="math inline">\(j&gt;0\)</span> and <span class="math inline">\(Z_0:=z-\sum_{j&gt;0}Z_j\)</span>, the mask gives a read by taps of each <span class="math inline">\(Z_j\)</span> on <span class="math inline">\(F_j\)</span>, hence a read of <span class="math inline">\(z\)</span> on <span class="math inline">\(\widetilde{f}\)</span>. Write <span class="math inline">\(\widehat{R}_J(A):=R_J(A)-\sum_m R_J(D_m)\)</span> for the normalized pressure, where <span class="math inline">\(D_m\)</span> is the dummy for mask <span class="math inline">\(m\)</span> with <span class="math inline">\(z=0\)</span> over the unit at the same scale, counting repetitions.</p>
+<p>With one clause the dummy has only taps of zero, so only its all-zero degree vector contributes and its pressure is zero.</p>
+<p>We use the measure estimates of Proposition <a href="20261218T080000--the-measure-determined-by-a-wire__workbook.html#prop:scale" data-reference-type="ref" data-reference="b8-prop:scale">33.4.1</a> and the mask inequality of Theorem <a href="20261218T020000--from-a-band-of-powers-to-a-copy__workbook.html#thm:mask" data-reference-type="ref" data-reference="b2-thm:mask">27.2.2</a>, proved in Theorem <a href="20261218T050000--the-cost-of-another-decomposition__workbook.html#thm:mask" data-reference-type="ref" data-reference="b5-thm:mask">30.4.1</a> <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, §7.4, (7.2), Lemma 7.7 and Theorem 7.12]</span>.</p>
+<div id="lem:mask" class="lemma" data-tex-kind="lemma" data-tex-number="29.1.2"><a class="stable-tag" href="tag/E2XG.html" title="Stable tag: cite as Tag E2XG">Tag E2XG</a>
+<p><strong>Lemma 29.1.2</strong>. <em>There are positive Borel measures <span class="math inline">\(\nu_t\)</span>, <span class="math inline">\(t&gt;0\)</span>, on <span class="math inline">\(\mathbb{R}^2\setminus\{O\}\)</span> with densities satisfying <span class="math display">\[0&lt;\frac{d\nu_t}{d\Lambda}(P)\uparrow1\quad(t\to\infty,\ P\ne O),\qquad
+    \int_{\lvert P\rvert&gt;c}\lvert P\rvert\,d\nu_t&lt;\infty\quad(c&gt;0).\]</span> In a Bose system of finite pressure at scale <span class="math inline">\(t\)</span>, let <span class="math inline">\(z\)</span> have a read on <span class="math inline">\(G\)</span>. Add a mask on <span class="math inline">\(z\)</span> with profile <span class="math inline">\(\widetilde{f}\)</span> satisfying <span class="math inline">\(\widetilde{f}(O)&lt;G(O)\)</span>. Its dummy pressure is finite and <span class="math display">\[0\le\widehat{R}_J(\text{after})-\widehat{R}_J(\text{before})
+    \le\int(\widetilde{f}-G)_+\,d\nu_t .\]</span></em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:back-probe-orders">Problem 29.5.1</a></div><!-- used-in:end -->
+</div>
+<p>To obtain the strict inequality at <span class="math inline">\(O\)</span>, we perturb a representation from Problem <a href="20261218T010000--finite-sectors-and-powers__workbook.html#pr:min" data-reference-type="ref" data-reference="b1-pr:min">26.4.2</a> <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Remark 7.5]</span>.</p>
+<div id="lem:min" class="lemma" data-tex-kind="lemma" data-tex-number="29.1.3"><a class="stable-tag" href="tag/E2XH.html" title="Stable tag: cite as Tag E2XH">Tag E2XH</a>
+<p><strong>Lemma 29.1.3</strong>. <em>Every PL function <span class="math inline">\(f\)</span> has a representation <span class="math inline">\(f=\min_i\max_j A_{ij}\)</span> by nonempty finite lists of affine functions <span class="math inline">\(A_{ij}\)</span>.</em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:approx">Problem 29.1.1</a></div><!-- used-in:end -->
+</div>
+<div id="pr:approx" class="problem" data-tex-kind="problem" data-tex-number="29.1.1" data-progress-ids="[&quot;E2XJ&quot;,&quot;20261218T040000--realizing-a-depth-derivation__workbook.tex#pr:approx&quot;]"><a class="stable-tag" href="tag/E2XJ.html" title="Stable tag: cite as Tag E2XJ">Tag E2XJ</a>
+<p><strong>Problem 29.1.1</strong>. For <span class="math inline">\(\epsilon&gt;0\)</span> lower each occurrence of an intercept in Lemma <a href="#lem:min" data-reference-type="ref" data-reference="lem:min">29.1.3</a> by an amount in <span class="math inline">\((0,\epsilon)\)</span>, making all intercepts distinct. Show that for a probe profile <span class="math inline">\(f\)</span> the perturbed minimum is a mask profile <span class="math inline">\(\widetilde{f}\)</span> with <span class="math inline">\(f-\epsilon\le \widetilde{f}\le f\)</span> and <span class="math inline">\(\widetilde{f}(O)&lt;0\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#def:cost">Definition 29.1.1</a>, <a href="#pr:margin">Problem 29.2.2</a></div><!-- used-in:end -->
+</div>
+<div id="def:cost" class="definition" data-tex-kind="definition" data-tex-number="29.1.1"><a class="stable-tag" href="tag/E2XK.html" title="Stable tag: cite as Tag E2XK">Tag E2XK</a>
+<p><strong>Definition 29.1.1</strong>. At fixed <span class="math inline">\(t&gt;0\)</span>, an <em>implementation</em> of <span class="math inline">\(\mathcal{L}=((x_i,f_i))_i\)</span> chooses for each occurrence the clauses of Problem <a href="#pr:approx" data-reference-type="ref" data-reference="pr:approx">29.1.1</a> for <span class="math inline">\(f_i\)</span> with tolerance <span class="math inline">\(\epsilon_i&gt;0\)</span> and applies the mask to <span class="math inline">\(x_i\)</span> over <span class="math inline">\(T\)</span>, with mutually disjoint fresh rows. Write <span class="math inline">\(A_t\)</span> for the resulting system. Its <em>cost</em> is <span class="math inline">\(\widehat{R}_J(A_t)-J(T)\)</span>.</p>
+</div>
+<div id="eg:approx" class="example" data-tex-kind="example" data-tex-number="29.1.2">
+<p><strong>Example 29.1.2</strong>. Over <span class="math inline">\(\mathbb{F}_2\)</span> take the single probe <span class="math inline">\((0,f)\)</span> with <span class="math inline">\(f(P):=\min(1,(s-1)_+)\)</span> and <span class="math inline">\(\epsilon=1/2\)</span>. The choice <span class="math inline">\(\widetilde{f}(P):=\min(7/8,\max(-1/4,s-11/8))\)</span> gives <span class="math inline">\(\widetilde{f}(O)=-1/4\)</span> and <span class="math inline">\(\widetilde{f}(2,0)=5/8\)</span>. Over the unit this mask is its dummy. Over any <span class="math inline">\(T\)</span>, taps of zero on the affine pieces and at <span class="math inline">\((O,0)\)</span> give a read on a nonnegative majorant, so Lemma <a href="#lem:mask" data-reference-type="ref" data-reference="lem:mask">29.1.2</a> gives cost zero.</p>
+</div>
+<div id="pr:compare" class="problem" data-tex-kind="problem" data-tex-number="29.1.2" data-progress-ids="[&quot;E2XL&quot;,&quot;20261218T040000--realizing-a-depth-derivation__workbook.tex#pr:compare&quot;]"><a class="stable-tag" href="tag/E2XL.html" title="Stable tag: cite as Tag E2XL">Tag E2XL</a>
+<p><strong>Problem 29.1.2</strong>. Show first that costs are finite, using the tap of each <span class="math inline">\(x_i\)</span> at <span class="math inline">\((O,0)\)</span>. Compare two implementations of the same list at the same <span class="math inline">\(t\)</span>, matching occurrences after any permutation. For costs <span class="math inline">\(c,c&#39;\)</span> and disjoint rows, use the reads of the first to show that <span class="math display">\[c&#39;-c\le\sum_i\epsilon_i\,\nu_t(\operatorname{supp} f_i)\]</span> with the errors of the first implementation. Reverse the order and deduce that the cost has a limit <span class="math inline">\(C_t(\mathcal{L})\)</span> independent of choices and order as each <span class="math inline">\(\epsilon_i\to0\)</span> at fixed <span class="math inline">\(t\)</span>.</p>
+</div>
+<div id="pr:finite" class="problem" data-tex-kind="problem" data-tex-number="29.1.3" data-progress-ids="[&quot;E2XM&quot;,&quot;20261218T040000--realizing-a-depth-derivation__workbook.tex#pr:finite&quot;]"><a class="stable-tag" href="tag/E2XM.html" title="Stable tag: cite as Tag E2XM">Tag E2XM</a>
+<p><strong>Problem 29.1.3</strong>. Show that <span class="math inline">\(C_t\)</span> vanishes on the empty list and <span class="math inline">\(0\le C_t(\mathcal{L})\le\sum_i\int f_i\,d\nu_t
+  \le\sum_i\int f_i\,d\Lambda&lt;\infty\)</span>.</p>
+</div>
+<div id="def:increment" class="definition" data-tex-kind="definition" data-tex-number="29.1.2"><a class="stable-tag" href="tag/E2XN.html" title="Stable tag: cite as Tag E2XN">Tag E2XN</a>
+<p><strong>Definition 29.1.2</strong>. The <em>probe increment</em> is <span class="math inline">\(C(\mathcal{L}):=\limsup_{t\to\infty} C_t(\mathcal{L})\)</span> over positive real <span class="math inline">\(t\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#thm:rules">Theorem 29.4.2</a></div><!-- used-in:end -->
+</div>
+<div id="eg:increment" class="example" data-tex-kind="example" data-tex-number="29.1.3">
+<p><strong>Example 29.1.3</strong>. In Example <a href="#eg:approx" data-reference-type="ref" data-reference="eg:approx">29.1.2</a> the same argument works for every implementation, so <span class="math inline">\(C((0,f))=0\)</span>.</p>
+</div>
+<div id="pr:convex" class="problem" data-tex-kind="problem" data-tex-number="29.1.4" data-progress-ids="[&quot;E2XP&quot;,&quot;20261218T040000--realizing-a-depth-derivation__workbook.tex#pr:convex&quot;]"><a class="stable-tag" href="tag/E2XP.html" title="Stable tag: cite as Tag E2XP">Tag E2XP</a>
+<p><strong>Problem 29.1.4</strong>. Replace each pair <span class="math inline">\((V,b)\)</span> of mask <span class="math inline">\(i\)</span> and its dummy by <span class="math inline">\((\lambda_i V,\lambda_i b)\)</span>, with <span class="math inline">\(\lambda_i&gt;0\)</span>. Prove that the cost is jointly convex in the <span class="math inline">\(\lambda_i\)</span>, accounting for the dummies. Deduce joint convexity of <span class="math inline">\(C((x_i,\lambda_i f_i)_i)\)</span>.</p>
+</div>
+<h1 id="sec:realize">§29.2. Substituting for indeterminates <a class="stable-tag" href="tag/E2XQ.html" title="Stable tag: cite as Tag E2XQ">Tag E2XQ</a></h1>
+<p>To prove <a href="#eq:change" data-reference-type="eqref" data-reference="eq:change">(29.1.1)</a> we need a read on <span class="math inline">\(g-\eta\)</span> for each <span class="math inline">\(\eta&gt;0\)</span>. Can we substitute for an indeterminate <span class="math inline">\(u_1\)</span> in <span class="math inline">\(x=u_1+(x-u_1)\)</span> while preserving all later polynomial identities?</p>
+<p>Recall rule (iv) of Definition <a href="20261218T030000--radial-probes-and-copies-on-a-shell__workbook.html#def:probe-depth" data-reference-type="ref" data-reference="b3-def:probe-depth">28.2.1</a>. Given <span class="math inline">\(x\)</span> with bound <span class="math inline">\(f\)</span> and depth bounds <span class="math inline">\(f_1,f_2\)</span> with <span class="math inline">\(\min(f_1,f_2)\le f\)</span>, a <em>split</em> adjoins a fresh indeterminate <span class="math inline">\(u_1\)</span> over the current algebra, sets <span class="math inline">\(u_2:=x-u_1\)</span> and gives <span class="math inline">\(u_i\)</span> the bound <span class="math inline">\(f_i\)</span>. Retain old bounds under the inclusion.</p>
+<div id="def:realize" class="definition" data-tex-kind="definition" data-tex-number="29.2.1"><a class="stable-tag" href="tag/E2XR.html" title="Stable tag: cite as Tag E2XR">Tag E2XR</a>
+<p><strong>Definition 29.2.1</strong>. Let <span class="math inline">\(\Delta\)</span> be a finite derivation with resulting algebra <span class="math inline">\(\mathcal{R}_{\Delta}\)</span>, and let a Bose system on the same labels have rows <span class="math inline">\(Y\)</span>. A <em>realization of <span class="math inline">\(\Delta\)</span> to error <span class="math inline">\(\epsilon&gt;0\)</span></em> consists of a <span class="math inline">\(k^E\)</span>-algebra map <span class="math inline">\(\phi\colon \mathcal{R}_{\Delta}\to k^E[Y]\)</span> and a read of <span class="math inline">\(\phi(x)\)</span> on <span class="math inline">\(g-\epsilon\)</span> for each assertion in <span class="math inline">\(\Delta\)</span> giving <span class="math inline">\(x\)</span> the bound <span class="math inline">\(g\)</span>.</p>
+</div>
+<div id="eg:split" class="example" data-tex-kind="example" data-tex-number="29.2.1">
+<p><strong>Example 29.2.1</strong>. For genuine <span class="math inline">\(x\)</span> with bound <span class="math inline">\(f=0\)</span> take <span class="math inline">\(f_1:=s_+\)</span>, <span class="math inline">\(f_2:=(-s)_+\)</span>. With incoming error <span class="math inline">\(\epsilon=1/10\)</span>, lower the four occurrences of the zero intercept separately by amounts in <span class="math inline">\((2\epsilon,3\epsilon)\)</span> to obtain <span class="math inline">\(\max(-0.21,s-0.22)\)</span>, <span class="math inline">\(\max(-0.23,-s-0.24)\)</span> with minimum at most <span class="math inline">\(-0.21\)</span>. The second is lowest at <span class="math inline">\(O\)</span>, so the first gets a row <span class="math inline">\(Y\)</span> and the substitution <span class="math inline">\(u_1\mapsto Y,\ u_2\mapsto x-Y\)</span> gives both reads to error <span class="math inline">\(0.24&lt;3\epsilon\)</span>.</p>
+</div>
+<div id="pr:start" class="problem" data-tex-kind="problem" data-tex-number="29.2.1" data-progress-ids="[&quot;E2XS&quot;,&quot;20261218T040000--realizing-a-depth-derivation__workbook.tex#pr:start&quot;]"><a class="stable-tag" href="tag/E2XS.html" title="Stable tag: cite as Tag E2XS">Tag E2XS</a>
+<p><strong>Problem 29.2.1</strong>. Given implementation errors at most <span class="math inline">\(\epsilon\)</span>, realize each initial assertion in <span class="math inline">\(\Delta\)</span> to error <span class="math inline">\(\epsilon\)</span>. Zero has every bound. A genuine <span class="math inline">\(x\)</span> has every profile listed for it and the bound <span class="math inline">\(h_U(P):=\max_{V\in U} V\cdot P\)</span> for any polytope <span class="math inline">\(U\ni O\)</span> holding <span class="math inline">\(x\)</span> at its vertices (Definition <a href="20261215T030000--the-excess-per-output__workbook.html#def:label-holding" data-reference-type="ref" data-reference="ex-def:label-holding">4.1.2</a>). Preserve the error under decreasing bounds, maxima for one signal and <span class="math inline">\(k\)</span>-linear combinations at the minimum of the bounds.</p>
+</div>
+<div id="pr:margin" class="problem" data-tex-kind="problem" data-tex-number="29.2.2" data-progress-ids="[&quot;E2XT&quot;,&quot;20261218T040000--realizing-a-depth-derivation__workbook.tex#pr:margin&quot;]"><a class="stable-tag" href="tag/E2XT.html" title="Stable tag: cite as Tag E2XT">Tag E2XT</a>
+<p><strong>Problem 29.2.2</strong>. In a system of finite pressure realizing the previous steps to error <span class="math inline">\(\epsilon\)</span>, implement a split by one mask on the image of <span class="math inline">\(x\)</span>. Combine the two lists of clauses for <span class="math inline">\(f_1,f_2\)</span>, lowering intercepts as in Problem <a href="#pr:approx" data-reference-type="ref" data-reference="pr:approx">29.1.1</a> but by amounts in <span class="math inline">\((2\epsilon,3\epsilon)\)</span>. Show that <span class="math inline">\(\widetilde{f}\le f-2\epsilon\)</span> and that normalized pressure is unchanged, even for <span class="math inline">\(f(O)&gt;0\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:product">Problem 29.2.4</a></div><!-- used-in:end -->
+</div>
+<div id="pr:substitute" class="problem" data-tex-kind="problem" data-tex-number="29.2.3" data-progress-ids="[&quot;E2XU&quot;,&quot;20261218T040000--realizing-a-depth-derivation__workbook.tex#pr:substitute&quot;]"><a class="stable-tag" href="tag/E2XU.html" title="Stable tag: cite as Tag E2XU">Tag E2XU</a>
+<p><strong>Problem 29.2.3</strong>. Group the mask summands according to the two lists. Prove that sending <span class="math inline">\(u_1\)</span> to the first sum extends the old substitution and gives a realization to error <span class="math inline">\(3\epsilon\)</span>.</p>
+</div>
+<p>For real PL functions <span class="math inline">\(F,G\)</span> write <span class="math inline">\((F*G)(P):=\inf_{X+Z=P}(F(X)+G(Z))\)</span> for their <em>infimal convolution</em>.</p>
+<div id="lem:convolution" class="lemma" data-tex-kind="lemma" data-tex-number="29.2.1"><a class="stable-tag" href="tag/E2XV.html" title="Stable tag: cite as Tag E2XV">Tag E2XV</a>
+<p><strong>Lemma 29.2.1</strong> (Problems <a href="20261218T010000--finite-sectors-and-powers__workbook.html#pr:pl" data-reference-type="ref" data-reference="b1-pr:pl">26.4.3</a> and <a href="20261218T010000--finite-sectors-and-powers__workbook.html#pr:match" data-reference-type="ref" data-reference="b1-pr:match">26.4.1</a>(iii), <span><span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Lemma 7.4 and Remark 7.5]</span></span>). <em>If <span class="math inline">\(F*G\)</span> is finite at one point, it is finite everywhere and PL. In this case reads by taps of <span class="math inline">\(u,v\)</span> on <span class="math inline">\(F,G\)</span>, respectively, give a read by taps of <span class="math inline">\(uv\)</span> on <span class="math inline">\(F*G\)</span>.</em></p>
+</div>
+<div id="pr:product" class="problem" data-tex-kind="problem" data-tex-number="29.2.4" data-progress-ids="[&quot;E2XW&quot;,&quot;20261218T040000--realizing-a-depth-derivation__workbook.tex#pr:product&quot;]"><a class="stable-tag" href="tag/E2XW.html" title="Stable tag: cite as Tag E2XW">Tag E2XW</a>
+<p><strong>Problem 29.2.4</strong>. In a system of finite pressure realizing the previous steps to error <span class="math inline">\(\epsilon&gt;0\)</span>, suppose <span class="math inline">\(x,y\)</span> have bounds <span class="math inline">\(f,g\)</span>. The product rule gives <span class="math inline">\(xy\)</span> the bound <span class="math inline">\(f*g\)</span>. Apply the perturbation of Problem <a href="#pr:margin" data-reference-type="ref" data-reference="pr:margin">29.2.2</a> separately to each list, using one mask on the image of each factor. For the resulting clauses <span class="math inline">\(F_i,G_j\)</span> prove each <span class="math inline">\(F_i*G_j\)</span> finite and obtain a read of the product on <span class="math display">\[\min_{i,j}(F_i*G_j)=(\min_i F_i)*(\min_j G_j)\ge f*g-6\epsilon .\]</span></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:power">Problem 29.2.5</a></div><!-- used-in:end -->
+</div>
+<div id="pr:power" class="problem" data-tex-kind="problem" data-tex-number="29.2.5" data-progress-ids="[&quot;E2XX&quot;,&quot;20261218T040000--realizing-a-depth-derivation__workbook.tex#pr:power&quot;]"><a class="stable-tag" href="tag/E2XX.html" title="Stable tag: cite as Tag E2XX">Tag E2XX</a>
+<p><strong>Problem 29.2.5</strong>. In a system of finite pressure realizing the previous steps to error <span class="math inline">\(\epsilon&gt;0\)</span>, suppose <span class="math inline">\(x\)</span> has bound <span class="math inline">\(f\)</span>. For <span class="math inline">\(h:=q^j\)</span>, <span class="math inline">\(j\ge0\)</span> integral, the power rule gives <span class="math inline">\(x^h\)</span> the bound <span class="math inline">\(h f(P/h)\)</span>. Using one mask as in Problem <a href="#pr:product" data-reference-type="ref" data-reference="pr:product">29.2.4</a>, realize this bound to error <span class="math inline">\(3h\epsilon\)</span>. Deduce that for any <span class="math inline">\(\eta&gt;0\)</span>, sufficiently small implementation errors suffice to realize a whole finite derivation to error <span class="math inline">\(\eta\)</span>.</p>
+</div>
+<div id="pr:remove" class="problem" data-tex-kind="problem" data-tex-number="29.2.6" data-progress-ids="[&quot;E2XY&quot;,&quot;20261218T040000--realizing-a-depth-derivation__workbook.tex#pr:remove&quot;]"><a class="stable-tag" href="tag/E2XY.html" title="Stable tag: cite as Tag E2XY">Tag E2XY</a>
+<p><strong>Problem 29.2.6</strong>. Add any finite family of masks implementing further probes and taps with negative intercepts on genuine signals, with fresh rows independent of the auxiliary masks. Show that removing the auxiliary masks used for splits, products and powers in reverse order leaves normalized pressure unchanged.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#lem:realize">Lemma 29.2.2</a></div><!-- used-in:end -->
+</div>
+<p>Problems <a href="#pr:start" data-reference-type="ref" data-reference="pr:start">29.2.1</a>–<a href="#pr:remove" data-reference-type="ref" data-reference="pr:remove">29.2.6</a> give the key step of <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, §8.2.2]</span>.</p>
+<div id="lem:realize" class="lemma" data-tex-kind="lemma" data-tex-number="29.2.2"><a class="stable-tag" href="tag/E2XZ.html" title="Stable tag: cite as Tag E2XZ">Tag E2XZ</a>
+<p><strong>Lemma 29.2.2</strong> (Realization). <em>For each <span class="math inline">\(t&gt;0\)</span>, finite derivation after <span class="math inline">\(\mathcal{L}\)</span> and <span class="math inline">\(\eta&gt;0\)</span>, there is a <span class="math inline">\(\delta&gt;0\)</span> such that every implementation of <span class="math inline">\(\mathcal{L}\)</span> with all <span class="math inline">\(\epsilon_i&lt;\delta\)</span> admits a realization of the derivation to error <span class="math inline">\(\eta\)</span> after adjoining auxiliary masks. These leave normalized pressure unchanged, also with the additions of Problem <a href="#pr:remove" data-reference-type="ref" data-reference="pr:remove">29.2.6</a>.</em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:change">Problem 29.2.7</a></div><!-- used-in:end -->
+</div>
+<div id="pr:change" class="problem" data-tex-kind="problem" data-tex-number="29.2.7" data-progress-ids="[&quot;E2Y2&quot;,&quot;20261218T040000--realizing-a-depth-derivation__workbook.tex#pr:change&quot;]"><a class="stable-tag" href="tag/E2Y2.html" title="Stable tag: cite as Tag E2Y2">Tag E2Y2</a>
+<p><strong>Problem 29.2.7</strong>. Under the hypotheses of <a href="#eq:change" data-reference-type="eqref" data-reference="eq:change">(29.1.1)</a>, show that adjoining a mask implementing <span class="math inline">\((x,f)\)</span> increases normalized pressure by at most <span class="math inline">\(\int(f-\max(0,g-\eta))_+\,d\nu_t\)</span> for <span class="math inline">\(\eta&gt;0\)</span> and sufficiently accurate masks implementing <span class="math inline">\(\mathcal{L}\)</span> as in Lemma <a href="#lem:realize" data-reference-type="ref" data-reference="lem:realize">29.2.2</a>. Pass to <span class="math inline">\(C_t\)</span>, then let <span class="math inline">\(\eta\downarrow0\)</span>. Prove <a href="#eq:change" data-reference-type="eqref" data-reference="eq:change">(29.1.1)</a> by taking upper limits of the bounds on <span class="math inline">\(C_t(\mathcal{L},(x,f))\)</span>.</p>
+</div>
+<h1 id="sec:finite">§29.3. Finite reads in a sector <a class="stable-tag" href="tag/E2Y3.html" title="Stable tag: cite as Tag E2Y3">Tag E2Y3</a></h1>
+<p>To bound <span class="math inline">\(C\)</span> from above we compare the two orders of adjoining probe masks and finite reads. Does adjoining tuples of summands of the <span class="math inline">\(x_i\)</span> give the required reads by decomposition?</p>
+<p>Recall from Definition <a href="20261220T060000--reading-a-finite-value__workbook.html#def:context" data-reference-type="ref" data-reference="rv-def:context">60.1.2</a> that a context <span class="math inline">\(A\)</span><span id="def:context" data-label="def:context"></span> is a nonzero placed tensor presented, up to regrouping by point, as <span class="math display">\[A\cong\sum_{\omega\in E&#39;}
+  \left(\bigotimes_{V\in S}e_{\Phi_V(\omega)}\right)\otimes A_{\omega},
+  \qquad A_{\omega}\in\bigotimes_{V\in S} W_V .\]</span> Here <span class="math inline">\(E&#39;,S\)</span> are finite nonempty sets of labels and points, <span class="math inline">\(O\in S\)</span>, the <span class="math inline">\(\Phi_V\)</span> take values in finite alphabets with <span class="math inline">\(\Phi_O\)</span> injective, and the <span class="math inline">\(W_V\)</span> are nonzero finite-dimensional <span class="math inline">\(k\)</span>-spaces. Individual <span class="math inline">\(A_{\omega}\)</span> may vanish.</p>
+<p>For <span class="math inline">\(z\colon E&#39;\to k\)</span> and a list <span class="math inline">\(R_i=(U_{ij})_{j=1}^{m_i}\)</span> of <span class="math inline">\(m_i\ge1\)</span> polytopes containing <span class="math inline">\(O\)</span>, recall the finite read <span class="math inline">\(A[z;R_i]\)</span> (Definitions <a href="20261218T030000--radial-probes-and-copies-on-a-shell__workbook.html#def:read" data-reference-type="ref" data-reference="b3-def:read">28.3.1</a> and <a href="20261220T060000--reading-a-finite-value__workbook.html#def:read" data-reference-type="ref" data-reference="rv-def:read">60.1.3</a>, <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Definition 6.2]</span>). Sum each term over all tuples <span class="math inline">\(u\in k^{m_i}\)</span> with <span class="math inline">\(\sum_j u_j=z(\omega)\)</span>, appending <span class="math inline">\(u\)</span> at <span class="math inline">\(O\)</span> with alphabet <span class="math inline">\(k^{m_i}\)</span> and copying each share <span class="math inline">\(u_j\)</span> at every vertex of <span class="math inline">\(U_{ij}\)</span> with alphabet <span class="math inline">\(k\)</span>. Pull old signals and tensors back by forgetting <span class="math inline">\(u\)</span>. The baseline <span class="math inline">\(B_i:=B_J(R_i;k)\)</span> is the value of <span class="math inline">\(J\)</span> for this read of zero over the unit at <span class="math inline">\(O\)</span> with one label.</p>
+<div id="eg:tuples" class="example" data-tex-kind="example" data-tex-number="29.3.1">
+<p><strong>Example 29.3.1</strong>. For <span class="math inline">\(k=\mathbb{F}_2\)</span> and two shares of zero the only tuples are <span class="math inline">\((0,0)\)</span> and <span class="math inline">\((1,1)\)</span>. The tuple factor at <span class="math inline">\(O\)</span> still has all four basis vectors <span class="math inline">\(e_u\)</span>, <span class="math inline">\(u\in\mathbb{F}_2^2\)</span>.</p>
+</div>
+<div id="lem:baseline" class="lemma" data-tex-kind="lemma" data-tex-number="29.3.1"><a class="stable-tag" href="tag/E2Y4.html" title="Stable tag: cite as Tag E2Y4">Tag E2Y4</a>
+<p><strong>Lemma 29.3.1</strong> (Theorems <a href="20261220T060000--reading-a-finite-value__workbook.html#thm:read" data-reference-type="ref" data-reference="rv-thm:read">60.2.2</a> and <a href="20261220T070000--the-zero-sum-tensor__workbook.html#thm:baseline" data-reference-type="ref" data-reference="zs-thm:baseline">61.5.1</a>, <span><span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Theorem 6.3(1)–(2), (6.2)]</span></span>). <em>For every such context and read, write <span class="math inline">\(F_i:=\min_j h_{U_{ij}}\)</span> for the profile represented by <span class="math inline">\(R_i\)</span>. Then <span class="math display">\[J(A[z;R_i])-J(A)\ge B_i
+    =(\log q)\int_{S^1}\Bigl(\sum_j h_{U_{ij}}-F_i\Bigr)\,d\mu .\]</span></em></p>
+</div>
+<p>For each <span class="math inline">\((x_i,f_i)\)</span> of <span class="math inline">\(\mathcal{L}\)</span> take such a list <span class="math inline">\(R_i\)</span> with <span class="math inline">\(F_i\ge f_i\)</span>. For <span class="math inline">\(R:=(R_i)_i\)</span> write <span class="math inline">\(T_R\)</span> for the reads of all <span class="math inline">\(x_i\)</span> on <span class="math inline">\(T\)</span>, taking the Cartesian product of the tuple choices for each <span class="math inline">\(\omega\)</span>. For no reads retain <span class="math inline">\(T\)</span> with its presentation.</p>
+<div id="pr:first" class="problem" data-tex-kind="problem" data-tex-number="29.3.1" data-progress-ids="[&quot;E2Y5&quot;,&quot;20261218T040000--realizing-a-depth-derivation__workbook.tex#pr:first&quot;]"><a class="stable-tag" href="tag/E2Y5.html" title="Stable tag: cite as Tag E2Y5">Tag E2Y5</a>
+<p><strong>Problem 29.3.1</strong>. On <span class="math inline">\(T_R\)</span> pull back the masks implementing <span class="math inline">\(\mathcal{L}\)</span> along projection to <span class="math inline">\(\omega\)</span>. Show that the shares give reads of the <span class="math inline">\(x_i\)</span> by decomposition on <span class="math inline">\(F_i\)</span>, so the joint system has normalized pressure <span class="math inline">\(J(T_R)\)</span>.</p>
+</div>
+<div id="pr:word" class="problem" data-tex-kind="problem" data-tex-number="29.3.2" data-progress-ids="[&quot;E2Y6&quot;,&quot;20261218T040000--realizing-a-depth-derivation__workbook.tex#pr:word&quot;]"><a class="stable-tag" href="tag/E2Y6.html" title="Stable tag: cite as Tag E2Y6">Tag E2Y6</a>
+<p><strong>Problem 29.3.2</strong>. Start instead with a nonzero sector of the masks implementing <span class="math inline">\(\mathcal{L}\)</span> on <span class="math inline">\(T\)</span>. Exhibit it as a context on <span class="math inline">\(E^N\)</span>, keeping all degree legs in the extra factor. For each <span class="math inline">\(i\)</span> and <span class="math inline">\(1\le h\le N\)</span> read <span class="math inline">\(x_i(\omega_h)\)</span> with <span class="math inline">\(R_i\)</span>. Show that these successive reads give the joint sector up to isomorphism, with unchanged score and increase in <span class="math inline">\(J\)</span> at least <span class="math inline">\(N\sum_i B_i\)</span>. Use the regrouping <span class="math inline">\(\bigotimes_h e_{a_h}\mapsto e_{(a_h)_h}\)</span> on basis words, retaining separate legs even at coincident points.</p>
+</div>
+<p>To express the bound in terms of the profiles alone we use Theorem <a href="20261220T060000--reading-a-finite-value__workbook.html#thm:read" data-reference-type="ref" data-reference="rv-thm:read">60.2.2</a> <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Theorem 6.3(3) for one read]</span>.</p>
+<div id="lem:independence" class="lemma" data-tex-kind="lemma" data-tex-number="29.3.2"><a class="stable-tag" href="tag/E2Y7.html" title="Stable tag: cite as Tag E2Y7">Tag E2Y7</a>
+<p><strong>Lemma 29.3.2</strong>. <em>For a nonempty family, if <span class="math inline">\(R&#39;_i\)</span> represents the same <span class="math inline">\(F_i\)</span> as <span class="math inline">\(R_i\)</span> for every <span class="math inline">\(i\)</span>, then <span class="math display">\[J(T_R)-J(T)-\sum_i B_i
+    =J(T_{R&#39;})-J(T)-\sum_i B_J(R&#39;_i;k).\]</span></em></p>
+</div>
+<p>Write <span class="math inline">\(I_J^T((x_i,F_i)_i)\)</span> for this common value, the <em>joint normalized increment</em> (Definition <a href="20261220T060000--reading-a-finite-value__workbook.html#def:read" data-reference-type="ref" data-reference="rv-def:read">60.1.3</a>). For no reads it is zero.</p>
+<div id="pr:upper" class="problem" data-tex-kind="problem" data-tex-number="29.3.3" data-progress-ids="[&quot;E2Y8&quot;,&quot;20261218T040000--realizing-a-depth-derivation__workbook.tex#pr:upper&quot;]"><a class="stable-tag" href="tag/E2Y8.html" title="Stable tag: cite as Tag E2Y8">Tag E2Y8</a>
+<p><strong>Problem 29.3.3</strong>. Compare the two orders and take both limits to prove <span class="math inline">\(C(\mathcal{L})\le I_J^T((x_i,F_i)_i)\)</span>.</p>
+</div>
+<h1 id="sec:shell">§29.4. Completing a shell <a class="stable-tag" href="tag/E2Y9.html" title="Stable tag: cite as Tag E2Y9">Tag E2Y9</a></h1>
+<p>To bound <span class="math inline">\(C\)</span> from below we compare the two orders of adjoining probe masks and taps, then recover copies by interpolation. For no copies the bound is <span class="math inline">\(0\le C(\mathcal{L})\)</span> by Problem <a href="#pr:finite" data-reference-type="ref" data-reference="pr:finite">29.1.3</a> and Definition <a href="#def:increment" data-reference-type="ref" data-reference="def:increment">29.1.2</a>.</p>
+<p>Take genuine <span class="math inline">\(z_i\)</span> with bounds <span class="math inline">\(g_i\)</span> after <span class="math inline">\(\mathcal{L}\)</span> and points <span class="math inline">\(V_i\in\mathbb{R}^2\)</span>, <span class="math inline">\(1\le i\le\ell\)</span>, for any <span class="math inline">\(\ell\ge1\)</span>. Write <span class="math inline">\(T&#39;:=T[z_i\mathbin{\text{@}}V_i]_i\)</span>. For a PL function <span class="math inline">\(\rho\)</span> strictly positive off <span class="math inline">\(O\)</span> with <span class="math inline">\(\rho(aP)=a\rho(P)\)</span> for <span class="math inline">\(a&gt;0\)</span>, write <span class="math inline">\(\mathcal{D}:=\{P:1\le\rho(P)\le q\}\)</span> for its <em>shell</em> (Definition <a href="20261218T030000--radial-probes-and-copies-on-a-shell__workbook.html#def:shell" data-reference-type="ref" data-reference="b3-def:shell">28.1.1</a>). First suppose <span class="math inline">\(g_i(P)\ge V_i\cdot P\)</span> on <span class="math inline">\(\mathcal{D}\)</span> for every <span class="math inline">\(i\)</span>. How far beyond the shell must we propagate a lower bound of the form <span class="math inline">\(V_i\cdot P-C_*\)</span> before interpolating?</p>
+<div id="pr:extend" class="problem" data-tex-kind="problem" data-tex-number="29.4.1" data-progress-ids="[&quot;E2YA&quot;,&quot;20261218T040000--realizing-a-depth-derivation__workbook.tex#pr:extend&quot;]"><a class="stable-tag" href="tag/E2YA.html" title="Stable tag: cite as Tag E2YA">Tag E2YA</a>
+<p><strong>Problem 29.4.1</strong>. Choose <span class="math inline">\(C_*&gt;0\)</span> so <span class="math inline">\(b_i(P):=V_i\cdot P-C_*\le0\)</span> on <span class="math inline">\(\rho\le1\)</span>. For each <span class="math inline">\(M&gt;1\)</span> derive bounds <span class="math inline">\(G_i\ge b_i\)</span> throughout <span class="math inline">\(\rho\le M\)</span> by taking maxima over finitely many powers. Explain how to combine separate derivations in one polynomial algebra.</p>
+</div>
+<div id="pr:tail" class="problem" data-tex-kind="problem" data-tex-number="29.4.2" data-progress-ids="[&quot;E2YB&quot;,&quot;20261218T040000--realizing-a-depth-derivation__workbook.tex#pr:tail&quot;]"><a class="stable-tag" href="tag/E2YB.html" title="Stable tag: cite as Tag E2YB">Tag E2YB</a>
+<p><strong>Problem 29.4.2</strong>. Write <span class="math inline">\(R_t\)</span> for the pressure of <span class="math inline">\(T\)</span> with just the taps of <span class="math inline">\(z_i\)</span> at <span class="math inline">\((V_i,-C_*)\)</span> at scale <span class="math inline">\(t\)</span>. Treat each as a mask with one clause. Compare adding taps before and after the probes to prove <span class="math display">\[R_t-J(T)\le C_t(\mathcal{L})+
+    \sum_i\int_{\rho&gt;M}(b_i)_+\,d\nu_t .\]</span> Deduce <span class="math inline">\(R_t-J(T)\le C_t(\mathcal{L})\)</span> at each <span class="math inline">\(t&gt;0\)</span>.</p>
+</div>
+<p>To recover the copies by interpolation we use the following case of sector comparison (Problem <a href="20261218T010000--finite-sectors-and-powers__workbook.html#pr:comparison" data-reference-type="ref" data-reference="b1-pr:comparison">26.1.5</a>, <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Lemma 7.2]</span>).</p>
+<div id="lem:comparison" class="lemma" data-tex-kind="lemma" data-tex-number="29.4.1"><a class="stable-tag" href="tag/E2YC.html" title="Stable tag: cite as Tag E2YC">Tag E2YC</a>
+<p><strong>Lemma 29.4.1</strong>. <em>Let <span class="math inline">\(U\)</span> be a placed <span class="math inline">\(k\)</span>-tensor, <span class="math inline">\(A\)</span> an unmarked array over <span class="math inline">\(k\)</span>, <span class="math inline">\(R:=R_J(A)\)</span>, <span class="math inline">\(\delta\ge0\)</span>, and <span class="math inline">\(S\)</span> a finite nonempty set containing both sets of positions. Suppose there are constants <span class="math inline">\(c\ge1,d\ge0\)</span> such that for every integer <span class="math inline">\(N\ge1\)</span>, <span class="math inline">\(U^{\otimes N}\)</span> is a sum of at most <span class="math inline">\(c(1+N)^d\)</span> restrictions by local linear maps at the points of <span class="math inline">\(S\)</span> from sectors of <span class="math inline">\(A\)</span> of length <span class="math inline">\(N\)</span>, each with every total at most <span class="math inline">\(cN\)</span> and score at least <span class="math inline">\(-N\delta\)</span>. Then <span class="math inline">\(J(U)\le R+\delta\)</span>.</em></p>
+</div>
+<div id="pr:interpolate" class="problem" data-tex-kind="problem" data-tex-number="29.4.3" data-progress-ids="[&quot;E2YD&quot;,&quot;20261218T040000--realizing-a-depth-derivation__workbook.tex#pr:interpolate&quot;]"><a class="stable-tag" href="tag/E2YD.html" title="Stable tag: cite as Tag E2YD">Tag E2YD</a>
+<p><strong>Problem 29.4.3</strong>. Retain powers <span class="math inline">\(0,\ldots,q-1\)</span> in each copy at each tap. Recover <span class="math inline">\((T&#39;)^{\otimes N}\)</span> by local maps and summation over at most <span class="math inline">\((1+(q-1)N)^{\ell}\)</span> vectors of totals. Prove <span class="math inline">\(J(T&#39;)\le R_t+\ell(q-1)C_*/t\)</span>, hence <span class="math inline">\(J(T&#39;)-J(T)\le C(\mathcal{L})\)</span>.</p>
+</div>
+<div id="pr:taper" class="problem" data-tex-kind="problem" data-tex-number="29.4.4" data-progress-ids="[&quot;E2YE&quot;,&quot;20261218T040000--realizing-a-depth-derivation__workbook.tex#pr:taper&quot;]"><a class="stable-tag" href="tag/E2YE.html" title="Stable tag: cite as Tag E2YE">Tag E2YE</a>
+<p><strong>Problem 29.4.4</strong>. Drop the inequalities on the shell. For <span class="math inline">\(0&lt;\epsilon&lt;1/2\)</span> write <span class="math display">\[p_{i,\epsilon}(P):=\min\bigl((V_i\cdot P)_+,
+    L_{\epsilon}(\rho(P)-1+\epsilon)_+,L_{\epsilon}(q+\epsilon-\rho(P))_+\bigr).\]</span> Choose <span class="math inline">\(L_{\epsilon}&gt;0\)</span> so that <span class="math inline">\(p_{i,\epsilon}(P)=(V_i\cdot P)_+\)</span> on <span class="math inline">\(\mathcal{D}\)</span> for every <span class="math inline">\(i\)</span>. Adjoin the probes <span class="math inline">\((z_i,p_{i,\epsilon})\)</span>. Use <a href="#eq:change" data-reference-type="eqref" data-reference="eq:change">(29.1.1)</a> and let <span class="math inline">\(\epsilon\downarrow0\)</span> to prove <span class="math display">\[J(T&#39;)-J(T)\le C(\mathcal{L})+
+    \sum_i\int_{\mathcal{D}}(V_i\cdot P-g_i(P))_+\,d\Lambda .\]</span></p>
+</div>
+<p>Problems <a href="#pr:approx" data-reference-type="ref" data-reference="pr:approx">29.1.1</a>–<a href="#pr:convex" data-reference-type="ref" data-reference="pr:convex">29.1.4</a>, <a href="#pr:change" data-reference-type="ref" data-reference="pr:change">29.2.7</a>, <a href="#pr:upper" data-reference-type="ref" data-reference="pr:upper">29.3.3</a> and <a href="#pr:taper" data-reference-type="ref" data-reference="pr:taper">29.4.4</a> give the following result <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Theorem 8.2]</span>.</p>
+<div id="thm:rules" class="theorem" data-tex-kind="theorem" data-tex-number="29.4.2"><a class="stable-tag" href="tag/E2YF.html" title="Stable tag: cite as Tag E2YF">Tag E2YF</a>
+<p><strong>Theorem 29.4.2</strong>. <em>For every prime <span class="math inline">\(q\)</span>, centered label tensor <span class="math inline">\(T\)</span> over <span class="math inline">\(\mathbb{F}_q\)</span> and geometric <span class="math inline">\(J\)</span> over <span class="math inline">\(\mathbb{F}_q\)</span>, the increments <span class="math inline">\(C\)</span> of Definition <a href="#def:increment" data-reference-type="ref" data-reference="def:increment">29.1.2</a> satisfy all four clauses of Theorem <a href="20261218T030000--radial-probes-and-copies-on-a-shell__workbook.html#thm:probe-rules" data-reference-type="ref" data-reference="b3-thm:probe-rules">28.3.1</a> simultaneously for all probe lists.</em></p>
+</div>
+<div class="leanremark">
+<p><em>In the Lean formalization 1</em>. In <span class="citation" data-cites="OL">[<a href="#ref-OL">OL</a>]</span>, <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Reflection/Probes/Future.lean#L77"><code>split</code></a> and <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Reflection/Probes/Future.lean#L100"><code>mul</code></a> give reads for the two summands and the product, respectively, after extensions of zero normalized cost. <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Reflection/Probes/ComparisonSector.lean#L102"><code>press_add_baseline_le</code></a> gives the pressure bound for a finite read, and <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Reflection/Probes/ComparisonMain.lean#L179"><code>completion</code></a> gives the copy bound for vector components with a common destination and depth bound.</p>
+</div>
+<h1 id="sec:back">§29.5. Looking back <a class="stable-tag" href="tag/E2YG.html" title="Stable tag: cite as Tag E2YG">Tag E2YG</a></h1>
+<p>Recall the probe increment (Definition <a href="#def:increment" data-reference-type="ref" data-reference="def:increment">29.1.2</a>), realization (Lemma <a href="#lem:realize" data-reference-type="ref" data-reference="lem:realize">29.2.2</a>) and the probe rules (Theorem <a href="#thm:rules" data-reference-type="ref" data-reference="thm:rules">29.4.2</a>). Attempt these problems without consulting the chapter.</p>
+<div id="pr:back-probe-orders" class="problem" data-tex-kind="problem" data-tex-number="29.5.1" data-progress-ids="[&quot;E2YH&quot;,&quot;20261218T040000--realizing-a-depth-derivation__workbook.tex#pr:back-probe-orders&quot;]" data-progress-review=""><a class="stable-tag" href="tag/E2YH.html" title="Stable tag: cite as Tag E2YH">Tag E2YH</a>
+<p><strong>Problem 29.5.1</strong>. <em>Reconstruct.</em> Bound <span class="math inline">\(C\)</span> above by the joint normalized increment of finite reads dominating the probes, using the mask inequality (Lemma <a href="#lem:mask" data-reference-type="ref" data-reference="lem:mask">29.1.2</a>) and nonnegativity for finite reads (Theorem <a href="20261220T060000--reading-a-finite-value__workbook.html#thm:read" data-reference-type="ref" data-reference="rv-thm:read">60.2.2</a>). You may look up the definitions of reads and probe increments.</p>
+</div>
+<div id="pr:back-genuine" class="problem" data-tex-kind="problem" data-tex-number="29.5.2" data-progress-ids="[&quot;E2YJ&quot;,&quot;20261218T040000--realizing-a-depth-derivation__workbook.tex#pr:back-genuine&quot;]" data-progress-review=""><a class="stable-tag" href="tag/E2YJ.html" title="Stable tag: cite as Tag E2YJ">Tag E2YJ</a>
+<p><strong>Problem 29.5.2</strong>. <em>Why this way?</em> For a split indeterminate can we still take powers, propagate a bound for the same signal and interpolate a copy?</p>
+</div>
+<h1 class="unnumbered" id="hints" data-workbook-navigation>Hints</h1>
+<h2 class="unnumbered" id="secapprox">§<a href="#sec:approx" data-reference-type="ref" data-reference="sec:approx">29.1</a></h2>
+<dl>
+<dt><a href="#pr:compare" data-reference-type="ref" data-reference="pr:compare">29.1.2</a></dt>
+<dd>
+<p>Take the maximum of the profiles from the central tap and the first mask’s read of the same signal.</p>
+</dd>
+<dt><a href="#pr:convex" data-reference-type="ref" data-reference="pr:convex">29.1.4</a></dt>
+<dd>
+<p>Use subadditivity of the upper limit.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secrealize">§<a href="#sec:realize" data-reference-type="ref" data-reference="sec:realize">29.2</a></h2>
+<dl>
+<dt><a href="#pr:start" data-reference-type="ref" data-reference="pr:start">29.2.1</a></dt>
+<dd>
+<p>Take all combinations of expressions.</p>
+</dd>
+<dt><a href="#pr:product" data-reference-type="ref" data-reference="pr:product">29.2.4</a></dt>
+<dd>
+<p>Interchange a finite minimum and an infimum.</p>
+</dd>
+<dt><a href="#pr:power" data-reference-type="ref" data-reference="pr:power">29.2.5</a></dt>
+<dd>
+<p>Use the product of the successive error factors.</p>
+</dd>
+<dt><a href="#pr:change" data-reference-type="ref" data-reference="pr:change">29.2.7</a></dt>
+<dd>
+<p>Apply dominated convergence to the error term.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secshell">§<a href="#sec:shell" data-reference-type="ref" data-reference="sec:shell">29.4</a></h2>
+<dl>
+<dt><a href="#pr:tail" data-reference-type="ref" data-reference="pr:tail">29.4.2</a></dt>
+<dd>
+<p>At fixed <span class="math inline">\(t\)</span> use <span class="math inline">\((b_i)_+\)</span> as majorant.</p>
+</dd>
+<dt><a href="#pr:interpolate" data-reference-type="ref" data-reference="pr:interpolate">29.4.3</a></dt>
+<dd>
+<p>Use the Vandermonde matrix over <span class="math inline">\(k\)</span>.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secback">§<a href="#sec:back" data-reference-type="ref" data-reference="sec:back">29.5</a></h2>
+<dl>
+<dt><a href="#pr:back-probe-orders" data-reference-type="ref" data-reference="pr:back-probe-orders">29.5.1</a></dt>
+<dd>
+<p>Add the shares first for equality after dummy subtraction, then start with a sector and keep its degree legs together.</p>
+</dd>
+<dt><a href="#pr:back-genuine" data-reference-type="ref" data-reference="pr:back-genuine">29.5.2</a></dt>
+<dd>
+<p>Separate additivity of Frobenius from its fixed points, then check the alphabet for interpolation.</p>
+</dd>
+</dl>
+<h1 class="unnumbered" id="references" data-workbook-navigation>References</h1>
+<div class="thebibliography">
+<div class="bib-entry" id="ref-ERH">
+<p><span class="bib-label">[ERH]</span> OpenAI, <em>The extended Riemann hypothesis for Dedekind zeta functions</em>, preprint, 11 December 2026, <a href="https://github.com/openai/math" class="uri">https://github.com/openai/math</a>, commit <code>0a7d702</code>.</p>
+</div>
+<div class="bib-entry" id="ref-OL">
+<p><span class="bib-label">[OL]</span> OpenAI, Lean formalization accompanying [ERH], <a href="https://github.com/openai/math/tree/0a7d702/lean" class="uri">https://github.com/openai/math/tree/0a7d702/lean</a>.</p>
+</div>
+</div>
+<script>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+document.querySelectorAll(".proof > p:first-child > .toggle-proof").forEach(function(caption) {
+  function flip(e) {
+    if (e.target.closest("a")) return;  // a link in the caption is only a link
+    if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault();
+    const folded = caption.closest(".proof").classList.toggle("folded");
+    caption.setAttribute("aria-expanded", String(!folded));
+  }
+  caption.addEventListener("click", flip);
+  caption.addEventListener("keydown", flip);
+});
+</script>
+<script>
+const toggleAll = document.querySelector("#toggle-all-proofs");
+if (toggleAll) toggleAll.addEventListener("click", function(e) {
+  e.preventDefault();
+  const captions = document.querySelectorAll(".proof > p:first-child > .toggle-proof");
+  const fold = [...captions].some(function(c) { return !c.closest(".proof").classList.contains("folded"); });
+  captions.forEach(function(c) {
+    c.closest(".proof").classList.toggle("folded", fold);
+    c.setAttribute("aria-expanded", String(!fold));
+  });
+});
+</script>
+
+</body>
+</html>

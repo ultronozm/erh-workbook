@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net 'sha256-3skhaJz2nqgbShWRwsWS+ltl9pDpI350gpNfjknxuuI=' 'sha256-O/7+VvRC5M/WkFA6ldlTfJYgZKUsjoniSPvr1qgIKaE=' 'sha256-gQ3dwY3Sva6mUAsb8wGs8YnWmjfZRFnhJGWbdB3dg+M=' 'sha256-kP9DDJY0YzN2VDZMxY/2eXFMzPAiy/STzAKQZ7MwIgI='; connect-src 'self' https://api.anthropic.com https://api.openai.com; style-src 'self' 'unsafe-inline'; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src https://giscus.app">
+<meta name="color-scheme" content="light dark">
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Radial probes and copies on a shell</title>
+  <link rel="stylesheet" href="tex.css">
+<style>
+      .my-links-container {
+        position: absolute;
+        top: 0;
+        right: 0;
+        padding-right: 20px;
+        padding-top: 10px;
+      }
+      .my-link {
+        margin-left: 10px;
+      }
+      .my-links-container-2 { /* new CSS class for the second row */
+        position: absolute;
+        top: 40px; /* adjust this value based on the height of your links */
+        right: 0;
+        padding-right: 20px;
+      }
+      .my-link-2 {
+        margin-left: 10px;
+      }
+
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <script>window.MathJax = {tex: {macros: {"leansrc":["\\href{https://github.com/openai/math/blob/0a7d702/lean/#1\\#L#2}{#3}",3],"leanfile":["\\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}",2],"F":"\\mathbb{F}","R":"\\mathbb{R}","GHZ":"\\operatorname{GHZ}"}}};</script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml-full.js" integrity="sha384-NR8saakDju74wZ6sprPPhEoWbaP3iVtXVJH12mRSiaIgxMdi33mOQj8bnF2WxzY3" crossorigin="anonymous"></script>
+<meta name="tex-site:source" content="20261218T030000--radial-probes-and-copies-on-a-shell__workbook.tex">
+<style>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+.proof .toggle-proof { cursor: pointer; }
+.proof.folded > :not(:first-child),
+.proof.folded > p:first-child > .proof-rest { display: none; }
+.proof.folded .toggle-proof::after { content: " (...)"; }
+</style>
+<script src="leanremark.js" defer></script>
+<meta name="workbook-chapter" content="28">
+<meta name="tex-site:chapter" content="28">
+<script type="application/json" id="tex-site-config">{"site":{"id":"erh-workbook","title":"ERH via exercises"},"modules":{"chapters":{"book":{"output":"erh-via-exercises.pdf","frontLinks":[],"siteUrl":"https://ultronozm.github.io/erh-workbook/","linkPrefix":" · "}},"comments":{"transport":"iframe","repo":"ultronozm/erh-workbook","repoId":"R_kgDOWSNxAA","category":"Announcements","categoryId":"DIC_kwDOWSNxAM4DNeLF","mapping":"pathname","strict":"0","reactionsEnabled":"1","emitMetadata":"0","inputPosition":"bottom","theme":"preferred_color_scheme","lang":"en"},"exercises":{"documents":["*__workbook.tex"],"environments":["problem"],"readingCards":{"exclude":["*--overview__workbook.tex"]},"hints":{"exclude":["*--overview__workbook.tex"]},"feedback":{"providers":["anthropic","openai"],"preamble":"ERH via exercises teaches OpenAI's proof of the extended Riemann hypothesis for Dedekind zeta functions. The reader is working through the exercises.","instruction":"Act as a referee for this solution, reading as a research mathematician reads a colleague's proof. Standard facts, and results that the reader cites by name or by formula, may be used without proof; do not ask for routine details that a competent reader supplies at once. First say in one line whether the argument is correct, correct with a gap, or wrong. If there is a genuine error, or a gap that is not routine to fill, identify the first one: quote the step, say what is missing, and, if it helps, give a one-line hint. Do not write out the proof or the computation. Mention minor points only if they are actual mistakes, at most two, one line each. Do not restate the solution, do not praise, do not pad; the review is at most about 120 words. If the solution is correct, say so in one line and stop. Write mathematics in standard LaTeX, expanding the sheet's own macros (for example \\mathbb{Q} for \\Q)."},"indexLinks":"chapters","reviewLabels":["pr:back-*"],"reviewName":"Looking back","shared":{"repo":"ultronozm/erh-workbook","repoId":"R_kgDOWSNxAA","category":"Solutions","categoryId":"DIC_kwDOWSNxAM4DNeca"}},"reference-previews":{"documents":["*__workbook.tex"]},"stable-tags":{"registry":"tags.tsv","firstTag":"E222","environments":["problem","theorem","proposition","lemma","definition"],"introductionFile":"tags-introduction.html.inc","listModules":["reference-previews"],"stylesheet":"site-theme.css"}}}</script>
+<link rel="stylesheet" href="tex-site/comments/comments.css">
+<script src="tex-site/comments/comments.js" defer></script>
+<link rel="stylesheet" href="tex-site/exercises/exercises.css">
+<script src="tex-site/exercises/exercises.js" defer></script>
+<link rel="stylesheet" href="tex-site/reference-previews/reference-preview.css">
+<script src="tex-site/reference-previews/reference-preview.js" defer></script>
+<link rel="stylesheet" href="tex-site/stable-tags/stable-tags.css">
+<link rel="alternate" type="text/plain" href="20261218T030000--radial-probes-and-copies-on-a-shell__workbook.txt">
+<link rel="stylesheet" href="tex-site/search/backlinks.css" data-tex-site-backlinks>
+<link rel="stylesheet" href="site-theme.css">
+</head>
+<body>
+    <div class="my-links-container">
+2026-12-15 00:21:45
+      <a href="20261218T030000--radial-probes-and-copies-on-a-shell__workbook.tex" class="my-link">tex</a>
+      <a href="20261218T030000--radial-probes-and-copies-on-a-shell__workbook.pdf" class="my-link">pdf</a>
+      <a href="https://github.com/ultronozm/erh-workbook/commits/main/20261218T030000--radial-probes-and-copies-on-a-shell__workbook.tex" class="my-link">history</a>
+
+      <a href="." class="my-link">home</a>
+    </div>
+<header id="title-block-header">
+<h1 class="title" data-workbook-navigation>Radial probes and copies on a shell <a class="stable-tag" href="tag/E2WL.html" title="Stable tag: cite as Tag E2WL">Tag E2WL</a></h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#sec:shell" id="toc-sec:shell">§28.1. One interval on each ray</a></li>
+<li><a href="#sec:depth" id="toc-sec:depth">§28.2. From one shell to its dilates</a></li>
+<li><a href="#sec:rules" id="toc-sec:rules">§28.3. Probe increments</a></li>
+<li><a href="#sec:joint" id="toc-sec:joint">§28.4. Several destinations for one signal</a></li>
+<li><a href="#sec:back" id="toc-sec:back">§28.5. Looking back</a></li>
+<li><a href="#hints" id="toc-hints">Hints</a>
+<ul>
+<li><a href="#secshell" id="toc-secshell">§28.1</a></li>
+<li><a href="#secdepth" id="toc-secdepth">§28.2</a></li>
+<li><a href="#secrules" id="toc-secrules">§28.3</a></li>
+<li><a href="#secjoint" id="toc-secjoint">§28.4</a></li>
+<li><a href="#secback" id="toc-secback">§28.5</a></li>
+</ul></li>
+</ul>
+</nav>
+<p><span id="chap" data-label="chap"></span></p>
+<h4 id="prerequisites." data-workbook-navigation>Prerequisites.</h4>
+<p>Chapters <a href="20261215T015000--tensors-over-a-set__workbook.html#chap" data-reference-type="ref" data-reference="ts-chap">2</a>–<a href="20261215T030000--the-excess-per-output__workbook.html#chap" data-reference-type="ref" data-reference="ex-chap">4</a> on placed tensors, geometric tensor functionals and copying. We recall the needed results of Chapters <a href="20261220T060000--reading-a-finite-value__workbook.html#chap" data-reference-type="ref" data-reference="rv-chap">60</a> and <a href="20261220T070000--the-zero-sum-tensor__workbook.html#chap" data-reference-type="ref" data-reference="zs-chap">61</a>.</p>
+<p>Let <span class="math inline">\(q\)</span> be prime and <span class="math inline">\(J\)</span> a geometric tensor functional over <span class="math inline">\(\mathbb{F}_q\)</span> (Definition <a href="20261215T020000--geometric-tensor-functionals__workbook.html#def:gtf" data-reference-type="ref" data-reference="gt-def:gtf">3.1.1</a>). This chapter states the probe rules (Theorem <a href="#thm:probe-rules" data-reference-type="ref" data-reference="thm:probe-rules">28.3.1</a>), proved in Chapter <a href="20261218T040000--realizing-a-depth-derivation__workbook.html#chap" data-reference-type="ref" data-reference="b4-chap">29</a>, and deduces Corollary <a href="#cor:joint-shell" data-reference-type="ref" data-reference="cor:joint-shell">28.4.1</a>. For each centered label tensor over <span class="math inline">\(\mathbb{F}_q\)</span> (Definition <a href="20261215T030000--the-excess-per-output__workbook.html#def:label" data-reference-type="ref" data-reference="ex-def:label">4.1.1</a>), the rules assign a real number <span class="math inline">\(C(\mathcal{L})\ge0\)</span> to each finite list <span class="math inline">\(\mathcal{L}\)</span> of pairs <span class="math inline">\((x,f)\)</span>, where <span class="math inline">\(x\)</span> is an <span class="math inline">\(\mathbb{F}_q\)</span>-valued function of the label and <span class="math inline">\(f\)</span> a bounded nonnegative continuous piecewise affine function on the plane vanishing near the origin. The number <span class="math inline">\(C(\mathcal{L})\)</span> is convex in positive multipliers of the <span class="math inline">\(f\)</span> (rule (ii)), at most a normalized increase in <span class="math inline">\(J\)</span> from finite reads of the <span class="math inline">\(x\)</span> (Definition <a href="20261220T060000--reading-a-finite-value__workbook.html#def:read" data-reference-type="ref" data-reference="rv-def:read">60.1.3</a>, rule (iii)), and at least the increase in <span class="math inline">\(J\)</span> from copies of the <span class="math inline">\(x\)</span> minus an integral (rule (iv)). For Theorem <a href="20261215T060000--the-proof-from-four-statements__workbook.html#thm:pair" data-reference-type="ref" data-reference="pf-thm:pair">7.1.3</a>(c), Part V uses rules (i) and (iv) to bound a secant slope from below, then applies Problem <a href="#pr:secant" data-reference-type="ref" data-reference="pr:secant">28.3.2</a> to bound the normalized increase from below <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, §18.2, (18.8)–(18.9)]</span>. Theorem <a href="20261215T060000--the-proof-from-four-statements__workbook.html#thm:pair" data-reference-type="ref" data-reference="pf-thm:pair">7.1.3</a>(b) does not use this chapter.</p>
+<h1 id="sec:shell">§28.1. One interval on each ray <a class="stable-tag" href="tag/E2WM.html" title="Stable tag: cite as Tag E2WM">Tag E2WM</a></h1>
+<p>The integral in rule (iv) is over a region <span class="math inline">\(\mathcal{D}\)</span> meeting each ray from the origin <span class="math inline">\(O\)</span> in an interval <span class="math inline">\([a,qa]\)</span>. To compare this integral with the increase in <span class="math inline">\(J\)</span> from copies, we show that <span class="math inline">\(\int_{\mathcal{D}}h_S\,d\Lambda=W(S)\log q\)</span> for every such region.</p>
+<p>Write <span class="math inline">\(O:=(0,0)\)</span>, <span class="math inline">\(D:=(1,0)\)</span>, <span class="math inline">\(P:=(s,r)\in\mathbb{R}^2\)</span> and <span class="math inline">\(v_+:=\max(0,v)\)</span> for real <span class="math inline">\(v\)</span>. Recall that for a nonempty compact <span class="math inline">\(S\subset\mathbb{R}^2\)</span> the support function and width are <span class="math display">\[h_S(P):=\max_{V\in S}V\cdot P,\qquad
+  W(S):=\int_{S^1} h_S\,d\mu ,\]</span> where <span class="math inline">\(\mu\)</span> is half arc length on the unit circle <span class="math inline">\(S^1\)</span> (Definition <a href="20261215T015000--tensors-over-a-set__workbook.html#def:width" data-reference-type="ref" data-reference="ts-def:width">2.2.1</a>). In particular <span class="math inline">\(W(\{O,V\})=\lvert V\rvert\)</span> (Problem <a href="20261215T015000--tensors-over-a-set__workbook.html#pr:width-segment" data-reference-type="ref" data-reference="ts-pr:width-segment">2.2.2</a>). Recall from Definition <a href="20261218T010000--finite-sectors-and-powers__workbook.html#def:tapped" data-reference-type="ref" data-reference="b1-def:tapped">26.3.1</a> that a PL function is a continuous real function on the plane affine on each cell of a finite polyhedral subdivision. By <em>homogeneous</em> we mean <span class="math inline">\(h(aP)=a h(P)\)</span> for <span class="math inline">\(a&gt;0\)</span>.</p>
+<div id="def:shell" class="definition" data-tex-kind="definition" data-tex-number="28.1.1"><a class="stable-tag" href="tag/E2WN.html" title="Stable tag: cite as Tag E2WN">Tag E2WN</a>
+<p><strong>Definition 28.1.1</strong> (Shell). For a homogeneous PL function <span class="math inline">\(\rho\)</span> strictly positive off <span class="math inline">\(O\)</span>, the <em>shell</em> is <span class="math inline">\(\mathcal{D}:=\{P:1\le\rho(P)\le q\}\)</span>. Write <span class="math inline">\(P=a\vartheta\)</span>, <span class="math inline">\(a&gt;0\)</span>, <span class="math inline">\(\vartheta\in S^1\)</span>. The <em>radial measure</em> is <span class="math inline">\(d\Lambda(P):=d\mu(\vartheta)\,d a/a^2\)</span> <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, §8.1, p. 57]</span>. Unless restricted, integrate against <span class="math inline">\(\Lambda\)</span> over the punctured plane.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261218T040000--realizing-a-depth-derivation__workbook.html">Chapter 29</a>; <a href="20261219T080000--the-increment-of-the-leading-coefficient__workbook.html">Chapter 41</a></div><!-- used-in:end -->
+</div>
+<div id="eg:square" class="example" data-tex-kind="example" data-tex-number="28.1.1">
+<p><strong>Example 28.1.1</strong>. <span id="pr:squares" data-label="pr:squares"></span> For <span class="math inline">\(q=2\)</span> and <span class="math inline">\(\rho(P):=\max(\lvert s\rvert,\lvert r\rvert)\)</span> the positive horizontal ray meets the shell for <span class="math inline">\(1\le a\le2\)</span>. Along <span class="math inline">\(\vartheta=(1,1)/\sqrt{2}\)</span> the interval is <span class="math inline">\([\sqrt{2},2\sqrt{2}]\)</span>. The dilates <span class="math inline">\(2^j\mathcal{D}\)</span>, <span class="math inline">\(j=0,1,\ldots\)</span>, cover the complement of <span class="math inline">\((-1,1)^2\)</span>.</p>
+</div>
+<p>For a list of residues to copy, write <span class="math inline">\(H:=h_{S\cup\{O\}}\)</span> for each finite destination set <span class="math inline">\(S\)</span>. The error bound uses one integral <span class="math inline">\(\int_{\mathcal{D}}(H-f)\,d\Lambda\)</span> per entry, with <span class="math inline">\(f\)</span> bounded and <span class="math inline">\(0\le f\le H\)</span> everywhere. Does <span class="math inline">\(\int_{\mathcal{D}}H\,d\Lambda\)</span> depend on the starting radii <span class="math inline">\(1/\rho(\vartheta)\)</span>?</p>
+<div id="pr:radii" class="problem" data-tex-kind="problem" data-tex-number="28.1.1" data-progress-ids="[&quot;E2WP&quot;,&quot;20261218T030000--radial-probes-and-copies-on-a-shell__workbook.tex#pr:radii&quot;]"><a class="stable-tag" href="tag/E2WP.html" title="Stable tag: cite as Tag E2WP">Tag E2WP</a>
+<p><strong>Problem 28.1.1</strong>. For general <span class="math inline">\(\rho\)</span> show that <span class="math inline">\(\mathcal{D}\)</span> is compact, at positive distance from <span class="math inline">\(O\)</span>, and <span class="math inline">\(a\vartheta\in\mathcal{D}\)</span> if and only if <span class="math inline">\(1/\rho(\vartheta)\le a\le q/\rho(\vartheta)\)</span>.</p>
+</div>
+<div id="pr:radial" class="problem" data-tex-kind="problem" data-tex-number="28.1.2" data-progress-ids="[&quot;E2WQ&quot;,&quot;20261218T030000--radial-probes-and-copies-on-a-shell__workbook.tex#pr:radial&quot;]"><a class="stable-tag" href="tag/E2WQ.html" title="Stable tag: cite as Tag E2WQ">Tag E2WQ</a>
+<p><strong>Problem 28.1.2</strong>. Show that for every continuous homogeneous <span class="math inline">\(h\)</span> and <span class="math inline">\(0&lt;c&lt;d\)</span>, <span class="math display">\[\int_{\{c\le\rho\le d\}}h\,d\Lambda
+    =\log(d/c)\int_{S^1}h\,d\mu .\]</span> In particular <span class="math inline">\(\int_{\mathcal{D}}h_S\,d\Lambda=W(S)\log q\)</span>.</p>
+</div>
+<h1 id="sec:depth">§28.2. From one shell to its dilates <a class="stable-tag" href="tag/E2WR.html" title="Stable tag: cite as Tag E2WR">Tag E2WR</a></h1>
+<p>For functions <span class="math inline">\(x\)</span> into <span class="math inline">\(\mathbb{F}_q\)</span> we have <span class="math inline">\(x^{q^j}=x\)</span> for integers <span class="math inline">\(j\ge0\)</span>. To recover a copy at <span class="math inline">\(V\in\mathbb{R}^2\)</span>, Chapter <a href="20261218T040000--realizing-a-depth-derivation__workbook.html#chap" data-reference-type="ref" data-reference="b4-chap">29</a> uses this identity to propagate an inequality <span class="math inline">\(g(P)\ge V\cdot P\)</span> from one shell to successive dilates.</p>
+<p>Recall Definitions <a href="20261215T030000--the-excess-per-output__workbook.html#def:label" data-reference-type="ref" data-reference="ex-def:label">4.1.1</a>–<a href="20261215T030000--the-excess-per-output__workbook.html#def:label-copying" data-reference-type="ref" data-reference="ex-def:label-copying">4.1.3</a>. Let <span class="math inline">\(T\)</span> be a centered label tensor over <span class="math inline">\(\mathbb{F}_q\)</span> by base change, with finite nonempty label set <span class="math inline">\(E\)</span> and indices <span class="math inline">\(\Phi_V(\omega)\)</span> constant off the support. A <em>genuine signal</em> is a map <span class="math inline">\(x\colon E\to\mathbb{F}_q\)</span>. A point <span class="math inline">\(V\)</span> <em>holds</em> <span class="math inline">\(x\)</span> if <span class="math inline">\(x\)</span> factors through <span class="math inline">\(\Phi_V\)</span>, as it does at <span class="math inline">\(O\)</span> since <span class="math inline">\(\Phi_O\)</span> is injective. A <em>polytope</em> <span class="math inline">\(U\)</span> is the convex hull of a nonempty finite set. Its vertices form the smallest set <span class="math inline">\(\operatorname{vert} U\)</span> with hull <span class="math inline">\(U\)</span>. It holds <span class="math inline">\(x\)</span> if all its vertices do. Write <span class="math inline">\(T[x_i\mathbin{\text{@}}V_i]_i\)</span> for appending the indices <span class="math inline">\(x_i(\omega)\)</span> at <span class="math inline">\(V_i\)</span>, with full index set <span class="math inline">\(\mathbb{F}_q\)</span> for each appended scalar copy.</p>
+<div id="def:probe-depth" class="definition" data-tex-kind="definition" data-tex-number="28.2.1"><a class="stable-tag" href="tag/E2WS.html" title="Stable tag: cite as Tag E2WS">Tag E2WS</a>
+<p><strong>Definition 28.2.1</strong> (Probes and depth, <span><span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Definition 8.1]</span></span>). A <em>probe profile</em> is a bounded nonnegative PL function zero near <span class="math inline">\(O\)</span>. A <em>probe</em> is a pair <span class="math inline">\((x,f)\)</span> of a genuine signal and a probe profile. A <em>probe list</em> <span class="math inline">\(\mathcal{L}\)</span> is a finite list of probes with repetitions allowed.</p>
+<p>A <em>depth bound</em> is any nonnegative PL function, possibly unbounded or positive at <span class="math inline">\(O\)</span>. A <em>signal</em> is an element of the current algebra, initially <span class="math inline">\(\mathbb{F}_q^E\)</span> with pointwise operations. Interpret identities there and compare bounds pointwise. A signal <span class="math inline">\(x\)</span> has <em>depth at least <span class="math inline">\(g\)</span> after <span class="math inline">\(\mathcal{L}\)</span></em> if the rules give <span class="math inline">\(x\)</span> the bound <span class="math inline">\(g\)</span> in finitely many steps.</p>
+<ol>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(i)</span> For a genuine <span class="math inline">\(x\)</span> held in <span class="math inline">\(T\)</span> at the vertices of a polytope <span class="math inline">\(U\ni O\)</span>, give <span class="math inline">\(x\)</span> the bound <span class="math inline">\(h_U\)</span>. Each <span class="math inline">\((x,f)\in\mathcal{L}\)</span> gives <span class="math inline">\(x\)</span> the bound <span class="math inline">\(f\)</span>. Zero has every bound.</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(ii)</span> Decrease a bound or take the maximum of two bounds for the same signal. Give an <span class="math inline">\(\mathbb{F}_q\)</span>-linear combination of two signals the minimum of their bounds.</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(iii)</span> Given bounds <span class="math inline">\(f,g\)</span> for <span class="math inline">\(x,y\)</span>, give <span class="math inline">\(xy\)</span> the bound <span class="math inline">\(f*g\)</span>, where <span class="math inline">\((f*g)(P):=\inf_{X+Y=P}\bigl(f(X)+g(Y)\bigr)\)</span> is the <em>infimal convolution</em>. For every integer <span class="math inline">\(j\ge0\)</span> give <span class="math inline">\(x^{q^j}\)</span> the bound <span class="math inline">\(P\mapsto q^jf(P/q^j)\)</span>.</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(iv)</span> Given a bound <span class="math inline">\(f\)</span> for <span class="math inline">\(x\)</span> and depth bounds <span class="math inline">\(f_1,f_2\)</span> with <span class="math inline">\(\min(f_1,f_2)\le f\)</span>, a <em>split</em> adjoins a fresh indeterminate <span class="math inline">\(u_1\)</span>, sets <span class="math inline">\(u_2:=x-u_1\)</span> and gives <span class="math inline">\(u_i\)</span> the bound <span class="math inline">\(f_i\)</span>. Retain old bounds under the inclusion into the polynomial algebra.</p></li>
+</ol>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261218T040000--realizing-a-depth-derivation__workbook.html">Chapter 29</a>; <a href="20261219T070000--three-inductions-on-the-same-product__workbook.html">Chapter 40</a>; <a href="20261219T080000--the-increment-of-the-leading-coefficient__workbook.html">Chapter 41</a>; <a href="20261219T090000--localization-at-a-line-beneath-the-depth-profile__workbook.html">Chapter 42</a>; <a href="20261219T100000--which-products-survive-the-filter__workbook.html">Chapter 43</a></div><!-- used-in:end -->
+</div>
+<p>For depth bounds <span class="math inline">\(f,g\)</span> we have <span class="math inline">\(0\le f*g\le f+g(O)\)</span>, so <span class="math inline">\(f*g\)</span> is again a depth bound (Problem <a href="20261218T010000--finite-sectors-and-powers__workbook.html#pr:pl" data-reference-type="ref" data-reference="b1-pr:pl">26.4.3</a>).</p>
+<div id="eg:split" class="example" data-tex-kind="example" data-tex-number="28.2.1">
+<p><strong>Example 28.2.1</strong>. Take <span class="math inline">\(q=2\)</span>, <span class="math inline">\(E=\mathbb{F}_2\)</span>, <span class="math inline">\(x(\omega):=\omega\)</span>, and just the index <span class="math inline">\(\omega\)</span> at <span class="math inline">\(O\)</span>. With no probes, <span class="math inline">\(U=\{O\}\)</span> gives depth at least zero. Since <span class="math inline">\(\min(s_+,(-s)_+)=0\)</span>, we can split <span class="math inline">\(x\)</span> into <span class="math inline">\(u_1,u_2\)</span> with these respective bounds. Now take the list <span class="math inline">\(((x,f))\)</span> with <span class="math inline">\(f(P):=\min(1,(s-1)_+)\)</span>. It gives <span class="math inline">\(x\)</span> the bound <span class="math inline">\(f\)</span>, equal to <span class="math inline">\(1\)</span> on <span class="math inline">\(s\ge2\)</span>.</p>
+</div>
+<div id="pr:power" class="problem" data-tex-kind="problem" data-tex-number="28.2.1" data-progress-ids="[&quot;E2WT&quot;,&quot;20261218T030000--radial-probes-and-copies-on-a-shell__workbook.tex#pr:power&quot;]"><a class="stable-tag" href="tag/E2WT.html" title="Stable tag: cite as Tag E2WT">Tag E2WT</a>
+<p><strong>Problem 28.2.1</strong>. Apply the product and power rules to <span class="math inline">\(f\)</span> in Example <a href="#eg:split" data-reference-type="ref" data-reference="eg:split">28.2.1</a> for <span class="math inline">\(x^2\)</span> at <span class="math inline">\(4D\)</span>. Show that <span class="math inline">\((f*f)(4D)=1\)</span> whereas <span class="math inline">\(2f(2D)=2\)</span>.</p>
+</div>
+<div id="pr:split" class="problem" data-tex-kind="problem" data-tex-number="28.2.2" data-progress-ids="[&quot;E2WU&quot;,&quot;20261218T030000--radial-probes-and-copies-on-a-shell__workbook.tex#pr:split&quot;]"><a class="stable-tag" href="tag/E2WU.html" title="Stable tag: cite as Tag E2WU">Tag E2WU</a>
+<p><strong>Problem 28.2.2</strong>. After splitting a genuine <span class="math inline">\(x\)</span>, prove in the enlarged algebra that <span class="math inline">\(u_1^q+u_2^q=x\)</span> but <span class="math inline">\(u_1^q-u_1\ne0\)</span>. Why would testing the latter polynomial at all <span class="math inline">\(u_1\in\mathbb{F}_q\)</span> miss the distinction?</p>
+</div>
+<div id="pr:propagate" class="problem" data-tex-kind="problem" data-tex-number="28.2.3" data-progress-ids="[&quot;E2WV&quot;,&quot;20261218T030000--radial-probes-and-copies-on-a-shell__workbook.tex#pr:propagate&quot;]"><a class="stable-tag" href="tag/E2WV.html" title="Stable tag: cite as Tag E2WV">Tag E2WV</a>
+<p><strong>Problem 28.2.3</strong>. Suppose that after <span class="math inline">\(\mathcal{L}\)</span> a genuine <span class="math inline">\(x\)</span> has depth at least <span class="math inline">\(g\)</span>, where <span class="math inline">\(g(P)\ge V\cdot P\)</span> on <span class="math inline">\(\mathcal{D}\)</span> for a point <span class="math inline">\(V\in\mathbb{R}^2\)</span>. For each integer <span class="math inline">\(b\ge1\)</span> derive the bound <span class="math display">\[g_b(P):=\max_{0\le j&lt;b}q^jg(P/q^j)
+    \ \ge\ V\cdot P\qquad(1\le\rho(P)\le q^b),\]</span> with <span class="math inline">\(j\)</span> integral. Why can we take this maximum for <span class="math inline">\(x\)</span>?</p>
+</div>
+<h1 id="sec:rules">§28.3. Probe increments <a class="stable-tag" href="tag/E2WW.html" title="Stable tag: cite as Tag E2WW">Tag E2WW</a></h1>
+<p>To compare with the increase in <span class="math inline">\(J\)</span> from copies, we seek a real <span class="math inline">\(C(\mathcal{L})\)</span> unchanged by appending <span class="math inline">\((x,f)\)</span> if <span class="math inline">\(x\)</span> already has depth at least <span class="math inline">\(f\)</span> after <span class="math inline">\(\mathcal{L}\)</span>. Part V uses convexity in a common multiplier <span class="math inline">\(\lambda\)</span> of the profiles of one list, keeping another list unchanged. How does the secant from <span class="math inline">\(a\)</span> to <span class="math inline">\(b\)</span> bound the value at <span class="math inline">\(\lambda\ge b\)</span>?</p>
+<div id="def:read" class="definition" data-tex-kind="definition" data-tex-number="28.3.1"><a class="stable-tag" href="tag/E2WX.html" title="Stable tag: cite as Tag E2WX">Tag E2WX</a>
+<p><strong>Definition 28.3.1</strong> (Finite reads <span><span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Definition 6.2]</span></span>). Recall Definitions <a href="20261220T060000--reading-a-finite-value__workbook.html#def:profile" data-reference-type="ref" data-reference="rv-def:profile">60.1.1</a> and <a href="20261220T060000--reading-a-finite-value__workbook.html#def:read" data-reference-type="ref" data-reference="rv-def:read">60.1.3</a>. A list <span class="math inline">\(R=(U_j)_{j=1}^k\)</span>, <span class="math inline">\(k\ge1\)</span>, of polytopes containing <span class="math inline">\(O\)</span> represents the <em>read profile</em> <span class="math inline">\(F:=\min_j h_{U_j}\)</span>. For a genuine signal <span class="math inline">\(x\)</span>, the <em>finite read</em> <span class="math inline">\(T[x;R]\)</span> has labels <span class="math display">\[E[x;R]:=\{(\omega,u)\in E\times\mathbb{F}_q^k:\textstyle\sum_j u_j=x(\omega)\}.\]</span> Pull back the old indices along <span class="math inline">\((\omega,u)\mapsto\omega\)</span>, append <span class="math inline">\(u\)</span> at <span class="math inline">\(O\)</span> with index set <span class="math inline">\(\mathbb{F}_q^k\)</span> and copy each <em>share</em> <span class="math inline">\(u_j\)</span> at every vertex of <span class="math inline">\(U_j\)</span>. The <em>baseline</em> <span class="math inline">\(B_J(R;\mathbb{F}_q):=J(1_O[0;R])\)</span> uses the unit at <span class="math inline">\(O\)</span> with one label.</p>
+<p>For a finite list of such reads of <span class="math inline">\(x_i\)</span> on <span class="math inline">\(R_i\)</span>, write <span class="math inline">\(T_{(R_i)_i}\)</span> for the tensor using all choices of tuples together for each <span class="math inline">\(\omega\)</span>, suppressing the <span class="math inline">\(x_i\)</span>. Write <span class="math inline">\(T_{\varnothing}:=T\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261218T040000--realizing-a-depth-derivation__workbook.html">Chapter 29</a></div><!-- used-in:end -->
+</div>
+<p>Even for zero the first <span class="math inline">\(k-1\)</span> shares vary freely. Theorem <a href="20261220T070000--the-zero-sum-tensor__workbook.html#thm:baseline" data-reference-type="ref" data-reference="zs-thm:baseline">61.5.1</a> gives <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Theorem 6.3(2), (6.2)]</span> <span class="math display">\[B_J(R;\mathbb{F}_q)=(\log q)\int_{S^1}\Bigl(\sum_j h_{U_j}-F\Bigr)\,d\mu .\]</span></p>
+<div id="eg:read" class="example" data-tex-kind="example" data-tex-number="28.3.1">
+<p><strong>Example 28.3.1</strong>. For <span class="math inline">\(R=([O,D])\)</span> the only share is <span class="math inline">\(x\)</span>, <span class="math inline">\(F(P)=s_+\)</span> and the baseline is zero. For <span class="math inline">\(R=([O,D],[O,-D])\)</span>, <span class="math inline">\(F=0\)</span>, yet the two shares of zero range over <span class="math inline">\((u,-u)\)</span> for <span class="math inline">\(u\in\mathbb{F}_q\)</span>. The baseline is <span class="math inline">\(2\log q\)</span> by the two segment widths.</p>
+</div>
+<p>For any centered label tensor <span class="math inline">\(A\)</span> over <span class="math inline">\(\mathbb{F}_q\)</span>, genuine signals <span class="math inline">\(x_i\)</span> on its labels and lists <span class="math inline">\(R_i,R&#39;_i\)</span> representing the same respective profiles <span class="math inline">\(F_i\)</span>, Problem <a href="20261220T060000--reading-a-finite-value__workbook.html#pr:compare" data-reference-type="ref" data-reference="rv-pr:compare">60.2.4</a> and Theorem <a href="20261220T060000--reading-a-finite-value__workbook.html#thm:read" data-reference-type="ref" data-reference="rv-thm:read">60.2.2</a> give the <em>joint normalized increment</em> <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Theorem 6.3(3) for one read]</span> <span class="math display">\[\begin{aligned}
+    I_J^A((x_i,F_i)_i)&amp;:=J(A_{(R_i)_i})-J(A)-\sum_i B_J(R_i;\mathbb{F}_q)\\
+                      &amp;=J(A_{(R&#39;_i)_i})-J(A)-\sum_i B_J(R&#39;_i;\mathbb{F}_q).
+  \end{aligned}\]</span> For no reads <span class="math inline">\(I_J^A(())=0\)</span>. Write <span class="math inline">\(I_J^A(x;F)\)</span> for one read. For <span class="math inline">\(R=(U)\)</span> the only share is <span class="math inline">\(u_1=x(\omega)\)</span> and the baseline is zero, so by Problem <a href="20261220T060000--reading-a-finite-value__workbook.html#pr:short" data-reference-type="ref" data-reference="rv-pr:short">60.1.3</a> <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, second paragraph after Definition 6.2]</span> <span class="math display">\[I_J^A(x;h_U)=J(A[x\mathbin{\text{@}}\operatorname{vert} U])-J(A).\]</span></p>
+<p>In Part V a lower bound for <span class="math inline">\(C((x_i,f_i)_i)\)</span> passes to reads of the same <span class="math inline">\(x_i\)</span> when <span class="math inline">\(F_i\ge f_i\)</span>. The paper obtains <span class="math inline">\(J\)</span> by reduction at a finite place <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Lemma 4.3 and the paragraph after its proof]</span>. Chapter <a href="20261218T040000--realizing-a-depth-derivation__workbook.html#chap" data-reference-type="ref" data-reference="b4-chap">29</a> proves the following using only the geometric axioms on <span class="math inline">\(J\)</span> <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Theorem 8.2, (8.1)–(8.2), §§8.2–8.3]</span>.</p>
+<div id="thm:probe-rules" class="theorem" data-tex-kind="theorem" data-tex-number="28.3.1"><a class="stable-tag" href="tag/E2WY.html" title="Stable tag: cite as Tag E2WY">Tag E2WY</a>
+<p><strong>Theorem 28.3.1</strong> (Probe rules). <em>For each prime <span class="math inline">\(q\)</span>, centered label tensor <span class="math inline">\(T\)</span> over <span class="math inline">\(\mathbb{F}_q\)</span> and geometric <span class="math inline">\(J\)</span> over <span class="math inline">\(\mathbb{F}_q\)</span>, there exist real <em>probe increments</em> <span class="math inline">\(C(\mathcal{L})\)</span> for all probe lists simultaneously, independent of order, with the following properties. Write commas for concatenation.</em></p>
+<ol>
+<li><p><em>(i) <span class="math inline">\(C(\varnothing)=0\)</span>. If a genuine signal <span class="math inline">\(x\)</span> has depth at least <span class="math inline">\(g\)</span> after <span class="math inline">\(\mathcal{L}\)</span> and <span class="math inline">\(f\)</span> is a probe profile, <span id="eq:probe-change" class="math display">\[\begin{equation}
+\label{eq:probe-change}\tag{28.3.1}
+      0\le C(\mathcal{L},(x,f))-C(\mathcal{L})
+      \le\int(f-g)_+\,d\Lambda .
+\end{equation}\]</span></em></p></li>
+<li><p><em>(ii) For each probe list <span class="math inline">\(((x_i,f_i))_{i=1}^n\)</span>, <span class="math inline">\((\lambda_i)_i\mapsto C((x_i,\lambda_i f_i)_i)\)</span> is jointly convex on <span class="math inline">\((0,\infty)^n\)</span>.</em></p></li>
+<li><p><em>(iii) For <span class="math inline">\(\mathcal{L}=((x_i,f_i))_i\)</span> and any read profiles <span class="math inline">\(F_i\ge f_i\)</span>, <span class="math display">\[C(\mathcal{L})\le I_J^T((x_i,F_i)_i).\]</span></em></p></li>
+<li><p><em>(iv) Let <span class="math inline">\(z_i\)</span> be any finite list of genuine signals of depths at least <span class="math inline">\(g_i\)</span> after <span class="math inline">\(\mathcal{L}\)</span>, and <span class="math inline">\(V_i\in\mathbb{R}^2\)</span> arbitrary points. For every shell <span class="math inline">\(\mathcal{D}\)</span>, <span id="eq:shell-completion" class="math display">\[\begin{equation}
+\label{eq:shell-completion}\tag{28.3.2}
+      J(T[z_i\mathbin{\text{@}}V_i]_i)-J(T)
+      \le C(\mathcal{L})+
+      \sum_i\int_{\mathcal{D}}(V_i\cdot P-g_i(P))_+\,d\Lambda(P).
+\end{equation}\]</span></em></p></li>
+</ol>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:back-shell">Problem 28.5.1</a>; <a href="20261218T040000--realizing-a-depth-derivation__workbook.html">Chapter 29</a>: <a href="20261218T040000--realizing-a-depth-derivation__workbook.html#thm:rules">Theorem 29.4.2</a>; <a href="20261219T080000--the-increment-of-the-leading-coefficient__workbook.html">Chapter 41</a></div><!-- used-in:end -->
+</div>
+<p>Choose such a <span class="math inline">\(C\)</span> for each <span class="math inline">\(q,T,J\)</span>. Appending the probes of <span class="math inline">\(\mathcal{L}\)</span> one at a time, the left inequality in <a href="#eq:probe-change" data-reference-type="eqref" data-reference="eq:probe-change">(28.3.1)</a> and <span class="math inline">\(C(\varnothing)=0\)</span> give <span class="math inline">\(C(\mathcal{L})\ge0\)</span>, which is (iv) for no destinations. At each step we may take <span class="math inline">\(g=0\)</span> by using <span class="math inline">\(U=\{O\}\)</span>.</p>
+<div id="pr:change" class="problem" data-tex-kind="problem" data-tex-number="28.3.1" data-progress-ids="[&quot;E2WZ&quot;,&quot;20261218T030000--radial-probes-and-copies-on-a-shell__workbook.tex#pr:change&quot;]"><a class="stable-tag" href="tag/E2WZ.html" title="Stable tag: cite as Tag E2WZ">Tag E2WZ</a>
+<p><strong>Problem 28.3.1</strong>. For two probe lists <span class="math inline">\(\mathcal{L}=((x_i,f_i))_i\)</span> and <span class="math inline">\(\mathcal{L}&#39;=((x_i,f&#39;_i))_i\)</span> on the same signals prove <span class="math display">\[C(\mathcal{L}&#39;)-C(\mathcal{L})
+    \le\sum_i\int(f&#39;_i-f_i)_+\,d\Lambda&lt;\infty .\]</span></p>
+</div>
+<p>Scaling all polytopes in a read by <span class="math inline">\(\lambda&gt;0\)</span> gives the read profile <span class="math inline">\(\lambda F\)</span>, since <span class="math inline">\(h_{\lambda U}=\lambda h_U\)</span>.</p>
+<div id="pr:secant" class="problem" data-tex-kind="problem" data-tex-number="28.3.2" data-progress-ids="[&quot;E2X2&quot;,&quot;20261218T030000--radial-probes-and-copies-on-a-shell__workbook.tex#pr:secant&quot;]"><a class="stable-tag" href="tag/E2X2.html" title="Stable tag: cite as Tag E2X2">Tag E2X2</a>
+<p><strong>Problem 28.3.2</strong>. For probe lists <span class="math inline">\(\mathcal{K}=((y_j,p_j))_j\)</span>, <span class="math inline">\(\mathcal{L}=((x_i,f_i))_i\)</span> and <span class="math inline">\(\lambda&gt;0\)</span> write <span class="math inline">\(\mathcal{L}_{\lambda}:=((x_i,\lambda f_i))_i\)</span> and <span class="math inline">\(c(\lambda):=C(\mathcal{K},\mathcal{L}_{\lambda})\)</span>. Suppose each <span class="math inline">\(y_j\)</span> has depth at least <span class="math inline">\(g_j\)</span> after the empty list. Let <span class="math inline">\(0&lt;a&lt;b\)</span> and <span class="math inline">\(\sigma,\kappa\in\mathbb{R}\)</span> satisfy <span class="math inline">\(c(b)-c(a)\ge(b-a)\sigma\)</span> and <span class="math inline">\(\sum_j\int(p_j-g_j)_+\,d\Lambda\le\kappa\)</span>. Show that for <span class="math inline">\(\lambda\ge b\)</span> and read profiles <span class="math inline">\(F_i\ge f_i\)</span>, <span class="math display">\[I_J^T((x_i,\lambda F_i)_i)\ge C(\mathcal{L}_{\lambda})
+    \ge(\lambda-a)\sigma-\kappa .\]</span></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261218T040000--realizing-a-depth-derivation__workbook.html">Chapter 29</a></div><!-- used-in:end -->
+</div>
+<div id="pr:unit" class="problem" data-tex-kind="problem" data-tex-number="28.3.3" data-progress-ids="[&quot;E2X3&quot;,&quot;20261218T030000--radial-probes-and-copies-on-a-shell__workbook.tex#pr:unit&quot;]"><a class="stable-tag" href="tag/E2X3.html" title="Stable tag: cite as Tag E2X3">Tag E2X3</a>
+<p><strong>Problem 28.3.3</strong>. In <a href="#eq:shell-completion" data-reference-type="eqref" data-reference="eq:shell-completion">(28.3.2)</a> take <span class="math inline">\(q=2\)</span>, <span class="math inline">\(V_1=D\)</span>, <span class="math inline">\(g_1=0\)</span>. Show that the <span class="math inline">\(i=1\)</span> integral is <span class="math inline">\(\log 2\)</span> for every shell.</p>
+</div>
+<h1 id="sec:joint">§28.4. Several destinations for one signal <a class="stable-tag" href="tag/E2X4.html" title="Stable tag: cite as Tag E2X4">Tag E2X4</a></h1>
+<p>For a finite list <span class="math inline">\(\mathcal{L}=((x_i,f_i))_i\)</span> of probes and finite sets <span class="math inline">\(S_i\subset\mathbb{R}^2\)</span> write <span class="math display">\[T&#39;:=T[x_i\mathbin{\text{@}}S_i]_i,\qquad H_i:=h_{S_i\cup\{O\}} .\]</span> Assume <span class="math inline">\(f_i\le H_i\)</span> everywhere. For copies of <span class="math inline">\(x_i\)</span> to all <span class="math inline">\(V\in S_i\)</span>, <a href="#eq:shell-completion" data-reference-type="eqref" data-reference="eq:shell-completion">(28.3.2)</a> counts <span class="math inline">\((V\cdot P-f_i(P))_+\)</span> separately for each <span class="math inline">\(V\)</span>. Can we replace their sum by their maximum <span class="math inline">\(H_i(P)-f_i(P)\)</span>, taken as zero for <span class="math inline">\(S_i=\varnothing\)</span>?</p>
+<p>Write <span class="math inline">\(\operatorname{conv} S\)</span> for the convex hull of <span class="math inline">\(S\)</span>. If a centered label tensor <span class="math inline">\(A\)</span> over <span class="math inline">\(\mathbb{F}_q\)</span> holds a genuine <span class="math inline">\(x\)</span> on a nonempty finite set <span class="math inline">\(S\)</span>, Problem <a href="20261215T030000--the-excess-per-output__workbook.html#pr:label-one-copy" data-reference-type="ref" data-reference="ex-pr:label-one-copy">4.3.4</a> applied point by point gives <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Lemma 6.1 and its hull consequence]</span> <span class="math display">\[J(A[x\mathbin{\text{@}}S&#39;])=J(A)\qquad
+  (S&#39;\subseteq\operatorname{conv} S,\ S&#39;\text{ finite}).\]</span></p>
+<div id="pr:lower" class="problem" data-tex-kind="problem" data-tex-number="28.4.1" data-progress-ids="[&quot;E2X5&quot;,&quot;20261218T030000--radial-probes-and-copies-on-a-shell__workbook.tex#pr:lower&quot;]"><a class="stable-tag" href="tag/E2X5.html" title="Stable tag: cite as Tag E2X5">Tag E2X5</a>
+<p><strong>Problem 28.4.1</strong>. Using <span class="math inline">\(U_i:=\operatorname{conv}(S_i\cup\{O\})\)</span>, prove <span class="math display">\[C(\mathcal{L})\le I_J^T((x_i,H_i)_i)=J(T&#39;)-J(T).\]</span> Account for the destinations that are not vertices of <span class="math inline">\(U_i\)</span>.</p>
+</div>
+<p>The functions <span class="math inline">\(H_i\)</span> need not be bounded, and cutting them off abruptly at the two boundaries of the shell can destroy continuity.</p>
+<div id="pr:taper" class="problem" data-tex-kind="problem" data-tex-number="28.4.2" data-progress-ids="[&quot;E2X6&quot;,&quot;20261218T030000--radial-probes-and-copies-on-a-shell__workbook.tex#pr:taper&quot;]"><a class="stable-tag" href="tag/E2X6.html" title="Stable tag: cite as Tag E2X6">Tag E2X6</a>
+<p><strong>Problem 28.4.2</strong>. Fix a shell <span class="math inline">\(\mathcal{D}\)</span>. For <span class="math inline">\(0&lt;\epsilon&lt;1/2\)</span> take <span class="math inline">\(L_i\ge\epsilon^{-1}\max_{\mathcal{D}}H_i\)</span> and write <span class="math display">\[p_i:=\min\{H_i,L_i(\rho-1+\epsilon)_+,L_i(q+\epsilon-\rho)_+\}.\]</span> Show that <span class="math inline">\(p_i\)</span> is a probe profile equal to <span class="math inline">\(H_i\)</span> on <span class="math inline">\(\mathcal{D}\)</span> and zero outside <span class="math inline">\(\mathcal{D}_{\epsilon}:=\{1-\epsilon\le\rho\le q+\epsilon\}\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:complete">Problem 28.4.3</a></div><!-- used-in:end -->
+</div>
+<div id="pr:complete" class="problem" data-tex-kind="problem" data-tex-number="28.4.3" data-progress-ids="[&quot;E2X7&quot;,&quot;20261218T030000--radial-probes-and-copies-on-a-shell__workbook.tex#pr:complete&quot;]"><a class="stable-tag" href="tag/E2X7.html" title="Stable tag: cite as Tag E2X7">Tag E2X7</a>
+<p><strong>Problem 28.4.3</strong>. Append the probes <span class="math inline">\((x_i,p_i)\)</span> of Problem <a href="#pr:taper" data-reference-type="ref" data-reference="pr:taper">28.4.2</a> to <span class="math inline">\(\mathcal{L}\)</span>, obtaining <span class="math inline">\(\mathcal{L}_{\epsilon}\)</span>. Show that all the integrals in <a href="#eq:shell-completion" data-reference-type="eqref" data-reference="eq:shell-completion">(28.3.2)</a> vanish for a suitable choice of bounds for the copies in <span class="math inline">\(T&#39;\)</span>. Deduce <span class="math inline">\(J(T&#39;)-J(T)\le C(\mathcal{L}_{\epsilon})\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:upper">Problem 28.4.4</a></div><!-- used-in:end -->
+</div>
+<div id="pr:upper" class="problem" data-tex-kind="problem" data-tex-number="28.4.4" data-progress-ids="[&quot;E2X8&quot;,&quot;20261218T030000--radial-probes-and-copies-on-a-shell__workbook.tex#pr:upper&quot;]"><a class="stable-tag" href="tag/E2X8.html" title="Stable tag: cite as Tag E2X8">Tag E2X8</a>
+<p><strong>Problem 28.4.4</strong>. For the list in Problem <a href="#pr:complete" data-reference-type="ref" data-reference="pr:complete">28.4.3</a> prove <span class="math display">\[C(\mathcal{L}_{\epsilon})-C(\mathcal{L})
+    \le\sum_i\int_{\mathcal{D}_{\epsilon}}(H_i-f_i)_+\,d\Lambda .\]</span> Show that restricting the integrals on the right to <span class="math inline">\(\mathcal{D}_{\epsilon}\setminus\mathcal{D}\)</span> gives a sum at most <span class="math inline">\(\log\bigl((q+\epsilon)/(q(1-\epsilon))\bigr)
+  \sum_i W(S_i\cup\{O\})\)</span>.</p>
+</div>
+<p>Problems <a href="#pr:lower" data-reference-type="ref" data-reference="pr:lower">28.4.1</a>–<a href="#pr:upper" data-reference-type="ref" data-reference="pr:upper">28.4.4</a> give the following result on letting <span class="math inline">\(\epsilon\downarrow0\)</span> <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Corollary 8.3]</span>.</p>
+<div id="cor:joint-shell" class="corollary" data-tex-kind="corollary" data-tex-number="28.4.1">
+<p><strong>Corollary 28.4.1</strong> (Joint copies on one shell). <em>For <span class="math inline">\(q,T,J,C\)</span> as in Theorem <a href="#thm:probe-rules" data-reference-type="ref" data-reference="thm:probe-rules">28.3.1</a>, finite destination sets <span class="math inline">\(S_i\)</span> and a probe list <span class="math inline">\(\mathcal{L}=((x_i,f_i))_i\)</span> with <span class="math inline">\(f_i\le H_i\)</span>, where <span class="math inline">\(H_i:=h_{S_i\cup\{O\}}\)</span>, every shell <span class="math inline">\(\mathcal{D}\)</span> satisfies <span class="math display">\[0\le J(T[x_i\mathbin{\text{@}}S_i]_i)-J(T)-C(\mathcal{L})
+    \le\sum_i\int_{\mathcal{D}}(H_i-f_i)_+\,d\Lambda .\]</span></em></p>
+</div>
+<p>For finite nonempty <span class="math inline">\(S\subset\mathbb{R}^2\)</span>, relabel the basis by <span class="math inline">\(\mathbb{F}_q\)</span> in Definition <a href="20261215T015000--tensors-over-a-set__workbook.html#def:directsum" data-reference-type="ref" data-reference="ts-def:directsum">2.1.6</a> and Problem <a href="20261215T020000--geometric-tensor-functionals__workbook.html#pr:ghz-value" data-reference-type="ref" data-reference="gt-pr:ghz-value">3.1.1</a> <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, §6.1]</span> to obtain the shared label and its value <span class="math display">\[\operatorname{GHZ}_S(\mathbb{F}_q):=\sum_{u\in\mathbb{F}_q}\bigotimes_{V\in S}e_u
+  \in\bigotimes_{V\in S}\mathbb{F}_q^{\mathbb{F}_q},\qquad
+  J(\operatorname{GHZ}_S(\mathbb{F}_q))=W(S)\log q .\]</span></p>
+<div id="pr:fresh" class="problem" data-tex-kind="problem" data-tex-number="28.4.5" data-progress-ids="[&quot;E2X9&quot;,&quot;20261218T030000--radial-probes-and-copies-on-a-shell__workbook.tex#pr:fresh&quot;]"><a class="stable-tag" href="tag/E2X9.html" title="Stable tag: cite as Tag E2X9">Tag E2X9</a>
+<p><strong>Problem 28.4.5</strong>. Deduce equality <span class="math inline">\(C(\mathcal{L})=J(T&#39;)-J(T)\)</span> if <span class="math inline">\(f_i=H_i\)</span> on <span class="math inline">\(\mathcal{D}\)</span> for all <span class="math inline">\(i\)</span>. In particular, take <span class="math inline">\(T:=\sum_{\omega\in\mathbb{F}_q}e_{\omega}\)</span> at <span class="math inline">\(O\)</span> alone, <span class="math inline">\(x(\omega):=\omega\)</span>, <span class="math inline">\(S_1:=\{V\}\)</span> with <span class="math inline">\(V\ne O\)</span>, and <span class="math inline">\(C\)</span> for this <span class="math inline">\(T\)</span>. Show that <span class="math inline">\(0\le f(P)\le(V\cdot P)_+\)</span> with equality in the upper bound on <span class="math inline">\(\mathcal{D}\)</span> gives <span class="math inline">\(C((x,f))=\lvert V\rvert\log q\)</span> for every such probe profile <span class="math inline">\(f\)</span> <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Example 8.4]</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:back-two-destinations">Problem 28.5.2</a></div><!-- used-in:end -->
+</div>
+<div class="leanremark">
+<p><em>In the Lean formalization 1</em>. In <span class="citation" data-cites="OL">[<a href="#ref-OL">OL</a>]</span>, <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Reflection/Probes/Main.lean#L15"><code>rulebook</code></a> assumes the finite read laws <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Read/FiniteRead.lean#L23"><code>FiniteRead</code></a> and the mask and single tap bounds with the underlying pressure laws <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Pressure/Mask/Law.lean#L22"><code>Mask.Law</code></a> <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Theorems 6.3 and 7.12]</span>. Its conclusion <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Reflection/Probes/API.lean#L51"><code>Rulebook</code></a> gives a <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Reflection/Probes/API.lean#L33"><code>Rules</code></a> structure for every prime <span class="math inline">\(q\)</span>, every <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Price/Defs.lean#L74"><code>ColdPrice</code></a> on <span class="math inline">\(\mathbb{Z}/q\)</span>, every finite nonempty label type and every <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Price/View/Defs.lean#L12"><code>View</code></a> on the plane with those labels. Its <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Reflection/Probes/Tariff.lean#L30"><code>Tariff</code></a> gives convexity in one common scale with other probes unchanged. For a vector, comparison uses a common probe profile <span class="math inline">\(f\)</span> and a common read profile <span class="math inline">\(F\ge f\)</span>, and copying uses one destination and a common measurable nonnegative depth bound.</p>
+</div>
+<h1 id="sec:back">§28.5. Looking back <a class="stable-tag" href="tag/E2XA.html" title="Stable tag: cite as Tag E2XA">Tag E2XA</a></h1>
+<p>Recall depth (Definition <a href="#def:probe-depth" data-reference-type="ref" data-reference="def:probe-depth">28.2.1</a>), the probe rules (Theorem <a href="#thm:probe-rules" data-reference-type="ref" data-reference="thm:probe-rules">28.3.1</a>) and joint copies (Corollary <a href="#cor:joint-shell" data-reference-type="ref" data-reference="cor:joint-shell">28.4.1</a>). Attempt these problems without consulting the chapter.</p>
+<div id="pr:back-shell" class="problem" data-tex-kind="problem" data-tex-number="28.5.1" data-progress-ids="[&quot;E2XB&quot;,&quot;20261218T030000--radial-probes-and-copies-on-a-shell__workbook.tex#pr:back-shell&quot;]" data-progress-review=""><a class="stable-tag" href="tag/E2XB.html" title="Stable tag: cite as Tag E2XB">Tag E2XB</a>
+<p><strong>Problem 28.5.1</strong>. <em>Reconstruct.</em> Derive the two bounds for joint copies with one integral per list entry. You may look up the probe rules (Theorem <a href="#thm:probe-rules" data-reference-type="ref" data-reference="thm:probe-rules">28.3.1</a>), the interpretation of one share as copies (Problem <a href="20261220T060000--reading-a-finite-value__workbook.html#pr:short" data-reference-type="ref" data-reference="rv-pr:short">60.1.3</a>) and copying inside a convex hull (Problem <a href="20261215T030000--the-excess-per-output__workbook.html#pr:label-one-copy" data-reference-type="ref" data-reference="ex-pr:label-one-copy">4.3.4</a>).</p>
+</div>
+<div id="pr:back-two-destinations" class="problem" data-tex-kind="problem" data-tex-number="28.5.2" data-progress-ids="[&quot;E2XC&quot;,&quot;20261218T030000--radial-probes-and-copies-on-a-shell__workbook.tex#pr:back-two-destinations&quot;]" data-progress-review=""><a class="stable-tag" href="tag/E2XC.html" title="Stable tag: cite as Tag E2XC">Tag E2XC</a>
+<p><strong>Problem 28.5.2</strong>. <em>Vary it.</em> In Problem <a href="#pr:fresh" data-reference-type="ref" data-reference="pr:fresh">28.4.5</a> take destinations <span class="math inline">\(V,2V\)</span> with <span class="math inline">\(V\ne O\)</span>. Replace equality on the shell by <span class="math inline">\(f=0\)</span> and use <span class="math inline">\(g=0\)</span> for both separate copies. Show that the separate integrals give <span class="math inline">\(3\lvert V\rvert\log q\)</span> and the joint one <span class="math inline">\(2\lvert V\rvert\log q\)</span>. Which step of the proof saves <span class="math inline">\(\lvert V\rvert\log q\)</span>?</p>
+</div>
+<h1 class="unnumbered" id="hints" data-workbook-navigation>Hints</h1>
+<h2 class="unnumbered" id="secshell">§<a href="#sec:shell" data-reference-type="ref" data-reference="sec:shell">28.1</a></h2>
+<dl>
+<dt><a href="#pr:radii" data-reference-type="ref" data-reference="pr:radii">28.1.1</a></dt>
+<dd>
+<p>Use the extrema of <span class="math inline">\(\rho\)</span> on <span class="math inline">\(S^1\)</span>.</p>
+</dd>
+<dt><a href="#pr:radial" data-reference-type="ref" data-reference="pr:radial">28.1.2</a></dt>
+<dd>
+<p>Integrate first in <span class="math inline">\(a\)</span>.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secdepth">§<a href="#sec:depth" data-reference-type="ref" data-reference="sec:depth">28.2</a></h2>
+<dl>
+<dt><a href="#pr:power" data-reference-type="ref" data-reference="pr:power">28.2.1</a></dt>
+<dd>
+<p>Compare the two horizontal coordinates with <span class="math inline">\(2\)</span>.</p>
+</dd>
+<dt><a href="#pr:split" data-reference-type="ref" data-reference="pr:split">28.2.2</a></dt>
+<dd>
+<p>Compare the leading coefficients in <span class="math inline">\(u_1\)</span>.</p>
+</dd>
+<dt><a href="#pr:propagate" data-reference-type="ref" data-reference="pr:propagate">28.2.3</a></dt>
+<dd>
+<p>Use the power rule on each dilate.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secrules">§<a href="#sec:rules" data-reference-type="ref" data-reference="sec:rules">28.3</a></h2>
+<dl>
+<dt><a href="#pr:change" data-reference-type="ref" data-reference="pr:change">28.3.1</a></dt>
+<dd>
+<p>Adjoin both lists in both orders.</p>
+</dd>
+<dt><a href="#pr:secant" data-reference-type="ref" data-reference="pr:secant">28.3.2</a></dt>
+<dd>
+<p>Compare secant slopes, then insert <span class="math inline">\(\mathcal{K}\)</span> last.</p>
+</dd>
+<dt><a href="#pr:unit" data-reference-type="ref" data-reference="pr:unit">28.3.3</a></dt>
+<dd>
+<p>Use the width of a segment.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secjoint">§<a href="#sec:joint" data-reference-type="ref" data-reference="sec:joint">28.4</a></h2>
+<dl>
+<dt><a href="#pr:lower" data-reference-type="ref" data-reference="pr:lower">28.4.1</a></dt>
+<dd>
+<p>Compare both tensors with the one carrying both sets of copies.</p>
+</dd>
+<dt><a href="#pr:complete" data-reference-type="ref" data-reference="pr:complete">28.4.3</a></dt>
+<dd>
+<p>Index the requests by pairs <span class="math inline">\((i,V)\)</span>.</p>
+</dd>
+<dt><a href="#pr:upper" data-reference-type="ref" data-reference="pr:upper">28.4.4</a></dt>
+<dd>
+<p>Use the old probes first and bound the two boundary integrals by homogeneity.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secback">§<a href="#sec:back" data-reference-type="ref" data-reference="sec:back">28.5</a></h2>
+<dl>
+<dt><a href="#pr:back-shell" data-reference-type="ref" data-reference="pr:back-shell">28.5.1</a></dt>
+<dd>
+<p>Take the hull, then a tapered profile.</p>
+</dd>
+<dt><a href="#pr:back-two-destinations" data-reference-type="ref" data-reference="pr:back-two-destinations">28.5.2</a></dt>
+<dd>
+<p>Compare sum and maximum on each ray, then count the integrals charged in (i).</p>
+</dd>
+</dl>
+<h1 class="unnumbered" id="references" data-workbook-navigation>References</h1>
+<div class="thebibliography">
+<div class="bib-entry" id="ref-ERH">
+<p><span class="bib-label">[ERH]</span> OpenAI, <em>The extended Riemann hypothesis for Dedekind zeta functions</em>, preprint, 11 December 2026, <a href="https://github.com/openai/math" class="uri">https://github.com/openai/math</a>, commit <code>0a7d702</code>.</p>
+</div>
+<div class="bib-entry" id="ref-OL">
+<p><span class="bib-label">[OL]</span> OpenAI, Lean formalization accompanying [ERH], <a href="https://github.com/openai/math/tree/0a7d702/lean" class="uri">https://github.com/openai/math/tree/0a7d702/lean</a>.</p>
+</div>
+</div>
+<script>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+document.querySelectorAll(".proof > p:first-child > .toggle-proof").forEach(function(caption) {
+  function flip(e) {
+    if (e.target.closest("a")) return;  // a link in the caption is only a link
+    if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault();
+    const folded = caption.closest(".proof").classList.toggle("folded");
+    caption.setAttribute("aria-expanded", String(!folded));
+  }
+  caption.addEventListener("click", flip);
+  caption.addEventListener("keydown", flip);
+});
+</script>
+<script>
+const toggleAll = document.querySelector("#toggle-all-proofs");
+if (toggleAll) toggleAll.addEventListener("click", function(e) {
+  e.preventDefault();
+  const captions = document.querySelectorAll(".proof > p:first-child > .toggle-proof");
+  const fold = [...captions].some(function(c) { return !c.closest(".proof").classList.contains("folded"); });
+  captions.forEach(function(c) {
+    c.closest(".proof").classList.toggle("folded", fold);
+    c.setAttribute("aria-expanded", String(!fold));
+  });
+});
+</script>
+
+</body>
+</html>

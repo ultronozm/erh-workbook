@@ -1,0 +1,613 @@
+\newcommand{\leansrc}[3]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1\#L#2}{#3}}
+\newcommand{\at}{\mathbin{\text{@}}}
+\newcommand{\leanfile}[2]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}}
+
+\paragraph{Prerequisites.}
+From Chapter~\ref{ts-chap}, \emph{Tensors over a set}, we use local maps,
+pushforwards and placed tensors (Definitions~\ref{ts-def:restriction},
+\ref{ts-def:pushforward} and~\ref{ts-def:placed}).
+From Chapter~\ref{gt-chap}, \emph{Geometric tensor functionals}, we use axioms
+(G1)--(G6) (Definition~\ref{gt-def:gtf}).
+From Chapter~\ref{fr-chap}, \emph{Frobenius classes and regular data}, we use
+a finite Galois number field \(K\), its ring of integers \(\mathcal{O}_K\),
+and a rational prime \(q\) splitting completely in \(K\) with a principal
+prime \((\alpha)\) above it.  We identify \(\mathbb{F}_q\) with
+\(\mathcal{O}_K/(\alpha)\) by reduction of integers.
+
+\section{Labels at points}\label{sec:label-points}
+
+\subsection{The tensor}\label{subsec:label-tensor}
+
+\enlargethispage{3pt}
+By Theorem~\ref{gt-thm:two-points}, the value of a matrix placed at two
+points is their distance times the logarithm of its rank.  We first ask
+what an additional column index does to the rank.
+Denote by \(e_j\) the standard basis vector indexed by \(j\).
+Let \(E\) be a finite nonempty set and \(f\colon
+E\to B\), \(g\colon E\to C\) maps to sets \(B,C\).  Over any field, form two
+matrices with rows indexed by \(E\) and columns by \(f(E)\) and \((f,g)(E)\),
+respectively.  Their rows at \(\omega\) are \(e_{f(\omega)}\) and \(e_{(f(\omega),g(\omega))}\).
+When does the second have larger rank (Problem~\ref{pr:label-rank})?
+
+Write \(O:=(0,0)\) and \(D:=(1,0)\).
+
+\begin{definition}[Centered label tensor]\label{def:label}
+  The elements of a finite nonempty set \(E\) are called \emph{labels}.  A
+  \emph{signal} on \(E\) is a map \(f\colon E\to B\) to any set \(B\).
+
+  A \emph{labeling} \(\Phi\) of \(E\) consists of a finite set
+  \(S\subset\mathbb{R}^2\) containing \(O\), finite nonempty sets \(B_x\) and
+  maps \(\Phi_x\colon E\to B_x\) for \(x\in S\), with \(\Phi_O\) injective.
+  Write \(\Phi(\omega):=(\Phi_x(\omega))_{x\in S}\in\prod_{x\in S}B_x\).
+  Throughout, \(\omega\) ranges over the label set \(E\) in use.
+  The \emph{centered label tensor} of the labeling is the placed
+  tensor over \(\mathbb{Z}\) with support \(S\) given by
+  \[
+    T:=\sum_{\omega\in E}\bigotimes_{x\in S}e_{\Phi_x(\omega)}
+    \in\bigotimes_{x\in S}\mathbb{Z}^{B_x}.
+  \]
+  We retain the labeling with \(T\).  For every
+  \(u\in\mathbb{R}^2\setminus S\) write \(B_u:=\{*\}\) and
+  \(\Phi_u(\omega):=*\).
+  When padding at \(u\), identify \(\mathbb{Z}\) with
+  \(\mathbb{Z}^{B_u}\) by \(1\mapsto e_*\).  This convention leaves
+  the original support and the product defining \(\Phi\) unchanged.
+  For a geometric tensor functional \(p\) over a field \(k\), write
+  \(p(T):=p(T_k)\).
+\end{definition}
+
+\begin{example}\label{eg:label-matrices}
+  To obtain the matrices in the opening question, take \(S=\{O,D\}\),
+  \(B_O=E\) and \(\Phi_O=\mathrm{id}_E\).  Take \(\Phi_D=f\) or
+  \(\Phi_D=(f,g)\), respectively, with \(B_D=\Phi_D(E)\).
+\end{example}
+
+Since \(\Phi_O\) separates the labels, the coefficients of any centered
+label tensor in the standard bases are \(1\) on \(\Phi(E)\) and \(0\) elsewhere.
+
+For an integer \(b\ge0\) and signals \(f_1,\dots,f_b\) on \(E\), take
+\(A:=\{0,\dots,b\}\), \(f_0:=\mathrm{id}_E\) and a placement \(\pi\colon
+A\to\mathbb{R}^2\) with \(\pi(0)=O\).  Take \(C_0:=E\) and \(C_a:=f_a(E)\) for
+\(1\le a\le b\) unless a larger finite set is specified.  The \(A\)-tensor
+with support \(A\)
+\[
+  t:=\sum_{\omega\in E}e_{\omega}\otimes\bigotimes_{a=1}^b e_{f_a(\omega)}
+  \in\bigotimes_{a\in A}\mathbb{Z}^{C_a}
+\]
+gives a presentation \((t,\pi)\) of a centered label tensor \(T\) over
+\(\mathbb{Z}\).  After base change to a field this is the construction of
+\cite[Definition~4.1]{ERH}.  Write \(S:=\pi(A)\).  For \(x\in S\) write
+\(B_x:=\prod_{\pi(a)=x}C_a\) and \(\Phi_x(\omega):=(f_a(\omega))_{\pi(a)=x}\).  The
+product bases give \(\pi_*t\cong T\).
+With \(f,g\) on separate legs at \(D\), the column index set is
+\(f(E)\times g(E)\).  Deleting the zero columns gives the second matrix
+in Example~\ref{eg:label-matrices}.
+Leg \(0\), carrying \(\mathrm{id}_E\) at \(O\), is the \emph{central leg}.
+With just the central leg we have \(S=\{O\}\), \(B_O=E\) and
+\(\Phi_O=\mathrm{id}_E\).
+
+\begin{example}\label{eg:label-parity}
+  Take \(E=\{0,1\}^2\) and place the coordinate signals \(i,j\) and
+  \(f(i,j)=(i+j)\bmod 2\) at \(D,2D,3D\), respectively.  The summand for
+  \((1,1)\) is \(e_{(1,1)}\otimes e_1\otimes e_1\otimes e_0\).
+\end{example}
+
+\begin{problem}\label{pr:label-central-leg}
+  For a centered label tensor \(T\) on \(E\) with labeling \(\Phi\),
+  replace \(B_O,\Phi_O\) by \(E,\mathrm{id}_E\), leaving the other
+  indices unchanged.
+  Show that the resulting tensor and \(T\) are restrictions of each
+  other over \(\mathbb{Z}\) and have the same value under every geometric
+  tensor functional after base change to a field.  Give the local maps at
+  \(O\) in both directions, including the images of \(e_j\) for
+  \(j\in B_O\setminus\Phi_O(E)\).
+\end{problem}
+% End problem: E27R
+
+\begin{problem}\label{pr:label-rank}
+  Let \(T\) be a centered label tensor on \(E\) with support contained in
+  \(\{O,V\}\), \(V\ne O\).  With rows indexed by \(B_O\) and columns by
+  \(B_V\), prove over any field \(k\) that
+  \[
+    \operatorname{rank}T_k=\lvert\Phi_V(E)\rvert.
+  \]
+  Deduce that in Example~\ref{eg:label-matrices} the rank increases exactly when \(g\) is
+  nonconstant on some fiber of \(f\).
+\end{problem}
+% End problem: E27S
+
+\subsection{Holding a signal}\label{subsec:label-holding}
+
+Section~\ref{sec:label-allowance} bounds the change in value when a
+factor indexed by \(f(\omega)\) is added at a point, in terms of the
+points \(u\) at which \(\Phi_u(\omega)\) already determines \(f(\omega)\).
+
+\begin{definition}[Holding a signal]\label{def:label-holding}
+  Let \(T\) be a centered label tensor on \(E\) with labeling \(\Phi\),
+  and \(f\) a signal on \(E\).  A point \(u\in\mathbb{R}^2\) \emph{holds}
+  \(f\) in \(T\) if \(f\) factors through \(\Phi_u\), or equivalently if
+  \[
+    \Phi_u(\omega)=\Phi_u(\omega')\quad\Longrightarrow\quad f(\omega)=f(\omega')
+    \qquad(\omega,\omega'\in E).
+  \]
+  A \emph{polytope} \(U\) is the convex hull of a nonempty finite set in
+  \(\mathbb{R}^2\).  A \emph{vertex} of \(U\) is a point of \(U\) in no open
+  segment between distinct points of \(U\).  Write \(\operatorname{vert} U\)
+  for the set of vertices.  A polytope \emph{holds} \(f\) in \(T\) if every
+  vertex does.
+\end{definition}
+
+The set \(\operatorname{vert} U\) is finite, nonempty and the smallest set
+with convex hull \(U\) \cite[Section~1.4]{Sch}.
+The point \(O\) holds every signal and a point with a singleton index set holds
+exactly the constants.  Requiring every point of a nondegenerate segment
+to hold \(f\) would force \(f\) to be constant, since the support is finite.
+In Example~\ref{eg:label-parity}, \(D\) holds \(i\), so \([O,D]\) holds \(i\).
+
+\begin{problem}\label{pr:label-holds}
+  In Example~\ref{eg:label-parity}, among \(i,j,f\) the point \(2D\) holds just
+  \(j\), and \(3D\) holds just \(f\).  The segment \([D,2D]\) holds none of
+  \(i,j,f\).
+\end{problem}
+% End problem: E27U
+
+\subsection{Copying signals}\label{subsec:label-copying}
+
+\begin{definition}[Copying signals]\label{def:label-copying}
+  Let \(T\) have labeling \(\Phi\) on \(E\) and support \(S\).  Let \(I\) be a
+  finite set.  For \(i\in I\) take a signal \(f_i\) on \(E\), a point
+  \(u_i\in\mathbb{R}^2\) and a finite set \(C_i\supseteq f_i(E)\), equal to
+  \(f_i(E)\) unless otherwise specified.  To \emph{copy} the \(f_i\) to the
+  \(u_i\), adjoin the \(u_i\) to \(S\) and at each \(u\in\{u_i:i\in I\}\)
+  replace \(B_u\) and \(\Phi_u(\omega)\) by
+  \[
+    B_u\times\prod_{i:\,u_i=u} C_i,\qquad
+    \bigl(\Phi_u(\omega),(f_i(\omega))_{i:\,u_i=u}\bigr).
+  \]
+  Projection recovers the old indices, so the labeling remains injective at
+  \(O\).  Write \(T[f_i\at u_i]_{i\in I}\) for the resulting centered label tensor,
+  \(T[f\at u]\) for one copy of \(f\) at \(u\), and \(T[f\at F]\) for one at
+  each point of a finite set \(F\subseteq\mathbb{R}^2\).
+\end{definition}
+
+In examples we omit singleton coordinates.  In Example~\ref{eg:label-parity},
+the index at \(3D\) in \(T[i\at 3D]\) is \(((i+j)\bmod 2,i)\).
+Regrouping and reordering the coordinates gives isomorphisms between
+the tensors obtained by copying in different orders.
+
+\begin{problem}\label{pr:label-local-copy}
+  If \(u\) holds \(f\) in \(T\), then \(p(T[f\at u])=p(T)\) for every geometric
+  tensor functional \(p\) over any field.
+\end{problem}
+% End problem: E27W
+
+By Problem~\ref{pr:label-rank}, the rank of a centered label tensor on two
+points is independent of the field.  Recall from
+Theorem~\ref{gt-thm:two-points} that every geometric tensor functional \(p\)
+satisfies \(p(M)=\lvert x-y\rvert\log\operatorname{rank}M\) for a nonzero
+matrix \(M\) with rows at \(x\) and columns at \(y\ne x\).
+
+\begin{problem}\label{pr:label-pair-rank}
+  In Example~\ref{eg:label-parity}, move the \(f\) leg to \(D\) and the
+  \(i,j\) legs to \(O\) with the central leg.  Write \(T\) for the
+  resulting tensor.  The ranks of
+  \(T,T[i\at D],T[i\at D][j\at D]\) are \(2,4,4\), so only the first copy increases the
+  value of every geometric tensor functional, by \(\log 2\).
+\end{problem}
+% End problem: E27X
+
+\section{Residue and final copies}\label{sec:label-copies}
+
+Problem~\ref{pr:label-masked-ranks} computes ranks over \(\mathbb{F}_q\).
+In the last matrix the column index includes both a residue modulo \(q\)
+and an exact integer.
+For a finite nonempty set \(E\) and \(z\colon E\to\mathcal{O}_K\), write
+\(z\bmod\alpha\colon E\to\mathbb{F}_q\) for the map \(\omega\mapsto z(\omega)\bmod\alpha\).
+Take \(T:=\sum_{\omega\in E}e_{\omega}\in\mathbb{Z}^E\) with just the
+central leg.  When does \(T[z\at D/100]\) have larger
+rank than \(T[(z\bmod\alpha)\at D/100]\)?
+More generally, can copying exact values after residues decrease
+the value of a geometric tensor functional?
+
+\begin{definition}[Low signals and outputs]\label{def:copydata}
+  For a centered label tensor \(T\) on \(E\), take the following data
+  \cite[Section~5.1]{ERH}.
+  \begin{itemize}
+  \item The \emph{low signals} are maps \(x_i\colon E\to\mathcal{O}_K\)
+    indexed by a finite set \(I\).  Each comes with a polytope \(U_i\)
+    containing \(O\) and holding \(x_i\) in \(T\), and a number \(v_i>0\).
+    The \emph{destination} of \(x_i\) is the point \(V_i:=v_iD\).
+  \item The \emph{outputs} are maps \(y_1,\dots,y_n\colon E\to\mathcal{O}_K\), with
+    \(n\ge1\).  Equal outputs count separately.
+  \end{itemize}
+\end{definition}
+
+\begin{example}\label{eg:label-three}
+  For \(K=\mathbb{Q}\), \(q=\alpha=3\), take \(E=\{0,1,3\}\), just the central
+  leg, one low signal \(x_1(\omega)=\omega\) with \(U_1=\{O\}\),
+  \(V_1=D/100\), and one output \(y_1(\omega)=\omega\).
+\end{example}
+
+\begin{definition}[Residue and final copies]\label{def:Tplus}
+  For the data of Definition~\ref{def:copydata}, a \emph{residue copy} of
+  \(x_i\) is a copy of its lowest base-\(\alpha\) digit \(x_i\bmod\alpha\)
+  at \(V_i\), indexed by all of \(\mathbb{F}_q\).  A \emph{final copy} of \(y_j\)
+  is a copy of its exact value at \(D/100\), indexed by \(y_j(E)\).  Following
+  \cite[Section~5.1]{ERH}, write
+  \[
+    T^{\mathrm{low}}:=T[(x_i\bmod\alpha)\at V_i]_{i\in I},\qquad
+    T^+:=T^{\mathrm{low}}[y_j\at D/100]_{1\le j\le n}.
+  \]
+\end{definition}
+
+In Example~\ref{eg:label-three}, for \(\omega=3\) the index at \(D/100\)
+is \(0\) in \(T^{\mathrm{low}}\) and \((0,3)\) in \(T^+\).
+The residue copies are indexed by all of \(\mathbb{F}_q\) so that
+Lemma~\ref{lem:label-copy-bound} applies to each with \(r=q\).
+
+With the normalization \(D/100\) of \cite[Section~5.1 and the paragraph
+after Theorem~5.6]{ERH}, multiplying the rank of a nonzero matrix with
+rows at \(O\) and columns at \(D/100\) by \(q\) adds \((\log q)/100\)
+to its value (Theorem~\ref{gt-thm:two-points}).
+
+\begin{problem}\label{pr:label-exact-indices}
+  For \(z\colon E\to\mathcal{O}_K\) and \(T\) with just the central leg,
+  the ranks of
+  \(T[(z\bmod\alpha)\at D/100]\) and \(T[z\at D/100]\) are \(\lvert(z\bmod\alpha)(E)\rvert\) and
+  \(\lvert z(E)\rvert\), the second larger exactly when distinct values of
+  \(z\) coincide modulo \(\alpha\).  In Example~\ref{eg:label-three}, list the
+  nonzero columns of \(T^{\mathrm{low}}\) and \(T^+\) at \(D/100\) over
+  \(\mathbb{F}_3\).  The ranks of \(T^{\mathrm{low}}\) and \(T^+\) are \(2\)
+  and \(3\).  Reducing the final indices modulo \(3\) as well would give rank
+  \(2\).
+\end{problem}
+% End problem: E283
+
+\begin{problem}\label{pr:label-coarsen}
+  For any centered label tensor \(T\) on \(E\), \(z\colon E\to\mathcal{O}_K\) and
+  \(u\in\mathbb{R}^2\), give a local map at \(u\) taking \(T[z\at u]\) to
+  \(T[(z\bmod\alpha)\at u]\), with the copies indexed by \(z(E)\) and \(\mathbb{F}_q\),
+  respectively.  The value under any geometric tensor functional over
+  \(\mathbb{F}_q\) cannot increase.
+\end{problem}
+% End problem: E284
+
+\begin{problem}\label{pr:label-forget}
+  Show that \(T^+\) restricts to \(T^{\mathrm{low}}\) and \(T^{\mathrm{low}}\)
+  to \(T\).
+\end{problem}
+% End problem: E285
+
+\section{The allowance and the excess}\label{sec:label-allowance}
+
+Let \(H\) and \(J\) be geometric tensor functionals over \(K\) and
+\(\mathbb{F}_q\), respectively.  To isolate the contribution of the final
+copies to \(J(T^+)-H(T)\) in Problem~\ref{pr:label-excess-identity}, we need
+a bound for the increase in \(J\) due to residue copies alone.  For prescribed \(q\)
+and \((U_i,V_i)_{i\in I}\), what bound on \(J(T^{\mathrm{low}})-J(T)\) holds
+for all \(T\) and low signals as in Definition~\ref{def:copydata}?
+The bound in Problem~\ref{pr:label-telescope} uses widths.  For
+nonempty compact \(S\subseteq\mathbb{R}^2\), recall the support function and
+width (Definition~\ref{ts-def:width}), with \(\mu\) half arc length on the
+unit circle.
+\[
+  h_S(P)=\max_{x\in S}x\cdot P\quad(P\in\mathbb{R}^2),
+  \qquad W(S)=\int h_S\,d\mu .
+\]
+The width depends only on the convex hull and \(W(\{x,y\})=\lvert x-y\rvert\)
+(Problems~\ref{ts-pr:width-hull} and~\ref{ts-pr:width-segment}).
+Write \(t_+:=\max(t,0)\) for real \(t\), and take empty sums to be zero.
+
+\begin{definition}[Excess per output]\label{def:excess}
+  For the data of Definition~\ref{def:Tplus}, the \emph{allowance for residue
+    copies} \(\mathcal{B}_{\mathrm{low}}\in[0,\infty)\) and the \emph{excess per
+    output} \(e(T)\in\mathbb{R}\) are given by the formulas of
+  \cite[Section~5.1, (5.1)]{ERH}
+  \[
+    \begin{aligned}
+      \mathcal{B}_{\mathrm{low}}
+      &:= (\log q)\sum_{i\in I} \int (V_i\cdot P-h_{U_i}(P))_+\,d\mu(P),\\
+      e(T)&:=\frac{J(T^+)-H(T)-\mathcal{B}_{\mathrm{low}}}{n}.
+    \end{aligned}
+  \]
+  Since the central index separates the labels, \(T,T^+\) are nonzero
+  over both fields.  Thus the numerator is finite by (G1).  The excess
+  \(e(T)\) depends on all the data and on the choice of \(H,J\).
+\end{definition}
+
+\begin{example}\label{eg:label-zero}
+  In Example~\ref{eg:label-three}, \(H(T)=0\) since a nonzero tensor at one
+  point has value zero (Problem~\ref{gt-pr:one-point}).  The ranks in
+  Problem~\ref{pr:label-exact-indices} give \(J(T^{\mathrm{low}})=(\log 2)/100\)
+  and \(J(T^+)=(\log 3)/100\).  The integrand in the allowance is
+  \(h_{\{O,D/100\}}\), so \(\mathcal{B}_{\mathrm{low}}=(\log 3)/100\)
+  and \(e(T)=0\).
+\end{example}
+
+\begin{problem}\label{pr:label-width-increase}
+  For any polytope \(U\ni O\) and any point \(V\), prove
+  \[
+    \int (V\cdot P-h_U(P))_+\,d\mu(P)=W(U\cup\{V\})-W(U).
+  \]
+\end{problem}
+% End problem: E288
+
+\begin{problem}\label{pr:label-point-allowance}
+  With one low signal, \(U=\{O\}\) and \(V=vD\) for \(v>0\), show directly
+  that \(\int(vD\cdot P)_+\,d\mu(P)=v\).  The allowance is \(v\log q\).
+\end{problem}
+% End problem: E289
+
+\begin{problem}\label{pr:label-segment-allowance}
+  With one low signal, \(U=[O,D]\) and \(V=2D\), the allowance is \(\log q\).
+  It is zero for \(V=D/2\).
+\end{problem}
+% End problem: E28A
+
+\begin{samepage}
+  Part~VII will prove the following bound \cite[Lemma~6.1]{ERH}.
+
+  \begin{lemma}[Copy bound]\label{lem:label-copy-bound}
+    Let \(p\) be a geometric tensor functional over a field \(k\), and let
+    \(\varnothing\ne S\subseteq S'\) be finite sets of points.  Let \(T\) be a
+    centered label tensor on \(E\) and \(f\colon E\to B\) a signal held in \(T\)
+    at every point of \(S\), with \(B\) finite.  Write \(r:=\lvert B\rvert\ge1\).
+    With each copy indexed by \(B\),
+    \[
+      p(T[f\at S'])-p(T)\le (W(S')-W(S))\log r .
+    \]
+  \end{lemma}
+\end{samepage}
+
+\begin{problem}\label{pr:label-one-copy}
+  Under the hypotheses of Lemma~\ref{lem:label-copy-bound}, for \(w\in\mathbb{R}^2\)
+  and a copy indexed by \(B\), prove
+  \[
+    0\le p(T[f\at w])-p(T)\le\bigl(W(S\cup\{w\})-W(S)\bigr)\log r.
+  \]
+  In particular, copying \(f\) to any point of \(\operatorname{conv} S\)
+  leaves the value unchanged.
+\end{problem}
+% End problem: E28C
+
+For finite nonempty sets \(S\subset\mathbb{R}^2\) and \(B\), the
+shared label \(\mathrm{GHZ}_S(B)\) has value \(W(S)\log\lvert B\rvert\)
+under every geometric tensor functional (Definition~\ref{ts-def:directsum}
+and Problem~\ref{gt-pr:ghz-value}).
+Can a shared label attain the upper bound in Problem~\ref{pr:label-one-copy}?
+
+\begin{problem}\label{pr:label-sharp}
+  Let \(U\ni O\) be a polytope.  Write \(S:=\operatorname{vert} U\cup\{O\}\) and
+  \(B:=\{0,\dots,q-1\}\).  Let \(T_0\) be a centered label tensor on \(E\) with
+  support \(F\) and labeling \(\Phi\).
+  To define \(T\) on \(E\times B\), give \((\omega,a)\) the index
+  \((\Phi_x(\omega),a)\in B_x\times B\) at \(x\in S\) and
+  \(\Phi_x(\omega)\in B_x\) at \(x\in F\setminus S\).
+  Thus \(T\cong T_0\otimes\mathrm{GHZ}_S(B)\) over \(\mathbb{Z}\).
+  Take \((\omega,a)\mapsto a\) as a low signal with
+  polytope \(U\) and destination \(V:=vD\), \(v>0\).  Show that copying its
+  residue increases \(J\) by exactly its term in
+  \(\mathcal{B}_{\mathrm{low}}\).  For \(U=\{O\}\), the increase
+  is \(\lvert V\rvert\log q\).
+\end{problem}
+% End problem: E28D
+
+\begin{problem}\label{pr:label-telescope}
+  Add the residue copies in any order.  Apply Problem~\ref{pr:label-one-copy}
+  with \(r=q\) to show that copying \(x_i\bmod\alpha\) increases \(J\) by at
+  most the \(i\)-th term of \(\mathcal{B}_{\mathrm{low}}\).  Deduce
+  \[
+    0\le J(T^{\mathrm{low}})-J(T)\le \mathcal{B}_{\mathrm{low}}.
+  \]
+\end{problem}
+% End problem: E28E
+
+To bound \(e(T)\) by Problem~\ref{pr:label-telescope}, we need to compare
+\(J(T)\) with \(H(T)\).  Part~III will prove the following consequence of
+\cite[Theorem~4.2 and Lemma~4.3, (4.5)]{ERH}.
+
+\begin{lemma}[Reduction at \((\alpha)\)]\label{lem:label-reduction}
+  For \(K,q,(\alpha)\) as in the prerequisites there exist geometric
+  tensor functionals \(H\) over \(K\) and \(J\) over \(\mathbb{F}_q\) such
+  that for every placed tensor \(T\) over \(\mathcal{O}_K\),
+  \[
+    J(T_{\mathbb{F}_q})\le H(T_K).
+  \]
+  Base change uses the quotient \(\mathcal{O}_K\to\mathbb{F}_q\)
+  and the inclusion \(\mathcal{O}_K\hookrightarrow K\).
+\end{lemma}
+
+\begin{problem}\label{pr:label-excess-identity}
+  For \(H,J\) as in Lemma~\ref{lem:label-reduction}, apply the lemma to
+  \(T_{\mathcal{O}_K}\) and deduce
+  \[
+    J(T^{\mathrm{low}})\le H(T)+\mathcal{B}_{\mathrm{low}},
+    \qquad n e(T)\le J(T^+)-J(T^{\mathrm{low}}).
+  \]
+  Thus \(e(T)>0\) requires \(J(T^+)>J(T^{\mathrm{low}})\).
+  Show that the gap in the second inequality is the sum of two
+  nonnegative terms, the allowance less the increase from residue
+  copies and the decrease on reducing the coefficients of \(T\).
+\end{problem}
+% End problem: E28G
+
+\section{What a final copy adds}\label{sec:label-digits}
+
+Chapter~\ref{pf-chap} compares the lower bound in Theorem~\ref{pf-thm:pair}(c)
+with the excess in Problem~\ref{pr:label-fresh-digits}.  Take
+\(K=\mathbb{Q}\), \(\alpha=q\) and one output.  For given \(q\),
+can \(e(T)\) be arbitrarily large as the data vary?
+
+\begin{problem}\label{pr:label-paper-output}
+  As in \cite[Section~2.7]{ERH}, take
+  \(E=\{0,\dots,q-1\}\) and \(T=\mathrm{GHZ}_{\{O,D\}}(E)\) with
+  \(\Phi_O=\Phi_D=\mathrm{id}_E\).  Take \(y_1(\omega)=\omega\) and no low
+  signals.  Although \(T^+\) has support \(\{O,D/100,D\}\),
+  \(H(T)=J(T^+)=\log q\), so \(e(T)=0\).
+\end{problem}
+% End problem: E28J
+
+Suppose the supports of \(T,T^{\mathrm{low}},T^+\) lie in \(\{O,D/100\}\).
+Can changing just one low signal change \(e(T)\) while leaving both
+\(\operatorname{rank}T^{\mathrm{low}}\) and the allowance unchanged?
+
+Identify residues modulo \(q\) with digits in \(\{0,\dots,q-1\}\).
+For an integer \(m\ge1\) write \(E:=\{0,\dots,q^m-1\}\times\{0,\dots,q-1\}^2\).
+With rows at \(O\) and columns at \(D/100\), take the matrix of
+\cite[Section~2.4, (2.5)]{ERH},
+\[
+  T:=\sum_{\omega=(Y_0,Y_1,b)\in E}e_{\omega}\otimes e_{Y_0}
+  \in\mathbb{Z}^{E}\otimes\mathbb{Z}^{\{0,\dots,q^m-1\}}.
+\]
+Thus \(\Phi_O=\mathrm{id}_E\) and \(\Phi_{D/100}(Y_0,Y_1,b)=Y_0\).
+Take \(c=Y_1\) or \(c=(Y_1-b)\bmod q\), one output \(y_1=Y_0+q^mY_1\)
+and one low signal \(x_1=c\) with \(U_1=\{O\}\), \(V_1=D/100\).
+For \(c=(Y_1-b)\bmod q\), each prescribed pair \((Y_0,c)\) gives the rank
+comparison of the warm-up (Problems~\ref{wu-pr:digit-choices}
+and~\ref{wu-pr:digit-power}), with one row per label.  The rise in
+rank there corresponds to \(e(T)>0\) here.
+Problem~\ref{ad-pr:adm-masked} shows which condition of Chapter~\ref{ad-chap}
+excludes this choice of low signal.
+
+\begin{problem}\label{pr:label-masked-ranks}
+  Prove the following rank table.
+  \[
+    \begin{array}{c|ccc}
+      & T & T^{\mathrm{low}} & T^+\\ \hline
+      c=Y_1 & q^m & q^{m+1} & q^{m+1}\\
+      c\equiv Y_1-b\pmod{q} & q^m & q^{m+1} & q^{m+2}
+    \end{array}
+  \]
+  For \(q=2\), \(m=2\) the rows are \((4,8,8)\) and \((4,8,16)\).
+\end{problem}
+% End problem: E28K
+
+\begin{problem}\label{pr:label-masked-excess}
+  For every \(H,J\), the two choices of \(c\) in
+  Problem~\ref{pr:label-masked-ranks} give \(e(T)=0\) and \(e(T)=(\log
+  q)/100\), respectively.  Show that a local map at \(D/100\) takes
+  \(T^{\mathrm{low}}\) to \(T^+\) if and only if \(c=Y_1\) as signals.  In the
+  case \(c=(Y_1-b)\bmod q\), show that a local map at \(D/100\) takes
+  \(T^{\mathrm{low}}[b\at D/100]\) to \(T^+[b\at D/100]\).
+\end{problem}
+% End problem: E28L
+
+For \(c=(Y_1-b)\bmod q\) we want the residue of one summand of \(y_1\)
+modulo \(q^{m+1}\) to encode the column index \((Y_0,c)\) of \(T^{\mathrm{low}}\).
+When \(m\) is a power of \(q\), can we rewrite \(y_1=(y_1-q^m b)+q^m b\)
+\cite[Section~2.7, (2.9)]{ERH} for each label as \(y_1=a+z^m\) with integers
+\(a,z\) and \(a\equiv y_1-q^m b\pmod{q^{m+1}}\)?
+
+\begin{problem}\label{pr:label-digit-roles}
+  Take \(m=q^u\) with \(u\ge0\) an integer and \(c=(Y_1-b)\bmod q\).  Prove
+  \[
+    y_1-(qb)^m\equiv y_1-q^m b\equiv Y_0+q^m c\pmod{q^{m+1}}.
+  \]
+  Show that the least nonnegative residue is \(Y_0+q^m c\), so it determines
+  exactly \((Y_0,c)\).  For each such pair all \(q\) values of \(Y_1\) occur
+  as \(b\) varies.  For \(q=m=2\) and \((Y_0,Y_1,b)=(1,0,1)\) the residue is
+  \(5\bmod 8\).
+\end{problem}
+% End problem: E28M
+
+\begin{problem}\label{pr:label-fresh-digits}
+  For any integer \(A\ge1\), write \(E\) for the set of all digit tuples
+  \((a_1,\dots,a_A,b)\).  Take \(T\) with just the central leg at \(O\),
+  one low signal \(x_1=b\) with \(U_1=\{O\}\), \(V_1=D/100\), and one output
+  \(y_1=\sum_{j=1}^A q^{j-1}a_j\).  Prove that \(e(T)=\frac{A}{100}\log q\)
+  for every \(H,J\).
+  For \(q=3\), \(A=2\), with rows at \(O\) and columns at \(D/100\), the ranks
+  of \(T,T^{\mathrm{low}},T^+\) are \(1,3,27\).
+\end{problem}
+% End problem: E28N
+
+\begin{leanremark}
+  In \cite{OL} a
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Price/View/Defs.lean}{12}{\nolinkurl{View}}
+  records at each point \(u\) the
+  equivalence relation \(\omega\sim_u\omega'\) given here by
+  \(\Phi_u(\omega)=\Phi_u(\omega')\).
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Price/View/Defs.lean}{151}{\nolinkurl{View.center}}
+  replaces
+  the relation at \(O\) by equality and leaves the others unchanged.
+  Pointwise holding is
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Price/View/Defs.lean}{49}{\nolinkurl{Has}}.
+  The relation
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Label/Holds.lean}{16}{\nolinkurl{Holds}}
+  is the least one containing
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Price/View/Defs.lean}{49}{\nolinkurl{Has}}
+  and closed under two rules.
+  A point holding two signals holds every function of the pair.
+  A signal held at both endpoints is held throughout the segment.
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Marginal/LocalCost.lean}{23}{\nolinkurl{Price.cost_reveal}}
+  gives the bound in Lemma~\ref{lem:label-copy-bound}.
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Comparison/LowSignal.lean}{87}{\nolinkurl{View.withLows}}
+  refines the relation at each destination
+  by requiring equality of the added residues, computed by
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Primes/Digit/Defs.lean}{79}{\nolinkurl{DigitPrime.res}}.
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Comparison/Gain.lean}{39}{\nolinkurl{View.withFinal}}
+  further requires equality of all exact outputs at \(D/100\).
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Comparison/LowSignal.lean}{91}{\nolinkurl{charge}}
+  and
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Comparison/Gain.lean}{62}{\nolinkurl{gain}}
+  give \(\mathcal{B}_{\mathrm{low}}\)
+  and \(e(T)\) for \(n>0\).  For an empty list of outputs Lean
+  still defines
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Comparison/Gain.lean}{62}{\nolinkurl{gain}},
+  with division by zero giving zero by convention.
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall the centered label tensor (Definition~\ref{def:label}), the residue and
+final copies (Definition~\ref{def:Tplus}), and the excess per output
+(Definition~\ref{def:excess}).  Attempt these problems without consulting
+the chapter except where indicated.
+
+\begin{problem}\label{pr:back-label-allowance}
+  \emph{Reconstruct.}  Prove that any finite list of residue copies increases
+  \(J\) by at most \(\mathcal{B}_{\mathrm{low}}\).  You may look up the copy
+  bound (Lemma~\ref{lem:label-copy-bound}).
+\end{problem}
+% End problem: E28Q
+
+\begin{problem}\label{pr:back-label-repeated-output}
+  \emph{Extreme case.}  In Problem~\ref{pr:label-fresh-digits}, take \(n\ge1\)
+  identical outputs, each equal to \(y_1\).  Show that \(e(T)=A(\log
+  q)/(100n)\).  Why does repeating \(y_1\) leave \(J(T^+)\) unchanged?
+\end{problem}
+% End problem: E28R
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:label-allowance}}
+\begin{description}
+\item[\ref{pr:label-one-copy}] Take \(S':=S\cup\{w\}\).  Restrict \(T[f\at S']\) to \(T[f\at w]\).
+\item[\ref{pr:label-sharp}] Use (G3) to cancel the contribution of \(T_0\).
+\item[\ref{pr:label-telescope}] What do the vertices of \(U_i\)
+  still hold after the preceding copies?
+\end{description}
+
+\subsection*{\S\ref{sec:label-digits}}
+\begin{description}
+\item[\ref{pr:label-masked-ranks}] Count the distinct \(Y_0\), then the
+  distinct \((Y_0,c)\).  For each such pair, how many different \(y_1\) occur?
+\item[\ref{pr:label-digit-roles}] Expand \((b+1)^q\) modulo \(q\) to prove
+  \(b^q\equiv b\pmod{q}\), then iterate.
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-label-allowance}] Start with \(S:=\operatorname{vert} U_i\).
+  Compare \(h_S\) and \(h_{S\cup\{V_i\}}\) using \(h_S=h_{U_i}\).
+\item[\ref{pr:back-label-repeated-output}] Compare the numbers of nonzero
+  columns indexed by \((b,y_1)\) for one output and by \((b,y_1,\dots,y_1)\)
+  for \(n\) identical outputs.  Where does \(n\) enter after you compute
+  \(J(T^+)-H(T)-\mathcal{B}_{\mathrm{low}}\)?
+\end{description}
+
+\begin{thebibliography}{ERH}
+\bibitem[ERH]{ERH} OpenAI, \emph{The extended Riemann hypothesis for Dedekind zeta functions}, preprint, 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[OL]{OL} OpenAI, Lean formalization accompanying [ERH], \url{https://github.com/openai/math/tree/0a7d702/lean}.
+\bibitem[Sch]{Sch} R.~Schneider, \emph{Convex Bodies: The Brunn--Minkowski Theory}, 2nd expanded ed., Cambridge University Press, 2014.
+\end{thebibliography}

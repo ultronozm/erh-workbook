@@ -1,0 +1,563 @@
+\newcommand{\leansrc}[3]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1\#L#2}{#3}}
+\newcommand{\leanfile}[2]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}}
+\title{Sums left outside the second compression}
+
+\paragraph{Prerequisites.}
+Signed contractions, machines, replicated graphs and plans
+(Chapters~\ref{b01-chap}--\ref{b04-chap}), the controller
+(Chapter~\ref{b05-chap}) and routing (Chapter~\ref{b06-chap}).
+Assume square exclusion, meaning that a modular line exists and no
+modular plane exists (Definition~\ref{g1-def:exclusion}).  Write
+\(\lg:=\log_2\).  Let \(h\) grow through powers of two with the
+exponents and ratios of Chapter~\ref{b05-chap} fixed.  All estimates
+hold for every program and all inputs of the prescribed sizes.
+
+In Chapter~\ref{b05-chap} the controller program \(\mathfrak{u}\)
+specifies a sum \(M(\mathfrak{u})\) of matrices on \(N_1\) rails.
+Each term uses copies of one interpreter factor.  Replacing their
+product by the accelerated sum gives \(\widehat{M}(\mathfrak{u})\).
+To arrange \(M(\mathfrak{u})=I_{2^{N_1}}+F(\mathfrak{u})\) for
+one controller we need a sum \(F(\mathfrak{u})\) that the original
+factors can evaluate.  Our numerical goal \cite[\S15.3, (15.2)]{Tensor}
+is to construct \(F(\mathfrak{u})\) for every controller with
+the same advice.  Write each entry as a sum of entries of plan
+values, assigning each summand a weight \(2^{j'}\) with
+\(j'\in\mathbb{Z}\).  We require, entrywise,
+\begin{equation}\label{eq:goal}
+  \begin{gathered}
+    -30N_1\le j'<20N_1,\\
+    F(\mathfrak{u})-\widehat{M}(\mathfrak{u})
+    \in 2^{20N_1}\mathbb{Z}+[-2^{-19N_1},2^{-19N_1}].
+  \end{gathered}
+\end{equation}
+The accelerated program already uses compression.  We compress
+again to reduce the number of bits shared by tasks.  We sum in
+\(\widehat{M}(\mathfrak{u})\) over a selector, a shared binary
+string of the length prescribed by the selector and an
+accelerator descriptor.  We sum over the string inside the graph and list
+the remaining pairs outside.  Each occurrence counts separately
+in the unsigned bound for the discarded small terms.  We
+postpone checking the pairs by tasks.
+
+\section{One graph for all settings}\label{sec:graph}
+
+To use one description for all terms we need a graph independent
+of the controller and its choices.  How can it sum over strings
+whose length depends on the selector?
+
+Use the counts of \eqref{b03-eq:counts}, in particular
+\(V=2^h\), \(N_0=R_TP_0=2^{h+o(h)}\) and \(N_1=N_0/128\)
+(Problem~\ref{b03-pr:height}).
+There are \(R_T\) copies of one elementary factor, a trivalent
+program of size at most \(V\) with \(P_0\) pins including
+\(P_1\) disjoint rails.  Each rail has one pin at each of
+\(-1,1\), in that order (Chapter~\ref{b01-chap}).
+In a replicated graph each base vertex has \(R_H\) copies in
+lanes indexed by binary strings of length \(\lg R_H\).  Base edges match
+lanes by exclusive or with prescribed strings.  A pin bundle lists
+copies in increasing lane order.  Interval \(n\) occupies
+positions \(nQ,\ldots,(n+1)Q-1\) for \(0\le n<U_0\), with
+\(Q=R_H/U_0\) (Definitions~\ref{b03-def:lanes} and~\ref{b03-def:bundle}).
+In a basic bound the exponent of \(h\) is independent of the
+lane, pin, precision and capacity parameters
+(Definition~\ref{b03-def:basic}).
+
+Use the choices of Section~\ref{b05-sec:controller}, in particular
+\(0<\epsilon<a_*/10\) for the compression constant \(0<a_*<.001\)
+of \cite[Lemma~10.1]{Tensor}.  In particular, \(c_*\) exceeds
+the basic exponents for planning and execution by at least two,
+including products of overheads.  Recall the program supplied by
+Theorem~\ref{b11-thm:accelerate}(ii).
+
+\begin{lemma}[Proved in Chapter~\ref{b11-chap}]\label{lem:format}
+  Under square exclusion, for fixed \(\epsilon>0\), sufficiently
+  large fixed \(\gamma_H\), fixed positive integer \(\gamma_P\)
+  and all large \(h\), the product of \(R_T\) copies of any elementary
+  factor admits a replacement \(\widehat{A}\) as in Chapter~\ref{b05-chap}.
+  One replicated trivalent program with contraction \(A'\)
+  gives, for every original pin assignment \(\xi\),
+  \[
+    \widehat{A}(\xi)=\sum_{\theta\in\Theta}2^{j(\theta)}A_{\theta}(\xi),
+    \qquad A_{\theta}(\xi):=A'(\xi,s(\theta)).
+  \]
+  Here \(j(\theta)\in\mathbb{Z}\) and \(\lvert j(\theta)\rvert\le V^3\).
+  The program has size at most \(N_0h^{\epsilon}\) and identical
+  tables across lanes at each base.  Corresponding pins in consecutive
+  groups of \(R_H\) factors form bundles in factor order.
+  One Boolean circuit tests whether a bit string \(\theta\) is
+  a valid descriptor (\(\theta\in\Theta\)) and on acceptance
+  supplies \(j(\theta)\) and the extra setting \(s(\theta)\).
+  Circuit size, descriptor length and setting length including
+  padding to whole bundles are \(V^{o(1)}\).
+  Program and circuit may depend on the factor
+  \cite[\S9.1, p.~35, and Theorem~9.1(2)]{Tensor}.
+\end{lemma}
+
+Choose the program and circuit for the interpreter before
+choosing the controller.  Recall from \eqref{b05-eq:shared} that
+\(\Lambda=\sigma N_0<N_1/100\) and \(R_TP_{\mathrm{w}}=16\Lambda\).
+Use the limits \(D_*,B_*,M_*\) on advice bits, auxiliary output
+bits and steps in \eqref{b05-eq:limits} \cite[\S15.1, pp.~69--70]{Tensor}.
+By Problems~\ref{b03-pr:powers} and~\ref{b05-pr:fit}, for large \(h\),
+\(R_H\) divides \(R_T,P_1,P_{\mathrm{w}},B_*/R_T,\Lambda\),
+\(B_*/R_T\ge h^2\) and \(2P_1+P_{\mathrm{w}}+B_*/R_T<P_0\).
+
+To supply the \(N_0\) pins, use the controller of
+Definition~\ref{b05-def:controller} with advice \(Y\).
+Each retained selector \(\mathfrak{d}\) gives the exponent
+\(j_{\mathfrak{d}}\), auxiliary
+bits, allocations and a length \(\ell\) divisible by \(Q\).
+The singles in \eqref{b05-eq:copies} carry two copies of
+\(u\in\{0,1\}^{\ell}\) padded with zeros.  Intervals assigned to
+one factor need not be adjacent at the source.
+By Definition~\ref{b05-def:sums}, \(\widehat{M}(\mathfrak{u})\)
+counts each such pair \((\mathfrak{d},u)\) once with weight
+\(2^{j_{\mathfrak{d}}}\), even when settings coincide.
+
+The router of Theorem~\ref{b06-thm:router} orders intervals
+within factors \cite[\S15.2]{Tensor}.
+Write \(\operatorname{polylog}h:=(1+\lg h)^{O(1)}\).
+
+\begin{lemma}[Proved in Chapter~\ref{b06-chap}]\label{lem:routers}
+  For \(n_{\mathrm{pos}}:=N_1\) rails or \(n_{\mathrm{pos}}:=16\Lambda\)
+  single bits, one replicated trivalent router serves all the
+  allocations above.  Input bundles follow external order,
+  with equal lanes paired in the two bundles of rail ends.
+  From the allocation and advice independent of it, a deterministic
+  algorithm gives the controls and the interval order at each
+  factor, the same for both ends of a rail.  For these controls
+  and any data input, exactly one assignment of output and
+  internal bits has nonzero weight, equal to one.  Each factor
+  receives its intervals in that order, with order preserved
+  within each.  Corresponding
+  outputs in consecutive groups of \(R_H\) factors form bundles
+  in factor order.  The base records meet the bounds of
+  Chapter~\ref{b03-chap}.  Size is at most
+  \(n_{\mathrm{pos}}\operatorname{polylog}h\).
+  Only the first bit of each control interval is designated,
+  with zeros elsewhere.  There are at most
+  \((n_{\mathrm{pos}}/Q)\operatorname{polylog}h\) designated bits.
+  Description, advice and planning cost
+  \((n_{\mathrm{pos}}/R_H)h^{O(1)}\) bits and steps with basic exponent.
+\end{lemma}
+
+We want one task to receive both ends of a rail with independent
+bits.  We use the compression rule of \cite[Lemma~10.1(2)]{Tensor}.
+On public acceptance, intervals with the same number at one
+base vertex go intact to one task.
+
+\begin{problem}\label{pr:rail}
+  Insert one base vertex per rail bundle before the router.
+  For rail \(i\) use
+  \(\mathbf{1}_{x_i=u'}\mathbf{1}_{y_i=u''}\) on the exterior bits
+  \(x_i,y_i\) and their continuations \(u',u''\).  Show that
+  contraction preserves every entry and the rule sends both
+  ends of each rail interval to one task.  Show that requiring
+  all four bits to agree forces zero at \((x_i,y_i)=(0,1)\).
+\end{problem}
+% End problem: E4UP
+
+To vary \(\ell\), use one control bit per interval of the first
+\(\Lambda\) positions.  It is one for the first \(\ell/Q\)
+intervals and zero for the rest.  Supply it at the first position
+and zeros elsewhere.  As in Chapter~\ref{b06-chap},
+simultaneously take the OR at each lane with its partner
+differing in the lowest bit, then the next lowest, and so on
+for \(\lg Q\) layers.  After layer \(t\) the first \(2^t\) bits
+of each interval carry its initial first bit and the rest are zero.
+Each bit goes to two OR gates by one copy table, so the extension
+is unique and each layer has trivalent size \(O(\Lambda)\).
+
+\begin{problem}\label{pr:word}
+  With \(a_{\mathrm{act}}\) the resulting control at a position,
+  feed the two corresponding router inputs \(u',u''\) from a table
+  \[
+    \mathbf{1}_{u'=u''}\mathbf{1}_{\,a_{\mathrm{act}}=1\ \mathrm{or}\ u'=0}.
+  \]
+  Force the final \(14\Lambda\) bits to zero.  Show that summing
+  the internal bits here supplies \eqref{b05-eq:copies} once for each
+  \(u\), also for \(\ell=0\).  Show that allowing either common
+  bit where \(a_{\mathrm{act}}=0\) would give \(2^{\Lambda-\ell}\)
+  extensions per \(u\) before routing.
+\end{problem}
+% End problem: E4UQ
+
+\begin{definition}\label{def:main}
+  The \emph{main graph} is block \(0\) formed by joining the
+  routers with the preceding tables to the program of
+  Lemma~\ref{lem:format}.  In each consecutive group of \(R_H\)
+  factors join corresponding bundles lane by lane with zero
+  displacement.  Leave rails, auxiliary bits, settings \(s(\theta)\)
+  and controls open.  Force other pins to zero by
+  \(u'\mapsto\mathbf{1}_{u'=0}\).
+  Write \(A_0(x,y,s)\) for its contraction at row and column
+  strings \(x,y\in\{0,1\}^{N_1}\) and setting \(s\) off the rails.
+\end{definition}
+
+\begin{example}\label{eg:main}
+  Test only the copying tables, omitting global size and routing
+  requirements.  For \(Q=2,\Lambda=4,\ell=2\) the controls
+  \(1,0\) give \(1100\) after one OR layer.  The padded copies
+  \(u',u''\) together run through
+  \[
+    00000000,\qquad 01000100,\qquad 10001000,\qquad 11001100 .
+  \]
+  For external bits \(x,y\) test
+  \(\mathbf{1}_{u'_1=x}\mathbf{1}_{u''_2=y}\), counting from one.
+  At \(x=1,y=0\) only \(10001000\) contributes, giving \(1\).
+  With both controls zero \(u\) is empty, the copies give
+  \(00000000\) and the entry is \(0\).
+\end{example}
+
+\begin{problem}\label{pr:size}
+  Show that the graph has at most four places per vertex and
+  \(o(N_0h^{2\epsilon})\) vertices over all lanes.  Add isolated
+  bases of value one to reach
+  \[
+    s_0:=\left\lceil N_0h^{2\epsilon}/R_H\right\rceil,\qquad
+    S:=R_Hs_0 .
+  \]
+  Verify \(s_0\ge V^{.9}\), \(S\le V^{1.2}\) and \(O(h)\) bits
+  per base record.  Give one deterministic algorithm recovering
+  each table in basic time from size parameters, record and lane.
+\end{problem}
+% End problem: E4US
+
+\section{Grouping the remaining choices}\label{sec:maps}
+
+Compression limits the list length per output and exponent.
+How many choices remain after summing over the shared string?
+
+Given \(Y,\mathfrak{u}\), for each retained \(\mathfrak{d}\)
+and \(\theta\in\Theta\) write \(s_{\mathfrak{u},\mathfrak{d},\theta}\)
+for the setting in Definition~\ref{def:main} supplied by the
+controller, the routers, the controls for \(\ell\) and the
+circuit of Lemma~\ref{lem:format}.
+
+\begin{definition}\label{def:map}
+  For an integer \(\lvert j_0\rvert\le V^4\) the
+  \emph{exterior map} at \(j_0\) sends a rational array \(B\)
+  on the pins of the main graph to the matrix on the rails
+  \[
+    (\mathcal{L}_{\mathfrak{u},j_0}B)(x,y):=
+    \sum_{\substack{\mathfrak{d}\ \mathrm{retained},\ \theta\in\Theta\\
+        j_{\mathfrak{d}}+j(\theta)=j_0}}
+    B(x,y,s_{\mathfrak{u},\mathfrak{d},\theta}).
+  \]
+\end{definition}
+
+\begin{example}\label{eg:twice}
+  Suppose only \(0,1\) are retained, with identical outputs
+  of exponent \(2\), and \(\Theta\) consists of one descriptor
+  of exponent \(-3\).  Where the selected
+  entry of \(B\) is \(5\), the map at \(-1\) gives \(5+5=10\)
+  and all other maps give zero.  With weight \(2^{-1}\) the sum
+  is \(5\).  Listing the setting only once would give \(5/2\).
+\end{example}
+
+\begin{problem}\label{pr:group}
+  Using \(\lvert j_{\mathfrak{d}}\rvert\le100N_1\) from
+  Definition~\ref{b05-def:controller}, check \(100N_1+V^3\le V^4\)
+  for large \(h\) and show that
+  \[
+    \widehat{M}(\mathfrak{u})=
+    \sum_{\lvert j_0\rvert\le V^4}2^{j_0}
+    \mathcal{L}_{\mathfrak{u},j_0}A_0 .
+  \]
+  Encode \(j_0\) in \(4h+2\) bits with a unique representation
+  of zero.
+\end{problem}
+% End problem: E4UV
+
+\begin{problem}\label{pr:pairs}
+  Each selector has at most \(M_*\) bits
+  (Definition~\ref{b05-def:controller}).  Show that the sum in
+  Definition~\ref{def:map} has at most
+  \(2^{M_*+1+V^{o(1)}}\) terms, counting repetitions.  Give a
+  fixed-length encoding of the pairs using
+  \(M_*+1+V^{o(1)}\) bits with exactly one encoding per pair,
+  distinguishing a selector from any extension by zeros.
+\end{problem}
+% End problem: E4UW
+
+\section{How far to compress}\label{sec:rounds}
+
+To leave room for checking pairs, how many halvings bring the
+message bound \(2^{-N_{\mathrm{rd}}}C_SS+Sh^{-.01}\) below
+\(\Lambda/128\) bits, with \(C_S\) as in \cite[Lemma~10.1]{Tensor}?
+
+Recall the public checks for one block
+(Definition~\ref{b04-def:report}).  Both are deterministic on
+\(O(h)\)-bit words and receive no pin bits or messages.  Given
+sizes, advice, the input exponent \(j_0\) and a common report
+\(\varrho\), the common check on acceptance gives integers
+\(j':=j'(\varrho)\) and \(W_0\ge0\).  Given also the block
+description, ordered pin list and a local report \(\varrho_0\)
+for \(\varrho\), the local check on acceptance gives a plan
+\(\Pi_0\) on those pins with \(\sum_f\ell_f=W_0\).
+Both checks must pass for the reports to be valid.
+
+Before tasks run, the plan specifies headers, caps, pin assignments,
+message connections and lengths.  Its value is the integer array
+\(A_{\Pi_0}(\xi)=\sum_{\eta}\prod_v A_v(\xi_v,\eta_v)\)
+on pin assignments \(\xi\), summing over message assignments
+\(\eta\) as in \eqref{b04-eq:value}.  An accepting choice is
+\(\eta\) and one accepting path per task.  For integral \(z\ge1\), real
+arrays of the same shape agree to precision \(z\) if their
+difference lies entrywise in \(2^z\mathbb{Z}+[-2^{-z},2^{-z}]\)
+(Definition~\ref{b01-def:precision}).
+
+Apply Theorem~\ref{b29-thm:compression} of Chapter~\ref{b29-chap}
+to block \(0\) alone \cite[Lemma~10.1]{Tensor}.  Then
+\(S_0=S\), \(\sum_i W_i=W_0\) and the two tensor products in
+\eqref{b29-eq:old} and \eqref{b29-eq:new} reduce to \(A_0\)
+and \(A_{\Pi_0}\).  Use the integers \(j_0\) of
+Problem~\ref{pr:group} as descriptors, each with exponent \(j_0\).
+Their \(4h+2\) bits meet the \(V^{o(1)}\) length bound.
+\begin{theorem}[Compression]\label{thm:input}
+  Under square exclusion there are \(0<a_*<.001\) and an integer
+  \(C_S\ge1\) with the following property.  Fix the table rule below,
+  with basic exponent \(C\), then \(\gamma_H\) sufficiently large in
+  terms of \(C\), then \(c_z>0\).  Let \(h\) be large.
+  Take one replicated graph block as in Definition~\ref{b03-def:block}
+  with at most four places per vertex and entries in \(\{0,1,-1\}\).
+  Each base has one \(O(h)\)-bit record for all its copies.
+  One deterministic algorithm recovers the table in basic time
+  from size parameters, record and lane.  Require \(s_0\ge V^{.9}\)
+  bases and \(S=R_Hs_0\le V^{1.2}\) vertices.
+  Take integers \(N_{\mathrm{rd}},z\) satisfying
+  \[
+    1\le N_{\mathrm{rd}}\le a_*\lg h,\qquad
+    X_0:=C_SS,\qquad X_*:=2^{-N_{\mathrm{rd}}}X_0,\qquad
+    h\le z\le c_zX_* .
+  \]
+  One pair of checking programs and one task program serve all
+  such blocks.  The common advice depends only on the fixed rules,
+  parameters and sizes \(h,N_{\mathrm{rd}},z,s_0\).  Before
+  choosing the exterior maps we obtain a report scheme for each
+  integer \(\lvert j_0\rvert\le V^4\).  The local check uses the
+  block description.
+
+  For each such \(j_0\) let \(\mathcal{L}_{j_0}\) map rational arrays on the block pins
+  linearly to rational arrays on a common finite index set.
+  Each output sums a list of signed input entries prescribed
+  independently of their values, with repetitions allowed.
+  For a given \(b_{\mathrm{list}}(h)=o(X_*)\) the conclusions
+  hold uniformly for all families with list lengths at most
+  \(2^{b_{\mathrm{list}}(h)}\) for all outputs and \(j_0\).
+  \begin{enumerate}
+  \item[(i)] The arrays
+    \[
+      \sum_{j_0}2^{j_0}\mathcal{L}_{j_0}A_0,\qquad
+      \sum_{j_0,\varrho,\varrho_0}2^{j'}
+      \mathcal{L}_{j_0}A_{\Pi_0}
+    \]
+    agree to precision \(z\).  The second sum uses all valid reports
+    for each \(j_0\).  Per output entry it has at most
+    \(2^{X_*+o(X_*)}\) accepting choices in all, counting each list
+    occurrence separately and ignoring signs and weights.
+  \item[(ii)] For every valid pair of reports, even if tasks reject,
+    intervals with the same number at one base vertex go intact
+    to one task.  Inputs are ordered by whole intervals and port
+    strings.  Counting each shared bit once, we have
+    \[
+      W_0\le X_*+Sh^{-.01},\qquad L_v\le R_Hh^{O(1)},\qquad
+      \sum_v L_v\le Sh^{O(1)} .
+    \]
+    Tasks use \(O(\lg h)\)-bit words and make no output requests.
+    With \(P_{\mathrm{ins}}\) instruction pairs every cap satisfies
+    \(2P_{\mathrm{ins}}+\#\text{header bits}+\#\text{input positions}\le L_v\).
+  \item[(iii)] Given \(j_0\), the common report and check cost
+    \(V^{o(1)}\) bits and steps.  The local data, report, check
+    and plan production cost \(s_0h^{O(1)}\) bits and steps.
+    Use bounded fields and unique codes.  Reject malformed or
+    overlong codes and stop with rejection on timeout.
+    Common advice takes \(V^{o(1)}\) bits including the dictionary
+    (Definition~\ref{b04-def:dictionary}).  A query at a binary key
+    of length \(k\le\lfloor h^{4/5}\rfloor\) returns a value in
+    \(\{0,1,-1\}\) in \(k+2\) steps besides assembling the key.
+    All polynomial overheads are basic.
+  \end{enumerate}
+\end{theorem}
+
+Choose the least number of halvings giving \(X_*\le\Lambda/256\).
+This leaves half the proposed allowance for the term \(Sh^{-.01}\).
+\[
+  N_{\mathrm{rd}}:=\left\lceil\lg(256C_SS/\Lambda)\right\rceil,
+  \qquad X_*:=2^{-N_{\mathrm{rd}}}C_SS,\qquad z:=20N_1 .
+\]
+
+\begin{problem}\label{pr:rounds}
+  Show that \(N_{\mathrm{rd}}=2\epsilon\lg h+O(1)\), hence
+  \(1\le N_{\mathrm{rd}}\le a_*\lg h\).  Prove
+  \[
+    \Lambda/512<X_*\le\Lambda/256,\qquad
+    X_*+Sh^{-.01}<\Lambda/128 .
+  \]
+\end{problem}
+% End problem: E4UZ
+
+\begin{problem}\label{pr:precision}
+  Prove \(h\le z\le(80/\sigma)X_*\) and
+  \(M_*+1+V^{o(1)}=o(X_*)\).  Apply Theorem~\ref{thm:input}
+  with \(\mathcal{L}_{j_0}:=\mathcal{L}_{\mathfrak{u},j_0}\)
+  to obtain agreement with \(\widehat{M}(\mathfrak{u})\)
+  to precision \(20N_1\) after summing over all the pairs.
+  Why is there no further loss for the number of exponents?
+\end{problem}
+% End problem: E4V2
+
+The advice is an input to the controller and must serve every program.
+
+\begin{problem}\label{pr:advice}
+  Fit the base records, router advice, control locations,
+  auxiliary and setting bundle orders, descriptor circuit and
+  compression data into one \(Y\) independent of \(\mathfrak{u}\).
+  Show that common task code and dictionary together take
+  \(V^{o(1)}\) bits and that even counting \(j_0\) and the reports
+  separately the total is \(s_0h^{O(1)}+V^{o(1)}=o(D_*)\) bits.
+  Explain why we need not store the pairs in Definition~\ref{def:map}.
+\end{problem}
+% End problem: E4V3
+
+\begin{problem}\label{pr:side}
+  Given parameters, \(Y,\mathfrak{u},j_0\) and a proposed pair,
+  give one deterministic test for membership in the sum of
+  Definition~\ref{def:map}.  Allow \(M_*h^{O(1)}\) steps on
+  \(O(h)\)-bit words (Chapter~\ref{b02-chap}), with basic exponent.
+  Reject malformed codes and check interval counts per factor.
+  On acceptance write the setting in a layout independent of
+  the pair, with \(B_*\) auxiliary and \(V^{o(1)}\) descriptor
+  setting bits in whole intervals in bundle order.  For controls write only
+  the designated bits and bound their count by
+  \((N_0/Q)\operatorname{polylog}h\).
+\end{problem}
+% End problem: E4V4
+
+\section{The range of the new exponent}\label{sec:tails}
+
+The controller can specify exponents only up to \(100N_1\) in
+absolute value.  We therefore discard very large and very small
+weights before asking the original factors to run the plans.
+How much precision do we lose by restricting \(j'\) to the
+interval in \eqref{eq:goal}?  Write
+\[
+  F(\mathfrak{u}):=
+  \sum_{\substack{j_0,\varrho,\varrho_0\ \mathrm{valid}\\
+      -30N_1\le j'<20N_1}}
+  2^{j'}\mathcal{L}_{\mathfrak{u},j_0}A_{\Pi_0},
+\]
+where \(\lvert j_0\rvert\le V^4\) and validity refers to the
+public checks for \(j_0\).
+
+\begin{problem}\label{pr:tails}
+  Show that the omitted terms with \(j'\ge20N_1\) contribute
+  multiples of \(2^{20N_1}\) and that the sum of the absolute
+  contributions with \(j'<-30N_1\) is at most
+  \[
+    2^{-30N_1+X_*+o(X_*)}\le 2^{-21N_1}
+  \]
+  per entry.  Combine the two estimates with the precision bound
+  from Problem~\ref{pr:precision} to obtain \eqref{eq:goal}.
+\end{problem}
+% End problem: E4V6
+
+Problems~\ref{pr:rail}--\ref{pr:tails} give the following
+result of \cite[\S15.3]{Tensor}.
+\begin{theorem}\label{thm:outside}
+  Under square exclusion, with the parameters and accelerated
+  sum of Section~\ref{sec:graph}, for all large \(h\) one interval
+  delivery rule and one advice string \(Y\) of at most \(D_*\)
+  bits give \eqref{eq:goal} for every \(\mathfrak{u}\).  Delivery
+  order depends only on the allocations and advice and is the
+  same at both ends of a rail.
+  For every valid pair of reports the plan has at most \(4S\)
+  pins and satisfies Theorem~\ref{thm:input}(ii)--(iii) with
+  \(X_*\le\Lambda/256\), even if tasks reject.  Both ends of
+  each rail interval reach one task and \(W_0<\Lambda/128\)
+  before checking pairs.  Reports, checks and plan production
+  take \(s_0h^{O(1)}+V^{o(1)}\) bits and steps.  Common task
+  code and dictionary together take \(V^{o(1)}\) bits.
+  One deterministic procedure checks each proposed pair and
+  writes its setting on acceptance as in Problem~\ref{pr:side}.
+\end{theorem}
+
+\begin{leanremark}
+  In \cite{OL},
+  \leansrc{OAI/NumberTheory/Transcendence/Tensor/Diagonal/Near.lean}{19}{\nolinkurl{Near}}
+  expresses approximation of two real numbers modulo even integers.
+  For integral \(z\ge1\), multiplying both entries by \(2^{1-z}\)
+  converts agreement to precision \(z\) into this relation with
+  tolerance \(2^{1-2z}\).
+  \leansrc{OAI/NumberTheory/Transcendence/Tensor/Diagonal/Near.lean}{70}{\nolinkurl{Near.trans}}
+  adds the tolerances in two successive comparisons.
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall the main graph and exterior map
+(Definitions~\ref{def:main} and~\ref{def:map}) and the approximation
+(Theorem~\ref{thm:outside}).
+Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-exterior}
+  \emph{Reconstruct.}  Outline the passage from the accelerated
+  sum to \eqref{eq:goal}.  You may look up the main graph,
+  exterior map and compression input (Theorem~\ref{thm:input}).
+  Which count controls the discarded small terms?
+\end{problem}
+% End problem: E4V9
+
+\begin{problem}\label{pr:back-word}
+  \emph{Why this way?}  Suppose a retained selector
+  \(\mathfrak{d}\) with \(\ell=\Lambda\) occurs with a valid
+  descriptor \(\theta\).  If we list each triple
+  \((\mathfrak{d},\theta,u)\) separately outside the graph,
+  show that at \(j_0=j_{\mathfrak{d}}+j(\theta)\) we have
+  \(\lg(\text{list length})\ge\Lambda\ge256X_*\).
+  Which hypothesis of compression fails if this happens for
+  arbitrarily large \(h\)?
+\end{problem}
+% End problem: E4VA
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:graph}}
+\begin{description}
+\item[\ref{pr:rail}] Two independent Kronecker deltas.
+\item[\ref{pr:word}] Separate the active and inactive positions.
+\item[\ref{pr:size}] Compare \(\operatorname{polylog}h\) with \(h^{\epsilon}\).
+\end{description}
+
+\subsection*{\S\ref{sec:maps}}
+\begin{description}
+\item[\ref{pr:group}] Multiply the two weights before grouping.
+\item[\ref{pr:pairs}] A delimiter for a variable-length binary string.
+\end{description}
+
+\subsection*{\S\ref{sec:rounds}}
+\begin{description}
+\item[\ref{pr:rounds}] Take logarithms of \(S/\Lambda\).
+\item[\ref{pr:precision}] Compare each length with \(\sigma N_0\).
+\item[\ref{pr:advice}] One record per base or interval.
+\item[\ref{pr:side}] Counters indexed by factor and the router planning bound.
+\end{description}
+
+\subsection*{\S\ref{sec:tails}}
+\begin{description}
+\item[\ref{pr:tails}] Integrality and the unsigned count.
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-exterior}] Group by weight, choose the number of
+  halvings, then estimate the two tails separately.
+\item[\ref{pr:back-word}] Hold the pair unchanged and count the
+  possible shared strings, then compare with the allowed list length.
+\end{description}
+
+\begin{thebibliography}{99}
+\bibitem[ERH]{ERH} OpenAI, \emph{The extended Riemann hypothesis for Dedekind zeta functions}, preprint, 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[OL]{OL} OpenAI, Lean formalization accompanying [ERH], \url{https://github.com/openai/math/tree/0a7d702/lean}.
+\bibitem[Tensor]{Tensor} OpenAI, \emph{Arithmetic tensor geometry}, preprint, 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\end{thebibliography}

@@ -1,0 +1,584 @@
+\newcommand{\leansrc}[3]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1\#L#2}{#3}}
+\newcommand{\leanfile}[2]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}}
+\title{One decrease of energy}
+
+\paragraph{Prerequisites.}
+Lanes (Chapter~\ref{b03-chap}), networks with slots and the
+replacement on six sites (Chapter~\ref{b30-chap}).
+Write \(\lg:=\log_2\).  The constants in \(O(\cdot)\) may depend
+only on the old and new degrees \(d',d''\), the six-site masses
+and the parameters \(J'_{\mathrm{s}},\delta_0\).
+
+By Problem~\ref{b30-pr:width}, the internal widths sum to at most
+the square root \(Y\) of their total energy.  To reduce this bound
+we expand the contraction as a weighted sum.  In each summand the
+new energy is at most \(\rho Y^2\), \(0<\rho<1\), plus rounding and
+correction costs.  The degree can grow.  If restoring a chosen degree
+multiplies the leading term by at most \(C>0\) independently of the
+degree reached, take enough steps \(N\) that \(C\rho^N\le1/4\)
+\cite[\S10.3]{Tensor}.
+
+The six-site replacement pairs two equalities (demands) and gives
+two groups of wires (supplies).  For any rational
+\(31/16<J'_{\mathrm{s}}<2\) their combined energy is at most
+\(J'_{\mathrm{s}}\) times the paired demand energy plus the substitution error.
+In each summand we keep the group of smaller total energy over all
+components and sum the other inside the tables, retaining at most
+half the supply energy before subdivision.  An old table can meet
+many replacements and must move to the same place in all of them.
+
+\section{One wire bundle for three times as many wires}\label{sec:pack}
+
+To apply the six-site replacement we must pair equalities of
+two different masses.  Take a network with slots of degree \(d'\)
+(Definition~\ref{b30-def:network}), with mass \(p'\) and energy
+\(Y^2\) as in Definition~\ref{b30-def:energy}.  Call each replicated
+arc a wire.  We need only \(d'\ge2\), since the initial degree in
+Chapter~\ref{b32-chap} is at least four and the decreases raise it.
+
+To pair masses \(p'/3,p'\), we select a quarter of the wires,
+join them in groups and divide each group into three times as
+many pieces.  Can we arrange that every remaining wire has an
+end incident to no selected wire?
+
+For an integer \(a\ge1\) assume at least \(2d'+1+\lg d'+a\)
+lane bits.  Write
+\begin{equation}\label{eq:prefix}
+  \iota=(\mathbf{u},k,\mathbf{t},\iota'),\qquad
+  \mathbf{u}\in\{0,1\}^{2d'+1},\quad
+  k\in\{0,1\}^{\lg d'},\quad
+  \mathbf{t}\in\{0,1\}^a .
+\end{equation}
+Read \(k\) as a binary integer selecting outgoing slot \(1+k\).
+To separate the ends of new wires, we adjoin the \emph{base bits}
+\(\mathbf{t}\) to \(v\).  The new positions are \(((v,\mathbf{t}),\iota')\).
+The remaining bits \(\iota'\) form the new lane.  The construction
+translates them without reading them.  Write \(K':=2^{2d'+1}d'\) for the number of
+pairs \((\mathbf{u},k)\).
+
+\begin{definition}\label{def:thick}
+  A \emph{coloring} maps bases to \(\{1,\ldots,2d'+1\}\), with adjacent
+  bases of different colors.  Fix such a coloring
+  (Problem~\ref{pr:colors}).  A position is \emph{thick} if the bit
+  of \(\mathbf{u}\) indexed by its base's color is one, and
+  \emph{thin} otherwise.  The image of a thick position at \(v\)
+  is \(((v,\mathbf{t}),\iota')\).
+\end{definition}
+
+\begin{example}\label{eg:colors}
+  Take two bases \(v_1,v_2\) of colors \(1,2\), with two arcs
+  each way.  Then \(K'=64\).  Take six base bits and one
+  remaining bit.  In either direction
+  the first arc flips just this bit and the second changes nothing.
+  For \(\mathbf{u}=10000\) the position at \(v_1\) is thick and
+  both destinations are thin.  With given base bits and remaining bit,
+  \(32\) thick positions at \(v_1\) go to one new position.
+\end{example}
+
+\begin{problem}\label{pr:colors}
+  Show that coloring in any base order, taking the first color
+  absent from earlier neighbors, works.
+  Over one base arc prescribe \(\mathbf{t},\iota'\) at either end.
+  Show that each of the four pairs of thicknesses occurs \(K'/4\)
+  times, with \(K'/(4d')\) for each value of \(k\) at either end.
+\end{problem}
+% End problem: E5FP
+
+To move each thin position just once we assign it to one wire bundle.
+
+\begin{definition}\label{def:bundle}
+  For one base arc and given source \(\mathbf{t},\iota'\), the
+  \emph{wire bundle} consists of the wires with both ends thick.
+  Write \(\mathsf{A},\mathsf{B}\) for their new source and target positions.
+  On each remaining wire write \(\mathsf{C}\) for the old position at
+  a thin end (the source if both are thin) and \(\mathsf{D}\) for
+  the old position at the other end.
+
+  An \emph{offset} at a base \(v\) is a string
+  \(\phi_v\in\{0,1\}^a\).  For any choice of one offset per base
+  use the following assignment.
+  Write \((v,\mathbf{u},k,\mathbf{t},\iota')\) for the old
+  position \((v,\iota)\).  If it is thin, assign it
+  to the wire bundle on outgoing slot \(1+k\) starting at
+  \(((v,\mathbf{t}\oplus\phi_v),\iota')\).
+  Assign each \(\mathsf{CD}\) wire to the wire bundle of its \(\mathsf{C}\).
+\end{definition}
+
+The new ends are common to the wire bundle since the arc translates
+the base bits and remaining lane by the same strings on all its wires.
+
+\begin{example}\label{eg:bundle}
+  In Example~\ref{eg:colors} read the base bits as integers and take
+  \(\phi_{v_1}=1,\ \phi_{v_2}=2\).
+  The thin position \(\mathsf{C}:=(v_1,00000,0,0,0)\) is assigned
+  to the wire bundle on the first arc with
+  \[
+    \mathsf{A}=((v_1,1),0),\qquad \mathsf{B}=((v_2,1),1).
+  \]
+  The \(16\) wires in the wire bundle have \(\mathbf{u}\) starting
+  with \(11\), leaving three bits and \(k\) free.
+  Now vary just \(\mathbf{u}\) at \(\mathsf{C}\), keeping the first
+  bit zero.  The \(16\) choices give \(32\) outgoing wires.  Each incoming
+  arc adds eight wires from thick sources, those with second bit one.  Thus \(48\) wires are
+  assigned to this wire bundle.
+\end{example}
+
+\begin{problem}\label{pr:assign}
+  Prove that there are \(n'_{\mathrm{pos}}:=n_{\mathrm{pos}}/K'\)
+  new positions, each starting and ending \(d'\) wire bundles.
+  Show that every wire bundle receives \(s_0:=3K'/4\) wires,
+  \(K'/2\) with \(\mathsf{C}\) the source and \(K'/4\) with \(\mathsf{C}\) the target.
+\end{problem}
+% End problem: E5FR
+
+Give each old wire separate end variables and test equality.
+\begin{definition}\label{def:pair}
+  Order each wire bundle and its assigned wires separately by old
+  base arc (in a common order), then by source
+  \((\mathbf{u},k,\mathbf{t})\).  At both ends concatenate the
+  strings of the wire bundle in order and split evenly into \(s_0\) pieces,
+  longer pieces first.
+
+  For each rank take one occurrence (Definition~\ref{b38-def:occurrence})
+  with the six sites, edges and masses of \eqref{b30-eq:groups}.
+  The site names \(\mathsf{A},\mathsf{B},\mathsf{C},\mathsf{D}\)
+  refer to the designated ends.  The other two sites are
+  \(\mathsf{M},\mathsf{N}\).
+  Demand \(\mathsf{AB}\) compares the source and target pieces
+  of that rank.  Demand \(\mathsf{CD}\) compares the ends of
+  the assigned wire of that rank, even if both demands are empty.
+\end{definition}
+
+\begin{example}\label{eg:pair}
+  In Example~\ref{eg:bundle} eight widths of \(4\) and eight of
+  \(5\) give \(72\) bits.  The first \(24\) occurrences use two
+  bits each on \(\mathsf{AB}\), the last \(24\) one each.
+\end{example}
+
+By Problem~\ref{b30-pr:thirds}, joining \(k_0\) strings of mass
+\(p'\) and splitting evenly into \(3k_0\) pieces of mass \(p'/3\)
+increases energy by at most \(2k_0/p'\).
+
+\begin{problem}\label{pr:pieces}
+  Show that the product of the demand indicators equals the
+  product of the old equality indicators.  Show that the total
+  demand energy at masses \(p'/3,p'\)
+  is at most \(Y^2+1/(2(p')^2)\).
+  In Example~\ref{eg:pair} check that the
+  \(\mathsf{AB}\) pieces cost \(360/p'\)
+  in place of \(328/p'\).
+\end{problem}
+% End problem: E5FT
+
+\section{Moving whole tables}\label{sec:positions}
+
+To keep the new graph free of loops, how can we separate the
+image of \(\mathsf{D}\) from both ends of the wire bundle of \(\mathsf{C}\)?
+This is the purpose of the offsets \cite[Lemma~13.2]{Euclidean}.
+
+\begin{definition}\label{def:placement}
+  A \emph{table placement} maps old positions to new positions.
+  Placements one and two both send thick positions to the
+  positions in Definition~\ref{def:thick}.  They send a thin position
+  to \(\mathsf{A}\) and \(\mathsf{B}\) of its own wire bundle, respectively.
+  Write \(\mathsf{D}^*\) for the image of
+  \(\mathsf{D}\) in the placement in use.
+\end{definition}
+
+\begin{example}\label{eg:move}
+  Follow the first outgoing wire of \(\mathsf{C}\) in Example~\ref{eg:bundle}.
+  Its other end \(\mathsf{D}=(v_2,00000,0,0,1)\) is thin.
+  Its own wire bundle starts with base bits \(0\oplus2=2\) and runs back
+  from \(v_2\) to \(v_1\), flipping the remaining bit.  Thus
+  \[
+    \begin{array}{c|cc}
+      \text{placement}&\text{image of }\mathsf{C}&\mathsf{D}^*\\ \hline
+      1&((v_1,1),0)&((v_2,2),1)\\
+      2&((v_2,1),1)&((v_1,2),0)
+    \end{array}
+  \]
+  Taking both offsets equal to one would give \(\mathsf{D}^*=\mathsf{B}\) in
+  the first row and \(\mathsf{D}^*=\mathsf{A}\) in the second.
+\end{example}
+
+Write \(\mathbf{t}_e\) for the base bits of \(c_e\) and
+\(\mathcal{T}_v:=\{0\}\cup\{\mathbf{t}_e:e\text{ leaves }v\}\).
+For sets of strings use \(\oplus\) for the set of all pairwise
+sums, treating a single string as a singleton.  In
+Example~\ref{eg:move} both sets are \(\{0\}\), so
+\(\phi_{v_1}\oplus\mathcal{T}_{v_1}=\{1\}\).
+
+Each of the \(2d'\) incidences at a base can exclude offsets
+because of the arc displacement or the neighbor's offset.
+For the rest of the chapter take \(a=a(d')\), where
+\begin{equation}\label{eq:offset}
+  a(d'):=\min\{a_0\in\mathbb{Z}_{\ge0}:
+  2^{a_0}>2d'((d'+1)+(d'+1)^2)\}.
+\end{equation}
+Thus \(a(2)=6\) since \(32\le48<64\).
+Fix offsets satisfying, at each incidence of \(v\) with an arc
+\(e\) joining it to \(v'\) in either direction,
+\[
+  \phi_v\notin\mathbf{t}_e\oplus\mathcal{T}_v,\qquad
+  \phi_v\oplus\phi_{v'}\notin
+  \mathbf{t}_e\oplus\mathcal{T}_v\oplus\mathcal{T}_{v'} .
+\]
+Their existence is part of the next problem.
+
+\begin{problem}\label{pr:offset}
+  Show that choosing offsets in base order, imposing the second
+  condition when the other end has been treated, always succeeds.
+  Prove that \(\mathsf{A},\mathsf{B},\mathsf{D}^*\) then have three distinct new bases in
+  every occurrence in both placements.
+\end{problem}
+% End problem: E5FW
+
+Equal counts in the three roles \(\mathsf{A},\mathsf{B},\mathsf{D}^*\) will give equal
+slot counts at all new positions.
+
+\begin{problem}\label{pr:roles}
+  Count each of \(\mathsf{A},\mathsf{B},\mathsf{D}^*\) once per occurrence.  In either
+  placement show that each new position occurs \(d's_0\) times
+  in each role.  For \(\mathsf{D}^*\) prove that thick ends contribute
+  \(d'K'/2\).  For thin ends first count at a given old base,
+  base bits, remaining lane and destination index \(k\), obtaining
+  \(K'/4\), then show that each new position receives \(d'\)
+  such contributions.
+\end{problem}
+% End problem: E5FX
+
+To bound loads through several steps we record which old positions
+can contribute, even when some widths vanish.
+
+\begin{problem}\label{pr:contributors}
+  For each occurrence take the remaining lane of its wire bundle's
+  source as reference.  List the two positions of each wire in the
+  wire bundle in order, then those of the assigned wire, source
+  first, recording slots.  For each new position list the old positions whose tables
+  it receives, ordered by base and prefix \((\mathbf{u},k,\mathbf{t})\).
+  Append the occurrence lists in role order
+  \(\mathsf{A},\mathsf{B},\mathsf{D}^*\), then by assigned wire
+  as in Definition~\ref{def:pair}.  Keep repetitions.
+  \begin{enumerate}
+  \item[(i)] Show that each list has length \(O(1)\) and each old
+    position occurs \(O(1)\) times in all lists together, for either
+    placement.
+  \item[(ii)] For given orders, coloring and offsets, show that
+    the lists are independent of widths and commute with common
+    translation of \(\iota'\).
+  \end{enumerate}
+\end{problem}
+% End problem: E5FY
+
+\section{Summing one group of wires locally}\label{sec:local}
+
+To halve the supply energy, can we sum either group inside the
+tables once we choose one summand per demand pair?
+Apply Lemma~\ref{b38-lem:sub} to \eqref{b30-eq:groups} with
+\(J_0=31/16\) by Theorem~\ref{b30-thm:six}
+\cite[\S\S10.2--10.3]{Tensor}.
+
+\begin{lemma}[Six-site input]\label{lem:sub}
+  For rational \(31/16<J'_{\mathrm{s}}<2\) there are
+  \(\mathfrak{b}\in\mathbb{Z}_{\ge1}\) and \(C_{\mathrm{sub}}>0\).
+  For positive integer rates \(c_H,c_L\) and all sufficiently
+  large multiples \(m_0\) of \(\mathfrak{b}\) for these rates,
+  \eqref{b38-eq:identity} expands the product of the demand
+  indicators at widths \(b_{\mathsf{AB}},b_{\mathsf{CD}}\) as a weighted
+  sum of contractions, one per histogram (Definition~\ref{b20-def:histogram}).
+  Each uses one table per site and a shared string of width \(w_e\)
+  for each supply \(e\) of relative mass \(q_e\).  With
+  \(f_{\mathrm{corr}}\) the scaled correction count of
+  Definition~\ref{b38-def:hist}, each satisfies
+  \[
+    \begin{aligned}
+      f_{\mathrm{corr}}&\le m_0+\sqrt{3b_{\mathsf{AB}}^2+b_{\mathsf{CD}}^2},\\
+      \sum_e w_e^2/q_e&\le J'_{\mathrm{s}}(3b_{\mathsf{AB}}^2+b_{\mathsf{CD}}^2)
+                        +C_{\mathrm{sub}}(m_0^2+f_{\mathrm{corr}}^2).
+    \end{aligned}
+  \]
+\end{lemma}
+
+Apply Lemma~\ref{lem:sub} once per occurrence at common rates and
+scale before identifying sites.  In particular the lists of
+Problem~\ref{pr:contributors} are the same for every histogram
+at a given placement.  At occurrence \(o\) write
+\(w_{o,e},j_o,f_{\mathrm{corr}}(o)\) for the widths, exponent and
+weighted correction count determined by its histogram.
+
+\begin{problem}\label{pr:supply}
+  Multiply all relative masses by \(p'\).  Show that there are
+  \(3/(4p')\) occurrences.  Deduce from Problem~\ref{pr:pieces}
+  that for each tuple of histograms
+  \[
+    \sum_o\sum_e\frac{w_{o,e}^2}{p'q_e}
+    \le J'_{\mathrm{s}}\left(Y^2+\frac{1}{2(p')^2}\right)
+    +\frac{C_{\mathrm{sub}}}{p'}
+    \left(\frac{3m_0^2}{4p'}+\sum_o f_{\mathrm{corr}}(o)^2\right).
+  \]
+\end{problem}
+% End problem: E5G3
+
+Recall from \eqref{b30-eq:groups} that the supplies are
+\(\mathsf{AC},\mathsf{AM},\mathsf{CM},\mathsf{DN}\) and
+\(\mathsf{BC},\mathsf{BN},\mathsf{CN},\mathsf{DM}\), each group with
+masses \((16/31)(1/2,1/4,5/6,1)\) in units of \(p'\).
+For each tuple use one row for all occurrences \cite[\S13.3]{Euclidean}.
+Column headings give the positions receiving the tables of the listed sites.
+\begin{equation}\label{eq:rows}
+  \begin{array}{c|ccc}
+    \text{placement}&\mathsf{A}&\mathsf{B}&\mathsf{D}^*\\ \hline
+    1&\mathsf{A},\mathsf{C},\mathsf{M}&\mathsf{B}&\mathsf{D},\mathsf{N}\\
+    2&\mathsf{A}&\mathsf{B},\mathsf{C},\mathsf{N}&\mathsf{D},\mathsf{M}
+  \end{array}
+\end{equation}
+
+\begin{example}\label{eg:local}
+  In Example~\ref{eg:move}, \(\mathsf{CN}\) goes from \(((v_1,1),0)\)
+  to \(((v_2,2),1)\) in row one.  In row two both ends are at
+  \(((v_2,1),1)\).  The wire \(\mathsf{DN}\) has both ends at
+  \(((v_2,2),1)\) in row one and joins \(((v_1,2),0)\)
+  to \(((v_2,1),1)\) in row two.
+\end{example}
+
+Write \(\mathcal{E}_i\) for the supply types joining different columns in row \(i\).
+
+\begin{problem}\label{pr:half}
+  Show that \(\mathcal{E}_1,\mathcal{E}_2\) partition the supply
+  types into two groups of four, so the two totals
+  \(\sum_o\sum_{e\in\mathcal{E}_i}w_{o,e}^2/(p'q_e)\)
+  add up to the supply energy.
+  Deduce that choosing the smaller total over all components,
+  with row one on a tie, retains at most half the supply energy.
+\end{problem}
+% End problem: E5G4
+
+\section{Equal masses for the next step}\label{sec:slots}
+
+To apply the same construction again, we need numbered slots of
+equal mass on a graph with lane translations.  How much does
+returning to this form cost \cite[\S13.3]{Euclidean}?
+
+Choose \(0<\delta_0<1\) so small that
+\(\rho:=J'_{\mathrm{s}}/(2(1-\delta_0))<1\).
+For a power of two \(d''\) write
+\[
+  p'':=\frac{1}{n'_{\mathrm{pos}}d''},\qquad
+  k_e:=\left\lfloor\frac{p'q_e}{p''}\right\rfloor .
+\]
+For a supply of type \(e\) from the earlier column to the later
+one, will \(k_e\) slots of mass \(p''\) retain at least
+\(1-\delta_0\) of its mass \(p'q_e\)?
+
+\begin{example}\label{eg:slots}
+  Take \(J'_{\mathrm{s}}=63/32,\ \delta_0=1/128\), so
+  \(\rho=126/127\).  In Example~\ref{eg:bundle} take
+  \(d''=2^{15}\).  Then \(p'/p''=256\) and in either group
+  the four counts in order are \(66,33,110,132\).  Each retains
+  \(1023/1024\) of its mass.
+\end{example}
+
+\begin{problem}\label{pr:regular}
+  For all sufficiently large \(d''\) as above, independently
+  of \(n_{\mathrm{pos}}\), prove \(k_e p''\ge(1-\delta_0)p'q_e\)
+  for all \(e\).  Show that the number of slots needed in each
+  direction at each new position is
+  \[
+    d's_0\sum_{e\in\mathcal{E}_i}k_e\le d''.
+  \]
+  Check that Example~\ref{eg:slots} leaves \(32\) slots in each direction.
+\end{problem}
+% End problem: E5G6
+
+Keep \(d''\) satisfying the mass bound of Problem~\ref{pr:regular}
+for every type, so \(k_e\ge1\).
+
+\begin{definition}\label{def:new}
+  For row \(i\) and a tuple of histograms the new network has
+  bases \((v,\mathbf{t})\) and lanes \(\iota'\).
+  \begin{enumerate}
+  \item[(i)] For each occurrence and \(e\in\mathcal{E}_i\) take
+    \(k_e\) parallel arcs from the earlier column to the later one.
+    Split the supply string evenly among them in the same order
+    at both ends.  Fill unused slots by empty arcs to the next
+    \(\mathbf{t}\) in cyclic binary order at the same \(v,\iota'\).
+  \item[(ii)] Number incoming and outgoing slots separately by
+    assigned wire (old base arc and source prefix), supply type
+    and parallel index, with padding last by parallel index.
+  \item[(iii)] At each position multiply the old tables sent there
+    by placement \(i\) and the site tables in its columns of \eqref{eq:rows}.
+    Keep prescribed arguments.  Sum over old wire ends there
+    and over supplies internal to the position, including the
+    bits specifying term numbers.
+  \end{enumerate}
+\end{definition}
+
+\begin{example}\label{eg:new}
+  In row one of Example~\ref{eg:local} with the degrees of
+  Example~\ref{eg:slots}, \(\mathsf{CN}\) uses \(110\) arcs from
+  \(\mathsf{A}\) to \(\mathsf{D}^*\).  The table at \(\mathsf{D}^*\)
+  sums over \(\mathsf{DN}\).
+\end{example}
+
+\begin{problem}\label{pr:lanes}
+  Show that the old base arc and source \((\mathbf{u},k,\mathbf{t})\)
+  distinguish wires assigned to one wire bundle.  Prove that a common
+  translation of remaining lanes preserves assignments, both
+  placements and each row's arcs with widths ignored.  Deduce that
+  these come from base arcs with displacements.
+\end{problem}
+% End problem: E5G8
+
+\begin{problem}\label{pr:local}
+  Show that every old table occurs once.  Check that all bits
+  of each demand end are at the position receiving that end,
+  even if a piece spans several old wires.
+  Prove that summing the new contractions over tuples of
+  histograms, with weight \(\prod_o 2^{j_o}\), recovers the old
+  contraction for every setting of the prescribed arguments,
+  even though the row depends on the tuple.
+\end{problem}
+% End problem: E5G9
+
+For an even split of integral width \(\beta\ge0\) at both ends
+into \(k_0\ge1\) pieces of lengths \(v_j\), Problem~\ref{b30-pr:split} gives
+\[
+  \sum_{j=1}^{k_0}v_j^2\le\frac{\beta^2}{k_0}+\frac{k_0}{4}.
+\]
+
+\begin{problem}\label{pr:shrink}
+  Prove that this split preserves the contraction and that
+  type \(e\in\mathcal{E}_i\) at occurrence \(o\) now costs at most
+  \[
+    \frac{w_{o,e}^2}{(1-\delta_0)p'q_e}+\frac{k_e}{4p''}.
+  \]
+  Sum the rounding terms to obtain a bound \(1/(4(p'')^2)\).
+  Use Problems~\ref{pr:supply} and~\ref{pr:half} to deduce that the
+  coefficient of \(Y^2\) is at most \(\rho\), with additive error
+  \(O(n_{\mathrm{pos}}^2m_0^2+
+  n_{\mathrm{pos}}\sum_o f_{\mathrm{corr}}(o)^2)\).
+\end{problem}
+% End problem: E5GA
+
+Problems~\ref{pr:colors}--\ref{pr:shrink} give the decrease
+of \cite[(10.3)]{Tensor}.\par\nobreak
+\begin{theorem}\label{thm:step}
+  Take a network with slots of power-of-two degree \(d'\ge2\)
+  with at least \(2d'+1+\lg d'+a(d')\) lane bits.
+  Choose rational \(31/16<J'_{\mathrm{s}}<2\), then
+  \(0<\delta_0<1\) with \(\rho:=J'_{\mathrm{s}}/(2(1-\delta_0))<1\).
+  Take any sufficiently large power-of-two degree \(d''\).
+  For any rates and scale as in Lemma~\ref{lem:sub}, the old
+  contraction at each prescribed setting is the sum over histogram
+  tuples of the new contractions with weights \(\prod_o2^{j_o}\).
+  \begin{enumerate}
+  \item[(i)] Each network has degree \(d''\) and \(n_{\mathrm{pos}}/K'\)
+    positions.  It consumes \((\mathbf{u},k,\mathbf{t})\), appending
+    \(\mathbf{t}\) to the base name and keeping \(\iota'\) as lane.
+    Each wire bundle of \(K'/4\) wires receives \(s_0=3K'/4\) wires.
+    In either row the roles \(\mathsf{A},\mathsf{B},\mathsf{D}^*\)
+    have distinct bases and each new position plays each role
+    \(d's_0\) times.
+    Each old table moves once with its prescribed arguments.
+  \item[(ii)] Choose orders, colors and offsets from the base graph
+    with slots and displacements alone.  For each row the new base
+    graph, slots, displacements
+    and lists of old positions supplying each occurrence and new
+    position are independent of widths and histograms.  The lists
+    commute with translation of \(\iota'\), have length \(O(1)\)
+    and use each old position \(O(1)\) times in total.
+  \item[(iii)] For each tuple use the row minimizing total energy
+    between columns over all components before subdivision, with
+    row one on a tie.
+    Each occurrence satisfies
+    \(f_{\mathrm{corr}}\le m_0+\sqrt{3b_{\mathsf{AB}}^2+b_{\mathsf{CD}}^2}\).
+    With \(w^{\mathrm{new}}_{\alpha}\) the final arc widths,
+    \begin{equation}\label{eq:step}
+      Y_{\mathrm{new}}^2:=n'_{\mathrm{pos}}d''
+      \sum_{\alpha\ \mathrm{new}}(w^{\mathrm{new}}_{\alpha})^2
+      \le\rho Y^2+O\left(n_{\mathrm{pos}}^2m_0^2+
+        n_{\mathrm{pos}}\sum_o f_{\mathrm{corr}}(o)^2\right).
+    \end{equation}
+  \end{enumerate}
+\end{theorem}
+
+\begin{leanremark}
+  In \cite{OL},
+  \leansrc{OAI/NumberTheory/Transcendence/Tensor/Diagonal/GrammarSpec.lean}{113}{\nolinkurl{HasCompression}}
+  specifies compression for families of signed sums on disk maps
+  subject to size bounds.
+  \leansrc{OAI/NumberTheory/Transcendence/Tensor/Diagonal/GrammarSpec.lean}{79}{\nolinkurl{Grammar.Compression}}
+  bounds the total number of entries in the multisets of records
+  describing one accepted term across a tuple of such maps.
+  Neither declaration states the energy bound \eqref{eq:step}.
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall the two placements (Definition~\ref{def:placement}) and
+the decrease of energy (Theorem~\ref{thm:step}).
+Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-whole-table}
+  \emph{Why this way?}  Give two occurrences in which choosing
+  opposite rows would require one old table at two different bases.
+  Why does a common row avoid the conflict
+  even at an end playing \(\mathsf{D}\)?
+\end{problem}
+% End problem: E5GD
+
+\begin{problem}\label{pr:back-energy-loss}
+  \emph{Reconstruct.}  Given the six-site substitution
+  (Lemma~\ref{lem:sub}) and equal role counts
+  (Problem~\ref{pr:roles}), recover the leading coefficient in
+  \eqref{eq:step}.  Where does each of the two error terms come
+  from?  You may look up the definition of a wire bundle.
+\end{problem}
+% End problem: E5GE
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:pack}}
+\begin{description}
+\item[\ref{pr:colors}] Compare the two color coordinates before translation.
+\item[\ref{pr:assign}] Count at the thin end with prescribed slot index.
+\item[\ref{pr:pieces}] Count wire bundles by their sources.
+\end{description}
+
+\subsection*{\S\ref{sec:positions}}
+\begin{description}
+\item[\ref{pr:offset}] Compare the possible base bits separately for
+  thick and thin \(\mathsf{D}\).
+\item[\ref{pr:roles}] In the second placement use the incoming
+  base arcs and invert their translations.
+\item[\ref{pr:contributors}] Count incident wire ends even at width zero.
+\end{description}
+
+\subsection*{\S\ref{sec:local}}
+\begin{description}
+\item[\ref{pr:supply}] Scale the reciprocal masses.
+\item[\ref{pr:half}] List the edges internal to each column.
+\end{description}
+
+\subsection*{\S\ref{sec:slots}}
+\begin{description}
+\item[\ref{pr:regular}] Count each supply type by its source and target roles.
+\item[\ref{pr:lanes}] Order at remaining lane zero.
+\item[\ref{pr:local}] Regroup finite sums for each tuple separately.
+\item[\ref{pr:shrink}] Count slots for rounding and occurrences
+  for corrections.
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-whole-table}] Follow two outgoing wires of one
+  thin position, then follow an incoming wire from a thin neighbor.
+\item[\ref{pr:back-energy-loss}] Compare the two totals before
+  subdivision, bound the mass loss, then rescale the correction costs.
+\end{description}
+
+\begin{thebibliography}{Euclidean}
+\bibitem[Euclidean]{Euclidean} OpenAI, \emph{Euclidean geometry in the asymptotic spectrum of tensors}, preprint, 24~November 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[OL]{OL} OpenAI, Lean formalization accompanying \emph{The extended Riemann hypothesis for Dedekind zeta functions}, \url{https://github.com/openai/math/tree/0a7d702/lean}.
+\bibitem[Tensor]{Tensor} OpenAI, \emph{Arithmetic tensor geometry}, preprint, 11~December 2026 edition, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\end{thebibliography}

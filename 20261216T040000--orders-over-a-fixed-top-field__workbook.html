@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net 'sha256-16GuSTWTrmCOvf0ETSXd0slE9ehPy1/5RNbjU3z1OAg=' 'sha256-3skhaJz2nqgbShWRwsWS+ltl9pDpI350gpNfjknxuuI=' 'sha256-gQ3dwY3Sva6mUAsb8wGs8YnWmjfZRFnhJGWbdB3dg+M=' 'sha256-kP9DDJY0YzN2VDZMxY/2eXFMzPAiy/STzAKQZ7MwIgI='; connect-src 'self' https://api.anthropic.com https://api.openai.com; style-src 'self' 'unsafe-inline'; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src https://giscus.app">
+<meta name="color-scheme" content="light dark">
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Orders over a fixed top field</title>
+  <link rel="stylesheet" href="tex.css">
+<style>
+      .my-links-container {
+        position: absolute;
+        top: 0;
+        right: 0;
+        padding-right: 20px;
+        padding-top: 10px;
+      }
+      .my-link {
+        margin-left: 10px;
+      }
+      .my-links-container-2 { /* new CSS class for the second row */
+        position: absolute;
+        top: 40px; /* adjust this value based on the height of your links */
+        right: 0;
+        padding-right: 20px;
+      }
+      .my-link-2 {
+        margin-left: 10px;
+      }
+
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <script>window.MathJax = {tex: {macros: {"leansrc":["\\href{https://github.com/openai/math/blob/0a7d702/lean/#1\\#L#2}{#3}",3],"leanfile":["\\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}",2],"Q":"\\mathbb{Q}","C":"\\mathbb{C}","Gal":"\\operatorname{Gal}","ord":"\\operatorname{ord}","Irr":"\\operatorname{Irr}","Ind":"\\operatorname{Ind}"}}};</script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml-full.js" integrity="sha384-NR8saakDju74wZ6sprPPhEoWbaP3iVtXVJH12mRSiaIgxMdi33mOQj8bnF2WxzY3" crossorigin="anonymous"></script>
+<meta name="tex-site:source" content="20261216T040000--orders-over-a-fixed-top-field__workbook.tex">
+<style>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+.proof .toggle-proof { cursor: pointer; }
+.proof.folded > :not(:first-child),
+.proof.folded > p:first-child > .proof-rest { display: none; }
+.proof.folded .toggle-proof::after { content: " (...)"; }
+</style>
+<script src="leanremark.js" defer></script>
+<meta name="workbook-chapter" content="11">
+<meta name="tex-site:chapter" content="11">
+<script type="application/json" id="tex-site-config">{"site":{"id":"erh-workbook","title":"ERH via exercises"},"modules":{"chapters":{"book":{"output":"erh-via-exercises.pdf","frontLinks":[],"siteUrl":"https://ultronozm.github.io/erh-workbook/","linkPrefix":" · "}},"comments":{"transport":"iframe","repo":"ultronozm/erh-workbook","repoId":"R_kgDOWSNxAA","category":"Announcements","categoryId":"DIC_kwDOWSNxAM4DNeLF","mapping":"pathname","strict":"0","reactionsEnabled":"1","emitMetadata":"0","inputPosition":"bottom","theme":"preferred_color_scheme","lang":"en"},"exercises":{"documents":["*__workbook.tex"],"environments":["problem"],"readingCards":{"exclude":["*--overview__workbook.tex"]},"hints":{"exclude":["*--overview__workbook.tex"]},"feedback":{"providers":["anthropic","openai"],"preamble":"ERH via exercises teaches OpenAI's proof of the extended Riemann hypothesis for Dedekind zeta functions. The reader is working through the exercises.","instruction":"Act as a referee for this solution, reading as a research mathematician reads a colleague's proof. Standard facts, and results that the reader cites by name or by formula, may be used without proof; do not ask for routine details that a competent reader supplies at once. First say in one line whether the argument is correct, correct with a gap, or wrong. If there is a genuine error, or a gap that is not routine to fill, identify the first one: quote the step, say what is missing, and, if it helps, give a one-line hint. Do not write out the proof or the computation. Mention minor points only if they are actual mistakes, at most two, one line each. Do not restate the solution, do not praise, do not pad; the review is at most about 120 words. If the solution is correct, say so in one line and stop. Write mathematics in standard LaTeX, expanding the sheet's own macros (for example \\mathbb{Q} for \\Q)."},"indexLinks":"chapters","reviewLabels":["pr:back-*"],"reviewName":"Looking back","shared":{"repo":"ultronozm/erh-workbook","repoId":"R_kgDOWSNxAA","category":"Solutions","categoryId":"DIC_kwDOWSNxAM4DNeca"}},"reference-previews":{"documents":["*__workbook.tex"]},"stable-tags":{"registry":"tags.tsv","firstTag":"E222","environments":["problem","theorem","proposition","lemma","definition"],"introductionFile":"tags-introduction.html.inc","listModules":["reference-previews"],"stylesheet":"site-theme.css"}}}</script>
+<link rel="stylesheet" href="tex-site/comments/comments.css">
+<script src="tex-site/comments/comments.js" defer></script>
+<link rel="stylesheet" href="tex-site/exercises/exercises.css">
+<script src="tex-site/exercises/exercises.js" defer></script>
+<link rel="stylesheet" href="tex-site/reference-previews/reference-preview.css">
+<script src="tex-site/reference-previews/reference-preview.js" defer></script>
+<link rel="stylesheet" href="tex-site/stable-tags/stable-tags.css">
+<link rel="alternate" type="text/plain" href="20261216T040000--orders-over-a-fixed-top-field__workbook.txt">
+<link rel="stylesheet" href="tex-site/search/backlinks.css" data-tex-site-backlinks>
+<link rel="stylesheet" href="site-theme.css">
+</head>
+<body>
+    <div class="my-links-container">
+2026-12-15 00:50:24
+      <a href="20261216T040000--orders-over-a-fixed-top-field__workbook.tex" class="my-link">tex</a>
+      <a href="20261216T040000--orders-over-a-fixed-top-field__workbook.pdf" class="my-link">pdf</a>
+      <a href="https://github.com/ultronozm/erh-workbook/commits/main/20261216T040000--orders-over-a-fixed-top-field__workbook.tex" class="my-link">history</a>
+
+      <a href="." class="my-link">home</a>
+    </div>
+<header id="title-block-header">
+<h1 class="title" data-workbook-navigation>Orders over a fixed top field <a class="stable-tag" href="tag/E2EF.html" title="Stable tag: cite as Tag E2EF">Tag E2EF</a></h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#sec:restriction" id="toc-sec:restriction">§11.1. Restriction to cyclic subgroups</a></li>
+<li><a href="#sec:bounds" id="toc-sec:bounds">§11.2. Bounds for the orders</a></li>
+<li><a href="#sec:residues" id="toc-sec:residues">§11.3. Residues for the Frobenius classes</a></li>
+<li><a href="#sec:back" id="toc-sec:back">§11.4. Looking back</a></li>
+<li><a href="#hints" id="toc-hints">Hints</a>
+<ul>
+<li><a href="#secrestriction" id="toc-secrestriction">§11.1</a></li>
+<li><a href="#secbounds" id="toc-secbounds">§11.2</a></li>
+<li><a href="#secresidues" id="toc-secresidues">§11.3</a></li>
+<li><a href="#secback" id="toc-secback">§11.4</a></li>
+</ul></li>
+</ul>
+</nav>
+<p><span id="chap" data-label="chap"></span></p>
+<h4 id="prerequisites." data-workbook-navigation>Prerequisites.</h4>
+<p>Finite Galois theory <span class="citation" data-cites="Mi">[<a href="#ref-Mi">Mi</a>, Ch. 3]</span>, complex characters of finite groups <span class="citation" data-cites="Et">[<a href="#ref-Et">Et</a>, Chs. 4–5]</span> and the unconditional results on Hecke and Artin <span class="math inline">\(L\)</span>-functions in Section <a href="20261215T060000--the-proof-from-four-statements__workbook.html#sec:cor" data-reference-type="ref" data-reference="pf-sec:cor">7.4</a>. Write <span class="math inline">\(\zeta_k\)</span> for the Dedekind zeta function of a number field <span class="math inline">\(k\)</span> as in Chapter <a href="20261215T010000--frobenius-classes-and-regular-data__workbook.html#chap" data-reference-type="ref" data-reference="fr-chap">1</a>.</p>
+<h1 id="sec:restriction">§11.1. Restriction to cyclic subgroups <a class="stable-tag" href="tag/E2EG.html" title="Stable tag: cite as Tag E2EG">Tag E2EG</a></h1>
+<p>The proof of S1 (Theorem <a href="20261215T010000--frobenius-classes-and-regular-data__workbook.html#thm:S1" data-reference-type="ref" data-reference="fr-thm:S1">1.3.1</a>) starts with a zero <span class="math inline">\(\rho\)</span> of <span class="math inline">\(\zeta_k\)</span> with <span class="math inline">\(0&lt;\operatorname{Re}\rho&lt;1\)</span> and <span class="math inline">\(\operatorname{Re}\rho\ne1/2\)</span>. To estimate the excess of primes in a Frobenius class (Definition <a href="20261215T010000--frobenius-classes-and-regular-data__workbook.html#def:frob" data-reference-type="ref" data-reference="fr-def:frob">1.1.1</a>, Lemma <a href="20261216T010000--one-band-for-all-dilations__workbook.html#lem:weighted" data-reference-type="ref" data-reference="ob-lem:weighted">8.2.2</a>), we first pass to a finite Galois extension <span class="math inline">\(K/\mathbb{Q}\)</span> with <span class="math inline">\(\zeta_K(\rho)=0\)</span> (Problem <a href="20261216T010000--one-band-for-all-dilations__workbook.html#pr:delta" data-reference-type="ref" data-reference="ob-pr:delta">8.2.1</a>).</p>
+<p><span id="def:normal-closure" data-label="def:normal-closure"></span> The <em>normal closure</em> <span class="math inline">\(K\)</span> of a number field <span class="math inline">\(k\)</span> over <span class="math inline">\(\mathbb{Q}\)</span> is the field generated by the images of all embeddings <span class="math inline">\(k\hookrightarrow\overline{\mathbb{Q}}\)</span> into an algebraic closure of <span class="math inline">\(\mathbb{Q}\)</span>.</p>
+<p>We identify <span class="math inline">\(k\)</span> with its image under one such embedding.</p>
+<div id="eg:normal-closure" class="example" data-tex-kind="example" data-tex-number="11.1.1">
+<p><strong>Example 11.1.1</strong>. For <span class="math inline">\(k=\mathbb{Q}(i)\)</span> the two embeddings send <span class="math inline">\(i\)</span> to <span class="math inline">\(i\)</span> and <span class="math inline">\(-i\)</span>, so <span class="math inline">\(K=k\)</span>.</p>
+</div>
+<p>We prove that for every number field <span class="math inline">\(k\)</span> with normal closure <span class="math inline">\(K\)</span> and every <span class="math inline">\(\rho\in\mathbb{C}\)</span> (Lemma <a href="20261216T010000--one-band-for-all-dilations__workbook.html#lem:normal" data-reference-type="ref" data-reference="ob-lem:normal">8.2.1</a>), <span id="eq:normal-zero" class="math display">\[\begin{equation}
+\label{eq:normal-zero}\tag{11.1.1}
+  0&lt;\operatorname{Re}\rho&lt;1,\quad \zeta_k(\rho)=0
+  \quad\Longrightarrow\quad \zeta_K(\rho)=0.
+\end{equation}\]</span></p>
+<p>Let <span class="math inline">\(F/k\)</span> be any finite Galois extension of number fields and write <span class="math inline">\(\Gamma:=\operatorname{Gal}(F/k)\)</span>. The <em>strip</em> is <span class="math inline">\(0&lt;\operatorname{Re}s&lt;1\)</span>. Let <span class="math inline">\(\rho\)</span> lie in the strip. Recall from Section <a href="20261215T060000--the-proof-from-four-statements__workbook.html#sec:cor" data-reference-type="ref" data-reference="pf-sec:cor">7.4</a> that the <em>order</em> <span class="math inline">\(\operatorname{ord}_{\rho}f\)</span> of a nonzero meromorphic germ <span class="math inline">\(f\)</span> at <span class="math inline">\(\rho\)</span> is the integer <span class="math inline">\(a\)</span> such that <span class="math inline">\(f(s)=(s-\rho)^a u(s)\)</span> with <span class="math inline">\(u\)</span> holomorphic at <span class="math inline">\(\rho\)</span> and <span class="math inline">\(u(\rho)\ne0\)</span>. The Aramata–Brauer theorem says that <span class="math inline">\(\zeta_F/\zeta_k\)</span> is entire for <span class="math inline">\(F/k\)</span> Galois. We prove its assertion in the strip, <span id="eq:order-bound" class="math display">\[\begin{equation}
+\label{eq:order-bound}\tag{11.1.2}
+  0\le\operatorname{ord}_{\rho}\zeta_k\le m_F(\rho),
+  \qquad m_F(\rho):=\operatorname{ord}_{\rho}\zeta_F.
+\end{equation}\]</span> The workbook proof of S1 uses <a href="#eq:order-bound" data-reference-type="eqref" data-reference="eq:order-bound">(11.1.2)</a> only to deduce <a href="#eq:normal-zero" data-reference-type="eqref" data-reference="eq:normal-zero">(11.1.1)</a> with <span class="math inline">\(F=K\)</span>.</p>
+<p>To prove <a href="#eq:order-bound" data-reference-type="eqref" data-reference="eq:order-bound">(11.1.2)</a> we collect the orders of Artin <span class="math inline">\(L\)</span>-functions in one function on <span class="math inline">\(\Gamma\)</span>, allowing for poles. How can we compute its restriction to a cyclic subgroup using only orders of Hecke <span class="math inline">\(L\)</span>-functions?</p>
+<p>A <em>class function</em> on a finite group <span class="math inline">\(\Gamma\)</span> is a complex function constant on conjugacy classes. A <em>character</em> is the trace of a finite-dimensional complex representation. Its <em>degree</em> is its value at <span class="math inline">\(1\)</span>, the dimension of the representation. Write <span class="math inline">\(\operatorname{Irr}(\Gamma)\)</span> for the characters of the irreducible representations. For <span class="math inline">\(f\colon\Gamma\to\mathbb{C}\)</span> write <span class="math inline">\(f|_U\)</span> for its restriction to <span class="math inline">\(U\le\Gamma\)</span>. For class functions <span class="math inline">\(f_1,f_2\)</span> on <span class="math inline">\(\Gamma\)</span> write <span class="math display">\[\langle f_1,f_2\rangle_{\Gamma}:=
+  \frac{1}{\lvert\Gamma\rvert}\sum_{\sigma\in\Gamma}
+  f_1(\sigma)\overline{f_2(\sigma)}.\]</span></p>
+<div id="fact:characters" class="fact" data-tex-kind="fact" data-tex-number="11.1.1">
+<p><strong>Fact 11.1.1</strong> (Characters and Frobenius reciprocity). <em>For any finite group <span class="math inline">\(\Gamma\)</span>, finite-dimensional complex representations split as sums of irreducibles, and <span class="math inline">\(\operatorname{Irr}(\Gamma)\)</span> is an orthonormal basis of the class functions <span class="citation" data-cites="Et">[<a href="#ref-Et">Et</a>, Theorems 4.1.1, 4.2.1 and 4.5.1]</span>. For a character <span class="math inline">\(\chi\)</span> of <span class="math inline">\(U\le\Gamma\)</span>, the first formula defines the <em>induced character</em> <span class="math inline">\(\operatorname{Ind}_U^{\Gamma}\chi\)</span> on <span class="math inline">\(\Gamma\)</span>. For <span class="math inline">\(\sigma\in\Gamma\)</span> and every class function <span class="math inline">\(f\)</span> on <span class="math inline">\(\Gamma\)</span>, <span class="math display">\[(\operatorname{Ind}_U^{\Gamma}\chi)(\sigma):=
+    \frac{1}{\lvert U\rvert}
+    \sum_{\substack{x\in\Gamma\\x^{-1}\sigma x\in U}}\chi(x^{-1}\sigma x),
+    \qquad
+    \langle f,\operatorname{Ind}_U^{\Gamma}\chi\rangle_{\Gamma}
+    =\langle f|_U,\chi\rangle_U.\]</span> In the first formula we invert the summation variable in <span class="citation" data-cites="Et">[<a href="#ref-Et">Et</a>, Remark 5.9.2 after Theorem 5.9.1]</span>. Frobenius reciprocity <span class="citation" data-cites="Et">[<a href="#ref-Et">Et</a>, Theorem 5.10.1]</span> extends from characters by linearity in <span class="math inline">\(f\)</span>.</em></p>
+</div>
+<div id="eg:induced" class="example" data-tex-kind="example" data-tex-number="11.1.2">
+<p><strong>Example 11.1.2</strong>. In a group <span class="math inline">\(\{1,\tau\}\)</span> of order two, inducing the trivial character from <span class="math inline">\(\{1\}\)</span> gives the values <span class="math inline">\((2,0)=(1,1)+(1,-1)\)</span> at <span class="math inline">\(1,\tau\)</span>.</p>
+</div>
+<p>For <span class="math inline">\(U\le\Gamma=\operatorname{Gal}(F/k)\)</span>, the <em>fixed field</em> of <span class="math inline">\(U\)</span> in <span class="math inline">\(F\)</span> is <span class="math display">\[F^U:=\{x\in F:\sigma x=x\text{ for every }\sigma\in U\}.\]</span> Then <span class="math inline">\(F/F^U\)</span> is Galois with <span class="math inline">\(\operatorname{Gal}(F/F^U)=U\)</span> <span class="citation" data-cites="Mi">[<a href="#ref-Mi">Mi</a>, Corollary 3.11]</span>.</p>
+<p>A <em>linear character</em> is a character of degree one. Write <span class="math inline">\(\widehat{U}:=\operatorname{Hom}(U,\mathbb{C}^{\times})\)</span> for the group of linear characters of <span class="math inline">\(U\)</span> under pointwise multiplication. For cyclic <span class="math inline">\(U\)</span> these are all the irreducible characters, since a generator acts diagonalizably with roots of unity as eigenvalues.</p>
+<div id="fact:functions" class="fact" data-tex-kind="fact" data-tex-number="11.1.2">
+<p><strong>Fact 11.1.2</strong> (Artin and Hecke functions). <em>Let <span class="math inline">\(F/k\)</span> be a finite Galois extension of number fields with group <span class="math inline">\(\Gamma\)</span>, and let <span class="math inline">\(\phi,\phi&#39;\)</span> be characters of <span class="math inline">\(\Gamma\)</span>. Write <span class="math inline">\(L(s,\phi,F/k)\)</span> for the Artin <span class="math inline">\(L\)</span>-function with arithmetic Frobenius and all finite Euler factors (Definition <a href="20261215T060000--the-proof-from-four-statements__workbook.html#def:artin" data-reference-type="ref" data-reference="pf-def:artin">7.4.1</a>). Its Euler product converges absolutely to a nonzero value for <span class="math inline">\(\operatorname{Re}s&gt;1\)</span> and it continues meromorphically to <span class="math inline">\(\mathbb{C}\)</span> by Brauer induction (Facts <a href="20261215T060000--the-proof-from-four-statements__workbook.html#fact:artin-product" data-reference-type="ref" data-reference="pf-fact:artin-product">7.4.1</a> and <a href="20261215T060000--the-proof-from-four-statements__workbook.html#fact:brauer" data-reference-type="ref" data-reference="pf-fact:brauer">7.4.3</a>, Problem <a href="20261215T060000--the-proof-from-four-statements__workbook.html#pr:product" data-reference-type="ref" data-reference="pf-pr:product">7.4.3</a>). Write <span class="math inline">\(\mathbf{1}\)</span> for the trivial character of <span class="math inline">\(\Gamma\)</span>. For abelian <span class="math inline">\(U\le\Gamma\)</span> and <span class="math inline">\(\chi\in\widehat{U}\)</span>, we have (Facts <a href="20261215T060000--the-proof-from-four-statements__workbook.html#fact:artin" data-reference-type="ref" data-reference="pf-fact:artin">7.4.4</a> and <a href="20261215T060000--the-proof-from-four-statements__workbook.html#fact:hecke" data-reference-type="ref" data-reference="pf-fact:hecke">7.4.2</a>) <span class="math display">\[\begin{aligned}
+      L(s,\phi+\phi&#39;,F/k)&amp;=L(s,\phi,F/k)L(s,\phi&#39;,F/k),\\
+      L(s,\operatorname{Ind}_U^{\Gamma}\chi,F/k)&amp;=L(s,\chi,F/F^U),\\
+      L(s,\mathbf{1},F/k)&amp;=\zeta_k(s),\\
+      \zeta_F(s)&amp;=\prod_{\eta\in\widehat{U}}L(s,\eta,F/F^U).
+    \end{aligned}\]</span> Each <span class="math inline">\(L(s,\chi,F/F^U)\)</span> is the primitive finite-order Hecke <span class="math inline">\(L\)</span>-function over <span class="math inline">\(F^U\)</span> at the conductor of <span class="math inline">\(\chi\)</span>, holomorphic in the strip <span class="citation" data-cites="Ne">[<a href="#ref-Ne">Ne</a>, VII, (8.5)–(8.6), (10.4)–(10.6), pp. 526–527]</span>. For the induction identity take the single term <span class="math inline">\(\operatorname{Ind}_U^{\Gamma}\chi\)</span> in Fact <a href="20261215T060000--the-proof-from-four-statements__workbook.html#fact:artin" data-reference-type="ref" data-reference="pf-fact:artin">7.4.4</a>. The identities extend from <span class="math inline">\(\operatorname{Re}s&gt;1\)</span> by meromorphic continuation.</em></p>
+</div>
+<div id="eg:abelian" class="example" data-tex-kind="example" data-tex-number="11.1.3">
+<p><strong>Example 11.1.3</strong>. For abelian <span class="math inline">\(\Gamma\)</span>, take <span class="math inline">\(U=\Gamma\)</span>. Then <span class="math display">\[m_F(\rho)-\operatorname{ord}_{\rho}\zeta_k
+    =\sum_{\substack{\chi\in\widehat{\Gamma}\\\chi\ne\mathbf{1}}}
+    \operatorname{ord}_{\rho}L(s,\chi,F/k)\ge0.\]</span> There is one summand when <span class="math inline">\(\lvert\Gamma\rvert=2\)</span>.</p>
+</div>
+<p>For general <span class="math inline">\(\Gamma\)</span> we compare orders over <span class="math inline">\(k\)</span> and <span class="math inline">\(F^U\)</span> by restricting a class function to <span class="math inline">\(U\)</span>. Cyclic subgroups cover <span class="math inline">\(\Gamma\)</span> and have only linear irreducible characters.</p>
+<div id="def:heilbronn" class="definition" data-tex-kind="definition" data-tex-number="11.1.1"><a class="stable-tag" href="tag/E2EH.html" title="Stable tag: cite as Tag E2EH">Tag E2EH</a>
+<p><strong>Definition 11.1.1</strong> (Heilbronn character). For <span class="math inline">\(F/k\)</span> a finite Galois extension of number fields with group <span class="math inline">\(\Gamma\)</span> and <span class="math inline">\(\rho\)</span> in the strip, write <span class="math display">\[n_{\psi}:=\operatorname{ord}_{\rho}L(s,\psi,F/k)\quad(\psi\in\operatorname{Irr}(\Gamma)),
+    \qquad \Theta:=\sum_{\psi\in\operatorname{Irr}(\Gamma)}n_{\psi}\psi.\]</span> The class function <span class="math inline">\(\Theta\)</span> is the <em>Heilbronn character</em> of <span class="math inline">\(F/k\)</span> at <span class="math inline">\(\rho\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#prop:orders">Proposition 11.2.1</a></div><!-- used-in:end -->
+</div>
+<p>The <span class="math inline">\(n_{\psi}\)</span> are integers, but we have not proved that they are nonnegative.</p>
+<div id="eg:trivial" class="example" data-tex-kind="example" data-tex-number="11.1.4">
+<p><strong>Example 11.1.4</strong>. For <span class="math inline">\(F=k\)</span> the only irreducible character is <span class="math inline">\(\mathbf{1}\)</span>, so <span class="math inline">\(\Theta(1)=m_F(\rho)\)</span>. At a simple zero of <span class="math inline">\(\zeta_F\)</span> this gives <span class="math inline">\(\Theta(1)=1\)</span>.</p>
+</div>
+<div id="pr:pairing" class="problem" data-tex-kind="problem" data-tex-number="11.1.1" data-progress-ids="[&quot;E2EJ&quot;,&quot;20261216T040000--orders-over-a-fixed-top-field__workbook.tex#pr:pairing&quot;]"><a class="stable-tag" href="tag/E2EJ.html" title="Stable tag: cite as Tag E2EJ">Tag E2EJ</a>
+<p><strong>Problem 11.1.1</strong>. Show that for every character <span class="math inline">\(\phi\)</span> of <span class="math inline">\(\Gamma\)</span>, <span class="math inline">\(\operatorname{ord}_{\rho}L(s,\phi,F/k)=\langle\Theta,\phi\rangle_{\Gamma}\)</span>.</p>
+</div>
+<p>Let <span class="math inline">\(U\le\Gamma\)</span> be cyclic. To compute the coefficient of <span class="math inline">\(\chi\in\widehat{U}\)</span> in the expansion of <span class="math inline">\(\Theta|_U\)</span> in the basis <span class="math inline">\(\widehat{U}\)</span>, write <span class="math inline">\(n_{\chi,U}(\rho):=\operatorname{ord}_{\rho}L(s,\chi,F/F^U)\)</span>.</p>
+<div id="pr:reciprocity" class="problem" data-tex-kind="problem" data-tex-number="11.1.2" data-progress-ids="[&quot;E2EK&quot;,&quot;20261216T040000--orders-over-a-fixed-top-field__workbook.tex#pr:reciprocity&quot;]"><a class="stable-tag" href="tag/E2EK.html" title="Stable tag: cite as Tag E2EK">Tag E2EK</a>
+<p><strong>Problem 11.1.2</strong>. Show that <span class="math inline">\(\langle\Theta|_U,\chi\rangle_U=n_{\chi,U}(\rho)\)</span> for every <span class="math inline">\(\chi\in\widehat{U}\)</span>.</p>
+</div>
+<div id="pr:cyclic" class="problem" data-tex-kind="problem" data-tex-number="11.1.3" data-progress-ids="[&quot;E2EL&quot;,&quot;20261216T040000--orders-over-a-fixed-top-field__workbook.tex#pr:cyclic&quot;]"><a class="stable-tag" href="tag/E2EL.html" title="Stable tag: cite as Tag E2EL">Tag E2EL</a>
+<p><strong>Problem 11.1.3</strong>. Show that the <span class="math inline">\(n_{\chi,U}(\rho)\)</span> are nonnegative and sum to <span class="math inline">\(m_F(\rho)\)</span>. Deduce the restriction formula of Heilbronn and Stark <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Proposition 3.4, (3.5)]</span>, <span id="eq:restriction" class="math display">\[\begin{equation}
+\label{eq:restriction}\tag{11.1.3}
+    \Theta|_U=\sum_{\chi\in\widehat{U}}n_{\chi,U}(\rho)\chi,
+\end{equation}\]</span> and show that this is a character of degree <span class="math inline">\(m_F(\rho)\)</span>, including when <span class="math inline">\(U=\{1\}\)</span> or <span class="math inline">\(m_F(\rho)=0\)</span>.</p>
+</div>
+<h1 id="sec:bounds">§11.2. Bounds for the orders <a class="stable-tag" href="tag/E2EM.html" title="Stable tag: cite as Tag E2EM">Tag E2EM</a></h1>
+<p>For <a href="#eq:order-bound" data-reference-type="eqref" data-reference="eq:order-bound">(11.1.2)</a> we need to bound the coefficient <span class="math inline">\(n_{\mathbf{1}}=\operatorname{ord}_{\rho}\zeta_k\)</span> of <span class="math inline">\(\mathbf{1}\)</span> in <span class="math inline">\(\Theta\)</span>. How large can <span class="math inline">\(\sum_{\psi\in\operatorname{Irr}(\Gamma)}n_{\psi}^2\)</span> be in terms of <span class="math inline">\(m_F(\rho)\)</span>?</p>
+<div id="pr:pointwise" class="problem" data-tex-kind="problem" data-tex-number="11.2.1" data-progress-ids="[&quot;E2EN&quot;,&quot;20261216T040000--orders-over-a-fixed-top-field__workbook.tex#pr:pointwise&quot;]"><a class="stable-tag" href="tag/E2EN.html" title="Stable tag: cite as Tag E2EN">Tag E2EN</a>
+<p><strong>Problem 11.2.1</strong>. Prove <span class="math inline">\(\lvert\Theta(\sigma)\rvert\le m_F(\rho)\)</span> for every <span class="math inline">\(\sigma\in\Gamma\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:base">Problem 11.2.5</a></div><!-- used-in:end -->
+</div>
+<div id="pr:squares" class="problem" data-tex-kind="problem" data-tex-number="11.2.2" data-progress-ids="[&quot;E2EP&quot;,&quot;20261216T040000--orders-over-a-fixed-top-field__workbook.tex#pr:squares&quot;]"><a class="stable-tag" href="tag/E2EP.html" title="Stable tag: cite as Tag E2EP">Tag E2EP</a>
+<p><strong>Problem 11.2.2</strong>. Prove the inequality of Foote and Murty, <span id="eq:squares" class="math display">\[\begin{equation}
+\label{eq:squares}\tag{11.2.1}
+    \sum_{\psi\in\operatorname{Irr}(\Gamma)}n_{\psi}^2\le m_F(\rho)^2.
+\end{equation}\]</span></p>
+</div>
+<div id="pr:nonvanishing" class="problem" data-tex-kind="problem" data-tex-number="11.2.3" data-progress-ids="[&quot;E2EQ&quot;,&quot;20261216T040000--orders-over-a-fixed-top-field__workbook.tex#pr:nonvanishing&quot;]"><a class="stable-tag" href="tag/E2EQ.html" title="Stable tag: cite as Tag E2EQ">Tag E2EQ</a>
+<p><strong>Problem 11.2.3</strong>. If <span class="math inline">\(m_F(\rho)=0\)</span>, show that <span class="math inline">\(L(s,\phi,F/k)\)</span> is holomorphic and nonzero at <span class="math inline">\(\rho\)</span> for every character <span class="math inline">\(\phi\)</span> of <span class="math inline">\(\Gamma\)</span>.</p>
+</div>
+<div id="pr:simple" class="problem" data-tex-kind="problem" data-tex-number="11.2.4" data-progress-ids="[&quot;E2ER&quot;,&quot;20261216T040000--orders-over-a-fixed-top-field__workbook.tex#pr:simple&quot;]"><a class="stable-tag" href="tag/E2ER.html" title="Stable tag: cite as Tag E2ER">Tag E2ER</a>
+<p><strong>Problem 11.2.4</strong>. Suppose <span class="math inline">\(m_F(\rho)=1\)</span>. Show that exactly one <span class="math inline">\(n_{\psi}\)</span> is nonzero, and that for this <span class="math inline">\(\psi\)</span> both <span class="math inline">\(n_{\psi}\)</span> and <span class="math inline">\(\psi(1)\)</span> equal <span class="math inline">\(1\)</span>.</p>
+</div>
+<p>Problems <a href="#pr:pairing" data-reference-type="ref" data-reference="pr:pairing">11.1.1</a>–<a href="#pr:simple" data-reference-type="ref" data-reference="pr:simple">11.2.4</a> give the following proposition <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Proposition 3.4]</span>.</p>
+<div id="prop:orders" class="proposition" data-tex-kind="proposition" data-tex-number="11.2.1"><a class="stable-tag" href="tag/E2ES.html" title="Stable tag: cite as Tag E2ES">Tag E2ES</a>
+<p><strong>Proposition 11.2.1</strong> (Orders over a fixed top field). <em>Let <span class="math inline">\(F/k\)</span> be a finite Galois extension of number fields with group <span class="math inline">\(\Gamma\)</span>, and let <span class="math inline">\(\rho\)</span> lie in the strip. On every cyclic <span class="math inline">\(U\le\Gamma\)</span>, the Heilbronn character of Definition <a href="#def:heilbronn" data-reference-type="ref" data-reference="def:heilbronn">11.1.1</a> restricts to the character <a href="#eq:restriction" data-reference-type="eqref" data-reference="eq:restriction">(11.1.3)</a> of degree <span class="math inline">\(m_F(\rho)\)</span>, and <a href="#eq:squares" data-reference-type="eqref" data-reference="eq:squares">(11.2.1)</a> holds. If any Artin <span class="math inline">\(L\)</span>-function of <span class="math inline">\(F/k\)</span> has a zero or pole at <span class="math inline">\(\rho\)</span>, then <span class="math inline">\(\zeta_F(\rho)=0\)</span>. If <span class="math inline">\(m_F(\rho)=1\)</span>, exactly one <span class="math inline">\(n_{\psi}\)</span> is nonzero, and then <span class="math inline">\(n_{\psi}=\psi(1)=1\)</span>.</em></p>
+</div>
+<div id="pr:base" class="problem" data-tex-kind="problem" data-tex-number="11.2.5" data-progress-ids="[&quot;E2ET&quot;,&quot;20261216T040000--orders-over-a-fixed-top-field__workbook.tex#pr:base&quot;]"><a class="stable-tag" href="tag/E2ET.html" title="Stable tag: cite as Tag E2ET">Tag E2ET</a>
+<p><strong>Problem 11.2.5</strong>. Prove the lower bound in <a href="#eq:order-bound" data-reference-type="eqref" data-reference="eq:order-bound">(11.1.2)</a> using Fact <a href="#fact:functions" data-reference-type="ref" data-reference="fact:functions">11.1.2</a> for <span class="math inline">\(k/k\)</span> and the upper bound by averaging the bound of Problem <a href="#pr:pointwise" data-reference-type="ref" data-reference="pr:pointwise">11.2.1</a> over <span class="math inline">\(\Gamma\)</span>.</p>
+</div>
+<div id="pr:normal-zero" class="problem" data-tex-kind="problem" data-tex-number="11.2.6" data-progress-ids="[&quot;E2EU&quot;,&quot;20261216T040000--orders-over-a-fixed-top-field__workbook.tex#pr:normal-zero&quot;]"><a class="stable-tag" href="tag/E2EU.html" title="Stable tag: cite as Tag E2EU">Tag E2EU</a>
+<p><strong>Problem 11.2.6</strong>. Let <span class="math inline">\(K\)</span> be the normal closure of a number field <span class="math inline">\(k\)</span> over <span class="math inline">\(\mathbb{Q}\)</span>. Explain why both <span class="math inline">\(K/\mathbb{Q}\)</span> and <span class="math inline">\(K/k\)</span> are finite Galois and deduce <a href="#eq:normal-zero" data-reference-type="eqref" data-reference="eq:normal-zero">(11.1.1)</a> <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, p. 21, first paragraph after the proof of Proposition 3.4]</span>.</p>
+</div>
+<p>Problems <a href="#pr:base" data-reference-type="ref" data-reference="pr:base">11.2.5</a> and <a href="#pr:normal-zero" data-reference-type="ref" data-reference="pr:normal-zero">11.2.6</a> give the following.</p>
+<div id="thm:normal-zero" class="theorem" data-tex-kind="theorem" data-tex-number="11.2.2"><a class="stable-tag" href="tag/E2EV.html" title="Stable tag: cite as Tag E2EV">Tag E2EV</a>
+<p><strong>Theorem 11.2.2</strong>. <em>For every finite Galois extension <span class="math inline">\(F/k\)</span> of number fields and every <span class="math inline">\(\rho\)</span> in the strip, <span class="math inline">\(0\le\operatorname{ord}_{\rho}\zeta_k\le\operatorname{ord}_{\rho}\zeta_F\)</span>. In particular <a href="#eq:normal-zero" data-reference-type="eqref" data-reference="eq:normal-zero">(11.1.1)</a> holds for every number field <span class="math inline">\(k\)</span> with normal closure <span class="math inline">\(K\)</span>.</em></p>
+</div>
+<h1 id="sec:residues">§11.3. Residues for the Frobenius classes <a class="stable-tag" href="tag/E2EW.html" title="Stable tag: cite as Tag E2EW">Tag E2EW</a></h1>
+<p>This section is not used in the proof of S1. It expresses the coefficients <span class="math inline">\(r_C(\rho)\)</span> of the explicit formula (Theorem <a href="20261216T030000--the-explicit-formula-for-a-frobenius-class__workbook.html#thm:class-formula" data-reference-type="ref" data-reference="ef-thm:class-formula">10.1.1</a>) by the Heilbronn character <span class="math inline">\(\Theta\)</span> of <span class="math inline">\(K/\mathbb{Q}\)</span> at <span class="math inline">\(\rho\)</span>.</p>
+<p>Take <span class="math inline">\(F=K\)</span>, <span class="math inline">\(k=\mathbb{Q}\)</span> with <span class="math inline">\(K/\mathbb{Q}\)</span> finite Galois, and write <span class="math inline">\(G:=\operatorname{Gal}(K/\mathbb{Q})\)</span>, <span class="math inline">\(d:=\lvert G\rvert\)</span>. Let <span class="math inline">\(\rho\)</span> be a strip zero of <span class="math inline">\(\zeta_K\)</span>. For each conjugacy class <span class="math inline">\(C\subseteq G\)</span> choose <span class="math inline">\(\tau\in C\)</span> and write <span class="math inline">\(U:=\langle\tau\rangle\)</span>, <span class="math inline">\(L_{\chi}(s):=L(s,\chi,K/K^U)\)</span> for <span class="math inline">\(\chi\in\widehat{U}\)</span>. For <span class="math inline">\(F_C:=\mathbf{1}_C/\lvert C\rvert\)</span> (Definition <a href="20261215T010000--frobenius-classes-and-regular-data__workbook.html#def:frob" data-reference-type="ref" data-reference="fr-def:frob">1.1.1</a>), write <span class="math inline">\(D_C\)</span> for the continuation of the series over prime powers in Definition <a href="20261216T030000--the-explicit-formula-for-a-frobenius-class__workbook.html#def:class-series" data-reference-type="ref" data-reference="ef-def:class-series">10.1.1</a>. By Lemma <a href="20261216T030000--the-explicit-formula-for-a-frobenius-class__workbook.html#lem:cyclic-series" data-reference-type="ref" data-reference="ef-lem:cyclic-series">10.2.1</a>, <span class="math display">\[D_C(s)=-\frac{1}{d}\sum_{\chi\in\widehat{U}}\overline{\chi(\tau)}
+  \frac{L_{\chi}&#39;}{L_{\chi}}(s),\qquad
+  r_C(\rho):=\operatorname{Res}_{s=\rho}D_C(s).\]</span> Problems <a href="20261216T030000--the-explicit-formula-for-a-frobenius-class__workbook.html#pr:residues" data-reference-type="ref" data-reference="ef-pr:residues">10.3.1</a>, <a href="20261216T030000--the-explicit-formula-for-a-frobenius-class__workbook.html#pr:all-classes" data-reference-type="ref" data-reference="ef-pr:all-classes">10.3.3</a> and <a href="20261216T030000--the-explicit-formula-for-a-frobenius-class__workbook.html#pr:alternating" data-reference-type="ref" data-reference="ef-pr:alternating">10.3.4</a> give <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, p. 22, (3.6) and the text following (3.6) and (3.7)]</span> <span class="math display">\[\begin{gathered}
+    r_C(\rho)=-\frac{1}{d}\sum_{\chi\in\widehat{U}}
+    \overline{\chi(\tau)}n_{\chi,U}(\rho),\\
+    \zeta_K(\overline{\rho})=0,\qquad
+    r_C(\overline{\rho})=\overline{r_C(\rho)},\qquad
+    \zeta_{\mathbb{Q}}(x)&lt;0\quad(0&lt;x&lt;1).
+  \end{gathered}\]</span> Problem <a href="20261216T030000--the-explicit-formula-for-a-frobenius-class__workbook.html#pr:order-bound" data-reference-type="ref" data-reference="ef-pr:order-bound">10.3.2</a> deduces <span class="math inline">\(\lvert r_C(\rho)\rvert\le m_K(\rho)/d\)</span> and <span class="math inline">\(r_{\{1\}}(\rho)=-m_K(\rho)/d\)</span>. How does <a href="#eq:restriction" data-reference-type="eqref" data-reference="eq:restriction">(11.1.3)</a> determine the residues for all classes at once and their signs at a simple real zero?</p>
+<div id="pr:residues" class="problem" data-tex-kind="problem" data-tex-number="11.3.1" data-progress-ids="[&quot;E2EX&quot;,&quot;20261216T040000--orders-over-a-fixed-top-field__workbook.tex#pr:residues&quot;]"><a class="stable-tag" href="tag/E2EX.html" title="Stable tag: cite as Tag E2EX">Tag E2EX</a>
+<p><strong>Problem 11.3.1</strong>. Show that <span class="math inline">\(r_C(\rho)=-\overline{\Theta(\tau)}/d\)</span>.</p>
+</div>
+<div id="pr:quadratic" class="problem" data-tex-kind="problem" data-tex-number="11.3.2" data-progress-ids="[&quot;E2EY&quot;,&quot;20261216T040000--orders-over-a-fixed-top-field__workbook.tex#pr:quadratic&quot;]"><a class="stable-tag" href="tag/E2EY.html" title="Stable tag: cite as Tag E2EY">Tag E2EY</a>
+<p><strong>Problem 11.3.2</strong>. Suppose <span class="math inline">\(m_K(\rho)=1\)</span>. Show that <span class="math inline">\(\lvert r_C(\rho)\rvert=1/d\)</span> for every class <span class="math inline">\(C\)</span>. For real <span class="math inline">\(\rho\)</span>, show that <span class="math inline">\(\Theta\)</span> is a nontrivial character with values in <span class="math inline">\(\{1,-1\}\)</span>. Which classes then have positive residue?</p>
+</div>
+<div class="leanremark">
+<p><em>In the Lean formalization 1</em>. For a number field <span class="math inline">\(k\)</span>, choose a finite Galois extension <span class="math inline">\(K/\mathbb{Q}\)</span> in <span class="math inline">\(\mathbb{C}\)</span> and an embedding <span class="math inline">\(i\colon k\hookrightarrow K\)</span> as supplied by <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Primes/Theorem.lean#L48"><code>exists_top_field</code></a> in <span class="citation" data-cites="OL">[<a href="#ref-OL">OL</a>]</span>. Write <span class="math inline">\(G:=\operatorname{Gal}(K/\mathbb{Q})\)</span>. For <span class="math inline">\(\tau\in G\)</span> with conjugacy class <span class="math inline">\(C\)</span>, the weight <span class="math inline">\(w_{\tau,p}\)</span> in <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Primes/Frob.lean#L43"><code>primeWeight</code></a> is zero at ramified primes and equals <span class="math inline">\(((p-1)/p^2)\log p\,F_C(\operatorname{Frob}_p)\)</span> otherwise by <a href="20261215T010000--frobenius-classes-and-regular-data__workbook.html#eq:placeweight" data-reference-type="eqref" data-reference="fr-eq:placeweight">(1.1.1)</a> with <span class="math inline">\(g=\tau^{-1}\)</span>, where <span class="math inline">\(\operatorname{Frob}_p\)</span> is an arithmetic Frobenius at <span class="math inline">\(p\)</span> (Definition <a href="20261215T010000--frobenius-classes-and-regular-data__workbook.html#def:frob" data-reference-type="ref" data-reference="fr-def:frob">1.1.1</a>). By <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Primes/FrobHecke.lean#L22"><code>frobAnalytic</code></a>, the series <span class="math inline">\(P_{\tau}(s):=\sum_p w_{\tau,p}p^{1-s}\)</span> over rational primes, initially for <span class="math inline">\(\operatorname{Re}s&gt;1\)</span>, continues meromorphically to <span class="math inline">\(\operatorname{Re}s&gt;1/2\)</span> with at most simple poles. For <span class="math inline">\(\operatorname{Re}z&gt;1/2\)</span> write <span class="math inline">\(R_{\tau}(z):=\operatorname{Res}_{s=z}P_{\tau}(s)\)</span>. At a zero <span class="math inline">\(\rho\)</span> of <span class="math inline">\(\zeta_k\)</span> with <span class="math inline">\(1/2&lt;\operatorname{Re}\rho&lt;1\)</span>, the proof of <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Primes/Theorem.lean#L82"><code>residue_sum_zero_iff</code></a> compares <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Primes/FrobZeta.lean#L63"><code>frobZeta</code></a> and <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Primes/Zeta.lean#L17"><code>zeta_hasResidues</code></a> to obtain <span class="math display">\[[k:\mathbb{Q}]\sum_{\substack{\tau\in G\\\tau\circ i=i}}R_{\tau}(\rho)
+    =-\operatorname{ord}_{\rho}\zeta_k\ne0.\]</span> In the proof of <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Primes/Theorem.lean#L93"><code>excess_of_zero</code></a> this gives a pole at <span class="math inline">\(\rho\)</span> of at least one <span class="math inline">\(P_{\tau}\)</span> without first proving <span class="math inline">\(\zeta_K(\rho)=0\)</span>.</p>
+</div>
+<h1 id="sec:back">§11.4. Looking back <a class="stable-tag" href="tag/E2EZ.html" title="Stable tag: cite as Tag E2EZ">Tag E2EZ</a></h1>
+<p>Recall Proposition <a href="#prop:orders" data-reference-type="ref" data-reference="prop:orders">11.2.1</a>, its application to the normal closure (Theorem <a href="#thm:normal-zero" data-reference-type="ref" data-reference="thm:normal-zero">11.2.2</a>) and the formula for the residues (Problem <a href="#pr:residues" data-reference-type="ref" data-reference="pr:residues">11.3.1</a>). Attempt these problems without consulting the chapter.</p>
+<div id="pr:back-normal-closure" class="problem" data-tex-kind="problem" data-tex-number="11.4.1" data-progress-ids="[&quot;E2F2&quot;,&quot;20261216T040000--orders-over-a-fixed-top-field__workbook.tex#pr:back-normal-closure&quot;]" data-progress-review=""><a class="stable-tag" href="tag/E2F2.html" title="Stable tag: cite as Tag E2F2">Tag E2F2</a>
+<p><strong>Problem 11.4.1</strong>. <em>Reconstruct.</em> For <span class="math inline">\(K\)</span> the normal closure of <span class="math inline">\(k/\mathbb{Q}\)</span>, prove that each strip zero <span class="math inline">\(\rho\)</span> of <span class="math inline">\(\zeta_k\)</span> is a zero of <span class="math inline">\(\zeta_K\)</span> of at least the same multiplicity. Use Frobenius reciprocity (Fact <a href="#fact:characters" data-reference-type="ref" data-reference="fact:characters">11.1.1</a>) and the Artin identities and Hecke holomorphy (Fact <a href="#fact:functions" data-reference-type="ref" data-reference="fact:functions">11.1.2</a>) to show that the Heilbronn character of <span class="math inline">\(K/k\)</span> at <span class="math inline">\(\rho\)</span> restricts to a character of degree <span class="math inline">\(m_K(\rho)\)</span> on each cyclic subgroup of <span class="math inline">\(\operatorname{Gal}(K/k)\)</span>.</p>
+</div>
+<div id="pr:back-simple-residues" class="problem" data-tex-kind="problem" data-tex-number="11.4.2" data-progress-ids="[&quot;E2F3&quot;,&quot;20261216T040000--orders-over-a-fixed-top-field__workbook.tex#pr:back-simple-residues&quot;]" data-progress-review=""><a class="stable-tag" href="tag/E2F3.html" title="Stable tag: cite as Tag E2F3">Tag E2F3</a>
+<p><strong>Problem 11.4.2</strong>. <em>Vary it.</em> Let <span class="math inline">\(K/\mathbb{Q}\)</span> be finite abelian and <span class="math inline">\(\rho\)</span> a real double zero of <span class="math inline">\(\zeta_K\)</span> in the strip. Write <span class="math inline">\(d:=[K:\mathbb{Q}]\)</span> and <span class="math inline">\(\Theta\)</span> for the Heilbronn character of <span class="math inline">\(K/\mathbb{Q}\)</span> at <span class="math inline">\(\rho\)</span>. Show that <span class="math inline">\(\Theta=\chi_1+\chi_2\)</span> for two nontrivial linear characters of <span class="math inline">\(\operatorname{Gal}(K/\mathbb{Q})\)</span>, either both real (possibly equal) or a nonreal conjugate pair. What condition on <span class="math inline">\(\chi_1,\chi_2\)</span> is equivalent to <span class="math inline">\(\lvert r_C(\rho)\rvert=2/d\)</span> for every class <span class="math inline">\(C\)</span>?</p>
+</div>
+<h1 class="unnumbered" id="hints" data-workbook-navigation>Hints</h1>
+<h2 class="unnumbered" id="secrestriction">§<a href="#sec:restriction" data-reference-type="ref" data-reference="sec:restriction">11.1</a></h2>
+<dl>
+<dt><a href="#pr:pairing" data-reference-type="ref" data-reference="pr:pairing">11.1.1</a></dt>
+<dd>
+<p>Irreducible multiplicities and additivity of orders.</p>
+</dd>
+<dt><a href="#pr:reciprocity" data-reference-type="ref" data-reference="pr:reciprocity">11.1.2</a></dt>
+<dd>
+<p>Frobenius reciprocity and Artin formalism.</p>
+</dd>
+<dt><a href="#pr:cyclic" data-reference-type="ref" data-reference="pr:cyclic">11.1.3</a></dt>
+<dd>
+<p>Abelian factorization and orthogonality.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secbounds">§<a href="#sec:bounds" data-reference-type="ref" data-reference="sec:bounds">11.2</a></h2>
+<dl>
+<dt><a href="#pr:pointwise" data-reference-type="ref" data-reference="pr:pointwise">11.2.1</a></dt>
+<dd>
+<p>The subgroup generated by <span class="math inline">\(\sigma\)</span>.</p>
+</dd>
+<dt><a href="#pr:squares" data-reference-type="ref" data-reference="pr:squares">11.2.2</a></dt>
+<dd>
+<p>Parseval’s identity.</p>
+</dd>
+<dt><a href="#pr:simple" data-reference-type="ref" data-reference="pr:simple">11.2.4</a></dt>
+<dd>
+<p>Integrality and the value at the identity.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secresidues">§<a href="#sec:residues" data-reference-type="ref" data-reference="sec:residues">11.3</a></h2>
+<dl>
+<dt><a href="#pr:quadratic" data-reference-type="ref" data-reference="pr:quadratic">11.3.2</a></dt>
+<dd>
+<p>Find the degree of <span class="math inline">\(\Theta\)</span>. For real <span class="math inline">\(\rho\)</span>, deduce that <span class="math inline">\(\Theta\)</span> is real from the residues, then test the trivial character.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secback">§<a href="#sec:back" data-reference-type="ref" data-reference="sec:back">11.4</a></h2>
+<dl>
+<dt><a href="#pr:back-normal-closure" data-reference-type="ref" data-reference="pr:back-normal-closure">11.4.1</a></dt>
+<dd>
+<p>Form the class function of orders, restrict to cyclic subgroups, then average over the group.</p>
+</dd>
+<dt><a href="#pr:back-simple-residues" data-reference-type="ref" data-reference="pr:back-simple-residues">11.4.2</a></dt>
+<dd>
+<p>Factor <span class="math inline">\(\zeta_K\)</span> over <span class="math inline">\(\mathbb{Q}\)</span>, compare <span class="math inline">\(\Theta\)</span> with its conjugate, then test equality in the triangle inequality.</p>
+</dd>
+</dl>
+<h1 class="unnumbered" id="references" data-workbook-navigation>References</h1>
+<div class="thebibliography">
+<div class="bib-entry" id="ref-ERH">
+<p><span class="bib-label">[ERH]</span> OpenAI, <em>The extended Riemann hypothesis for Dedekind zeta functions</em>, preprint, 11 December 2026, <a href="https://github.com/openai/math" class="uri">https://github.com/openai/math</a>, commit <code>0a7d702</code>.</p>
+</div>
+<div class="bib-entry" id="ref-Et">
+<p><span class="bib-label">[Et]</span> P. Etingof et al., <em>Introduction to Representation Theory</em>, Student Math. Library 59, AMS, 2011.</p>
+</div>
+<div class="bib-entry" id="ref-Mi">
+<p><span class="bib-label">[Mi]</span> J. S. Milne, <em>Fields and Galois Theory</em>, version 5.10, 2022.</p>
+</div>
+<div class="bib-entry" id="ref-Ne">
+<p><span class="bib-label">[Ne]</span> J. Neukirch, <em>Algebraic Number Theory</em>, Grundlehren Math. Wiss. 322, Springer, 1999.</p>
+</div>
+<div class="bib-entry" id="ref-OL">
+<p><span class="bib-label">[OL]</span> OpenAI, Lean formalization accompanying [ERH], <a href="https://github.com/openai/math/tree/0a7d702/lean" class="uri">https://github.com/openai/math/tree/0a7d702/lean</a>.</p>
+</div>
+</div>
+<script>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+document.querySelectorAll(".proof > p:first-child > .toggle-proof").forEach(function(caption) {
+  function flip(e) {
+    if (e.target.closest("a")) return;  // a link in the caption is only a link
+    if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault();
+    const folded = caption.closest(".proof").classList.toggle("folded");
+    caption.setAttribute("aria-expanded", String(!folded));
+  }
+  caption.addEventListener("click", flip);
+  caption.addEventListener("keydown", flip);
+});
+</script>
+<script>
+const toggleAll = document.querySelector("#toggle-all-proofs");
+if (toggleAll) toggleAll.addEventListener("click", function(e) {
+  e.preventDefault();
+  const captions = document.querySelectorAll(".proof > p:first-child > .toggle-proof");
+  const fold = [...captions].some(function(c) { return !c.closest(".proof").classList.contains("folded"); });
+  captions.forEach(function(c) {
+    c.closest(".proof").classList.toggle("folded", fold);
+    c.setAttribute("aria-expanded", String(!fold));
+  });
+});
+</script>
+
+</body>
+</html>

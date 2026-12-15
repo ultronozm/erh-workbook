@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net 'sha256-3skhaJz2nqgbShWRwsWS+ltl9pDpI350gpNfjknxuuI=' 'sha256-gQ3dwY3Sva6mUAsb8wGs8YnWmjfZRFnhJGWbdB3dg+M=' 'sha256-kP9DDJY0YzN2VDZMxY/2eXFMzPAiy/STzAKQZ7MwIgI=' 'sha256-q9PpRLpLNb+lo/WlZGGQYRm1xUszBW10+OXf7mJH2nQ='; connect-src 'self' https://api.anthropic.com https://api.openai.com; style-src 'self' 'unsafe-inline'; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src https://giscus.app">
+<meta name="color-scheme" content="light dark">
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Tensors over a set</title>
+  <link rel="stylesheet" href="tex.css">
+<style>
+      .my-links-container {
+        position: absolute;
+        top: 0;
+        right: 0;
+        padding-right: 20px;
+        padding-top: 10px;
+      }
+      .my-link {
+        margin-left: 10px;
+      }
+      .my-links-container-2 { /* new CSS class for the second row */
+        position: absolute;
+        top: 40px; /* adjust this value based on the height of your links */
+        right: 0;
+        padding-right: 20px;
+      }
+      .my-link-2 {
+        margin-left: 10px;
+      }
+
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <script>window.MathJax = {tex: {macros: {"leansrc":["\\href{https://github.com/openai/math/blob/0a7d702/lean/#1\\#L#2}{#3}",3],"leanfile":["\\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}",2],"R":"\\mathbb{R}","Q":"\\mathbb{Q}","F":"\\mathbb{F}","GHZ":"\\mathrm{GHZ}","soft":"\\operatorname{soft}","rank":"\\operatorname{rank}","conv":"\\operatorname{conv}"}}};</script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml-full.js" integrity="sha384-NR8saakDju74wZ6sprPPhEoWbaP3iVtXVJH12mRSiaIgxMdi33mOQj8bnF2WxzY3" crossorigin="anonymous"></script>
+<meta name="tex-site:source" content="20261215T015000--tensors-over-a-set__workbook.tex">
+<style>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+.proof .toggle-proof { cursor: pointer; }
+.proof.folded > :not(:first-child),
+.proof.folded > p:first-child > .proof-rest { display: none; }
+.proof.folded .toggle-proof::after { content: " (...)"; }
+</style>
+<script src="leanremark.js" defer></script>
+<meta name="workbook-chapter" content="2">
+<meta name="tex-site:chapter" content="2">
+<script type="application/json" id="tex-site-config">{"site":{"id":"erh-workbook","title":"ERH via exercises"},"modules":{"chapters":{"book":{"output":"erh-via-exercises.pdf","frontLinks":[],"siteUrl":"https://ultronozm.github.io/erh-workbook/","linkPrefix":" · "}},"comments":{"transport":"iframe","repo":"ultronozm/erh-workbook","repoId":"R_kgDOWSNxAA","category":"Announcements","categoryId":"DIC_kwDOWSNxAM4DNeLF","mapping":"pathname","strict":"0","reactionsEnabled":"1","emitMetadata":"0","inputPosition":"bottom","theme":"preferred_color_scheme","lang":"en"},"exercises":{"documents":["*__workbook.tex"],"environments":["problem"],"readingCards":{"exclude":["*--overview__workbook.tex"]},"hints":{"exclude":["*--overview__workbook.tex"]},"feedback":{"providers":["anthropic","openai"],"preamble":"ERH via exercises teaches OpenAI's proof of the extended Riemann hypothesis for Dedekind zeta functions. The reader is working through the exercises.","instruction":"Act as a referee for this solution, reading as a research mathematician reads a colleague's proof. Standard facts, and results that the reader cites by name or by formula, may be used without proof; do not ask for routine details that a competent reader supplies at once. First say in one line whether the argument is correct, correct with a gap, or wrong. If there is a genuine error, or a gap that is not routine to fill, identify the first one: quote the step, say what is missing, and, if it helps, give a one-line hint. Do not write out the proof or the computation. Mention minor points only if they are actual mistakes, at most two, one line each. Do not restate the solution, do not praise, do not pad; the review is at most about 120 words. If the solution is correct, say so in one line and stop. Write mathematics in standard LaTeX, expanding the sheet's own macros (for example \\mathbb{Q} for \\Q)."},"indexLinks":"chapters","reviewLabels":["pr:back-*"],"reviewName":"Looking back","shared":{"repo":"ultronozm/erh-workbook","repoId":"R_kgDOWSNxAA","category":"Solutions","categoryId":"DIC_kwDOWSNxAM4DNeca"}},"reference-previews":{"documents":["*__workbook.tex"]},"stable-tags":{"registry":"tags.tsv","firstTag":"E222","environments":["problem","theorem","proposition","lemma","definition"],"introductionFile":"tags-introduction.html.inc","listModules":["reference-previews"],"stylesheet":"site-theme.css"}}}</script>
+<link rel="stylesheet" href="tex-site/comments/comments.css">
+<script src="tex-site/comments/comments.js" defer></script>
+<link rel="stylesheet" href="tex-site/exercises/exercises.css">
+<script src="tex-site/exercises/exercises.js" defer></script>
+<link rel="stylesheet" href="tex-site/reference-previews/reference-preview.css">
+<script src="tex-site/reference-previews/reference-preview.js" defer></script>
+<link rel="stylesheet" href="tex-site/stable-tags/stable-tags.css">
+<link rel="alternate" type="text/plain" href="20261215T015000--tensors-over-a-set__workbook.txt">
+<link rel="stylesheet" href="site-theme.css">
+<link rel="stylesheet" href="tex-site/search/backlinks.css" data-tex-site-backlinks>
+</head>
+<body>
+    <div class="my-links-container">
+2026-12-15 09:57:45
+      <a href="20261215T015000--tensors-over-a-set__workbook.tex" class="my-link">tex</a>
+      <a href="20261215T015000--tensors-over-a-set__workbook.pdf" class="my-link">pdf</a>
+      <a href="https://github.com/ultronozm/erh-workbook/commits/main/20261215T015000--tensors-over-a-set__workbook.tex" class="my-link">history</a>
+
+      <a href="." class="my-link">home</a>
+    </div>
+<header id="title-block-header">
+<h1 class="title" data-workbook-navigation>Tensors over a set <a class="stable-tag" href="tag/E263.html" title="Stable tag: cite as Tag E263">Tag E263</a></h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#sec:placed" id="toc-sec:placed">§2.1. Placed tensors</a></li>
+<li><a href="#sec:width" id="toc-sec:width">§2.2. Width</a></li>
+<li><a href="#sec:back" id="toc-sec:back">§2.3. Looking back</a></li>
+<li><a href="#hints" id="toc-hints">Hints</a>
+<ul>
+<li><a href="#secplaced" id="toc-secplaced">§2.1</a></li>
+<li><a href="#secwidth" id="toc-secwidth">§2.2</a></li>
+<li><a href="#secback" id="toc-secback">§2.3</a></li>
+</ul></li>
+</ul>
+</nav>
+<p><span id="chap" data-label="chap"></span></p>
+<h4 id="prerequisites." data-workbook-navigation>Prerequisites.</h4>
+<p>Tensor products of free modules and matrix rank over a field <span class="citation" data-cites="DF">[<a href="#ref-DF">DF</a>, Sections 10.4 and 11.1–11.2]</span>, plane convex geometry <span class="citation" data-cites="Sch">[<a href="#ref-Sch">Sch</a>, Sections 1.1 and 1.7]</span>, and elementary integration. Rings are nonzero, so that free modules have a well-defined rank.</p>
+<h1 id="sec:placed">§2.1. Placed tensors <a class="stable-tag" href="tag/E264.html" title="Stable tag: cite as Tag E264">Tag E264</a></h1>
+<p>For a finite set <span class="math inline">\(I\)</span> and <span class="math inline">\(R\)</span>-modules <span class="math inline">\(V_i\)</span>, <span class="math inline">\(i\in I\)</span>, the tensor product <span class="math inline">\(\bigotimes_{i\in I}V_i\)</span> is defined without ordering <span class="math inline">\(I\)</span>, and is <span class="math inline">\(R\)</span> when <span class="math inline">\(I\)</span> is empty <span class="citation" data-cites="Bourbaki">[<a href="#ref-Bourbaki">B</a>, Ch. II, §3]</span>. For a map <span class="math inline">\(g\colon I\to J\)</span> of finite sets, the <em>regrouping</em> along <span class="math inline">\(g\)</span> is the isomorphism <span class="math display">\[\bigotimes_{i\in I}V_i\longrightarrow
+  \bigotimes_{j\in J}\Bigl(\bigotimes_{i\in g^{-1}(j)}V_i\Bigr),
+  \qquad
+  \bigotimes_{i\in I}v_i\longmapsto
+  \bigotimes_{j\in J}\Bigl(\bigotimes_{i\in g^{-1}(j)}v_i\Bigr),\]</span> where an empty inner product is <span class="math inline">\(R\)</span> with element <span class="math inline">\(1\)</span>. It includes associativity, <span class="math inline">\(V_1\otimes V_2\otimes V_3\to(V_1\otimes V_2)\otimes V_3\)</span> for <span class="math inline">\(g(1)=g(2)\ne g(3)\)</span>; the unit isomorphism <span class="math inline">\(V\to V\otimes R\)</span>, <span class="math inline">\(v\mapsto v\otimes1\)</span>, for an inclusion <span class="math inline">\(\{1\}\subset\{1,2\}\)</span>; and the pairing of factors <span class="math inline">\(\bigotimes_{(i,k)\in I\times\{1,2\}}V_{i,k}\to\bigotimes_{i\in I}(V_{i,1}\otimes V_{i,2})\)</span> for the projection <span class="math inline">\(I\times\{1,2\}\to I\)</span>. Padding, tensor products and pushforwards below are regroupings.</p>
+<p>For a finite nonempty set <span class="math inline">\(B\)</span>, write <span class="math inline">\(R^B\)</span> for the free module with standard basis <span class="math inline">\((e_b)_{b\in B}\)</span>. We index <span class="math inline">\(R^r\)</span> by <span class="math inline">\(1,\dots,r\)</span> unless otherwise specified.</p>
+<p>In the next two tensors index the basis of <span class="math inline">\(R^2\)</span> by the bits <span class="math inline">\(0,1\)</span>. For bits <span class="math inline">\(a,b\)</span> write <span class="math inline">\(c:=(a+b)\bmod 2\)</span> and consider <span class="math display">\[t:=\sum_{a,b}e_a\otimes e_b\in R^2\otimes R^2,
+  \qquad
+  t&#39;:=\sum_{a,b}e_a\otimes e_c\otimes e_b\in R^2\otimes R^2\otimes R^2 .\]</span> The linear map <span class="math inline">\(e_a\otimes e_b\mapsto e_a\otimes e_c\otimes e_b\)</span> takes <span class="math inline">\(t\)</span> to <span class="math inline">\(t&#39;\)</span>. Is there a linear map <span class="math inline">\(A\colon R^2\to R^2\otimes R^2\)</span> with <span class="math inline">\((A\otimes\mathrm{id})t=t&#39;\)</span>, that is, one acting only on the first factor of <span class="math inline">\(t\)</span>? Problem <a href="#pr:local-bits" data-reference-type="ref" data-reference="pr:local-bits">2.1.3</a> answers this. The answer depends on which factors a single linear map is allowed to act on together. To record this, we attach each factor to a point: a linear map may act jointly on the factors at one point, but not across different points. When <span class="math inline">\(R\)</span> is a field and the points lie in the plane, each geometric tensor functional of Chapter <a href="20261215T020000--geometric-tensor-functionals__workbook.html#chap" data-reference-type="ref" data-reference="gt-chap">3</a> assigns to such a tensor a value that cannot increase under these maps.</p>
+<div id="def:xtensor" class="definition" data-tex-kind="definition" data-tex-number="2.1.1"><a class="stable-tag" href="tag/E265.html" title="Stable tag: cite as Tag E265">Tag E265</a>
+<p><strong>Definition 2.1.1</strong>. Let <span class="math inline">\(\Sigma\)</span> be a set. We call its elements <em>points</em>. A <em><span class="math inline">\(\Sigma\)</span>-tensor over <span class="math inline">\(R\)</span></em> consists of a finite set <span class="math inline">\(S\subseteq\Sigma\)</span>, nonzero finite free <span class="math inline">\(R\)</span>-modules <span class="math inline">\(V_x\)</span> for <span class="math inline">\(x\in S\)</span>, and an element <span class="math inline">\(T\in\bigotimes_{x\in S}V_x\)</span>. We denote the tensor by <span class="math inline">\(T\)</span> and call <span class="math inline">\(S\)</span> its <em>support</em>. For fixed <span class="math inline">\(S\)</span> and <span class="math inline">\(V_x\)</span> we use the module operations on this product.</p>
+<p>For <span class="math inline">\(c\in R\)</span>, the <em>scalar</em> <span class="math inline">\(c\)</span> is the <span class="math inline">\(\Sigma\)</span>-tensor with empty support and element <span class="math inline">\(c\in R\)</span>. The scalar <span class="math inline">\(1\)</span> is the <em>unit</em>. For <span class="math inline">\(x\in\Sigma\)</span>, the <em>unit at <span class="math inline">\(x\)</span></em>, written <span class="math inline">\(1_x\)</span>, has support <span class="math inline">\(\{x\}\)</span>, module <span class="math inline">\(R\)</span> and element <span class="math inline">\(1\)</span>. To <em>pad</em> <span class="math inline">\(T\)</span> to a finite <span class="math inline">\(F\subseteq\Sigma\)</span> containing <span class="math inline">\(S\)</span>, adjoin the unit <span class="math inline">\(1_x\)</span> at each <span class="math inline">\(x\in F\setminus S\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#def:pushforward">Definition 2.1.4</a>; <a href="20261215T020000--geometric-tensor-functionals__workbook.html">Chapter 3</a>; Chapter 36: <a href="20261219T030000--a-digit-read-after-a-carry__workbook.html#def:context">Definition 36.1.1</a>; Chapter 55: <a href="20261220T010000--reduction-at-a-finite-place__workbook.html#def:array">Definition 55.1.1</a>; <a href="20261220T020000--moving-all-the-legs-together__workbook.html">Chapter 56</a>; <a href="20261220T030000--copying-a-common-label__workbook.html">Chapter 57</a> <details><summary>and 17 more</summary><div><a href="20261220T040000--changing-the-field__workbook.html">Chapter 58</a>; <a href="20261220T050000--strict-spectral-comparison__workbook.html">Chapter 59</a>; Chapter 60: <a href="20261220T060000--reading-a-finite-value__workbook.html#def:context">Definition 60.1.2</a>; <a href="20261220T070000--the-zero-sum-tensor__workbook.html">Chapter 61</a>; Chapter 62: <a href="20261220T080000--combining-reads-of-zero-increment__workbook.html#def:context">Definition 62.1.1</a>; <a href="20261220T090000--interpolation-with-carries__workbook.html">Chapter 63</a>; <a href="20261221T010000--spectral-spaces-and-their-limits__workbook.html">Chapter 64</a>; <a href="20261221T020000--prescribing-upper-and-lower-bounds__workbook.html">Chapter 65</a>; <a href="20261222T050000--a-lower-bound-from-the-ranks-of-cuts__workbook.html">Chapter 77</a>; <a href="20261222T060000--reduction-to-a-tile__workbook.html">Chapter 78</a>; <a href="20261222T090000--the-trace-and-the-two-errors__workbook.html">Chapter 81</a>; <a href="20261222T150000--composition-with-prescribed-partitions__workbook.html">Chapter 87</a>; <a href="20261223T010000--a-plane-or-a-short-approximation-to-the-identity__workbook.html">Chapter 88</a>; <a href="20261223T030000--comparison-at-every-large-power__workbook.html">Chapter 90</a>; <a href="20261230T020000--wire-templates-with-two-cutoffs__workbook.html">Chapter 126</a>; <a href="20261214T020000--three-wires-or-one-label__workbook.html">Chapter W2</a>; <a href="20261214T030000--a-sunflower-free-family-of-words__workbook.html">Chapter W3</a></div></details></div><!-- used-in:end -->
+</div>
+<div id="eg:padding" class="example" data-tex-kind="example" data-tex-number="2.1.1">
+<p><strong>Example 2.1.1</strong>. Take <span class="math inline">\(\Sigma=\{1,2,3\}\)</span>. In <span class="math inline">\(t\)</span> place the factors indexed by <span class="math inline">\(a,b\)</span> at <span class="math inline">\(1,3\)</span>, respectively, and in <span class="math inline">\(t&#39;\)</span> those indexed by <span class="math inline">\(a,c,b\)</span> at <span class="math inline">\(1,2,3\)</span>, respectively. Padding <span class="math inline">\(t\)</span> to <span class="math inline">\(\Sigma\)</span> gives <span class="math inline">\(\sum_{a,b}e_a\otimes 1\otimes e_b\)</span>.</p>
+</div>
+<div id="def:restriction" class="definition" data-tex-kind="definition" data-tex-number="2.1.2"><a class="stable-tag" href="tag/E266.html" title="Stable tag: cite as Tag E266">Tag E266</a>
+<p><strong>Definition 2.1.2</strong>. Let <span class="math inline">\(T,T&#39;\)</span> be <span class="math inline">\(\Sigma\)</span>-tensors over <span class="math inline">\(R\)</span> with supports <span class="math inline">\(S,S&#39;\)</span>. Pad both to a finite set <span class="math inline">\(F\subseteq\Sigma\)</span> containing <span class="math inline">\(S\cup S&#39;\)</span>. A <em>local map</em> at <span class="math inline">\(x\in F\)</span> is an <span class="math inline">\(R\)</span>-linear map <span class="math inline">\(g_x\colon V_x\to V&#39;_x\)</span> applied to the factor at <span class="math inline">\(x\)</span>, where <span class="math inline">\(V_x,V&#39;_x\)</span> are the padded modules of <span class="math inline">\(T,T&#39;\)</span>. We call <span class="math inline">\(T&#39;\)</span> a <em>restriction</em> of <span class="math inline">\(T\)</span> if for some such <span class="math inline">\(F\)</span> and local maps <span class="math inline">\(g_x\)</span> we have <span class="math display">\[T&#39;=\Bigl(\bigotimes_{x\in F}g_x\Bigr)(T).\]</span> We write <span class="math inline">\(T\cong T&#39;\)</span> and call the tensors <em>isomorphic</em> if the <span class="math inline">\(g_x\)</span> can be chosen bijective. In particular, padding gives an isomorphism.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261215T030000--the-excess-per-output__workbook.html">Chapter 4</a>; Chapter 12: <a href="20261217T010000--one-comparison-pair__workbook.html#def:local">Definition 12.2.2</a>; <a href="20261217T030000--recovering-an-exact-output__workbook.html">Chapter 14</a>; <a href="20261217T130000--adding-the-tags-of-two-factors__workbook.html">Chapter 24</a>; <a href="20261218T010000--finite-sectors-and-powers__workbook.html">Chapter 26</a>; <a href="20261219T060000--splitting-an-integer-by-direction__workbook.html">Chapter 39</a> <details><summary>and 27 more</summary><div>Chapter 45: <a href="20261219T120000--unfolding-two-pages__workbook.html#pr:restriction">Problem 45.1.1</a>; Chapter 55: <a href="20261220T010000--reduction-at-a-finite-place__workbook.html#def:local">Definition 55.1.2</a>; Chapter 56: <a href="20261220T020000--moving-all-the-legs-together__workbook.html#def:rules">Definition 56.1.1</a>; <a href="20261220T030000--copying-a-common-label__workbook.html">Chapter 57</a>; <a href="20261220T040000--changing-the-field__workbook.html">Chapter 58</a>; <a href="20261220T050000--strict-spectral-comparison__workbook.html">Chapter 59</a>; <a href="20261220T060000--reading-a-finite-value__workbook.html">Chapter 60</a>; <a href="20261220T070000--the-zero-sum-tensor__workbook.html">Chapter 61</a>; <a href="20261220T080000--combining-reads-of-zero-increment__workbook.html">Chapter 62</a>; <a href="20261221T010000--spectral-spaces-and-their-limits__workbook.html">Chapter 64</a>; <a href="20261221T020000--prescribing-upper-and-lower-bounds__workbook.html">Chapter 65</a>; <a href="20261221T030000--width-on-a-flat-region__workbook.html">Chapter 66</a>; <a href="20261221T040000--inserting-a-midpoint__workbook.html">Chapter 67</a>; <a href="20261221T070000--rigidity-of-normed-planes__workbook.html">Chapter 70</a>; <a href="20261222T010000--one-functional-for-all-number-fields__workbook.html">Chapter 73</a>; <a href="20261222T040000--parity-checks-on-translated-labels__workbook.html">Chapter 76</a>; <a href="20261222T050000--a-lower-bound-from-the-ranks-of-cuts__workbook.html">Chapter 77</a>; <a href="20261222T070000--two-tensors-in-the-wrong-order__workbook.html">Chapter 79</a>; <a href="20261222T090000--the-trace-and-the-two-errors__workbook.html">Chapter 81</a>; <a href="20261222T130000--a-minimal-plane-over-the-chosen-field__workbook.html">Chapter 85</a>; <a href="20261222T140000--from-spectral-inequalities-to-maps-on-blocks__workbook.html">Chapter 86</a>; <a href="20261222T150000--composition-with-prescribed-partitions__workbook.html">Chapter 87</a>; <a href="20261223T010000--a-plane-or-a-short-approximation-to-the-identity__workbook.html">Chapter 88</a>; <a href="20261223T020000--inserting-a-point-without-losing-modularity__workbook.html">Chapter 89</a>; <a href="20261223T030000--comparison-at-every-large-power__workbook.html">Chapter 90</a>; <a href="20261230T020000--wire-templates-with-two-cutoffs__workbook.html">Chapter 126</a>; <a href="20261230T040000--from-distances-to-integral-wire-widths__workbook.html">Chapter 128</a></div></details></div><!-- used-in:end -->
+</div>
+<p>For finite nonempty sets <span class="math inline">\(I,J\)</span> and an <span class="math inline">\(I\times J\)</span> matrix <span class="math inline">\(M\)</span> over <span class="math inline">\(R\)</span>, we denote also by <span class="math inline">\(M\)</span> the <span class="math inline">\(\{1,2\}\)</span>-tensor with modules <span class="math inline">\(R^I\)</span> at <span class="math inline">\(1\)</span> and <span class="math inline">\(R^J\)</span> at <span class="math inline">\(2\)</span> and element <span class="math inline">\(\sum_{i\in I,j\in J}M_{ij}e_i\otimes e_j\)</span>. In Example <a href="#eg:padding" data-reference-type="ref" data-reference="eg:padding">2.1.1</a> the matrix of <span class="math inline">\(t\)</span>, with columns at <span class="math inline">\(3\)</span>, has all four entries equal to <span class="math inline">\(1\)</span>.</p>
+<div id="pr:matrix-maps" class="problem" data-tex-kind="problem" data-tex-number="2.1.1" data-progress-ids="[&quot;E267&quot;,&quot;20261215T015000--tensors-over-a-set__workbook.tex#pr:matrix-maps&quot;]"><a class="stable-tag" href="tag/E267.html" title="Stable tag: cite as Tag E267">Tag E267</a>
+<p><strong>Problem 2.1.1</strong>. Show that local maps with matrices <span class="math inline">\(A,B\)</span> at <span class="math inline">\(1,2\)</span> send <span class="math inline">\(M\)</span> to <span class="math inline">\(AMB^{\mathsf{T}}\)</span>. For the matrix <span class="math inline">\(M:=\left(\begin{smallmatrix}1&amp;1\\0&amp;1\end{smallmatrix}\right)\)</span>, applying <span class="math inline">\((1\ \ 0)\)</span> at <span class="math inline">\(1\)</span> gives <span class="math inline">\((1\ \ 1)\)</span>, and interchanging the basis vectors at <span class="math inline">\(2\)</span> gives <span class="math inline">\(M\cong\left(\begin{smallmatrix}1&amp;1\\1&amp;0\end{smallmatrix}\right)\)</span>.</p>
+</div>
+<div id="pr:remove-factor" class="problem" data-tex-kind="problem" data-tex-number="2.1.2" data-progress-ids="[&quot;E268&quot;,&quot;20261215T015000--tensors-over-a-set__workbook.tex#pr:remove-factor&quot;]"><a class="stable-tag" href="tag/E268.html" title="Stable tag: cite as Tag E268">Tag E268</a>
+<p><strong>Problem 2.1.2</strong>. Let <span class="math inline">\(T\)</span> be a <span class="math inline">\(\Sigma\)</span>-tensor with support <span class="math inline">\(S\)</span>. Suppose <span class="math inline">\(V_x\)</span> has basis <span class="math inline">\(\{e\}\)</span> for some <span class="math inline">\(x\in S\)</span>. Show that <span class="math inline">\(T=U\otimes e\)</span> for a unique element <span class="math inline">\(U\)</span> of the tensor product of the remaining modules. With support <span class="math inline">\(S\setminus\{x\}\)</span>, <span class="math inline">\(U\cong T\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261222T060000--reduction-to-a-tile__workbook.html">Chapter 78</a></div><!-- used-in:end -->
+</div>
+<div id="def:tensor-product" class="definition" data-tex-kind="definition" data-tex-number="2.1.3"><a class="stable-tag" href="tag/E269.html" title="Stable tag: cite as Tag E269">Tag E269</a>
+<p><strong>Definition 2.1.3</strong>. Let <span class="math inline">\(T,U\)</span> be <span class="math inline">\(\Sigma\)</span>-tensors over <span class="math inline">\(R\)</span> with supports <span class="math inline">\(S,S&#39;\)</span>. Pad both to <span class="math inline">\(F:=S\cup S&#39;\)</span>, with respective modules <span class="math inline">\(V_x,W_x\)</span>. Their <em>tensor product</em> has support <span class="math inline">\(F\)</span>, modules <span class="math inline">\(V_x\otimes W_x\)</span> and element <span class="math inline">\(T\otimes U\)</span> regrouped by point. For <span class="math inline">\(c\in R\)</span>, <span class="math inline">\(c\otimes T\cong cT\)</span>. For integers <span class="math inline">\(n\ge1\)</span>, <span class="math inline">\(T^{\otimes n}\)</span> is the product of <span class="math inline">\(n\)</span> copies of <span class="math inline">\(T\)</span>, and <span class="math inline">\(T^{\otimes0}:=1\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261215T020000--geometric-tensor-functionals__workbook.html">Chapter 3</a>; <a href="20261217T010000--one-comparison-pair__workbook.html">Chapter 12</a>; <a href="20261217T030000--recovering-an-exact-output__workbook.html">Chapter 14</a>; <a href="20261219T010000--sharing-a-difference__workbook.html">Chapter 34</a>; Chapter 36: <a href="20261219T030000--a-digit-read-after-a-carry__workbook.html#def:context">Definition 36.1.1</a>; <a href="20261220T010000--reduction-at-a-finite-place__workbook.html">Chapter 55</a> <details><summary>and 26 more</summary><div><a href="20261220T020000--moving-all-the-legs-together__workbook.html">Chapter 56</a>; <a href="20261220T030000--copying-a-common-label__workbook.html">Chapter 57</a>; <a href="20261220T040000--changing-the-field__workbook.html">Chapter 58</a>; <a href="20261220T050000--strict-spectral-comparison__workbook.html">Chapter 59</a>; Chapter 60: <a href="20261220T060000--reading-a-finite-value__workbook.html#def:context">Definition 60.1.2</a>; <a href="20261220T070000--the-zero-sum-tensor__workbook.html">Chapter 61</a>; Chapter 62: <a href="20261220T080000--combining-reads-of-zero-increment__workbook.html#def:context">Definition 62.1.1</a>; <a href="20261220T090000--interpolation-with-carries__workbook.html">Chapter 63</a>; <a href="20261221T010000--spectral-spaces-and-their-limits__workbook.html">Chapter 64</a>; <a href="20261221T020000--prescribing-upper-and-lower-bounds__workbook.html">Chapter 65</a>; <a href="20261221T030000--width-on-a-flat-region__workbook.html">Chapter 66</a>; <a href="20261221T040000--inserting-a-midpoint__workbook.html">Chapter 67</a>; <a href="20261221T070000--rigidity-of-normed-planes__workbook.html">Chapter 70</a>; <a href="20261221T080000--factoring-two-crossed-wires__workbook.html">Chapter 71</a>; <a href="20261222T010000--one-functional-for-all-number-fields__workbook.html">Chapter 73</a>; <a href="20261222T040000--parity-checks-on-translated-labels__workbook.html">Chapter 76</a>; <a href="20261222T110000--two-estimates-on-a-square__workbook.html">Chapter 83</a>; <a href="20261222T140000--from-spectral-inequalities-to-maps-on-blocks__workbook.html">Chapter 86</a>; Chapter 87: <a href="20261222T150000--composition-with-prescribed-partitions__workbook.html#lem:semiring">Lemma 87.1.1</a>; <a href="20261223T010000--a-plane-or-a-short-approximation-to-the-identity__workbook.html">Chapter 88</a>; <a href="20261223T020000--inserting-a-point-without-losing-modularity__workbook.html">Chapter 89</a>; <a href="20261223T030000--comparison-at-every-large-power__workbook.html">Chapter 90</a>; <a href="20261228T020000--replacing-wires-on-a-ball__workbook.html">Chapter 110</a>; <a href="20261230T020000--wire-templates-with-two-cutoffs__workbook.html">Chapter 126</a>; <a href="20261230T040000--from-distances-to-integral-wire-widths__workbook.html">Chapter 128</a>; <a href="20261214T030000--a-sunflower-free-family-of-words__workbook.html">Chapter W3</a></div></details></div><!-- used-in:end -->
+</div>
+<div id="eg:matrix-product" class="example" data-tex-kind="example" data-tex-number="2.1.2">
+<p><strong>Example 2.1.2</strong>. For matrices <span class="math inline">\(M,N\)</span> on <span class="math inline">\(\{1,2\}\)</span>, the entry of <span class="math inline">\(M\otimes N\)</span> in row <span class="math inline">\((i,k)\)</span> and column <span class="math inline">\((j,h)\)</span> is <span class="math inline">\(M_{ij}N_{kh}\)</span>. For the triangular matrix <span class="math inline">\(M\)</span> in Problem <a href="#pr:matrix-maps" data-reference-type="ref" data-reference="pr:matrix-maps">2.1.1</a>, <span class="math inline">\(M^{\otimes 2}\)</span> has four rows and four columns, with entry <span class="math inline">\(M_{12}M_{22}=1\)</span> in row <span class="math inline">\((1,2)\)</span> and column <span class="math inline">\((2,2)\)</span>.</p>
+</div>
+<p>To let one local map act on several factors, we can first place them at the same point.</p>
+<div id="def:pushforward" class="definition" data-tex-kind="definition" data-tex-number="2.1.4"><a class="stable-tag" href="tag/E26A.html" title="Stable tag: cite as Tag E26A">Tag E26A</a>
+<p><strong>Definition 2.1.4</strong>. Let <span class="math inline">\(T\)</span> have support <span class="math inline">\(S\)</span> and modules <span class="math inline">\(V_x\)</span> as in Definition <a href="#def:xtensor" data-reference-type="ref" data-reference="def:xtensor">2.1.1</a>. For <span class="math inline">\(f\colon\Sigma\to\Sigma&#39;\)</span>, the <em>pushforward</em> <span class="math inline">\(f_*T\)</span> is the <span class="math inline">\(\Sigma&#39;\)</span>-tensor over <span class="math inline">\(R\)</span> with support <span class="math inline">\(f(S)\)</span> and modules <span class="math inline">\(\bigotimes_{x\in S\cap f^{-1}(y)}V_x\)</span> for <span class="math inline">\(y\in f(S)\)</span>, obtained from <span class="math inline">\(T\)</span> by the canonical regrouping <span class="math display">\[\bigotimes_{x\in S}v_x\mapsto
+    \bigotimes_{y\in f(S)}\Bigl(\bigotimes_{x\in S\cap f^{-1}(y)}v_x\Bigr)
+    \qquad(v_x\in V_x).\]</span></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261215T020000--geometric-tensor-functionals__workbook.html">Chapter 3</a>; <a href="20261215T030000--the-excess-per-output__workbook.html">Chapter 4</a>; Chapter 12: <a href="20261217T010000--one-comparison-pair__workbook.html#def:array">Definition 12.2.1</a>; Chapter 13: <a href="20261217T020000--sensors-and-the-two-estimates__workbook.html#def:sector">Definition 13.3.2</a>; <a href="20261217T130000--adding-the-tags-of-two-factors__workbook.html">Chapter 24</a>; <a href="20261218T060000--the-pressure-of-a-linear-model__workbook.html">Chapter 31</a> <details><summary>and 27 more</summary><div><a href="20261218T070000--translating-the-list-and-pricing-one-row__workbook.html">Chapter 32</a>; Chapter 45: <a href="20261219T120000--unfolding-two-pages__workbook.html#def:twist">Definition 45.1.1</a>; <a href="20261219T130000--a-wire-between-two-copies-of-a-point__workbook.html">Chapter 46</a>; Chapter 55: <a href="20261220T010000--reduction-at-a-finite-place__workbook.html#def:array">Definition 55.1.1</a>; <a href="20261220T020000--moving-all-the-legs-together__workbook.html">Chapter 56</a>; <a href="20261220T060000--reading-a-finite-value__workbook.html">Chapter 60</a>; Chapter 61: <a href="20261220T070000--the-zero-sum-tensor__workbook.html#lem:placement">Lemma 61.2.2</a>; <a href="20261221T010000--spectral-spaces-and-their-limits__workbook.html">Chapter 64</a>; <a href="20261221T030000--width-on-a-flat-region__workbook.html">Chapter 66</a>; <a href="20261221T040000--inserting-a-midpoint__workbook.html">Chapter 67</a>; <a href="20261221T050000--geodesic-extension__workbook.html">Chapter 68</a>; <a href="20261221T060000--sectors-and-the-squared-distance-inequality__workbook.html">Chapter 69</a>; Chapter 70: <a href="20261221T070000--rigidity-of-normed-planes__workbook.html#def:factor">Definition 70.2.1</a>; <a href="20261222T040000--parity-checks-on-translated-labels__workbook.html">Chapter 76</a>; <a href="20261222T050000--a-lower-bound-from-the-ranks-of-cuts__workbook.html">Chapter 77</a>; Chapter 79: <a href="20261222T070000--two-tensors-in-the-wrong-order__workbook.html#lem:preorder">Lemma 79.2.1</a>; Chapter 82: <a href="20261222T100000--comparing-tensors-on-the-retained-points__workbook.html#def:grid">Definition 82.2.1</a>; <a href="20261222T110000--two-estimates-on-a-square__workbook.html">Chapter 83</a>; <a href="20261222T120000--values-at-distance-one-over-j__workbook.html">Chapter 84</a>; <a href="20261222T130000--a-minimal-plane-over-the-chosen-field__workbook.html">Chapter 85</a>; Chapter 87: <a href="20261222T150000--composition-with-prescribed-partitions__workbook.html#pr:product">Problem 87.2.5</a>; <a href="20261223T010000--a-plane-or-a-short-approximation-to-the-identity__workbook.html">Chapter 88</a>; Chapter 89: <a href="20261223T020000--inserting-a-point-without-losing-modularity__workbook.html#thm:comparison">Theorem 89.1.1</a>; <a href="20261223T030000--comparison-at-every-large-power__workbook.html">Chapter 90</a>; <a href="20261227T030000--identities-in-series-on-a-rail__workbook.html">Chapter 103</a>; <a href="20261228T020000--replacing-wires-on-a-ball__workbook.html">Chapter 110</a>; Chapter W2: <a href="20261214T020000--three-wires-or-one-label__workbook.html#def:cut">Definition W2.1.1</a></div></details></div><!-- used-in:end -->
+</div>
+<p>Write <span class="math inline">\(O:=(0,0)\)</span> and <span class="math inline">\(D:=(1,0)\)</span>.</p>
+<div id="eg:bits-pushforward" class="example" data-tex-kind="example" data-tex-number="2.1.3">
+<p><strong>Example 2.1.3</strong>. In Example <a href="#eg:padding" data-reference-type="ref" data-reference="eg:padding">2.1.1</a> send <span class="math inline">\(1,2\)</span> to <span class="math inline">\(O\)</span> and <span class="math inline">\(3\)</span> to <span class="math inline">\(D\)</span>. The pushforward of <span class="math inline">\(t&#39;\)</span> is the matrix <span class="math display">\[\begin{pmatrix}1&amp;0\\0&amp;1\\0&amp;1\\1&amp;0\end{pmatrix}\]</span> with rows indexed by <span class="math inline">\((a,c)\)</span> in lexicographic order and columns by <span class="math inline">\(b\)</span>.</p>
+</div>
+<div id="def:placed" class="definition" data-tex-kind="definition" data-tex-number="2.1.5"><a class="stable-tag" href="tag/E26B.html" title="Stable tag: cite as Tag E26B">Tag E26B</a>
+<p><strong>Definition 2.1.5</strong>. A <em>placed tensor</em> over <span class="math inline">\(R\)</span> is an <span class="math inline">\(\mathbb{R}^2\)</span>-tensor over <span class="math inline">\(R\)</span>. A <em>presentation</em> <span class="math inline">\((t,\pi)\)</span> of a placed tensor <span class="math inline">\(T\)</span> consists of a finite set <span class="math inline">\(A\)</span>, an <span class="math inline">\(A\)</span>-tensor <span class="math inline">\(t\)</span> over <span class="math inline">\(R\)</span> with support <span class="math inline">\(A\)</span>, and a map <span class="math inline">\(\pi\colon A\to\mathbb{R}^2\)</span> such that <span class="math inline">\(\pi_*t\cong T\)</span>. The elements of <span class="math inline">\(A\)</span> are the <em>legs</em>, and <span class="math inline">\(\pi\)</span> is the <em>placement</em>. The <em>dimension</em> of a leg is the rank of its module. To <em>move</em> leg <span class="math inline">\(a\in A\)</span>, keep <span class="math inline">\(t\)</span> unchanged and replace <span class="math inline">\(\pi\)</span> by a map <span class="math inline">\(\rho\colon A\to\mathbb{R}^2\)</span> agreeing with <span class="math inline">\(\pi\)</span> off <span class="math inline">\(a\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261215T020000--geometric-tensor-functionals__workbook.html">Chapter 3</a>; <a href="20261215T030000--the-excess-per-output__workbook.html">Chapter 4</a>; Chapter 13: <a href="20261217T020000--sensors-and-the-two-estimates__workbook.html#def:sector">Definition 13.3.2</a>; Chapter 55: <a href="20261220T010000--reduction-at-a-finite-place__workbook.html#def:array">Definition 55.1.1</a>; <a href="20261220T020000--moving-all-the-legs-together__workbook.html">Chapter 56</a>; <a href="20261220T060000--reading-a-finite-value__workbook.html">Chapter 60</a> <details><summary>and 8 more</summary><div>Chapter 61: <a href="20261220T070000--the-zero-sum-tensor__workbook.html#lem:placement">Lemma 61.2.2</a>; <a href="20261220T080000--combining-reads-of-zero-increment__workbook.html">Chapter 62</a>; <a href="20261220T090000--interpolation-with-carries__workbook.html">Chapter 63</a>; <a href="20261221T010000--spectral-spaces-and-their-limits__workbook.html">Chapter 64</a>; <a href="20261222T050000--a-lower-bound-from-the-ranks-of-cuts__workbook.html">Chapter 77</a>; <a href="20261222T120000--values-at-distance-one-over-j__workbook.html">Chapter 84</a>; <a href="20261223T010000--a-plane-or-a-short-approximation-to-the-identity__workbook.html">Chapter 88</a>; <a href="20261214T030000--a-sunflower-free-family-of-words__workbook.html">Chapter W3</a></div></details></div><!-- used-in:end -->
+</div>
+<p>Over a field, <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Section 4.1]</span> calls a presentation in standard bases a placed tensor. Every placed tensor has a presentation with one leg at each point of its support and placement the inclusion. For a presentation <span class="math inline">\((t,\pi)\)</span> with leg modules <span class="math inline">\(V_a\)</span>, a local map applied to <span class="math inline">\(\pi_*t\)</span> at <span class="math inline">\(x\in\mathbb{R}^2\)</span> has domain <span class="math inline">\(\bigotimes_{\pi(a)=x}V_a\)</span>. If no leg lies at <span class="math inline">\(x\)</span>, the domain after padding is <span class="math inline">\(R\)</span>.</p>
+<div id="pr:local-bits" class="problem" data-tex-kind="problem" data-tex-number="2.1.3" data-progress-ids="[&quot;E26C&quot;,&quot;20261215T015000--tensors-over-a-set__workbook.tex#pr:local-bits&quot;]"><a class="stable-tag" href="tag/E26C.html" title="Stable tag: cite as Tag E26C">Tag E26C</a>
+<p><strong>Problem 2.1.3</strong>. Give the tensors <span class="math inline">\(t,t&#39;\)</span> in Example <a href="#eg:padding" data-reference-type="ref" data-reference="eg:padding">2.1.1</a> one leg per factor <span class="math inline">\(R^2\)</span>. With all legs at <span class="math inline">\(O\)</span>, find a local map taking <span class="math inline">\(t\)</span> to <span class="math inline">\(t&#39;\)</span>. With the last leg of each at <span class="math inline">\(D\)</span> and the others at <span class="math inline">\(O\)</span> as in Example <a href="#eg:bits-pushforward" data-reference-type="ref" data-reference="eg:bits-pushforward">2.1.3</a>, prove that <span class="math inline">\(t&#39;\)</span> is no longer a restriction of <span class="math inline">\(t\)</span>.</p>
+</div>
+<div id="pr:pushforward-maps" class="problem" data-tex-kind="problem" data-tex-number="2.1.4" data-progress-ids="[&quot;E26D&quot;,&quot;20261215T015000--tensors-over-a-set__workbook.tex#pr:pushforward-maps&quot;]"><a class="stable-tag" href="tag/E26D.html" title="Stable tag: cite as Tag E26D">Tag E26D</a>
+<p><strong>Problem 2.1.4</strong>. Let <span class="math inline">\(f\colon\Sigma\to\Sigma&#39;\)</span>, <span class="math inline">\(g\colon\Sigma&#39;\to\Sigma&#39;&#39;\)</span>, and let <span class="math inline">\(T,U\)</span> be <span class="math inline">\(\Sigma\)</span>-tensors over <span class="math inline">\(R\)</span>. Show that pushforward preserves restrictions and that <span class="math display">\[(g\circ f)_*T\cong g_*(f_*T),\qquad
+    f_*(T\otimes U)\cong f_*T\otimes f_*U .\]</span></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261215T020000--geometric-tensor-functionals__workbook.html">Chapter 3</a>; <a href="20261223T030000--comparison-at-every-large-power__workbook.html">Chapter 90</a>; Chapter W2: <a href="20261214T020000--three-wires-or-one-label__workbook.html#pr:blocks">Problem W2.1.1</a></div><!-- used-in:end -->
+</div>
+<div class="samepage">
+<div id="def:directsum" class="definition" data-tex-kind="definition" data-tex-number="2.1.6"><a class="stable-tag" href="tag/E26E.html" title="Stable tag: cite as Tag E26E">Tag E26E</a>
+<p><strong>Definition 2.1.6</strong>. Let <span class="math inline">\(T^{(1)},\dots,T^{(n)}\)</span>, <span class="math inline">\(n\ge1\)</span>, be <span class="math inline">\(\Sigma\)</span>-tensors over <span class="math inline">\(R\)</span> and <span class="math inline">\(S\subseteq\Sigma\)</span> a finite nonempty set containing their supports. Pad each to <span class="math inline">\(S\)</span>, so that <span class="math inline">\(T^{(i)}\in\bigotimes_{x\in S}V^{(i)}_x\)</span>, and write <span class="math inline">\(\iota_{i,x}\colon V^{(i)}_x\to\bigoplus_jV^{(j)}_x\)</span> for the inclusion of the <span class="math inline">\(i\)</span>th summand. The <em>direct sum on <span class="math inline">\(S\)</span></em> has support <span class="math inline">\(S\)</span> and element <span class="math display">\[\bigoplus_ST^{(i)}:=\sum_{i=1}^{n}\Bigl(\bigotimes_{x\in S}\iota_{i,x}\Bigr)(T^{(i)})
+      \in\bigotimes_{x\in S}\Bigl(\bigoplus_{j=1}^{n}V^{(j)}_x\Bigr).\]</span> For two summands we write <span class="math inline">\(T^{(1)}\oplus_S T^{(2)}\)</span>.</p>
+<p>For a finite nonempty set <span class="math inline">\(B\)</span>, the <em>shared label</em> on <span class="math inline">\(S\)</span> has support <span class="math inline">\(S\)</span> and is given by <span class="math display">\[\mathrm{GHZ}_S(B):=\sum_{b\in B}\bigotimes_{x\in S}e_b
+      \in\bigotimes_{x\in S}R^B.\]</span> For integers <span class="math inline">\(r\ge1\)</span>, <span class="math inline">\(\mathrm{GHZ}_S(r):=\mathrm{GHZ}_S(\{1,\dots,r\})\)</span> is isomorphic to the direct sum of <span class="math inline">\(r\)</span> units on <span class="math inline">\(S\)</span>. A <em>wire</em> is a shared label on two points.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:pushforward-sum">Problem 2.1.8</a>; <a href="20261215T020000--geometric-tensor-functionals__workbook.html">Chapter 3</a>; <a href="20261215T030000--the-excess-per-output__workbook.html">Chapter 4</a>; <a href="20261217T010000--one-comparison-pair__workbook.html">Chapter 12</a>; <a href="20261217T030000--recovering-an-exact-output__workbook.html">Chapter 14</a>; <a href="20261218T020000--from-a-band-of-powers-to-a-copy__workbook.html">Chapter 27</a> <details><summary>and 42 more</summary><div><a href="20261218T030000--radial-probes-and-copies-on-a-shell__workbook.html">Chapter 28</a>; <a href="20261219T030000--a-digit-read-after-a-carry__workbook.html">Chapter 36</a>; <a href="20261219T050000--the-initial-bounds-and-the-seed__workbook.html">Chapter 38</a>; <a href="20261219T110000--reflecting-the-place-of-a-permuted-label__workbook.html">Chapter 44</a>; <a href="20261219T120000--unfolding-two-pages__workbook.html">Chapter 45</a>; <a href="20261219T130000--a-wire-between-two-copies-of-a-point__workbook.html">Chapter 46</a>; <a href="20261219T140000--vectors-controlled-from-below-a-line__workbook.html">Chapter 47</a>; <a href="20261220T010000--reduction-at-a-finite-place__workbook.html">Chapter 55</a>: <a href="20261220T010000--reduction-at-a-finite-place__workbook.html#pr:shared">Problem 55.1.2</a>; <a href="20261220T020000--moving-all-the-legs-together__workbook.html">Chapter 56</a>: <a href="20261220T020000--moving-all-the-legs-together__workbook.html#lem:bounds">Lemma 56.1.1</a>; <a href="20261220T030000--copying-a-common-label__workbook.html">Chapter 57</a>; <a href="20261220T040000--changing-the-field__workbook.html">Chapter 58</a>; <a href="20261220T050000--strict-spectral-comparison__workbook.html">Chapter 59</a>; <a href="20261220T060000--reading-a-finite-value__workbook.html">Chapter 60</a>; <a href="20261220T070000--the-zero-sum-tensor__workbook.html">Chapter 61</a>; <a href="20261220T080000--combining-reads-of-zero-increment__workbook.html">Chapter 62</a>; <a href="20261220T090000--interpolation-with-carries__workbook.html">Chapter 63</a>; <a href="20261221T010000--spectral-spaces-and-their-limits__workbook.html">Chapter 64</a>; <a href="20261221T020000--prescribing-upper-and-lower-bounds__workbook.html">Chapter 65</a>; <a href="20261221T040000--inserting-a-midpoint__workbook.html">Chapter 67</a>; <a href="20261221T070000--rigidity-of-normed-planes__workbook.html">Chapter 70</a>; <a href="20261221T080000--factoring-two-crossed-wires__workbook.html">Chapter 71</a>; <a href="20261222T010000--one-functional-for-all-number-fields__workbook.html">Chapter 73</a>; <a href="20261222T020000--forcing-the-value-of-every-shared-label__workbook.html">Chapter 74</a>; <a href="20261222T040000--parity-checks-on-translated-labels__workbook.html">Chapter 76</a>; <a href="20261222T050000--a-lower-bound-from-the-ranks-of-cuts__workbook.html">Chapter 77</a>; <a href="20261222T070000--two-tensors-in-the-wrong-order__workbook.html">Chapter 79</a>; <a href="20261222T100000--comparing-tensors-on-the-retained-points__workbook.html">Chapter 82</a>; <a href="20261222T110000--two-estimates-on-a-square__workbook.html">Chapter 83</a>; <a href="20261222T120000--values-at-distance-one-over-j__workbook.html">Chapter 84</a>; <a href="20261222T130000--a-minimal-plane-over-the-chosen-field__workbook.html">Chapter 85</a>; <a href="20261222T140000--from-spectral-inequalities-to-maps-on-blocks__workbook.html">Chapter 86</a>; <a href="20261222T150000--composition-with-prescribed-partitions__workbook.html">Chapter 87</a>: <a href="20261222T150000--composition-with-prescribed-partitions__workbook.html#lem:semiring">Lemma 87.1.1</a>; <a href="20261223T010000--a-plane-or-a-short-approximation-to-the-identity__workbook.html">Chapter 88</a>; <a href="20261223T020000--inserting-a-point-without-losing-modularity__workbook.html">Chapter 89</a>; <a href="20261223T030000--comparison-at-every-large-power__workbook.html">Chapter 90</a>; <a href="20261228T010000--columns-links-and-distance-tests__workbook.html">Chapter 109</a>; <a href="20261230T020000--wire-templates-with-two-cutoffs__workbook.html">Chapter 126</a>; <a href="20261214T020000--three-wires-or-one-label__workbook.html">Chapter W2</a>; <a href="20261214T030000--a-sunflower-free-family-of-words__workbook.html">Chapter W3</a></div></details></div><!-- used-in:end -->
+</div>
+</div>
+<div id="eg:matrix-sum" class="example" data-tex-kind="example" data-tex-number="2.1.4">
+<p><strong>Example 2.1.4</strong>. For the triangular <span class="math inline">\(M\)</span> of Problem <a href="#pr:matrix-maps" data-reference-type="ref" data-reference="pr:matrix-maps">2.1.1</a>, <span class="math inline">\(M\oplus_{\{1,2\}}1=
+  \left(\begin{smallmatrix}1&amp;1&amp;0\\0&amp;1&amp;0\\0&amp;0&amp;1\end{smallmatrix}\right)\)</span>.</p>
+</div>
+<p>The direct sum depends on <span class="math inline">\(S\)</span>, not only on the summands. Two units have empty support, and Problem <a href="#pr:sum-support" data-reference-type="ref" data-reference="pr:sum-support">2.1.5</a> shows that their sums on three sets <span class="math inline">\(S\)</span> are pairwise non-isomorphic.</p>
+<div id="pr:sum-support" class="problem" data-tex-kind="problem" data-tex-number="2.1.5" data-progress-ids="[&quot;E26F&quot;,&quot;20261215T015000--tensors-over-a-set__workbook.tex#pr:sum-support&quot;]"><a class="stable-tag" href="tag/E26F.html" title="Stable tag: cite as Tag E26F">Tag E26F</a>
+<p><strong>Problem 2.1.5</strong>. Over a field, sum two units on each of <span class="math inline">\(\{O\}\)</span>, <span class="math inline">\(\{O,D\}\)</span> and <span class="math inline">\(\{O,D,(0,1)\}\)</span>. Show that the results are <span class="math inline">\(e_1+e_2\)</span>, the identity matrix of size two and <span class="math inline">\(e_1\otimes e_1\otimes e_1+e_2\otimes e_2\otimes e_2\)</span>, respectively. Show that the third restricts to the second and the second to the first, and that neither restriction can be reversed.</p>
+</div>
+<p>Problem <a href="20261215T020000--geometric-tensor-functionals__workbook.html#pr:movement" data-reference-type="ref" data-reference="gt-pr:movement">3.1.6</a> uses the following restriction to bound the change in value when a leg moves.</p>
+<div id="pr:wire-move" class="problem" data-tex-kind="problem" data-tex-number="2.1.6" data-progress-ids="[&quot;E26G&quot;,&quot;20261215T015000--tensors-over-a-set__workbook.tex#pr:wire-move&quot;]"><a class="stable-tag" href="tag/E26G.html" title="Stable tag: cite as Tag E26G">Tag E26G</a>
+<p><strong>Problem 2.1.6</strong>. Let <span class="math inline">\(t\)</span> be an <span class="math inline">\(A\)</span>-tensor with support <span class="math inline">\(A\)</span> and module <span class="math inline">\(R^{B_a}\)</span> at a leg <span class="math inline">\(a\)</span>, where <span class="math inline">\(B_a\)</span> is finite and nonempty. Let placements <span class="math inline">\(\pi,\rho\)</span> agree except at <span class="math inline">\(a\)</span>. Write <span class="math inline">\(x:=\pi(a)\)</span> and <span class="math inline">\(y:=\rho(a)\)</span>, with <span class="math inline">\(x\ne y\)</span>. Find a local map at <span class="math inline">\(x\)</span>, independent of the element <span class="math inline">\(t\)</span>, taking <span class="math inline">\(\pi_*t\otimes\mathrm{GHZ}_{\{x,y\}}(B_a)\)</span> to <span class="math inline">\(\rho_*t\)</span> up to isomorphism.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261215T020000--geometric-tensor-functionals__workbook.html">Chapter 3</a>; <a href="20261219T120000--unfolding-two-pages__workbook.html">Chapter 45</a>; Chapter 55: <a href="20261220T010000--reduction-at-a-finite-place__workbook.html#pr:movement">Problem 55.1.3</a>; <a href="20261220T020000--moving-all-the-legs-together__workbook.html">Chapter 56</a>; Chapter 64: <a href="20261221T010000--spectral-spaces-and-their-limits__workbook.html#pr:move">Problem 64.2.4</a></div><!-- used-in:end -->
+</div>
+<div id="pr:merge-wire" class="problem" data-tex-kind="problem" data-tex-number="2.1.7" data-progress-ids="[&quot;E26H&quot;,&quot;20261215T015000--tensors-over-a-set__workbook.tex#pr:merge-wire&quot;]"><a class="stable-tag" href="tag/E26H.html" title="Stable tag: cite as Tag E26H">Tag E26H</a>
+<p><strong>Problem 2.1.7</strong>. Write <span class="math inline">\(S:=\{O,D\}\)</span> and denote by <span class="math inline">\(f\colon\mathbb{R}^2\to\mathbb{R}^2\)</span> the constant map with value <span class="math inline">\(O\)</span>. Show that <span class="math inline">\(f_*(1\oplus_S1)\)</span> is <span class="math inline">\(e_1\otimes e_1+e_2\otimes e_2\)</span> in a module of rank four over <span class="math inline">\(R\)</span> and <span class="math inline">\(1\oplus_{\{O\}}1\)</span> is <span class="math inline">\(e_1+e_2\)</span> in a module of rank two. Give local maps taking each to the other.</p>
+<!-- used-in:start --><div class="used-in">Used in: Chapter 64: <a href="20261221T010000--spectral-spaces-and-their-limits__workbook.html#pr:duplicates">Problem 64.2.6</a></div><!-- used-in:end -->
+</div>
+<div id="pr:pushforward-sum" class="problem" data-tex-kind="problem" data-tex-number="2.1.8" data-progress-ids="[&quot;E26J&quot;,&quot;20261215T015000--tensors-over-a-set__workbook.tex#pr:pushforward-sum&quot;]"><a class="stable-tag" href="tag/E26J.html" title="Stable tag: cite as Tag E26J">Tag E26J</a>
+<p><strong>Problem 2.1.8</strong>. Let <span class="math inline">\(S,T^{(1)},\dots,T^{(n)}\)</span> be as in Definition <a href="#def:directsum" data-reference-type="ref" data-reference="def:directsum">2.1.6</a>, and let <span class="math inline">\(f\colon\Sigma\to\Sigma&#39;\)</span>. Show that <span class="math display">\[f_*\Bigl(\bigoplus_S T^{(i)}\Bigr)
+    \quad\text{and}\quad
+    \bigoplus_{f(S)}f_*T^{(i)}\]</span> are restrictions of each other and are isomorphic if <span class="math inline">\(f\)</span> is injective on <span class="math inline">\(S\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261215T020000--geometric-tensor-functionals__workbook.html">Chapter 3</a>; Chapter W2: <a href="20261214T020000--three-wires-or-one-label__workbook.html#pr:blocks">Problem W2.1.1</a></div><!-- used-in:end -->
+</div>
+<p>Section <a href="20261215T020000--geometric-tensor-functionals__workbook.html#sec:reduction" data-reference-type="ref" data-reference="gt-sec:reduction">3.3</a> compares the ranks of an integer matrix over <span class="math inline">\(\mathbb{Q}\)</span> and modulo a prime. Can reduction modulo a prime rule out a restriction over <span class="math inline">\(\mathbb{Z}\)</span> that exists over <span class="math inline">\(\mathbb{Q}\)</span>?</p>
+<div id="def:base-change" class="definition" data-tex-kind="definition" data-tex-number="2.1.7"><a class="stable-tag" href="tag/E26K.html" title="Stable tag: cite as Tag E26K">Tag E26K</a>
+<p><strong>Definition 2.1.7</strong>. Let <span class="math inline">\(T\)</span> be a <span class="math inline">\(\Sigma\)</span>-tensor over <span class="math inline">\(R\)</span> with support <span class="math inline">\(S\)</span> and modules <span class="math inline">\(V_x\)</span>. Its <em>base change</em> <span class="math inline">\(T_{R&#39;}\)</span> along a ring map <span class="math inline">\(R\to R&#39;\)</span> is the <span class="math inline">\(\Sigma\)</span>-tensor over <span class="math inline">\(R&#39;\)</span> with support <span class="math inline">\(S\)</span> and modules <span class="math inline">\(V_x\otimes_R R&#39;\)</span>. Its element is the image of <span class="math inline">\(T\otimes 1\)</span> under the canonical isomorphism from <span class="math inline">\((\bigotimes_{x\in S}V_x)\otimes_R R&#39;\)</span> to the tensor product of the <span class="math inline">\(V_x\otimes_R R&#39;\)</span> over <span class="math inline">\(R&#39;\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261215T020000--geometric-tensor-functionals__workbook.html">Chapter 3</a>; <a href="20261217T010000--one-comparison-pair__workbook.html">Chapter 12</a>; <a href="20261217T050000--tag-certificates-and-the-tag-test__workbook.html">Chapter 16</a>; <a href="20261217T110000--lowering-intercepts-at-one-prime__workbook.html">Chapter 22</a>; <a href="20261217T120000--eliminating-an-exponential-factor__workbook.html">Chapter 23</a>; <a href="20261219T090000--localization-at-a-line-beneath-the-depth-profile__workbook.html">Chapter 42</a> <details><summary>and 10 more</summary><div><a href="20261220T010000--reduction-at-a-finite-place__workbook.html">Chapter 55</a>; Chapter 57: <a href="20261220T030000--copying-a-common-label__workbook.html#def:closure">Definition 57.3.1</a>; Chapter 58: <a href="20261220T040000--changing-the-field__workbook.html#def:spectrum">Definition 58.1.1</a>; <a href="20261220T050000--strict-spectral-comparison__workbook.html">Chapter 59</a>; <a href="20261220T070000--the-zero-sum-tensor__workbook.html">Chapter 61</a>; <a href="20261220T090000--interpolation-with-carries__workbook.html">Chapter 63</a>; <a href="20261222T010000--one-functional-for-all-number-fields__workbook.html">Chapter 73</a>; <a href="20261222T130000--a-minimal-plane-over-the-chosen-field__workbook.html">Chapter 85</a>; <a href="20261222T140000--from-spectral-inequalities-to-maps-on-blocks__workbook.html">Chapter 86</a>; <a href="20261222T150000--composition-with-prescribed-partitions__workbook.html">Chapter 87</a></div></details></div><!-- used-in:end -->
+</div>
+<div id="eg:reduction" class="example" data-tex-kind="example" data-tex-number="2.1.5">
+<p><strong>Example 2.1.5</strong>. With rows at <span class="math inline">\(1\)</span> and columns at <span class="math inline">\(3\)</span>, reducing the integer matrix <span class="math inline">\(\left(\begin{smallmatrix}1&amp;1\\1&amp;3\end{smallmatrix}\right)\)</span> modulo <span class="math inline">\(2\)</span> gives the matrix of <span class="math inline">\(t\)</span> in Example <a href="#eg:padding" data-reference-type="ref" data-reference="eg:padding">2.1.1</a> over <span class="math inline">\(\mathbb{F}_2:=\mathbb{Z}/2\)</span>.</p>
+</div>
+<div id="pr:base-change" class="problem" data-tex-kind="problem" data-tex-number="2.1.9" data-progress-ids="[&quot;E26L&quot;,&quot;20261215T015000--tensors-over-a-set__workbook.tex#pr:base-change&quot;]"><a class="stable-tag" href="tag/E26L.html" title="Stable tag: cite as Tag E26L">Tag E26L</a>
+<p><strong>Problem 2.1.9</strong>. Show that base change preserves restrictions, is transitive and commutes up to <span class="math inline">\(\cong\)</span> with padding, tensor product, direct sum and pushforward. Deduce that the integer matrix in Example <a href="#eg:reduction" data-reference-type="ref" data-reference="eg:reduction">2.1.5</a> cannot restrict over <span class="math inline">\(\mathbb{Z}\)</span> to the identity of size two at <span class="math inline">\(1,3\)</span>, although it does over <span class="math inline">\(\mathbb{Q}\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261215T020000--geometric-tensor-functionals__workbook.html">Chapter 3</a>; <a href="20261217T010000--one-comparison-pair__workbook.html">Chapter 12</a>; Chapter 19: <a href="20261217T080000--one-sector-at-every-place__workbook.html#pr:one">Problem 19.4.1</a>; <a href="20261218T060000--the-pressure-of-a-linear-model__workbook.html">Chapter 31</a>; <a href="20261220T010000--reduction-at-a-finite-place__workbook.html">Chapter 55</a>; <a href="20261220T040000--changing-the-field__workbook.html">Chapter 58</a> <details><summary>and 2 more</summary><div><a href="20261222T010000--one-functional-for-all-number-fields__workbook.html">Chapter 73</a>; <a href="20261222T140000--from-spectral-inequalities-to-maps-on-blocks__workbook.html">Chapter 86</a></div></details></div><!-- used-in:end -->
+</div>
+<h1 id="sec:width">§2.2. Width <a class="stable-tag" href="tag/E26M.html" title="Stable tag: cite as Tag E26M">Tag E26M</a></h1>
+<p>Place nonzero matrices <span class="math inline">\(M_1,\dots,M_n\)</span>, <span class="math inline">\(n\ge1\)</span>, over a field at two points a distance <span class="math inline">\(w&gt;0\)</span> apart. Give <span class="math inline">\(M_j\)</span> the value <span class="math inline">\(c_j:=w\log\operatorname{rank}M_j\)</span>, Since ranks add, the block diagonal sum has value <span class="math inline">\(w\log\sum_j\exp(c_j/w)\)</span>. For a direct sum on a finite set <span class="math inline">\(S\subset\mathbb{R}^2\)</span> with at least two points, (G4) of Definition <a href="20261215T020000--geometric-tensor-functionals__workbook.html#def:gtf" data-reference-type="ref" data-reference="gt-def:gtf">3.1.1</a> gives the sum the value <span class="math inline">\(W(S)\log\sum_j\exp(c_j/W(S))\)</span> <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Section 4.2]</span>. Problem <a href="#pr:width-perimeter" data-reference-type="ref" data-reference="pr:width-perimeter">2.2.3</a> shows that the width <span class="math inline">\(W(S)\)</span> is half the perimeter of the convex hull of <span class="math inline">\(S\)</span>, hence the distance between the points when there are two.</p>
+<div id="def:width" class="definition" data-tex-kind="definition" data-tex-number="2.2.1"><a class="stable-tag" href="tag/E26N.html" title="Stable tag: cite as Tag E26N">Tag E26N</a>
+<p><strong>Definition 2.2.1</strong>. For <span class="math inline">\(x,P\in\mathbb{R}^2\)</span> write <span class="math inline">\(x\cdot P\)</span> for the Euclidean inner product and <span class="math inline">\(\lvert x\rvert:=\sqrt{x\cdot x}\)</span> for the norm. Write <span class="math inline">\(\mu\)</span> for half arc length on the unit circle. Let <span class="math inline">\(S\subset\mathbb{R}^2\)</span> be nonempty and compact throughout this section. Its <em>support function</em> <span class="math inline">\(h_S\colon\mathbb{R}^2\to\mathbb{R}\)</span> and <em>width</em> <span class="math inline">\(W(S)\in\mathbb{R}\)</span> are <span class="math display">\[h_S(P):=\max_{x\in S}x\cdot P\quad(P\in\mathbb{R}^2),\qquad
+    W(S):=\int_{\lvert P\rvert=1}h_S(P)\,d\mu(P).\]</span> Take <span class="math inline">\(-\infty\)</span> as the least element of <span class="math inline">\(\mathbb{R}\cup\{-\infty\}\)</span>, with <span class="math inline">\(\log 0:=-\infty\)</span>, <span class="math inline">\(\exp(-\infty):=0\)</span>. For <span class="math inline">\(w&gt;0\)</span> and <span class="math inline">\(c\in\mathbb{R}\cup\{-\infty\}\)</span> define <span class="math inline">\(w(-\infty)\)</span>, <span class="math inline">\((-\infty)/w\)</span>, <span class="math inline">\(c+(-\infty)\)</span> and <span class="math inline">\((-\infty)+c\)</span> all to be <span class="math inline">\(-\infty\)</span>.</p>
+<p>For <span class="math inline">\(w\ge0\)</span> and a list <span class="math inline">\(c_1,\dots,c_n\in\mathbb{R}\cup\{-\infty\}\)</span>, <span class="math inline">\(n\ge1\)</span>, the <em>soft maximum</em> with parameter <span class="math inline">\(w\)</span> is <span class="math display">\[\operatorname{soft}_w(c_1,\dots,c_n):=
+    \begin{cases}
+      w\log\displaystyle\sum_{j=1}^{n}\exp(c_j/w),&amp;w&gt;0,\\
+      \displaystyle\max_j c_j,&amp;w=0.
+    \end{cases}\]</span></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261215T020000--geometric-tensor-functionals__workbook.html">Chapter 3</a>; <a href="20261215T030000--the-excess-per-output__workbook.html">Chapter 4</a>; <a href="20261215T040000--virtual-spectral-algebras__workbook.html">Chapter 5</a>; <a href="20261217T010000--one-comparison-pair__workbook.html">Chapter 12</a>; <a href="20261217T030000--recovering-an-exact-output__workbook.html">Chapter 14</a>; <a href="20261217T040000--low-sensors__workbook.html">Chapter 15</a> <details><summary>and 34 more</summary><div><a href="20261217T080000--one-sector-at-every-place__workbook.html">Chapter 19</a>; Chapter 26: <a href="20261218T010000--finite-sectors-and-powers__workbook.html#lem:bounds">Lemma 26.1.1</a>; <a href="20261218T030000--radial-probes-and-copies-on-a-shell__workbook.html">Chapter 28</a>; <a href="20261218T070000--translating-the-list-and-pricing-one-row__workbook.html">Chapter 32</a>; <a href="20261218T080000--the-measure-determined-by-a-wire__workbook.html">Chapter 33</a>; <a href="20261219T010000--sharing-a-difference__workbook.html">Chapter 34</a>; <a href="20261219T020000--three-choices-of-precision__workbook.html">Chapter 35</a>; <a href="20261219T030000--a-digit-read-after-a-carry__workbook.html">Chapter 36</a>; <a href="20261219T040000--a-product-with-prescribed-directions__workbook.html">Chapter 37</a>; <a href="20261219T050000--the-initial-bounds-and-the-seed__workbook.html">Chapter 38</a>; <a href="20261219T060000--splitting-an-integer-by-direction__workbook.html">Chapter 39</a>; <a href="20261219T080000--the-increment-of-the-leading-coefficient__workbook.html">Chapter 41</a>; <a href="20261219T090000--localization-at-a-line-beneath-the-depth-profile__workbook.html">Chapter 42</a>; <a href="20261219T110000--reflecting-the-place-of-a-permuted-label__workbook.html">Chapter 44</a>; <a href="20261219T140000--vectors-controlled-from-below-a-line__workbook.html">Chapter 47</a>; <a href="20261219T150000--raising-the-multiplicity-of-a-high-digit__workbook.html">Chapter 48</a>; <a href="20261219T210000--a-correction-with-zero-read-increment__workbook.html">Chapter 54</a>; <a href="20261220T010000--reduction-at-a-finite-place__workbook.html">Chapter 55</a>: <a href="20261220T010000--reduction-at-a-finite-place__workbook.html#pr:blocks">Problem 55.4.2</a>; <a href="20261220T020000--moving-all-the-legs-together__workbook.html">Chapter 56</a>; <a href="20261220T030000--copying-a-common-label__workbook.html">Chapter 57</a>; <a href="20261220T060000--reading-a-finite-value__workbook.html">Chapter 60</a>; <a href="20261220T070000--the-zero-sum-tensor__workbook.html">Chapter 61</a>; <a href="20261220T080000--combining-reads-of-zero-increment__workbook.html">Chapter 62</a>; <a href="20261220T090000--interpolation-with-carries__workbook.html">Chapter 63</a>; Chapter 64: <a href="20261221T010000--spectral-spaces-and-their-limits__workbook.html#lem:plane">Lemma 64.1.1</a>; <a href="20261221T030000--width-on-a-flat-region__workbook.html">Chapter 66</a>; <a href="20261222T010000--one-functional-for-all-number-fields__workbook.html">Chapter 73</a>; <a href="20261222T040000--parity-checks-on-translated-labels__workbook.html">Chapter 76</a>; <a href="20261222T050000--a-lower-bound-from-the-ranks-of-cuts__workbook.html">Chapter 77</a>; <a href="20261222T060000--reduction-to-a-tile__workbook.html">Chapter 78</a>; Chapter 88: <a href="20261223T010000--a-plane-or-a-short-approximation-to-the-identity__workbook.html#pr:units">Problem 88.1.3</a>; <a href="20261214T020000--three-wires-or-one-label__workbook.html">Chapter W2</a>; <a href="20261214T030000--a-sunflower-free-family-of-words__workbook.html">Chapter W3</a></div></details></div><!-- used-in:end -->
+</div>
+<div id="eg:width" class="example" data-tex-kind="example" data-tex-number="2.2.1">
+<p><strong>Example 2.2.1</strong>. For <span class="math inline">\(S=\{O,D\}\)</span>, <span class="math inline">\(h_S(\cos\theta,\sin\theta)=\max(0,\cos\theta)\)</span>. Also <span class="math inline">\(W(\{O\})=0\)</span>. For <span class="math inline">\(w\ge0\)</span> and real <span class="math inline">\(c\)</span>, <span class="math inline">\(\operatorname{soft}_w(c,c)=c+w\log 2\)</span>. Thus <span class="math inline">\(\operatorname{soft}_1(0,0)=\log 2\)</span> and <span class="math inline">\(\operatorname{soft}_0(0,0)=0\)</span>.</p>
+</div>
+<p>We use half arc length so that the width of a pair of points is their distance (Problem <a href="#pr:width-segment" data-reference-type="ref" data-reference="pr:width-segment">2.2.2</a>).</p>
+<div id="pr:width-hull" class="problem" data-tex-kind="problem" data-tex-number="2.2.1" data-progress-ids="[&quot;E26P&quot;,&quot;20261215T015000--tensors-over-a-set__workbook.tex#pr:width-hull&quot;]"><a class="stable-tag" href="tag/E26P.html" title="Stable tag: cite as Tag E26P">Tag E26P</a>
+<p><strong>Problem 2.2.1</strong>. Write <span class="math inline">\(\operatorname{conv}S\)</span> for the convex hull of <span class="math inline">\(S\)</span> and <span class="math inline">\(S+z\)</span> for the translate of <span class="math inline">\(S\)</span> by <span class="math inline">\(z\in\mathbb{R}^2\)</span>. For instance, <span class="math inline">\(\operatorname{conv}\{O,D\}=[O,D]\)</span> and <span class="math inline">\(\{O,D\}+D=\{D,2D\}\)</span>. Show that <span class="math inline">\(\operatorname{conv}S\)</span> is compact and <span class="math inline">\(W(\operatorname{conv}S)=W(S+z)=W(S)\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261215T030000--the-excess-per-output__workbook.html">Chapter 4</a>; <a href="20261217T030000--recovering-an-exact-output__workbook.html">Chapter 14</a>; <a href="20261220T030000--copying-a-common-label__workbook.html">Chapter 57</a>; <a href="20261220T060000--reading-a-finite-value__workbook.html">Chapter 60</a>; <a href="20261220T070000--the-zero-sum-tensor__workbook.html">Chapter 61</a>; <a href="20261221T030000--width-on-a-flat-region__workbook.html">Chapter 66</a> <details><summary>and 1 more</summary><div><a href="20261222T040000--parity-checks-on-translated-labels__workbook.html">Chapter 76</a></div></details></div><!-- used-in:end -->
+</div>
+<div id="pr:width-segment" class="problem" data-tex-kind="problem" data-tex-number="2.2.2" data-progress-ids="[&quot;E26Q&quot;,&quot;20261215T015000--tensors-over-a-set__workbook.tex#pr:width-segment&quot;]"><a class="stable-tag" href="tag/E26Q.html" title="Stable tag: cite as Tag E26Q">Tag E26Q</a>
+<p><strong>Problem 2.2.2</strong>. For any <span class="math inline">\(x,y\in\mathbb{R}^2\)</span>, the width of <span class="math inline">\(\{x,y\}\)</span>, and of the segment it spans, is <span class="math inline">\(\lvert x-y\rvert\)</span>. In particular <span class="math inline">\(W(\{O,D\})=1\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261215T020000--geometric-tensor-functionals__workbook.html">Chapter 3</a>; <a href="20261215T030000--the-excess-per-output__workbook.html">Chapter 4</a>; <a href="20261217T010000--one-comparison-pair__workbook.html">Chapter 12</a>; <a href="20261217T030000--recovering-an-exact-output__workbook.html">Chapter 14</a>; <a href="20261218T030000--radial-probes-and-copies-on-a-shell__workbook.html">Chapter 28</a>; <a href="20261219T020000--three-choices-of-precision__workbook.html">Chapter 35</a> <details><summary>and 11 more</summary><div><a href="20261219T030000--a-digit-read-after-a-carry__workbook.html">Chapter 36</a>; <a href="20261219T060000--splitting-an-integer-by-direction__workbook.html">Chapter 39</a>; <a href="20261219T110000--reflecting-the-place-of-a-permuted-label__workbook.html">Chapter 44</a>; <a href="20261220T010000--reduction-at-a-finite-place__workbook.html">Chapter 55</a>; <a href="20261220T020000--moving-all-the-legs-together__workbook.html">Chapter 56</a>; <a href="20261220T030000--copying-a-common-label__workbook.html">Chapter 57</a>; <a href="20261220T060000--reading-a-finite-value__workbook.html">Chapter 60</a>; <a href="20261221T010000--spectral-spaces-and-their-limits__workbook.html">Chapter 64</a>; <a href="20261222T010000--one-functional-for-all-number-fields__workbook.html">Chapter 73</a>; <a href="20261222T030000--additivity-from-mixed-tensor-powers__workbook.html">Chapter 75</a>; Chapter 77: <a href="20261222T050000--a-lower-bound-from-the-ranks-of-cuts__workbook.html#pr:gaussian">Problem 77.1.2</a></div></details></div><!-- used-in:end -->
+</div>
+<div id="def:perimeter" class="definition" data-tex-kind="definition" data-tex-number="2.2.2"><a class="stable-tag" href="tag/E26R.html" title="Stable tag: cite as Tag E26R">Tag E26R</a>
+<p><strong>Definition 2.2.2</strong>. The <em>perimeter</em> of a nonempty compact convex set <span class="math inline">\(C\subset\mathbb{R}^2\)</span> is the supremum of the perimeters of convex polygons with vertices in <span class="math inline">\(C\)</span>. A segment counts as a polygon of perimeter twice its length, a point as one of perimeter <span class="math inline">\(0\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261221T030000--width-on-a-flat-region__workbook.html">Chapter 66</a>; <a href="20261214T020000--three-wires-or-one-label__workbook.html">Chapter W2</a>; <a href="20261214T030000--a-sunflower-free-family-of-words__workbook.html">Chapter W3</a></div><!-- used-in:end -->
+</div>
+<p>For instance, <span class="math inline">\([O,D]\)</span> has perimeter <span class="math inline">\(2\)</span>.</p>
+<div id="pr:width-perimeter" class="problem" data-tex-kind="problem" data-tex-number="2.2.3" data-progress-ids="[&quot;E26S&quot;,&quot;20261215T015000--tensors-over-a-set__workbook.tex#pr:width-perimeter&quot;]"><a class="stable-tag" href="tag/E26S.html" title="Stable tag: cite as Tag E26S">Tag E26S</a>
+<p><strong>Problem 2.2.3</strong>. </p>
+<ol>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(i)</span> For a convex polygon <span class="math inline">\(C\)</span> with interior and edge vectors <span class="math inline">\(v_i\)</span>, prove that <span class="math inline">\(\sum_i\lvert v_i\cdot P\rvert
+    =2(h_C(P)+h_C(-P))\)</span> for unit <span class="math inline">\(P\)</span>. Deduce that <span class="math inline">\(2W(C)\)</span> is its perimeter. The triangle <span class="math inline">\(O,D,(0,1)\)</span> has width <span class="math inline">\(1+1/\sqrt{2}\)</span>.</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(ii)</span> Write <span class="math inline">\(C:=\operatorname{conv}S\)</span>. For <span class="math inline">\(\varepsilon&gt;0\)</span>, compactness gives a finite <span class="math inline">\(F\subseteq C\)</span> such that each point of <span class="math inline">\(C\)</span> lies within <span class="math inline">\(\varepsilon\)</span> of some point of <span class="math inline">\(F\)</span>. Show that <span class="math inline">\(0\le h_C-h_F\le\varepsilon\)</span> on the unit circle. Deduce that <span class="math inline">\(W(S)\)</span> is half the perimeter of <span class="math inline">\(C\)</span> (Cauchy’s perimeter formula), hence nonnegative.</p></li>
+</ol>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261219T060000--splitting-an-integer-by-direction__workbook.html">Chapter 39</a>; <a href="20261219T120000--unfolding-two-pages__workbook.html">Chapter 45</a>; <a href="20261219T130000--a-wire-between-two-copies-of-a-point__workbook.html">Chapter 46</a>; <a href="20261219T140000--vectors-controlled-from-below-a-line__workbook.html">Chapter 47</a>; <a href="20261220T060000--reading-a-finite-value__workbook.html">Chapter 60</a>; <a href="20261221T030000--width-on-a-flat-region__workbook.html">Chapter 66</a> <details><summary>and 5 more</summary><div><a href="20261222T100000--comparing-tensors-on-the-retained-points__workbook.html">Chapter 82</a>; <a href="20261222T110000--two-estimates-on-a-square__workbook.html">Chapter 83</a>; <a href="20261222T130000--a-minimal-plane-over-the-chosen-field__workbook.html">Chapter 85</a>; <a href="20261214T020000--three-wires-or-one-label__workbook.html">Chapter W2</a>; <a href="20261214T030000--a-sunflower-free-family-of-words__workbook.html">Chapter W3</a></div></details></div><!-- used-in:end -->
+</div>
+<div class="samepage">
+<div class="leanremark">
+<p><em>In the Lean formalization 1</em>. Choose bases in the modules of a <span class="math inline">\(\Sigma\)</span>-tensor and index its coefficient array by tuples of basis indices. At each point <span class="math inline">\(x\)</span> the corresponding <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/Transcendence/Tensor/Layout.lean#L35"><code>Layout</code></a> in <span class="citation" data-cites="OL">[<a href="#ref-OL">OL</a>]</span> gives the equivalence relation of agreement in the <span class="math inline">\(x\)</span>-coordinate. Its classes index the basis at <span class="math inline">\(x\)</span>, with a single class outside the support. For nonempty arrays, <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/Transcendence/Tensor/Layout.lean#L38"><code>separate</code></a> and <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/Transcendence/Tensor/Layout.lean#L39"><code>glue</code></a> give uniqueness and existence of an index for each tuple of classes. Lean also allows empty arrays. For <span class="math inline">\(f\colon\Sigma\to\Sigma&#39;\)</span>, <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/Transcendence/Tensor/Layout.lean#L113"><code>Layout.map</code></a> keeps the array and relates two indices at <span class="math inline">\(y\)</span> exactly when they were related at every <span class="math inline">\(x\in f^{-1}(y)\)</span>. For finite nonempty <span class="math inline">\(S\)</span>, <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/Transcendence/Tensor/Flat/Defs.lean#L30"><code>Flat.width</code></a> uses a Gaussian <span class="math inline">\(Z\)</span> of density <span class="math inline">\(e^{-\lvert z\rvert^2/2}/(2\pi)\)</span> on <span class="math inline">\(\mathbb{R}^2\)</span>. Polar coordinates and <span class="math inline">\(\int_0^{\infty}r^2e^{-r^2/2}\,d r=\sqrt{\pi/2}\)</span> give <span class="math inline">\(\sqrt{2\pi}\,\mathbb{E}h_S(Z)=W(S)\)</span>. <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Price/Defs.lean#L24"><code>soft</code></a> gives the soft maximum with least element <span class="math inline">\(-\infty\)</span>.</p>
+</div>
+</div>
+<h1 id="sec:back">§2.3. Looking back <a class="stable-tag" href="tag/E26T.html" title="Stable tag: cite as Tag E26T">Tag E26T</a></h1>
+<p>Recall restrictions (Definition <a href="#def:restriction" data-reference-type="ref" data-reference="def:restriction">2.1.2</a>), direct sums and shared labels (Definition <a href="#def:directsum" data-reference-type="ref" data-reference="def:directsum">2.1.6</a>), width and the soft maximum (Definition <a href="#def:width" data-reference-type="ref" data-reference="def:width">2.2.1</a>), and the perimeter formula (Problem <a href="#pr:width-perimeter" data-reference-type="ref" data-reference="pr:width-perimeter">2.2.3</a>). Attempt these problems without consulting the chapter.</p>
+<div id="pr:back-bit-product" class="problem" data-tex-kind="problem" data-tex-number="2.3.1" data-progress-ids="[&quot;E26U&quot;,&quot;20261215T015000--tensors-over-a-set__workbook.tex#pr:back-bit-product&quot;]" data-progress-review=""><a class="stable-tag" href="tag/E26U.html" title="Stable tag: cite as Tag E26U">Tag E26U</a>
+<p><strong>Problem 2.3.1</strong>. <em>Reconstruct.</em> Index the basis of <span class="math inline">\(R^2\)</span> by <span class="math inline">\(0,1\)</span>. For bits <span class="math inline">\(a,b\)</span>, place the factors of <span class="math inline">\(\sum_{a,b}e_a\otimes e_b\)</span> at <span class="math inline">\(O,D\)</span> and those of <span class="math inline">\(\sum_{a,b}e_a\otimes e_{ab}\otimes e_b\)</span> at <span class="math inline">\(O,O,D\)</span>. Prove that the second tensor is not a restriction of the first over any nonzero ring.</p>
+</div>
+<div id="pr:back-collinear-label" class="problem" data-tex-kind="problem" data-tex-number="2.3.2" data-progress-ids="[&quot;E26V&quot;,&quot;20261215T015000--tensors-over-a-set__workbook.tex#pr:back-collinear-label&quot;]" data-progress-review=""><a class="stable-tag" href="tag/E26V.html" title="Stable tag: cite as Tag E26V">Tag E26V</a>
+<p><strong>Problem 2.3.2</strong>. <em>Vary it.</em> In the direct sum of two units on <span class="math inline">\(S=\{O,D\}\)</span>, give each unit the value <span class="math inline">\(0\)</span>. Show that <span class="math inline">\(\operatorname{soft}_{W(S)}(0,0)=\log 2\)</span> and that adjoining <span class="math inline">\(D/2\)</span> to <span class="math inline">\(S\)</span> leaves this value unchanged, while adjoining <span class="math inline">\((0,1)\)</span> instead gives <span class="math inline">\((1+1/\sqrt{2})\log 2\)</span>. Which parameter of the soft maximum depends on the position of the third point, and why does it change in only one of these cases?</p>
+</div>
+<h1 class="unnumbered" id="hints" data-workbook-navigation>Hints</h1>
+<h2 class="unnumbered" id="secplaced">§<a href="#sec:placed" data-reference-type="ref" data-reference="sec:placed">2.1</a></h2>
+<dl>
+<dt><a href="#pr:local-bits" data-reference-type="ref" data-reference="pr:local-bits">2.1.3</a></dt>
+<dd>
+<p>Which minors of size two can be nonzero in an outer product of two vectors?</p>
+</dd>
+<dt><a href="#pr:sum-support" data-reference-type="ref" data-reference="pr:sum-support">2.1.5</a></dt>
+<dd>
+<p>For each reverse restriction, pad to the larger set and group the factors at all but the extra point. Compare the ranks of the resulting matrices.</p>
+</dd>
+<dt><a href="#pr:wire-move" data-reference-type="ref" data-reference="pr:wire-move">2.1.6</a></dt>
+<dd>
+<p>Expand <span class="math inline">\(t\)</span> in the basis of leg <span class="math inline">\(a\)</span>.</p>
+</dd>
+<dt><a href="#pr:pushforward-sum" data-reference-type="ref" data-reference="pr:pushforward-sum">2.1.8</a></dt>
+<dd>
+<p>At <span class="math inline">\(y\in f(S)\)</span>, expand the tensor product of the direct sums over <span class="math inline">\(x\in S\cap f^{-1}(y)\)</span>. Which terms have the same summand index at every such <span class="math inline">\(x\)</span>?</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secwidth">§<a href="#sec:width" data-reference-type="ref" data-reference="sec:width">2.2</a></h2>
+<dl>
+<dt><a href="#pr:width-hull" data-reference-type="ref" data-reference="pr:width-hull">2.2.1</a></dt>
+<dd>
+<p>Parametrize <span class="math inline">\(\operatorname{conv}S\)</span> by convex combinations of three points of <span class="math inline">\(S\)</span>, allowing repetitions and zero weights. For translation, pair the changes in the support function at <span class="math inline">\(P\)</span> and <span class="math inline">\(-P\)</span>.</p>
+</dd>
+<dt><a href="#pr:width-segment" data-reference-type="ref" data-reference="pr:width-segment">2.2.2</a></dt>
+<dd>
+<p>Translate one endpoint to <span class="math inline">\(O\)</span>.</p>
+</dd>
+<dt><a href="#pr:width-perimeter" data-reference-type="ref" data-reference="pr:width-perimeter">2.2.3</a></dt>
+<dd>
+<p>Project onto <span class="math inline">\(\mathbb{R}P\)</span> and integrate the number of projected edges covering <span class="math inline">\(sP\)</span> with respect to <span class="math inline">\(s\)</span>. In (ii) compare <span class="math inline">\(h_{\operatorname{conv}F}\)</span> with <span class="math inline">\(h_C\)</span>.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secback">§<a href="#sec:back" data-reference-type="ref" data-reference="sec:back">2.3</a></h2>
+<dl>
+<dt><a href="#pr:back-bit-product" data-reference-type="ref" data-reference="pr:back-bit-product">2.3.1</a></dt>
+<dd>
+<p>Compare the two columns after grouping the factors at <span class="math inline">\(O\)</span>.</p>
+</dd>
+<dt><a href="#pr:back-collinear-label" data-reference-type="ref" data-reference="pr:back-collinear-label">2.3.2</a></dt>
+<dd>
+<p>Compare the convex hulls, then express the soft maximum in terms of their perimeters.</p>
+</dd>
+</dl>
+<h1 class="unnumbered" id="references" data-workbook-navigation>References</h1>
+<div class="thebibliography">
+<div class="bib-entry" id="ref-ERH">
+<p><span class="bib-label">[ERH]</span> OpenAI, <em>The extended Riemann hypothesis for Dedekind zeta functions</em>, preprint, 11 December 2026, <a href="https://github.com/openai/math" class="uri">https://github.com/openai/math</a>, commit <code>0a7d702</code>.</p>
+</div>
+<div class="bib-entry" id="ref-OL">
+<p><span class="bib-label">[OL]</span> OpenAI, Lean formalization accompanying [ERH], <a href="https://github.com/openai/math/tree/0a7d702/lean" class="uri">https://github.com/openai/math/tree/0a7d702/lean</a>.</p>
+</div>
+<div class="bib-entry" id="ref-Bourbaki">
+<p><span class="bib-label">[B]</span> N. Bourbaki, <em>Algebra I, Chapters 1–3</em>, Springer, 1989.</p>
+</div>
+<div class="bib-entry" id="ref-DF">
+<p><span class="bib-label">[DF]</span> D. S. Dummit and R. M. Foote, <em>Abstract Algebra</em>, 3rd ed., Wiley, 2004.</p>
+</div>
+<div class="bib-entry" id="ref-Sch">
+<p><span class="bib-label">[Sch]</span> R. Schneider, <em>Convex Bodies: The Brunn–Minkowski Theory</em>, 2nd expanded ed., Cambridge University Press, 2014.</p>
+</div>
+</div>
+<script>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+document.querySelectorAll(".proof > p:first-child > .toggle-proof").forEach(function(caption) {
+  function flip(e) {
+    if (e.target.closest("a")) return;  // a link in the caption is only a link
+    if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault();
+    const folded = caption.closest(".proof").classList.toggle("folded");
+    caption.setAttribute("aria-expanded", String(!folded));
+  }
+  caption.addEventListener("click", flip);
+  caption.addEventListener("keydown", flip);
+});
+</script>
+<script>
+const toggleAll = document.querySelector("#toggle-all-proofs");
+if (toggleAll) toggleAll.addEventListener("click", function(e) {
+  e.preventDefault();
+  const captions = document.querySelectorAll(".proof > p:first-child > .toggle-proof");
+  const fold = [...captions].some(function(c) { return !c.closest(".proof").classList.contains("folded"); });
+  captions.forEach(function(c) {
+    c.closest(".proof").classList.toggle("folded", fold);
+    c.setAttribute("aria-expanded", String(!fold));
+  });
+});
+</script>
+
+</body>
+</html>

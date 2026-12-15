@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net 'sha256-3skhaJz2nqgbShWRwsWS+ltl9pDpI350gpNfjknxuuI=' 'sha256-GLwaMQAN+b2MxxLE4gMZOcGSnls56APtk+BcXkGHFGY=' 'sha256-gQ3dwY3Sva6mUAsb8wGs8YnWmjfZRFnhJGWbdB3dg+M=' 'sha256-kP9DDJY0YzN2VDZMxY/2eXFMzPAiy/STzAKQZ7MwIgI='; connect-src 'self' https://api.anthropic.com https://api.openai.com; style-src 'self' 'unsafe-inline'; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src https://giscus.app">
+<meta name="color-scheme" content="light dark">
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>The zero-sum tensor</title>
+  <link rel="stylesheet" href="tex.css">
+<style>
+      .my-links-container {
+        position: absolute;
+        top: 0;
+        right: 0;
+        padding-right: 20px;
+        padding-top: 10px;
+      }
+      .my-link {
+        margin-left: 10px;
+      }
+      .my-links-container-2 { /* new CSS class for the second row */
+        position: absolute;
+        top: 40px; /* adjust this value based on the height of your links */
+        right: 0;
+        padding-right: 20px;
+      }
+      .my-link-2 {
+        margin-left: 10px;
+      }
+
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <script>window.MathJax = {tex: {macros: {"leansrc":["\\href{https://github.com/openai/math/blob/0a7d702/lean/#1\\#L#2}{#3}",3],"leanfile":["\\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}",2],"R":"\\mathbb{R}","Z":"\\mathbb{Z}","GHZ":"\\mathrm{GHZ}","conv":"\\operatorname{conv}","vertices":"\\operatorname{vert}"}}};</script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml-full.js" integrity="sha384-NR8saakDju74wZ6sprPPhEoWbaP3iVtXVJH12mRSiaIgxMdi33mOQj8bnF2WxzY3" crossorigin="anonymous"></script>
+<meta name="tex-site:source" content="20261220T070000--the-zero-sum-tensor__workbook.tex">
+<style>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+.proof .toggle-proof { cursor: pointer; }
+.proof.folded > :not(:first-child),
+.proof.folded > p:first-child > .proof-rest { display: none; }
+.proof.folded .toggle-proof::after { content: " (...)"; }
+</style>
+<script src="leanremark.js" defer></script>
+<meta name="workbook-chapter" content="61">
+<meta name="tex-site:chapter" content="61">
+<script type="application/json" id="tex-site-config">{"site":{"id":"erh-workbook","title":"ERH via exercises"},"modules":{"chapters":{"book":{"output":"erh-via-exercises.pdf","frontLinks":[],"siteUrl":"https://ultronozm.github.io/erh-workbook/","linkPrefix":" · "}},"comments":{"transport":"iframe","repo":"ultronozm/erh-workbook","repoId":"R_kgDOWSNxAA","category":"Announcements","categoryId":"DIC_kwDOWSNxAM4DNeLF","mapping":"pathname","strict":"0","reactionsEnabled":"1","emitMetadata":"0","inputPosition":"bottom","theme":"preferred_color_scheme","lang":"en"},"exercises":{"documents":["*__workbook.tex"],"environments":["problem"],"readingCards":{"exclude":["*--overview__workbook.tex"]},"hints":{"exclude":["*--overview__workbook.tex"]},"feedback":{"providers":["anthropic","openai"],"preamble":"ERH via exercises teaches OpenAI's proof of the extended Riemann hypothesis for Dedekind zeta functions. The reader is working through the exercises.","instruction":"Act as a referee for this solution, reading as a research mathematician reads a colleague's proof. Standard facts, and results that the reader cites by name or by formula, may be used without proof; do not ask for routine details that a competent reader supplies at once. First say in one line whether the argument is correct, correct with a gap, or wrong. If there is a genuine error, or a gap that is not routine to fill, identify the first one: quote the step, say what is missing, and, if it helps, give a one-line hint. Do not write out the proof or the computation. Mention minor points only if they are actual mistakes, at most two, one line each. Do not restate the solution, do not praise, do not pad; the review is at most about 120 words. If the solution is correct, say so in one line and stop. Write mathematics in standard LaTeX, expanding the sheet's own macros (for example \\mathbb{Q} for \\Q)."},"indexLinks":"chapters","reviewLabels":["pr:back-*"],"reviewName":"Looking back","shared":{"repo":"ultronozm/erh-workbook","repoId":"R_kgDOWSNxAA","category":"Solutions","categoryId":"DIC_kwDOWSNxAM4DNeca"}},"reference-previews":{"documents":["*__workbook.tex"]},"stable-tags":{"registry":"tags.tsv","firstTag":"E222","environments":["problem","theorem","proposition","lemma","definition"],"introductionFile":"tags-introduction.html.inc","listModules":["reference-previews"],"stylesheet":"site-theme.css"}}}</script>
+<link rel="stylesheet" href="tex-site/comments/comments.css">
+<script src="tex-site/comments/comments.js" defer></script>
+<link rel="stylesheet" href="tex-site/exercises/exercises.css">
+<script src="tex-site/exercises/exercises.js" defer></script>
+<link rel="stylesheet" href="tex-site/reference-previews/reference-preview.css">
+<script src="tex-site/reference-previews/reference-preview.js" defer></script>
+<link rel="stylesheet" href="tex-site/stable-tags/stable-tags.css">
+<link rel="alternate" type="text/plain" href="20261220T070000--the-zero-sum-tensor__workbook.txt">
+<link rel="stylesheet" href="site-theme.css">
+<link rel="stylesheet" href="tex-site/search/backlinks.css" data-tex-site-backlinks>
+</head>
+<body>
+    <div class="my-links-container">
+2026-12-15 00:50:24
+      <a href="20261220T070000--the-zero-sum-tensor__workbook.tex" class="my-link">tex</a>
+      <a href="20261220T070000--the-zero-sum-tensor__workbook.pdf" class="my-link">pdf</a>
+      <a href="https://github.com/ultronozm/erh-workbook/commits/main/20261220T070000--the-zero-sum-tensor__workbook.tex" class="my-link">history</a>
+
+      <a href="." class="my-link">home</a>
+    </div>
+<header id="title-block-header">
+<h1 class="title" data-workbook-navigation>The zero-sum tensor <a class="stable-tag" href="tag/E3UB.html" title="Stable tag: cite as Tag E3UB">Tag E3UB</a></h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#sec:target" id="toc-sec:target">§61.1. The value for sum zero</a></li>
+<li><a href="#sec:add" id="toc-sec:add">§61.2. Adding one polytope to every entry</a></li>
+<li><a href="#sec:min" id="toc-sec:min">§61.3. Minima of support functions</a></li>
+<li><a href="#sec:lower" id="toc-sec:lower">§61.4. The lower bound</a></li>
+<li><a href="#sec:upper" id="toc-sec:upper">§61.5. The upper bound</a></li>
+<li><a href="#sec:back" id="toc-sec:back">§61.6. Looking back</a></li>
+<li><a href="#hints" id="toc-hints">Hints</a>
+<ul>
+<li><a href="#sectarget" id="toc-sectarget">§61.1</a></li>
+<li><a href="#secadd" id="toc-secadd">§61.2</a></li>
+<li><a href="#secmin" id="toc-secmin">§61.3</a></li>
+<li><a href="#seclower" id="toc-seclower">§61.4</a></li>
+<li><a href="#secupper" id="toc-secupper">§61.5</a></li>
+<li><a href="#secback" id="toc-secback">§61.6</a></li>
+</ul></li>
+</ul>
+</nav>
+<p><span id="chap" data-label="chap"></span></p>
+<h4 id="prerequisites." data-workbook-navigation>Prerequisites.</h4>
+<p>We use placed tensors (Chapter <a href="20261215T015000--tensors-over-a-set__workbook.html#chap" data-reference-type="ref" data-reference="ts-chap">2</a>), geometric tensor functionals (Chapter <a href="20261215T020000--geometric-tensor-functionals__workbook.html#chap" data-reference-type="ref" data-reference="gt-chap">3</a>) and centered label tensors (Chapter <a href="20261215T030000--the-excess-per-output__workbook.html#chap" data-reference-type="ref" data-reference="ex-chap">4</a>). We recall the inputs from Chapters <a href="20261220T020000--moving-all-the-legs-together__workbook.html#chap" data-reference-type="ref" data-reference="ml-chap">56</a>, <a href="20261220T030000--copying-a-common-label__workbook.html#chap" data-reference-type="ref" data-reference="cl-chap">57</a> and <a href="20261220T060000--reading-a-finite-value__workbook.html#chap" data-reference-type="ref" data-reference="rv-chap">60</a> where they enter.</p>
+<h1 id="sec:target">§61.1. The value for sum zero <a class="stable-tag" href="tag/E3UC.html" title="Stable tag: cite as Tag E3UC">Tag E3UC</a></h1>
+<p>Let <span class="math inline">\(k\)</span> be a field and <span class="math inline">\(p\)</span> a geometric tensor functional over <span class="math inline">\(k\)</span>. A <em>polytope</em> is the convex hull of a nonempty finite set in <span class="math inline">\(\mathbb{R}^2\)</span>. The <em>vertices</em> of a polytope <span class="math inline">\(U\)</span> are its extreme points. Write <span class="math inline">\(V:=\operatorname{vert}U\)</span> for the set of vertices. Then (Definition <a href="20261215T030000--the-excess-per-output__workbook.html#def:label-holding" data-reference-type="ref" data-reference="ex-def:label-holding">4.1.2</a> and the paragraph following it) <span class="math display">\[0&lt;\lvert V\rvert&lt;\infty,\qquad \operatorname{conv}V=U,\qquad
+  \operatorname{conv}F=U\ \Longrightarrow\ V\subseteq F
+  \quad(F\subset\mathbb{R}^2\text{ finite}).\]</span> Let <span class="math inline">\(M\)</span> be a finite abelian group, written additively, and <span class="math inline">\(R=(R_1,\ldots,R_{\ell})\)</span> a list of <span class="math inline">\(\ell\ge1\)</span> polytopes containing <span class="math inline">\(O:=(0,0)\)</span>. For nonempty compact <span class="math inline">\(U\subset\mathbb{R}^2\)</span> and finite nonempty <span class="math inline">\(S\subset\mathbb{R}^2\)</span>, recall the <em>support function</em> and <em>width</em> (Definition <a href="20261215T015000--tensors-over-a-set__workbook.html#def:width" data-reference-type="ref" data-reference="ts-def:width">2.2.1</a>, Problem <a href="20261215T015000--tensors-over-a-set__workbook.html#pr:width-hull" data-reference-type="ref" data-reference="ts-pr:width-hull">2.2.1</a>), with <span class="math inline">\(\mu\)</span> half arc length on the unit circle, <span class="math display">\[h_U(P):=\max_{z\in U}z\cdot P\quad(P\in\mathbb{R}^2),\qquad
+  W(U):=\int h_U\,d\mu,\qquad
+  W(\operatorname{conv}S)=W(S).\]</span></p>
+<p>In Parts IV–VI the value <span class="math inline">\(a\in M\)</span> to be read can vary from term to term of a tensor sum. A <em>read</em> on <span class="math inline">\(R\)</span> replaces each term by a sum over all ordered <span class="math inline">\(\ell\)</span>-tuples in <span class="math inline">\(M\)</span> with sum <span class="math inline">\(a\)</span> (Definition <a href="20261220T060000--reading-a-finite-value__workbook.html#def:read" data-reference-type="ref" data-reference="rv-def:read">60.1.3</a>). In each summand we retain the old factors, record the tuple at <span class="math inline">\(O\)</span> and copy its <span class="math inline">\(i\)</span>-th entry at every vertex of <span class="math inline">\(R_i\)</span>. These points may coincide. Even reading zero can increase the value of <span class="math inline">\(p\)</span>. From the increase for each read, Part IV subtracts the value of <span class="math inline">\(p\)</span> on the read of zero over the unit <span class="math inline">\(1_O\)</span> (Definition <a href="20261215T015000--tensors-over-a-set__workbook.html#def:xtensor" data-reference-type="ref" data-reference="ts-def:xtensor">2.1.1</a>, <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, §8.3.1]</span>). How does this value depend on <span class="math inline">\(M\)</span>?</p>
+<p>As in Definitions <a href="20261215T030000--the-excess-per-output__workbook.html#def:label" data-reference-type="ref" data-reference="ex-def:label">4.1.1</a> and <a href="20261215T015000--tensors-over-a-set__workbook.html#def:base-change" data-reference-type="ref" data-reference="ts-def:base-change">2.1.7</a>, we evaluate centered label tensors after base change from <span class="math inline">\(\mathbb{Z}\)</span> to <span class="math inline">\(k\)</span>.</p>
+<div id="def:zero-sum" class="definition" data-tex-kind="definition" data-tex-number="61.1.1"><a class="stable-tag" href="tag/E3UD.html" title="Stable tag: cite as Tag E3UD">Tag E3UD</a>
+<p><strong>Definition 61.1.1</strong> (Zero-sum tensor). The <em>zero-sum tensor</em> <span class="math inline">\(Z(R;M)\)</span> of Definition <a href="20261220T060000--reading-a-finite-value__workbook.html#def:read" data-reference-type="ref" data-reference="rv-def:read">60.1.3</a> <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Definition 6.2]</span> is the centered label tensor with label set <span class="math display">\[E:=\{u\in M^{\ell}:\textstyle\sum_i u_i=0\}.\]</span> For <span class="math inline">\(\omega=(u_1,\ldots,u_{\ell})\in E\)</span>, the <span class="math inline">\(i\)</span>-th <em>share</em> is the coordinate <span class="math inline">\(u_i\)</span>. The summand for <span class="math inline">\(\omega\)</span> has <span class="math inline">\(e_{\omega}\in\mathbb{Z}^{M^{\ell}}\)</span> at <span class="math inline">\(O\)</span> and a copy of <span class="math inline">\(u_i\)</span> on <span class="math inline">\(R_i\)</span> for each <span class="math inline">\(i\)</span>, that is, a factor <span class="math inline">\(e_{u_i}\in\mathbb{Z}^M\)</span> at each vertex of <span class="math inline">\(R_i\)</span>. At each point group the factors in the product basis (Definition <a href="20261215T030000--the-excess-per-output__workbook.html#def:label-copying" data-reference-type="ref" data-reference="ex-def:label-copying">4.1.3</a>). The <em>baseline</em> is <span class="math inline">\(B_p(R;M):=p(Z(R;M))\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:add-b">Problem 61.2.3</a></div><!-- used-in:end -->
+</div>
+<div id="eg:two-points" class="example" data-tex-kind="example" data-tex-number="61.1.1">
+<p><strong>Example 61.1.1</strong>. Take <span class="math inline">\(M:=\mathbb{Z}/2\)</span>, <span class="math inline">\(D:=(1,0)\)</span>, <span class="math inline">\(R:=([O,D],\{O\},\{O\})\)</span>. Enlarging <span class="math inline">\(R_2\)</span> to <span class="math inline">\([O,D]\)</span> changes the column index at <span class="math inline">\(D\)</span> from <span class="math inline">\(u_1\)</span> to <span class="math inline">\((u_1,u_2)\)</span>. Keeping only the nonzero rows at <span class="math inline">\(O\)</span> in the order <span class="math inline">\(000,011,101,110\)</span> and ordering the columns lexicographically gives <span class="math display">\[\left(\begin{smallmatrix}1&amp;0\\1&amp;0\\0&amp;1\\0&amp;1\end{smallmatrix}\right)
+    \qquad\text{and}\qquad
+    \left(\begin{smallmatrix}1&amp;0&amp;0&amp;0\\0&amp;1&amp;0&amp;0\\0&amp;0&amp;1&amp;0\\0&amp;0&amp;0&amp;1\end{smallmatrix}\right).\]</span> For a nonzero matrix <span class="math inline">\(N\)</span> over <span class="math inline">\(k\)</span> at <span class="math inline">\(O,D\)</span>, Theorem <a href="20261215T020000--geometric-tensor-functionals__workbook.html#thm:two-points" data-reference-type="ref" data-reference="gt-thm:two-points">3.2.1</a> gives <span class="math display">\[p(N)=\log\operatorname{rank}_k N.\]</span> Thus the baselines are <span class="math inline">\(\log 2\)</span> and <span class="math inline">\(\log 4\)</span>.</p>
+</div>
+<p>Write <span class="math inline">\(h_i:=h_{R_i}\)</span> and abbreviate <span class="math inline">\(B(R):=B_p(R;M)\)</span>. Our goal is <span class="math inline">\(B(R)=C(R)\)</span>, where <span class="math display">\[C(R):=(\log\lvert M\rvert)\int
+  \Bigl(\sum_{i=1}^{\ell}h_i-\min_{1\le i\le\ell}h_i\Bigr)\,d\mu .\]</span> The formula depends on <span class="math inline">\(M\)</span> only through its order and is independent of <span class="math inline">\(p\)</span>. In particular it gives the same baseline for the geometric tensor functionals <span class="math inline">\(J\)</span> over <span class="math inline">\(\mathbb{F}_q\)</span> and <span class="math inline">\(H\)</span> over <span class="math inline">\(K\)</span> in the definition of the excess per output <span class="math inline">\(e(T)\)</span> (Definition <a href="20261215T030000--the-excess-per-output__workbook.html#def:excess" data-reference-type="ref" data-reference="ex-def:excess">4.3.1</a>). In bounding <span class="math inline">\(e(T)\)</span> in Part V, the sum of three-share baselines therefore cancels when we subtract the upper bound for <span class="math inline">\(H(T)\)</span> from the lower bound for <span class="math inline">\(J(T^+)\)</span> (Definition <a href="20261215T030000--the-excess-per-output__workbook.html#def:Tplus" data-reference-type="ref" data-reference="ex-def:Tplus">4.2.2</a>, <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, proof of Proposition 14.3, p. 93]</span>).</p>
+<p>For the lower bound <span class="math inline">\(B(R)\ge C(R)\)</span> we first add a common polytope to every entry, then replace the entries one by one by their common convex hull. We bound each increase in <span class="math inline">\(B\)</span> by that in <span class="math inline">\(C\)</span> and use equality at the end. For the upper bound we separate the last share and induct on <span class="math inline">\(\ell\)</span>.</p>
+<p>For the case of equal entries, recall the rules for placed tensors <span class="math inline">\(T,T&#39;\)</span> over <span class="math inline">\(k\)</span> (Definition <a href="20261215T020000--geometric-tensor-functionals__workbook.html#def:gtf" data-reference-type="ref" data-reference="gt-def:gtf">3.1.1</a>, <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, §4.2]</span>). Products regroup the factors at each point and restrictions apply a linear map at each point after padding by units (Definitions <a href="20261215T015000--tensors-over-a-set__workbook.html#def:restriction" data-reference-type="ref" data-reference="ts-def:restriction">2.1.2</a> and <a href="20261215T015000--tensors-over-a-set__workbook.html#def:tensor-product" data-reference-type="ref" data-reference="ts-def:tensor-product">2.1.3</a>). The value of <span class="math inline">\(p\)</span> is real off zero and <span class="math inline">\(-\infty\)</span> at zero. For <span class="math inline">\(d_a(z):=az\)</span> with <span class="math inline">\(a&gt;0\)</span>, <span class="math display">\[\begin{gathered}
+    p(T\otimes T&#39;)=p(T)+p(T&#39;),\qquad p((d_a)_*T)=a\,p(T),\\
+    T&#39;\cong T\ \Longrightarrow\ p(T&#39;)=p(T),\qquad
+    T&#39;\text{ a restriction of }T\ \Longrightarrow\ p(T&#39;)\le p(T).
+  \end{gathered}\]</span> For finite nonempty <span class="math inline">\(S\subset\mathbb{R}^2\)</span> and finite nonempty <span class="math inline">\(F\)</span>, the direct sum rule gives the value of the <em>shared label</em> on <span class="math inline">\(S\)</span> (Definition <a href="20261215T015000--tensors-over-a-set__workbook.html#def:directsum" data-reference-type="ref" data-reference="ts-def:directsum">2.1.6</a>, Problem <a href="20261215T020000--geometric-tensor-functionals__workbook.html#pr:ghz-value" data-reference-type="ref" data-reference="gt-pr:ghz-value">3.1.1</a>) <span class="math display">\[\mathrm{GHZ}_S(F):=\sum_{a\in F}\bigotimes_{z\in S}e_a
+  \in\bigotimes_{z\in S}k^F,\qquad
+  p\bigl(\mathrm{GHZ}_S(F)\bigr)=W(S)\log\lvert F\rvert .\]</span></p>
+<div id="pr:equal" class="problem" data-tex-kind="problem" data-tex-number="61.1.1" data-progress-ids="[&quot;E3UE&quot;,&quot;20261220T070000--the-zero-sum-tensor__workbook.tex#pr:equal&quot;]"><a class="stable-tag" href="tag/E3UE.html" title="Stable tag: cite as Tag E3UE">Tag E3UE</a>
+<p><strong>Problem 61.1.1</strong>. For <span class="math inline">\(R_1=\cdots=R_{\ell}=U\)</span>, give restrictions in both directions over <span class="math inline">\(k\)</span> between <span class="math inline">\(Z(R;M)\)</span> and the shared label <span class="math inline">\(\mathrm{GHZ}_{\{O\}\cup\operatorname{vert}U}(E)\)</span>. Deduce <span class="math inline">\(B(R)=C(R)=(\ell-1)W(U)\log\lvert M\rvert\)</span>, including <span class="math inline">\(B(R)=0\)</span> for <span class="math inline">\(\ell=1\)</span>.</p>
+</div>
+<h1 id="sec:add">§61.2. Adding one polytope to every entry <a class="stable-tag" href="tag/E3UF.html" title="Stable tag: cite as Tag E3UF">Tag E3UF</a></h1>
+<p>For the lower bound we will add the same polytope to every entry to control the support functions of intersections. Can this increase <span class="math inline">\(B-C\)</span>?</p>
+<p>For polytopes <span class="math inline">\(U,V\)</span> containing <span class="math inline">\(O\)</span> write <span class="math display">\[U+V:=\{u+v:u\in U,\ v\in V\},\qquad U\vee V:=\operatorname{conv}(U\cup V)\]</span> for their <em>Minkowski sum</em> and the convex hull of their union. For a polytope <span class="math inline">\(Z\)</span> containing <span class="math inline">\(O\)</span>, write <span class="math inline">\(R+Z:=(R_i+Z)_{i=1}^{\ell}\)</span>.</p>
+<div id="eg:square" class="example" data-tex-kind="example" data-tex-number="61.2.1">
+<p><strong>Example 61.2.1</strong>. For <span class="math inline">\(U=[O,(1,0)]\)</span> and <span class="math inline">\(V=[O,(0,1)]\)</span>, <span class="math inline">\(U+V\)</span> is the unit square and <span class="math inline">\(U\vee V\)</span> is the part of this square with <span class="math inline">\(x+y\le1\)</span>. At <span class="math inline">\(P=(1,1)\)</span>, <span class="math inline">\(\min(h_U,h_V)(P)=1\)</span> while <span class="math inline">\(h_{U\cap V}(P)=0\)</span>.</p>
+</div>
+<div id="pr:sums" class="problem" data-tex-kind="problem" data-tex-number="61.2.1" data-progress-ids="[&quot;E3UG&quot;,&quot;20261220T070000--the-zero-sum-tensor__workbook.tex#pr:sums&quot;]"><a class="stable-tag" href="tag/E3UG.html" title="Stable tag: cite as Tag E3UG">Tag E3UG</a>
+<p><strong>Problem 61.2.1</strong>. Show that <span class="math inline">\(U+V=\operatorname{conv}\{u+v:u\in\operatorname{vert}U,\ v\in\operatorname{vert}V\}\)</span> and that <span class="math inline">\(h_{U+V}=h_U+h_V\)</span>, <span class="math inline">\(h_{U\vee V}=\max(h_U,h_V)\)</span>.</p>
+</div>
+<div id="pr:add-c" class="problem" data-tex-kind="problem" data-tex-number="61.2.2" data-progress-ids="[&quot;E3UH&quot;,&quot;20261220T070000--the-zero-sum-tensor__workbook.tex#pr:add-c&quot;]"><a class="stable-tag" href="tag/E3UH.html" title="Stable tag: cite as Tag E3UH">Tag E3UH</a>
+<p><strong>Problem 61.2.2</strong>. Prove <span class="math inline">\(C(R+Z)-C(R)=(\ell-1)W(Z)\log\lvert M\rvert\)</span>.</p>
+</div>
+<p>To bound the increase in <span class="math inline">\(B\)</span>, we first need to copy shares to points other than vertices. For a centered label tensor <span class="math inline">\(T\)</span> on a label set <span class="math inline">\(E\)</span>, write <span class="math inline">\(\Phi_z\colon E\to B_z\)</span> for the index at <span class="math inline">\(z\)</span>, with <span class="math inline">\(B_z\)</span> a singleton off the support. A <em>signal</em> on <span class="math inline">\(E\)</span> is a map <span class="math inline">\(f\colon E\to F\)</span> to a set <span class="math inline">\(F\)</span>. The point <span class="math inline">\(z\)</span> <em>holds</em> <span class="math inline">\(f\)</span> in <span class="math inline">\(T\)</span> if (Definitions <a href="20261215T030000--the-excess-per-output__workbook.html#def:label" data-reference-type="ref" data-reference="ex-def:label">4.1.1</a> and <a href="20261215T030000--the-excess-per-output__workbook.html#def:label-holding" data-reference-type="ref" data-reference="ex-def:label-holding">4.1.2</a>) <span class="math display">\[\Phi_z(\omega)=\Phi_z(\omega&#39;)\quad\Longrightarrow\quad
+  f(\omega)=f(\omega&#39;)\qquad(\omega,\omega&#39;\in E).\]</span> The upper bound below is Lemma <a href="20261215T030000--the-excess-per-output__workbook.html#lem:label-copy-bound" data-reference-type="ref" data-reference="ex-lem:label-copy-bound">4.3.1</a> <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Lemma 6.1]</span>. Both bounds follow from Theorem <a href="20261220T030000--copying-a-common-label__workbook.html#thm:copy" data-reference-type="ref" data-reference="cl-thm:copy">57.4.1</a>.</p>
+<div id="lem:copy" class="lemma" data-tex-kind="lemma" data-tex-number="61.2.1"><a class="stable-tag" href="tag/E3UJ.html" title="Stable tag: cite as Tag E3UJ">Tag E3UJ</a>
+<p><strong>Lemma 61.2.1</strong> (Copy bound). <em>Let <span class="math inline">\(T\)</span> be a centered label tensor on <span class="math inline">\(E\)</span> and <span class="math inline">\(f\colon E\to F\)</span> a signal with <span class="math inline">\(F\)</span> finite and nonempty. Let <span class="math inline">\(S,S&#39;\)</span> be finite sets with <span class="math inline">\(\varnothing\ne S\subseteq S&#39;\subset\mathbb{R}^2\)</span>. Suppose every point of <span class="math inline">\(S\)</span> holds <span class="math inline">\(f\)</span> in <span class="math inline">\(T\)</span>. Write <span class="math inline">\(T[f\mathbin{\text{@}}S&#39;]\)</span> for <span class="math inline">\(T\)</span> with a copy of <span class="math inline">\(f\)</span> indexed by <span class="math inline">\(F\)</span> at each point of <span class="math inline">\(S&#39;\)</span>. Then <span class="math display">\[0\le p(T[f\mathbin{\text{@}}S&#39;])-p(T)\le(W(S&#39;)-W(S))\log\lvert F\rvert .\]</span></em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:back-zero-sum">Problem 61.6.1</a></div><!-- used-in:end -->
+</div>
+<p>Under the hypotheses of Lemma <a href="#lem:copy" data-reference-type="ref" data-reference="lem:copy">61.2.1</a>, inserting any finite number of copies of <span class="math inline">\(f\)</span> in <span class="math inline">\(\operatorname{conv}S\)</span> leaves the value unchanged. Indeed, for finite <span class="math inline">\(A\subseteq\operatorname{conv}S\)</span> take <span class="math inline">\(S&#39;:=S\cup A\)</span>, so <span class="math inline">\(W(S&#39;)=W(S)\)</span>. Sending each basis vector of a surplus copy to <span class="math inline">\(1\)</span> gives restrictions from <span class="math inline">\(T[f\mathbin{\text{@}}S&#39;]\)</span> to <span class="math inline">\(T[f\mathbin{\text{@}}A]\)</span> and from <span class="math inline">\(T[f\mathbin{\text{@}}A]\)</span> to <span class="math inline">\(T\)</span>. Repeat for multiplicities.</p>
+<p>To compare copies at <span class="math inline">\(v+z\)</span> with copies at <span class="math inline">\(v\in\operatorname{vert}R_i\)</span> and <span class="math inline">\(z\in\operatorname{vert}Z\)</span>, we use the addition inequality of Problem <a href="20261220T020000--moving-all-the-legs-together__workbook.html#pr:add" data-reference-type="ref" data-reference="ml-pr:add">56.4.2</a>. It follows from dilation by two and joint convexity at the midpoint (Theorem <a href="20261220T020000--moving-all-the-legs-together__workbook.html#thm:joint" data-reference-type="ref" data-reference="ml-thm:joint">56.4.1</a>, <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, §4.2 and Lemma 4.4]</span>).</p>
+<div id="lem:placement" class="lemma" data-tex-kind="lemma" data-tex-number="61.2.2"><a class="stable-tag" href="tag/E3UK.html" title="Stable tag: cite as Tag E3UK">Tag E3UK</a>
+<p><strong>Lemma 61.2.2</strong> (Addition of placements). <em>Let <span class="math inline">\(A\)</span> be a finite leg set and <span class="math inline">\(t\)</span> a nonzero <span class="math inline">\(A\)</span>-tensor over <span class="math inline">\(k\)</span> with support <span class="math inline">\(A\)</span>. For a placement <span class="math inline">\(x\colon A\to\mathbb{R}^2\)</span> write <span class="math inline">\(p(t;x):=p(x_*t)\)</span>, using the regrouping along <span class="math inline">\(x\)</span> (Definitions <a href="20261215T015000--tensors-over-a-set__workbook.html#def:pushforward" data-reference-type="ref" data-reference="ts-def:pushforward">2.1.4</a> and <a href="20261215T015000--tensors-over-a-set__workbook.html#def:placed" data-reference-type="ref" data-reference="ts-def:placed">2.1.5</a>). For any two placements <span class="math inline">\(x,y\)</span>, <span class="math display">\[p(t;x+y)=2p\bigl(t;(x+y)/2\bigr)\le p(t;x)+p(t;y).\]</span></em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:add-b">Problem 61.2.3</a>, <a href="#pr:back-zero-sum">Problem 61.6.1</a></div><!-- used-in:end -->
+</div>
+<div id="pr:add-b" class="problem" data-tex-kind="problem" data-tex-number="61.2.3" data-progress-ids="[&quot;E3UL&quot;,&quot;20261220T070000--the-zero-sum-tensor__workbook.tex#pr:add-b&quot;]"><a class="stable-tag" href="tag/E3UL.html" title="Stable tag: cite as Tag E3UL">Tag E3UL</a>
+<p><strong>Problem 61.2.3</strong>. In the sum over <span class="math inline">\(\omega\in E\)</span> of Definition <a href="#def:zero-sum" data-reference-type="ref" data-reference="def:zero-sum">61.1.1</a>, keep the leg for <span class="math inline">\(\omega\)</span> at <span class="math inline">\(O\)</span>. For each <span class="math inline">\(i\)</span> replace the copies of <span class="math inline">\(u_i\)</span> by one at <span class="math inline">\(v+z\)</span> for each pair <span class="math inline">\((v,z)\in\operatorname{vert}R_i\times\operatorname{vert}Z\)</span>. Show that the value is <span class="math inline">\(B(R+Z)\)</span>. Apply Lemma <a href="#lem:placement" data-reference-type="ref" data-reference="lem:placement">61.2.2</a> to the two placements sending each copy to <span class="math inline">\(v\)</span> and to <span class="math inline">\(z\)</span>, respectively, to prove <span class="math display">\[B(R+Z)-B(R)\le(\ell-1)W(Z)\log\lvert M\rvert .\]</span></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261220T020000--moving-all-the-legs-together__workbook.html">Chapter 56</a></div><!-- used-in:end -->
+</div>
+<h1 id="sec:min">§61.3. Minima of support functions <a class="stable-tag" href="tag/E3UM.html" title="Stable tag: cite as Tag E3UM">Tag E3UM</a></h1>
+<p>For <span class="math inline">\(\ell\ge2\)</span>, all but one share of a zero-sum tuple determine the missing one. At any point of the intersection of their polytopes, copying those shares leaves the value unchanged and makes that point hold the missing share. To apply Lemma <a href="#lem:copy" data-reference-type="ref" data-reference="lem:copy">61.2.1</a> we need the support function of this intersection. In Example <a href="#eg:square" data-reference-type="ref" data-reference="eg:square">61.2.1</a> it is strictly less than the minimum of the support functions at <span class="math inline">\(P=(1,1)\)</span>. What common Minkowski summand can we add to the polytopes so that the two functions agree?</p>
+<div id="pr:difference" class="problem" data-tex-kind="problem" data-tex-number="61.3.1" data-progress-ids="[&quot;E3UN&quot;,&quot;20261220T070000--the-zero-sum-tensor__workbook.tex#pr:difference&quot;]"><a class="stable-tag" href="tag/E3UN.html" title="Stable tag: cite as Tag E3UN">Tag E3UN</a>
+<p><strong>Problem 61.3.1</strong>. Show that any nonempty finite minimum of support functions of polytopes containing <span class="math inline">\(O\)</span> has the form <span class="math inline">\(h_{A_+}-h_{A_-}\)</span> for two such polytopes. In Example <a href="#eg:square" data-reference-type="ref" data-reference="eg:square">61.2.1</a> take <span class="math inline">\(A_+:=U+V\)</span>, <span class="math inline">\(A_-:=U\vee V\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:common">Problem 61.3.2</a></div><!-- used-in:end -->
+</div>
+<p>We need the same summand at every step of the enlargement to equal entries. Write <span class="math inline">\(R_*:=\operatorname{conv}(\bigcup_i R_i)\)</span> and <span class="math inline">\(R^{(j)}\)</span> for the list obtained by replacing the first <span class="math inline">\(j\)</span> entries of <span class="math inline">\(R\)</span> by <span class="math inline">\(R_*\)</span>, <span class="math inline">\(0\le j\le\ell\)</span>.</p>
+<div id="pr:common" class="problem" data-tex-kind="problem" data-tex-number="61.3.2" data-progress-ids="[&quot;E3UP&quot;,&quot;20261220T070000--the-zero-sum-tensor__workbook.tex#pr:common&quot;]"><a class="stable-tag" href="tag/E3UP.html" title="Stable tag: cite as Tag E3UP">Tag E3UP</a>
+<p><strong>Problem 61.3.2</strong>. For each nonempty sublist of each <span class="math inline">\(R^{(j)}\)</span>, represent the minimum of its support functions as in Problem <a href="#pr:difference" data-reference-type="ref" data-reference="pr:difference">61.3.1</a>. Take <span class="math inline">\(Z\)</span> to be the sum of all the polytopes <span class="math inline">\(A_-\)</span> so obtained, with repetitions. Prove that in every <span class="math inline">\(R^{(j)}+Z\)</span> the minimum for each nonempty sublist is the support function of a polytope containing <span class="math inline">\(O\)</span>.</p>
+</div>
+<div id="pr:intersection" class="problem" data-tex-kind="problem" data-tex-number="61.3.3" data-progress-ids="[&quot;E3UQ&quot;,&quot;20261220T070000--the-zero-sum-tensor__workbook.tex#pr:intersection&quot;]"><a class="stable-tag" href="tag/E3UQ.html" title="Stable tag: cite as Tag E3UQ">Tag E3UQ</a>
+<p><strong>Problem 61.3.3</strong>. For polytopes <span class="math inline">\(U,V\)</span>, prove <span class="math inline">\(U\subseteq V\)</span> if and only if <span class="math inline">\(h_U\le h_V\)</span>, by separating a point of <span class="math inline">\(U\setminus V\)</span> from <span class="math inline">\(V\)</span> using a nearest point of <span class="math inline">\(V\)</span>. Deduce that if <span class="math inline">\(\min_i h_{U_i}=h_A\)</span> for a nonempty finite list of polytopes and a polytope <span class="math inline">\(A\)</span>, then <span class="math inline">\(A=\bigcap_i U_i\)</span>.</p>
+</div>
+<h1 id="sec:lower">§61.4. The lower bound <a class="stable-tag" href="tag/E3UR.html" title="Stable tag: cite as Tag E3UR">Tag E3UR</a></h1>
+<p>Assume <span class="math inline">\(\ell\ge2\)</span> and choose <span class="math inline">\(Z\)</span> as in Problem <a href="#pr:common" data-reference-type="ref" data-reference="pr:common">61.3.2</a>. For <span class="math inline">\(1\le j\le\ell\)</span>, write <span class="math inline">\(L:=R^{(j-1)}+Z\)</span> and <span class="math inline">\(L&#39;:=R^{(j)}+Z\)</span>. To work backward from equality in Problem <a href="#pr:equal" data-reference-type="ref" data-reference="pr:equal">61.1.1</a> when all entries are <span class="math inline">\(R_*+Z\)</span>, what upper bound on <span class="math inline">\(B(L&#39;)-B(L)\)</span> suffices?</p>
+<p>To apply the copy bound to the <span class="math inline">\(j\)</span>-th share, write <span class="math inline">\(h:=h_{L_j}\)</span>, <span class="math inline">\(h&#39;:=h_{L&#39;_j}\)</span>, and <span class="math display">\[U:=\bigcap_{i\ne j}L_i,\qquad
+  g:=\min_{i\ne j}h_{L_i}=h_U .\]</span> The last equality follows from Problems <a href="#pr:common" data-reference-type="ref" data-reference="pr:common">61.3.2</a> and <a href="#pr:intersection" data-reference-type="ref" data-reference="pr:intersection">61.3.3</a>.</p>
+<div id="pr:recover" class="problem" data-tex-kind="problem" data-tex-number="61.4.1" data-progress-ids="[&quot;E3US&quot;,&quot;20261220T070000--the-zero-sum-tensor__workbook.tex#pr:recover&quot;]"><a class="stable-tag" href="tag/E3US.html" title="Stable tag: cite as Tag E3US">Tag E3US</a>
+<p><strong>Problem 61.4.1</strong>. In the zero-sum tensor for <span class="math inline">\(L\)</span>, copy each <span class="math inline">\(u_i\)</span>, <span class="math inline">\(i\ne j\)</span>, at every vertex of <span class="math inline">\(U\)</span>. Show that the value is unchanged and that every point of <span class="math inline">\(S:=\operatorname{vert}L_j\cup\operatorname{vert}U\)</span> now holds <span class="math inline">\(u_j\)</span>. Prove <span class="math inline">\(h_S=\max(h,g)\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:step">Problem 61.4.2</a></div><!-- used-in:end -->
+</div>
+<div id="pr:step" class="problem" data-tex-kind="problem" data-tex-number="61.4.2" data-progress-ids="[&quot;E3UT&quot;,&quot;20261220T070000--the-zero-sum-tensor__workbook.tex#pr:step&quot;]"><a class="stable-tag" href="tag/E3UT.html" title="Stable tag: cite as Tag E3UT">Tag E3UT</a>
+<p><strong>Problem 61.4.2</strong>. Starting with the tensor and <span class="math inline">\(S\)</span> obtained in Problem <a href="#pr:recover" data-reference-type="ref" data-reference="pr:recover">61.4.1</a>, copy <span class="math inline">\(u_j\)</span> to <span class="math inline">\(S&#39;:=S\cup\operatorname{vert}L&#39;_j\)</span>. Keep the tuple at <span class="math inline">\(O\)</span> and only the share copies prescribed by <span class="math inline">\(L&#39;\)</span>. Show that <span class="math display">\[B(L&#39;)-B(L)\le(\log\lvert M\rvert)
+    \int\bigl(\max(h&#39;,g)-\max(h,g)\bigr)\,d\mu=C(L&#39;)-C(L).\]</span></p>
+</div>
+<div id="pr:backward" class="problem" data-tex-kind="problem" data-tex-number="61.4.3" data-progress-ids="[&quot;E3UU&quot;,&quot;20261220T070000--the-zero-sum-tensor__workbook.tex#pr:backward&quot;]"><a class="stable-tag" href="tag/E3UU.html" title="Stable tag: cite as Tag E3UU">Tag E3UU</a>
+<p><strong>Problem 61.4.3</strong>. Prove <span class="math inline">\(B(R+Z)-C(R+Z)\ge0\)</span>, then <span class="math inline">\(B(R)\ge C(R)\)</span>.</p>
+</div>
+<h1 id="sec:upper">§61.5. The upper bound <a class="stable-tag" href="tag/E3UV.html" title="Stable tag: cite as Tag E3UV">Tag E3UV</a></h1>
+<p>To bound <span class="math inline">\(B(R)\)</span> above by induction for <span class="math inline">\(\ell\ge2\)</span>, regard <span class="math inline">\(-u_{\ell}\)</span> as the sum of the other shares. If we copy each of them on <span class="math inline">\(R_{\ell}\)</span> as well, can we delete the factors recording their sum without changing the value?</p>
+<div id="def:read" class="definition" data-tex-kind="definition" data-tex-number="61.5.1"><a class="stable-tag" href="tag/E3UW.html" title="Stable tag: cite as Tag E3UW">Tag E3UW</a>
+<p><strong>Definition 61.5.1</strong> (Reading a shared label). Take <span class="math inline">\(M\)</span> as the label set and write <span class="math inline">\(x:=\mathrm{id}_M\)</span>. For a polytope <span class="math inline">\(U\)</span> containing <span class="math inline">\(O\)</span>, write <span class="math inline">\(T_U\)</span> for the centered label tensor with <span class="math inline">\(e_a\in\mathbb{Z}^M\)</span> at <span class="math inline">\(O\)</span> and a copy at each vertex of <span class="math inline">\(U\)</span> in the term for <span class="math inline">\(a\in M\)</span>. For a list <span class="math inline">\(L=(L_1,\ldots,L_b)\)</span> of <span class="math inline">\(b\ge1\)</span> polytopes containing <span class="math inline">\(O\)</span>, the <em>read</em> <span class="math inline">\(T_U[x;L]\)</span> of Definition <a href="20261220T060000--reading-a-finite-value__workbook.html#def:read" data-reference-type="ref" data-reference="rv-def:read">60.1.3</a> <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Definition 6.2]</span> is the centered label tensor with labels <span class="math inline">\((a,u)\in M\times M^b\)</span>, <span class="math inline">\(u=(u_1,\ldots,u_b)\)</span>, such that <span class="math inline">\(\sum_i u_i=a\)</span>. In the summand for <span class="math inline">\((a,u)\)</span> retain the factors for <span class="math inline">\(a\)</span>, append <span class="math inline">\(e_u\in\mathbb{Z}^{M^b}\)</span> at <span class="math inline">\(O\)</span> and copy <span class="math inline">\(u_i\)</span> on <span class="math inline">\(L_i\)</span> for each <span class="math inline">\(i\)</span>. On these labels <span class="math inline">\(x(a,u):=a\)</span>. The <em>normalized increment</em>, with <span class="math inline">\(U\)</span> suppressed, is <span class="math display">\[I_p(x;L):=p(T_U[x;L])-p(T_U)-B(L).\]</span></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#lem:enlarge">Lemma 61.5.1</a>, <a href="#pr:back-zero-sum">Problem 61.6.1</a></div><!-- used-in:end -->
+</div>
+<div id="eg:one-read" class="example" data-tex-kind="example" data-tex-number="61.5.1">
+<p><strong>Example 61.5.1</strong>. For <span class="math inline">\(M=\mathbb{Z}/2\)</span>, <span class="math inline">\(U=\{O\}\)</span> and <span class="math inline">\(L=([O,(1,0)])\)</span>, the only share is <span class="math inline">\(x\)</span>. The read has value <span class="math inline">\(\log 2\)</span>, the starting value and baseline are zero, and <span class="math inline">\(I_p(x;L)=\log 2\)</span>.</p>
+</div>
+<p>To bound the normalized increment when we enlarge each <span class="math inline">\(L_i\)</span> to <span class="math inline">\(L_i\vee U\)</span>, we use the following special case of Problem <a href="20261220T060000--reading-a-finite-value__workbook.html#pr:nested" data-reference-type="ref" data-reference="rv-pr:nested">60.1.9</a>. The proof of <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Theorem 6.3, p. 40]</span> establishes it without using the baseline formula <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, (6.2)]</span>.</p>
+<div id="lem:enlarge" class="lemma" data-tex-kind="lemma" data-tex-number="61.5.1"><a class="stable-tag" href="tag/E3UX.html" title="Stable tag: cite as Tag E3UX">Tag E3UX</a>
+<p><strong>Lemma 61.5.1</strong> (Enlargement). <em>Let <span class="math inline">\(T_U,x\)</span> be as in Definition <a href="#def:read" data-reference-type="ref" data-reference="def:read">61.5.1</a> and <span class="math inline">\(L,L&#39;\)</span> two lists of <span class="math inline">\(b\ge1\)</span> polytopes containing <span class="math inline">\(O\)</span>. Then <span class="math display">\[L_i\subseteq L&#39;_i\quad(1\le i\le b)
+    \quad\Longrightarrow\quad I_p(x;L)\le I_p(x;L&#39;).\]</span></em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:upper">Problem 61.5.4</a>, <a href="#pr:back-zero-sum">Problem 61.6.1</a></div><!-- used-in:end -->
+</div>
+<p>Assume <span class="math inline">\(\ell\ge2\)</span> and <span class="math inline">\(B=C\)</span> for every list of length <span class="math inline">\(\ell-1\)</span>. Take <span class="math inline">\(U:=R_{\ell}\)</span>, <span class="math inline">\(L:=(R_i)_{i&lt;\ell}\)</span>, <span class="math inline">\(L&#39;:=(R_i\vee U)_{i&lt;\ell}\)</span> and <span class="math inline">\(g:=\min_{i&lt;\ell}h_i\)</span>.</p>
+<div id="pr:last" class="problem" data-tex-kind="problem" data-tex-number="61.5.1" data-progress-ids="[&quot;E3UY&quot;,&quot;20261220T070000--the-zero-sum-tensor__workbook.tex#pr:last&quot;]"><a class="stable-tag" href="tag/E3UY.html" title="Stable tag: cite as Tag E3UY">Tag E3UY</a>
+<p><strong>Problem 61.5.1</strong>. Write <span class="math inline">\(u_{\ell}:=-x\)</span>. Show by local maps in both directions, including at <span class="math inline">\(O\)</span>, that <span class="math inline">\(p(T_U[x;L])=B(R)\)</span>.</p>
+</div>
+<div id="pr:independent" class="problem" data-tex-kind="problem" data-tex-number="61.5.2" data-progress-ids="[&quot;E3UZ&quot;,&quot;20261220T070000--the-zero-sum-tensor__workbook.tex#pr:independent&quot;]"><a class="stable-tag" href="tag/E3UZ.html" title="Stable tag: cite as Tag E3UZ">Tag E3UZ</a>
+<p><strong>Problem 61.5.2</strong>. In <span class="math inline">\(T_U[x;L&#39;]\)</span>, insert copies of <span class="math inline">\(u_i\)</span> at every vertex of <span class="math inline">\(R_i\)</span> and of <span class="math inline">\(U\)</span> for <span class="math inline">\(i&lt;\ell\)</span>. Show that the value is unchanged and that at <span class="math inline">\(O\)</span> and at every vertex of <span class="math inline">\(U\)</span> the shares alone now determine <span class="math inline">\(x\)</span>. Deduce that removing the factors recording <span class="math inline">\(x\)</span> and then the extra copies just inserted leaves the value unchanged. Show that the shares range over all of <span class="math inline">\(M^{\ell-1}\)</span>. Using the product basis isomorphism <span class="math inline">\(e_u\mapsto\bigotimes_{i&lt;\ell}e_{u_i}\)</span> at <span class="math inline">\(O\)</span>, deduce <span class="math display">\[p(T_U[x;L&#39;])=p\Bigl(\bigotimes_{i&lt;\ell}
+    \mathrm{GHZ}_{\{O\}\cup\operatorname{vert}L&#39;_i}(M)\Bigr)
+    =(\log\lvert M\rvert)\sum_{i&lt;\ell}W(L&#39;_i).\]</span></p>
+</div>
+<div id="pr:subtract" class="problem" data-tex-kind="problem" data-tex-number="61.5.3" data-progress-ids="[&quot;E3V2&quot;,&quot;20261220T070000--the-zero-sum-tensor__workbook.tex#pr:subtract&quot;]"><a class="stable-tag" href="tag/E3V2.html" title="Stable tag: cite as Tag E3V2">Tag E3V2</a>
+<p><strong>Problem 61.5.3</strong>. Subtract the baseline of the enlarged list by induction to obtain <span class="math display">\[p(T_U[x;L&#39;])-B(L&#39;)=(\log\lvert M\rvert)\int\max(g,h_{\ell})\,d\mu .\]</span></p>
+</div>
+<div id="pr:upper" class="problem" data-tex-kind="problem" data-tex-number="61.5.4" data-progress-ids="[&quot;E3V3&quot;,&quot;20261220T070000--the-zero-sum-tensor__workbook.tex#pr:upper&quot;]"><a class="stable-tag" href="tag/E3V3.html" title="Stable tag: cite as Tag E3V3">Tag E3V3</a>
+<p><strong>Problem 61.5.4</strong>. Apply Lemma <a href="#lem:enlarge" data-reference-type="ref" data-reference="lem:enlarge">61.5.1</a> and cancel <span class="math inline">\(p(T_U)\)</span> to prove <span class="math display">\[B(R)\le(\log\lvert M\rvert)\int
+    \Bigl(\sum_{i&lt;\ell}h_i-g+\max(g,h_{\ell})\Bigr)\,d\mu=C(R).\]</span></p>
+</div>
+<p>Problems <a href="#pr:equal" data-reference-type="ref" data-reference="pr:equal">61.1.1</a>, <a href="#pr:backward" data-reference-type="ref" data-reference="pr:backward">61.4.3</a> and <a href="#pr:upper" data-reference-type="ref" data-reference="pr:upper">61.5.4</a> extend the formula for <span class="math inline">\(H,J\)</span> in <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Theorem 6.3(2), (6.2)]</span> to every geometric tensor functional.</p>
+<div id="thm:baseline" class="theorem" data-tex-kind="theorem" data-tex-number="61.5.1"><a class="stable-tag" href="tag/E3V4.html" title="Stable tag: cite as Tag E3V4">Tag E3V4</a>
+<p><strong>Theorem 61.5.1</strong> (Baseline formula). <em>For every field <span class="math inline">\(k\)</span>, geometric tensor functional <span class="math inline">\(p\)</span> over <span class="math inline">\(k\)</span>, finite abelian group <span class="math inline">\(M\)</span> and list <span class="math inline">\(R\)</span> of <span class="math inline">\(\ell\ge1\)</span> planar polytopes containing <span class="math inline">\(O\)</span>, <span class="math display">\[B_p(R;M)=(\log\lvert M\rvert)\int
+    \Bigl(\sum_{i=1}^{\ell}h_{R_i}-\min_{1\le i\le\ell}h_{R_i}\Bigr)\,d\mu .\]</span></em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261218T030000--radial-probes-and-copies-on-a-shell__workbook.html">Chapter 28</a>; Chapter 29: <a href="20261218T040000--realizing-a-depth-derivation__workbook.html#lem:baseline">Lemma 29.3.1</a>; <a href="20261219T010000--sharing-a-difference__workbook.html">Chapter 34</a>; <a href="20261219T030000--a-digit-read-after-a-carry__workbook.html">Chapter 36</a>; <a href="20261219T060000--splitting-an-integer-by-direction__workbook.html">Chapter 39</a>: <a href="20261219T060000--splitting-an-integer-by-direction__workbook.html#pr:back-fan">Problem 39.5.1</a> <details><summary>and 2 more</summary><div><a href="20261220T060000--reading-a-finite-value__workbook.html">Chapter 60</a>; <a href="20261220T080000--combining-reads-of-zero-increment__workbook.html">Chapter 62</a></div></details></div><!-- used-in:end -->
+</div>
+<div class="leanremark">
+<p><em>In the Lean formalization 1</em>. In <span class="citation" data-cites="OL">[<a href="#ref-OL">OL</a>]</span>, <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Read/Baseline.lean#L205"><code>freshCost_eq_value</code></a> first computes the normalized increment for <span class="math inline">\(T_{\{O\}}\)</span> as <span class="math inline">\((\log\lvert M\rvert)\int\min_i h_{R_i}\,d\mu\)</span>. Subtracting it from <span class="math inline">\((\log\lvert M\rvert)\sum_i W(R_i)\)</span> gives <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Read/CostBounds.lean#L34"><code>baseline_formula</code></a>, used via <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Read/CostBounds.lean#L41"><code>enlarge</code></a> in the comparison of reads <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Read/CostBounds.lean#L64"><code>compare_masks</code></a>.</p>
+</div>
+<h1 id="sec:back">§61.6. Looking back <a class="stable-tag" href="tag/E3V5.html" title="Stable tag: cite as Tag E3V5">Tag E3V5</a></h1>
+<p>Recall the zero-sum tensor (Definition <a href="#def:zero-sum" data-reference-type="ref" data-reference="def:zero-sum">61.1.1</a>) and the baseline formula (Theorem <a href="#thm:baseline" data-reference-type="ref" data-reference="thm:baseline">61.5.1</a>). Attempt these problems without consulting the chapter.</p>
+<div id="pr:back-zero-sum" class="problem" data-tex-kind="problem" data-tex-number="61.6.1" data-progress-ids="[&quot;E3V6&quot;,&quot;20261220T070000--the-zero-sum-tensor__workbook.tex#pr:back-zero-sum&quot;]" data-progress-review=""><a class="stable-tag" href="tag/E3V6.html" title="Stable tag: cite as Tag E3V6">Tag E3V6</a>
+<p><strong>Problem 61.6.1</strong>. <em>Reconstruct.</em> Outline both inequalities in the baseline formula using the copy bound (Lemma <a href="#lem:copy" data-reference-type="ref" data-reference="lem:copy">61.2.1</a>), addition of placements (Lemma <a href="#lem:placement" data-reference-type="ref" data-reference="lem:placement">61.2.2</a>) and comparison under entrywise enlargement (Lemma <a href="#lem:enlarge" data-reference-type="ref" data-reference="lem:enlarge">61.5.1</a>). You may look up Definition <a href="#def:read" data-reference-type="ref" data-reference="def:read">61.5.1</a>.</p>
+</div>
+<div id="pr:back-common-sum" class="problem" data-tex-kind="problem" data-tex-number="61.6.2" data-progress-ids="[&quot;E3V7&quot;,&quot;20261220T070000--the-zero-sum-tensor__workbook.tex#pr:back-common-sum&quot;]" data-progress-review=""><a class="stable-tag" href="tag/E3V7.html" title="Stable tag: cite as Tag E3V7">Tag E3V7</a>
+<p><strong>Problem 61.6.2</strong>. <em>Why this way?</em> Which direction of the estimate for <span class="math inline">\(B(R+Z)-B(R)\)</span> allows us to remove <span class="math inline">\(Z\)</span> in the lower bound? Would the reverse inequality suffice?</p>
+</div>
+<h1 class="unnumbered" id="hints" data-workbook-navigation>Hints</h1>
+<h2 class="unnumbered" id="sectarget">§<a href="#sec:target" data-reference-type="ref" data-reference="sec:target">61.1</a></h2>
+<dl>
+<dt><a href="#pr:equal" data-reference-type="ref" data-reference="pr:equal">61.1.1</a></dt>
+<dd>
+<p>Maps on the basis vectors that occur in the sum.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secadd">§<a href="#sec:add" data-reference-type="ref" data-reference="sec:add">61.2</a></h2>
+<dl>
+<dt><a href="#pr:sums" data-reference-type="ref" data-reference="pr:sums">61.2.1</a></dt>
+<dd>
+<p>Products of convex coefficients.</p>
+</dd>
+<dt><a href="#pr:add-b" data-reference-type="ref" data-reference="pr:add-b">61.2.3</a></dt>
+<dd>
+<p>The copy bound and the two projections.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secmin">§<a href="#sec:min" data-reference-type="ref" data-reference="sec:min">61.3</a></h2>
+<dl>
+<dt><a href="#pr:difference" data-reference-type="ref" data-reference="pr:difference">61.3.1</a></dt>
+<dd>
+<p>The identities <span class="math inline">\(\min(a,b)=a+b-\max(a,b)\)</span> and <span class="math inline">\(\max(a-b,c-d)=\max(a+d,c+b)-b-d\)</span>.</p>
+</dd>
+<dt><a href="#pr:common" data-reference-type="ref" data-reference="pr:common">61.3.2</a></dt>
+<dd>
+<p>Additivity of support functions.</p>
+</dd>
+<dt><a href="#pr:intersection" data-reference-type="ref" data-reference="pr:intersection">61.3.3</a></dt>
+<dd>
+<p>The one-sided derivative of squared distance.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="seclower">§<a href="#sec:lower" data-reference-type="ref" data-reference="sec:lower">61.4</a></h2>
+<dl>
+<dt><a href="#pr:step" data-reference-type="ref" data-reference="pr:step">61.4.2</a></dt>
+<dd>
+<p>The copy bound and the sum of the maximum and minimum.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secupper">§<a href="#sec:upper" data-reference-type="ref" data-reference="sec:upper">61.5</a></h2>
+<dl>
+<dt><a href="#pr:independent" data-reference-type="ref" data-reference="pr:independent">61.5.2</a></dt>
+<dd>
+<p>The copy bound before and after removing <span class="math inline">\(x\)</span>.</p>
+</dd>
+<dt><a href="#pr:subtract" data-reference-type="ref" data-reference="pr:subtract">61.5.3</a></dt>
+<dd>
+<p>Distributivity of maximum over minimum.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secback">§<a href="#sec:back" data-reference-type="ref" data-reference="sec:back">61.6</a></h2>
+<dl>
+<dt><a href="#pr:back-zero-sum" data-reference-type="ref" data-reference="pr:back-zero-sum">61.6.1</a></dt>
+<dd>
+<p>Make the minima convex and work backward from equal entries. Then separate the last share and enlarge the others.</p>
+</dd>
+<dt><a href="#pr:back-common-sum" data-reference-type="ref" data-reference="pr:back-common-sum">61.6.2</a></dt>
+<dd>
+<p>Compare the two increases, then trace the sign of the difference back to the original list.</p>
+</dd>
+</dl>
+<h1 class="unnumbered" id="references" data-workbook-navigation>References</h1>
+<div class="thebibliography">
+<div class="bib-entry" id="ref-ERH">
+<p><span class="bib-label">[ERH]</span> OpenAI, <em>The extended Riemann hypothesis for Dedekind zeta functions</em>, preprint, 11 December 2026, <a href="https://github.com/openai/math" class="uri">https://github.com/openai/math</a>, commit <code>0a7d702</code>.</p>
+</div>
+<div class="bib-entry" id="ref-OL">
+<p><span class="bib-label">[OL]</span> OpenAI, Lean formalization accompanying [ERH], <a href="https://github.com/openai/math/tree/0a7d702/lean" class="uri">https://github.com/openai/math/tree/0a7d702/lean</a>.</p>
+</div>
+</div>
+<script>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+document.querySelectorAll(".proof > p:first-child > .toggle-proof").forEach(function(caption) {
+  function flip(e) {
+    if (e.target.closest("a")) return;  // a link in the caption is only a link
+    if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault();
+    const folded = caption.closest(".proof").classList.toggle("folded");
+    caption.setAttribute("aria-expanded", String(!folded));
+  }
+  caption.addEventListener("click", flip);
+  caption.addEventListener("keydown", flip);
+});
+</script>
+<script>
+const toggleAll = document.querySelector("#toggle-all-proofs");
+if (toggleAll) toggleAll.addEventListener("click", function(e) {
+  e.preventDefault();
+  const captions = document.querySelectorAll(".proof > p:first-child > .toggle-proof");
+  const fold = [...captions].some(function(c) { return !c.closest(".proof").classList.contains("folded"); });
+  captions.forEach(function(c) {
+    c.closest(".proof").classList.toggle("folded", fold);
+    c.setAttribute("aria-expanded", String(!fold));
+  });
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,558 @@
+\newcommand{\leansrc}[3]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1\#L#2}{#3}}
+\newcommand{\leanfile}[2]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}}
+\title{Routing whole intervals of pins}
+
+\paragraph{Prerequisites.}
+Trivalent programs and Boolean circuits (Chapter~\ref{b01-chap}),
+word operations (Chapter~\ref{b02-chap}), replicated graphs
+(Chapter~\ref{b03-chap}) and the controller and accelerated sum
+(Definitions~\ref{b05-def:controller} and~\ref{b05-def:sums}).
+Write \(\lg:=\log_2\) and
+\(\operatorname{polylog}h:=(1+\lg h)^{O(1)}\).
+Let \(h\) grow through powers of two.  Bounds may depend on the
+fixed positive integers \(\gamma_H,\gamma_P\) and fixed negative
+power of two \(\sigma\) of Chapter~\ref{b05-chap}.
+
+For each retained selector \(\mathfrak{d}\) the controller
+\(\mathfrak{u}\) assigns successive intervals of rails and of single
+bits from \eqref{b05-eq:copies} to elementary factors
+(Definition~\ref{b03-def:factor}) and supplies an exponent
+\(j_{\mathfrak{d}}\).
+The accelerated sum \(\widehat{M}(\mathfrak{u})\) adds the corresponding
+accelerated contractions over retained selectors and their shared
+strings with weight \(2^{j_{\mathfrak{d}}}\).
+To compress this sum we need one graph for rails and one for
+single bits, each serving every assignment that meets the quotas
+below (Lemma~\ref{b07-lem:routers}).  For routing, the controller
+specifies only destinations.
+The routing algorithm returns the order of arrival, which the
+controller uses to tell each factor where to find its inputs
+(Lemma~\ref{b09-lem:order}).
+
+\section{What the graph must deliver}\label{sec:target}
+
+To connect to \(R_T\) factors we group pins by position within a
+factor.  By \eqref{b03-eq:counts} and \eqref{b05-eq:shared}
+each factor takes \(P_1=P_0/128\) rails and
+\(P_{\mathrm{w}}=16\Lambda/R_T\) single bits, where
+\(\Lambda=\sigma R_TP_0\),
+\(R_T=2^{(\lg h)^4}\) and \(P_0=2^h/h^{\gamma_P}\).
+Treat the two assignments separately.  A \emph{position} is a rail
+(row pin at \(-1\), column pin at \(1\), Definition~\ref{b01-def:rail})
+or a single pin.
+Write \(P_{\mathrm{pos}}\) for \(P_1\) or \(P_{\mathrm{w}}\),
+respectively, and \(n_{\mathrm{pos}}:=R_TP_{\mathrm{pos}}\).
+
+A pin bundle lists the copies of one base pin in lane order
+(Definition~\ref{b03-def:bundle}).  Throughout, a \emph{bundle of
+  positions} is one pin bundle for singles or an ordered pair of pin
+bundles for rails, paired lane by lane with the row first.  Recall that
+\[
+  R_H=h^{\gamma_H},\qquad U_0=2^{\lfloor .05\lg h\rfloor},
+  \qquad Q=R_H/U_0 .
+\]
+By comparison of exponents, for large \(h\) all counts are powers
+of two with \(U_0\mid R_H\), \(R_H\mid R_T\) and \(R_H\mid P_{\mathrm{pos}}\).
+For this family we construct a graph of size at most
+\(n_{\mathrm{pos}}\operatorname{polylog}h\) whose settings take at
+most \((n_{\mathrm{pos}}/Q)\operatorname{polylog}h\) bits
+\cite[\S15.2]{Tensor}.  In examples we allow \(R_T,R_H,P_{\mathrm{pos}},U_0\)
+to be any powers of two with these divisibilities and \(Q=R_H/U_0\).
+
+\begin{definition}\label{def:router}
+  At input and output take \(n_{\mathrm{pos}}/R_H\) ordered bundles
+  of positions.  Divide each input bundle into \(U_0\) consecutive
+  intervals of \(Q\) positions.
+  Index the intervals from zero in bundle order and then by starting
+  lane.  The index stays with the interval as its number \(n\)
+  within a bundle changes, \(0\le n<U_0\).
+  An \emph{allocation} as in Definition~\ref{b05-def:controller} assigns each
+  interval to one factor, with \(P_{\mathrm{pos}}/Q\) intervals
+  for each factor.  At output divide the factors into consecutive
+  groups of \(R_H\).  For each group and each position within a
+  factor, one output bundle lists that position in factor order.
+
+  A \emph{router} consists of a replicated trivalent program
+  with these data pins and an ordered list of extra input pin
+  bundles, an advice string (Definition~\ref{b03-def:advice}) and
+  a deterministic algorithm.  A \emph{control interval} is one of
+  the \(U_0\) successive intervals of \(Q\) pins in an extra bundle.
+  Designate its first pin and set the others to zero.
+  The \emph{controls} are the bits at the designated pins,
+  in bundle and then interval order.
+  We require the following conditions.
+  \begin{enumerate}
+  \item[(i)] For every allocation at the given size, the algorithm
+    uses only the allocation and the same advice.  It outputs one
+    bit per designated pin in the prescribed order and an ordered
+    list of input interval indices at each factor.  Each index
+    occurs once, at its assigned factor.
+  \item[(ii)] For these controls and any data input, exactly one choice
+    of output and internal bits gives nonzero product, equal to one.
+    Each factor receives its list in order, preserving order within
+    intervals and within pairs.
+  \end{enumerate}
+\end{definition}
+
+\begin{example}\label{eg:dest}
+  Take \(R_T=R_H=P_{\mathrm{pos}}=4\), \(U_0=Q=2\).
+  Both input and output use four pin bundles for singles or eight
+  for rails.  Here is an allocation and one possible order of delivery.
+  \[
+    \begin{array}{c|c|c}
+      \text{bundle}&\text{intervals}&\text{destinations}\\ \hline
+      0&0,1&1,0\\
+      1&2,3&3,1\\
+      2&4,5&2,3\\
+      3&6,7&0,2
+    \end{array}
+    \qquad
+    \begin{array}{c|c}
+      \text{factor}&\text{intervals in order}\\ \hline
+      0&1,6\\
+      1&0,3\\
+      2&4,7\\
+      3&2,5
+    \end{array}
+  \]
+  For singles, if intervals \(1,6\) carry \(10,11\), factor zero receives
+  \(1011\).  These four bits occupy lane zero of four different
+  output bundles.
+\end{example}
+
+Number factors from zero in \(\lg R_T\) bits, high bit first.
+Each split by a destination digit permutes intervals within
+bundles and then moves them between bundles.  We first build
+the graph for the second move.
+
+\section{Connecting two subsets}\label{sec:subsets}
+
+For a split of \(N_{\mathrm{b}}\) bundles we make one copy for
+each value of the next digit and select in it the intervals
+whose destinations have that digit.  In one copy, at one interval
+number, take ordered lists of intermediate inputs and outputs,
+one of each per bundle, indexed from zero.  For even \(N_{\mathrm{b}}\),
+can a graph with \(O(N_{\mathrm{b}})\) vertices and edges join
+any selected half of the inputs to the first half of the outputs
+if we can choose the bijection?
+
+\begin{definition}\label{def:super}
+  For a positive integer \(N_{\mathrm{b}}\), a
+  \emph{superconcentrator} on \(N_{\mathrm{b}}\) inputs and
+  \(N_{\mathrm{b}}\) outputs is a finite directed acyclic graph with
+  these distinct sources and sinks such that any equal numbers of
+  selected inputs and outputs can be joined in some bijection by
+  directed paths with no vertex in common.
+\end{definition}
+
+\begin{example}\label{eg:super}
+  For \(N_{\mathrm{b}}=3\) join each input to every output except
+  the one of the same number.  Add a vertex reached from all inputs
+  and leading to all outputs.  One pair can use this vertex.
+  For two pairs, the selected sets either coincide, allowing a swap,
+  or, after renumbering, are \(\{0,1\},\{1,2\}\), allowing
+  \(0\mapsto1,\ 1\mapsto2\).  For three use a cyclic shift.
+\end{example}
+
+Let \(N_{\mathrm{b}}\ge2\) be a power of two.  Count deterministic
+steps as in Definitions~\ref{b02-def:machine} and~\ref{b02-def:step}.
+Use words of \(O(\lg(2N_{\mathrm{b}}))\) bits, with the constant
+large enough for all addresses and at least \(12\) bits per word.
+
+\begin{problem}\label{pr:hit}
+  Take \(96\) independent uniformly random bijections from inputs
+  to outputs and draw their edges.  Show that the probability that
+  some input set and output set of size \(\lceil N_{\mathrm{b}}/8\rceil\)
+  have no edge between them is at most
+  \[
+    4^{N_{\mathrm{b}}}(7/8)^{96N_{\mathrm{b}}/8}<1 .
+  \]
+  Deduce the existence of a graph of degree at most \(96\) meeting
+  every such pair.
+\end{problem}
+% End problem: E4TW
+
+\begin{problem}\label{pr:greedy}
+  Given two equally large selections, scan the edges of such a graph
+  in a prescribed order, taking an edge whenever both ends are
+  selected and still unmatched.  Prove that the numbers left on
+  the two sides are equal and strictly less than \(N_{\mathrm{b}}/8\).
+\end{problem}
+% End problem: E4TX
+
+For the remaining selections take \(C_0=2\), \(n_0=N_{\mathrm{b}}\)
+and \(k_0=N_{\mathrm{b}}/2\) in Theorem~\ref{b27-thm:matching}
+of Part~XIV (Chapter~\ref{b27-chap}), the matching result of
+\cite[Lemma~10.2]{Tensor} with word length from
+\cite[Lemma~10.2]{Euclidean}.\par\nobreak
+\begin{lemma}\label{lem:sparse}
+  For each even \(N_{\mathrm{b}}\ge2\) there is a bipartite graph
+  on \(N_{\mathrm{b}}\) inputs and \(N_{\mathrm{b}}/2\) outputs,
+  of absolutely bounded degree on both sides.  Given its neighbor
+  lists as advice and one selection bit per input, a deterministic
+  algorithm sends any selection of at most
+  \(\lfloor N_{\mathrm{b}}/4\rfloor\) inputs to distinct
+  output neighbors in \(O(N_{\mathrm{b}})\) operations on words
+  of \(O(\lg(2N_{\mathrm{b}}))\) bits.
+\end{lemma}
+
+\begin{problem}\label{pr:recurse}
+  Keep the direct edges of Problem~\ref{pr:hit}.  On fresh vertices
+  add a superconcentrator on half as many inputs.  Direct the edges
+  of Lemma~\ref{lem:sparse} from the original inputs to its inputs
+  and those of a second copy in reverse from its outputs to the
+  original outputs.
+  Start at one with a single edge.
+  \begin{enumerate}
+  \item[(i)] Prove that this gives a superconcentrator of bounded
+    degree with \(O(N_{\mathrm{b}})\) vertices and edges.
+  \item[(ii)] For any equally large selections of inputs and outputs,
+    show that the neighbor lists at each level suffice as advice
+    to mark disjoint paths joining them deterministically in
+    \(O(N_{\mathrm{b}})\) operations, marking all other edges unused.
+  \end{enumerate}
+\end{problem}
+% End problem: E4TZ
+
+\section{One destination bit}\label{sec:split}
+
+Group the factors by the digits already treated, starting with
+one group.  To apply Problem~\ref{pr:recurse} in each copy of a
+group's bundles, how can we permute intervals within bundles so
+that exactly half the bundles have a selection at each number?
+
+Use the input indices as interval labels.  Suppose the intervals
+for a group of at least two factors fill \(N_{\mathrm{b}}\) bundles.
+Thus \(N_{\mathrm{b}}\) is the group size times
+\(P_{\mathrm{pos}}/R_H\), hence a power of two.
+
+\begin{problem}\label{pr:ranks}
+  Construct a permutation in each bundle of one copy.
+  Rank the selected intervals from zero, in bundle
+  order and then in order within a bundle.  Move each within its
+  bundle to the interval number given by its rank modulo \(U_0\).
+  \begin{enumerate}
+  \item[(i)] Prove that there are no collisions and that the
+    remaining places are filled uniquely if the unselected
+    intervals keep their original order.
+  \item[(ii)] Prove that each interval number now has
+    \(N_{\mathrm{b}}/2\) selections.  For the first digit zero in
+    Example~\ref{eg:dest}, check that the selected interval labels
+    at numbers zero and one are \(0,3\) and \(1,6\), respectively.
+  \end{enumerate}
+\end{problem}
+% End problem: E4U3
+
+For the move within a bundle, a \emph{switch} on two intervals
+keeps them in place for control zero and exchanges them for
+control one.  A \emph{layer} is a collection of switches on
+disjoint pairs, applied simultaneously.
+
+\begin{example}\label{eg:switch}
+  In a list \(10,00,11,01\) of four intervals of length two,
+  pair by the high address bit.  Controls \(1,0\) on the pairs
+  \((0,2),(1,3)\) give \(11,00,10,01\).
+\end{example}
+
+Apply the binary Bene\v{s} construction of Lemma~\ref{b11-lem:benes}
+in Chapter~\ref{b11-chap} with \(n=U_0\)
+\cite[\S14, proof of Theorem~9.1]{Tensor}.  It starts with one
+layer on two addresses and adds two layers at each doubling.\par\nobreak
+\begin{lemma}\label{lem:benes}
+  For a power of two \(U_0\ge2\) there is a sequence of
+  \(2\lg U_0-1\) layers on \(U_0\) intervals.  Each layer pairs
+  addresses differing just at one prescribed digit.  One
+  Boolean circuit of size \(U_0^{O(1)}\) takes the binary
+  destinations of any permutation in input address order and
+  outputs one setting bit per switch realizing the permutation,
+  in layer order and then by increasing smaller address of the pair.
+\end{lemma}
+
+For \(U_0=1\) use no layers.  At \(U_0=2\) we can see the
+required controls directly.
+\begin{problem}\label{pr:settings}
+  Recover the delivery lists in Example~\ref{eg:dest}.
+  Show that the first split of Problem~\ref{pr:ranks} forces the
+  switch settings \(0101\) for digit zero and \(0010\) for digit
+  one in bundle order.  At each interval number select the first
+  two outputs.  Why does scanning direct edges by input and then
+  output in Problem~\ref{pr:greedy} deliver selections in bundle order?
+  Check that the copies give \((0,1),(3,6)\) and \((2,4),(5,7)\),
+  respectively.
+  Repeat for the second digit with one output per copy.
+\end{problem}
+% End problem: E4U5
+
+\begin{problem}\label{pr:split}
+  Construct the two lists of bundles for the next digit.
+  Use the same graph of Problem~\ref{pr:recurse} across the bundles
+  in both copies at every interval number.  Run its deterministic
+  marking algorithm afresh for each copy and number to connect the
+  selections to the first \(N_{\mathrm{b}}/2\) outputs.  Discard
+  the last half of the outputs.  Prove that each copy now gives
+  full bundles for its half of the factors, with each selected
+  interval delivered once.
+  Starting with all factors, iterate through \(\lg R_T\) digits,
+  using Lemma~\ref{lem:benes} within each bundle.
+  Follow just the labels with their destinations.  Prove that
+  for this algorithm the allocation and advice determine all
+  delivery lists uniquely.
+\end{problem}
+% End problem: E4U6
+
+\section{From paths to pins}\label{sec:replication}
+
+To keep the list of settings short, we specify one bit per interval
+for each switch or controlled edge.  How can all \(Q\) positions
+use this bit when the only permitted lane changes
+are translations \(\iota\mapsto\iota\oplus c_e\) by bitwise
+exclusive or (Definition~\ref{b03-def:lanes})?
+In the lane address the high \(\lg U_0\) bits give the interval
+number and the low \(\lg Q\) give the position within it from zero.
+
+Recall the tables of Problems~\ref{b01-pr:tables} and~\ref{b01-pr:copies}.
+For bits \(u,u',u''\) and a Boolean function \(f\) of two bits they are
+\[
+  \underbrace{\mathbf{1}_{u''=f(u,u')}}_{\text{gate}},\qquad
+  \underbrace{\mathbf{1}_{u=u'=u''}}_{\text{two copies of }u},\qquad
+  \underbrace{u\mapsto 1}_{\text{discard}} .
+\]
+For fewer arguments omit the unused inputs.  Each table forces
+its results.  A discard has no output and imposes no condition
+on its argument.
+
+\begin{problem}\label{pr:broadcast}
+  Build a circuit copying the first bit of each control interval
+  to all its positions (Definition~\ref{def:router}).
+  For each of the low
+  \(\lg Q\) address bits, lowest first, replace the bit at
+  every lane by its Boolean OR with the bit at the lane obtained
+  by toggling that address bit.  Update all lanes simultaneously.
+  Show that the input forces every intermediate bit and that
+  after \(\lg Q\) steps each interval has the prescribed value
+  throughout.  For \(Q=4\) check \(1000\to1100\to1111\).
+\end{problem}
+% End problem: E4U8
+
+\begin{problem}\label{pr:within}
+  Realize one layer of Lemma~\ref{lem:benes} by gates whose
+  inputs force all internal and output bits.  Prescribe the same switch
+  setting at both paired intervals and broadcast it as in
+  Problem~\ref{pr:broadcast}.  Show that each lane can select between
+  its own bit and one translated bit with bounded trivalent size,
+  preserving the position within the interval.  For data
+  \(u,u'\) and control \(a_{\mathrm{sw}}\), realize
+  \((1-a_{\mathrm{sw}})u+a_{\mathrm{sw}}u'\)
+  by gates of at most two arguments.
+\end{problem}
+% End problem: E4U9
+
+\begin{problem}\label{pr:across}
+  Build a circuit carrying data along the marked paths.
+  In the graph across bundles, take one base edge per directed
+  edge before adding gates.  Use displacement zero and prescribe
+  one control per edge per interval number, set to one on the
+  marked paths and zero elsewhere.
+  At each vertex with outgoing edges make one copy of its bit
+  per such edge.  AND each copy with that edge's broadcast control.
+  At each nonsource take the Boolean OR of the incoming bits.
+  Prove that the required outputs receive the selected data
+  and that even unused edges have uniquely determined bits.
+  Show that the number of base vertices after adding gates and
+  copies is \(O(N_{\mathrm{b}})\), excluding the operations of
+  Problem~\ref{pr:broadcast}.
+\end{problem}
+% End problem: E4UA
+
+At this point each factor has its own list of bundles.  To connect
+to the pins of the factors, we need one bundle for each position
+within a factor (Definition~\ref{def:router}).  Take \(R_H\)
+consecutive factors in a group and the same bundle number at each.
+The data form a square with row \(\iota_{\mathrm{row}}\) the
+factor number within the group and column \(\iota\) the lane.
+We must exchange these addresses.
+
+\begin{problem}\label{pr:transpose}
+  Construct a transpose in which the two addresses alone
+  determine the source of each entry.  Exchange corresponding
+  address bits one at a time.  When the two
+  bits differ, take the entry in the row and lane with both bits
+  toggled.  Otherwise keep the entry.
+  For singles use a copy table and a two-input selection table
+  in each row.  Show that two base edges from each copy table
+  suffice, one to the selection table in its row with displacement
+  zero and one to the partner row with the chosen lane bit toggled.
+  Between successive steps join each selection table to the next
+  copy table in its row by one edge of displacement zero.
+  Use the row bit in the vertex record and the lane bit to select
+  locally (Definition~\ref{b03-def:lanes}).
+  Show that no input controls are needed and that \(\lg R_H\) steps
+  give the transpose, with no exchanges for \(R_H=1\).  For rails
+  apply the same exchanges separately to the two ends.
+  For \(R_H=4\) follow the entry at \((1,2)\) through
+  \((0,3)\) to \((2,1)\), low bit first.
+\end{problem}
+% End problem: E4UB
+
+\section{Size and planning time}\label{sec:cost}
+
+The graph must fit in the computation to be compressed, and its
+description in the advice for the controller.  For the prescribed
+parameters and large \(h\), how large is the graph over all lanes,
+how many bits describe it and supply the advice, and how many
+word steps suffice to plan the routing?
+
+\begin{problem}\label{pr:size}
+  Show that one split, summed over all groups with the same
+  number of destination bits already treated, uses size
+  \[
+    O\bigl(n_{\mathrm{pos}}(1+\lg U_0)(1+\lg Q)\bigr)
+  \]
+  and \(O((n_{\mathrm{pos}}/Q)(1+\lg U_0))\) controls, counting
+  every designated pin even when its bit is zero.  Include the cost
+  of making two copies and discarding unused results.  Show that after all
+  splits and transposes the size per position and the number of
+  controls per input interval are both \(\operatorname{polylog}h\)
+  on average.
+  Verify Definition~\ref{def:router} for both kinds of positions
+  by using the same settings for the two ends of each rail.
+\end{problem}
+% End problem: E4UD
+
+Recall \eqref{b03-eq:records} and Definition~\ref{b03-def:basic}.
+One record of \(O(h)\) bits per base vertex lists its incidences
+in order, giving for each the pin number or the opposite vertex
+and place, edge orientation and displacement.  One deterministic
+algorithm for the family must compute the local table from the size
+parameters, record and lane in basic time, with the exponent
+independent of the lane, pin, precision and capacity parameters.
+
+\begin{problem}\label{pr:plan}
+  Prove that the base records meet these requirements.
+  Include the circuit of Lemma~\ref{lem:benes} and its prescribed
+  layer digits once in the advice when \(U_0>1\).  Give one
+  deterministic algorithm on \(128h\)-bit words that takes the size
+  parameters, advice and allocation and writes the base records,
+  controls and arrival lists.  Show that the number of steps and
+  the length in bits of the advice and base description are each bounded by
+  \[
+    (n_{\mathrm{pos}}/R_H)h^{O(1)}
+    \qquad\text{with a basic exponent}.
+  \]
+  Account for the interval labels and for the final transpose
+  without listing the individual positions in each interval.
+\end{problem}
+% End problem: E4UE
+
+Problems~\ref{pr:hit}--\ref{pr:plan} give the construction of
+\cite[\S15.2]{Tensor}.
+\begin{theorem}\label{thm:router}
+  With the parameters of Section~\ref{sec:target}, for all
+  sufficiently large \(h\) and each \(P_{\mathrm{pos}}\) in
+  \(\{P_1,P_{\mathrm{w}}\}\), one can prescribe the graph and advice
+  of a router as in Definition~\ref{def:router} before the allocation.
+  The base records satisfy \eqref{b03-eq:records}.  Both ends of
+  the rails undergo the same permutation.  The size over all lanes
+  and the number of controls are at most
+  \[
+    n_{\mathrm{pos}}\operatorname{polylog}h,\qquad
+    (n_{\mathrm{pos}}/Q)\operatorname{polylog}h,
+  \]
+  respectively.  The base description and advice take
+  \((n_{\mathrm{pos}}/R_H)h^{O(1)}\) bits.  Given the size parameters,
+  advice and any allocation, one deterministic algorithm for the
+  family writes the base records, controls and arrival lists in
+  \((n_{\mathrm{pos}}/R_H)h^{O(1)}\) steps on \(128h\)-bit words.
+  Both exponents are basic.
+\end{theorem}
+
+\begin{leanremark}
+  In \cite{OL},
+  \leansrc{OAI/NumberTheory/Transcendence/Tensor/Diagonal/HostSimulate.lean}{452}{\nolinkurl{Host.assemblyStep}}
+  proves
+  \leansrc{OAI/NumberTheory/Transcendence/Tensor/Diagonal/Host.lean}{66}{\nolinkurl{HostDiagonal}}.
+  For each scale the proof chooses one verifier \(F\) satisfying
+  the speed bound
+  \leansrc{OAI/NumberTheory/Transcendence/Tensor/Diagonal/Host.lean}{59}{\nolinkurl{Host.Fast}}.
+  For every sum \(S\) satisfying the size and speed bounds
+  \leansrc{OAI/NumberTheory/Transcendence/Tensor/Diagonal/Soup.lean}{139}{\nolinkurl{SmallB}}
+  and
+  \leansrc{OAI/NumberTheory/Transcendence/Tensor/Diagonal/SoupFast.lean}{101}{\nolinkurl{FastB}},
+  there is an input \(x\) on which the value of \(F\) exceeds
+  that of \(S\) by one.  Only the order of choices is analogous
+  here, with the graph chosen before the allocation.
+  The scalar statement gives no interval routing bound.
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall the superconcentrator (Definition~\ref{def:super}) and the
+router (Theorem~\ref{thm:router}).
+Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-destinations}
+  \emph{Reconstruct.}  Given the linear construction for connecting
+  subsets (Problem~\ref{pr:recurse}) and the layers for permuting
+  intervals (Lemma~\ref{lem:benes}), outline the proof of
+  Theorem~\ref{thm:router}.  Where do we use the router's freedom
+  to choose the arrival order, and why is the planning time at most
+  the number of input bundles times a basic bound?
+\end{problem}
+% End problem: E4UH
+
+\begin{problem}\label{pr:back-local-ranks}
+  \emph{Vary it.}  For the destination pairs \((1,0)\), \((3,1)\),
+  \((2,3)\), \((0,2)\) of Example~\ref{eg:dest}, rank selections
+  from zero in each bundle.  For leading digit zero check that
+  interval numbers \(0,1\) now have \(3,1\) selections.  Why can
+  the graph across bundles no longer complete the split?
+\end{problem}
+% End problem: E4UJ
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:subsets}}
+\begin{description}
+\item[\ref{pr:hit}] Sampling without replacement and the union bound.
+\item[\ref{pr:greedy}] Consider the two final unmatched sets.
+\item[\ref{pr:recurse}] Disjoint endpoints and a geometric series.
+\end{description}
+
+\subsection*{\S\ref{sec:split}}
+\begin{description}
+\item[\ref{pr:ranks}] Consecutive integers locally and globally.
+\item[\ref{pr:settings}] Compare the old and new interval numbers.
+\item[\ref{pr:split}] Count full bundles per destination prefix.
+\end{description}
+
+\subsection*{\S\ref{sec:replication}}
+\begin{description}
+\item[\ref{pr:broadcast}] Induct on the number of low bits treated.
+\item[\ref{pr:within}] Toggle a high bit of the lane address.
+\item[\ref{pr:across}] Evaluate in the direction of the edges.
+\item[\ref{pr:transpose}] Compare a digit of the base index with
+  a digit of the lane.
+\end{description}
+
+\subsection*{\S\ref{sec:cost}}
+\begin{description}
+\item[\ref{pr:size}] Count layers within bundles and edges between them.
+\item[\ref{pr:plan}] Count records before replication and labels
+  before copying bits.
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-destinations}] Compare residues in one bundle and
+  in the full list, then compare the number of interval records
+  with the number of lanes.
+\item[\ref{pr:back-local-ranks}] Count nonempty selections by bundle,
+  then inspect which moves preserve the interval number.
+\end{description}
+
+\begin{thebibliography}{99}
+\bibitem[ERH]{ERH} OpenAI, \emph{The extended Riemann hypothesis for Dedekind zeta functions}, preprint, 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[Euclidean]{Euclidean} OpenAI, \emph{Euclidean geometry in the asymptotic spectrum of tensors}, preprint, 24~November 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[OL]{OL} OpenAI, Lean formalization accompanying [ERH], \url{https://github.com/openai/math/tree/0a7d702/lean}.
+\bibitem[Tensor]{Tensor} OpenAI, \emph{Arithmetic tensor geometry}, preprint, 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\end{thebibliography}

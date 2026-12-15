@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net 'sha256-3skhaJz2nqgbShWRwsWS+ltl9pDpI350gpNfjknxuuI=' 'sha256-gQ3dwY3Sva6mUAsb8wGs8YnWmjfZRFnhJGWbdB3dg+M=' 'sha256-kP9DDJY0YzN2VDZMxY/2eXFMzPAiy/STzAKQZ7MwIgI=' 'sha256-x8Bsti4lT7jwCB8Cc87Ik8XzkAGZyLExlWAd1IMluPI='; connect-src 'self' https://api.anthropic.com https://api.openai.com; style-src 'self' 'unsafe-inline'; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src https://giscus.app">
+<meta name="color-scheme" content="light dark">
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Vectors controlled from below a line</title>
+  <link rel="stylesheet" href="tex.css">
+<style>
+      .my-links-container {
+        position: absolute;
+        top: 0;
+        right: 0;
+        padding-right: 20px;
+        padding-top: 10px;
+      }
+      .my-link {
+        margin-left: 10px;
+      }
+      .my-links-container-2 { /* new CSS class for the second row */
+        position: absolute;
+        top: 40px; /* adjust this value based on the height of your links */
+        right: 0;
+        padding-right: 20px;
+      }
+      .my-link-2 {
+        margin-left: 10px;
+      }
+
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <script>window.MathJax = {tex: {macros: {"leansrc":["\\href{https://github.com/openai/math/blob/0a7d702/lean/#1\\#L#2}{#3}",3],"leanfile":["\\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}",2],"R":"\\mathbb{R}","F":"\\mathbb{F}","GHZ":"\\mathrm{GHZ}","CAT":"\\operatorname{CAT}"}}};</script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml-full.js" integrity="sha384-NR8saakDju74wZ6sprPPhEoWbaP3iVtXVJH12mRSiaIgxMdi33mOQj8bnF2WxzY3" crossorigin="anonymous"></script>
+<meta name="tex-site:source" content="20261219T140000--vectors-controlled-from-below-a-line__workbook.tex">
+<style>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+.proof .toggle-proof { cursor: pointer; }
+.proof.folded > :not(:first-child),
+.proof.folded > p:first-child > .proof-rest { display: none; }
+.proof.folded .toggle-proof::after { content: " (...)"; }
+</style>
+<script src="leanremark.js" defer></script>
+<meta name="workbook-chapter" content="47">
+<meta name="tex-site:chapter" content="47">
+<script type="application/json" id="tex-site-config">{"site":{"id":"erh-workbook","title":"ERH via exercises"},"modules":{"chapters":{"book":{"output":"erh-via-exercises.pdf","frontLinks":[],"siteUrl":"https://ultronozm.github.io/erh-workbook/","linkPrefix":" · "}},"comments":{"transport":"iframe","repo":"ultronozm/erh-workbook","repoId":"R_kgDOWSNxAA","category":"Announcements","categoryId":"DIC_kwDOWSNxAM4DNeLF","mapping":"pathname","strict":"0","reactionsEnabled":"1","emitMetadata":"0","inputPosition":"bottom","theme":"preferred_color_scheme","lang":"en"},"exercises":{"documents":["*__workbook.tex"],"environments":["problem"],"readingCards":{"exclude":["*--overview__workbook.tex"]},"hints":{"exclude":["*--overview__workbook.tex"]},"feedback":{"providers":["anthropic","openai"],"preamble":"ERH via exercises teaches OpenAI's proof of the extended Riemann hypothesis for Dedekind zeta functions. The reader is working through the exercises.","instruction":"Act as a referee for this solution, reading as a research mathematician reads a colleague's proof. Standard facts, and results that the reader cites by name or by formula, may be used without proof; do not ask for routine details that a competent reader supplies at once. First say in one line whether the argument is correct, correct with a gap, or wrong. If there is a genuine error, or a gap that is not routine to fill, identify the first one: quote the step, say what is missing, and, if it helps, give a one-line hint. Do not write out the proof or the computation. Mention minor points only if they are actual mistakes, at most two, one line each. Do not restate the solution, do not praise, do not pad; the review is at most about 120 words. If the solution is correct, say so in one line and stop. Write mathematics in standard LaTeX, expanding the sheet's own macros (for example \\mathbb{Q} for \\Q)."},"indexLinks":"chapters","reviewLabels":["pr:back-*"],"reviewName":"Looking back","shared":{"repo":"ultronozm/erh-workbook","repoId":"R_kgDOWSNxAA","category":"Solutions","categoryId":"DIC_kwDOWSNxAM4DNeca"}},"reference-previews":{"documents":["*__workbook.tex"]},"stable-tags":{"registry":"tags.tsv","firstTag":"E222","environments":["problem","theorem","proposition","lemma","definition"],"introductionFile":"tags-introduction.html.inc","listModules":["reference-previews"],"stylesheet":"site-theme.css"}}}</script>
+<link rel="stylesheet" href="tex-site/comments/comments.css">
+<script src="tex-site/comments/comments.js" defer></script>
+<link rel="stylesheet" href="tex-site/exercises/exercises.css">
+<script src="tex-site/exercises/exercises.js" defer></script>
+<link rel="stylesheet" href="tex-site/reference-previews/reference-preview.css">
+<script src="tex-site/reference-previews/reference-preview.js" defer></script>
+<link rel="stylesheet" href="tex-site/stable-tags/stable-tags.css">
+<link rel="alternate" type="text/plain" href="20261219T140000--vectors-controlled-from-below-a-line__workbook.txt">
+<link rel="stylesheet" href="tex-site/search/backlinks.css" data-tex-site-backlinks>
+<link rel="stylesheet" href="site-theme.css">
+</head>
+<body>
+    <div class="my-links-container">
+2026-12-15 03:26:24
+      <a href="20261219T140000--vectors-controlled-from-below-a-line__workbook.tex" class="my-link">tex</a>
+      <a href="20261219T140000--vectors-controlled-from-below-a-line__workbook.pdf" class="my-link">pdf</a>
+      <a href="https://github.com/ultronozm/erh-workbook/commits/main/20261219T140000--vectors-controlled-from-below-a-line__workbook.tex" class="my-link">history</a>
+
+      <a href="." class="my-link">home</a>
+    </div>
+<header id="title-block-header">
+<h1 class="title" data-workbook-navigation>Vectors controlled from below a line <a class="stable-tag" href="tag/E3FQ.html" title="Stable tag: cite as Tag E3FQ">Tag E3FQ</a></h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#sec:cost" id="toc-sec:cost">§47.1. The cost of sending a vector</a></li>
+<li><a href="#sec:fit" id="toc-sec:fit">§47.2. Adding a point</a></li>
+<li><a href="#sec:perturb" id="toc-sec:perturb">§47.3. An upward perturbation</a></li>
+<li><a href="#sec:angles" id="toc-sec:angles">§47.4. Two triangles at small scales</a></li>
+<li><a href="#sec:back" id="toc-sec:back">§47.5. Looking back</a></li>
+<li><a href="#hints" id="toc-hints">Hints</a>
+<ul>
+<li><a href="#seccost" id="toc-seccost">§47.1</a></li>
+<li><a href="#secfit" id="toc-secfit">§47.2</a></li>
+<li><a href="#secperturb" id="toc-secperturb">§47.3</a></li>
+<li><a href="#secangles" id="toc-secangles">§47.4</a></li>
+<li><a href="#secback" id="toc-secback">§47.5</a></li>
+</ul></li>
+</ul>
+</nav>
+<p><span id="chap" data-label="chap"></span></p>
+<h4 id="prerequisites." data-workbook-navigation>Prerequisites.</h4>
+<p>We use Chapters <a href="20261215T015000--tensors-over-a-set__workbook.html#chap" data-reference-type="ref" data-reference="ts-chap">2</a> and <a href="20261215T020000--geometric-tensor-functionals__workbook.html#chap" data-reference-type="ref" data-reference="gt-chap">3</a> and state the inputs from Parts VII and VIII and metric geometry <span class="citation" data-cites="BH">[<a href="#ref-BH">BH</a>, Chs. II.2–3]</span>. Let <span class="math inline">\(q\)</span> be prime and <span class="math inline">\(J\)</span> any geometric tensor functional over <span class="math inline">\(k:=\mathbb{F}_q\)</span> (Definition <a href="20261215T020000--geometric-tensor-functionals__workbook.html#def:gtf" data-reference-type="ref" data-reference="gt-def:gtf">3.1.1</a>). For S4 we take the digit prime <span class="math inline">\(q\)</span> and the <span class="math inline">\(J\)</span> of Theorem <a href="20261215T060000--the-proof-from-four-statements__workbook.html#thm:pair" data-reference-type="ref" data-reference="pf-thm:pair">7.1.3</a>. By definition, <span class="math inline">\(J(0)=-\infty\)</span> and <span class="math inline">\(J\)</span> is finite off zero, additive on products, invariant under isomorphism and monotone for restriction.</p>
+<h1 id="sec:cost">§47.1. The cost of sending a vector <a class="stable-tag" href="tag/E3FR.html" title="Stable tag: cite as Tag E3FR">Tag E3FR</a></h1>
+<p>Let <span class="math inline">\(S\)</span> be a finite set of positive diameter in the closed lower half-plane containing <span class="math inline">\(O:=(0,0)\)</span>. In two planes identified along <span class="math inline">\(S\)</span>, Chapter <a href="20261219T130000--a-wire-between-two-copies-of-a-point__workbook.html#chap" data-reference-type="ref" data-reference="c13-chap">46</a> joins the copies of <span class="math inline">\(a:=(0,1)\)</span> by a <em>wire</em>, a label shared at two sites. It bounds the value per copy of the wire from below after summing over permutations of the copies at one end, placing both ends at <span class="math inline">\(a\)</span> and subtracting the value of the permutation label shared on <span class="math inline">\(S\)</span> (Definition <a href="20261219T120000--unfolding-two-pages__workbook.html#def:twist" data-reference-type="ref" data-reference="c12-def:twist">45.1.1</a>).</p>
+<p>For finite nonempty <span class="math inline">\(E\)</span> and integral <span class="math inline">\(m&#39;\ge1\)</span>, recall the <em>diagonal</em> <span class="math inline">\(\mathrm{GHZ}_E(m&#39;):=\sum_{c=1}^{m&#39;}\bigotimes_{u\in E}e_c
+\in\bigotimes_{u\in E}\mathbb{F}_q^{m&#39;}\)</span> in the standard bases (Definition <a href="20261215T015000--tensors-over-a-set__workbook.html#def:directsum" data-reference-type="ref" data-reference="ts-def:directsum">2.1.6</a>), called <em>binary</em> for <span class="math inline">\(m&#39;=2\)</span>. For planar <span class="math inline">\(E\)</span>, <span class="math inline">\(J(\mathrm{GHZ}_E(m&#39;))=W(E)\log m&#39;\)</span>, where <span class="math inline">\(W(E)\)</span> is half the perimeter of the convex hull, counting a segment twice (Problems <a href="20261215T020000--geometric-tensor-functionals__workbook.html#pr:ghz-value" data-reference-type="ref" data-reference="gt-pr:ghz-value">3.1.1</a> and <a href="20261215T015000--tensors-over-a-set__workbook.html#pr:width-perimeter" data-reference-type="ref" data-reference="ts-pr:width-perimeter">2.2.3</a>). The wire bound uses the following tensor at each end.</p>
+<div id="def:controlled" class="definition" data-tex-kind="definition" data-tex-number="47.1.1"><a class="stable-tag" href="tag/E3FS.html" title="Stable tag: cite as Tag E3FS">Tag E3FS</a>
+<p><strong>Definition 47.1.1</strong>. For integers <span class="math inline">\(m&#39;\ge1,\ d&#39;\ge2\)</span> and a family <span class="math inline">\((v_c)_{1\le c\le m&#39;}\)</span> in <span class="math inline">\(\mathbb{F}_q^{d&#39;}\)</span> at <span class="math inline">\(a\)</span>, the tensor of <em>controlled vectors</em> has support <span class="math inline">\(S\cup\{a\}\)</span> and element <span class="math display">\[X:=\sum_{c=1}^{m&#39;}\left(\bigotimes_{u\in S}e_c\right)\otimes v_c
+    \ \in\ \left(\bigotimes_{u\in S}\mathbb{F}_q^{m&#39;}\right)\otimes\mathbb{F}_q^{d&#39;}.\]</span> The label <span class="math inline">\(c\)</span> shared on <span class="math inline">\(S\)</span> selects <span class="math inline">\(v_c\)</span> at <span class="math inline">\(a\)</span>. Write <span class="math display">\[M_*:=\sup_{m&#39;,d&#39;,(v_c),\,X\ne0}
+    \frac{J(X)-W(S)\log m&#39;}{\log d&#39;} .\]</span></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#lem:capacity">Lemma 47.4.1</a></div><!-- used-in:end -->
+</div>
+<div id="eg:diagonal" class="example" data-tex-kind="example" data-tex-number="47.1.1">
+<p><strong>Example 47.1.1</strong>. Take <span class="math inline">\(S:=\{O,(1,0)\}\)</span>, <span class="math inline">\(m&#39;=d&#39;=2\)</span> and <span class="math inline">\(v_c:=e_c\)</span>. Then <span class="math inline">\(X\cong\mathrm{GHZ}_{S\cup\{a\}}(2)\)</span>. The triangle has sides <span class="math inline">\(1,1,\sqrt{2}\)</span>, so the ratio is <span class="math inline">\(1/\sqrt{2}\)</span>.</p>
+</div>
+<p>What is the supremum of <span class="math inline">\((J(X)-W(S)\log m&#39;)/\log d&#39;\)</span>? We aim to prove <span class="math inline">\(M_*=1\)</span> <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Lemma 16.4]</span>. If planar placements <span class="math inline">\(\pi,\pi&#39;\)</span> of a nonzero finite tensor <span class="math inline">\(t\)</span> differ only by moving a leg of dimension <span class="math inline">\(d&#39;\)</span> a distance <span class="math inline">\(h\)</span>, Problem <a href="20261215T020000--geometric-tensor-functionals__workbook.html#pr:movement" data-reference-type="ref" data-reference="gt-pr:movement">3.1.6</a> gives <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, (4.1)]</span> <span class="math display">\[\lvert J(\pi_*t)-J(\pi&#39;_*t)\rvert\le h\log d&#39;.\]</span></p>
+<div id="pr:send" class="problem" data-tex-kind="problem" data-tex-number="47.1.1" data-progress-ids="[&quot;E3FT&quot;,&quot;20261219T140000--vectors-controlled-from-below-a-line__workbook.tex#pr:send&quot;]"><a class="stable-tag" href="tag/E3FT.html" title="Stable tag: cite as Tag E3FT">Tag E3FT</a>
+<p><strong>Problem 47.1.1</strong>. Show <span class="math inline">\(0\le M_*\le1\)</span>.</p>
+</div>
+<h1 id="sec:fit">§47.2. Adding a point <a class="stable-tag" href="tag/E3FU.html" title="Stable tag: cite as Tag E3FU">Tag E3FU</a></h1>
+<p>To prove <span class="math inline">\(M_*\ge1\)</span> we will bound a distance from below by one. Can we embed the plane isometrically, preserving all tensor values, in a space with a marked point <span class="math inline">\(o&#39;\)</span> within <span class="math inline">\(M_*\)</span> of <span class="math inline">\(a\)</span> such that the binary diagonal on <span class="math inline">\(S\cup\{o&#39;\}\)</span> has value <span class="math inline">\(W(S)\log 2\)</span>? We start with finitely many sites.</p>
+<p>For a finite set <span class="math inline">\(B\)</span> of at least two sites, recall the spectral points <span class="math inline">\(\chi\)</span> and functionals <span class="math inline">\(Q=w\log\chi\)</span> off zero of Definition <a href="20261219T120000--unfolding-two-pages__workbook.html#def:spectrum" data-reference-type="ref" data-reference="c12-def:spectrum">45.2.1</a>. For nonempty <span class="math inline">\(E\subseteq B\)</span>, <span class="math display">\[W_Q(E)=Q(\mathrm{GHZ}_E(2))/\log 2=w W_{\chi}(E),\qquad W_{\chi}(B)=1.\]</span> On finite planar <span class="math inline">\(B\)</span> of size at least two, <span class="math inline">\(W(B)&gt;0\)</span> and <span class="math inline">\(\chi_B(T):=\exp(J(T)/W(B))\)</span> is a spectral point, so <span class="math inline">\(J\)</span> is spectral with <span class="math inline">\(W_J=W\)</span> (Lemma <a href="20261221T010000--spectral-spaces-and-their-limits__workbook.html#lem:plane" data-reference-type="ref" data-reference="e1-lem:plane">64.1.1</a>, Problem <a href="20261220T030000--copying-a-common-label__workbook.html#pr:plane" data-reference-type="ref" data-reference="cl-pr:plane">57.2.4</a>).</p>
+<p>In a spectral space <span class="math inline">\((M,d,Q)\)</span> the spectral evaluations agree under padding and <span class="math inline">\(d(x,y)=W_Q(\{x,y\})\)</span> (Definition <a href="20261219T120000--unfolding-two-pages__workbook.html#def:space" data-reference-type="ref" data-reference="c12-def:space">45.3.1</a>).</p>
+<div id="def:extension" class="definition" data-tex-kind="definition" data-tex-number="47.2.1"><a class="stable-tag" href="tag/E3FV.html" title="Stable tag: cite as Tag E3FV">Tag E3FV</a>
+<p><strong>Definition 47.2.1</strong>. A <em>spectral extension</em> is a spectral space containing the given one isometrically with all tensor values preserved. For finite <span class="math inline">\(Z,E\)</span> with <span class="math inline">\(E\ne\varnothing\)</span> write the <em>increment</em> <span class="math inline">\(W_Q(Z\mid E):=W_Q(E\cup Z)-W_Q(E)\)</span>, likewise for <span class="math inline">\(W,W_{\chi}\)</span>. Points stand for singletons and commas for unions.</p>
+</div>
+<div id="eg:plane" class="example" data-tex-kind="example" data-tex-number="47.2.1">
+<p><strong>Example 47.2.1</strong>. The plane with <span class="math inline">\(J\)</span> is a spectral space (Problem <a href="20261221T010000--spectral-spaces-and-their-limits__workbook.html#pr:plane" data-reference-type="ref" data-reference="e1-pr:plane">64.1.1</a>). In Example <a href="#eg:diagonal" data-reference-type="ref" data-reference="eg:diagonal">47.1.1</a>, <span class="math inline">\(W((1/2,0)\mid S)=0\)</span> and <span class="math inline">\(W(a\mid S)=1/\sqrt{2}\)</span>.</p>
+</div>
+<p>Theorem <a href="20261221T010000--spectral-spaces-and-their-limits__workbook.html#thm:quotient" data-reference-type="ref" data-reference="e1-thm:quotient">64.2.1</a>, in particular <a href="20261221T010000--spectral-spaces-and-their-limits__workbook.html#eq:tree" data-reference-type="eqref" data-reference="e1-eq:tree">(64.2.1)</a>, gives the next lemma <span class="citation" data-cites="Euclidean">[<a href="#ref-Euclidean">Euclidean</a>, §2.2]</span>, <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, §16.1.1]</span>.</p>
+<div id="lem:metric" class="lemma" data-tex-kind="lemma" data-tex-number="47.2.1"><a class="stable-tag" href="tag/E3FW.html" title="Stable tag: cite as Tag E3FW">Tag E3FW</a>
+<p><strong>Lemma 47.2.1</strong>. <em>For a spectral functional <span class="math inline">\(Q\)</span> on <span class="math inline">\(B\)</span>, the pseudometric <span class="math inline">\(d_Q(x,y)=W_Q(\{x,y\})\)</span> gives a spectral space by identifying sites at distance zero, preserving all tensor values (Theorem <a href="20261219T120000--unfolding-two-pages__workbook.html#thm:limits" data-reference-type="ref" data-reference="c12-thm:limits">45.3.1</a>). For every spanning tree <span class="math inline">\(G\)</span> on <span class="math inline">\(\varnothing\ne E\subseteq B\)</span>, <span class="math display">\[\operatorname{diam} E\le W_Q(E)\le
+    \sum_{\{x,y\}\in G} W_Q(\{x,y\}).\]</span></em></p>
+</div>
+<p>Dropping copies of a label gives monotonicity. For increments see Definition <a href="20261221T010000--spectral-spaces-and-their-limits__workbook.html#def:increment" data-reference-type="ref" data-reference="e1-def:increment">64.2.1</a>, Problem <a href="20261221T010000--spectral-spaces-and-their-limits__workbook.html#pr:increment" data-reference-type="ref" data-reference="e1-pr:increment">64.2.3</a> and Theorem <a href="20261221T010000--spectral-spaces-and-their-limits__workbook.html#thm:quotient" data-reference-type="ref" data-reference="e1-thm:quotient">64.2.1</a>. Thus for finite <span class="math inline">\(Z,E,F\)</span> with <span class="math inline">\(\varnothing\ne E\subseteq F\)</span>, <span class="math inline">\(0\le W_Q(Z\mid F)\le W_Q(Z\mid E)\)</span> before quotienting and in any spectral space, by Corollary <a href="20261220T030000--copying-a-common-label__workbook.html#cor:submod" data-reference-type="ref" data-reference="cl-cor:submod">57.5.1</a> with <span class="math inline">\(B_0=F,\ S&#39;=E\cup Z,\ S=E\)</span> <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, (6.1)]</span>.</p>
+<p>We use Theorem <a href="20261219T120000--unfolding-two-pages__workbook.html#thm:fit" data-reference-type="ref" data-reference="c12-thm:fit">45.2.2</a> on simultaneous bounds <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Lemma 16.3 and (16.2)]</span>. Its conditions are (i) positivity of the sum of <span class="math inline">\(\log\chi\)</span> on one finite list with upper bounds for every <span class="math inline">\(\chi\)</span>, and (ii) consistency for products <span class="math inline">\(L,P\)</span> of lower and upper prescriptions, allowing repetitions and empty products. For sums of bounds <span class="math inline">\(b_L,b_P\)</span>, condition (ii) reads <span class="math display">\[L^{\otimes n}\le C P^{\otimes n}\quad(n\ge1)
+  \quad\Longrightarrow\quad b_L\le b_P\]</span> for any fixed integer <span class="math inline">\(C\ge1\)</span>, where <span class="math inline">\(\le\)</span> denotes restriction and <span class="math inline">\(C U:=\mathrm{GHZ}_B(C)\otimes U\)</span> as in <a href="20261221T020000--prescribing-upper-and-lower-bounds__workbook.html#eq:copies" data-reference-type="eqref" data-reference="e2-eq:copies">(65.1.1)</a> and <a href="20261221T020000--prescribing-upper-and-lower-bounds__workbook.html#eq:test" data-reference-type="eqref" data-reference="e2-eq:test">(65.1.3)</a>. The diagonal on <span class="math inline">\(B\)</span> gives <span class="math inline">\(C\)</span> direct summands, one per label. The resulting finite nonnegative Borel measure <span class="math inline">\(\nu\)</span> gives <span class="math inline">\(I_{\nu}(T)=\int\log\chi(T)\,d\nu(\chi)\)</span> meeting the bounds.</p>
+<p>To a finite planar <span class="math inline">\(A\supseteq S\cup\{a\}\)</span> adjoin a formal site <span class="math inline">\(o&#39;\)</span> to form <span class="math inline">\(B\)</span>. An <em>array</em> on <span class="math inline">\(A\)</span> consists of the coefficients after padding and choosing bases in the spaces at <span class="math inline">\(b\in A\)</span>, giving standard spaces <span class="math inline">\(\mathbb{F}_q^{n_b}\)</span>, <span class="math inline">\(n_b\ge1\)</span> (Definition <a href="20261220T030000--copying-a-common-label__workbook.html#def:spectrum" data-reference-type="ref" data-reference="cl-def:spectrum">57.2.1</a>). Prescribe <span class="math inline">\(I_{\nu}=J\)</span> (both bounds) on all nonzero arrays on <span class="math inline">\(A\)</span>. This countable list over the finite field covers all nonzero tensors on <span class="math inline">\(A\)</span> by invariance under basis changes. Add the upper bounds <span id="eq:bounds" class="math display">\[\begin{equation}
+\label{eq:bounds}\tag{47.2.1}
+  I_{\nu}(\mathrm{GHZ}_{S\cup\{o&#39;\}}(2))\le W(S)\log 2,\qquad
+  I_{\nu}(\mathrm{GHZ}_{\{o&#39;,a\}}(2))\le M_*\log 2.
+\end{equation}\]</span></p>
+<div id="pr:tree" class="problem" data-tex-kind="problem" data-tex-number="47.2.1" data-progress-ids="[&quot;E3FX&quot;,&quot;20261219T140000--vectors-controlled-from-below-a-line__workbook.tex#pr:tree&quot;]"><a class="stable-tag" href="tag/E3FX.html" title="Stable tag: cite as Tag E3FX">Tag E3FX</a>
+<p><strong>Problem 47.2.1</strong>. Verify condition <span class="upright">(i)</span> with binary wires.</p>
+</div>
+<p>In condition (ii), <span class="math inline">\(L\)</span> is supported on <span class="math inline">\(A\)</span>. Write <span class="math inline">\(Y\)</span> for the product of the upper-bound factors on <span class="math inline">\(A\)</span>, the unit if empty. Then <span class="math display">\[P\cong Y\otimes\mathrm{GHZ}_{S\cup\{o&#39;\}}(m&#39;)\otimes\mathrm{GHZ}_{\{o&#39;,a\}}(d&#39;),
+  \qquad b_P:=J(Y)+W(S)\log m&#39;+M_*\log d&#39;\]</span> with <span class="math inline">\(b_P\)</span> the sum of upper bounds and <span class="math inline">\(m&#39;,d&#39;\)</span> powers of two, possibly <span class="math inline">\(1\)</span>. Use the basis regrouping <span class="math inline">\((\mathbb{F}_q^r)^{\otimes n}\to\mathbb{F}_q^{r^n}\)</span> indexed by words of length <span class="math inline">\(n\)</span> in lexicographic order and the unit maps <span class="math inline">\(V\otimes\mathbb{F}_q\to V,\ v\otimes b\mapsto bv\)</span> and their left versions.</p>
+<div id="pr:contract" class="problem" data-tex-kind="problem" data-tex-number="47.2.2" data-progress-ids="[&quot;E3FY&quot;,&quot;20261219T140000--vectors-controlled-from-below-a-line__workbook.tex#pr:contract&quot;]"><a class="stable-tag" href="tag/E3FY.html" title="Stable tag: cite as Tag E3FY">Tag E3FY</a>
+<p><strong>Problem 47.2.2</strong>. In <span class="upright">(ii)</span> the target at <span class="math inline">\(o&#39;\)</span> is the padding space <span class="math inline">\(\mathbb{F}_q\)</span>. Show that up to these isomorphisms the linear functional there leaves on each block <span class="math inline">\(Y^{\otimes n}\)</span> tensored with the sum defining <span class="math inline">\(X\)</span> for dimensions <span class="math inline">\((m&#39;)^n,(d&#39;)^n\)</span>, allowing <span class="math inline">\(d&#39;=1\)</span>. Give the vectors explicitly. For <span class="math inline">\(d&#39;=1\)</span> show that the sum is a restriction of <span class="math inline">\(\mathrm{GHZ}_S((m&#39;)^n)\)</span>.</p>
+</div>
+<p>For <span class="math inline">\(C\ge1\)</span> arrays <span class="math inline">\(T_j\)</span> in the same padded spaces on <span class="math inline">\(A\)</span>, including zero summands, Problem <a href="20261215T020000--geometric-tensor-functionals__workbook.html#pr:folding" data-reference-type="ref" data-reference="gt-pr:folding">3.1.8</a> gives <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, (4.2)]</span> <span class="math display">\[J\Bigl(\sum_{j=1}^C T_j\Bigr)\le\max_j J(T_j)+W(A)\log C.\]</span></p>
+<div id="pr:product" class="problem" data-tex-kind="problem" data-tex-number="47.2.3" data-progress-ids="[&quot;E3FZ&quot;,&quot;20261219T140000--vectors-controlled-from-below-a-line__workbook.tex#pr:product&quot;]"><a class="stable-tag" href="tag/E3FZ.html" title="Stable tag: cite as Tag E3FZ">Tag E3FZ</a>
+<p><strong>Problem 47.2.3</strong>. Restrict the maps at the old sites to each block, with target the padded spaces of <span class="math inline">\(L^{\otimes n}\)</span>. Bound <span class="math inline">\(J\)</span> of each nonzero summand by <span class="math inline">\(nb_P\)</span>. Deduce <span class="math inline">\(nJ(L)\le nb_P+W(A)\log C\)</span> and verify <span class="upright">(ii)</span>.</p>
+</div>
+<div id="pr:choose" class="problem" data-tex-kind="problem" data-tex-number="47.2.4" data-progress-ids="[&quot;E3G2&quot;,&quot;20261219T140000--vectors-controlled-from-below-a-line__workbook.tex#pr:choose&quot;]"><a class="stable-tag" href="tag/E3G2.html" title="Stable tag: cite as Tag E3G2">Tag E3G2</a>
+<p><strong>Problem 47.2.4</strong>. Apply Theorem <a href="20261219T120000--unfolding-two-pages__workbook.html#thm:fit" data-reference-type="ref" data-reference="c12-thm:fit">45.2.2</a> with <span class="math inline">\(Q_A=J|_A,\ w=W(A)&gt;0\)</span>. Thus <span class="math inline">\(\log\chi=\lambda_{\chi}J\)</span> on nonzero planar tensors almost everywhere, with <span class="math inline">\(\lambda_{\chi}=W_{\chi}(A)/w\)</span> and <span class="math inline">\(\int\lambda_{\chi}\,d\nu=1\)</span>. Prove <span class="math inline">\(W_{\chi}(o&#39;\mid S)=0\)</span> <span class="math inline">\(\nu\)</span>-almost everywhere. Show that one can choose such a <span class="math inline">\(\chi\)</span> satisfying the proportionality above with <span class="math inline">\(\lambda_{\chi}&gt;0\)</span> and <span class="math inline">\(W_{\chi}(\{o&#39;,a\})\le\lambda_{\chi} M_*\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:limit">Problem 47.2.5</a>, <a href="#pr:back-saturation">Problem 47.5.2</a></div><!-- used-in:end -->
+</div>
+<p>To include the entire plane we take a limit over its finite subsets (Problems <a href="20261221T010000--spectral-spaces-and-their-limits__workbook.html#pr:finite" data-reference-type="ref" data-reference="e1-pr:finite">64.4.1</a> and <a href="20261221T010000--spectral-spaces-and-their-limits__workbook.html#pr:point" data-reference-type="ref" data-reference="e1-pr:point">64.4.2</a>).</p>
+<p>Take an ultrafilter <span class="math inline">\(\mathcal{U}\)</span> containing every tail of the directed set <span class="math inline">\(I\)</span> (Definitions <a href="20261219T120000--unfolding-two-pages__workbook.html#def:directed" data-reference-type="ref" data-reference="c12-def:directed">45.3.3</a> and <a href="20261219T120000--unfolding-two-pages__workbook.html#def:limit" data-reference-type="ref" data-reference="c12-def:limit">45.3.4</a>). For <span class="math inline">\(I=\{1,2,\ldots\}\)</span>, <span class="math inline">\(\lim_{\mathcal{U}}1/i=0\)</span>. Recall from Theorem <a href="20261219T120000--unfolding-two-pages__workbook.html#thm:limits" data-reference-type="ref" data-reference="c12-thm:limits">45.3.1</a> that the pointed ultralimit uses families of bounded rescaled distance from the basepoints and preserves the limiting rescaled tensor values <span class="citation" data-cites="Euclidean">[<a href="#ref-Euclidean">Euclidean</a>, §2.3]</span>, <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Claim 16.5]</span>. <span class="math display">\[d([x],[y])=\lim_{\mathcal{U}}c_i d_i(x_i,y_i),\qquad
+  Q(f_*T)=\lim_{\mathcal{U}}c_i Q_i((f_i)_*T).\]</span> In the plane based at <span class="math inline">\(O\)</span> with <span class="math inline">\(c_i=1\)</span>, the constant family <span class="math inline">\(a\)</span> stays at distance one.</p>
+<div id="pr:limit" class="problem" data-tex-kind="problem" data-tex-number="47.2.5" data-progress-ids="[&quot;E3G3&quot;,&quot;20261219T140000--vectors-controlled-from-below-a-line__workbook.tex#pr:limit&quot;]"><a class="stable-tag" href="tag/E3G3.html" title="Stable tag: cite as Tag E3G3">Tag E3G3</a>
+<p><strong>Problem 47.2.5</strong>. For each <span class="math inline">\(A\)</span> divide <span class="math inline">\(\log\chi\)</span> from Problem <a href="#pr:choose" data-reference-type="ref" data-reference="pr:choose">47.2.4</a> by <span class="math inline">\(\lambda_{\chi}\)</span> and identify sites at distance zero. Write <span class="math inline">\(a_A,o&#39;_A\)</span> for the images of <span class="math inline">\(a,o&#39;\)</span>. Take the pointed ultralimit over <span class="math inline">\(A\)</span> ordered by inclusion, with <span class="math inline">\(c_A=1\)</span>, <span class="math inline">\(a:=[(a_A)]\)</span> as basepoint and <span class="math inline">\(o&#39;:=[(o&#39;_A)]\)</span>. Represent each planar point by its image when present and <span class="math inline">\(a_A\)</span> otherwise. Show that the plane retains all values and that <span class="math inline">\(W_Q(o&#39;\mid S)=0,\ d(o&#39;,a)\le M_*\)</span>.</p>
+</div>
+<p>Problems <a href="#pr:tree" data-reference-type="ref" data-reference="pr:tree">47.2.1</a>–<a href="#pr:limit" data-reference-type="ref" data-reference="pr:limit">47.2.5</a> give <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Claim 16.5]</span>.</p>
+<div id="lem:point" class="lemma" data-tex-kind="lemma" data-tex-number="47.2.2"><a class="stable-tag" href="tag/E3G4.html" title="Stable tag: cite as Tag E3G4">Tag E3G4</a>
+<p><strong>Lemma 47.2.2</strong>. <em>For <span class="math inline">\(S,J\)</span> as above, some spectral extension of the plane with <span class="math inline">\(J\)</span> has a marked point <span class="math inline">\(o&#39;\)</span> with <span class="math inline">\(W_Q(o&#39;\mid S)=0\)</span> and <span class="math inline">\(d(o&#39;,a)\le M_*\)</span>.</em></p>
+</div>
+<h1 id="sec:perturb">§47.3. An upward perturbation <a class="stable-tag" href="tag/E3G5.html" title="Stable tag: cite as Tag E3G5">Tag E3G5</a></h1>
+<p>To bound <span class="math inline">\(d(o&#39;,a)\)</span> from below we show that distance to <span class="math inline">\(o&#39;\)</span> cannot decrease as we move vertically upward above the axis. Displace the midpoint of a horizontal segment there slightly upward. When does adding a point on the segment from its left endpoint to <span class="math inline">\(o&#39;\)</span> preserve the width increment of the displaced midpoint?</p>
+<p>Recall from Definition <a href="20261219T120000--unfolding-two-pages__workbook.html#def:geodesic" data-reference-type="ref" data-reference="c12-def:geodesic">45.3.2</a> that geodesics have constant speed, and distances across triangles in a <span class="math inline">\(\operatorname{CAT}(0)\)</span> space are bounded above by those in the Euclidean comparison triangle, which has the same side lengths. A <em>ray</em> is a geodesic of positive speed on <span class="math inline">\([0,\infty)\)</span>. The <em>geodesic convex hull</em> of a triangle is the smallest set containing its vertices and all segments between its points.</p>
+<p>For <span class="math inline">\(D:=(1,0)\)</span>, <span class="math inline">\(s\mapsto sD\)</span> on <span class="math inline">\([0,1]\)</span> has speed one.</p>
+<p>Pass in Lemma <a href="#lem:point" data-reference-type="ref" data-reference="lem:point">47.2.2</a> to a complete geodesic <span class="math inline">\(\operatorname{CAT}(0)\)</span> spectral extension by Theorem <a href="20261219T110000--reflecting-the-place-of-a-permuted-label__workbook.html#thm:geometry" data-reference-type="ref" data-reference="c11-thm:geometry">44.3.1</a>(i). Recall that segments are unique and tensor values are convex along geodesics, so adding a point on a segment between two members of a finite set preserves its width (Problem <a href="20261221T050000--geodesic-extension__workbook.html#pr:between" data-reference-type="ref" data-reference="e5-pr:between">68.5.2</a>). For a unit-speed geodesic <span class="math inline">\(z\)</span>, <span class="math inline">\(t\mapsto d(x,z(t))^2-t^2\)</span> is convex. Write <span class="math inline">\(\rho(A&#39;):=d(A&#39;,o&#39;)\)</span> for <span class="math inline">\(A&#39;\)</span> in the plane. One-sided derivatives let us work at every point, replacing the differentiability and Fubini argument of <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, p. 103]</span>.</p>
+<div id="pr:slope" class="problem" data-tex-kind="problem" data-tex-number="47.3.1" data-progress-ids="[&quot;E3G6&quot;,&quot;20261219T140000--vectors-controlled-from-below-a-line__workbook.tex#pr:slope&quot;]"><a class="stable-tag" href="tag/E3G6.html" title="Stable tag: cite as Tag E3G6">Tag E3G6</a>
+<p><strong>Problem 47.3.1</strong>. Show that <span class="math inline">\(\rho\)</span> is convex and <span class="math inline">\(1\)</span>-Lipschitz. For each <span class="math inline">\(A&#39;\)</span> prove that <span class="math display">\[\ell(u):=\lim_{h\downarrow0}\frac{\rho(A&#39;+hu)-\rho(A&#39;)}{h}
+    \quad(u\in\mathbb{R}^2)\]</span> exists, is positively homogeneous and subadditive, and satisfies <span class="math inline">\(\lvert\ell(u)\rvert\le\lvert u\rvert\)</span>.</p>
+</div>
+<p>Fix <span class="math inline">\(A&#39;:=(x,y)\)</span> with <span class="math inline">\(y&gt;0\)</span>. Suppose for a contradiction that <span class="math inline">\(\ell(a)&lt;0\)</span>. We compare <span class="math inline">\(D\)</span> with <span class="math inline">\(c&#39;:=D/2+\epsilon a\)</span> for <span class="math inline">\(\epsilon&gt;0\)</span>.</p>
+<div id="pr:tilt" class="problem" data-tex-kind="problem" data-tex-number="47.3.2" data-progress-ids="[&quot;E3G7&quot;,&quot;20261219T140000--vectors-controlled-from-below-a-line__workbook.tex#pr:tilt&quot;]"><a class="stable-tag" href="tag/E3G7.html" title="Stable tag: cite as Tag E3G7">Tag E3G7</a>
+<p><strong>Problem 47.3.2</strong>. Show <span class="math inline">\(\rho(A&#39;)&gt;0\)</span> and <span class="math inline">\(\ell(c&#39;)/\lvert c&#39;\rvert&lt;\ell(D)\)</span> for all small <span class="math inline">\(\epsilon&gt;0\)</span>.</p>
+</div>
+<p>For <span class="math inline">\(\delta&#39;&gt;0\)</span> write <span class="math inline">\(B&#39;:=A&#39;+\delta&#39;D\)</span> and <span class="math inline">\(C&#39;:=A&#39;+\delta&#39;c&#39;\)</span>. Recall for a finite nonempty planar set <span class="math inline">\(E\)</span> that <span class="math inline">\(h_E(P):=\max_{z\in E}z\cdot P\)</span> and <span class="math inline">\(W(E)=\int h_E\,d\mu\)</span> with <span class="math inline">\(\mu\)</span> half arc length on the unit circle (Definition <a href="20261215T015000--tensors-over-a-set__workbook.html#def:width" data-reference-type="ref" data-reference="ts-def:width">2.2.1</a>).</p>
+<div id="pr:cone" class="problem" data-tex-kind="problem" data-tex-number="47.3.3" data-progress-ids="[&quot;E3G8&quot;,&quot;20261219T140000--vectors-controlled-from-below-a-line__workbook.tex#pr:cone&quot;]"><a class="stable-tag" href="tag/E3G8.html" title="Stable tag: cite as Tag E3G8">Tag E3G8</a>
+<p><strong>Problem 47.3.3</strong>. Show that <span class="math inline">\(C&#39;\cdot P&gt;h_{\{A&#39;,B&#39;\}}(P)\)</span> precisely for <span class="math inline">\(P=(s,r)\)</span> with <span class="math inline">\(r&gt;0,\ \lvert s\rvert&lt;2\epsilon r\)</span>. Show that <span class="math inline">\(A&#39;\cdot P\ge h_S(P)\)</span> throughout this cone for all sufficiently small <span class="math inline">\(\epsilon&gt;0\)</span>. Deduce <span class="math inline">\(W(C&#39;\mid A&#39;,B&#39;)=W(C&#39;\mid A&#39;,B&#39;,S)\)</span>.</p>
+</div>
+<p>Choose <span class="math inline">\(\epsilon&gt;0\)</span> as in Problems <a href="#pr:tilt" data-reference-type="ref" data-reference="pr:tilt">47.3.2</a> and <a href="#pr:cone" data-reference-type="ref" data-reference="pr:cone">47.3.3</a>, independently of <span class="math inline">\(\delta&#39;,t&gt;0\)</span>. For <span class="math inline">\(0&lt;\delta&#39;t&lt;\rho(A&#39;)\)</span>, write <span class="math inline">\(Z&#39;\)</span> for the point on <span class="math inline">\([A&#39;,o&#39;]\)</span> at distance <span class="math inline">\(\delta&#39;t\)</span> from <span class="math inline">\(A&#39;\)</span>.</p>
+<div id="pr:free" class="problem" data-tex-kind="problem" data-tex-number="47.3.4" data-progress-ids="[&quot;E3G9&quot;,&quot;20261219T140000--vectors-controlled-from-below-a-line__workbook.tex#pr:free&quot;]"><a class="stable-tag" href="tag/E3G9.html" title="Stable tag: cite as Tag E3G9">Tag E3G9</a>
+<p><strong>Problem 47.3.4</strong>. Show that adjoining <span class="math inline">\(o&#39;\)</span>, then <span class="math inline">\(Z&#39;\)</span>, to any finite set containing <span class="math inline">\(S\cup\{A&#39;\}\)</span> does not increase its width. Deduce <span class="math display">\[W(C&#39;\mid A&#39;,B&#39;)=W_Q(C&#39;\mid A&#39;,B&#39;,S,Z&#39;).\]</span></p>
+</div>
+<div id="pr:exchange" class="problem" data-tex-kind="problem" data-tex-number="47.3.5" data-progress-ids="[&quot;E3GA&quot;,&quot;20261219T140000--vectors-controlled-from-below-a-line__workbook.tex#pr:exchange&quot;]"><a class="stable-tag" href="tag/E3GA.html" title="Stable tag: cite as Tag E3GA">Tag E3GA</a>
+<p><strong>Problem 47.3.5</strong>. Show that inserting <span class="math inline">\(Z&#39;\)</span> alone in the base <span class="math inline">\(\{A&#39;,B&#39;\}\)</span> also leaves the increment of <span class="math inline">\(C&#39;\)</span> unchanged. Reverse the order of addition to prove <span id="eq:exchange" class="math display">\[\begin{equation}
+\label{eq:exchange}\tag{47.3.1}
+    W_Q(Z&#39;\mid A&#39;,B&#39;)=W_Q(Z&#39;\mid A&#39;,B&#39;,C&#39;)\le W_Q(Z&#39;\mid A&#39;,C&#39;).
+\end{equation}\]</span></p>
+</div>
+<h1 id="sec:angles">§47.4. Two triangles at small scales <a class="stable-tag" href="tag/E3GB.html" title="Stable tag: cite as Tag E3GB">Tag E3GB</a></h1>
+<p>To compare the derivatives in Problem <a href="#pr:tilt" data-reference-type="ref" data-reference="pr:tilt">47.3.2</a>, we need the two outer increments in <a href="#eq:exchange" data-reference-type="eqref" data-reference="eq:exchange">(47.3.1)</a>. Why can we use the planar width formula in the limit without first proving that <span class="math inline">\(Z&#39;\)</span> lies in the plane?</p>
+<p>The squared-distance inequality of Definition <a href="20261221T060000--sectors-and-the-squared-distance-inequality__workbook.html#def:cat" data-reference-type="ref" data-reference="e6-def:cat">69.1.1</a> holds in the extension by Theorem <a href="20261221T060000--sectors-and-the-squared-distance-inequality__workbook.html#thm:cat" data-reference-type="ref" data-reference="e6-thm:cat">69.4.2</a> and implies triangle comparison by Problem <a href="20261221T060000--sectors-and-the-squared-distance-inequality__workbook.html#pr:comparison" data-reference-type="ref" data-reference="e6-pr:comparison">69.4.6</a>. We use three results of Bridson and Haefliger <span class="citation" data-cites="BH">[<a href="#ref-BH">BH</a>, Proposition II.3.1, Corollary II.3.6 and Proposition II.2.9]</span>.</p>
+<div id="fact:angle" class="fact" data-tex-kind="fact" data-tex-number="47.4.1">
+<p><strong>Fact 47.4.1</strong>. <em>In a <span class="math inline">\(\operatorname{CAT}(0)\)</span> space parametrize two nonconstant segments from <span class="math inline">\(x\)</span> by distance from <span class="math inline">\(x\)</span>, starting at zero.</em></p>
+<ol>
+<li><p><em>(i) The <em>angle</em> <span class="math inline">\(\theta\)</span> between them is the limit, as <span class="math inline">\(s,t\downarrow0\)</span>, of the comparison angles at <span class="math inline">\(x\)</span> for points at distances <span class="math inline">\(s,t&gt;0\)</span> on the segments. This limit exists.</em></p></li>
+<li><p><em>(ii) For the first segment <span class="math inline">\(z\)</span> and <span class="math inline">\(w\ne x\)</span> on the second, write <span class="math inline">\(f(h):=d(z(h),w)\)</span>. Then <span class="math inline">\(f&#39;_+(0)=-\cos\theta\)</span>.</em></p></li>
+<li><p><em>(iii) If an angle of a geodesic triangle equals its comparison angle, the geodesic convex hull of its vertices is isometric to the filled comparison triangle.</em></p></li>
+</ol>
+</div>
+<p>For <span class="math inline">\(u\in\{D,c&#39;\}\)</span>, write <span class="math inline">\(\gamma(u)\)</span> for the cosine of the angle at <span class="math inline">\(A&#39;\)</span> between <span class="math inline">\(s\mapsto A&#39;+su/\lvert u\rvert\)</span>, <span class="math inline">\(0\le s\le1\)</span>, and the unit-speed segment toward <span class="math inline">\(o&#39;\)</span>. Order the positive <span class="math inline">\(\delta&#39;\)</span> by reverse size and use one ultrafilter containing every tail for all radii. Take the pointed ultralimit at <span class="math inline">\(A&#39;\)</span> with scale <span class="math inline">\(1/\delta&#39;\)</span> (Theorem <a href="20261219T120000--unfolding-two-pages__workbook.html#thm:limits" data-reference-type="ref" data-reference="c12-thm:limits">45.3.1</a>, Problem <a href="20261221T010000--spectral-spaces-and-their-limits__workbook.html#pr:magnify" data-reference-type="ref" data-reference="e1-pr:magnify">64.4.4</a> and Lemma <a href="20261221T060000--sectors-and-the-squared-distance-inequality__workbook.html#lem:limit" data-reference-type="ref" data-reference="e6-lem:limit">69.1.1</a>), then a complete geodesic <span class="math inline">\(\operatorname{CAT}(0)\)</span> spectral extension. Write <span class="math inline">\(x_*\)</span> for the limit basepoint.</p>
+<div id="pr:rays" class="problem" data-tex-kind="problem" data-tex-number="47.4.1" data-progress-ids="[&quot;E3GC&quot;,&quot;20261219T140000--vectors-controlled-from-below-a-line__workbook.tex#pr:rays&quot;]"><a class="stable-tag" href="tag/E3GC.html" title="Stable tag: cite as Tag E3GC">Tag E3GC</a>
+<p><strong>Problem 47.4.1</strong>. Set <span class="math inline">\(R_u(0):=R_{o&#39;}(0):=x_*\)</span>. For <span class="math inline">\(s,t&gt;0\)</span>, take the limits <span class="math inline">\(R_u(s),R_{o&#39;}(t)\)</span> of the points at distances <span class="math inline">\(\delta&#39;s,\delta&#39;t\)</span> along the respective directions (use <span class="math inline">\(A&#39;\)</span> if the segment is too short). Show they give unit-speed rays from <span class="math inline">\(x_*\)</span> and <span class="math display">\[d(R_u(s),R_{o&#39;}(t))^2=s^2+t^2-2st\gamma(u).\]</span> Deduce that each triangle with these vertices and <span class="math inline">\(x_*\)</span> spans a Euclidean triangle, allowing a segment or coincident vertices.</p>
+</div>
+<div id="pr:roots" class="problem" data-tex-kind="problem" data-tex-number="47.4.2" data-progress-ids="[&quot;E3GD&quot;,&quot;20261219T140000--vectors-controlled-from-below-a-line__workbook.tex#pr:roots&quot;]"><a class="stable-tag" href="tag/E3GD.html" title="Stable tag: cite as Tag E3GD">Tag E3GD</a>
+<p><strong>Problem 47.4.2</strong>. Show <span class="math inline">\(\gamma(u)=-\ell(u)/\lvert u\rvert\)</span>. Divide the inequality between the outer increments in <a href="#eq:exchange" data-reference-type="eqref" data-reference="eq:exchange">(47.3.1)</a> by <span class="math inline">\(\delta&#39;\)</span> and pass to the limit. Apply Theorem <a href="20261219T110000--reflecting-the-place-of-a-permuted-label__workbook.html#thm:geometry" data-reference-type="ref" data-reference="c11-thm:geometry">44.3.1</a><span class="upright">(ii)</span> separately to the triangles <span class="math inline">\(x_*,R_{o&#39;}(t),R_u(\lvert u\rvert)\)</span>, <span class="math inline">\(u=D,c&#39;\)</span>, to prove for every <span class="math inline">\(t&gt;0\)</span> <span class="math display">\[\sqrt{1+t^2-2t\gamma(D)}-1
+    \le\sqrt{\lvert c&#39;\rvert^2+t^2-2\lvert c&#39;\rvert t\gamma(c&#39;)}
+    -\lvert c&#39;\rvert .\]</span></p>
+</div>
+<div id="pr:sign" class="problem" data-tex-kind="problem" data-tex-number="47.4.3" data-progress-ids="[&quot;E3GE&quot;,&quot;20261219T140000--vectors-controlled-from-below-a-line__workbook.tex#pr:sign&quot;]"><a class="stable-tag" href="tag/E3GE.html" title="Stable tag: cite as Tag E3GE">Tag E3GE</a>
+<p><strong>Problem 47.4.3</strong>. Take right derivatives at <span class="math inline">\(t=0\)</span> to deduce <span class="math inline">\(\gamma(D)\ge\gamma(c&#39;)\)</span>. Conclude that <span class="math inline">\(\ell(a)\ge0\)</span> at every <span class="math inline">\(A&#39;\)</span> above the axis.</p>
+</div>
+<div id="pr:vertical" class="problem" data-tex-kind="problem" data-tex-number="47.4.4" data-progress-ids="[&quot;E3GF&quot;,&quot;20261219T140000--vectors-controlled-from-below-a-line__workbook.tex#pr:vertical&quot;]"><a class="stable-tag" href="tag/E3GF.html" title="Stable tag: cite as Tag E3GF">Tag E3GF</a>
+<p><strong>Problem 47.4.4</strong>. Show that <span class="math inline">\(\rho\)</span> is nondecreasing on every upward vertical starting on the axis. Deduce for <span class="math inline">\(0&lt;t&lt;1\)</span> that <span class="math display">\[\rho(O)^2\le\rho(ta)^2
+    \le(1-t)\rho(O)^2+t\rho(a)^2-t(1-t).\]</span></p>
+</div>
+<div id="pr:unit" class="problem" data-tex-kind="problem" data-tex-number="47.4.5" data-progress-ids="[&quot;E3GG&quot;,&quot;20261219T140000--vectors-controlled-from-below-a-line__workbook.tex#pr:unit&quot;]"><a class="stable-tag" href="tag/E3GG.html" title="Stable tag: cite as Tag E3GG">Tag E3GG</a>
+<p><strong>Problem 47.4.5</strong>. Show <span class="math inline">\(M_*^2\ge\rho(a)^2\ge1+\rho(O)^2\)</span>. Deduce <span class="math inline">\(M_*=1\)</span>.</p>
+</div>
+<p>Problems <a href="#pr:send" data-reference-type="ref" data-reference="pr:send">47.1.1</a>–<a href="#pr:unit" data-reference-type="ref" data-reference="pr:unit">47.4.5</a> give the input to Chapter <a href="20261219T130000--a-wire-between-two-copies-of-a-point__workbook.html#chap" data-reference-type="ref" data-reference="c13-chap">46</a> <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Lemma 16.4]</span>.</p>
+<div id="lem:capacity" class="lemma" data-tex-kind="lemma" data-tex-number="47.4.1"><a class="stable-tag" href="tag/E3GH.html" title="Stable tag: cite as Tag E3GH">Tag E3GH</a>
+<p><strong>Lemma 47.4.1</strong> (Controlled vectors). <em>For <span class="math inline">\(J\)</span> as above and every finite <span class="math inline">\(S\)</span> of positive diameter in the closed lower half-plane containing <span class="math inline">\(O\)</span>, the supremum <span class="math inline">\(M_*\)</span> of Definition <a href="#def:controlled" data-reference-type="ref" data-reference="def:controlled">47.1.1</a> equals <span class="math inline">\(1\)</span>.</em></p>
+</div>
+<div class="leanremark">
+<p><em>In the Lean formalization 1</em>. In <span class="citation" data-cites="OL">[<a href="#ref-OL">OL</a>]</span>, <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Reflection/Mirror/FitAddProof.lean#L20"><code>add_point</code></a> extends the functional in bits to a formal extra site under a consistency test for ordinary restrictions, preserving old values and giving <span class="math inline">\(W_Q(S,o&#39;)\le W(S)\)</span> and the prescribed bound on <span class="math inline">\(d(o&#39;,a)\)</span>. <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Reflection/Mirror/CapacityVertical.lean#L79"><code>vertical</code></a> uses symmetric tilted steps for squared distance and density of points where distance is differentiable. Given the addition result and the width and hull laws, <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Reflection/Mirror/CapacityMain.lean#L33"><code>controlledVectors</code></a> gives in our setting, for every <span class="math inline">\(\epsilon&gt;0\)</span> and integer <span class="math inline">\(N\ge2\)</span>, some <span class="math inline">\(d&#39;\ge N,\ m&#39;\ge1,\ X\ne0\)</span> as in Definition <a href="#def:controlled" data-reference-type="ref" data-reference="def:controlled">47.1.1</a> with <span class="math inline">\(J(X)/\log 2\ge W(S)\log_2 m&#39;+(1-\epsilon)\log_2 d&#39;\)</span>.</p>
+</div>
+<h1 id="sec:back">§47.5. Looking back <a class="stable-tag" href="tag/E3GJ.html" title="Stable tag: cite as Tag E3GJ">Tag E3GJ</a></h1>
+<p>Recall the marked point (Lemma <a href="#lem:point" data-reference-type="ref" data-reference="lem:point">47.2.2</a>) and the bound for controlled vectors (Lemma <a href="#lem:capacity" data-reference-type="ref" data-reference="lem:capacity">47.4.1</a>). Attempt these problems without consulting the chapter.</p>
+<div id="pr:back-vertical" class="problem" data-tex-kind="problem" data-tex-number="47.5.1" data-progress-ids="[&quot;E3GK&quot;,&quot;20261219T140000--vectors-controlled-from-below-a-line__workbook.tex#pr:back-vertical&quot;]" data-progress-review=""><a class="stable-tag" href="tag/E3GK.html" title="Stable tag: cite as Tag E3GK">Tag E3GK</a>
+<p><strong>Problem 47.5.1</strong>. <em>Reconstruct.</em> Using monotonicity and diminishing width increments, outline the proof of <span class="math inline">\(d(o&#39;,a)\ge1\)</span> from <span class="math inline">\(W_Q(o&#39;\mid S)=0\)</span>. You may use the spectral geometry (Theorem <a href="20261219T110000--reflecting-the-place-of-a-permuted-label__workbook.html#thm:geometry" data-reference-type="ref" data-reference="c11-thm:geometry">44.3.1</a>), rescaled ultralimits (Theorem <a href="20261219T120000--unfolding-two-pages__workbook.html#thm:limits" data-reference-type="ref" data-reference="c12-thm:limits">45.3.1</a>) and angle comparisons (Fact <a href="#fact:angle" data-reference-type="ref" data-reference="fact:angle">47.4.1</a>).</p>
+</div>
+<div id="pr:back-saturation" class="problem" data-tex-kind="problem" data-tex-number="47.5.2" data-progress-ids="[&quot;E3GL&quot;,&quot;20261219T140000--vectors-controlled-from-below-a-line__workbook.tex#pr:back-saturation&quot;]" data-progress-review=""><a class="stable-tag" href="tag/E3GL.html" title="Stable tag: cite as Tag E3GL">Tag E3GL</a>
+<p><strong>Problem 47.5.2</strong>. <em>Why this way?</em> As in Chapter <a href="20261219T120000--unfolding-two-pages__workbook.html#chap" data-reference-type="ref" data-reference="c12-chap">45</a>, take finite sets <span class="math inline">\(B_i\)</span> in two planes identified along <span class="math inline">\(S\)</span>, each containing <span class="math inline">\(S\)</span> and its copy <span class="math inline">\(a_i\)</span> of <span class="math inline">\(a\)</span>. Let <span class="math inline">\(\nu\)</span> be a finite nonnegative Borel measure on the spectrum of <span class="math inline">\(B_1\cup B_2\)</span>. Suppose that for <span class="math inline">\(\nu\)</span>-almost every <span class="math inline">\(\chi\)</span>, pair widths <span class="math inline">\(W_{\chi}\)</span> within each <span class="math inline">\(B_i\)</span> are Euclidean distances times the same measurable factor <span class="math inline">\(\lambda_{\chi}\ge0\)</span>, with <span class="math inline">\(\int\lambda_{\chi}\,d\nu=1\)</span>. Write <span class="math inline">\(b_{\chi}:=W_{\chi}(\{a_1,a_2\})\)</span>. If <span class="math inline">\(\int b_{\chi}\,d\nu\ge2\)</span>, why is <span class="math inline">\(b_{\chi}=2\lambda_{\chi}\)</span> <span class="math inline">\(\nu\)</span>-almost everywhere? Which bound in <a href="#eq:bounds" data-reference-type="eqref" data-reference="eq:bounds">(47.2.1)</a> forces <span class="math inline">\(W_{\chi}(o&#39;\mid S)=0\)</span> almost everywhere in Problem <a href="#pr:choose" data-reference-type="ref" data-reference="pr:choose">47.2.4</a>?</p>
+</div>
+<h1 class="unnumbered" id="hints" data-workbook-navigation>Hints</h1>
+<h2 class="unnumbered" id="seccost">§<a href="#sec:cost" data-reference-type="ref" data-reference="sec:cost">47.1</a></h2>
+<dl>
+<dt><a href="#pr:send" data-reference-type="ref" data-reference="pr:send">47.1.1</a></dt>
+<dd>
+<p>A constant family. A local map at <span class="math inline">\(O\)</span>, then movement.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secfit">§<a href="#sec:fit" data-reference-type="ref" data-reference="sec:fit">47.2</a></h2>
+<dl>
+<dt><a href="#pr:contract" data-reference-type="ref" data-reference="pr:contract">47.2.2</a></dt>
+<dd>
+<p>The matrix of a bilinear form.</p>
+</dd>
+<dt><a href="#pr:product" data-reference-type="ref" data-reference="pr:product">47.2.3</a></dt>
+<dd>
+<p>Additivity, then folding.</p>
+</dd>
+<dt><a href="#pr:choose" data-reference-type="ref" data-reference="pr:choose">47.2.4</a></dt>
+<dd>
+<p>Zero integral. Nonnegativity on <span class="math inline">\(\{\lambda_{\chi}=0\}\)</span>.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secperturb">§<a href="#sec:perturb" data-reference-type="ref" data-reference="sec:perturb">47.3</a></h2>
+<dl>
+<dt><a href="#pr:slope" data-reference-type="ref" data-reference="pr:slope">47.3.1</a></dt>
+<dd>
+<p>Secant slopes and the midpoint inequality.</p>
+</dd>
+<dt><a href="#pr:tilt" data-reference-type="ref" data-reference="pr:tilt">47.3.2</a></dt>
+<dd>
+<p>Rationalize <span class="math inline">\(\lvert c&#39;\rvert-1/2\)</span>.</p>
+</dd>
+<dt><a href="#pr:cone" data-reference-type="ref" data-reference="pr:cone">47.3.3</a></dt>
+<dd>
+<p>Bound the horizontal separations from <span class="math inline">\(A&#39;\)</span>.</p>
+</dd>
+<dt><a href="#pr:exchange" data-reference-type="ref" data-reference="pr:exchange">47.3.5</a></dt>
+<dd>
+<p>Two intermediate bases and telescoping.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secangles">§<a href="#sec:angles" data-reference-type="ref" data-reference="sec:angles">47.4</a></h2>
+<dl>
+<dt><a href="#pr:rays" data-reference-type="ref" data-reference="pr:rays">47.4.1</a></dt>
+<dd>
+<p>Comparison angles at all positive radii.</p>
+</dd>
+<dt><a href="#pr:roots" data-reference-type="ref" data-reference="pr:roots">47.4.2</a></dt>
+<dd>
+<p>First variation and semiperimeters.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secback">§<a href="#sec:back" data-reference-type="ref" data-reference="sec:back">47.5</a></h2>
+<dl>
+<dt><a href="#pr:back-vertical" data-reference-type="ref" data-reference="pr:back-vertical">47.5.1</a></dt>
+<dd>
+<p>Tilt a horizontal step, exchange the increments, compare angles, then use squared distance.</p>
+</dd>
+<dt><a href="#pr:back-saturation" data-reference-type="ref" data-reference="pr:back-saturation">47.5.2</a></dt>
+<dd>
+<p>Compare the integrals, then identify the nonnegative difference in each case.</p>
+</dd>
+</dl>
+<h1 class="unnumbered" id="references" data-workbook-navigation>References</h1>
+<div class="thebibliography">
+<div class="bib-entry" id="ref-ERH">
+<p><span class="bib-label">[ERH]</span> OpenAI, <em>The extended Riemann hypothesis for Dedekind zeta functions</em>, preprint, 11 December 2026, <a href="https://github.com/openai/math" class="uri">https://github.com/openai/math</a>, commit <code>0a7d702</code>.</p>
+</div>
+<div class="bib-entry" id="ref-Euclidean">
+<p><span class="bib-label">[Euclidean]</span> OpenAI, <em>Euclidean geometry in the asymptotic spectrum of tensors</em>, preprint, 24 November 2026, <a href="https://github.com/openai/math" class="uri">https://github.com/openai/math</a>, commit <code>0a7d702</code>.</p>
+</div>
+<div class="bib-entry" id="ref-OL">
+<p><span class="bib-label">[OL]</span> OpenAI, Lean formalization accompanying [ERH], <a href="https://github.com/openai/math/tree/0a7d702/lean" class="uri">https://github.com/openai/math/tree/0a7d702/lean</a>.</p>
+</div>
+<div class="bib-entry" id="ref-BH">
+<p><span class="bib-label">[BH]</span> M. R. Bridson and A. Haefliger, <em>Metric Spaces of Non-Positive Curvature</em>, Springer, Berlin, 1999.</p>
+</div>
+</div>
+<script>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+document.querySelectorAll(".proof > p:first-child > .toggle-proof").forEach(function(caption) {
+  function flip(e) {
+    if (e.target.closest("a")) return;  // a link in the caption is only a link
+    if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault();
+    const folded = caption.closest(".proof").classList.toggle("folded");
+    caption.setAttribute("aria-expanded", String(!folded));
+  }
+  caption.addEventListener("click", flip);
+  caption.addEventListener("keydown", flip);
+});
+</script>
+<script>
+const toggleAll = document.querySelector("#toggle-all-proofs");
+if (toggleAll) toggleAll.addEventListener("click", function(e) {
+  e.preventDefault();
+  const captions = document.querySelectorAll(".proof > p:first-child > .toggle-proof");
+  const fold = [...captions].some(function(c) { return !c.closest(".proof").classList.contains("folded"); });
+  captions.forEach(function(c) {
+    c.closest(".proof").classList.toggle("folded", fold);
+    c.setAttribute("aria-expanded", String(!fold));
+  });
+});
+</script>
+
+</body>
+</html>

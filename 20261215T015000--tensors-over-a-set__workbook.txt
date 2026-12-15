@@ -1,0 +1,515 @@
+\newcommand{\leansrc}[3]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1\#L#2}{#3}}
+\newcommand{\leanfile}[2]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\GHZ}{\mathrm{GHZ}}
+\newcommand{\soft}{\operatorname{soft}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\conv}{\operatorname{conv}}
+\title{Tensors over a set}
+
+\paragraph{Prerequisites.}
+Tensor products of free modules and matrix rank over a field
+\cite[Sections~10.4 and 11.1--11.2]{DF}, plane convex geometry
+\cite[Sections~1.1 and 1.7]{Sch}, and elementary integration.
+Rings are nonzero, so that free modules have a well-defined rank.
+
+\section{Placed tensors}\label{sec:placed}
+
+For a finite set \(I\) and \(R\)-modules \(V_i\), \(i\in I\), the tensor
+product \(\bigotimes_{i\in I}V_i\) is defined without ordering \(I\), and
+is \(R\) when \(I\) is empty \cite[Ch.~II, \S3]{Bourbaki}.  For a map
+\(g\colon I\to J\) of finite sets, the \emph{regrouping} along \(g\) is
+the isomorphism
+\[
+  \bigotimes_{i\in I}V_i\longrightarrow
+  \bigotimes_{j\in J}\Bigl(\bigotimes_{i\in g^{-1}(j)}V_i\Bigr),
+  \qquad
+  \bigotimes_{i\in I}v_i\longmapsto
+  \bigotimes_{j\in J}\Bigl(\bigotimes_{i\in g^{-1}(j)}v_i\Bigr),
+\]
+where an empty inner product is \(R\) with element \(1\).  It includes
+associativity, \(V_1\otimes V_2\otimes V_3\to(V_1\otimes V_2)\otimes V_3\)
+for \(g(1)=g(2)\ne g(3)\); the unit isomorphism \(V\to V\otimes R\),
+\(v\mapsto v\otimes1\), for an inclusion \(\{1\}\subset\{1,2\}\); and
+the pairing of factors
+\(\bigotimes_{(i,k)\in I\times\{1,2\}}V_{i,k}\to\bigotimes_{i\in I}(V_{i,1}\otimes V_{i,2})\)
+for the projection \(I\times\{1,2\}\to I\).  Padding, tensor products
+and pushforwards below are regroupings.
+
+For a finite nonempty set \(B\), write \(R^B\) for the free module
+with standard basis \((e_b)_{b\in B}\).  We index \(R^r\) by
+\(1,\dots,r\) unless otherwise specified.
+
+In the next two tensors index the basis of \(R^2\) by the bits \(0,1\).
+For bits \(a,b\) write \(c:=(a+b)\bmod 2\) and consider
+\[
+  t:=\sum_{a,b}e_a\otimes e_b\in R^2\otimes R^2,
+  \qquad
+  t':=\sum_{a,b}e_a\otimes e_c\otimes e_b\in R^2\otimes R^2\otimes R^2 .
+\]
+The linear map \(e_a\otimes e_b\mapsto e_a\otimes e_c\otimes e_b\) takes
+\(t\) to \(t'\).  Is there a linear map \(A\colon R^2\to R^2\otimes R^2\) with
+\((A\otimes\mathrm{id})t=t'\), that is, one acting only on the first factor
+of \(t\)?  Problem~\ref{pr:local-bits} answers this.  The answer depends
+on which factors a single linear map is allowed to act on together.  To
+record this, we attach each factor to a point: a linear map may act
+jointly on the factors at one point, but not across different points.
+When \(R\) is a field and the points lie in the plane, each geometric
+tensor functional of Chapter~\ref{gt-chap} assigns to such a tensor a
+value that cannot increase under these maps.
+
+\begin{definition}\label{def:xtensor}
+  Let \(\Sigma\) be a set.  We call its elements \emph{points}.
+  A \emph{\(\Sigma\)-tensor over \(R\)}
+  consists of a finite set \(S\subseteq\Sigma\), nonzero
+  finite free \(R\)-modules \(V_x\) for \(x\in S\), and an element
+  \(T\in\bigotimes_{x\in S}V_x\).  We denote the tensor by \(T\)
+  and call \(S\) its \emph{support}.
+  For fixed \(S\) and \(V_x\) we use the module operations on this product.
+
+  For \(c\in R\), the \emph{scalar} \(c\) is the \(\Sigma\)-tensor with empty
+  support and element \(c\in R\).  The scalar \(1\) is the \emph{unit}.
+  For \(x\in\Sigma\), the \emph{unit at \(x\)}, written \(1_x\), has support
+  \(\{x\}\), module \(R\) and element \(1\).
+  To \emph{pad} \(T\) to a finite \(F\subseteq\Sigma\) containing \(S\),
+  adjoin the unit \(1_x\) at each \(x\in F\setminus S\).
+\end{definition}
+
+\begin{example}\label{eg:padding}
+  Take \(\Sigma=\{1,2,3\}\).  In \(t\) place the factors indexed by
+  \(a,b\) at \(1,3\), respectively, and in \(t'\) those indexed by
+  \(a,c,b\) at \(1,2,3\), respectively.  Padding \(t\) to \(\Sigma\)
+  gives \(\sum_{a,b}e_a\otimes 1\otimes e_b\).
+\end{example}
+
+\begin{definition}\label{def:restriction}
+  Let \(T,T'\) be \(\Sigma\)-tensors over \(R\) with supports \(S,S'\).
+  Pad both to a finite set \(F\subseteq\Sigma\) containing \(S\cup S'\).
+  A \emph{local map} at \(x\in F\) is an \(R\)-linear map
+  \(g_x\colon V_x\to V'_x\) applied to the factor at \(x\), where
+  \(V_x,V'_x\) are the padded modules of \(T,T'\).
+  We call \(T'\) a \emph{restriction} of \(T\) if for some such \(F\)
+  and local maps \(g_x\) we have
+  \[
+    T'=\Bigl(\bigotimes_{x\in F}g_x\Bigr)(T).
+  \]
+  We write \(T\cong T'\) and call the
+  tensors \emph{isomorphic} if the \(g_x\) can be chosen bijective.
+  In particular, padding gives an isomorphism.
+\end{definition}
+
+For finite nonempty sets \(I,J\) and an \(I\times J\) matrix \(M\) over
+\(R\), we denote also by \(M\) the \(\{1,2\}\)-tensor with modules
+\(R^I\) at \(1\) and \(R^J\) at \(2\) and element
+\(\sum_{i\in I,j\in J}M_{ij}e_i\otimes e_j\).
+In Example~\ref{eg:padding} the matrix of \(t\), with columns at \(3\),
+has all four entries equal to \(1\).
+
+\begin{problem}\label{pr:matrix-maps}
+  Show that local maps with matrices \(A,B\) at \(1,2\) send
+  \(M\) to \(AMB^{\mathsf{T}}\).  For the matrix
+  \(M:=\left(\begin{smallmatrix}1&1\\0&1\end{smallmatrix}\right)\),
+  applying \((1\ \ 0)\) at \(1\) gives \((1\ \ 1)\), and interchanging
+  the basis vectors at \(2\) gives
+  \(M\cong\left(\begin{smallmatrix}1&1\\1&0\end{smallmatrix}\right)\).
+\end{problem}
+% End problem: E267
+
+\begin{problem}\label{pr:remove-factor}
+  Let \(T\) be a \(\Sigma\)-tensor with support \(S\).  Suppose \(V_x\)
+  has basis \(\{e\}\) for some \(x\in S\).  Show that \(T=U\otimes e\)
+  for a unique element \(U\) of the tensor product of the remaining
+  modules.  With support \(S\setminus\{x\}\), \(U\cong T\).
+\end{problem}
+% End problem: E268
+
+\begin{definition}\label{def:tensor-product}
+  Let \(T,U\) be \(\Sigma\)-tensors over \(R\) with supports \(S,S'\).  Pad both
+  to \(F:=S\cup S'\), with respective modules \(V_x,W_x\).
+  Their \emph{tensor product} has support \(F\), modules \(V_x\otimes W_x\)
+  and element \(T\otimes U\) regrouped by point.
+  For \(c\in R\), \(c\otimes T\cong cT\).  For integers \(n\ge1\),
+  \(T^{\otimes n}\) is the product of \(n\) copies of \(T\), and
+  \(T^{\otimes0}:=1\).
+\end{definition}
+
+\begin{example}\label{eg:matrix-product}
+  For matrices \(M,N\) on \(\{1,2\}\), the entry of \(M\otimes N\)
+  in row \((i,k)\) and column \((j,h)\) is \(M_{ij}N_{kh}\).
+  For the triangular matrix \(M\) in Problem~\ref{pr:matrix-maps},
+  \(M^{\otimes 2}\) has four rows and four columns, with entry
+  \(M_{12}M_{22}=1\) in row \((1,2)\) and column \((2,2)\).
+\end{example}
+
+To let one local map act on several factors, we can first place
+them at the same point.
+
+\begin{definition}\label{def:pushforward}
+  Let \(T\) have support \(S\) and modules \(V_x\) as in
+  Definition~\ref{def:xtensor}.  For \(f\colon\Sigma\to\Sigma'\), the
+  \emph{pushforward} \(f_*T\) is the \(\Sigma'\)-tensor over \(R\) with support
+  \(f(S)\) and modules \(\bigotimes_{x\in S\cap f^{-1}(y)}V_x\) for
+  \(y\in f(S)\), obtained from \(T\) by the canonical regrouping
+  \[
+    \bigotimes_{x\in S}v_x\mapsto
+    \bigotimes_{y\in f(S)}\Bigl(\bigotimes_{x\in S\cap f^{-1}(y)}v_x\Bigr)
+    \qquad(v_x\in V_x).
+  \]
+\end{definition}
+
+Write \(O:=(0,0)\) and \(D:=(1,0)\).
+
+\begin{example}\label{eg:bits-pushforward}
+  In Example~\ref{eg:padding} send \(1,2\) to \(O\) and \(3\) to \(D\).
+  The pushforward of \(t'\) is the matrix
+  \[
+    \begin{pmatrix}1&0\\0&1\\0&1\\1&0\end{pmatrix}
+  \]
+  with rows indexed by \((a,c)\) in lexicographic order and columns by \(b\).
+\end{example}
+
+\begin{definition}\label{def:placed}
+  A \emph{placed tensor} over \(R\) is an \(\R^2\)-tensor over \(R\).
+  A \emph{presentation} \((t,\pi)\) of a placed tensor \(T\) consists
+  of a finite set \(A\), an \(A\)-tensor \(t\) over \(R\)
+  with support \(A\), and a map \(\pi\colon A\to\R^2\) such that
+  \(\pi_*t\cong T\).  The elements of \(A\) are the \emph{legs},
+  and \(\pi\) is the \emph{placement}.  The \emph{dimension}
+  of a leg is the rank of its module.  To \emph{move} leg \(a\in A\),
+  keep \(t\) unchanged and replace \(\pi\) by a map
+  \(\rho\colon A\to\R^2\) agreeing with \(\pi\) off \(a\).
+\end{definition}
+
+Over a field, \cite[Section~4.1]{ERH} calls a presentation in
+standard bases a placed tensor.
+Every placed tensor has a presentation with one leg at each point of
+its support and placement the inclusion.  For a presentation
+\((t,\pi)\) with leg modules \(V_a\), a local map applied to \(\pi_*t\)
+at \(x\in\R^2\) has domain \(\bigotimes_{\pi(a)=x}V_a\).
+If no leg lies at \(x\), the domain after padding is \(R\).
+
+\begin{problem}\label{pr:local-bits}
+  Give the tensors \(t,t'\) in Example~\ref{eg:padding} one leg per factor \(R^2\).
+  With all legs at \(O\), find a local map taking \(t\) to \(t'\).
+  With the last leg of each at \(D\) and the others at \(O\) as in
+  Example~\ref{eg:bits-pushforward}, prove that \(t'\) is no longer
+  a restriction of \(t\).
+\end{problem}
+% End problem: E26C
+
+\begin{problem}\label{pr:pushforward-maps}
+  Let \(f\colon\Sigma\to\Sigma'\), \(g\colon\Sigma'\to\Sigma''\), and let \(T,U\) be
+  \(\Sigma\)-tensors over \(R\).  Show that pushforward preserves restrictions
+  and that
+  \[
+    (g\circ f)_*T\cong g_*(f_*T),\qquad
+    f_*(T\otimes U)\cong f_*T\otimes f_*U .
+  \]
+\end{problem}
+% End problem: E26D
+
+\begin{samepage}
+  \begin{definition}\label{def:directsum}
+    Let \(T^{(1)},\dots,T^{(n)}\), \(n\ge1\), be \(\Sigma\)-tensors over \(R\) and
+    \(S\subseteq\Sigma\) a finite nonempty set containing their supports.
+    Pad each to \(S\), so that \(T^{(i)}\in\bigotimes_{x\in S}V^{(i)}_x\), and
+    write \(\iota_{i,x}\colon V^{(i)}_x\to\bigoplus_jV^{(j)}_x\) for the
+    inclusion of the \(i\)th summand.  The \emph{direct sum on \(S\)}
+    has support \(S\) and element
+    \[
+      \bigoplus_ST^{(i)}:=\sum_{i=1}^{n}\Bigl(\bigotimes_{x\in S}\iota_{i,x}\Bigr)(T^{(i)})
+      \in\bigotimes_{x\in S}\Bigl(\bigoplus_{j=1}^{n}V^{(j)}_x\Bigr).
+    \]
+    For two summands we write \(T^{(1)}\oplus_S T^{(2)}\).
+
+    For a finite nonempty set \(B\), the \emph{shared label} on \(S\)
+    has support \(S\) and is given by
+    \[
+      \GHZ_S(B):=\sum_{b\in B}\bigotimes_{x\in S}e_b
+      \in\bigotimes_{x\in S}R^B.
+    \]
+    For integers \(r\ge1\), \(\GHZ_S(r):=\GHZ_S(\{1,\dots,r\})\) is isomorphic
+    to the direct sum of \(r\) units on \(S\).  A \emph{wire} is a
+    shared label on two points.
+  \end{definition}
+\end{samepage}
+
+\begin{example}\label{eg:matrix-sum}
+  For the triangular \(M\) of Problem~\ref{pr:matrix-maps},
+  \(M\oplus_{\{1,2\}}1=
+  \left(\begin{smallmatrix}1&1&0\\0&1&0\\0&0&1\end{smallmatrix}\right)\).
+\end{example}
+
+The direct sum depends on \(S\), not only on the summands.  Two units
+have empty support, and Problem~\ref{pr:sum-support} shows that their
+sums on three sets \(S\) are pairwise non-isomorphic.
+
+\begin{problem}\label{pr:sum-support}
+  Over a field, sum two units on each of \(\{O\}\), \(\{O,D\}\) and
+  \(\{O,D,(0,1)\}\).  Show that the results are \(e_1+e_2\), the
+  identity matrix of size two and
+  \(e_1\otimes e_1\otimes e_1+e_2\otimes e_2\otimes e_2\), respectively.
+  Show that the third restricts to the second and the second to the
+  first, and that neither restriction can be reversed.
+\end{problem}
+% End problem: E26F
+
+Problem~\ref{gt-pr:movement} uses the following restriction to bound
+the change in value when a leg moves.
+
+\begin{problem}\label{pr:wire-move}
+  Let \(t\) be an \(A\)-tensor with support \(A\) and module \(R^{B_a}\)
+  at a leg \(a\), where \(B_a\) is finite and nonempty.  Let placements
+  \(\pi,\rho\) agree except at \(a\).  Write \(x:=\pi(a)\) and
+  \(y:=\rho(a)\), with \(x\ne y\).
+  Find a local map at \(x\), independent of the element \(t\),
+  taking \(\pi_*t\otimes\GHZ_{\{x,y\}}(B_a)\) to \(\rho_*t\)
+  up to isomorphism.
+\end{problem}
+% End problem: E26G
+
+\begin{problem}\label{pr:merge-wire}
+  Write \(S:=\{O,D\}\) and denote by \(f\colon\R^2\to\R^2\) the
+  constant map with value \(O\).
+  Show that \(f_*(1\oplus_S1)\) is \(e_1\otimes e_1+e_2\otimes e_2\)
+  in a module of rank four over \(R\) and \(1\oplus_{\{O\}}1\) is
+  \(e_1+e_2\) in a module of rank two.
+  Give local maps taking each to the other.
+\end{problem}
+% End problem: E26H
+
+\begin{problem}\label{pr:pushforward-sum}
+  Let \(S,T^{(1)},\dots,T^{(n)}\) be as in
+  Definition~\ref{def:directsum}, and let \(f\colon\Sigma\to\Sigma'\).
+  Show that
+  \[
+    f_*\Bigl(\bigoplus_S T^{(i)}\Bigr)
+    \quad\text{and}\quad
+    \bigoplus_{f(S)}f_*T^{(i)}
+  \]
+  are restrictions of each other and are isomorphic if \(f\) is
+  injective on \(S\).
+\end{problem}
+% End problem: E26J
+
+Section~\ref{gt-sec:reduction} compares the ranks of an integer matrix
+over \(\Q\) and modulo a prime.  Can reduction modulo a prime rule out
+a restriction over \(\mathbb{Z}\) that exists over \(\Q\)?
+
+\begin{definition}\label{def:base-change}
+  Let \(T\) be a \(\Sigma\)-tensor over \(R\) with support \(S\) and modules \(V_x\).
+  Its \emph{base change} \(T_{R'}\) along a ring map \(R\to R'\)
+  is the \(\Sigma\)-tensor over \(R'\) with support \(S\) and modules
+  \(V_x\otimes_R R'\).  Its element is the image of \(T\otimes 1\) under
+  the canonical isomorphism from \((\bigotimes_{x\in S}V_x)\otimes_R R'\)
+  to the tensor product of the \(V_x\otimes_R R'\) over \(R'\).
+\end{definition}
+
+\begin{example}\label{eg:reduction}
+  With rows at \(1\) and columns at \(3\), reducing the integer matrix
+  \(\left(\begin{smallmatrix}1&1\\1&3\end{smallmatrix}\right)\)
+  modulo \(2\) gives the matrix of \(t\) in Example~\ref{eg:padding}
+  over \(\F_2:=\mathbb{Z}/2\).
+\end{example}
+
+\begin{problem}\label{pr:base-change}
+  Show that base change preserves restrictions, is transitive and
+  commutes up to \(\cong\) with padding, tensor product, direct sum
+  and pushforward.  Deduce that the integer matrix in
+  Example~\ref{eg:reduction} cannot restrict over \(\mathbb{Z}\) to the
+  identity of size two at \(1,3\), although it does over \(\Q\).
+\end{problem}
+% End problem: E26L
+
+\section{Width}\label{sec:width}
+
+Place nonzero matrices \(M_1,\dots,M_n\), \(n\ge1\), over a field at two points
+a distance \(w>0\) apart.  Give \(M_j\) the value \(c_j:=w\log\rank M_j\),
+Since ranks add, the block diagonal sum
+has value \(w\log\sum_j\exp(c_j/w)\).
+For a direct sum on a finite set \(S\subset\R^2\) with at least two
+points, (G4) of Definition~\ref{gt-def:gtf} gives the sum the value
+\(W(S)\log\sum_j\exp(c_j/W(S))\) \cite[Section~4.2]{ERH}.
+Problem~\ref{pr:width-perimeter} shows that the width \(W(S)\)
+is half the perimeter of the convex hull of \(S\), hence the distance
+between the points when there are two.
+
+\begin{definition}\label{def:width}
+  For \(x,P\in\R^2\) write \(x\cdot P\) for the Euclidean inner
+  product and \(\lvert x\rvert:=\sqrt{x\cdot x}\) for the norm.
+  Write \(\mu\) for half arc length on the unit circle.
+  Let \(S\subset\R^2\) be nonempty and compact throughout this section.
+  Its \emph{support function} \(h_S\colon\R^2\to\R\) and
+  \emph{width} \(W(S)\in\R\) are
+  \[
+    h_S(P):=\max_{x\in S}x\cdot P\quad(P\in\R^2),\qquad
+    W(S):=\int_{\lvert P\rvert=1}h_S(P)\,d\mu(P).
+  \]
+  Take \(-\infty\) as the least element
+  of \(\R\cup\{-\infty\}\), with \(\log 0:=-\infty\),
+  \(\exp(-\infty):=0\).  For \(w>0\) and \(c\in\R\cup\{-\infty\}\)
+  define \(w(-\infty)\), \((-\infty)/w\), \(c+(-\infty)\) and
+  \((-\infty)+c\) all to be \(-\infty\).
+
+  For \(w\ge0\) and a list \(c_1,\dots,c_n\in\R\cup\{-\infty\}\), \(n\ge1\),
+  the \emph{soft maximum} with parameter \(w\) is
+  \[
+    \soft_w(c_1,\dots,c_n):=
+    \begin{cases}
+      w\log\displaystyle\sum_{j=1}^{n}\exp(c_j/w),&w>0,\\
+      \displaystyle\max_j c_j,&w=0.
+    \end{cases}
+  \]
+\end{definition}
+
+\begin{example}\label{eg:width}
+  For \(S=\{O,D\}\), \(h_S(\cos\theta,\sin\theta)=\max(0,\cos\theta)\).
+  Also \(W(\{O\})=0\).
+  For \(w\ge0\) and real \(c\), \(\soft_w(c,c)=c+w\log 2\).  Thus
+  \(\soft_1(0,0)=\log 2\) and \(\soft_0(0,0)=0\).
+\end{example}
+
+We use half arc length so that the width of a pair of points is
+their distance (Problem~\ref{pr:width-segment}).
+
+\begin{problem}\label{pr:width-hull}
+  Write \(\conv S\) for the convex hull of \(S\) and \(S+z\) for
+  the translate of \(S\) by \(z\in\R^2\).  For instance,
+  \(\conv\{O,D\}=[O,D]\) and \(\{O,D\}+D=\{D,2D\}\).
+  Show that \(\conv S\) is compact and
+  \(W(\conv S)=W(S+z)=W(S)\).
+\end{problem}
+% End problem: E26P
+
+\begin{problem}\label{pr:width-segment}
+  For any \(x,y\in\R^2\), the width of \(\{x,y\}\), and of the
+  segment it spans, is \(\lvert x-y\rvert\).  In particular
+  \(W(\{O,D\})=1\).
+\end{problem}
+% End problem: E26Q
+
+\begin{definition}\label{def:perimeter}
+  The \emph{perimeter} of a nonempty compact convex set \(C\subset\R^2\)
+  is the supremum of the perimeters of convex polygons with vertices in \(C\).
+  A segment counts as a polygon of perimeter twice its length, a point
+  as one of perimeter \(0\).
+\end{definition}
+
+For instance, \([O,D]\) has perimeter \(2\).
+
+\begin{problem}\label{pr:width-perimeter}
+  \begin{enumerate}
+  \item[(i)] For a convex polygon \(C\) with interior and edge vectors
+    \(v_i\), prove that \(\sum_i\lvert v_i\cdot P\rvert
+    =2(h_C(P)+h_C(-P))\) for unit \(P\).  Deduce that \(2W(C)\)
+    is its perimeter.  The triangle \(O,D,(0,1)\) has width \(1+1/\sqrt{2}\).
+  \item[(ii)] Write \(C:=\conv S\).  For \(\varepsilon>0\), compactness gives
+    a finite \(F\subseteq C\) such that each point of \(C\) lies
+    within \(\varepsilon\) of some point of \(F\).
+    Show that \(0\le h_C-h_F\le\varepsilon\) on the unit circle.
+    Deduce that \(W(S)\) is half the perimeter of \(C\)
+    (Cauchy's perimeter formula), hence nonnegative.
+  \end{enumerate}
+\end{problem}
+% End problem: E26S
+
+\begin{samepage}
+  \begin{leanremark}
+    Choose bases in the modules of a \(\Sigma\)-tensor and index its
+    coefficient array by tuples of basis indices.  At each point \(x\)
+    the corresponding
+    \leansrc{OAI/NumberTheory/Transcendence/Tensor/Layout.lean}{35}{\nolinkurl{Layout}}
+    in \cite{OL} gives the equivalence relation of agreement in the
+    \(x\)-coordinate.  Its classes index the basis at \(x\), with a
+    single class outside the support. For nonempty arrays,
+    \leansrc{OAI/NumberTheory/Transcendence/Tensor/Layout.lean}{38}{\nolinkurl{separate}}
+    and
+    \leansrc{OAI/NumberTheory/Transcendence/Tensor/Layout.lean}{39}{\nolinkurl{glue}}
+    give uniqueness
+    and existence of an index for each tuple of classes.  Lean also allows
+    empty arrays.  For \(f\colon\Sigma\to\Sigma'\),
+    \leansrc{OAI/NumberTheory/Transcendence/Tensor/Layout.lean}{113}{\nolinkurl{Layout.map}}
+    keeps the array and relates two indices at \(y\) exactly when they
+    were related at every \(x\in f^{-1}(y)\).
+    For finite nonempty \(S\),
+    \leansrc{OAI/NumberTheory/Transcendence/Tensor/Flat/Defs.lean}{30}{\nolinkurl{Flat.width}}
+    uses a Gaussian \(Z\)
+    of density \(e^{-\lvert z\rvert^2/2}/(2\pi)\) on \(\R^2\).
+    Polar coordinates and \(\int_0^{\infty}r^2e^{-r^2/2}\,d r=\sqrt{\pi/2}\)
+    give \(\sqrt{2\pi}\,\mathbb{E}h_S(Z)=W(S)\).
+    \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Price/Defs.lean}{24}{\nolinkurl{soft}}
+    gives the soft maximum with least element \(-\infty\).
+  \end{leanremark}
+\end{samepage}
+
+\section{Looking back}\label{sec:back}
+
+Recall restrictions (Definition~\ref{def:restriction}), direct sums
+and shared labels (Definition~\ref{def:directsum}), width and the soft
+maximum (Definition~\ref{def:width}), and the perimeter formula
+(Problem~\ref{pr:width-perimeter}).
+Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-bit-product}
+  \emph{Reconstruct.}  Index the basis of \(R^2\) by \(0,1\).
+  For bits \(a,b\), place the factors of
+  \(\sum_{a,b}e_a\otimes e_b\) at \(O,D\) and those of
+  \(\sum_{a,b}e_a\otimes e_{ab}\otimes e_b\) at \(O,O,D\).
+  Prove that the second tensor is not a restriction of the first
+  over any nonzero ring.
+\end{problem}
+% End problem: E26U
+
+\begin{problem}\label{pr:back-collinear-label}
+  \emph{Vary it.}  In the direct sum of two units on \(S=\{O,D\}\),
+  give each unit the value \(0\).  Show that \(\soft_{W(S)}(0,0)=\log 2\)
+  and that adjoining \(D/2\) to \(S\) leaves this value unchanged,
+  while adjoining \((0,1)\) instead gives \((1+1/\sqrt{2})\log 2\).
+  Which parameter of the soft maximum depends on the position of the
+  third point, and why does it change in only one of these cases?
+\end{problem}
+% End problem: E26V
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:placed}}
+\begin{description}
+\item[\ref{pr:local-bits}] Which minors of size two can be nonzero
+  in an outer product of two vectors?
+\item[\ref{pr:sum-support}] For each reverse restriction, pad to the
+  larger set and group the factors at all but the extra point.
+  Compare the ranks of the resulting matrices.
+\item[\ref{pr:wire-move}] Expand \(t\) in the basis of leg \(a\).
+\item[\ref{pr:pushforward-sum}] At \(y\in f(S)\), expand the tensor
+  product of the direct sums over \(x\in S\cap f^{-1}(y)\).  Which
+  terms have the same summand index at every such \(x\)?
+\end{description}
+
+\subsection*{\S\ref{sec:width}}
+\begin{description}
+\item[\ref{pr:width-hull}] Parametrize \(\conv S\) by convex combinations
+  of three points of \(S\), allowing repetitions and zero weights.
+  For translation, pair the changes in the support function at \(P\) and \(-P\).
+\item[\ref{pr:width-segment}] Translate one endpoint to \(O\).
+\item[\ref{pr:width-perimeter}] Project onto \(\R P\) and integrate the
+  number of projected edges covering \(sP\) with respect to \(s\).
+  In (ii) compare \(h_{\conv F}\) with \(h_C\).
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-bit-product}] Compare the two columns after grouping
+  the factors at \(O\).
+\item[\ref{pr:back-collinear-label}] Compare the convex hulls, then
+  express the soft maximum in terms of their perimeters.
+\end{description}
+
+\begin{thebibliography}{ERH}
+\bibitem[ERH]{ERH} OpenAI, \emph{The extended Riemann hypothesis for Dedekind zeta functions}, preprint, 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[OL]{OL} OpenAI, Lean formalization accompanying [ERH], \url{https://github.com/openai/math/tree/0a7d702/lean}.
+\bibitem[B]{Bourbaki} N.~Bourbaki, \emph{Algebra I, Chapters 1--3}, Springer, 1989.
+\bibitem[DF]{DF} D.~S.~Dummit and R.~M.~Foote, \emph{Abstract Algebra}, 3rd ed., Wiley, 2004.
+\bibitem[Sch]{Sch} R.~Schneider, \emph{Convex Bodies: The Brunn--Minkowski Theory}, 2nd expanded ed., Cambridge University Press, 2014.
+\end{thebibliography}

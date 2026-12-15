@@ -1,0 +1,541 @@
+\newcommand{\leansrc}[3]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1\#L#2}{#3}}
+\newcommand{\leanfile}[2]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\rank}{\operatorname{rank}}
+\title{Signed sums over internal bits}
+
+\paragraph{Prerequisites.}
+Binary notation and elementary linear algebra.  The motivation uses
+the modular line and plane of Definition~\ref{g1-def:space}.
+We recall the value of a matrix from Problem~\ref{g1-pr:rank}.
+Write \(\lg:=\log_2\) and \(\lg 0:=-\infty\).  Constants in size
+bounds are absolute.
+
+\section{The matrix to be constructed}\label{sec:network}
+
+Part~X deduces the existence of a modular plane from a statement
+about matrices (Problem~\ref{g1-pr:plane}).  Recall that
+\emph{square exclusion} means that a modular line exists and no
+modular plane exists (Definition~\ref{g1-def:exclusion}).
+It remains to prove Theorem~\ref{g1-thm:short}, the target of
+Parts~XI--XVI \cite[\S9, case \(k=1\), and \S15.4, p.~74]{Tensor}.
+
+\begin{theorem}[Short approximation]\label{thm:short}
+  Assume square exclusion.  There exist \(\epsilon_*>0\), an infinite set
+  \(\mathcal{N}\) of positive integers and, for each \(N_1\in\mathcal{N}\),
+  an integer \(b\ge0\) and a \(2^{N_1}\)-by-\(2^{N_1}\) matrix \(Z\) with
+  entries in \(2^{-b}\Z\) such that
+  \[
+    \rank Z\le2^{(1-\epsilon_*/2)N_1},\qquad
+    (I_{2^{N_1}}-Z)_{ij}\in2^{20N_1}\Z+[-2^{-18N_1},2^{-18N_1}]
+    \quad\text{for all }i,j,
+  \]
+  and \(\lg(1+b/N_1)/N_1\to0\) as \(N_1\to\infty\) in \(\mathcal{N}\).
+\end{theorem}
+
+How can a computation give a matrix?  For an integer \(N_1\ge1\)
+let \(x,y\in\{0,1\}^{N_1}\) index the rows and columns, respectively,
+and let \(u\) range over all bit strings of a given length.
+Given two bit-valued functions \(a_{\mathrm{ok}},a_{\mathrm{sgn}}\)
+of \(x,y,u\), sum the signs over the choices passing the test
+\(a_{\mathrm{ok}}=1\) to form the matrix
+\[
+  A(x,y):=\sum_{u:\,a_{\mathrm{ok}}(x,y,u)=1}
+  (-1)^{a_{\mathrm{sgn}}(x,y,u)} .
+\]
+For a particular choice of computation, one weighted sum of such
+matrices equals the identity plus a second weighted sum
+\cite[\S15.4, p.~74]{Tensor}.  The difficulty is to approximate
+their difference subject to the rank, error and denominator bounds
+of Theorem~\ref{thm:short}.
+
+Here we realize the test and sign by tables with at most three
+arguments.  We require exactly one assignment of intermediate
+bits with nonzero product of table entries for each \(x,y,u\)
+passing the test, and none on rejection.  This product must be
+\((-1)^{a_{\mathrm{sgn}}(x,y,u)}\).
+If two assignments of the intermediate bits had nonzero product,
+the choice \(u\) would be counted twice.  We then estimate how
+the weights and the number of terms affect the errors and the rank.
+
+To express a test on many bits by smaller tests, we let two
+tables share an argument and sum over its values
+\cite[\S9.1]{Tensor}.
+
+\begin{definition}\label{def:network}
+  A \emph{tensor network} consists of finitely many vertices, an
+  integer table \(A_v:\{0,1\}^{d_v}\to\Z\) at each vertex \(v\)
+  with \(d_v\ge0\) an integer, and a collection of disjoint pairs
+  of argument places of the tables.  An \emph{incidence} is an
+  argument place, specified by the vertex and the position in its
+  argument list.  An \emph{internal edge} is one of the pairs.
+  A \emph{pin} is an unpaired incidence.
+
+  For an assignment \(\xi\) of bits to the pins, an
+  \emph{internal assignment} \(\eta\) gives one bit to each
+  internal edge, used at both ends.  Write \((\xi,\eta)|_v\)
+  for the list of bits at \(v\) in argument order.
+  The \emph{contraction} is the integer array with entries
+  \[
+    A(\xi):=\sum_{\eta}\prod_v A_v((\xi,\eta)|_v).
+  \]
+  A \emph{trivalent program} is a network in which every \(d_v\)
+  is at most three and all table entries belong to \(\{0,1,-1\}\).
+  Its \emph{size} is the number of vertices plus the number of
+  incidences, including pins.  A \emph{path} of a trivalent
+  program at \(\xi\) is an internal assignment \(\eta\) for which
+  the product is nonzero.  The \emph{path count} at \(\xi\) is the
+  number of these assignments.
+\end{definition}
+
+\begin{example}\label{eg:sign}
+  Take three vertices in a row, with tables
+  \[
+    (-1)^{xu},\qquad \mathbf{1}_{u=u'},\qquad (-1)^{u'y}.
+  \]
+  The pin bits \(x,y\) index rows and columns, respectively,
+  each in the order \(0,1\).  The two occurrences of \(u\) form
+  one internal edge and those of \(u'\) another.  The size is
+  \(3+6=9\).  The middle table vanishes on \(01,10\).
+  The two paths \(00,11\) at each \((x,y)\) contribute as follows.
+  \[
+    \begin{array}{c|rr|r}
+      (x,y)&00\text{ on the edges}&11\text{ on the edges}&A(x,y)\\ \hline
+      00&1& 1&2\\
+      01&1&-1&0\\
+      10&1&-1&0\\
+      11&1& 1&2
+    \end{array}
+  \]
+  Thus \(A=2I_2\).  The zero at \(01\) comes from cancellation.
+\end{example}
+
+To replace part of a computation we need to know what the rest
+of the network does to its entries.
+
+\begin{problem}\label{pr:join}
+  For a trivalent program prove that at each \(\xi\)
+  \[
+    \lvert A(\xi)\rvert\le\#\text{paths at }\xi
+    \le 2^{\#\text{internal edges}}.
+  \]
+  In each of two disjoint networks choose a list of distinct pins,
+  the two lists of equal length.  Write \(\xi,\xi'\) for assignments
+  on the respective remaining pins and \(u\) for the common bit
+  string on the two lists.  For contractions \(A(\xi,u)\) and
+  \(B(u,\xi')\), prove that pairing corresponding pins gives the entry
+  \[
+    \sum_u A(\xi,u)B(u,\xi').
+  \]
+  Deduce that adjoining the one-place table with entries \(1,1\)
+  and pairing its pin with a pin of \(A\) sums over that bit.
+  Give the corresponding table for prescribing the bit to be zero.
+\end{problem}
+% End problem: E4PQ
+
+\section{Counting each passing choice once}\label{sec:circuit}
+
+To sum the signs in a matrix entry, how can we count each choice
+passing the test just once after we add bits to check intermediate
+results \cite[\S9.1]{Tensor}?
+
+\begin{definition}\label{def:circuit}
+  A \emph{Boolean circuit} consists of three finite ordered lists
+  of input positions, gates and outputs, respectively.
+  A \emph{gate} consists of a bit-valued function of zero, one or
+  two bits and an ordered list of sources, one per argument.
+  Each source is an input position or an earlier gate
+  result.  Each output selects an input position or a gate result.
+  The same input position or result may be selected repeatedly
+  as an argument or output.
+  The \emph{size} of a circuit is its number of gates.
+
+  Each bit assignment to the input positions determines the gate
+  results in order and hence the outputs.  A circuit with two
+  outputs \(a_{\mathrm{ok}},a_{\mathrm{sgn}}\) \emph{accepts} the
+  assignment if \(a_{\mathrm{ok}}=1\) and \emph{rejects} it otherwise.
+  Its \emph{signed value} on the assignment is
+  \(a_{\mathrm{ok}}(-1)^{a_{\mathrm{sgn}}}\).
+\end{definition}
+
+\begin{example}\label{eg:circuit}
+  For Example~\ref{eg:sign} take inputs \(x,y,u,u'\).
+  Four gates compute \(xu\), \(u'y\), the sum of these two bits
+  modulo two, and \(\mathbf{1}_{u=u'}\), in that order.
+  Select the fourth and third results as outputs, respectively.
+  On \(0,1,1,1\) the results are \(0,1,1,1\), giving value \(-1\).
+  On \(0,1,0,1\) they are \(0,1,1,0\), giving value zero.
+\end{example}
+
+\begin{problem}\label{pr:tables}
+  Represent a gate by one table with a place for each argument
+  and one for the result, at most three places in all.
+  Require entry one for the correct result and zero otherwise.
+  Give one-place tables for requiring acceptance and for
+  contributing the sign.
+\end{problem}
+% End problem: E4PT
+
+A bit may be used many times but an internal edge has only two
+ends.  A \emph{use} of an input position or gate result is an
+occurrence as a gate argument or as an output.
+
+\begin{problem}\label{pr:copies}
+  For an integer \(n_{\mathrm{use}}\ge2\), use \(n_{\mathrm{use}}-1\)
+  copies of the table \(\mathbf{1}_{u=u'=u''}\) to construct a
+  network with one input pin and \(n_{\mathrm{use}}\) output pins.
+  For each input bit require exactly one assignment to all other
+  bits giving product one, with every output equal to the input.
+  Give a table that takes an unused gate result as its only argument
+  and leaves the product unchanged.
+\end{problem}
+% End problem: E4PU
+
+\begin{problem}\label{pr:gates}
+  Construct a trivalent program for a circuit with \(n_{\mathrm{in}}\)
+  input positions, \(s_{\mathrm{g}}\) gates and outputs
+  \(a_{\mathrm{ok}},a_{\mathrm{sgn}}\).
+  Leave one pin per input, even for an unused input.
+  Bound the total number of uses by \(2s_{\mathrm{g}}+2\) and the
+  size by \(O(1+n_{\mathrm{in}}+s_{\mathrm{g}})\).  Prove that an
+  accepted input admits exactly one internal assignment with nonzero
+  product, of sign \((-1)^{a_{\mathrm{sgn}}}\), and a rejected
+  input admits none.
+\end{problem}
+% End problem: E4PV
+
+The choices to be summed over may now be supplied as circuit inputs.
+\begin{problem}\label{pr:guess}
+  Partition the input positions into two disjoint lists and write
+  \(\xi,u\) for their respective bit strings.  Sum over
+  \(u\) by Problem~\ref{pr:join}.  For each \(\xi\) give a bijection
+  preserving signs between accepted choices of \(u\) and internal
+  assignments with nonzero product.  Check that for
+  Example~\ref{eg:circuit}, summing over \(u,u'\) recovers \(2I_2\).
+\end{problem}
+% End problem: E4PW
+
+Problems~\ref{pr:tables}--\ref{pr:guess} give the following form
+of the verification rule of \cite[\S9.1]{Tensor}.
+\begin{theorem}\label{thm:circuit}
+  For every Boolean circuit with \(n_{\mathrm{in}}\) input positions
+  partitioned into two lists carrying \(\xi,u\), \(s_{\mathrm{g}}\)
+  gates and two outputs \(a_{\mathrm{ok}},a_{\mathrm{sgn}}\),
+  there is a trivalent program of size
+  \(O(1+n_{\mathrm{in}}+s_{\mathrm{g}})\) on pins \(\xi\)
+  with contraction
+  \[
+    A(\xi)=\sum_{u:\,a_{\mathrm{ok}}(\xi,u)=1}
+    (-1)^{a_{\mathrm{sgn}}(\xi,u)}.
+  \]
+  For each \(\xi\), the accepted choices of \(u\) correspond
+  bijectively to the internal assignments with nonzero product,
+  each product equal to the corresponding sign.
+\end{theorem}
+
+\section{Weights and the two errors}\label{sec:precision}
+
+To obtain the identity in Example~\ref{eg:sign} we must divide
+by two.  Theorem~\ref{thm:short} requires each entry of
+\(I_{2^{N_1}}-Z\) to be a multiple of \(2^{20N_1}\) plus a
+remainder of magnitude at most
+\(2^{-18N_1}\).  When we replace each contraction in a weighted
+sum by an approximation, how do the weights and the number of
+terms affect these two bounds?
+
+\begin{definition}\label{def:dyadic}
+  A \emph{dyadic sum} is specified by a finite ordered set of
+  external positions, a finite set \(\Theta\) of bit strings and,
+  for each \(\theta\in\Theta\), an integer \(j(\theta)\) and a
+  network with a bijection from its pins to the external positions.
+  The strings in \(\Theta\) are the \emph{valid descriptors}.
+  The \emph{exponent} of the term for \(\theta\) is \(j(\theta)\)
+  and its \emph{weight} is \(2^{j(\theta)}\).
+  Write \(A_{\theta}\) for the corresponding contraction.
+  For each assignment \(\xi\) of bits to the external positions
+  the sum has entry
+  \[
+    A(\xi):=\sum_{\theta\in\Theta}2^{j(\theta)}A_{\theta}(\xi) .
+  \]
+\end{definition}
+
+In Parts~XII and~XIII we use sums whose terms all come from one
+trivalent program.  For the term indexed by \(\theta\), its pins
+besides the external positions are set to a bit string \(s(\theta)\).
+Such a sum is \emph{described} by the program together with a Boolean
+circuit computing from a bit string whether it is a valid descriptor
+\(\theta\) and, if so, \(j(\theta)\) and \(s(\theta)\)
+\cite[Theorem~9.1(2)]{Tensor}.
+
+\begin{example}\label{eg:average}
+  In Example~\ref{eg:sign} replace the middle table by
+  \(\mathbf{1}_{u=u'=u''}\).  Take \(\Theta:=\{0,1\}\) and set
+  the new pin \(u''\) to \(s(\theta):=\theta\).
+  With both exponents \(-1\) the sum is
+  \[
+    \frac{1}{2}\begin{pmatrix}1&1\\1&1\end{pmatrix}
+    +\frac{1}{2}\begin{pmatrix}1&-1\\-1&1\end{pmatrix}=I_2 .
+  \]
+  Distinct descriptors count separately even if they specify
+  identical terms.  Allowing an extra bit at the end of each
+  descriptor, with both values valid and no change of term,
+  would give \(2I_2\).
+\end{example}
+
+\begin{problem}\label{pr:denominator}
+  Suppose the exponents are at least \(-b\) for an integer \(b\ge0\).
+  Show that the sum has entries in \(2^{-b}\Z\), independently of
+  the number of descriptors.  If the contractions are replaced
+  by arrays on the same assignments with entries in \(2^{-b'}\Z\)
+  for an integer \(b'\ge0\), show that \(2^{b+b'}\) clears the
+  denominators.
+\end{problem}
+% End problem: E4Q2
+
+We keep track of the two errors separately as in
+\cite[\S9.2]{Tensor}.  A single index \(i\) below specifies an
+entry, possibly by a tuple of bits.
+
+\begin{definition}\label{def:precision}
+  For an integer \(z\ge1\), two real arrays \(A,B\) with the same
+  indices \emph{agree to precision \(z\)} if there are real arrays
+  \(G,L\) of the same shape with
+  \[
+    A-B=G+L,\qquad G_i\in2^z\Z,\qquad
+    \lvert L_i\rvert\le2^{-z}\quad\text{for every }i .
+  \]
+  We call \(G\) the \emph{divisible error} and \(L\) the
+  \emph{small error}.
+\end{definition}
+
+In Theorem~\ref{thm:short} the matrices \(I_{2^{N_1}}\) and \(Z\)
+agree to precision \(18N_1\), with divisible error in the smaller
+set \(2^{20N_1}\Z\) entrywise.  Part~XII uses the difference
+between the exponents to allow for small errors when discarding
+terms of low weight \(2^j\) and combining approximations
+\cite[\S\S15.3--15.4]{Tensor}.  The two errors respond differently
+to the weights (Problem~\ref{pr:shift}).
+
+\begin{example}\label{eg:precision}
+  The scalars \(65/8\) and \(0\) agree to precision \(3\).
+  Take \(G:=8\) and \(L:=1/8\).  Doubling gives \(16+1/4\),
+  whereas halving gives \(4+1/16\).  Both results agree with
+  zero to precision \(2\).  Doubling has cost a bit in the small
+  error and halving a bit in the divisible error.
+\end{example}
+
+In the next problems choose a decomposition \(A-A'=G+L\) as in
+Definition~\ref{def:precision} for each input pair.  Track the
+two parts by applying each linear operation separately to \(G\)
+and \(L\).
+
+\begin{problem}\label{pr:sum}
+  Sum \(n_{\mathrm{sum}}\ge1\) pairs of arrays of the same shape,
+  each pair agreeing to precision \(z\).  Show that the difference
+  of sums has divisible part in \(2^z\Z\) entrywise and small part
+  bounded by \(n_{\mathrm{sum}}2^{-z}\) in absolute value.
+  Deduce agreement to precision
+  \(z-\lceil\lg n_{\mathrm{sum}}\rceil\) when positive.
+\end{problem}
+% End problem: E4Q4
+
+\begin{problem}\label{pr:product}
+  Suppose \(A,A'\) agree to precision \(z\).  Multiply their
+  entries at each \(i\) by the same integer \(B_i\).  Prove that
+  \(B_iG_i\in2^z\Z\) and \(\lvert B_iL_i\rvert\le\lvert B_i\rvert 2^{-z}\).
+  In the sum of Problem~\ref{pr:join} replace the first contraction
+  \(A\) by a real array \(A'\) agreeing with it to precision \(z\).
+  Show that the part from \(G\) still lies in \(2^z\Z\) entrywise
+  and the part from \(L\) at \((\xi,\xi')\) has absolute value at most
+  \[
+    2^{-z}\sum_u\lvert B(u,\xi')\rvert .
+  \]
+\end{problem}
+% End problem: E4Q5
+
+\begin{problem}\label{pr:shift}
+  For arrays agreeing to precision \(z\) and an integer
+  \(k_{\mathrm{wt}}\ge0\), show that multiplication of both by
+  \(2^{-k_{\mathrm{wt}}}\) gives a divisible part in
+  \(2^{z-k_{\mathrm{wt}}}\Z\) and a small part bounded by
+  \(2^{-z-k_{\mathrm{wt}}}\).  Deduce that for any integer
+  \(j\) with \(\lvert j\rvert<z\) the weight \(2^j\) preserves
+  at least precision \(z-\lvert j\rvert\).
+
+  In a nonempty dyadic sum replace each \(A_{\theta}\) by an
+  array \(A'_{\theta}\) agreeing with it to precision \(z\).
+  For \(A_{\theta}-A'_{\theta}=G_{\theta}+L_{\theta}\) prove
+  entrywise that
+  \[
+    \sum_{\theta\in\Theta}2^{j(\theta)}G_{\theta}
+    \in 2^{z+\min_{\theta\in\Theta}j(\theta)}\Z,\qquad
+    \Bigl\lvert\sum_{\theta\in\Theta}2^{j(\theta)}L_{\theta}\Bigr\rvert
+    \le 2^{-z}\sum_{\theta\in\Theta}2^{j(\theta)} .
+  \]
+\end{problem}
+% End problem: E4Q6
+
+\section{Rank at the terminals}\label{sec:rail}
+
+The terminals \(-1,1\) on a modular line label the row and
+column positions, respectively.  Given an upper bound on the
+individual ranks, what bound on the number of terms suffices
+for the rank bound in Theorem~\ref{thm:short}?
+
+Let \(A\) be a matrix over \(\Q\) with finite nonempty row and
+column sets at these terminals.  By Problem~\ref{g1-pr:rank}
+(see also \cite[\S9, p.~34]{Tensor}), every modular line gives
+\(A\) the value in bits
+\[
+  \nu(A):=2\lg\rank_{\Q} A,\qquad \nu(0)=-\infty .
+\]
+
+\begin{definition}\label{def:rail}
+  A \emph{rail} of a network is an ordered pair of distinct pins,
+  the first at the terminal \(-1\) and the second at the terminal \(1\)
+  \cite[\S9, p.~34]{Tensor}.  Let a network have \(N_1\ge1\) pairwise
+  disjoint rails in a specified order.  A \emph{setting} is an assignment
+  of bits to the pins not on the rails.  At a setting \(s\), the
+  \emph{matrix of the network on the rails} has entry \(A(x,y,s)\) at row
+  \(x\) and column \(y\), where \(x,y\in\{0,1\}^{N_1}\) are the strings at
+  \(-1,1\), respectively, in rail order.
+\end{definition}
+
+To \emph{impose equality} on a rail, multiply each matrix entry
+by the indicator that the two bits agree, keeping both pins.
+
+\begin{example}\label{eg:rail}
+  With \(N_1=2\), compare the indicators of equality on the
+  first rail and on both rails.  At \(x=10,y=11\) they give
+  \(1,0\), respectively.  In the order \(00,01,10,11\) they give
+  \[
+    \begin{pmatrix}
+      1&1&0&0\\1&1&0&0\\0&0&1&1\\0&0&1&1
+    \end{pmatrix},
+    \qquad I_4,
+  \]
+  of ranks \(2,4\), respectively.
+\end{example}
+
+For \(x\in\{0,1\}^{N_1}\) write \(e_0,e_1\) for the coordinate
+vectors in \(\Q^2\) and \(e_x\) for the coordinate vector at \(x\)
+in \(\Q^{\{0,1\}^{N_1}}\).  At each terminal we use the word
+basis isomorphism
+\[
+  (\Q^2)^{\otimes N_1}\longrightarrow\Q^{\{0,1\}^{N_1}},
+  \qquad \bigotimes_{i=1}^{N_1} e_{x_i}\longmapsto e_x .
+\]
+By Problem~\ref{g1-pr:words}, the product of the equality
+indicators on all the rails is the identity matrix with the following value.
+\[
+  I_{2^{N_1}}(x,y)=\prod_{i=1}^{N_1}\mathbf{1}_{x_i=y_i},
+  \qquad \nu(I_{2^{N_1}})=2N_1 .
+\]
+
+\begin{problem}\label{pr:rank}
+  For a nonempty finite set \(\Theta\), rational matrices
+  \(A_{\theta}\) with common finite nonempty row and column sets
+  at the terminals and integers \(j(\theta)\), prove
+  \[
+    \rank\Bigl(\sum_{\theta\in\Theta}2^{j(\theta)}A_{\theta}\Bigr)
+    \le\sum_{\theta\in\Theta}\rank A_{\theta} .
+  \]
+  Deduce that the value of the sum is at most
+  \(\max_{\theta\in\Theta}\nu(A_{\theta})+2\lg\lvert\Theta\rvert\).
+  For an integer \(N_1\ge1\) take the matrices on \(N_1\) rails.
+  If \(\epsilon_*>0\) and every term has value at most
+  \((2-2\epsilon_*)N_1\), show that
+  \(\lvert\Theta\rvert\le2^{\epsilon_*N_1/2}\) suffices for the
+  rank bound of Theorem~\ref{thm:short}.
+\end{problem}
+% End problem: E4Q9
+
+\begin{problem}\label{pr:characters}
+  Extend Example~\ref{eg:average} to \(N_1\ge1\) rails.
+  Take \(\Theta:=\{0,1\}^{N_1}\), \(j(\theta):=-N_1\) and write
+  \[
+    A_{\theta}(x,y):=\prod_{i=1}^{N_1}(-1)^{\theta_i(x_i+y_i)} .
+  \]
+  Show that every \(A_{\theta}\) has rank one, yet
+  \(2^{-N_1}\sum_{\theta} A_{\theta}=I_{2^{N_1}}\).
+  Check that the entire \(2N_1\) in the value of the identity
+  comes from the number of descriptors in Problem~\ref{pr:rank}.
+\end{problem}
+% End problem: E4QA
+
+\begin{leanremark}
+  In \cite{OL},
+  \leansrc{OAI/NumberTheory/Transcendence/Tensor/Diagonal/Near.lean}{19}{\nolinkurl{Near}}
+  compares two real numbers modulo \(2\) with a prescribed absolute
+  error.  For integers \(0\le k_{\mathrm{wt}}\le z\) and sums of at
+  most \(2^{k_{\mathrm{wt}}}\) pairs,
+  \leansrc{OAI/NumberTheory/Transcendence/Tensor/Diagonal/Near.lean}{104}{\nolinkurl{Near.sum_budget}}
+  takes the common error bound \(2^{-z}\) to
+  \(2^{k_{\mathrm{wt}}-z}\), as in Problem~\ref{pr:sum}.
+  The modulus in the formalization stays \(2\).
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall the circuit construction (Theorem~\ref{thm:circuit}),
+dyadic sums, precision and rails (Definitions~\ref{def:dyadic},
+\ref{def:precision} and~\ref{def:rail}).
+Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-checks}
+  \emph{Reconstruct.}  Outline the construction in
+  Theorem~\ref{thm:circuit}.  How does it keep the size linear
+  even for a bit used at every gate, and why is each accepted
+  choice counted just once?
+\end{problem}
+% End problem: E4QC
+
+\begin{problem}\label{pr:back-average}
+  \emph{Vary it.}  In Problem~\ref{pr:characters} replace each
+  \(A_{\theta}\) by a matrix agreeing with it to precision \(z>N_1\).
+  Prove that the average agrees with the identity to precision
+  \(z-N_1\).  Which of the two averaged parts can still be bounded in
+  absolute value by \(2^{-z}\)?
+\end{problem}
+% End problem: E4QD
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:network}}
+\begin{description}
+\item[\ref{pr:join}] Order the finite sums by the bits on the new edges.
+\end{description}
+
+\subsection*{\S\ref{sec:circuit}}
+\begin{description}
+\item[\ref{pr:tables}] The graph of a function.
+\item[\ref{pr:copies}] A rooted binary tree and a one-place table.
+\item[\ref{pr:gates}] Count arguments, then follow the gate order.
+\item[\ref{pr:guess}] Read the bits on the newly paired pins.
+\end{description}
+
+\subsection*{\S\ref{sec:precision}}
+\begin{description}
+\item[\ref{pr:denominator}] A common power of two.
+\item[\ref{pr:sum}] The triangle inequality.
+\item[\ref{pr:product}] Distributivity and integrality.
+\item[\ref{pr:shift}] Treat the two signs of the exponent separately.
+\end{description}
+
+\subsection*{\S\ref{sec:rail}}
+\begin{description}
+\item[\ref{pr:rank}] The sum of the column spaces.
+\item[\ref{pr:characters}] Separate \(x\) from \(y\), then sum one bit at a time.
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-checks}] Count uses, distribute the bits, then force the results in order.
+\item[\ref{pr:back-average}] Sum the divisible parts, then average the absolute bounds.
+\end{description}
+
+\begin{thebibliography}{99}
+\bibitem[OL]{OL} OpenAI, Lean formalization accompanying [ERH], \url{https://github.com/openai/math/tree/0a7d702/lean}.
+\bibitem[Tensor]{Tensor} OpenAI, \emph{Arithmetic tensor geometry}, preprint, 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\end{thebibliography}

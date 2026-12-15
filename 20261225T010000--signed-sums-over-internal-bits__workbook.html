@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net 'sha256-3skhaJz2nqgbShWRwsWS+ltl9pDpI350gpNfjknxuuI=' 'sha256-9CjtZEw0RCOyRe7eaoEjTyLwCrP65KHpPtNnfxsDuAQ=' 'sha256-gQ3dwY3Sva6mUAsb8wGs8YnWmjfZRFnhJGWbdB3dg+M=' 'sha256-kP9DDJY0YzN2VDZMxY/2eXFMzPAiy/STzAKQZ7MwIgI='; connect-src 'self' https://api.anthropic.com https://api.openai.com; style-src 'self' 'unsafe-inline'; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src https://giscus.app">
+<meta name="color-scheme" content="light dark">
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Signed sums over internal bits</title>
+  <link rel="stylesheet" href="tex.css">
+<style>
+      .my-links-container {
+        position: absolute;
+        top: 0;
+        right: 0;
+        padding-right: 20px;
+        padding-top: 10px;
+      }
+      .my-link {
+        margin-left: 10px;
+      }
+      .my-links-container-2 { /* new CSS class for the second row */
+        position: absolute;
+        top: 40px; /* adjust this value based on the height of your links */
+        right: 0;
+        padding-right: 20px;
+      }
+      .my-link-2 {
+        margin-left: 10px;
+      }
+
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <script>window.MathJax = {tex: {macros: {"leansrc":["\\href{https://github.com/openai/math/blob/0a7d702/lean/#1\\#L#2}{#3}",3],"leanfile":["\\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}",2],"Q":"\\mathbb{Q}","Z":"\\mathbb{Z}","rank":"\\operatorname{rank}"}}};</script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml-full.js" integrity="sha384-NR8saakDju74wZ6sprPPhEoWbaP3iVtXVJH12mRSiaIgxMdi33mOQj8bnF2WxzY3" crossorigin="anonymous"></script>
+<meta name="tex-site:source" content="20261225T010000--signed-sums-over-internal-bits__workbook.tex">
+<style>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+.proof .toggle-proof { cursor: pointer; }
+.proof.folded > :not(:first-child),
+.proof.folded > p:first-child > .proof-rest { display: none; }
+.proof.folded .toggle-proof::after { content: " (...)"; }
+</style>
+<script src="leanremark.js" defer></script>
+<meta name="workbook-chapter" content="91">
+<meta name="tex-site:chapter" content="91">
+<script type="application/json" id="tex-site-config">{"site":{"id":"erh-workbook","title":"ERH via exercises"},"modules":{"chapters":{"book":{"output":"erh-via-exercises.pdf","frontLinks":[],"siteUrl":"https://ultronozm.github.io/erh-workbook/","linkPrefix":" · "}},"comments":{"transport":"iframe","repo":"ultronozm/erh-workbook","repoId":"R_kgDOWSNxAA","category":"Announcements","categoryId":"DIC_kwDOWSNxAM4DNeLF","mapping":"pathname","strict":"0","reactionsEnabled":"1","emitMetadata":"0","inputPosition":"bottom","theme":"preferred_color_scheme","lang":"en"},"exercises":{"documents":["*__workbook.tex"],"environments":["problem"],"readingCards":{"exclude":["*--overview__workbook.tex"]},"hints":{"exclude":["*--overview__workbook.tex"]},"feedback":{"providers":["anthropic","openai"],"preamble":"ERH via exercises teaches OpenAI's proof of the extended Riemann hypothesis for Dedekind zeta functions. The reader is working through the exercises.","instruction":"Act as a referee for this solution, reading as a research mathematician reads a colleague's proof. Standard facts, and results that the reader cites by name or by formula, may be used without proof; do not ask for routine details that a competent reader supplies at once. First say in one line whether the argument is correct, correct with a gap, or wrong. If there is a genuine error, or a gap that is not routine to fill, identify the first one: quote the step, say what is missing, and, if it helps, give a one-line hint. Do not write out the proof or the computation. Mention minor points only if they are actual mistakes, at most two, one line each. Do not restate the solution, do not praise, do not pad; the review is at most about 120 words. If the solution is correct, say so in one line and stop. Write mathematics in standard LaTeX, expanding the sheet's own macros (for example \\mathbb{Q} for \\Q)."},"indexLinks":"chapters","reviewLabels":["pr:back-*"],"reviewName":"Looking back","shared":{"repo":"ultronozm/erh-workbook","repoId":"R_kgDOWSNxAA","category":"Solutions","categoryId":"DIC_kwDOWSNxAM4DNeca"}},"reference-previews":{"documents":["*__workbook.tex"]},"stable-tags":{"registry":"tags.tsv","firstTag":"E222","environments":["problem","theorem","proposition","lemma","definition"],"introductionFile":"tags-introduction.html.inc","listModules":["reference-previews"],"stylesheet":"site-theme.css"}}}</script>
+<link rel="stylesheet" href="tex-site/comments/comments.css">
+<script src="tex-site/comments/comments.js" defer></script>
+<link rel="stylesheet" href="tex-site/exercises/exercises.css">
+<script src="tex-site/exercises/exercises.js" defer></script>
+<link rel="stylesheet" href="tex-site/reference-previews/reference-preview.css">
+<script src="tex-site/reference-previews/reference-preview.js" defer></script>
+<link rel="stylesheet" href="tex-site/stable-tags/stable-tags.css">
+<link rel="alternate" type="text/plain" href="20261225T010000--signed-sums-over-internal-bits__workbook.txt">
+<link rel="stylesheet" href="tex-site/search/backlinks.css" data-tex-site-backlinks>
+<link rel="stylesheet" href="site-theme.css">
+</head>
+<body>
+    <div class="my-links-container">
+2026-12-15 07:04:58
+      <a href="20261225T010000--signed-sums-over-internal-bits__workbook.tex" class="my-link">tex</a>
+      <a href="20261225T010000--signed-sums-over-internal-bits__workbook.pdf" class="my-link">pdf</a>
+      <a href="https://github.com/ultronozm/erh-workbook/commits/main/20261225T010000--signed-sums-over-internal-bits__workbook.tex" class="my-link">history</a>
+
+      <a href="." class="my-link">home</a>
+    </div>
+<header id="title-block-header">
+<h1 class="title" data-workbook-navigation>Signed sums over internal bits <a class="stable-tag" href="tag/E4PL.html" title="Stable tag: cite as Tag E4PL">Tag E4PL</a></h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#sec:network" id="toc-sec:network">§91.1. The matrix to be constructed</a></li>
+<li><a href="#sec:circuit" id="toc-sec:circuit">§91.2. Counting each passing choice once</a></li>
+<li><a href="#sec:precision" id="toc-sec:precision">§91.3. Weights and the two errors</a></li>
+<li><a href="#sec:rail" id="toc-sec:rail">§91.4. Rank at the terminals</a></li>
+<li><a href="#sec:back" id="toc-sec:back">§91.5. Looking back</a></li>
+<li><a href="#hints" id="toc-hints">Hints</a>
+<ul>
+<li><a href="#secnetwork" id="toc-secnetwork">§91.1</a></li>
+<li><a href="#seccircuit" id="toc-seccircuit">§91.2</a></li>
+<li><a href="#secprecision" id="toc-secprecision">§91.3</a></li>
+<li><a href="#secrail" id="toc-secrail">§91.4</a></li>
+<li><a href="#secback" id="toc-secback">§91.5</a></li>
+</ul></li>
+</ul>
+</nav>
+<p><span id="chap" data-label="chap"></span></p>
+<h4 id="prerequisites." data-workbook-navigation>Prerequisites.</h4>
+<p>Binary notation and elementary linear algebra. The motivation uses the modular line and plane of Definition <a href="20261223T010000--a-plane-or-a-short-approximation-to-the-identity__workbook.html#def:space" data-reference-type="ref" data-reference="g1-def:space">88.1.2</a>. We recall the value of a matrix from Problem <a href="20261223T010000--a-plane-or-a-short-approximation-to-the-identity__workbook.html#pr:rank" data-reference-type="ref" data-reference="g1-pr:rank">88.2.2</a>. Write <span class="math inline">\(\lg:=\log_2\)</span> and <span class="math inline">\(\lg 0:=-\infty\)</span>. Constants in size bounds are absolute.</p>
+<h1 id="sec:network">§91.1. The matrix to be constructed <a class="stable-tag" href="tag/E4PM.html" title="Stable tag: cite as Tag E4PM">Tag E4PM</a></h1>
+<p>Part X deduces the existence of a modular plane from a statement about matrices (Problem <a href="20261223T010000--a-plane-or-a-short-approximation-to-the-identity__workbook.html#pr:plane" data-reference-type="ref" data-reference="g1-pr:plane">88.4.3</a>). Recall that <em>square exclusion</em> means that a modular line exists and no modular plane exists (Definition <a href="20261223T010000--a-plane-or-a-short-approximation-to-the-identity__workbook.html#def:exclusion" data-reference-type="ref" data-reference="g1-def:exclusion">88.2.1</a>). It remains to prove Theorem <a href="20261223T010000--a-plane-or-a-short-approximation-to-the-identity__workbook.html#thm:short" data-reference-type="ref" data-reference="g1-thm:short">88.2.2</a>, the target of Parts XI–XVI <span class="citation" data-cites="Tensor">[<a href="#ref-Tensor">Tensor</a>, §9, case <span class="math inline">\(k=1\)</span>, and §15.4, p. 74]</span>.</p>
+<div id="thm:short" class="theorem" data-tex-kind="theorem" data-tex-number="91.1.1"><a class="stable-tag" href="tag/E4PN.html" title="Stable tag: cite as Tag E4PN">Tag E4PN</a>
+<p><strong>Theorem 91.1.1</strong> (Short approximation). <em>Assume square exclusion. There exist <span class="math inline">\(\epsilon_*&gt;0\)</span>, an infinite set <span class="math inline">\(\mathcal{N}\)</span> of positive integers and, for each <span class="math inline">\(N_1\in\mathcal{N}\)</span>, an integer <span class="math inline">\(b\ge0\)</span> and a <span class="math inline">\(2^{N_1}\)</span>-by-<span class="math inline">\(2^{N_1}\)</span> matrix <span class="math inline">\(Z\)</span> with entries in <span class="math inline">\(2^{-b}\mathbb{Z}\)</span> such that <span class="math display">\[\operatorname{rank}Z\le2^{(1-\epsilon_*/2)N_1},\qquad
+    (I_{2^{N_1}}-Z)_{ij}\in2^{20N_1}\mathbb{Z}+[-2^{-18N_1},2^{-18N_1}]
+    \quad\text{for all }i,j,\]</span> and <span class="math inline">\(\lg(1+b/N_1)/N_1\to0\)</span> as <span class="math inline">\(N_1\to\infty\)</span> in <span class="math inline">\(\mathcal{N}\)</span>.</em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:rank">Problem 91.4.1</a>; <a href="20261214T040000--a-program-that-adds-one-to-its-own-count__workbook.html">Chapter W4</a></div><!-- used-in:end -->
+</div>
+<p>How can a computation give a matrix? For an integer <span class="math inline">\(N_1\ge1\)</span> let <span class="math inline">\(x,y\in\{0,1\}^{N_1}\)</span> index the rows and columns, respectively, and let <span class="math inline">\(u\)</span> range over all bit strings of a given length. Given two bit-valued functions <span class="math inline">\(a_{\mathrm{ok}},a_{\mathrm{sgn}}\)</span> of <span class="math inline">\(x,y,u\)</span>, sum the signs over the choices passing the test <span class="math inline">\(a_{\mathrm{ok}}=1\)</span> to form the matrix <span class="math display">\[A(x,y):=\sum_{u:\,a_{\mathrm{ok}}(x,y,u)=1}
+  (-1)^{a_{\mathrm{sgn}}(x,y,u)} .\]</span> For a particular choice of computation, one weighted sum of such matrices equals the identity plus a second weighted sum <span class="citation" data-cites="Tensor">[<a href="#ref-Tensor">Tensor</a>, §15.4, p. 74]</span>. The difficulty is to approximate their difference subject to the rank, error and denominator bounds of Theorem <a href="#thm:short" data-reference-type="ref" data-reference="thm:short">91.1.1</a>.</p>
+<p>Here we realize the test and sign by tables with at most three arguments. We require exactly one assignment of intermediate bits with nonzero product of table entries for each <span class="math inline">\(x,y,u\)</span> passing the test, and none on rejection. This product must be <span class="math inline">\((-1)^{a_{\mathrm{sgn}}(x,y,u)}\)</span>. If two assignments of the intermediate bits had nonzero product, the choice <span class="math inline">\(u\)</span> would be counted twice. We then estimate how the weights and the number of terms affect the errors and the rank.</p>
+<p>To express a test on many bits by smaller tests, we let two tables share an argument and sum over its values <span class="citation" data-cites="Tensor">[<a href="#ref-Tensor">Tensor</a>, §9.1]</span>.</p>
+<div id="def:network" class="definition" data-tex-kind="definition" data-tex-number="91.1.1"><a class="stable-tag" href="tag/E4PP.html" title="Stable tag: cite as Tag E4PP">Tag E4PP</a>
+<p><strong>Definition 91.1.1</strong>. A <em>tensor network</em> consists of finitely many vertices, an integer table <span class="math inline">\(A_v:\{0,1\}^{d_v}\to\mathbb{Z}\)</span> at each vertex <span class="math inline">\(v\)</span> with <span class="math inline">\(d_v\ge0\)</span> an integer, and a collection of disjoint pairs of argument places of the tables. An <em>incidence</em> is an argument place, specified by the vertex and the position in its argument list. An <em>internal edge</em> is one of the pairs. A <em>pin</em> is an unpaired incidence.</p>
+<p>For an assignment <span class="math inline">\(\xi\)</span> of bits to the pins, an <em>internal assignment</em> <span class="math inline">\(\eta\)</span> gives one bit to each internal edge, used at both ends. Write <span class="math inline">\((\xi,\eta)|_v\)</span> for the list of bits at <span class="math inline">\(v\)</span> in argument order. The <em>contraction</em> is the integer array with entries <span class="math display">\[A(\xi):=\sum_{\eta}\prod_v A_v((\xi,\eta)|_v).\]</span> A <em>trivalent program</em> is a network in which every <span class="math inline">\(d_v\)</span> is at most three and all table entries belong to <span class="math inline">\(\{0,1,-1\}\)</span>. Its <em>size</em> is the number of vertices plus the number of incidences, including pins. A <em>path</em> of a trivalent program at <span class="math inline">\(\xi\)</span> is an internal assignment <span class="math inline">\(\eta\)</span> for which the product is nonzero. The <em>path count</em> at <span class="math inline">\(\xi\)</span> is the number of these assignments.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261225T040000--tasks-messages-and-plans__workbook.html">Chapter 94</a>; <a href="20261227T010000--one-accelerated-network-for-all-settings__workbook.html">Chapter 101</a>; <a href="20261227T020000--returning-the-saving-to-the-original-rails__workbook.html">Chapter 102</a>; <a href="20261227T030000--identities-in-series-on-a-rail__workbook.html">Chapter 103</a>; <a href="20261227T050000--tagged-permutation-calls-and-longer-sorts__workbook.html">Chapter 105</a>; <a href="20261228T020000--replacing-wires-on-a-ball__workbook.html">Chapter 110</a> <details><summary>and 9 more</summary><div>Chapter 112: <a href="20261228T040000--paying-for-probes__workbook.html#pr:sum">Problem 112.4.4</a>; <a href="20261228T080000--checking-the-routes-at-negligible-volume__workbook.html">Chapter 116</a>; <a href="20261229T010000--energy-load-and-six-sites__workbook.html">Chapter 119</a>; <a href="20261230T010000--the-compression-theorem__workbook.html">Chapter 125</a>; <a href="20261230T020000--wire-templates-with-two-cutoffs__workbook.html">Chapter 126</a>; <a href="20261230T030000--substitution-at-a-prescribed-exponent__workbook.html">Chapter 127</a>; <a href="20261230T040000--from-distances-to-integral-wire-widths__workbook.html">Chapter 128</a>; <a href="20261230T060000--setting-aside-the-exceptional-bases__workbook.html">Chapter 130</a>; <a href="20261230T080000--both-precisions-in-the-full-contraction__workbook.html">Chapter 132</a></div></details></div><!-- used-in:end -->
+</div>
+<div id="eg:sign" class="example" data-tex-kind="example" data-tex-number="91.1.1">
+<p><strong>Example 91.1.1</strong>. Take three vertices in a row, with tables <span class="math display">\[(-1)^{xu},\qquad \mathbf{1}_{u=u&#39;},\qquad (-1)^{u&#39;y}.\]</span> The pin bits <span class="math inline">\(x,y\)</span> index rows and columns, respectively, each in the order <span class="math inline">\(0,1\)</span>. The two occurrences of <span class="math inline">\(u\)</span> form one internal edge and those of <span class="math inline">\(u&#39;\)</span> another. The size is <span class="math inline">\(3+6=9\)</span>. The middle table vanishes on <span class="math inline">\(01,10\)</span>. The two paths <span class="math inline">\(00,11\)</span> at each <span class="math inline">\((x,y)\)</span> contribute as follows. <span class="math display">\[\begin{array}{c|rr|r}
+      (x,y)&amp;00\text{ on the edges}&amp;11\text{ on the edges}&amp;A(x,y)\\ \hline
+      00&amp;1&amp; 1&amp;2\\
+      01&amp;1&amp;-1&amp;0\\
+      10&amp;1&amp;-1&amp;0\\
+      11&amp;1&amp; 1&amp;2
+    \end{array}\]</span> Thus <span class="math inline">\(A=2I_2\)</span>. The zero at <span class="math inline">\(01\)</span> comes from cancellation.</p>
+</div>
+<p>To replace part of a computation we need to know what the rest of the network does to its entries.</p>
+<div id="pr:join" class="problem" data-tex-kind="problem" data-tex-number="91.1.1" data-progress-ids="[&quot;E4PQ&quot;,&quot;20261225T010000--signed-sums-over-internal-bits__workbook.tex#pr:join&quot;]"><a class="stable-tag" href="tag/E4PQ.html" title="Stable tag: cite as Tag E4PQ">Tag E4PQ</a>
+<p><strong>Problem 91.1.1</strong>. For a trivalent program prove that at each <span class="math inline">\(\xi\)</span> <span class="math display">\[\lvert A(\xi)\rvert\le\#\text{paths at }\xi
+    \le 2^{\#\text{internal edges}}.\]</span> In each of two disjoint networks choose a list of distinct pins, the two lists of equal length. Write <span class="math inline">\(\xi,\xi&#39;\)</span> for assignments on the respective remaining pins and <span class="math inline">\(u\)</span> for the common bit string on the two lists. For contractions <span class="math inline">\(A(\xi,u)\)</span> and <span class="math inline">\(B(u,\xi&#39;)\)</span>, prove that pairing corresponding pins gives the entry <span class="math display">\[\sum_u A(\xi,u)B(u,\xi&#39;).\]</span> Deduce that adjoining the one-place table with entries <span class="math inline">\(1,1\)</span> and pairing its pin with a pin of <span class="math inline">\(A\)</span> sums over that bit. Give the corresponding table for prescribing the bit to be zero.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:guess">Problem 91.2.4</a>, <a href="#pr:product">Problem 91.3.3</a>; <a href="20261225T040000--tasks-messages-and-plans__workbook.html">Chapter 94</a></div><!-- used-in:end -->
+</div>
+<h1 id="sec:circuit">§91.2. Counting each passing choice once <a class="stable-tag" href="tag/E4PR.html" title="Stable tag: cite as Tag E4PR">Tag E4PR</a></h1>
+<p>To sum the signs in a matrix entry, how can we count each choice passing the test just once after we add bits to check intermediate results <span class="citation" data-cites="Tensor">[<a href="#ref-Tensor">Tensor</a>, §9.1]</span>?</p>
+<div id="def:circuit" class="definition" data-tex-kind="definition" data-tex-number="91.2.1"><a class="stable-tag" href="tag/E4PS.html" title="Stable tag: cite as Tag E4PS">Tag E4PS</a>
+<p><strong>Definition 91.2.1</strong>. A <em>Boolean circuit</em> consists of three finite ordered lists of input positions, gates and outputs, respectively. A <em>gate</em> consists of a bit-valued function of zero, one or two bits and an ordered list of sources, one per argument. Each source is an input position or an earlier gate result. Each output selects an input position or a gate result. The same input position or result may be selected repeatedly as an argument or output. The <em>size</em> of a circuit is its number of gates.</p>
+<p>Each bit assignment to the input positions determines the gate results in order and hence the outputs. A circuit with two outputs <span class="math inline">\(a_{\mathrm{ok}},a_{\mathrm{sgn}}\)</span> <em>accepts</em> the assignment if <span class="math inline">\(a_{\mathrm{ok}}=1\)</span> and <em>rejects</em> it otherwise. Its <em>signed value</em> on the assignment is <span class="math inline">\(a_{\mathrm{ok}}(-1)^{a_{\mathrm{sgn}}}\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: Chapter 95: <a href="20261226T010000--subtracting-two-computations__workbook.html#thm:acceleration">Theorem 95.2.1</a>; <a href="20261227T010000--one-accelerated-network-for-all-settings__workbook.html">Chapter 101</a></div><!-- used-in:end -->
+</div>
+<div id="eg:circuit" class="example" data-tex-kind="example" data-tex-number="91.2.1">
+<p><strong>Example 91.2.1</strong>. For Example <a href="#eg:sign" data-reference-type="ref" data-reference="eg:sign">91.1.1</a> take inputs <span class="math inline">\(x,y,u,u&#39;\)</span>. Four gates compute <span class="math inline">\(xu\)</span>, <span class="math inline">\(u&#39;y\)</span>, the sum of these two bits modulo two, and <span class="math inline">\(\mathbf{1}_{u=u&#39;}\)</span>, in that order. Select the fourth and third results as outputs, respectively. On <span class="math inline">\(0,1,1,1\)</span> the results are <span class="math inline">\(0,1,1,1\)</span>, giving value <span class="math inline">\(-1\)</span>. On <span class="math inline">\(0,1,0,1\)</span> they are <span class="math inline">\(0,1,1,0\)</span>, giving value zero.</p>
+</div>
+<div id="pr:tables" class="problem" data-tex-kind="problem" data-tex-number="91.2.1" data-progress-ids="[&quot;E4PT&quot;,&quot;20261225T010000--signed-sums-over-internal-bits__workbook.tex#pr:tables&quot;]"><a class="stable-tag" href="tag/E4PT.html" title="Stable tag: cite as Tag E4PT">Tag E4PT</a>
+<p><strong>Problem 91.2.1</strong>. Represent a gate by one table with a place for each argument and one for the result, at most three places in all. Require entry one for the correct result and zero otherwise. Give one-place tables for requiring acceptance and for contributing the sign.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261226T020000--routing-whole-intervals-of-pins__workbook.html">Chapter 96</a></div><!-- used-in:end -->
+</div>
+<p>A bit may be used many times but an internal edge has only two ends. A <em>use</em> of an input position or gate result is an occurrence as a gate argument or as an output.</p>
+<div id="pr:copies" class="problem" data-tex-kind="problem" data-tex-number="91.2.2" data-progress-ids="[&quot;E4PU&quot;,&quot;20261225T010000--signed-sums-over-internal-bits__workbook.tex#pr:copies&quot;]"><a class="stable-tag" href="tag/E4PU.html" title="Stable tag: cite as Tag E4PU">Tag E4PU</a>
+<p><strong>Problem 91.2.2</strong>. For an integer <span class="math inline">\(n_{\mathrm{use}}\ge2\)</span>, use <span class="math inline">\(n_{\mathrm{use}}-1\)</span> copies of the table <span class="math inline">\(\mathbf{1}_{u=u&#39;=u&#39;&#39;}\)</span> to construct a network with one input pin and <span class="math inline">\(n_{\mathrm{use}}\)</span> output pins. For each input bit require exactly one assignment to all other bits giving product one, with every output equal to the input. Give a table that takes an unused gate result as its only argument and leaves the product unchanged.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261226T020000--routing-whole-intervals-of-pins__workbook.html">Chapter 96</a>; Chapter 105: <a href="20261227T050000--tagged-permutation-calls-and-longer-sorts__workbook.html#lem:gates">Lemma 105.1.1</a></div><!-- used-in:end -->
+</div>
+<div id="pr:gates" class="problem" data-tex-kind="problem" data-tex-number="91.2.3" data-progress-ids="[&quot;E4PV&quot;,&quot;20261225T010000--signed-sums-over-internal-bits__workbook.tex#pr:gates&quot;]"><a class="stable-tag" href="tag/E4PV.html" title="Stable tag: cite as Tag E4PV">Tag E4PV</a>
+<p><strong>Problem 91.2.3</strong>. Construct a trivalent program for a circuit with <span class="math inline">\(n_{\mathrm{in}}\)</span> input positions, <span class="math inline">\(s_{\mathrm{g}}\)</span> gates and outputs <span class="math inline">\(a_{\mathrm{ok}},a_{\mathrm{sgn}}\)</span>. Leave one pin per input, even for an unused input. Bound the total number of uses by <span class="math inline">\(2s_{\mathrm{g}}+2\)</span> and the size by <span class="math inline">\(O(1+n_{\mathrm{in}}+s_{\mathrm{g}})\)</span>. Prove that an accepted input admits exactly one internal assignment with nonzero product, of sign <span class="math inline">\((-1)^{a_{\mathrm{sgn}}}\)</span>, and a rejected input admits none.</p>
+</div>
+<p>The choices to be summed over may now be supplied as circuit inputs.</p>
+<div id="pr:guess" class="problem" data-tex-kind="problem" data-tex-number="91.2.4" data-progress-ids="[&quot;E4PW&quot;,&quot;20261225T010000--signed-sums-over-internal-bits__workbook.tex#pr:guess&quot;]"><a class="stable-tag" href="tag/E4PW.html" title="Stable tag: cite as Tag E4PW">Tag E4PW</a>
+<p><strong>Problem 91.2.4</strong>. Partition the input positions into two disjoint lists and write <span class="math inline">\(\xi,u\)</span> for their respective bit strings. Sum over <span class="math inline">\(u\)</span> by Problem <a href="#pr:join" data-reference-type="ref" data-reference="pr:join">91.1.1</a>. For each <span class="math inline">\(\xi\)</span> give a bijection preserving signs between accepted choices of <span class="math inline">\(u\)</span> and internal assignments with nonzero product. Check that for Example <a href="#eg:circuit" data-reference-type="ref" data-reference="eg:circuit">91.2.1</a>, summing over <span class="math inline">\(u,u&#39;\)</span> recovers <span class="math inline">\(2I_2\)</span>.</p>
+</div>
+<p>Problems <a href="#pr:tables" data-reference-type="ref" data-reference="pr:tables">91.2.1</a>–<a href="#pr:guess" data-reference-type="ref" data-reference="pr:guess">91.2.4</a> give the following form of the verification rule of <span class="citation" data-cites="Tensor">[<a href="#ref-Tensor">Tensor</a>, §9.1]</span>.</p>
+<div id="thm:circuit" class="theorem" data-tex-kind="theorem" data-tex-number="91.2.1"><a class="stable-tag" href="tag/E4PX.html" title="Stable tag: cite as Tag E4PX">Tag E4PX</a>
+<p><strong>Theorem 91.2.1</strong>. <em>For every Boolean circuit with <span class="math inline">\(n_{\mathrm{in}}\)</span> input positions partitioned into two lists carrying <span class="math inline">\(\xi,u\)</span>, <span class="math inline">\(s_{\mathrm{g}}\)</span> gates and two outputs <span class="math inline">\(a_{\mathrm{ok}},a_{\mathrm{sgn}}\)</span>, there is a trivalent program of size <span class="math inline">\(O(1+n_{\mathrm{in}}+s_{\mathrm{g}})\)</span> on pins <span class="math inline">\(\xi\)</span> with contraction <span class="math display">\[A(\xi)=\sum_{u:\,a_{\mathrm{ok}}(\xi,u)=1}
+    (-1)^{a_{\mathrm{sgn}}(\xi,u)}.\]</span> For each <span class="math inline">\(\xi\)</span>, the accepted choices of <span class="math inline">\(u\)</span> correspond bijectively to the internal assignments with nonzero product, each product equal to the corresponding sign.</em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:back-checks">Problem 91.5.1</a>; <a href="20261225T020000--one-trace-per-accepting-path__workbook.html">Chapter 92</a>; <a href="20261227T020000--returning-the-saving-to-the-original-rails__workbook.html">Chapter 102</a>; Chapter 105: <a href="20261227T050000--tagged-permutation-calls-and-longer-sorts__workbook.html#lem:gates">Lemma 105.1.1</a>; <a href="20261228T070000--packing-the-links-into-calls__workbook.html">Chapter 115</a>; <a href="20261228T080000--checking-the-routes-at-negligible-volume__workbook.html">Chapter 116</a> <details><summary>and 2 more</summary><div><a href="20261214T040000--a-program-that-adds-one-to-its-own-count__workbook.html">Chapter W4</a>: <a href="20261214T040000--a-program-that-adds-one-to-its-own-count__workbook.html#pr:contract">Problem W4.1.2</a></div></details></div><!-- used-in:end -->
+</div>
+<h1 id="sec:precision">§91.3. Weights and the two errors <a class="stable-tag" href="tag/E4PY.html" title="Stable tag: cite as Tag E4PY">Tag E4PY</a></h1>
+<p>To obtain the identity in Example <a href="#eg:sign" data-reference-type="ref" data-reference="eg:sign">91.1.1</a> we must divide by two. Theorem <a href="#thm:short" data-reference-type="ref" data-reference="thm:short">91.1.1</a> requires each entry of <span class="math inline">\(I_{2^{N_1}}-Z\)</span> to be a multiple of <span class="math inline">\(2^{20N_1}\)</span> plus a remainder of magnitude at most <span class="math inline">\(2^{-18N_1}\)</span>. When we replace each contraction in a weighted sum by an approximation, how do the weights and the number of terms affect these two bounds?</p>
+<div id="def:dyadic" class="definition" data-tex-kind="definition" data-tex-number="91.3.1"><a class="stable-tag" href="tag/E4PZ.html" title="Stable tag: cite as Tag E4PZ">Tag E4PZ</a>
+<p><strong>Definition 91.3.1</strong>. A <em>dyadic sum</em> is specified by a finite ordered set of external positions, a finite set <span class="math inline">\(\Theta\)</span> of bit strings and, for each <span class="math inline">\(\theta\in\Theta\)</span>, an integer <span class="math inline">\(j(\theta)\)</span> and a network with a bijection from its pins to the external positions. The strings in <span class="math inline">\(\Theta\)</span> are the <em>valid descriptors</em>. The <em>exponent</em> of the term for <span class="math inline">\(\theta\)</span> is <span class="math inline">\(j(\theta)\)</span> and its <em>weight</em> is <span class="math inline">\(2^{j(\theta)}\)</span>. Write <span class="math inline">\(A_{\theta}\)</span> for the corresponding contraction. For each assignment <span class="math inline">\(\xi\)</span> of bits to the external positions the sum has entry <span class="math display">\[A(\xi):=\sum_{\theta\in\Theta}2^{j(\theta)}A_{\theta}(\xi) .\]</span></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261225T040000--tasks-messages-and-plans__workbook.html">Chapter 94</a>; Chapter 95: <a href="20261226T010000--subtracting-two-computations__workbook.html#thm:acceleration">Theorem 95.2.1</a>; <a href="20261227T010000--one-accelerated-network-for-all-settings__workbook.html">Chapter 101</a>; <a href="20261227T040000--two-errors-through-one-descent__workbook.html">Chapter 104</a>; <a href="20261230T010000--the-compression-theorem__workbook.html">Chapter 125</a>; <a href="20261230T030000--substitution-at-a-prescribed-exponent__workbook.html">Chapter 127</a> <details><summary>and 2 more</summary><div><a href="20261230T080000--both-precisions-in-the-full-contraction__workbook.html">Chapter 132</a>; <a href="20261214T040000--a-program-that-adds-one-to-its-own-count__workbook.html">Chapter W4</a></div></details></div><!-- used-in:end -->
+</div>
+<p>In Parts XII and XIII we use sums whose terms all come from one trivalent program. For the term indexed by <span class="math inline">\(\theta\)</span>, its pins besides the external positions are set to a bit string <span class="math inline">\(s(\theta)\)</span>. Such a sum is <em>described</em> by the program together with a Boolean circuit computing from a bit string whether it is a valid descriptor <span class="math inline">\(\theta\)</span> and, if so, <span class="math inline">\(j(\theta)\)</span> and <span class="math inline">\(s(\theta)\)</span> <span class="citation" data-cites="Tensor">[<a href="#ref-Tensor">Tensor</a>, Theorem 9.1(2)]</span>.</p>
+<div id="eg:average" class="example" data-tex-kind="example" data-tex-number="91.3.1">
+<p><strong>Example 91.3.1</strong>. In Example <a href="#eg:sign" data-reference-type="ref" data-reference="eg:sign">91.1.1</a> replace the middle table by <span class="math inline">\(\mathbf{1}_{u=u&#39;=u&#39;&#39;}\)</span>. Take <span class="math inline">\(\Theta:=\{0,1\}\)</span> and set the new pin <span class="math inline">\(u&#39;&#39;\)</span> to <span class="math inline">\(s(\theta):=\theta\)</span>. With both exponents <span class="math inline">\(-1\)</span> the sum is <span class="math display">\[\frac{1}{2}\begin{pmatrix}1&amp;1\\1&amp;1\end{pmatrix}
+    +\frac{1}{2}\begin{pmatrix}1&amp;-1\\-1&amp;1\end{pmatrix}=I_2 .\]</span> Distinct descriptors count separately even if they specify identical terms. Allowing an extra bit at the end of each descriptor, with both values valid and no change of term, would give <span class="math inline">\(2I_2\)</span>.</p>
+</div>
+<div id="pr:denominator" class="problem" data-tex-kind="problem" data-tex-number="91.3.1" data-progress-ids="[&quot;E4Q2&quot;,&quot;20261225T010000--signed-sums-over-internal-bits__workbook.tex#pr:denominator&quot;]"><a class="stable-tag" href="tag/E4Q2.html" title="Stable tag: cite as Tag E4Q2">Tag E4Q2</a>
+<p><strong>Problem 91.3.1</strong>. Suppose the exponents are at least <span class="math inline">\(-b\)</span> for an integer <span class="math inline">\(b\ge0\)</span>. Show that the sum has entries in <span class="math inline">\(2^{-b}\mathbb{Z}\)</span>, independently of the number of descriptors. If the contractions are replaced by arrays on the same assignments with entries in <span class="math inline">\(2^{-b&#39;}\mathbb{Z}\)</span> for an integer <span class="math inline">\(b&#39;\ge0\)</span>, show that <span class="math inline">\(2^{b+b&#39;}\)</span> clears the denominators.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261226T010000--subtracting-two-computations__workbook.html">Chapter 95</a></div><!-- used-in:end -->
+</div>
+<p>We keep track of the two errors separately as in <span class="citation" data-cites="Tensor">[<a href="#ref-Tensor">Tensor</a>, §9.2]</span>. A single index <span class="math inline">\(i\)</span> below specifies an entry, possibly by a tuple of bits.</p>
+<div id="def:precision" class="definition" data-tex-kind="definition" data-tex-number="91.3.2"><a class="stable-tag" href="tag/E4Q3.html" title="Stable tag: cite as Tag E4Q3">Tag E4Q3</a>
+<p><strong>Definition 91.3.2</strong>. For an integer <span class="math inline">\(z\ge1\)</span>, two real arrays <span class="math inline">\(A,B\)</span> with the same indices <em>agree to precision <span class="math inline">\(z\)</span></em> if there are real arrays <span class="math inline">\(G,L\)</span> of the same shape with <span class="math display">\[A-B=G+L,\qquad G_i\in2^z\mathbb{Z},\qquad
+    \lvert L_i\rvert\le2^{-z}\quad\text{for every }i .\]</span> We call <span class="math inline">\(G\)</span> the <em>divisible error</em> and <span class="math inline">\(L\)</span> the <em>small error</em>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261226T010000--subtracting-two-computations__workbook.html">Chapter 95</a>; <a href="20261226T030000--sums-left-outside-the-second-compression__workbook.html">Chapter 97</a>; <a href="20261227T020000--returning-the-saving-to-the-original-rails__workbook.html">Chapter 102</a>; <a href="20261227T040000--two-errors-through-one-descent__workbook.html">Chapter 104</a>; Chapter 107: <a href="20261227T070000--from-a-compressed-stage-to-tagged-calls__workbook.html#lem:speed">Lemma 107.1.1</a>; <a href="20261227T080000--one-layer-of-routing__workbook.html">Chapter 108</a> <details><summary>and 4 more</summary><div><a href="20261229T010000--energy-load-and-six-sites__workbook.html">Chapter 119</a>; Chapter 125: <a href="20261230T010000--the-compression-theorem__workbook.html#thm:compression">Theorem 125.1.1</a>; <a href="20261230T030000--substitution-at-a-prescribed-exponent__workbook.html">Chapter 127</a>; <a href="20261230T080000--both-precisions-in-the-full-contraction__workbook.html">Chapter 132</a></div></details></div><!-- used-in:end -->
+</div>
+<p>In Theorem <a href="#thm:short" data-reference-type="ref" data-reference="thm:short">91.1.1</a> the matrices <span class="math inline">\(I_{2^{N_1}}\)</span> and <span class="math inline">\(Z\)</span> agree to precision <span class="math inline">\(18N_1\)</span>, with divisible error in the smaller set <span class="math inline">\(2^{20N_1}\mathbb{Z}\)</span> entrywise. Part XII uses the difference between the exponents to allow for small errors when discarding terms of low weight <span class="math inline">\(2^j\)</span> and combining approximations <span class="citation" data-cites="Tensor">[<a href="#ref-Tensor">Tensor</a>, §§15.3–15.4]</span>. The two errors respond differently to the weights (Problem <a href="#pr:shift" data-reference-type="ref" data-reference="pr:shift">91.3.4</a>).</p>
+<div id="eg:precision" class="example" data-tex-kind="example" data-tex-number="91.3.2">
+<p><strong>Example 91.3.2</strong>. The scalars <span class="math inline">\(65/8\)</span> and <span class="math inline">\(0\)</span> agree to precision <span class="math inline">\(3\)</span>. Take <span class="math inline">\(G:=8\)</span> and <span class="math inline">\(L:=1/8\)</span>. Doubling gives <span class="math inline">\(16+1/4\)</span>, whereas halving gives <span class="math inline">\(4+1/16\)</span>. Both results agree with zero to precision <span class="math inline">\(2\)</span>. Doubling has cost a bit in the small error and halving a bit in the divisible error.</p>
+</div>
+<p>In the next problems choose a decomposition <span class="math inline">\(A-A&#39;=G+L\)</span> as in Definition <a href="#def:precision" data-reference-type="ref" data-reference="def:precision">91.3.2</a> for each input pair. Track the two parts by applying each linear operation separately to <span class="math inline">\(G\)</span> and <span class="math inline">\(L\)</span>.</p>
+<div id="pr:sum" class="problem" data-tex-kind="problem" data-tex-number="91.3.2" data-progress-ids="[&quot;E4Q4&quot;,&quot;20261225T010000--signed-sums-over-internal-bits__workbook.tex#pr:sum&quot;]"><a class="stable-tag" href="tag/E4Q4.html" title="Stable tag: cite as Tag E4Q4">Tag E4Q4</a>
+<p><strong>Problem 91.3.2</strong>. Sum <span class="math inline">\(n_{\mathrm{sum}}\ge1\)</span> pairs of arrays of the same shape, each pair agreeing to precision <span class="math inline">\(z\)</span>. Show that the difference of sums has divisible part in <span class="math inline">\(2^z\mathbb{Z}\)</span> entrywise and small part bounded by <span class="math inline">\(n_{\mathrm{sum}}2^{-z}\)</span> in absolute value. Deduce agreement to precision <span class="math inline">\(z-\lceil\lg n_{\mathrm{sum}}\rceil\)</span> when positive.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261226T010000--subtracting-two-computations__workbook.html">Chapter 95</a></div><!-- used-in:end -->
+</div>
+<div id="pr:product" class="problem" data-tex-kind="problem" data-tex-number="91.3.3" data-progress-ids="[&quot;E4Q5&quot;,&quot;20261225T010000--signed-sums-over-internal-bits__workbook.tex#pr:product&quot;]"><a class="stable-tag" href="tag/E4Q5.html" title="Stable tag: cite as Tag E4Q5">Tag E4Q5</a>
+<p><strong>Problem 91.3.3</strong>. Suppose <span class="math inline">\(A,A&#39;\)</span> agree to precision <span class="math inline">\(z\)</span>. Multiply their entries at each <span class="math inline">\(i\)</span> by the same integer <span class="math inline">\(B_i\)</span>. Prove that <span class="math inline">\(B_iG_i\in2^z\mathbb{Z}\)</span> and <span class="math inline">\(\lvert B_iL_i\rvert\le\lvert B_i\rvert 2^{-z}\)</span>. In the sum of Problem <a href="#pr:join" data-reference-type="ref" data-reference="pr:join">91.1.1</a> replace the first contraction <span class="math inline">\(A\)</span> by a real array <span class="math inline">\(A&#39;\)</span> agreeing with it to precision <span class="math inline">\(z\)</span>. Show that the part from <span class="math inline">\(G\)</span> still lies in <span class="math inline">\(2^z\mathbb{Z}\)</span> entrywise and the part from <span class="math inline">\(L\)</span> at <span class="math inline">\((\xi,\xi&#39;)\)</span> has absolute value at most <span class="math display">\[2^{-z}\sum_u\lvert B(u,\xi&#39;)\rvert .\]</span></p>
+</div>
+<div id="pr:shift" class="problem" data-tex-kind="problem" data-tex-number="91.3.4" data-progress-ids="[&quot;E4Q6&quot;,&quot;20261225T010000--signed-sums-over-internal-bits__workbook.tex#pr:shift&quot;]"><a class="stable-tag" href="tag/E4Q6.html" title="Stable tag: cite as Tag E4Q6">Tag E4Q6</a>
+<p><strong>Problem 91.3.4</strong>. For arrays agreeing to precision <span class="math inline">\(z\)</span> and an integer <span class="math inline">\(k_{\mathrm{wt}}\ge0\)</span>, show that multiplication of both by <span class="math inline">\(2^{-k_{\mathrm{wt}}}\)</span> gives a divisible part in <span class="math inline">\(2^{z-k_{\mathrm{wt}}}\mathbb{Z}\)</span> and a small part bounded by <span class="math inline">\(2^{-z-k_{\mathrm{wt}}}\)</span>. Deduce that for any integer <span class="math inline">\(j\)</span> with <span class="math inline">\(\lvert j\rvert&lt;z\)</span> the weight <span class="math inline">\(2^j\)</span> preserves at least precision <span class="math inline">\(z-\lvert j\rvert\)</span>.</p>
+<p>In a nonempty dyadic sum replace each <span class="math inline">\(A_{\theta}\)</span> by an array <span class="math inline">\(A&#39;_{\theta}\)</span> agreeing with it to precision <span class="math inline">\(z\)</span>. For <span class="math inline">\(A_{\theta}-A&#39;_{\theta}=G_{\theta}+L_{\theta}\)</span> prove entrywise that <span class="math display">\[\sum_{\theta\in\Theta}2^{j(\theta)}G_{\theta}
+    \in 2^{z+\min_{\theta\in\Theta}j(\theta)}\mathbb{Z},\qquad
+    \Bigl\lvert\sum_{\theta\in\Theta}2^{j(\theta)}L_{\theta}\Bigr\rvert
+    \le 2^{-z}\sum_{\theta\in\Theta}2^{j(\theta)} .\]</span></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261226T010000--subtracting-two-computations__workbook.html">Chapter 95</a></div><!-- used-in:end -->
+</div>
+<h1 id="sec:rail">§91.4. Rank at the terminals <a class="stable-tag" href="tag/E4Q7.html" title="Stable tag: cite as Tag E4Q7">Tag E4Q7</a></h1>
+<p>The terminals <span class="math inline">\(-1,1\)</span> on a modular line label the row and column positions, respectively. Given an upper bound on the individual ranks, what bound on the number of terms suffices for the rank bound in Theorem <a href="#thm:short" data-reference-type="ref" data-reference="thm:short">91.1.1</a>?</p>
+<p>Let <span class="math inline">\(A\)</span> be a matrix over <span class="math inline">\(\mathbb{Q}\)</span> with finite nonempty row and column sets at these terminals. By Problem <a href="20261223T010000--a-plane-or-a-short-approximation-to-the-identity__workbook.html#pr:rank" data-reference-type="ref" data-reference="g1-pr:rank">88.2.2</a> (see also <span class="citation" data-cites="Tensor">[<a href="#ref-Tensor">Tensor</a>, §9, p. 34]</span>), every modular line gives <span class="math inline">\(A\)</span> the value in bits <span class="math display">\[\nu(A):=2\lg\operatorname{rank}_{\mathbb{Q}} A,\qquad \nu(0)=-\infty .\]</span></p>
+<div id="def:rail" class="definition" data-tex-kind="definition" data-tex-number="91.4.1"><a class="stable-tag" href="tag/E4Q8.html" title="Stable tag: cite as Tag E4Q8">Tag E4Q8</a>
+<p><strong>Definition 91.4.1</strong>. A <em>rail</em> of a network is an ordered pair of distinct pins, the first at the terminal <span class="math inline">\(-1\)</span> and the second at the terminal <span class="math inline">\(1\)</span> <span class="citation" data-cites="Tensor">[<a href="#ref-Tensor">Tensor</a>, §9, p. 34]</span>. Let a network have <span class="math inline">\(N_1\ge1\)</span> pairwise disjoint rails in a specified order. A <em>setting</em> is an assignment of bits to the pins not on the rails. At a setting <span class="math inline">\(s\)</span>, the <em>matrix of the network on the rails</em> has entry <span class="math inline">\(A(x,y,s)\)</span> at row <span class="math inline">\(x\)</span> and column <span class="math inline">\(y\)</span>, where <span class="math inline">\(x,y\in\{0,1\}^{N_1}\)</span> are the strings at <span class="math inline">\(-1,1\)</span>, respectively, in rail order.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261225T030000--lanes-bundles-and-elementary-factors__workbook.html">Chapter 93</a>; <a href="20261226T010000--subtracting-two-computations__workbook.html">Chapter 95</a>; <a href="20261226T020000--routing-whole-intervals-of-pins__workbook.html">Chapter 96</a>; <a href="20261226T040000--distributing-the-side-computation__workbook.html">Chapter 98</a>; <a href="20261226T060000--a-program-that-prints-its-own-plan__workbook.html">Chapter 100</a>; <a href="20261227T010000--one-accelerated-network-for-all-settings__workbook.html">Chapter 101</a> <details><summary>and 4 more</summary><div><a href="20261227T020000--returning-the-saving-to-the-original-rails__workbook.html">Chapter 102</a>; <a href="20261227T030000--identities-in-series-on-a-rail__workbook.html">Chapter 103</a>; <a href="20261227T040000--two-errors-through-one-descent__workbook.html">Chapter 104</a>; <a href="20261214T040000--a-program-that-adds-one-to-its-own-count__workbook.html">Chapter W4</a></div></details></div><!-- used-in:end -->
+</div>
+<p>To <em>impose equality</em> on a rail, multiply each matrix entry by the indicator that the two bits agree, keeping both pins.</p>
+<div id="eg:rail" class="example" data-tex-kind="example" data-tex-number="91.4.1">
+<p><strong>Example 91.4.1</strong>. With <span class="math inline">\(N_1=2\)</span>, compare the indicators of equality on the first rail and on both rails. At <span class="math inline">\(x=10,y=11\)</span> they give <span class="math inline">\(1,0\)</span>, respectively. In the order <span class="math inline">\(00,01,10,11\)</span> they give <span class="math display">\[\begin{pmatrix}
+      1&amp;1&amp;0&amp;0\\1&amp;1&amp;0&amp;0\\0&amp;0&amp;1&amp;1\\0&amp;0&amp;1&amp;1
+    \end{pmatrix},
+    \qquad I_4,\]</span> of ranks <span class="math inline">\(2,4\)</span>, respectively.</p>
+</div>
+<p>For <span class="math inline">\(x\in\{0,1\}^{N_1}\)</span> write <span class="math inline">\(e_0,e_1\)</span> for the coordinate vectors in <span class="math inline">\(\mathbb{Q}^2\)</span> and <span class="math inline">\(e_x\)</span> for the coordinate vector at <span class="math inline">\(x\)</span> in <span class="math inline">\(\mathbb{Q}^{\{0,1\}^{N_1}}\)</span>. At each terminal we use the word basis isomorphism <span class="math display">\[(\mathbb{Q}^2)^{\otimes N_1}\longrightarrow\mathbb{Q}^{\{0,1\}^{N_1}},
+  \qquad \bigotimes_{i=1}^{N_1} e_{x_i}\longmapsto e_x .\]</span> By Problem <a href="20261223T010000--a-plane-or-a-short-approximation-to-the-identity__workbook.html#pr:words" data-reference-type="ref" data-reference="g1-pr:words">88.2.3</a>, the product of the equality indicators on all the rails is the identity matrix with the following value. <span class="math display">\[I_{2^{N_1}}(x,y)=\prod_{i=1}^{N_1}\mathbf{1}_{x_i=y_i},
+  \qquad \nu(I_{2^{N_1}})=2N_1 .\]</span></p>
+<div id="pr:rank" class="problem" data-tex-kind="problem" data-tex-number="91.4.1" data-progress-ids="[&quot;E4Q9&quot;,&quot;20261225T010000--signed-sums-over-internal-bits__workbook.tex#pr:rank&quot;]"><a class="stable-tag" href="tag/E4Q9.html" title="Stable tag: cite as Tag E4Q9">Tag E4Q9</a>
+<p><strong>Problem 91.4.1</strong>. For a nonempty finite set <span class="math inline">\(\Theta\)</span>, rational matrices <span class="math inline">\(A_{\theta}\)</span> with common finite nonempty row and column sets at the terminals and integers <span class="math inline">\(j(\theta)\)</span>, prove <span class="math display">\[\operatorname{rank}\Bigl(\sum_{\theta\in\Theta}2^{j(\theta)}A_{\theta}\Bigr)
+    \le\sum_{\theta\in\Theta}\operatorname{rank}A_{\theta} .\]</span> Deduce that the value of the sum is at most <span class="math inline">\(\max_{\theta\in\Theta}\nu(A_{\theta})+2\lg\lvert\Theta\rvert\)</span>. For an integer <span class="math inline">\(N_1\ge1\)</span> take the matrices on <span class="math inline">\(N_1\)</span> rails. If <span class="math inline">\(\epsilon_*&gt;0\)</span> and every term has value at most <span class="math inline">\((2-2\epsilon_*)N_1\)</span>, show that <span class="math inline">\(\lvert\Theta\rvert\le2^{\epsilon_*N_1/2}\)</span> suffices for the rank bound of Theorem <a href="#thm:short" data-reference-type="ref" data-reference="thm:short">91.1.1</a>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:characters">Problem 91.4.2</a>; <a href="20261226T010000--subtracting-two-computations__workbook.html">Chapter 95</a>; <a href="20261227T010000--one-accelerated-network-for-all-settings__workbook.html">Chapter 101</a>; <a href="20261227T040000--two-errors-through-one-descent__workbook.html">Chapter 104</a></div><!-- used-in:end -->
+</div>
+<div id="pr:characters" class="problem" data-tex-kind="problem" data-tex-number="91.4.2" data-progress-ids="[&quot;E4QA&quot;,&quot;20261225T010000--signed-sums-over-internal-bits__workbook.tex#pr:characters&quot;]"><a class="stable-tag" href="tag/E4QA.html" title="Stable tag: cite as Tag E4QA">Tag E4QA</a>
+<p><strong>Problem 91.4.2</strong>. Extend Example <a href="#eg:average" data-reference-type="ref" data-reference="eg:average">91.3.1</a> to <span class="math inline">\(N_1\ge1\)</span> rails. Take <span class="math inline">\(\Theta:=\{0,1\}^{N_1}\)</span>, <span class="math inline">\(j(\theta):=-N_1\)</span> and write <span class="math display">\[A_{\theta}(x,y):=\prod_{i=1}^{N_1}(-1)^{\theta_i(x_i+y_i)} .\]</span> Show that every <span class="math inline">\(A_{\theta}\)</span> has rank one, yet <span class="math inline">\(2^{-N_1}\sum_{\theta} A_{\theta}=I_{2^{N_1}}\)</span>. Check that the entire <span class="math inline">\(2N_1\)</span> in the value of the identity comes from the number of descriptors in Problem <a href="#pr:rank" data-reference-type="ref" data-reference="pr:rank">91.4.1</a>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:back-average">Problem 91.5.2</a></div><!-- used-in:end -->
+</div>
+<div class="leanremark">
+<p><em>In the Lean formalization 1</em>. In <span class="citation" data-cites="OL">[<a href="#ref-OL">OL</a>]</span>, <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/Transcendence/Tensor/Diagonal/Near.lean#L19"><code>Near</code></a> compares two real numbers modulo <span class="math inline">\(2\)</span> with a prescribed absolute error. For integers <span class="math inline">\(0\le k_{\mathrm{wt}}\le z\)</span> and sums of at most <span class="math inline">\(2^{k_{\mathrm{wt}}}\)</span> pairs, <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/Transcendence/Tensor/Diagonal/Near.lean#L104"><code>Near.sum_budget</code></a> takes the common error bound <span class="math inline">\(2^{-z}\)</span> to <span class="math inline">\(2^{k_{\mathrm{wt}}-z}\)</span>, as in Problem <a href="#pr:sum" data-reference-type="ref" data-reference="pr:sum">91.3.2</a>. The modulus in the formalization stays <span class="math inline">\(2\)</span>.</p>
+</div>
+<h1 id="sec:back">§91.5. Looking back <a class="stable-tag" href="tag/E4QB.html" title="Stable tag: cite as Tag E4QB">Tag E4QB</a></h1>
+<p>Recall the circuit construction (Theorem <a href="#thm:circuit" data-reference-type="ref" data-reference="thm:circuit">91.2.1</a>), dyadic sums, precision and rails (Definitions <a href="#def:dyadic" data-reference-type="ref" data-reference="def:dyadic">91.3.1</a>, <a href="#def:precision" data-reference-type="ref" data-reference="def:precision">91.3.2</a> and <a href="#def:rail" data-reference-type="ref" data-reference="def:rail">91.4.1</a>). Attempt these problems without consulting the chapter.</p>
+<div id="pr:back-checks" class="problem" data-tex-kind="problem" data-tex-number="91.5.1" data-progress-ids="[&quot;E4QC&quot;,&quot;20261225T010000--signed-sums-over-internal-bits__workbook.tex#pr:back-checks&quot;]" data-progress-review=""><a class="stable-tag" href="tag/E4QC.html" title="Stable tag: cite as Tag E4QC">Tag E4QC</a>
+<p><strong>Problem 91.5.1</strong>. <em>Reconstruct.</em> Outline the construction in Theorem <a href="#thm:circuit" data-reference-type="ref" data-reference="thm:circuit">91.2.1</a>. How does it keep the size linear even for a bit used at every gate, and why is each accepted choice counted just once?</p>
+</div>
+<div id="pr:back-average" class="problem" data-tex-kind="problem" data-tex-number="91.5.2" data-progress-ids="[&quot;E4QD&quot;,&quot;20261225T010000--signed-sums-over-internal-bits__workbook.tex#pr:back-average&quot;]" data-progress-review=""><a class="stable-tag" href="tag/E4QD.html" title="Stable tag: cite as Tag E4QD">Tag E4QD</a>
+<p><strong>Problem 91.5.2</strong>. <em>Vary it.</em> In Problem <a href="#pr:characters" data-reference-type="ref" data-reference="pr:characters">91.4.2</a> replace each <span class="math inline">\(A_{\theta}\)</span> by a matrix agreeing with it to precision <span class="math inline">\(z&gt;N_1\)</span>. Prove that the average agrees with the identity to precision <span class="math inline">\(z-N_1\)</span>. Which of the two averaged parts can still be bounded in absolute value by <span class="math inline">\(2^{-z}\)</span>?</p>
+</div>
+<h1 class="unnumbered" id="hints" data-workbook-navigation>Hints</h1>
+<h2 class="unnumbered" id="secnetwork">§<a href="#sec:network" data-reference-type="ref" data-reference="sec:network">91.1</a></h2>
+<dl>
+<dt><a href="#pr:join" data-reference-type="ref" data-reference="pr:join">91.1.1</a></dt>
+<dd>
+<p>Order the finite sums by the bits on the new edges.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="seccircuit">§<a href="#sec:circuit" data-reference-type="ref" data-reference="sec:circuit">91.2</a></h2>
+<dl>
+<dt><a href="#pr:tables" data-reference-type="ref" data-reference="pr:tables">91.2.1</a></dt>
+<dd>
+<p>The graph of a function.</p>
+</dd>
+<dt><a href="#pr:copies" data-reference-type="ref" data-reference="pr:copies">91.2.2</a></dt>
+<dd>
+<p>A rooted binary tree and a one-place table.</p>
+</dd>
+<dt><a href="#pr:gates" data-reference-type="ref" data-reference="pr:gates">91.2.3</a></dt>
+<dd>
+<p>Count arguments, then follow the gate order.</p>
+</dd>
+<dt><a href="#pr:guess" data-reference-type="ref" data-reference="pr:guess">91.2.4</a></dt>
+<dd>
+<p>Read the bits on the newly paired pins.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secprecision">§<a href="#sec:precision" data-reference-type="ref" data-reference="sec:precision">91.3</a></h2>
+<dl>
+<dt><a href="#pr:denominator" data-reference-type="ref" data-reference="pr:denominator">91.3.1</a></dt>
+<dd>
+<p>A common power of two.</p>
+</dd>
+<dt><a href="#pr:sum" data-reference-type="ref" data-reference="pr:sum">91.3.2</a></dt>
+<dd>
+<p>The triangle inequality.</p>
+</dd>
+<dt><a href="#pr:product" data-reference-type="ref" data-reference="pr:product">91.3.3</a></dt>
+<dd>
+<p>Distributivity and integrality.</p>
+</dd>
+<dt><a href="#pr:shift" data-reference-type="ref" data-reference="pr:shift">91.3.4</a></dt>
+<dd>
+<p>Treat the two signs of the exponent separately.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secrail">§<a href="#sec:rail" data-reference-type="ref" data-reference="sec:rail">91.4</a></h2>
+<dl>
+<dt><a href="#pr:rank" data-reference-type="ref" data-reference="pr:rank">91.4.1</a></dt>
+<dd>
+<p>The sum of the column spaces.</p>
+</dd>
+<dt><a href="#pr:characters" data-reference-type="ref" data-reference="pr:characters">91.4.2</a></dt>
+<dd>
+<p>Separate <span class="math inline">\(x\)</span> from <span class="math inline">\(y\)</span>, then sum one bit at a time.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secback">§<a href="#sec:back" data-reference-type="ref" data-reference="sec:back">91.5</a></h2>
+<dl>
+<dt><a href="#pr:back-checks" data-reference-type="ref" data-reference="pr:back-checks">91.5.1</a></dt>
+<dd>
+<p>Count uses, distribute the bits, then force the results in order.</p>
+</dd>
+<dt><a href="#pr:back-average" data-reference-type="ref" data-reference="pr:back-average">91.5.2</a></dt>
+<dd>
+<p>Sum the divisible parts, then average the absolute bounds.</p>
+</dd>
+</dl>
+<h1 class="unnumbered" id="references" data-workbook-navigation>References</h1>
+<div class="thebibliography">
+<div class="bib-entry" id="ref-OL">
+<p><span class="bib-label">[OL]</span> OpenAI, Lean formalization accompanying [ERH], <a href="https://github.com/openai/math/tree/0a7d702/lean" class="uri">https://github.com/openai/math/tree/0a7d702/lean</a>.</p>
+</div>
+<div class="bib-entry" id="ref-Tensor">
+<p><span class="bib-label">[Tensor]</span> OpenAI, <em>Arithmetic tensor geometry</em>, preprint, 11 December 2026, <a href="https://github.com/openai/math" class="uri">https://github.com/openai/math</a>, commit <code>0a7d702</code>.</p>
+</div>
+</div>
+<script>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+document.querySelectorAll(".proof > p:first-child > .toggle-proof").forEach(function(caption) {
+  function flip(e) {
+    if (e.target.closest("a")) return;  // a link in the caption is only a link
+    if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault();
+    const folded = caption.closest(".proof").classList.toggle("folded");
+    caption.setAttribute("aria-expanded", String(!folded));
+  }
+  caption.addEventListener("click", flip);
+  caption.addEventListener("keydown", flip);
+});
+</script>
+<script>
+const toggleAll = document.querySelector("#toggle-all-proofs");
+if (toggleAll) toggleAll.addEventListener("click", function(e) {
+  e.preventDefault();
+  const captions = document.querySelectorAll(".proof > p:first-child > .toggle-proof");
+  const fold = [...captions].some(function(c) { return !c.closest(".proof").classList.contains("folded"); });
+  captions.forEach(function(c) {
+    c.closest(".proof").classList.toggle("folded", fold);
+    c.setAttribute("aria-expanded", String(!fold));
+  });
+});
+</script>
+
+</body>
+</html>

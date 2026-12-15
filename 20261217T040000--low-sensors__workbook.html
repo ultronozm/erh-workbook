@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net 'sha256-3skhaJz2nqgbShWRwsWS+ltl9pDpI350gpNfjknxuuI=' 'sha256-HDYJAG/cVNjXmGY6vSuWjwqjvfatc4tYvT4CeFDBuig=' 'sha256-gQ3dwY3Sva6mUAsb8wGs8YnWmjfZRFnhJGWbdB3dg+M=' 'sha256-kP9DDJY0YzN2VDZMxY/2eXFMzPAiy/STzAKQZ7MwIgI='; connect-src 'self' https://api.anthropic.com https://api.openai.com; style-src 'self' 'unsafe-inline'; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src https://giscus.app">
+<meta name="color-scheme" content="light dark">
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Low sensors</title>
+  <link rel="stylesheet" href="tex.css">
+<style>
+      .my-links-container {
+        position: absolute;
+        top: 0;
+        right: 0;
+        padding-right: 20px;
+        padding-top: 10px;
+      }
+      .my-link {
+        margin-left: 10px;
+      }
+      .my-links-container-2 { /* new CSS class for the second row */
+        position: absolute;
+        top: 40px; /* adjust this value based on the height of your links */
+        right: 0;
+        padding-right: 20px;
+      }
+      .my-link-2 {
+        margin-left: 10px;
+      }
+
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <script>window.MathJax = {tex: {macros: {"leansrc":["\\href{https://github.com/openai/math/blob/0a7d702/lean/#1\\#L#2}{#3}",3],"leanfile":["\\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}",2],"R":"\\mathbb{R}","Z":"\\mathbb{Z}","OK":"\\mathcal{O}_K"}}};</script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml-full.js" integrity="sha384-NR8saakDju74wZ6sprPPhEoWbaP3iVtXVJH12mRSiaIgxMdi33mOQj8bnF2WxzY3" crossorigin="anonymous"></script>
+<meta name="tex-site:source" content="20261217T040000--low-sensors__workbook.tex">
+<style>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+.proof .toggle-proof { cursor: pointer; }
+.proof.folded > :not(:first-child),
+.proof.folded > p:first-child > .proof-rest { display: none; }
+.proof.folded .toggle-proof::after { content: " (...)"; }
+</style>
+<script src="leanremark.js" defer></script>
+<meta name="workbook-chapter" content="15">
+<meta name="tex-site:chapter" content="15">
+<script type="application/json" id="tex-site-config">{"site":{"id":"erh-workbook","title":"ERH via exercises"},"modules":{"chapters":{"book":{"output":"erh-via-exercises.pdf","frontLinks":[],"siteUrl":"https://ultronozm.github.io/erh-workbook/","linkPrefix":" · "}},"comments":{"transport":"iframe","repo":"ultronozm/erh-workbook","repoId":"R_kgDOWSNxAA","category":"Announcements","categoryId":"DIC_kwDOWSNxAM4DNeLF","mapping":"pathname","strict":"0","reactionsEnabled":"1","emitMetadata":"0","inputPosition":"bottom","theme":"preferred_color_scheme","lang":"en"},"exercises":{"documents":["*__workbook.tex"],"environments":["problem"],"readingCards":{"exclude":["*--overview__workbook.tex"]},"hints":{"exclude":["*--overview__workbook.tex"]},"feedback":{"providers":["anthropic","openai"],"preamble":"ERH via exercises teaches OpenAI's proof of the extended Riemann hypothesis for Dedekind zeta functions. The reader is working through the exercises.","instruction":"Act as a referee for this solution, reading as a research mathematician reads a colleague's proof. Standard facts, and results that the reader cites by name or by formula, may be used without proof; do not ask for routine details that a competent reader supplies at once. First say in one line whether the argument is correct, correct with a gap, or wrong. If there is a genuine error, or a gap that is not routine to fill, identify the first one: quote the step, say what is missing, and, if it helps, give a one-line hint. Do not write out the proof or the computation. Mention minor points only if they are actual mistakes, at most two, one line each. Do not restate the solution, do not praise, do not pad; the review is at most about 120 words. If the solution is correct, say so in one line and stop. Write mathematics in standard LaTeX, expanding the sheet's own macros (for example \\mathbb{Q} for \\Q)."},"indexLinks":"chapters","reviewLabels":["pr:back-*"],"reviewName":"Looking back","shared":{"repo":"ultronozm/erh-workbook","repoId":"R_kgDOWSNxAA","category":"Solutions","categoryId":"DIC_kwDOWSNxAM4DNeca"}},"reference-previews":{"documents":["*__workbook.tex"]},"stable-tags":{"registry":"tags.tsv","firstTag":"E222","environments":["problem","theorem","proposition","lemma","definition"],"introductionFile":"tags-introduction.html.inc","listModules":["reference-previews"],"stylesheet":"site-theme.css"}}}</script>
+<link rel="stylesheet" href="tex-site/comments/comments.css">
+<script src="tex-site/comments/comments.js" defer></script>
+<link rel="stylesheet" href="tex-site/exercises/exercises.css">
+<script src="tex-site/exercises/exercises.js" defer></script>
+<link rel="stylesheet" href="tex-site/reference-previews/reference-preview.css">
+<script src="tex-site/reference-previews/reference-preview.js" defer></script>
+<link rel="stylesheet" href="tex-site/stable-tags/stable-tags.css">
+<link rel="alternate" type="text/plain" href="20261217T040000--low-sensors__workbook.txt">
+<link rel="stylesheet" href="tex-site/search/backlinks.css" data-tex-site-backlinks>
+<link rel="stylesheet" href="site-theme.css">
+</head>
+<body>
+    <div class="my-links-container">
+2026-12-15 00:21:45
+      <a href="20261217T040000--low-sensors__workbook.tex" class="my-link">tex</a>
+      <a href="20261217T040000--low-sensors__workbook.pdf" class="my-link">pdf</a>
+      <a href="https://github.com/ultronozm/erh-workbook/commits/main/20261217T040000--low-sensors__workbook.tex" class="my-link">history</a>
+
+      <a href="." class="my-link">home</a>
+    </div>
+<header id="title-block-header">
+<h1 class="title" data-workbook-navigation>Low sensors <a class="stable-tag" href="tag/E2HS.html" title="Stable tag: cite as Tag E2HS">Tag E2HS</a></h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#sec:cover" id="toc-sec:cover">§15.1. Covering a neighborhood</a></li>
+<li><a href="#sec:cost" id="toc-sec:cost">§15.2. The cost in pressure</a></li>
+<li><a href="#sec:arch" id="toc-sec:arch">§15.3. Counting powers in a sector</a></li>
+<li><a href="#sec:angular" id="toc-sec:angular">§15.4. The angular budget</a></li>
+<li><a href="#sec:back" id="toc-sec:back">§15.5. Looking back</a></li>
+<li><a href="#hints" id="toc-hints">Hints</a>
+<ul>
+<li><a href="#seccover" id="toc-seccover">§15.1</a></li>
+<li><a href="#seccost" id="toc-seccost">§15.2</a></li>
+<li><a href="#secarch" id="toc-secarch">§15.3</a></li>
+<li><a href="#secangular" id="toc-secangular">§15.4</a></li>
+<li><a href="#secback" id="toc-secback">§15.5</a></li>
+</ul></li>
+</ul>
+</nav>
+<p><span id="chap" data-label="chap"></span></p>
+<h4 id="prerequisites." data-workbook-navigation>Prerequisites.</h4>
+<p>We use centered label tensors (Definition <a href="20261215T030000--the-excess-per-output__workbook.html#def:label" data-reference-type="ref" data-reference="ex-def:label">4.1.1</a>) and the definitions and statements of Chapters <a href="20261218T010000--finite-sectors-and-powers__workbook.html#chap" data-reference-type="ref" data-reference="b1-chap">26</a> and <a href="20261218T020000--from-a-band-of-powers-to-a-copy__workbook.html#chap" data-reference-type="ref" data-reference="b2-chap">27</a>. Fix a regular family for <span class="math inline">\(K,q,(\alpha),g,\delta\)</span> (Definition <a href="20261215T010000--frobenius-classes-and-regular-data__workbook.html#def:regular" data-reference-type="ref" data-reference="fr-def:regular">1.2.3</a>). Write <span class="math inline">\(\xi:=\delta/1000\)</span>. Of the regularity conditions we use only (R1), <span class="math inline">\(m=q^u\asymp X^{1/2-\delta}\)</span>. At each sufficiently large <span class="math inline">\(X\)</span> take data as in Definition <a href="20261215T050000--admissible-families__workbook.html#def:adm-size" data-reference-type="ref" data-reference="ad-def:adm-size">6.1.1</a> with <span class="math inline">\(n\ge1\)</span> outputs <span class="math inline">\(y_j\)</span>. Both estimates use only (A2)–(A6) and hold for any geometric tensor functional <span class="math inline">\(H\)</span> over <span class="math inline">\(K\)</span> (Definition <a href="20261215T020000--geometric-tensor-functionals__workbook.html#def:gtf" data-reference-type="ref" data-reference="gt-def:gtf">3.1.1</a>). Write <span class="math inline">\(H(T):=H(T_K)\)</span>.</p>
+<p>The labeling <span class="math inline">\(\Phi\)</span> of <span class="math inline">\(T\)</span> on a finite nonempty set <span class="math inline">\(E\)</span> has <span class="math inline">\(\Phi_O\)</span> injective at <span class="math inline">\(O:=(0,0)\)</span>. The low signals <span class="math inline">\(x_i:E\to\mathcal{O}_K\)</span> for <span class="math inline">\(i\)</span> in a finite set <span class="math inline">\(I\)</span> have destinations <span class="math inline">\(V_i:=v_iD\)</span>, where <span class="math inline">\(v_i&gt;0\)</span> and <span class="math inline">\(D:=(1,0)\)</span>.</p>
+<p>Write <span class="math inline">\(s(P):=D\cdot P\)</span> for <span class="math inline">\(P\in\mathbb{R}^2\)</span>, or simply <span class="math inline">\(s\)</span>. In Definitions <a href="20261218T020000--from-a-band-of-powers-to-a-copy__workbook.html#def:mask" data-reference-type="ref" data-reference="b2-def:mask">27.2.1</a> and <a href="20261218T020000--from-a-band-of-powers-to-a-copy__workbook.html#def:sensor" data-reference-type="ref" data-reference="b2-def:sensor">27.2.3</a> a sensor on <span class="math inline">\(z:E\to\mathcal{O}_K\)</span> has clauses <span class="math inline">\(f^+,f^-\)</span>, finite maxima of affine functions of <span class="math inline">\(s\)</span> with slopes of the indicated sign. We have <span class="math inline">\(f^+(0)&lt;0&lt;f^-(0)\)</span>, <span class="math inline">\(f^-\)</span> is affine near zero and the profile <span class="math inline">\(\min(f^+,f^-)\)</span> has positive maximum.</p>
+<p>The sensor array is a Bose system with the ordinary legs of <span class="math inline">\(T_K\)</span> and a fresh indeterminate <span class="math inline">\(Y\)</span> per sensor (Definitions <a href="20261217T020000--sensors-and-the-two-estimates__workbook.html#def:array" data-reference-type="ref" data-reference="a2-def:array">13.3.1</a> and <a href="20261218T010000--finite-sectors-and-powers__workbook.html#def:bose" data-reference-type="ref" data-reference="b1-def:bose">26.2.1</a>, Problem <a href="20261218T020000--from-a-band-of-powers-to-a-copy__workbook.html#pr:sensor" data-reference-type="ref" data-reference="b2-pr:sensor">27.2.1</a>). The piece of <span class="math inline">\(f^-\)</span> near zero gives the row selecting a coefficient in <span class="math inline">\(Y\)</span>. The remaining pieces of <span class="math inline">\(f^-\)</span> and those of <span class="math inline">\(f^+\)</span> give taps indexing powers of <span class="math inline">\(Y\)</span> and <span class="math inline">\(z+Y\)</span>, respectively. At scale <span class="math inline">\(t&gt;0\)</span> each distinct piece <span class="math inline">\(cs+b&#39;\)</span> on an open interval gives a degree leg <span class="math inline">\(\ell\)</span> at <span class="math inline">\(cD\)</span> with score per degree <span class="math inline">\(\rho_{\ell}\)</span> equal to <span class="math inline">\(b&#39;/t\)</span> for a tap and <span class="math inline">\(-b&#39;/t\)</span> for a row.</p>
+<p>The unmarked sector <span class="math inline">\(T_{N,\mathbf{d}}\)</span> keeps all length-<span class="math inline">\(N\)</span> words on each leg with prescribed sum <span class="math inline">\(d_{\ell}\)</span> on each degree leg <span class="math inline">\(\ell\)</span>. Its entries are products over the <span class="math inline">\(N\)</span> copies (Definition <a href="20261218T010000--finite-sectors-and-powers__workbook.html#def:pressure" data-reference-type="ref" data-reference="b1-def:pressure">26.1.1</a>). For a sensor list <span class="math inline">\(\mathcal{L}\)</span> the pressure <span class="math inline">\(R_H(T,\mathcal{L};t)\)</span> is the supremum of the rates <span class="math inline">\((H(T_{N,\mathbf{d}})+\sum_{\ell}\rho_{\ell}d_{\ell})/N\)</span> over <span class="math inline">\(N\in\mathbb{Z}_{\ge1}\)</span> and nonnegative integral totals <span class="math inline">\(\mathbf{d}\)</span> (Problem <a href="20261218T010000--finite-sectors-and-powers__workbook.html#pr:repeat" data-reference-type="ref" data-reference="b1-pr:repeat">26.1.2</a>). With no sensors it is <span class="math inline">\(H(T)\)</span>. For the normalized pressure <span class="math inline">\(\widehat{R}_H\)</span> subtract each dummy pressure, that of the sensor alone on zero over the unit (Definition <a href="20261218T020000--from-a-band-of-powers-to-a-copy__workbook.html#def:mask" data-reference-type="ref" data-reference="b2-def:mask">27.2.1</a>).</p>
+<p>Bars denote limits along one nonprincipal ultrafilter on the positive integers <span class="math inline">\(t\)</span> (Definition <a href="20261217T020000--sensors-and-the-two-estimates__workbook.html#def:bar" data-reference-type="ref" data-reference="a2-def:bar">13.4.3</a>) with <span class="math inline">\(X,T,H\)</span>, signals, lists and original clauses fixed. Then <span class="math inline">\(X\to\infty\)</span> with regular data, family and exponents <span class="math inline">\(C_{\mathrm{QP}},A_0\)</span> fixed.</p>
+<p>For S3 (Theorem <a href="20261215T060000--the-proof-from-four-statements__workbook.html#thm:pair" data-reference-type="ref" data-reference="pf-thm:pair">7.1.3</a>(b)) we seek a list <span class="math inline">\(\mathcal{L}\)</span> of sensors on the <span class="math inline">\(x_i\)</span> within the allowance for residue copies (Definition <a href="20261215T030000--the-excess-per-output__workbook.html#def:excess" data-reference-type="ref" data-reference="ex-def:excess">4.3.1</a>). <span class="math display">\[\overline{\widehat{R}_H(T,\mathcal{L};\cdot)}-H(T)
+  \le\mathcal{B}_{\mathrm{low}}+o(n).\]</span> To recover <span class="math inline">\(x_i\bmod\alpha\)</span> at <span class="math inline">\(V_i\)</span> with index set <span class="math inline">\(\mathbb{F}_q\)</span> (Definition <a href="20261215T030000--the-excess-per-output__workbook.html#def:Tplus" data-reference-type="ref" data-reference="ex-def:Tplus">4.2.2</a>), Theorem <a href="20261217T030000--recovering-an-exact-output__workbook.html#thm:recovery" data-reference-type="ref" data-reference="a3-thm:recovery">14.4.1</a> can use any cover of <span class="math inline">\(x_i\)</span> at depth <span class="math inline">\(v_i\)</span> modulo <span class="math inline">\(q^{\mathbb{Z}}\)</span> (Definition <a href="20261217T020000--sensors-and-the-two-estimates__workbook.html#def:cover" data-reference-type="ref" data-reference="a2-def:cover">13.2.2</a>). The maximum of the selected profiles must majorize <span class="math inline">\(v_i s\)</span> on a compact set whose <span class="math inline">\(q^{\mathbb{Z}}\)</span>-dilates cover <span class="math inline">\((0,\infty)\)</span>. We take the band <span class="math inline">\(\mathcal{F}_i\)</span> as covering set.</p>
+<p>After Chapter <a href="20261217T060000--three-ranges-of-primes__workbook.html#chap" data-reference-type="ref" data-reference="a6-chap">17</a> adds sensors on <span class="math inline">\(g\circ y_j\)</span>, low sensors can still contribute powers of the <span class="math inline">\(x_i\)</span> to sector entries. Take nonzero sectors <span class="math inline">\(T_t\)</span> of <span class="math inline">\(N=N(t)\)</span> copies with rates within <span class="math inline">\(o_t(1)\)</span> of the full pressure at <span class="math inline">\(t\)</span>. Write <span class="math inline">\(F_{\sigma}(T_t)\)</span> for the Euclidean norm of the array at an embedding <span class="math inline">\(\sigma:K\hookrightarrow\mathbb{C}\)</span>. In the upper bound for <span class="math inline">\(\overline{\log F_{\sigma}(T_t)/(tN)}\)</span> the low summands will total at most <span class="math inline">\(nm^{2+60\xi}\)</span> independently of the additions.</p>
+<h1 id="sec:cover">§15.1. Covering a neighborhood <a class="stable-tag" href="tag/E2HT.html" title="Stable tag: cite as Tag E2HT">Tag E2HT</a></h1>
+<p>To bound the cost in pressure we restrict where the profiles are positive. Can the maximum of the profiles on <span class="math inline">\(x_i\)</span> majorize <span class="math inline">\(v_i s\)</span> near <span class="math inline">\(\mathcal{F}_i\)</span> and be positive only in a shrinking logarithmic neighborhood of it?</p>
+<p>By (A3) and Definition <a href="20261215T010000--frobenius-classes-and-regular-data__workbook.html#def:band" data-reference-type="ref" data-reference="fr-def:band">1.2.1</a>, each <span class="math inline">\(\mathcal{F}_i\)</span> is a finite union of compact intervals of positive length in <span class="math inline">\((0,\infty)\)</span> with <span class="math display">\[\bigcup_{j\in\mathbb{Z}}q^j\mathcal{F}_i=(0,\infty),\qquad
+  \int_{\mathcal{F}_i}\frac{d s}{s}=\log q,\qquad
+  \min\mathcal{F}_i\ge\varphi_i&gt;0.\]</span> Write <span class="math inline">\(c_i\)</span> for its number of components. By (A4), <span class="math inline">\(\lvert I\rvert/n,\ c_i,\ v_i,\ \varphi_i^{-1}
+\le \exp((\log m)^{C_{\mathrm{QP}}})\)</span>. Choose <span class="math inline">\(A_0&gt;\max(1,C_{\mathrm{QP}})\)</span> and write <span class="math inline">\(\zeta:=\exp(-(\log m)^{A_0})\)</span>, <span class="math inline">\(\rho:=\zeta^3\)</span>. Then <span class="math inline">\(\zeta\exp(3(\log m)^{C_{\mathrm{QP}}})\to0\)</span>, enough to offset three factors from (A4). Take <span class="math inline">\(X\)</span> large enough that <span class="math inline">\(\zeta\le1/4\)</span>. For <span class="math inline">\(b\ge0\)</span> write <span class="math display">\[\mathcal{F}_i(b):=\{s&gt;0:\operatorname{dist}(\log s,\log\mathcal{F}_i)\le b\}.\]</span> We cover <span class="math inline">\(\mathcal{F}_i(\rho)\)</span> and not only <span class="math inline">\(\mathcal{F}_i\)</span> because Chapter <a href="20261217T050000--tag-certificates-and-the-tag-test__workbook.html#chap" data-reference-type="ref" data-reference="a5-chap">16</a> applies the cover after a dilation by a factor in <span class="math inline">\([e^{-\rho},e^{\rho}]\)</span>.</p>
+<div id="pr:net" class="problem" data-tex-kind="problem" data-tex-number="15.1.1" data-progress-ids="[&quot;E2HU&quot;,&quot;20261217T040000--low-sensors__workbook.tex#pr:net&quot;]"><a class="stable-tag" href="tag/E2HU.html" title="Stable tag: cite as Tag E2HU">Tag E2HU</a>
+<p><strong>Problem 15.1.1</strong>. Choose a finite set <span class="math inline">\(A_i\subseteq\mathcal{F}_i\)</span> of at most <span class="math inline">\(c_i+\rho^{-1}\log q\)</span> centers such that each <span class="math inline">\(s\in\mathcal{F}_i\)</span> satisfies <span class="math inline">\(\lvert\log(s/a)\rvert\le\rho\)</span> for some <span class="math inline">\(a\in A_i\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#def:low">Definition 15.1.1</a>, <a href="#pr:cutoff">Problem 15.4.4</a></div><!-- used-in:end -->
+</div>
+<p>A <em>tent</em> is the profile for affine clauses. We choose steep slopes to localize its positive part and a small excess over <span class="math inline">\(v_i s\)</span> at the peak to cover gaps between centers.</p>
+<div id="def:low" class="definition" data-tex-kind="definition" data-tex-number="15.1.1"><a class="stable-tag" href="tag/E2HV.html" title="Stable tag: cite as Tag E2HV">Tag E2HV</a>
+<p><strong>Definition 15.1.1</strong> (Low sensors). For each <span class="math inline">\(i\)</span> choose <span class="math inline">\(A_i\)</span> as in Problem <a href="#pr:net" data-reference-type="ref" data-reference="pr:net">15.1.1</a>. The list <span class="math inline">\(\mathcal{L}\)</span> has one <em>low sensor</em> on <span class="math inline">\(x_i\)</span> per pair <span class="math inline">\((i,a)\)</span>, <span class="math inline">\(a\in A_i\)</span>, with clauses and profile <span class="math display">\[f^{\pm}_{i,a}(s):=(1+\zeta)v_i s\pm(v_i/\zeta)(s-a),\qquad
+    W_{i,a}(s):=(1+\zeta)v_i s-(v_i/\zeta)\lvert s-a\rvert .\]</span> Write <span class="math inline">\(W_i(s):=\max_{a\in A_i}W_{i,a}(s)\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#prop:low-cost">Proposition 15.2.2</a>, <a href="#thm:low-arch">Theorem 15.4.1</a></div><!-- used-in:end -->
+</div>
+<p>For <span class="math inline">\(s&gt;0\)</span>, <span class="math inline">\(W_{i,a}(s)\ge v_i s\)</span> means <span class="math inline">\(\lvert1-a/s\rvert\le\zeta^2\)</span>, hence the finer mesh <span class="math inline">\(\rho=\zeta^3\)</span>.</p>
+<div id="eg:tent" class="example" data-tex-kind="example" data-tex-number="15.1.1">
+<p><strong>Example 15.1.1</strong>. Check the formulas at the endpoint <span class="math inline">\(\zeta=1/4\)</span> with <span class="math inline">\(a=v_i=1\)</span>. The clauses are <span class="math inline">\(21s/4-4\)</span> and <span class="math inline">\(4-11s/4\)</span>. The tent is positive on <span class="math inline">\((16/21,16/11)\)</span> and reaches at least <span class="math inline">\(s\)</span> on <span class="math inline">\([16/17,16/15]\)</span>.</p>
+</div>
+<div id="pr:cover" class="problem" data-tex-kind="problem" data-tex-number="15.1.2" data-progress-ids="[&quot;E2HW&quot;,&quot;20261217T040000--low-sensors__workbook.tex#pr:cover&quot;]"><a class="stable-tag" href="tag/E2HW.html" title="Stable tag: cite as Tag E2HW">Tag E2HW</a>
+<p><strong>Problem 15.1.2</strong>. Verify the sensor conditions. Show that each <span class="math inline">\(s\in\mathcal{F}_i(\rho)\)</span> admits <span class="math inline">\(a\in A_i\)</span> with <span class="math inline">\(\lvert1-a/s\rvert\le e^{2\rho}-1&lt;\zeta^2\)</span>. Deduce <span class="math inline">\(W_i(s)\ge v_i s\)</span> there, hence a cover at depth <span class="math inline">\(v_i\)</span> modulo <span class="math inline">\(q^{\mathbb{Z}}\)</span> by (A3).</p>
+</div>
+<div id="pr:positive" class="problem" data-tex-kind="problem" data-tex-number="15.1.3" data-progress-ids="[&quot;E2HX&quot;,&quot;20261217T040000--low-sensors__workbook.tex#pr:positive&quot;]"><a class="stable-tag" href="tag/E2HX.html" title="Stable tag: cite as Tag E2HX">Tag E2HX</a>
+<p><strong>Problem 15.1.3</strong>. Show that <span class="math inline">\(W_{i,a}(s)&gt;0\)</span> implies <span class="math inline">\(s&gt;0\)</span> and <span class="math inline">\(\lvert\log(s/a)\rvert\le 2\zeta\)</span>. Deduce that <span class="math inline">\(W_i\)</span> is positive only in <span class="math inline">\(\mathcal{F}_i(2\zeta)\)</span>, where <span class="math inline">\(W_i(s)\le(1+\zeta)v_i s\)</span>.</p>
+</div>
+<h1 id="sec:cost">§15.2. The cost in pressure <a class="stable-tag" href="tag/E2HY.html" title="Stable tag: cite as Tag E2HY">Tag E2HY</a></h1>
+<p>To compare the cost of powers with that of residue copies we integrate along rays. For nonempty compact <span class="math inline">\(U\subset\mathbb{R}^2\)</span> write <span class="math inline">\(h_U(P):=\max_{u\in U}u\cdot P\)</span> (Definition <a href="20261215T015000--tensors-over-a-set__workbook.html#def:width" data-reference-type="ref" data-reference="ts-def:width">2.2.1</a>). With <span class="math inline">\(\mu\)</span> half arc length on <span class="math inline">\(S^1\)</span> and <span class="math inline">\(b_+:=\max(b,0)\)</span>, Definition <a href="20261215T030000--the-excess-per-output__workbook.html#def:excess" data-reference-type="ref" data-reference="ex-def:excess">4.3.1</a> gives <span class="math display">\[\mathcal{B}_{\mathrm{low}}:=(\log q)\sum_i
+  \int_{S^1}(v_i s-h_{U_i})_+\,d\mu .\]</span> For <span class="math inline">\(P=r\theta\)</span>, <span class="math inline">\(r&gt;0,\ \theta\in S^1\)</span>, write <span class="math inline">\(d\Lambda(P):=d\mu(\theta)\,d r/r^2\)</span> (Definition <a href="20261218T020000--from-a-band-of-powers-to-a-copy__workbook.html#def:measure" data-reference-type="ref" data-reference="b2-def:measure">27.2.2</a>). Why does integrating <span class="math inline">\((v_i s-h_{U_i})_+\)</span> over <span class="math inline">\(s(P)\in\mathcal{F}_i\)</span> against <span class="math inline">\(\Lambda\)</span> give the <span class="math inline">\(i\)</span>-th summand? How much does enlarging the band cost?</p>
+<p>By (A6), <span class="math inline">\(O\in U_i\)</span> and <span class="math inline">\(U_i\)</span> holds <span class="math inline">\(x_i\)</span>, meaning that <span class="math inline">\(x_i\)</span> factors through the label index at each vertex (Definition <a href="20261215T030000--the-excess-per-output__workbook.html#def:label-holding" data-reference-type="ref" data-reference="ex-def:label-holding">4.1.2</a>). If every point of a finite set <span class="math inline">\(S\)</span> containing <span class="math inline">\(O\)</span> holds a signal, only the part of its new profile above <span class="math inline">\(h_S\)</span> counts in the following bound from Propositions <a href="20261218T020000--from-a-band-of-powers-to-a-copy__workbook.html#prop:bounded" data-reference-type="ref" data-reference="b2-prop:bounded">27.2.3</a> and <a href="20261218T020000--from-a-band-of-powers-to-a-copy__workbook.html#prop:held" data-reference-type="ref" data-reference="b2-prop:held">27.3.2</a> <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Lemmas 7.4, 7.7, Theorems 7.8, 7.12 and Remark 7.13]</span>.</p>
+<div id="lem:envelope" class="lemma" data-tex-kind="lemma" data-tex-number="15.2.1"><a class="stable-tag" href="tag/E2HZ.html" title="Stable tag: cite as Tag E2HZ">Tag E2HZ</a>
+<p><strong>Lemma 15.2.1</strong> (Envelope comparison). <em>Start with <span class="math inline">\(T_K\)</span> and any finite list of sensors on <span class="math inline">\(\mathcal{O}_K\)</span>-valued signals on <span class="math inline">\(E\)</span>. Suppose <span class="math inline">\(z:E\to\mathcal{O}_K\)</span> is held at every point of a finite set <span class="math inline">\(S\)</span> containing <span class="math inline">\(O\)</span>. Compare two extensions by finite, possibly empty lists on <span class="math inline">\(z\)</span> with a fresh indeterminate per sensor. For <span class="math inline">\(j=1,2\)</span> write <span class="math inline">\(E_j(P)\)</span> for the maximum of <span class="math inline">\(h_S(P)\)</span> from the holding points and the profiles of list <span class="math inline">\(j\)</span> at <span class="math inline">\(s(P)\)</span>. Then the total and dummy pressures are finite at each <span class="math inline">\(t&gt;0\)</span>, the normalized pressures <span class="math inline">\(\widehat{R}_{H,j}\)</span> are bounded in <span class="math inline">\(t\)</span>, and <span class="math display">\[\widehat{R}_{H,1}(t)-\widehat{R}_{H,2}(t)
+    \le\int_{\mathbb{R}^2\setminus\{O\}}(E_1-E_2)_+\,d\Lambda .\]</span></em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:prior">Problem 15.2.1</a>, <a href="#pr:back-low-shift">Problem 15.5.1</a>; <a href="20261218T020000--from-a-band-of-powers-to-a-copy__workbook.html">Chapter 27</a></div><!-- used-in:end -->
+</div>
+<p>Proposition <a href="20261218T020000--from-a-band-of-powers-to-a-copy__workbook.html#prop:envelope" data-reference-type="ref" data-reference="b2-prop:envelope">27.3.1</a> gives the bound with the Bose measure <span class="math inline">\(\nu_t\)</span> in place of <span class="math inline">\(\Lambda\)</span> (Problem <a href="20261218T020000--from-a-band-of-powers-to-a-copy__workbook.html#pr:held" data-reference-type="ref" data-reference="b2-pr:held">27.3.3</a>), and <span class="math inline">\(\nu_t\le\Lambda\)</span> by Lemma <a href="20261218T020000--from-a-band-of-powers-to-a-copy__workbook.html#lem:measure" data-reference-type="ref" data-reference="b2-lem:measure">27.2.1</a>.</p>
+<div id="pr:prior" class="problem" data-tex-kind="problem" data-tex-number="15.2.1" data-progress-ids="[&quot;E2J2&quot;,&quot;20261217T040000--low-sensors__workbook.tex#pr:prior&quot;]"><a class="stable-tag" href="tag/E2J2.html" title="Stable tag: cite as Tag E2J2">Tag E2J2</a>
+<p><strong>Problem 15.2.1</strong>. Show that <span class="math inline">\(S:=\{O\}\cup\operatorname{vert} U_i\)</span> gives <span class="math inline">\(h_S=h_{U_i}\ge0\)</span> in Lemma <a href="#lem:envelope" data-reference-type="ref" data-reference="lem:envelope">15.2.1</a> for <span class="math inline">\(z=x_i\)</span>. Take the common barred limit and add the low sensors one index <span class="math inline">\(i\)</span> at a time to obtain <span class="math display">\[\overline{\widehat{R}_H(T,\mathcal{L};\cdot)}-H(T)
+    \le\sum_i\int (W_i(s)-h_{U_i}(P))_+\,d\Lambda(P).\]</span></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:error">Problem 15.2.3</a></div><!-- used-in:end -->
+</div>
+<div id="pr:polar" class="problem" data-tex-kind="problem" data-tex-number="15.2.2" data-progress-ids="[&quot;E2J3&quot;,&quot;20261217T040000--low-sensors__workbook.tex#pr:polar&quot;]"><a class="stable-tag" href="tag/E2J3.html" title="Stable tag: cite as Tag E2J3">Tag E2J3</a>
+<p><strong>Problem 15.2.2</strong>. Let <span class="math inline">\(B\)</span> be a nonempty band and <span class="math inline">\(F\)</span> a nonnegative Borel function on <span class="math inline">\(\mathbb{R}^2\)</span>, positively homogeneous of degree one and zero for <span class="math inline">\(s\le0\)</span>. Show that <span class="math display">\[\int_{s(P)\in B}F(P)\,d\Lambda(P)
+    =\lvert B\rvert_{\log}\int_{S^1}F(\theta)\,d\mu(\theta),
+    \qquad \lvert B\rvert_{\log}:=\int_B\frac{d s}{s}.\]</span> Check that for <span class="math inline">\(F=s_+\)</span> and <span class="math inline">\(B=[1,2]\)</span> the value is <span class="math inline">\(\log 2\)</span>.</p>
+</div>
+<div id="pr:error" class="problem" data-tex-kind="problem" data-tex-number="15.2.3" data-progress-ids="[&quot;E2J4&quot;,&quot;20261217T040000--low-sensors__workbook.tex#pr:error&quot;]"><a class="stable-tag" href="tag/E2J4.html" title="Stable tag: cite as Tag E2J4">Tag E2J4</a>
+<p><strong>Problem 15.2.3</strong>. Show that <span class="math inline">\(\lvert\mathcal{F}_i(2\zeta)\rvert_{\log}\le
+  \log q+4\zeta c_i\)</span>. Bound the <span class="math inline">\(i\)</span>-th integral in Problem <a href="#pr:prior" data-reference-type="ref" data-reference="pr:prior">15.2.1</a> by <span class="math display">\[(\log q)\int_{S^1}(v_i s-h_{U_i})_+\,d\mu
+    +\zeta v_i(\log q+5c_i).\]</span> Show that the sum of the error terms is <span class="math inline">\(o(n)\)</span>.</p>
+</div>
+<p>Problems <a href="#pr:cover" data-reference-type="ref" data-reference="pr:cover">15.1.2</a>–<a href="#pr:error" data-reference-type="ref" data-reference="pr:error">15.2.3</a> give the following <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, §12.1.1, pp. 78–79, and (12.1)]</span>.</p>
+<div id="prop:low-cost" class="proposition" data-tex-kind="proposition" data-tex-number="15.2.2"><a class="stable-tag" href="tag/E2J5.html" title="Stable tag: cite as Tag E2J5">Tag E2J5</a>
+<p><strong>Proposition 15.2.2</strong>. <em>Under (A2)–(A6) the low list <span class="math inline">\(\mathcal{L}\)</span> of Definition <a href="#def:low" data-reference-type="ref" data-reference="def:low">15.1.1</a> satisfies <span class="math display">\[W_i(s)\ge v_i s\quad(s\in\mathcal{F}_i(\rho)),\qquad
+    \overline{\widehat{R}_H(T,\mathcal{L};\cdot)}
+    \le H(T)+\mathcal{B}_{\mathrm{low}}+o(n).\]</span></em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261217T050000--tag-certificates-and-the-tag-test__workbook.html">Chapter 16</a>; <a href="20261217T060000--three-ranges-of-primes__workbook.html">Chapter 17</a></div><!-- used-in:end -->
+</div>
+<h1 id="sec:arch">§15.3. Counting powers in a sector <a class="stable-tag" href="tag/E2J6.html" title="Stable tag: cite as Tag E2J6">Tag E2J6</a></h1>
+<p>To estimate a sector norm at infinity we need the exponents of the <span class="math inline">\(x_i\)</span> in its entries. What bound follows from estimating the tap degree on <span class="math inline">\(f^+\)</span>, divided by <span class="math inline">\(tN\)</span>, for each sensor separately?</p>
+<p>Allow any further finite list of sensors on signals <span class="math inline">\(z:E\to\mathcal{O}_K\)</span>. For one sensor in one copy write <span class="math inline">\(a,b\)</span> for the sums of tap indices on <span class="math inline">\(f^+,f^-\)</span> and <span class="math inline">\(j\)</span> for the row index. By the binomial theorem (Problem <a href="20261217T020000--sensors-and-the-two-estimates__workbook.html#pr:coefficient" data-reference-type="ref" data-reference="a2-pr:coefficient">13.3.1</a>) the factor at label <span class="math inline">\(\omega\)</span> is <span class="math display">\[[Y^j](z(\omega)+Y)^aY^b
+  =\binom{a}{a+b-j}z(\omega)^{a+b-j}
+  \quad(0\le a+b-j\le a),\]</span> and zero otherwise. Multiply over sensors and copies, using <span class="math inline">\(0^0:=1\)</span>. The entry is zero if any ordinary tuple lies outside <span class="math inline">\(\Phi(E)\)</span>.</p>
+<p>The full pressure <span class="math inline">\(R_H(t)\)</span> is finite by Proposition <a href="20261218T020000--from-a-band-of-powers-to-a-copy__workbook.html#prop:bounded" data-reference-type="ref" data-reference="b2-prop:bounded">27.2.3</a>. Thus some nonzero sector has rate within <span class="math inline">\(1/t\)</span> of <span class="math inline">\(R_H(t)\)</span>.</p>
+<div id="def:activation" class="definition" data-tex-kind="definition" data-tex-number="15.3.1"><a class="stable-tag" href="tag/E2J7.html" title="Stable tag: cite as Tag E2J7">Tag E2J7</a>
+<p><strong>Definition 15.3.1</strong> (Activation). A <em>near-optimal choice</em> is a choice, for each positive integer <span class="math inline">\(t\)</span>, of a nonzero sector <span class="math inline">\(T_t:=T_{N,\mathbf{d}}\)</span>, <span class="math inline">\(N=N(t)\)</span>, with rate <span class="math inline">\(R_H(t)-o_t(1)\)</span>. In any nonzero sector write <span class="math inline">\(d_+,d_-,d_0\)</span> for one sensor’s totals on the <span class="math inline">\(f^+,f^-\)</span> taps and row, respectively. Its <em>activation</em> and <em>normalized tap degree</em> are <span class="math display">\[k_*:=\frac{d_++d_--d_0}{tN},\qquad D_f:=\frac{d_+}{tN}.\]</span></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#thm:low-arch">Theorem 15.4.1</a>; <a href="20261217T060000--three-ranges-of-primes__workbook.html">Chapter 17</a>; <a href="20261217T070000--how-often-does-a-power-occur__workbook.html">Chapter 18</a>: <a href="20261217T070000--how-often-does-a-power-occur__workbook.html#pr:back-clause">Problem 18.5.1</a>; <a href="20261217T080000--one-sector-at-every-place__workbook.html">Chapter 19</a></div><!-- used-in:end -->
+</div>
+<div id="eg:degree" class="example" data-tex-kind="example" data-tex-number="15.3.1">
+<p><strong>Example 15.3.1</strong>. With no sensors, <span class="math inline">\(N=1\)</span> is near-optimal since every rate is <span class="math inline">\(H(T)\)</span> by (G3) of Definition <a href="20261215T020000--geometric-tensor-functionals__workbook.html#def:gtf" data-reference-type="ref" data-reference="gt-def:gtf">3.1.1</a>. For <span class="math inline">\(t=2,\ N=1\)</span>, a low sensor on the constant <span class="math inline">\(2\)</span> with tap degree <span class="math inline">\(5\)</span> and row degree <span class="math inline">\(2\)</span>, all other totals zero, gives <span class="math inline">\([Y^2](2+Y)^5=80\)</span>, hence <span class="math inline">\(k_*=3/2,\ D_f=5/2\)</span>. No optimality is asserted for this sector.</p>
+</div>
+<p>In each nonzero entry <span class="math inline">\(tNk_*\)</span> counts the factors of this sensor’s signal. Shifting its intercepts by <span class="math inline">\(\epsilon\)</span> while preserving the sensor conditions adds <span class="math inline">\(\epsilon k_*\)</span> to the rate. The dummy pressure is unchanged since <span class="math inline">\(d_++d_-=d_0\)</span> in every nonzero dummy sector (Problems <a href="20261217T020000--sensors-and-the-two-estimates__workbook.html#pr:reward" data-reference-type="ref" data-reference="a2-pr:reward">13.4.1</a> and <a href="20261218T020000--from-a-band-of-powers-to-a-copy__workbook.html#pr:sensor" data-reference-type="ref" data-reference="b2-pr:sensor">27.2.1</a>, <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, §11.1]</span>).</p>
+<p>For each sensor <span class="math inline">\(j\)</span> on <span class="math inline">\(z_j\)</span> take <span class="math inline">\(\eta_j\ge0\)</span> with <span class="math inline">\(\log\lvert\sigma(z_j(\omega))\rvert\le\eta_j\)</span> for all labels and embeddings, with <span class="math inline">\(\log 0:=-\infty\)</span>. Take <span class="math inline">\(\eta_{(i,a)}:=\eta_i\)</span> by (A2). We use the estimates of Lemma <a href="20261217T070000--how-often-does-a-power-occur__workbook.html#lem:sector" data-reference-type="ref" data-reference="a7-lem:sector">18.2.1</a> and Problems <a href="20261217T070000--how-often-does-a-power-occur__workbook.html#pr:linear" data-reference-type="ref" data-reference="a7-pr:linear">18.4.2</a> and <a href="20261217T070000--how-often-does-a-power-occur__workbook.html#pr:shift" data-reference-type="ref" data-reference="a7-pr:shift">18.3.2</a> <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Lemma 11.1, (11.2), §11.2.1 and (11.7)]</span>.</p>
+<div id="lem:sector" class="lemma" data-tex-kind="lemma" data-tex-number="15.3.1"><a class="stable-tag" href="tag/E2J8.html" title="Stable tag: cite as Tag E2J8">Tag E2J8</a>
+<p><strong>Lemma 15.3.1</strong> (Sector estimates). <em>For any such list and near-optimal choice, <span class="math inline">\(0\le k_*\le D_f\)</span> and <span class="math inline">\(D_f\)</span> stays bounded as <span class="math inline">\(t\to\infty\)</span> for each sensor. For <span class="math inline">\(s_0&gt;0\)</span> the cutoff bound is <span class="math display">\[f^+&lt;\min(0,f^-)\text{ on }s\le s_0
+    \quad\Longrightarrow\quad \overline{D_f}\le 1/s_0 .\]</span> For each <span class="math inline">\(\sigma\)</span> the following <em>archimedean bound</em> has finite left side. <span class="math display">\[\overline{\frac{\log F_{\sigma}(T_t)}{tN}}\le
+    \mathcal{U}:=\sum_{j}
+    \left(\bar{k}_{*,j}\eta_j+\bar{k}_{*,j}
+      \log\frac{e\overline{D_{f,j}}}{\bar{k}_{*,j}}\right).\]</span> Here <span class="math inline">\(j\)</span> indexes all sensors. For each sensor and every real <span class="math inline">\(R\)</span>, <span class="math display">\[\bar{k}_*\log\frac{e\overline{D_f}}{\bar{k}_*}
+    \le R\bar{k}_*+e^{-R}\overline{D_f},\]</span> taking the logarithmic term in both formulas as zero at <span class="math inline">\(\bar{k}_*=0\)</span>.</em></p>
+<p><em>Add <span class="math inline">\(\epsilon&gt;0\)</span> to all intercepts in a sublist, preserving the sensor conditions. With activations from the original sectors, <span class="math display">\[\overline{\widehat{R}_{H,\mathrm{after}}}
+    -\overline{\widehat{R}_{H,\mathrm{before}}}
+    \ge\epsilon\sum_{\text{sublist}}\bar{k}_* .\]</span></em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:separate">Problem 15.3.1</a>, <a href="#pr:cutoff">Problem 15.4.4</a>, <a href="#pr:absorb">Problem 15.4.5</a>, <a href="#pr:back-low-shift">Problem 15.5.1</a></div><!-- used-in:end -->
+</div>
+<div id="pr:separate" class="problem" data-tex-kind="problem" data-tex-number="15.3.1" data-progress-ids="[&quot;E2J9&quot;,&quot;20261217T040000--low-sensors__workbook.tex#pr:separate&quot;]"><a class="stable-tag" href="tag/E2J9.html" title="Stable tag: cite as Tag E2J9">Tag E2J9</a>
+<p><strong>Problem 15.3.1</strong>. Take one low signal with <span class="math inline">\(q=2,\ \mathcal{F}_i=[1,2]\)</span>, <span class="math inline">\(\varphi_i=v_i=1,\ \eta_i=0\)</span>. Verify the cutoff hypothesis with <span class="math inline">\(s_0=1/2\)</span> for every <span class="math inline">\(a\in A_i\)</span>. Take <span class="math inline">\(R=0\)</span> in Lemma <a href="#lem:sector" data-reference-type="ref" data-reference="lem:sector">15.3.1</a> to bound the contribution of these sensors to <span class="math inline">\(\mathcal{U}\)</span> by <span class="math inline">\(2\lvert A_i\rvert\)</span>. Show that this bound is at least <span class="math inline">\((\log 2)/\rho\)</span>, larger than any fixed power of <span class="math inline">\(m\)</span> for large <span class="math inline">\(m\)</span>.</p>
+</div>
+<h1 id="sec:angular">§15.4. The angular budget <a class="stable-tag" href="tag/E2JA.html" title="Stable tag: cite as Tag E2JA">Tag E2JA</a></h1>
+<p>To improve on Problem <a href="#pr:separate" data-reference-type="ref" data-reference="pr:separate">15.3.1</a> we first bound the sum of the barred activations for a given <span class="math inline">\(i\)</span>. Can we do so independently of <span class="math inline">\(\lvert A_i\rvert\)</span>?</p>
+<p>Take any extra list and one near-optimal choice for the full list. Write <span class="math inline">\(\mathcal{U}_{\mathrm{low}}\)</span> for the subsum of <span class="math inline">\(\mathcal{U}\)</span> over <span class="math inline">\(j=(i,a)\)</span>, <span class="math inline">\(i\in I,\ a\in A_i\)</span>. With <span class="math inline">\(\Omega_i:=\{\theta\in S^1:s(\theta)&gt;0,\ 2v_i s(\theta)\ge h_{U_i}(\theta)\}\)</span>, (A5) gives <span class="math display">\[\sum_i\frac{1+\eta_i}{\varphi_i}\int_{\Omega_i}s\,d\mu
+  \le nm^{2+50\xi}.\]</span> The factor <span class="math inline">\(2\)</span> in <span class="math inline">\(\Omega_i\)</span> leaves room to raise the tents. Raising all <span class="math inline">\(W_{i,a}\)</span> for one <span class="math inline">\(i\)</span> by <span class="math inline">\(\epsilon\)</span> raises <span class="math inline">\(W_i\)</span> by just <span class="math inline">\(\epsilon\)</span>.</p>
+<div id="eg:angle" class="example" data-tex-kind="example" data-tex-number="15.4.1">
+<p><strong>Example 15.4.1</strong>. For <span class="math inline">\(v_i=1\)</span> and <span class="math inline">\(U_i\)</span> the vertical segment from <span class="math inline">\((0,-2)\)</span> to <span class="math inline">\((0,2)\)</span>, <span class="math inline">\(h_{U_i}(s,r)=2\lvert r\rvert\)</span>. Thus <span class="math inline">\(\Omega_i\)</span> is the arc of angles from <span class="math inline">\(-\pi/4\)</span> to <span class="math inline">\(\pi/4\)</span> and <span class="math inline">\(\int_{\Omega_i}s\,d\mu=1/\sqrt{2}\)</span>.</p>
+</div>
+<div id="pr:raised" class="problem" data-tex-kind="problem" data-tex-number="15.4.1" data-progress-ids="[&quot;E2JB&quot;,&quot;20261217T040000--low-sensors__workbook.tex#pr:raised&quot;]"><a class="stable-tag" href="tag/E2JB.html" title="Stable tag: cite as Tag E2JB">Tag E2JB</a>
+<p><strong>Problem 15.4.1</strong>. For each <span class="math inline">\(i\)</span> start anew from the full list and raise both intercepts of just the sensors <span class="math inline">\((i,a)\)</span>, <span class="math inline">\(a\in A_i\)</span>, by <span class="math inline">\(0&lt;\epsilon\le v_i\varphi_i/4\)</span>. Verify the sensor conditions and show <span class="math display">\[W_i(s)+\epsilon&gt;0\quad\Longrightarrow\quad
+    s\ge\varphi_i/2,\qquad W_i(s)+\epsilon\le 2v_i s .\]</span></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:sandwich">Problem 15.4.2</a></div><!-- used-in:end -->
+</div>
+<div id="pr:sandwich" class="problem" data-tex-kind="problem" data-tex-number="15.4.2" data-progress-ids="[&quot;E2JC&quot;,&quot;20261217T040000--low-sensors__workbook.tex#pr:sandwich&quot;]"><a class="stable-tag" href="tag/E2JC.html" title="Stable tag: cite as Tag E2JC">Tag E2JC</a>
+<p><strong>Problem 15.4.2</strong>. Write <span class="math inline">\(\Delta_i\)</span> for the change in <span class="math inline">\(\overline{\widehat{R}_H}\)</span> under the shift in Problem <a href="#pr:raised" data-reference-type="ref" data-reference="pr:raised">15.4.1</a> and <span class="math inline">\(k_{i,a}\)</span> for the activation of sensor <span class="math inline">\((i,a)\)</span> in the chosen sectors before the shift. Prove <span class="math display">\[\epsilon\sum_{a\in A_i}\bar{k}_{i,a}\le\Delta_i\le
+    \epsilon\Lambda\{P:s(P)\ge\varphi_i/2,\ 2v_i s(P)\ge h_{U_i}(P)\}.\]</span></p>
+</div>
+<div id="pr:angular" class="problem" data-tex-kind="problem" data-tex-number="15.4.3" data-progress-ids="[&quot;E2JD&quot;,&quot;20261217T040000--low-sensors__workbook.tex#pr:angular&quot;]"><a class="stable-tag" href="tag/E2JD.html" title="Stable tag: cite as Tag E2JD">Tag E2JD</a>
+<p><strong>Problem 15.4.3</strong>. Integrate along rays to deduce <span class="math display">\[\sum_{a\in A_i}\bar{k}_{i,a}\le
+    \frac{2}{\varphi_i}\int_{\Omega_i}s\,d\mu,\qquad
+    \sum_i(1+\eta_i)\sum_{a\in A_i}\bar{k}_{i,a}
+    \le 2nm^{2+50\xi}.\]</span></p>
+</div>
+<p>The gap between <span class="math inline">\(m^{2+50\xi}\)</span> and <span class="math inline">\(m^{2+60\xi}\)</span> lets us take <span class="math inline">\(R\)</span> as large as any fixed power of <span class="math inline">\(\log m\)</span> in the binomial estimate of Lemma <a href="#lem:sector" data-reference-type="ref" data-reference="lem:sector">15.3.1</a>. The number of tents will enter only through the sum multiplied by <span class="math inline">\(e^{-R}\)</span>.</p>
+<div id="pr:cutoff" class="problem" data-tex-kind="problem" data-tex-number="15.4.4" data-progress-ids="[&quot;E2JE&quot;,&quot;20261217T040000--low-sensors__workbook.tex#pr:cutoff&quot;]"><a class="stable-tag" href="tag/E2JE.html" title="Stable tag: cite as Tag E2JE">Tag E2JE</a>
+<p><strong>Problem 15.4.4</strong>. Check <span class="math inline">\(f^+_{i,a}&lt;\min(0,f^-_{i,a})\)</span> on <span class="math inline">\(s\le\varphi_i/2\)</span>. Use Lemma <a href="#lem:sector" data-reference-type="ref" data-reference="lem:sector">15.3.1</a> and the count in Problem <a href="#pr:net" data-reference-type="ref" data-reference="pr:net">15.1.1</a> to show that for some fixed <span class="math inline">\(C_*&gt;0\)</span> <span class="math display">\[\sum_{\mathrm{low}}\overline{D_f}
+    \le \sum_i 2\lvert A_i\rvert/\varphi_i
+    \le n\exp((\log m)^{C_*}).\]</span></p>
+</div>
+<div id="pr:absorb" class="problem" data-tex-kind="problem" data-tex-number="15.4.5" data-progress-ids="[&quot;E2JF&quot;,&quot;20261217T040000--low-sensors__workbook.tex#pr:absorb&quot;]"><a class="stable-tag" href="tag/E2JF.html" title="Stable tag: cite as Tag E2JF">Tag E2JF</a>
+<p><strong>Problem 15.4.5</strong>. In Lemma <a href="#lem:sector" data-reference-type="ref" data-reference="lem:sector">15.3.1</a> take <span class="math inline">\(R:=(\log m)^{C_*+1}\)</span> for every low sensor. Prove that the terms with <span class="math inline">\(e^{-R}\)</span> sum to <span class="math inline">\(o(n)\)</span> and that <span class="math display">\[\mathcal{U}_{\mathrm{low}}
+    \le 2(1+R)nm^{2+50\xi}+o(n)\le nm^{2+60\xi}.\]</span></p>
+</div>
+<p>Problems <a href="#pr:raised" data-reference-type="ref" data-reference="pr:raised">15.4.1</a>–<a href="#pr:absorb" data-reference-type="ref" data-reference="pr:absorb">15.4.5</a> give the second estimate <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Lemma 12.1]</span>.</p>
+<div id="thm:low-arch" class="theorem" data-tex-kind="theorem" data-tex-number="15.4.1"><a class="stable-tag" href="tag/E2JG.html" title="Stable tag: cite as Tag E2JG">Tag E2JG</a>
+<p><strong>Theorem 15.4.1</strong>. <em>Under (A2)–(A6), at every sufficiently large <span class="math inline">\(X\)</span> the low sensors of Definition <a href="#def:low" data-reference-type="ref" data-reference="def:low">15.1.1</a> satisfy <span class="math inline">\(\mathcal{U}_{\mathrm{low}}\le nm^{2+60\xi}\)</span> for every additional finite list of sensors on <span class="math inline">\(\mathcal{O}_K\)</span>-valued signals and every near-optimal choice in Definition <a href="#def:activation" data-reference-type="ref" data-reference="def:activation">15.3.1</a>.</em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:back-low-shift">Problem 15.5.1</a>; <a href="20261217T060000--three-ranges-of-primes__workbook.html">Chapter 17</a></div><!-- used-in:end -->
+</div>
+<div class="leanremark">
+<p><em>In the Lean formalization 1</em>. Under Lean’s scale and admissibility hypotheses, <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Activation/Low/Statement.lean#L24"><code>LowSensors.Law</code></a> allows an additive <span class="math inline">\(n\)</span> in the pressure bound. Its second bound, <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Activation/Sensor/Law.lean#L36"><code>Sensors.Charged</code></a>, uses the budget <span class="math inline">\(nm^2b^{60}\)</span> for integer scale <span class="math inline">\(b\)</span> and <span class="math inline">\(m=b^J\)</span> with <span class="math inline">\(J\)</span> fixed. In place of explicit sector activations it bounds the drop in barred normalized pressure under weighted lowering of the low sensors’ intercepts with arbitrary extra sensors present. See <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Activation/Low/Expense.lean#L117"><code>Resolution.cost</code></a> and <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Activation/Low/Expense.lean#L131"><code>Resolution.charged</code></a>.</p>
+</div>
+<h1 id="sec:back">§15.5. Looking back <a class="stable-tag" href="tag/E2JH.html" title="Stable tag: cite as Tag E2JH">Tag E2JH</a></h1>
+<p>Recall the cover and its cost (Proposition <a href="#prop:low-cost" data-reference-type="ref" data-reference="prop:low-cost">15.2.2</a>) and the bound at infinity (Theorem <a href="#thm:low-arch" data-reference-type="ref" data-reference="thm:low-arch">15.4.1</a>). Attempt these problems without consulting the chapter.</p>
+<div id="pr:back-low-shift" class="problem" data-tex-kind="problem" data-tex-number="15.5.1" data-progress-ids="[&quot;E2JJ&quot;,&quot;20261217T040000--low-sensors__workbook.tex#pr:back-low-shift&quot;]" data-progress-review=""><a class="stable-tag" href="tag/E2JJ.html" title="Stable tag: cite as Tag E2JJ">Tag E2JJ</a>
+<p><strong>Problem 15.5.1</strong>. <em>Reconstruct.</em> Recover Theorem <a href="#thm:low-arch" data-reference-type="ref" data-reference="thm:low-arch">15.4.1</a> from the envelope comparison (Lemma <a href="#lem:envelope" data-reference-type="ref" data-reference="lem:envelope">15.2.1</a>), the sector estimates (Lemma <a href="#lem:sector" data-reference-type="ref" data-reference="lem:sector">15.3.1</a>) and (A2)–(A6). You may look up the low-sensor construction, including the scale parameters and the net bound, and the definitions of activation and <span class="math inline">\(\mathcal{U}_{\mathrm{low}}\)</span>.</p>
+</div>
+<div id="pr:back-low-repeat" class="problem" data-tex-kind="problem" data-tex-number="15.5.2" data-progress-ids="[&quot;E2JK&quot;,&quot;20261217T040000--low-sensors__workbook.tex#pr:back-low-repeat&quot;]" data-progress-review=""><a class="stable-tag" href="tag/E2JK.html" title="Stable tag: cite as Tag E2JK">Tag E2JK</a>
+<p><strong>Problem 15.5.2</strong>. <em>Why this way?</em> Take <span class="math inline">\(r\ge1\)</span> identical sensors with affine clauses on a signal held at <span class="math inline">\(O\)</span>, each with its own row. With <span class="math inline">\(S=\{O\}\)</span>, show that the envelope bound for raising all <span class="math inline">\(r\)</span> tents by a small <span class="math inline">\(\epsilon&gt;0\)</span> is independent of <span class="math inline">\(r\)</span>. What factor is lost by raising one sensor at a time from the original list, leaving the others unchanged, and summing the resulting bounds on the barred activations?</p>
+</div>
+<h1 class="unnumbered" id="hints" data-workbook-navigation>Hints</h1>
+<h2 class="unnumbered" id="seccover">§<a href="#sec:cover" data-reference-type="ref" data-reference="sec:cover">15.1</a></h2>
+<dl>
+<dt><a href="#pr:net" data-reference-type="ref" data-reference="pr:net">15.1.1</a></dt>
+<dd>
+<p>Subdivide in logarithmic coordinates.</p>
+</dd>
+<dt><a href="#pr:positive" data-reference-type="ref" data-reference="pr:positive">15.1.3</a></dt>
+<dd>
+<p>Bound <span class="math inline">\(\lvert 1-a/s\rvert\)</span> first.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="seccost">§<a href="#sec:cost" data-reference-type="ref" data-reference="sec:cost">15.2</a></h2>
+<dl>
+<dt><a href="#pr:polar" data-reference-type="ref" data-reference="pr:polar">15.2.2</a></dt>
+<dd>
+<p>Substitute <span class="math inline">\(s=r s(\theta)\)</span> on each ray with <span class="math inline">\(s(\theta)&gt;0\)</span>.</p>
+</dd>
+<dt><a href="#pr:error" data-reference-type="ref" data-reference="pr:error">15.2.3</a></dt>
+<dd>
+<p>Separate the change of slope from the increase in logarithmic length.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secarch">§<a href="#sec:arch" data-reference-type="ref" data-reference="sec:arch">15.3</a></h2>
+<dl>
+<dt><a href="#pr:separate" data-reference-type="ref" data-reference="pr:separate">15.3.1</a></dt>
+<dd>
+<p>Bound the logarithmic length covered by each center.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secangular">§<a href="#sec:angular" data-reference-type="ref" data-reference="sec:angular">15.4</a></h2>
+<dl>
+<dt><a href="#pr:sandwich" data-reference-type="ref" data-reference="pr:sandwich">15.4.2</a></dt>
+<dd>
+<p>Compare the two maxima over the same support function.</p>
+</dd>
+<dt><a href="#pr:cutoff" data-reference-type="ref" data-reference="pr:cutoff">15.4.4</a></dt>
+<dd>
+<p>Compare the logarithms with <span class="math inline">\((\log m)^{A_0}\)</span>.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secback">§<a href="#sec:back" data-reference-type="ref" data-reference="sec:back">15.5</a></h2>
+<dl>
+<dt><a href="#pr:back-low-shift" data-reference-type="ref" data-reference="pr:back-low-shift">15.5.1</a></dt>
+<dd>
+<p>Shift the tents for one <span class="math inline">\(i\)</span> together, integrate over the allowed directions, then choose a common slope for the binomial bound.</p>
+</dd>
+<dt><a href="#pr:back-low-repeat" data-reference-type="ref" data-reference="pr:back-low-repeat">15.5.2</a></dt>
+<dd>
+<p>Take the maximum before shifting, then compare with the sum of the separate estimates.</p>
+</dd>
+</dl>
+<h1 class="unnumbered" id="references" data-workbook-navigation>References</h1>
+<div class="thebibliography">
+<div class="bib-entry" id="ref-ERH">
+<p><span class="bib-label">[ERH]</span> OpenAI, <em>The extended Riemann hypothesis for Dedekind zeta functions</em>, preprint, 11 December 2026, <a href="https://github.com/openai/math" class="uri">https://github.com/openai/math</a>, commit <code>0a7d702</code>.</p>
+</div>
+</div>
+<script>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+document.querySelectorAll(".proof > p:first-child > .toggle-proof").forEach(function(caption) {
+  function flip(e) {
+    if (e.target.closest("a")) return;  // a link in the caption is only a link
+    if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault();
+    const folded = caption.closest(".proof").classList.toggle("folded");
+    caption.setAttribute("aria-expanded", String(!folded));
+  }
+  caption.addEventListener("click", flip);
+  caption.addEventListener("keydown", flip);
+});
+</script>
+<script>
+const toggleAll = document.querySelector("#toggle-all-proofs");
+if (toggleAll) toggleAll.addEventListener("click", function(e) {
+  e.preventDefault();
+  const captions = document.querySelectorAll(".proof > p:first-child > .toggle-proof");
+  const fold = [...captions].some(function(c) { return !c.closest(".proof").classList.contains("folded"); });
+  captions.forEach(function(c) {
+    c.closest(".proof").classList.toggle("folded", fold);
+    c.setAttribute("aria-expanded", String(!fold));
+  });
+});
+</script>
+
+</body>
+</html>

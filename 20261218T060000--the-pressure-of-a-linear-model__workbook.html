@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net 'sha256-3skhaJz2nqgbShWRwsWS+ltl9pDpI350gpNfjknxuuI=' 'sha256-gQ3dwY3Sva6mUAsb8wGs8YnWmjfZRFnhJGWbdB3dg+M=' 'sha256-kP9DDJY0YzN2VDZMxY/2eXFMzPAiy/STzAKQZ7MwIgI=' 'sha256-u8XcpghMmYWcP59rKdb+uO0yUO6iSnRlpTwguQ9w+2Q='; connect-src 'self' https://api.anthropic.com https://api.openai.com; style-src 'self' 'unsafe-inline'; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src https://giscus.app">
+<meta name="color-scheme" content="light dark">
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>The pressure of a linear model</title>
+  <link rel="stylesheet" href="tex.css">
+<style>
+      .my-links-container {
+        position: absolute;
+        top: 0;
+        right: 0;
+        padding-right: 20px;
+        padding-top: 10px;
+      }
+      .my-link {
+        margin-left: 10px;
+      }
+      .my-links-container-2 { /* new CSS class for the second row */
+        position: absolute;
+        top: 40px; /* adjust this value based on the height of your links */
+        right: 0;
+        padding-right: 20px;
+      }
+      .my-link-2 {
+        margin-left: 10px;
+      }
+
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <script>window.MathJax = {tex: {macros: {"leansrc":["\\href{https://github.com/openai/math/blob/0a7d702/lean/#1\\#L#2}{#3}",3],"leanfile":["\\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}",2],"R":"\\mathbb{R}","Q":"\\mathbb{Q}"}}};</script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml-full.js" integrity="sha384-NR8saakDju74wZ6sprPPhEoWbaP3iVtXVJH12mRSiaIgxMdi33mOQj8bnF2WxzY3" crossorigin="anonymous"></script>
+<meta name="tex-site:source" content="20261218T060000--the-pressure-of-a-linear-model__workbook.tex">
+<style>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+.proof .toggle-proof { cursor: pointer; }
+.proof.folded > :not(:first-child),
+.proof.folded > p:first-child > .proof-rest { display: none; }
+.proof.folded .toggle-proof::after { content: " (...)"; }
+</style>
+<script src="leanremark.js" defer></script>
+<meta name="workbook-chapter" content="31">
+<meta name="tex-site:chapter" content="31">
+<script type="application/json" id="tex-site-config">{"site":{"id":"erh-workbook","title":"ERH via exercises"},"modules":{"chapters":{"book":{"output":"erh-via-exercises.pdf","frontLinks":[],"siteUrl":"https://ultronozm.github.io/erh-workbook/","linkPrefix":" · "}},"comments":{"transport":"iframe","repo":"ultronozm/erh-workbook","repoId":"R_kgDOWSNxAA","category":"Announcements","categoryId":"DIC_kwDOWSNxAM4DNeLF","mapping":"pathname","strict":"0","reactionsEnabled":"1","emitMetadata":"0","inputPosition":"bottom","theme":"preferred_color_scheme","lang":"en"},"exercises":{"documents":["*__workbook.tex"],"environments":["problem"],"readingCards":{"exclude":["*--overview__workbook.tex"]},"hints":{"exclude":["*--overview__workbook.tex"]},"feedback":{"providers":["anthropic","openai"],"preamble":"ERH via exercises teaches OpenAI's proof of the extended Riemann hypothesis for Dedekind zeta functions. The reader is working through the exercises.","instruction":"Act as a referee for this solution, reading as a research mathematician reads a colleague's proof. Standard facts, and results that the reader cites by name or by formula, may be used without proof; do not ask for routine details that a competent reader supplies at once. First say in one line whether the argument is correct, correct with a gap, or wrong. If there is a genuine error, or a gap that is not routine to fill, identify the first one: quote the step, say what is missing, and, if it helps, give a one-line hint. Do not write out the proof or the computation. Mention minor points only if they are actual mistakes, at most two, one line each. Do not restate the solution, do not praise, do not pad; the review is at most about 120 words. If the solution is correct, say so in one line and stop. Write mathematics in standard LaTeX, expanding the sheet's own macros (for example \\mathbb{Q} for \\Q)."},"indexLinks":"chapters","reviewLabels":["pr:back-*"],"reviewName":"Looking back","shared":{"repo":"ultronozm/erh-workbook","repoId":"R_kgDOWSNxAA","category":"Solutions","categoryId":"DIC_kwDOWSNxAM4DNeca"}},"reference-previews":{"documents":["*__workbook.tex"]},"stable-tags":{"registry":"tags.tsv","firstTag":"E222","environments":["problem","theorem","proposition","lemma","definition"],"introductionFile":"tags-introduction.html.inc","listModules":["reference-previews"],"stylesheet":"site-theme.css"}}}</script>
+<link rel="stylesheet" href="tex-site/comments/comments.css">
+<script src="tex-site/comments/comments.js" defer></script>
+<link rel="stylesheet" href="tex-site/exercises/exercises.css">
+<script src="tex-site/exercises/exercises.js" defer></script>
+<link rel="stylesheet" href="tex-site/reference-previews/reference-preview.css">
+<script src="tex-site/reference-previews/reference-preview.js" defer></script>
+<link rel="stylesheet" href="tex-site/stable-tags/stable-tags.css">
+<link rel="alternate" type="text/plain" href="20261218T060000--the-pressure-of-a-linear-model__workbook.txt">
+<link rel="stylesheet" href="site-theme.css">
+<link rel="stylesheet" href="tex-site/search/backlinks.css" data-tex-site-backlinks>
+</head>
+<body>
+    <div class="my-links-container">
+2026-12-15 00:21:45
+      <a href="20261218T060000--the-pressure-of-a-linear-model__workbook.tex" class="my-link">tex</a>
+      <a href="20261218T060000--the-pressure-of-a-linear-model__workbook.pdf" class="my-link">pdf</a>
+      <a href="https://github.com/ultronozm/erh-workbook/commits/main/20261218T060000--the-pressure-of-a-linear-model__workbook.tex" class="my-link">history</a>
+
+      <a href="." class="my-link">home</a>
+    </div>
+<header id="title-block-header">
+<h1 class="title" data-workbook-navigation>The pressure of a linear model <a class="stable-tag" href="tag/E2ZJ.html" title="Stable tag: cite as Tag E2ZJ">Tag E2ZJ</a></h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#sec:model" id="toc-sec:model">§31.1. The maximum over bases</a></li>
+<li><a href="#sec:strict" id="toc-sec:strict">§31.2. Strict inequalities</a></li>
+<li><a href="#sec:rank" id="toc-sec:rank">§31.3. The weight gained by one form</a></li>
+<li><a href="#sec:convex" id="toc-sec:convex">§31.4. Making the threshold convex</a></li>
+<li><a href="#sec:insert" id="toc-sec:insert">§31.5. From one row to all rows</a></li>
+<li><a href="#sec:back" id="toc-sec:back">§31.6. Looking back</a></li>
+<li><a href="#hints" id="toc-hints">Hints</a>
+<ul>
+<li><a href="#secback" id="toc-secback">§31.6</a></li>
+</ul></li>
+</ul>
+</nav>
+<p><span id="chap" data-label="chap"></span></p>
+<h4 id="prerequisites." data-workbook-navigation>Prerequisites.</h4>
+<p>Chapters <a href="20261215T015000--tensors-over-a-set__workbook.html#chap" data-reference-type="ref" data-reference="ts-chap">2</a> and <a href="20261215T020000--geometric-tensor-functionals__workbook.html#chap" data-reference-type="ref" data-reference="gt-chap">3</a> on placed tensors and geometric tensor functionals, Chapter <a href="20261218T010000--finite-sectors-and-powers__workbook.html#chap" data-reference-type="ref" data-reference="b1-chap">26</a> on powers and coefficients, the finite-place conventions of Chapter <a href="20261217T010000--one-comparison-pair__workbook.html#chap" data-reference-type="ref" data-reference="a1-chap">12</a>, elementary linear algebra and integration against positive Borel measures. In sector estimates the field, functional, forms, pairs and scale are fixed. Only the number of copies and the degrees vary.</p>
+<h1 id="sec:model">§31.1. The maximum over bases <a class="stable-tag" href="tag/E2ZK.html" title="Stable tag: cite as Tag E2ZK">Tag E2ZK</a></h1>
+<p>To compare decompositions of a polynomial, Chapter <a href="20261218T050000--the-cost-of-another-decomposition__workbook.html#chap" data-reference-type="ref" data-reference="b5-chap">30</a> needs the pressure of the coefficient array below (Theorem <a href="20261218T050000--the-cost-of-another-decomposition__workbook.html#thm:linear" data-reference-type="ref" data-reference="b5-thm:linear">30.3.1</a>).</p>
+<p>Write <span class="math inline">\(O:=(0,0)\)</span>, <span class="math inline">\(s\)</span> for the first coordinate of <span class="math inline">\(P\in\mathbb{R}^2\)</span> and <span class="math inline">\(y_+:=\max(y,0)\)</span>. Recall from Definition <a href="20261218T010000--finite-sectors-and-powers__workbook.html#def:bose" data-reference-type="ref" data-reference="b1-def:bose">26.2.1</a> that a pair <span class="math inline">\(C=(x,b)\in\mathbb{R}^2\times\mathbb{R}\)</span> denotes the affine function <span class="math inline">\(C(P):=x\cdot P+b\)</span> with intercept <span class="math inline">\(b\)</span>. Maxima and positive parts are pointwise.</p>
+<div id="def:model" class="definition" data-tex-kind="definition" data-tex-number="31.1.1"><a class="stable-tag" href="tag/E2ZL.html" title="Stable tag: cite as Tag E2ZL">Tag E2ZL</a>
+<p><strong>Definition 31.1.1</strong> (Linear model, <span><span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, §7.5]</span></span>). A <em>linear model</em> <span class="math inline">\(M\)</span> over a field <span class="math inline">\(k\)</span> is an unmarked Bose system with one label at <span class="math inline">\(O\)</span>, weight one and the following degree legs, for integers <span class="math inline">\(r_*,m\ge0\)</span>. The <em>rows</em> are independent indeterminates <span class="math inline">\(W_i\)</span> at pairs <span class="math inline">\(B_i=(x_i,c_i)\)</span>, <span class="math inline">\(1\le i\le r_*\)</span>. For <span class="math inline">\(1\le j\le m\)</span>, the <span class="math inline">\(j\)</span>th <em>tap</em> is a degree leg at <span class="math inline">\(A_j=(y_j,b_j)\)</span> indexing powers of a nonzero linear form <span class="math inline">\(u_j=\sum_i a_{ji}W_i\)</span> over <span class="math inline">\(k\)</span>. At scale <span class="math inline">\(t&gt;0\)</span> and nonnegative integer indices <span class="math inline">\(e_i,n_j\)</span> the entry and score are <span class="math display">\[[W^{\mathbf{e}}]\prod_j u_j^{n_j},\qquad
+    \frac{\sum_j b_j n_j-\sum_i c_i e_i}{t},\qquad
+    W^{\mathbf{e}}:=\prod_i W_i^{e_i}.\]</span> The model is <em>strict</em> if <span class="math inline">\(a_{ji}\ne0\)</span> implies <span class="math inline">\(b_j&lt;c_i\)</span>.</p>
+<p>The <em>list</em> consists of the <span class="math inline">\(W_i\)</span> and the <span class="math inline">\(u_j\)</span>, each with its pair, counting repetitions. A <em>basis</em> is a sublist forming a basis of the space of linear forms in the rows. A list member at <span class="math inline">\(C\)</span> has <em>weight</em> <span class="math inline">\(C(P)\)</span>. Only the scores use intercepts divided by <span class="math inline">\(t\)</span>. Write <span class="math inline">\(w_M(P)\)</span> for the largest sum of weights in a basis.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261218T070000--translating-the-list-and-pricing-one-row__workbook.html">Chapter 32</a></div><!-- used-in:end -->
+</div>
+<div id="eg:sum" class="example" data-tex-kind="example" data-tex-number="31.1.1">
+<p><strong>Example 31.1.1</strong>. Over <span class="math inline">\(\mathbb{Q}\)</span> take two rows with <span class="math inline">\(B_1=2\)</span>, <span class="math inline">\(B_2=1+s\)</span> and tap <span class="math inline">\(W_1+W_2\)</span> at <span class="math inline">\(A=2s\)</span>. At scale one the entry <span class="math inline">\([W_1W_2^2](W_1+W_2)^3=3\)</span> has score <span class="math inline">\(-4\)</span>. Any two list members form a basis. At <span class="math inline">\(s=2\)</span> the weights are <span class="math inline">\(2,3,4\)</span>, so <span class="math inline">\(w_M=7\)</span>, exceeding <span class="math inline">\(B_1+B_2\)</span> by <span class="math inline">\(2\)</span>.</p>
+</div>
+<p>How does adding one tap change the pressure if both models are strict? We compute the increase by integrating the gain in maximum basis weight.</p>
+<p>Recall from Definition <a href="20261218T010000--finite-sectors-and-powers__workbook.html#def:pressure" data-reference-type="ref" data-reference="b1-def:pressure">26.1.1</a> that the sector <span class="math inline">\(T_{N,\mathbf{d}}\)</span> of <span class="math inline">\(N\ge1\)</span> copies with nonnegative integer row and tap totals <span class="math inline">\(\mathbf{d}:=((d_i)_i,(m_j)_j)\)</span> has one basis index per word of <span class="math inline">\(N\)</span> nonnegative integers of the prescribed sum on each degree leg, at its original point. Its entries are products of the entries at successive letters. Suppress the singleton index at <span class="math inline">\(O\)</span> by removing unit padding or, if other legs there have grouped space <span class="math inline">\(V\)</span>, by the unit isomorphism <span class="math inline">\(k\otimes V\to V\)</span>, <span class="math inline">\(a\otimes v\mapsto av\)</span>. For word sets <span class="math inline">\(I_a\)</span> at the same point use the regrouping <span class="math inline">\(\bigotimes_a k^{I_a}\to k^{\prod_a I_a}\)</span>, <span class="math inline">\(\bigotimes_a e_{\omega_a}\mapsto e_{(\omega_a)_a}\)</span> (Definition <a href="20261215T015000--tensors-over-a-set__workbook.html#def:pushforward" data-reference-type="ref" data-reference="ts-def:pushforward">2.1.4</a>). For geometric <span class="math inline">\(Q\)</span> over <span class="math inline">\(k\)</span> (Definition <a href="20261215T020000--geometric-tensor-functionals__workbook.html#def:gtf" data-reference-type="ref" data-reference="gt-def:gtf">3.1.1</a>), repetition of unmarked sectors (Problem <a href="20261218T010000--finite-sectors-and-powers__workbook.html#pr:repeat" data-reference-type="ref" data-reference="b1-pr:repeat">26.1.2</a>) gives the pressure, possibly <span class="math inline">\(+\infty\)</span>, with <span class="math inline">\(t\)</span> suppressed <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Definition 7.1, §7.1 and (7.1)]</span> <span class="math display">\[R_Q(M)=\sup_{N,\mathbf{d}}\frac{Q(T_{N,\mathbf{d}})+\sigma}{N},
+  \qquad \sigma:=\frac{\sum_j b_jm_j-\sum_i c_id_i}{t}.\]</span> Here <span class="math inline">\(\sigma\)</span> is the sector score and <span class="math inline">\(Q(0)=-\infty\)</span>. With all totals zero each leg has dimension one and the only entry is <span class="math inline">\(1\)</span>.</p>
+<p>With one row and one tap of it, <span class="math inline">\(w_M-B_1=(A_1-B_1)_+\)</span>. Recall the Bose measure <span class="math inline">\(\nu\)</span> of Definition <a href="20261218T020000--from-a-band-of-powers-to-a-copy__workbook.html#def:measure" data-reference-type="ref" data-reference="b2-def:measure">27.2.2</a>. Problem <a href="20261218T010000--finite-sectors-and-powers__workbook.html#pr:wire-pressure" data-reference-type="ref" data-reference="b1-pr:wire-pressure">26.2.4</a> gives the wire pressure and Theorem <a href="20261218T080000--the-measure-determined-by-a-wire__workbook.html#thm:bose" data-reference-type="ref" data-reference="b8-thm:bose">33.3.1</a> gives the measure <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, §7.4, (7.2)]</span>.</p>
+<div id="lem:wire" class="lemma" data-tex-kind="lemma" data-tex-number="31.1.1"><a class="stable-tag" href="tag/E2ZM.html" title="Stable tag: cite as Tag E2ZM">Tag E2ZM</a>
+<p><strong>Lemma 31.1.1</strong> (Wire). <em>There is a unique positive Borel measure <span class="math inline">\(\nu\)</span> on <span class="math inline">\(\mathbb{R}^2\setminus\{O\}\)</span> with the following property. For every model <span class="math inline">\(M\)</span> with one row <span class="math inline">\(W_1\)</span> and one tap of <span class="math inline">\(W_1\)</span> such that <span class="math inline">\(A_1-B_1=(x,-a)\)</span>, <span class="math inline">\(x\ne O\)</span>, <span class="math inline">\(a&gt;0\)</span>, and every geometric <span class="math inline">\(Q\)</span> at scale one, <span class="math display">\[R_Q(M)=\int (x\cdot P-a)_+\,d\nu(P)=|x|\log\frac{1}{1-e^{-a/|x|}} .\]</span></em></p>
+</div>
+<p>Write <span class="math inline">\(\nu_t(U):=t^{-1}\nu(U/t)\)</span> for Borel <span class="math inline">\(U\)</span> in the punctured plane. For strict models we aim to prove <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Theorem 7.8]</span> <span id="eq:basis" class="math display">\[\begin{equation}
+\label{eq:basis}\tag{31.1.1}
+  R_Q(M)=I_t(M),\qquad
+  I_t(M):=\int\Bigl(w_M(P)-\sum_i B_i(P)\Bigr)\,d\nu_t(P).
+\end{equation}\]</span> We bound the increase in <span class="math inline">\(R_Q\)</span> per tap by that in <span class="math inline">\(I_t\)</span>. For equality we tap each <span class="math inline">\(W_i\)</span> at every <span class="math inline">\(A_j\)</span> with <span class="math inline">\(a_{ji}\ne0\)</span>, then delete the original taps to obtain a product of one-row models.</p>
+<h1 id="sec:strict">§31.2. Strict inequalities <a class="stable-tag" href="tag/E2ZN.html" title="Stable tag: cite as Tag E2ZN">Tag E2ZN</a></h1>
+<p>To separate equal intercepts we vary the pairs of a strict model, keeping the forms unchanged. Are both sides of <a href="#eq:basis" data-reference-type="eqref" data-reference="eq:basis">(31.1.1)</a> finite and continuous in the pairs? Work at <span class="math inline">\(t=1\)</span> and write <span class="math inline">\(R:=R_Q\)</span>, <span class="math inline">\(I:=I_1\)</span>.</p>
+<div id="pr:integral" class="problem" data-tex-kind="problem" data-tex-number="31.2.1" data-progress-ids="[&quot;E2ZP&quot;,&quot;20261218T060000--the-pressure-of-a-linear-model__workbook.tex#pr:integral&quot;]"><a class="stable-tag" href="tag/E2ZP.html" title="Stable tag: cite as Tag E2ZP">Tag E2ZP</a>
+<p><strong>Problem 31.2.1</strong>. Show that the integrand in <a href="#eq:basis" data-reference-type="eqref" data-reference="eq:basis">(31.1.1)</a> is nonnegative and vanishes on a common neighborhood of <span class="math inline">\(O\)</span> for all sufficiently small perturbations. For <span class="math inline">\(\rho&gt;0\)</span> show <span class="math inline">\(\int_{|P|\ge\rho}(1+|P|)\,d\nu(P)&lt;\infty\)</span>. Deduce finiteness and continuity of <span class="math inline">\(I\)</span>.</p>
+</div>
+<div id="pr:score" class="problem" data-tex-kind="problem" data-tex-number="31.2.2" data-progress-ids="[&quot;E2ZQ&quot;,&quot;20261218T060000--the-pressure-of-a-linear-model__workbook.tex#pr:score&quot;]"><a class="stable-tag" href="tag/E2ZQ.html" title="Stable tag: cite as Tag E2ZQ">Tag E2ZQ</a>
+<p><strong>Problem 31.2.2</strong>. Choose <span class="math inline">\(\epsilon&gt;0\)</span> with <span class="math inline">\(c_i-b_j\ge\epsilon\)</span> whenever <span class="math inline">\(a_{ji}\ne0\)</span>. In a nonzero sector show that <span class="math display">\[d_*:=\sum_j m_j=\sum_i d_i,\qquad \sigma\le-\epsilon d_* .\]</span></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:finite">Problem 31.2.3</a></div><!-- used-in:end -->
+</div>
+<p>Recall the collapse bound (Problems <a href="20261215T020000--geometric-tensor-functionals__workbook.html#pr:one-point" data-reference-type="ref" data-reference="gt-pr:one-point">3.1.3</a> and <a href="20261215T020000--geometric-tensor-functionals__workbook.html#pr:collapse" data-reference-type="ref" data-reference="gt-pr:collapse">3.1.7</a>, <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, §4.2, p. 28, (4.1)]</span>) and convexity from Problem <a href="20261218T010000--finite-sectors-and-powers__workbook.html#pr:convex" data-reference-type="ref" data-reference="b1-pr:convex">26.1.6</a> <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, §7.1]</span>.</p>
+<div id="lem:bounds" class="lemma" data-tex-kind="lemma" data-tex-number="31.2.1"><a class="stable-tag" href="tag/E2ZR.html" title="Stable tag: cite as Tag E2ZR">Tag E2ZR</a>
+<p><strong>Lemma 31.2.1</strong>. <em>Let <span class="math inline">\(Q\)</span> be geometric over <span class="math inline">\(k\)</span>. For a nonzero placed tensor <span class="math inline">\(T\)</span> over <span class="math inline">\(k\)</span> presented by finitely many legs of dimensions <span class="math inline">\(r_a\)</span> at <span class="math inline">\(z_a\)</span>, <span class="math display">\[0\le Q(T)\le\sum_a |z_a|\log r_a .\]</span> Write <span class="math inline">\(R(X)\)</span> for pressure at scale one with row and tap pairs <span class="math inline">\(X\)</span>. For any tuples <span class="math inline">\(X,X&#39;\)</span> for the same indexed forms over <span class="math inline">\(k\)</span>, with the same <span class="math inline">\(Q\)</span>, and <span class="math inline">\(0&lt;u&lt;1\)</span>, <span class="math display">\[R((1-u)X+uX&#39;)\le (1-u)R(X)+uR(X&#39;).\]</span></em></p>
+</div>
+<div id="pr:finite" class="problem" data-tex-kind="problem" data-tex-number="31.2.3" data-progress-ids="[&quot;E2ZS&quot;,&quot;20261218T060000--the-pressure-of-a-linear-model__workbook.tex#pr:finite&quot;]"><a class="stable-tag" href="tag/E2ZS.html" title="Stable tag: cite as Tag E2ZS">Tag E2ZS</a>
+<p><strong>Problem 31.2.3</strong>. Bound each leg dimension in Problem <a href="#pr:score" data-reference-type="ref" data-reference="pr:score">31.2.2</a> by <span class="math inline">\(\binom{N+d_*}{N}\)</span>. Deduce that <span class="math inline">\(Q(T_{N,\mathbf{d}})/N\le C\log(2+d_*/N)\)</span> for some <span class="math inline">\(C\)</span> independent of <span class="math inline">\(N,\mathbf{d}\)</span>, and that <span class="math inline">\(0\le R&lt;\infty\)</span>. Show that <span class="math inline">\(R\)</span> varies continuously as long as strictness holds.</p>
+</div>
+<p>To deduce the formula at a finite place, take a number field <span class="math inline">\(k\subset\overline{\mathbb{Q}}\)</span>, a place <span class="math inline">\(v\mid p\)</span>, <span class="math inline">\(p\)</span> prime, and <span class="math inline">\(\beta&gt;0\)</span>. Write <span class="math inline">\(R_v:=\{a\in k:|a|_v\le1\}\)</span>, with <span class="math inline">\(|p|_v=p^{-1}\)</span>, and <span class="math inline">\(k_v\)</span> for its residue field. For a placed array <span class="math inline">\(T\)</span> over <span class="math inline">\(k\)</span> (Definition <a href="20261220T010000--reduction-at-a-finite-place__workbook.html#def:array" data-reference-type="ref" data-reference="rf-def:array">55.1.1</a>) write <span class="math inline">\(H(T):=H_{\infty}(T_{\overline{\mathbb{Q}}})\)</span> on the associated placed tensor, where <span class="math inline">\(H_{\infty}\)</span> is the geometric functional over <span class="math inline">\(\overline{\mathbb{Q}}\)</span> of Theorem <a href="20261220T010000--reduction-at-a-finite-place__workbook.html#thm:adelic" data-reference-type="ref" data-reference="rf-thm:adelic">55.2.1</a> <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Theorem 4.2, (4.3)]</span>. Then <span class="math inline">\(H\)</span> is geometric since base change along <span class="math inline">\(k\hookrightarrow\overline{\mathbb{Q}}\)</span> preserves nonzero tensors, restrictions and tensor operations (Problem <a href="20261215T015000--tensors-over-a-set__workbook.html#pr:base-change" data-reference-type="ref" data-reference="ts-pr:base-change">2.1.9</a>). A functional <span class="math inline">\(\mathcal{P}\)</span> at <span class="math inline">\((v,\beta)\)</span> over <span class="math inline">\(k\)</span> (Definition <a href="20261220T010000--reduction-at-a-finite-place__workbook.html#def:local" data-reference-type="ref" data-reference="rf-def:local">55.1.2</a>) is <em>dominated by <span class="math inline">\(H_{\infty}\)</span></em> if for every nonzero placed array <span class="math inline">\(T\)</span> over <span class="math inline">\(k\)</span> with entries <span class="math inline">\(T_j\)</span>, <span class="math display">\[\mathcal{P}(T)\le H(T)+\beta\log\max_j |T_j|_v .\]</span> An array or model is <em>integral at <span class="math inline">\(v\)</span></em> if its entries or coefficients <span class="math inline">\(a_{ji}\)</span>, respectively, lie in <span class="math inline">\(R_v\)</span>. A bar replaces each by its residue, keeping all indices and pairs. Lemma <a href="20261220T010000--reduction-at-a-finite-place__workbook.html#lem:reduction" data-reference-type="ref" data-reference="rf-lem:reduction">55.4.1</a>, recalled in Lemma <a href="20261217T010000--one-comparison-pair__workbook.html#lem:reduction" data-reference-type="ref" data-reference="a1-lem:reduction">12.4.1</a>, gives the following comparison <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Lemma 4.3, (4.5)]</span>.</p>
+<div id="lem:local" class="lemma" data-tex-kind="lemma" data-tex-number="31.2.2"><a class="stable-tag" href="tag/E2ZT.html" title="Stable tag: cite as Tag E2ZT">Tag E2ZT</a>
+<p><strong>Lemma 31.2.2</strong>. <em>For every functional <span class="math inline">\(\mathcal{P}\)</span> at <span class="math inline">\((v,\beta)\)</span> over <span class="math inline">\(k\)</span> dominated by <span class="math inline">\(H_{\infty}\)</span> there is a geometric functional <span class="math inline">\(J_v\)</span> over <span class="math inline">\(k_v\)</span> with <span class="math display">\[J_v(\overline{T})\le\mathcal{P}(T)\le H(T)
+    \qquad\text{for all placed arrays \(T\) over \(R_v\)}.\]</span></em></p>
+</div>
+<p>Problem <a href="20261218T010000--finite-sectors-and-powers__workbook.html#pr:repeat" data-reference-type="ref" data-reference="b1-pr:repeat">26.1.2</a> again gives <span class="math inline">\(R_{\mathcal{P}}(M)\)</span> as the supremum of <span class="math inline">\((\mathcal{P}(T_{N,\mathbf{d}})+\sigma)/N\)</span> over <span class="math inline">\(N,\mathbf{d}\)</span>.</p>
+<div id="eg:drop" class="example" data-tex-kind="example" data-tex-number="31.2.1">
+<p><strong>Example 31.2.1</strong>. Take <span class="math inline">\(k=\mathbb{Q}\)</span>, <span class="math inline">\(p=2\)</span>, <span class="math inline">\(B_1=2\)</span>, <span class="math inline">\(B_2=1\)</span> and tap <span class="math inline">\(W_1+2W_2\)</span> at <span class="math inline">\(2s\)</span>. At <span class="math inline">\(s=2\)</span> the best basis has weight <span class="math inline">\(4+2=6\)</span>. After reduction the tap and <span class="math inline">\(W_1\)</span> are dependent, so the maximum drops to <span class="math inline">\(4+1=5\)</span>.</p>
+</div>
+<div id="pr:local" class="problem" data-tex-kind="problem" data-tex-number="31.2.4" data-progress-ids="[&quot;E2ZU&quot;,&quot;20261218T060000--the-pressure-of-a-linear-model__workbook.tex#pr:local&quot;]"><a class="stable-tag" href="tag/E2ZU.html" title="Stable tag: cite as Tag E2ZU">Tag E2ZU</a>
+<p><strong>Problem 31.2.4</strong>. Let <span class="math inline">\(\mathcal{P}\)</span> be dominated by <span class="math inline">\(H_{\infty}\)</span> and <span class="math inline">\(M\)</span> a strict model over this <span class="math inline">\(k\)</span>, integral at <span class="math inline">\(v\)</span>. Suppose the same sublists are bases before and after reduction. Show that every nonzero <span class="math inline">\(a_{ji}\)</span> remains nonzero and <span class="math display">\[R_{J_v}(\overline{M})\le R_{\mathcal{P}}(M)\le R_H(M).\]</span> Deduce <a href="#eq:basis" data-reference-type="eqref" data-reference="eq:basis">(31.1.1)</a> for <span class="math inline">\(\mathcal{P}\)</span> from the geometric case.</p>
+</div>
+<h1 id="sec:rank">§31.3. The weight gained by one form <a class="stable-tag" href="tag/E2ZV.html" title="Stable tag: cite as Tag E2ZV">Tag E2ZV</a></h1>
+<p>Return to geometric <span class="math inline">\(Q\)</span> over any field <span class="math inline">\(k\)</span>. To compute the change in <span class="math inline">\(I\)</span>, insert a tap of a nonzero form <span class="math inline">\(u\)</span> at <span class="math inline">\(A\)</span> in a strict model <span class="math inline">\(M\)</span>, keeping strictness. Write <span class="math inline">\(M^+\)</span> for the result. Index the old list by <span class="math inline">\(j\)</span>, with forms <span class="math inline">\(L_j\)</span> and pairs <span class="math inline">\(C_j\)</span>, including the rows. How high a threshold can we impose on the weights and still span <span class="math inline">\(u\)</span>?</p>
+<div id="def:threshold" class="definition" data-tex-kind="definition" data-tex-number="31.3.1"><a class="stable-tag" href="tag/E2ZW.html" title="Stable tag: cite as Tag E2ZW">Tag E2ZW</a>
+<p><strong>Definition 31.3.1</strong>. The <em>threshold</em> for <span class="math inline">\(u\)</span>, using subsets <span class="math inline">\(S\)</span> of the old index set, is <span class="math display">\[g_*(P):=\max_{S:\,u\in\operatorname{span}_k\{L_j:j\in S\}}
+    \min_{j\in S} C_j(P).\]</span></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:read">Problem 31.4.3</a></div><!-- used-in:end -->
+</div>
+<div id="eg:threshold" class="example" data-tex-kind="example" data-tex-number="31.3.1">
+<p><strong>Example 31.3.1</strong>. In Example <a href="#eg:sum" data-reference-type="ref" data-reference="eg:sum">31.1.1</a>, before the tap is inserted, both rows are needed to span <span class="math inline">\(u=W_1+W_2\)</span>. Thus <span class="math inline">\(g_*=\min(2,1+s)\)</span>. At <span class="math inline">\(s=2\)</span> the threshold is <span class="math inline">\(2\)</span>, although the larger row weight is <span class="math inline">\(3\)</span>.</p>
+</div>
+<div id="pr:span" class="problem" data-tex-kind="problem" data-tex-number="31.3.1" data-progress-ids="[&quot;E2ZX&quot;,&quot;20261218T060000--the-pressure-of-a-linear-model__workbook.tex#pr:span&quot;]"><a class="stable-tag" href="tag/E2ZX.html" title="Stable tag: cite as Tag E2ZX">Tag E2ZX</a>
+<p><strong>Problem 31.3.1</strong>. In both lists keep only members of weight at least <span class="math inline">\(b\in\mathbb{R}\)</span> at <span class="math inline">\(P\)</span>. Prove that the retained old forms span <span class="math inline">\(u\)</span> exactly when <span class="math inline">\(b\le g_*(P)\)</span>. Show that the rank of the retained forms in <span class="math inline">\(M^+\)</span> exceeds that in <span class="math inline">\(M\)</span> by one for <span class="math inline">\(g_*(P)&lt;b\le A(P)\)</span> and equals it otherwise.</p>
+</div>
+<div id="pr:greedy" class="problem" data-tex-kind="problem" data-tex-number="31.3.2" data-progress-ids="[&quot;E2ZY&quot;,&quot;20261218T060000--the-pressure-of-a-linear-model__workbook.tex#pr:greedy&quot;]"><a class="stable-tag" href="tag/E2ZY.html" title="Stable tag: cite as Tag E2ZY">Tag E2ZY</a>
+<p><strong>Problem 31.3.2</strong>. Scan the old list in nonincreasing order of weight, breaking ties arbitrarily. Keep a form if it increases the rank of the forms kept. Show that the forms kept constitute a basis and that for every <span class="math inline">\(b\)</span> exactly <span class="math inline">\(\rho(b)\)</span> of them have weight at least <span class="math inline">\(b\)</span>, where <span class="math inline">\(\rho(b)\)</span> is the rank of all old forms of weight at least <span class="math inline">\(b\)</span>. For <span class="math inline">\(h\)</span> below all weights in both lists deduce <span class="math display">\[w_M(P)=r_* h+\int_h^{\infty} \rho(b)\,d b\]</span> for the old list, and likewise for the enlarged list.</p>
+</div>
+<div id="pr:gain" class="problem" data-tex-kind="problem" data-tex-number="31.3.3" data-progress-ids="[&quot;E2ZZ&quot;,&quot;20261218T060000--the-pressure-of-a-linear-model__workbook.tex#pr:gain&quot;]"><a class="stable-tag" href="tag/E2ZZ.html" title="Stable tag: cite as Tag E2ZZ">Tag E2ZZ</a>
+<p><strong>Problem 31.3.3</strong>. Deduce <span class="math inline">\(w_{M^+}-w_M=(A-g_*)_+\)</span>. For the insertion of Example <a href="#eg:threshold" data-reference-type="ref" data-reference="eg:threshold">31.3.1</a> show that this gain is <span class="math inline">\(2(s-1)_+\)</span> and <span class="math inline">\(I(M^+)-I(M)=2\log(1/(1-e^{-1}))\)</span>.</p>
+</div>
+<h1 id="sec:convex">§31.4. Making the threshold convex <a class="stable-tag" href="tag/E322.html" title="Stable tag: cite as Tag E322">Tag E322</a></h1>
+<p>To compare the pressure increment with the gain in Problem <a href="#pr:gain" data-reference-type="ref" data-reference="pr:gain">31.3.3</a>, we want taps of <span class="math inline">\(u\)</span> at pairs with maximum <span class="math inline">\(g_*\)</span>. This is impossible in Example <a href="#eg:threshold" data-reference-type="ref" data-reference="eg:threshold">31.3.1</a>, since <span class="math inline">\(g_*\)</span> is not convex. How can we translate both lists to make the threshold convex while preserving the differences in pressure and in maximum basis weight between the two models?</p>
+<div id="def:extrusion" class="definition" data-tex-kind="definition" data-tex-number="31.4.1"><a class="stable-tag" href="tag/E323.html" title="Stable tag: cite as Tag E323">Tag E323</a>
+<p><strong>Definition 31.4.1</strong>. For a pair <span class="math inline">\(D_*\)</span> with <span class="math inline">\(D_*(O)&lt;0\)</span>, the <em>extrusion</em> <span class="math inline">\(M^{D_*}\)</span> retains <span class="math inline">\(M\)</span> and adds a tap of every listed form, rows included, at its pair plus <span class="math inline">\(D_*\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: Chapter 32: <a href="20261218T070000--translating-the-list-and-pricing-one-row__workbook.html#def:extrusion">Definition 32.2.1</a></div><!-- used-in:end -->
+</div>
+<div id="eg:extrusion" class="example" data-tex-kind="example" data-tex-number="31.4.1">
+<p><strong>Example 31.4.1</strong>. In Example <a href="#eg:threshold" data-reference-type="ref" data-reference="eg:threshold">31.3.1</a> the shift <span class="math inline">\(s-1\)</span> adds taps of <span class="math inline">\(W_1,W_2\)</span> at <span class="math inline">\(1+s,2s\)</span>, respectively.</p>
+</div>
+<p>Lemma <a href="20261218T070000--translating-the-list-and-pricing-one-row__workbook.html#lem:extrusion" data-reference-type="ref" data-reference="b7-lem:extrusion">32.2.4</a> computes the pressure increase <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Lemma 7.9]</span>.</p>
+<div id="lem:extrusion" class="lemma" data-tex-kind="lemma" data-tex-number="31.4.1"><a class="stable-tag" href="tag/E324.html" title="Stable tag: cite as Tag E324">Tag E324</a>
+<p><strong>Lemma 31.4.1</strong> (Extrusion). <em>For strict <span class="math inline">\(M\)</span>, geometric <span class="math inline">\(Q\)</span> and <span class="math inline">\(D_*(O)&lt;0\)</span>, <span class="math display">\[R(M^{D_*})-R(M)=r_*\int (D_*)_+\,d\nu .\]</span></em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:back-linear-insert">Problem 31.6.1</a></div><!-- used-in:end -->
+</div>
+<p>Suppose the old intercepts are distinct. Index in decreasing order of intercept, so <span class="math inline">\(C_j-C_i\)</span> has negative intercept for <span class="math inline">\(i&lt;j\)</span>. Write <span class="math inline">\(Z_*:=\sum_{i&lt;j}(C_j-C_i)_+\)</span>. Extrude <span class="math inline">\(M\)</span> and <span class="math inline">\(M^+\)</span> in the same order, once by <span class="math inline">\(C_j-C_i\)</span> for each <span class="math inline">\(i&lt;j\)</span>, counting repetitions and using the entire current list. Denote the results by <span class="math inline">\(\widetilde{M}\)</span> and <span class="math inline">\(\widetilde{M^+}\)</span>.</p>
+<div id="pr:convex" class="problem" data-tex-kind="problem" data-tex-number="31.4.1" data-progress-ids="[&quot;E325&quot;,&quot;20261218T060000--the-pressure-of-a-linear-model__workbook.tex#pr:convex&quot;]"><a class="stable-tag" href="tag/E325.html" title="Stable tag: cite as Tag E325">Tag E325</a>
+<p><strong>Problem 31.4.1</strong>. For each nonempty subset <span class="math inline">\(S\)</span> of the old indices, prove convexity of <span class="math inline">\(Z_*+\min_{j\in S}C_j\)</span> by comparing slopes at switches on a line. Deduce that <span class="math inline">\(G_*:=Z_*+g_*\)</span> is convex. Prove that <span class="math inline">\(G_*\)</span> is affine near <span class="math inline">\(O\)</span> and <span class="math inline">\(G_*(O)&gt;A(O)\)</span>.</p>
+</div>
+<div id="pr:translate" class="problem" data-tex-kind="problem" data-tex-number="31.4.2" data-progress-ids="[&quot;E326&quot;,&quot;20261218T060000--the-pressure-of-a-linear-model__workbook.tex#pr:translate&quot;]"><a class="stable-tag" href="tag/E326.html" title="Stable tag: cite as Tag E326">Tag E326</a>
+<p><strong>Problem 31.4.2</strong>. For each original list member at <span class="math inline">\(C\)</span>, show that its translates, including itself, have maximum weight <span class="math inline">\(Z_*+C\)</span>. Show that the additional taps in <span class="math inline">\(\widetilde{M^+}\)</span> over <span class="math inline">\(\widetilde{M}\)</span> are exactly the inserted tap and its translates, with maximum <span class="math inline">\(Z_*+A\)</span>. Verify strictness and prove <span class="math display">\[w_{\widetilde{M}}=w_M+r_*Z_*,\qquad
+    R(\widetilde{M^+})-R(\widetilde{M})=R(M^+)-R(M),\]</span> with the same weight identity for <span class="math inline">\(M^+\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:scalar">Problem 31.5.1</a></div><!-- used-in:end -->
+</div>
+<p>Recall the tap rules of Lemma <a href="20261218T010000--finite-sectors-and-powers__workbook.html#lem:taps" data-reference-type="ref" data-reference="b1-lem:taps">26.3.1</a> for linear models <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Lemma 7.4]</span>.</p>
+<div id="lem:taps" class="lemma" data-tex-kind="lemma" data-tex-number="31.4.2"><a class="stable-tag" href="tag/E327.html" title="Stable tag: cite as Tag E327">Tag E327</a>
+<p><strong>Lemma 31.4.2</strong>. <em>For geometric <span class="math inline">\(Q\)</span> the following additions preserve pressure in any finite succession. Tap a row at its own pair, a nonzero linear combination of tapped forms at a common tap pair, or a form at any pair dominated pointwise by the maximum of a nonempty finite list of its tap pairs.</em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:read">Problem 31.4.3</a></div><!-- used-in:end -->
+</div>
+<p>Recall from Definition <a href="20261218T010000--finite-sectors-and-powers__workbook.html#def:tapped" data-reference-type="ref" data-reference="b1-def:tapped">26.3.1</a> that a read by taps of <span class="math inline">\(u\)</span> on <span class="math inline">\(F\)</span> consists of a nonempty finite list of taps of <span class="math inline">\(u\)</span> whose pairs have maximum <span class="math inline">\(F\)</span>. The list may include taps obtained by Lemma <a href="#lem:taps" data-reference-type="ref" data-reference="lem:taps">31.4.2</a>. The <em>essential pieces</em> of a continuous piecewise affine (PL) function on a finite polyhedral subdivision of <span class="math inline">\(\mathbb{R}^2\)</span> are the distinct affine functions agreeing with it on nonempty open sets. For a convex PL function their maximum is the function (Problem <a href="20261218T010000--finite-sectors-and-powers__workbook.html#pr:min" data-reference-type="ref" data-reference="b1-pr:min">26.4.2</a>).</p>
+<div id="pr:read" class="problem" data-tex-kind="problem" data-tex-number="31.4.3" data-progress-ids="[&quot;E328&quot;,&quot;20261218T060000--the-pressure-of-a-linear-model__workbook.tex#pr:read&quot;]"><a class="stable-tag" href="tag/E328.html" title="Stable tag: cite as Tag E328">Tag E328</a>
+<p><strong>Problem 31.4.3</strong>. For each <span class="math inline">\(S\)</span> in Definition <a href="#def:threshold" data-reference-type="ref" data-reference="def:threshold">31.3.1</a>, show that every essential piece of <span class="math inline">\(Z_*+\min_{j\in S}C_j\)</span> is at most <span class="math inline">\(Z_*+C_j\)</span> for all <span class="math inline">\(j\in S\)</span>. Give a finite sequence of additions by Lemma <a href="#lem:taps" data-reference-type="ref" data-reference="lem:taps">31.4.2</a> to <span class="math inline">\(\widetilde{M}\)</span> yielding taps of <span class="math inline">\(u\)</span> at all essential pieces of <span class="math inline">\(G_*\)</span>. In Example <a href="#eg:threshold" data-reference-type="ref" data-reference="eg:threshold">31.3.1</a> check <span class="math inline">\(Z_*=(s-1)_+\)</span>, <span class="math inline">\(G_*=1+s\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:insert">Problem 31.5.2</a></div><!-- used-in:end -->
+</div>
+<h1 id="sec:insert">§31.5. From one row to all rows <a class="stable-tag" href="tag/E329.html" title="Stable tag: cite as Tag E329">Tag E329</a></h1>
+<p>The read by taps on <span class="math inline">\(G_*\)</span> lets us bound the pressure increase for the additional taps of <span class="math inline">\(u\)</span> by that for the same taps on an independent row <span class="math inline">\(W\)</span>. How can an upper bound on one increment force equality in <a href="#eq:basis" data-reference-type="eqref" data-reference="eq:basis">(31.1.1)</a> for every strict model? We need just the following case of Lemma <a href="20261218T050000--the-cost-of-another-decomposition__workbook.html#lem:increment" data-reference-type="ref" data-reference="b5-lem:increment">30.2.1</a>, proved without <a href="#eq:basis" data-reference-type="eqref" data-reference="eq:basis">(31.1.1)</a> <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Lemma 7.6]</span>.</p>
+<div id="lem:independent" class="lemma" data-tex-kind="lemma" data-tex-number="31.5.1"><a class="stable-tag" href="tag/E32A.html" title="Stable tag: cite as Tag E32A">Tag E32A</a>
+<p><strong>Lemma 31.5.1</strong> (Independent row). <em>Let <span class="math inline">\(Q\)</span> be geometric over <span class="math inline">\(k\)</span>. Let <span class="math inline">\(U\)</span> be a linear model over <span class="math inline">\(k\)</span>, and let <span class="math inline">\(V\)</span> have just one row <span class="math inline">\(W\)</span> at <span class="math inline">\(B\)</span> and taps of <span class="math inline">\(W\)</span> at a finite list of pairs. Suppose a nonzero linear form <span class="math inline">\(u\)</span> in the rows of <span class="math inline">\(U\)</span> is tapped in <span class="math inline">\(U\)</span> at <span class="math inline">\(B\)</span> and all these pairs. Add taps of <span class="math inline">\(W\)</span> in <span class="math inline">\(V\)</span> and of <span class="math inline">\(u\)</span> in <span class="math inline">\(U\)</span> at the same finite list of additional pairs, obtaining <span class="math inline">\(V&#39;\)</span> and <span class="math inline">\(U&#39;\)</span>. If all four pressures are finite, then <span class="math display">\[R(U&#39;)-R(U)\le R(V&#39;)-R(V).\]</span></em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:insert">Problem 31.5.2</a>, <a href="#pr:back-linear-insert">Problem 31.6.1</a></div><!-- used-in:end -->
+</div>
+<p>Theorem <a href="20261218T070000--translating-the-list-and-pricing-one-row__workbook.html#thm:one" data-reference-type="ref" data-reference="b7-thm:one">32.5.1</a> gives the one-row formula <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Lemma 7.10]</span>.</p>
+<div id="lem:scalar" class="lemma" data-tex-kind="lemma" data-tex-number="31.5.2"><a class="stable-tag" href="tag/E32B.html" title="Stable tag: cite as Tag E32B">Tag E32B</a>
+<p><strong>Lemma 31.5.2</strong> (One row). <em>For geometric <span class="math inline">\(Q\)</span> and a strict one-row model <span class="math inline">\(V\)</span> with row pair <span class="math inline">\(B\)</span>, write <span class="math inline">\(F\)</span> for the maximum of <span class="math inline">\(B\)</span> and the tap pairs. Then <span class="math display">\[R(V)=\int(F-B)\,d\nu .\]</span></em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:back-linear-insert">Problem 31.6.1</a></div><!-- used-in:end -->
+</div>
+<div id="pr:scalar" class="problem" data-tex-kind="problem" data-tex-number="31.5.1" data-progress-ids="[&quot;E32C&quot;,&quot;20261218T060000--the-pressure-of-a-linear-model__workbook.tex#pr:scalar&quot;]"><a class="stable-tag" href="tag/E32C.html" title="Stable tag: cite as Tag E32C">Tag E32C</a>
+<p><strong>Problem 31.5.1</strong>. In <span class="math inline">\(V\)</span> take the piece of <span class="math inline">\(G_*\)</span> near <span class="math inline">\(O\)</span> as row pair <span class="math inline">\(B\)</span> and tap <span class="math inline">\(W\)</span> at the other essential pieces. For <span class="math inline">\(V&#39;\)</span> add taps of <span class="math inline">\(W\)</span> at all additional pairs of Problem <a href="#pr:translate" data-reference-type="ref" data-reference="pr:translate">31.4.2</a>, including <span class="math inline">\(A\)</span> and counting repetitions. Prove that both models are strict and <span class="math display">\[R(V&#39;)-R(V)=\int(A-g_*)_+\,d\nu .\]</span></p>
+</div>
+<div id="pr:insert" class="problem" data-tex-kind="problem" data-tex-number="31.5.2" data-progress-ids="[&quot;E32D&quot;,&quot;20261218T060000--the-pressure-of-a-linear-model__workbook.tex#pr:insert&quot;]"><a class="stable-tag" href="tag/E32D.html" title="Stable tag: cite as Tag E32D">Tag E32D</a>
+<p><strong>Problem 31.5.2</strong>. Make the same additions from Problem <a href="#pr:read" data-reference-type="ref" data-reference="pr:read">31.4.3</a> to both <span class="math inline">\(\widetilde{M}\)</span> and <span class="math inline">\(\widetilde{M^+}\)</span>. Show that they preserve both pressures and their finiteness even if they violate strictness. Apply Lemma <a href="#lem:independent" data-reference-type="ref" data-reference="lem:independent">31.5.1</a> to prove <span class="math display">\[R(M^+)-R(M)\le I(M^+)-I(M)\]</span> and remove the assumption of distinct old intercepts.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:back-linear-end">Problem 31.6.2</a></div><!-- used-in:end -->
+</div>
+<p>If <span class="math inline">\(I-R\)</span> vanishes at both ends of a sequence of strict insertions, can it be positive at an intermediate stage?</p>
+<div id="pr:continue" class="problem" data-tex-kind="problem" data-tex-number="31.5.3" data-progress-ids="[&quot;E32E&quot;,&quot;20261218T060000--the-pressure-of-a-linear-model__workbook.tex#pr:continue&quot;]"><a class="stable-tag" href="tag/E32E.html" title="Stable tag: cite as Tag E32E">Tag E32E</a>
+<p><strong>Problem 31.5.3</strong>. Return to the original row and tap indices. Start with the rows alone, insert the taps of <span class="math inline">\(M\)</span>, then at each <span class="math inline">\(A_j\)</span> insert a tap of each <span class="math inline">\(W_i\)</span> with <span class="math inline">\(a_{ji}\ne0\)</span>. Show that <span class="math inline">\(I-R\)</span> starts at zero and never decreases. At the end show that deleting the original taps preserves both pressure and the span at every weight threshold.</p>
+</div>
+<p>Recall the product rule from Problem <a href="20261218T010000--finite-sectors-and-powers__workbook.html#pr:product" data-reference-type="ref" data-reference="b1-pr:product">26.1.3</a> <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, §7.1]</span>.</p>
+<div id="lem:product" class="lemma" data-tex-kind="lemma" data-tex-number="31.5.3"><a class="stable-tag" href="tag/E32F.html" title="Stable tag: cite as Tag E32F">Tag E32F</a>
+<p><strong>Lemma 31.5.3</strong>. <em>For linear models <span class="math inline">\(U,V\)</span> over <span class="math inline">\(k\)</span> on separate variables and legs, <span class="math inline">\(U\otimes V\)</span> multiplies entries and retains each leg’s placement and score. With the same geometric <span class="math inline">\(Q\)</span> and scale <span class="math inline">\(t&gt;0\)</span> throughout, <span class="math display">\[R_Q(U\otimes V)=R_Q(U)+R_Q(V).\]</span></em></p>
+</div>
+<div id="pr:complete" class="problem" data-tex-kind="problem" data-tex-number="31.5.4" data-progress-ids="[&quot;E32G&quot;,&quot;20261218T060000--the-pressure-of-a-linear-model__workbook.tex#pr:complete&quot;]"><a class="stable-tag" href="tag/E32G.html" title="Stable tag: cite as Tag E32G">Tag E32G</a>
+<p><strong>Problem 31.5.4</strong>. After deletion, factor the array into one-row models and show that <span class="math inline">\(I\)</span> also adds. Deduce <span class="math inline">\(I=R\)</span> throughout the sequence. Apply the scale-one result with intercepts divided by <span class="math inline">\(t\)</span> to deduce <a href="#eq:basis" data-reference-type="eqref" data-reference="eq:basis">(31.1.1)</a> for the original pairs at scale <span class="math inline">\(t&gt;0\)</span>.</p>
+</div>
+<p>Problems <a href="#pr:local" data-reference-type="ref" data-reference="pr:local">31.2.4</a> and <a href="#pr:complete" data-reference-type="ref" data-reference="pr:complete">31.5.4</a> give the following formula <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Theorem 7.8, (7.3) and §7.4, <em>Changing scale</em>]</span>.</p>
+<div id="thm:basis" class="theorem" data-tex-kind="theorem" data-tex-number="31.5.4"><a class="stable-tag" href="tag/E32H.html" title="Stable tag: cite as Tag E32H">Tag E32H</a>
+<p><strong>Theorem 31.5.4</strong> (Pressure of a linear model). <em>For every strict linear model <span class="math inline">\(M\)</span> over <span class="math inline">\(k\)</span>, every <span class="math inline">\(t&gt;0\)</span> and every geometric tensor functional <span class="math inline">\(Q\)</span> over <span class="math inline">\(k\)</span>, <span class="math display">\[R_Q(M)=\int\Bigl(w_M(P)-\sum_i B_i(P)\Bigr)\,d\nu_t(P)&lt;\infty .\]</span> This also holds over a number field <span class="math inline">\(k\subset\overline{\mathbb{Q}}\)</span> for every functional at <span class="math inline">\((v,\beta)\)</span> dominated by <span class="math inline">\(H_{\infty}\)</span>, <span class="math inline">\(v\)</span> finite, <span class="math inline">\(\beta&gt;0\)</span>, if the coefficients are integral at <span class="math inline">\(v\)</span> and reduction preserves the bases.</em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#prop:dummy">Proposition 31.5.5</a>; <a href="20261217T110000--lowering-intercepts-at-one-prime__workbook.html">Chapter 22</a>; <a href="20261217T130000--adding-the-tags-of-two-factors__workbook.html">Chapter 24</a>; <a href="20261218T050000--the-cost-of-another-decomposition__workbook.html">Chapter 30</a></div><!-- used-in:end -->
+</div>
+<p>Chapter <a href="20261218T020000--from-a-band-of-powers-to-a-copy__workbook.html#chap" data-reference-type="ref" data-reference="b2-chap">27</a> subtracts the dummy pressure (Definition <a href="20261218T020000--from-a-band-of-powers-to-a-copy__workbook.html#def:mask" data-reference-type="ref" data-reference="b2-def:mask">27.2.1</a>, <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, §7.6]</span>).</p>
+<div id="def:dummy" class="definition" data-tex-kind="definition" data-tex-number="31.5.1"><a class="stable-tag" href="tag/E32J.html" title="Stable tag: cite as Tag E32J">Tag E32J</a>
+<p><strong>Definition 31.5.1</strong> (Recalled). For convex PL clauses <span class="math inline">\(f_0,\ldots,f_r\)</span>, <span class="math inline">\(r\ge0\)</span>, write <span class="math inline">\(f:=\min_j f_j\)</span>. For <span class="math inline">\(j&gt;0\)</span> let <span class="math inline">\(f_j\)</span> be affine near <span class="math inline">\(O\)</span> with piece <span class="math inline">\(B_j\)</span> satisfying <span class="math inline">\(B_j(O)&gt;f_0(O)\)</span>. The dummy <span class="math inline">\(M\)</span> is unmarked over the unit with weight one and rows <span class="math inline">\(Z_j\)</span> at <span class="math inline">\(B_j\)</span> for <span class="math inline">\(j&gt;0\)</span>. With <span class="math inline">\(Z_0:=-\sum_{j=1}^r Z_j\)</span> and <span class="math inline">\(0^0:=1\)</span>, tap each <span class="math inline">\(Z_j\)</span> at the essential pieces of <span class="math inline">\(f_j\)</span>, omitting <span class="math inline">\(B_j\)</span> for <span class="math inline">\(j&gt;0\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#prop:dummy">Proposition 31.5.5</a></div><!-- used-in:end -->
+</div>
+<div id="pr:dummy" class="problem" data-tex-kind="problem" data-tex-number="31.5.5" data-progress-ids="[&quot;E32K&quot;,&quot;20261218T060000--the-pressure-of-a-linear-model__workbook.tex#pr:dummy&quot;]"><a class="stable-tag" href="tag/E32K.html" title="Stable tag: cite as Tag E32K">Tag E32K</a>
+<p><strong>Problem 31.5.5</strong>. For <span class="math inline">\(r&gt;0\)</span> verify strictness, show that the bases are the same in all characteristics and prove <span class="math inline">\(w_M=\sum_{j=0}^r f_j-f\)</span>. Deduce that the pressure is finite and independent of the field and functional. For <span class="math inline">\(r=0\)</span> show directly that pressure is zero.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261217T110000--lowering-intercepts-at-one-prime__workbook.html">Chapter 22</a></div><!-- used-in:end -->
+</div>
+<p>Problem <a href="#pr:dummy" data-reference-type="ref" data-reference="pr:dummy">31.5.5</a> gives the following corollary of Theorem <a href="#thm:basis" data-reference-type="ref" data-reference="thm:basis">31.5.4</a>.</p>
+<div id="prop:dummy" class="proposition" data-tex-kind="proposition" data-tex-number="31.5.5"><a class="stable-tag" href="tag/E32L.html" title="Stable tag: cite as Tag E32L">Tag E32L</a>
+<p><strong>Proposition 31.5.5</strong> (Dummy pressure). <em>For <span class="math inline">\(r&gt;0\)</span> the dummy <span class="math inline">\(M\)</span> of Definition <a href="#def:dummy" data-reference-type="ref" data-reference="def:dummy">31.5.1</a> is strict with the same bases over every field and <span class="math inline">\(w_M=\sum_{j=0}^r f_j-f\)</span>. For <span class="math inline">\(r\ge0\)</span>, <span class="math inline">\(t&gt;0\)</span> and <span class="math inline">\(Q\)</span> as in Theorem <a href="#thm:basis" data-reference-type="ref" data-reference="thm:basis">31.5.4</a>, <span class="math display">\[R_Q(M)=\int\Bigl(f_0-f+\sum_{j=1}^r(f_j-B_j)\Bigr)\,d\nu_t&lt;\infty .\]</span> The integrand is <span class="math inline">\(\max(f_0,f_1)-B_1\)</span> for <span class="math inline">\(r=1\)</span> and <span class="math inline">\(f_0-f\)</span> for affine clauses.</em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261217T080000--one-sector-at-every-place__workbook.html">Chapter 19</a>; <a href="20261217T110000--lowering-intercepts-at-one-prime__workbook.html">Chapter 22</a>; <a href="20261218T050000--the-cost-of-another-decomposition__workbook.html">Chapter 30</a></div><!-- used-in:end -->
+</div>
+<div class="leanremark">
+<p><em>In the Lean formalization 1</em>. In <span class="citation" data-cites="OL">[<a href="#ref-OL">OL</a>]</span>, <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Pressure/Mask/ProofRegular.lean#L99"><code>cost_finite</code></a> proves finiteness by comparison with one-row models, allowing <span class="math inline">\(A_j=B_i\)</span> as well as <span class="math inline">\(b_j&lt;c_i\)</span> when <span class="math inline">\(a_{ji}\ne0\)</span>. In the setting of Problem <a href="#pr:insert" data-reference-type="ref" data-reference="pr:insert">31.5.2</a> with distinct old intercepts, first tap each row at its own pair. Then <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Pressure/Mask/ProofInsertion.lean#L43"><code>cost_insertion</code></a> uses the taps on <span class="math inline">\(G_*\)</span> after extrusion to bound the new pressure by the old pressure plus <span class="math inline">\(\int(A-g_*)_+\,d\nu\)</span>. With the same weight before and after insertion, <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Pressure/Mask/ProofInsertion.lean#L84"><code>insertion</code></a> transfers this bound when each row is replaced by a polynomial that may depend on the label, provided all substituted rows and old forms are tapped at their prescribed pairs.</p>
+</div>
+<h1 id="sec:back">§31.6. Looking back <a class="stable-tag" href="tag/E32M.html" title="Stable tag: cite as Tag E32M">Tag E32M</a></h1>
+<p>Recall the threshold (Definition <a href="#def:threshold" data-reference-type="ref" data-reference="def:threshold">31.3.1</a>) and the pressure formula (Theorem <a href="#thm:basis" data-reference-type="ref" data-reference="thm:basis">31.5.4</a>). Attempt these problems without consulting the chapter.</p>
+<div id="pr:back-linear-insert" class="problem" data-tex-kind="problem" data-tex-number="31.6.1" data-progress-ids="[&quot;E32N&quot;,&quot;20261218T060000--the-pressure-of-a-linear-model__workbook.tex#pr:back-linear-insert&quot;]" data-progress-review=""><a class="stable-tag" href="tag/E32N.html" title="Stable tag: cite as Tag E32N">Tag E32N</a>
+<p><strong>Problem 31.6.1</strong>. <em>Reconstruct.</em> Before using the pressure formula, outline why inserting <span class="math inline">\(u\)</span> at <span class="math inline">\(A\)</span> in a strict model with distinct old intercepts, preserving strictness, increases pressure by at most <span class="math inline">\(\int(A-g_*)_+\,d\nu\)</span> at scale one for geometric <span class="math inline">\(Q\)</span>. You may look up the threshold and use extrusion (Lemma <a href="#lem:extrusion" data-reference-type="ref" data-reference="lem:extrusion">31.4.1</a>), the independent row comparison (Lemma <a href="#lem:independent" data-reference-type="ref" data-reference="lem:independent">31.5.1</a>) and the one-row formula (Lemma <a href="#lem:scalar" data-reference-type="ref" data-reference="lem:scalar">31.5.2</a>).</p>
+</div>
+<div id="pr:back-linear-end" class="problem" data-tex-kind="problem" data-tex-number="31.6.2" data-progress-ids="[&quot;E32P&quot;,&quot;20261218T060000--the-pressure-of-a-linear-model__workbook.tex#pr:back-linear-end&quot;]" data-progress-review=""><a class="stable-tag" href="tag/E32P.html" title="Stable tag: cite as Tag E32P">Tag E32P</a>
+<p><strong>Problem 31.6.2</strong>. <em>Why this way?</em> Why does the inequality of Problem <a href="#pr:insert" data-reference-type="ref" data-reference="pr:insert">31.5.2</a> alone give only an upper bound for the pressure? Which further taps force equality, and why do they preserve strictness?</p>
+</div>
+<h1 class="unnumbered" id="hints" data-workbook-navigation>Hints</h1>
+<dl>
+<dt><a href="#pr:integral" data-reference-type="ref" data-reference="pr:integral">31.2.1</a></dt>
+<dd>
+<p>Basis exchange. Use the four signed coordinate directions with <span class="math inline">\(a=\rho/4\)</span>.</p>
+</dd>
+<dt><a href="#pr:score" data-reference-type="ref" data-reference="pr:score">31.2.2</a></dt>
+<dd>
+<p>Expand before collecting coefficients.</p>
+</dd>
+<dt><a href="#pr:finite" data-reference-type="ref" data-reference="pr:finite">31.2.3</a></dt>
+<dd>
+<p>Use <span class="math inline">\(\binom{N+d}{N}\le(N+d)^N/N!\le(e(N+d)/N)^N\)</span>. For continuity use the vertex bound on a small cube and chords through its center.</p>
+</dd>
+<dt><a href="#pr:greedy" data-reference-type="ref" data-reference="pr:greedy">31.3.2</a></dt>
+<dd>
+<p>Integrate indicators.</p>
+</dd>
+<dt><a href="#pr:convex" data-reference-type="ref" data-reference="pr:convex">31.4.1</a></dt>
+<dd>
+<p>Use the difference of the two active pieces, even at a multiple tie.</p>
+</dd>
+<dt><a href="#pr:translate" data-reference-type="ref" data-reference="pr:translate">31.4.2</a></dt>
+<dd>
+<p>Take all subset sums of the translations.</p>
+</dd>
+<dt><a href="#pr:insert" data-reference-type="ref" data-reference="pr:insert">31.5.2</a></dt>
+<dd>
+<p>Cancel the extrusion costs. Use continuity.</p>
+</dd>
+<dt><a href="#pr:complete" data-reference-type="ref" data-reference="pr:complete">31.5.4</a></dt>
+<dd>
+<p>One list member per coordinate in a basis.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secback">§<a href="#sec:back" data-reference-type="ref" data-reference="sec:back">31.6</a></h2>
+<dl>
+<dt><a href="#pr:back-linear-insert" data-reference-type="ref" data-reference="pr:back-linear-insert">31.6.1</a></dt>
+<dd>
+<p>Cancel downward jumps, translate both lists, then compare with a single row.</p>
+</dd>
+<dt><a href="#pr:back-linear-end" data-reference-type="ref" data-reference="pr:back-linear-end">31.6.2</a></dt>
+<dd>
+<p>Follow the difference of the two sides, then separate the rows.</p>
+</dd>
+</dl>
+<h1 class="unnumbered" id="references" data-workbook-navigation>References</h1>
+<div class="thebibliography">
+<div class="bib-entry" id="ref-ERH">
+<p><span class="bib-label">[ERH]</span> OpenAI, <em>The extended Riemann hypothesis for Dedekind zeta functions</em>, preprint, 11 December 2026, <a href="https://github.com/openai/math" class="uri">https://github.com/openai/math</a>, commit <code>0a7d702</code>.</p>
+</div>
+<div class="bib-entry" id="ref-OL">
+<p><span class="bib-label">[OL]</span> OpenAI, Lean formalization accompanying [ERH], <a href="https://github.com/openai/math/tree/0a7d702/lean" class="uri">https://github.com/openai/math/tree/0a7d702/lean</a>.</p>
+</div>
+</div>
+<script>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+document.querySelectorAll(".proof > p:first-child > .toggle-proof").forEach(function(caption) {
+  function flip(e) {
+    if (e.target.closest("a")) return;  // a link in the caption is only a link
+    if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault();
+    const folded = caption.closest(".proof").classList.toggle("folded");
+    caption.setAttribute("aria-expanded", String(!folded));
+  }
+  caption.addEventListener("click", flip);
+  caption.addEventListener("keydown", flip);
+});
+</script>
+<script>
+const toggleAll = document.querySelector("#toggle-all-proofs");
+if (toggleAll) toggleAll.addEventListener("click", function(e) {
+  e.preventDefault();
+  const captions = document.querySelectorAll(".proof > p:first-child > .toggle-proof");
+  const fold = [...captions].some(function(c) { return !c.closest(".proof").classList.contains("folded"); });
+  captions.forEach(function(c) {
+    c.closest(".proof").classList.toggle("folded", fold);
+    c.setAttribute("aria-expanded", String(!fold));
+  });
+});
+</script>
+
+</body>
+</html>

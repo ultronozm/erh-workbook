@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net 'sha256-3skhaJz2nqgbShWRwsWS+ltl9pDpI350gpNfjknxuuI=' 'sha256-gQ3dwY3Sva6mUAsb8wGs8YnWmjfZRFnhJGWbdB3dg+M=' 'sha256-kP9DDJY0YzN2VDZMxY/2eXFMzPAiy/STzAKQZ7MwIgI=' 'sha256-zwqJ+w21btfhwtvUGNWRf5djVUZoNRboHUTiYEWw/RI='; connect-src 'self' https://api.anthropic.com https://api.openai.com; style-src 'self' 'unsafe-inline'; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src https://giscus.app">
+<meta name="color-scheme" content="light dark">
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Distributing the side computation</title>
+  <link rel="stylesheet" href="tex.css">
+<style>
+      .my-links-container {
+        position: absolute;
+        top: 0;
+        right: 0;
+        padding-right: 20px;
+        padding-top: 10px;
+      }
+      .my-link {
+        margin-left: 10px;
+      }
+      .my-links-container-2 { /* new CSS class for the second row */
+        position: absolute;
+        top: 40px; /* adjust this value based on the height of your links */
+        right: 0;
+        padding-right: 20px;
+      }
+      .my-link-2 {
+        margin-left: 10px;
+      }
+
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <script>window.MathJax = {tex: {macros: {"leansrc":["\\href{https://github.com/openai/math/blob/0a7d702/lean/#1\\#L#2}{#3}",3],"leanfile":["\\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}",2]}}};</script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml-full.js" integrity="sha384-NR8saakDju74wZ6sprPPhEoWbaP3iVtXVJH12mRSiaIgxMdi33mOQj8bnF2WxzY3" crossorigin="anonymous"></script>
+<meta name="tex-site:source" content="20261226T040000--distributing-the-side-computation__workbook.tex">
+<style>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+.proof .toggle-proof { cursor: pointer; }
+.proof.folded > :not(:first-child),
+.proof.folded > p:first-child > .proof-rest { display: none; }
+.proof.folded .toggle-proof::after { content: " (...)"; }
+</style>
+<script src="leanremark.js" defer></script>
+<meta name="workbook-chapter" content="98">
+<meta name="tex-site:chapter" content="98">
+<script type="application/json" id="tex-site-config">{"site":{"id":"erh-workbook","title":"ERH via exercises"},"modules":{"chapters":{"book":{"output":"erh-via-exercises.pdf","frontLinks":[],"siteUrl":"https://ultronozm.github.io/erh-workbook/","linkPrefix":" · "}},"comments":{"transport":"iframe","repo":"ultronozm/erh-workbook","repoId":"R_kgDOWSNxAA","category":"Announcements","categoryId":"DIC_kwDOWSNxAM4DNeLF","mapping":"pathname","strict":"0","reactionsEnabled":"1","emitMetadata":"0","inputPosition":"bottom","theme":"preferred_color_scheme","lang":"en"},"exercises":{"documents":["*__workbook.tex"],"environments":["problem"],"readingCards":{"exclude":["*--overview__workbook.tex"]},"hints":{"exclude":["*--overview__workbook.tex"]},"feedback":{"providers":["anthropic","openai"],"preamble":"ERH via exercises teaches OpenAI's proof of the extended Riemann hypothesis for Dedekind zeta functions. The reader is working through the exercises.","instruction":"Act as a referee for this solution, reading as a research mathematician reads a colleague's proof. Standard facts, and results that the reader cites by name or by formula, may be used without proof; do not ask for routine details that a competent reader supplies at once. First say in one line whether the argument is correct, correct with a gap, or wrong. If there is a genuine error, or a gap that is not routine to fill, identify the first one: quote the step, say what is missing, and, if it helps, give a one-line hint. Do not write out the proof or the computation. Mention minor points only if they are actual mistakes, at most two, one line each. Do not restate the solution, do not praise, do not pad; the review is at most about 120 words. If the solution is correct, say so in one line and stop. Write mathematics in standard LaTeX, expanding the sheet's own macros (for example \\mathbb{Q} for \\Q)."},"indexLinks":"chapters","reviewLabels":["pr:back-*"],"reviewName":"Looking back","shared":{"repo":"ultronozm/erh-workbook","repoId":"R_kgDOWSNxAA","category":"Solutions","categoryId":"DIC_kwDOWSNxAM4DNeca"}},"reference-previews":{"documents":["*__workbook.tex"]},"stable-tags":{"registry":"tags.tsv","firstTag":"E222","environments":["problem","theorem","proposition","lemma","definition"],"introductionFile":"tags-introduction.html.inc","listModules":["reference-previews"],"stylesheet":"site-theme.css"}}}</script>
+<link rel="stylesheet" href="tex-site/comments/comments.css">
+<script src="tex-site/comments/comments.js" defer></script>
+<link rel="stylesheet" href="tex-site/exercises/exercises.css">
+<script src="tex-site/exercises/exercises.js" defer></script>
+<link rel="stylesheet" href="tex-site/reference-previews/reference-preview.css">
+<script src="tex-site/reference-previews/reference-preview.js" defer></script>
+<link rel="stylesheet" href="tex-site/stable-tags/stable-tags.css">
+<link rel="alternate" type="text/plain" href="20261226T040000--distributing-the-side-computation__workbook.txt">
+<link rel="stylesheet" href="tex-site/search/backlinks.css" data-tex-site-backlinks>
+<link rel="stylesheet" href="site-theme.css">
+</head>
+<body>
+    <div class="my-links-container">
+2026-12-15 10:29:06
+      <a href="20261226T040000--distributing-the-side-computation__workbook.tex" class="my-link">tex</a>
+      <a href="20261226T040000--distributing-the-side-computation__workbook.pdf" class="my-link">pdf</a>
+      <a href="https://github.com/ultronozm/erh-workbook/commits/main/20261226T040000--distributing-the-side-computation__workbook.tex" class="my-link">history</a>
+
+      <a href="." class="my-link">home</a>
+    </div>
+<header id="title-block-header">
+<h1 class="title" data-workbook-navigation>Distributing the side computation <a class="stable-tag" href="tag/E4VB.html" title="Stable tag: cite as Tag E4VB">Tag E4VB</a></h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#sec:plan" id="toc-sec:plan">§98.1. Which choices specify the plan?</a></li>
+<li><a href="#sec:trace" id="toc-sec:trace">§98.2. One trace per pair</a></li>
+<li><a href="#sec:tiles" id="toc-sec:tiles">§98.3. Checking pieces of the trace</a></li>
+<li><a href="#sec:connect" id="toc-sec:connect">§98.4. Connecting the two computations</a></li>
+<li><a href="#sec:bounds" id="toc-sec:bounds">§98.5. Bounds before execution</a></li>
+<li><a href="#sec:back" id="toc-sec:back">§98.6. Looking back</a></li>
+<li><a href="#hints" id="toc-hints">Hints</a>
+<ul>
+<li><a href="#secplan" id="toc-secplan">§98.1</a></li>
+<li><a href="#sectrace" id="toc-sectrace">§98.2</a></li>
+<li><a href="#sectiles" id="toc-sectiles">§98.3</a></li>
+<li><a href="#secconnect" id="toc-secconnect">§98.4</a></li>
+<li><a href="#secbounds" id="toc-secbounds">§98.5</a></li>
+<li><a href="#secback" id="toc-secback">§98.6</a></li>
+</ul></li>
+</ul>
+</nav>
+<p><span id="chap" data-label="chap"></span></p>
+<h4 id="prerequisites." data-workbook-navigation>Prerequisites.</h4>
+<p>Rails, machine traces, bundles and plans (Chapters <a href="20261225T010000--signed-sums-over-internal-bits__workbook.html#chap" data-reference-type="ref" data-reference="b01-chap">91</a>–<a href="20261225T040000--tasks-messages-and-plans__workbook.html#chap" data-reference-type="ref" data-reference="b04-chap">94</a>), the controller (Chapter <a href="20261226T010000--subtracting-two-computations__workbook.html#chap" data-reference-type="ref" data-reference="b05-chap">95</a>) and the sum left outside compression (Chapter <a href="20261226T030000--sums-left-outside-the-second-compression__workbook.html#chap" data-reference-type="ref" data-reference="b07-chap">97</a>). Assume square exclusion, that a modular line exists and no modular plane exists (Definitions <a href="20261223T010000--a-plane-or-a-short-approximation-to-the-identity__workbook.html#def:space" data-reference-type="ref" data-reference="g1-def:space">88.1.2</a> and <a href="20261223T010000--a-plane-or-a-short-approximation-to-the-identity__workbook.html#def:exclusion" data-reference-type="ref" data-reference="g1-def:exclusion">88.2.1</a>). Write <span class="math inline">\(\lg:=\log_2\)</span>. Except in examples take <span class="math inline">\(h\)</span> a large power of two, with threshold and implied constants depending on the algorithms, constant exponents and ratios fixed in Chapter <a href="20261226T010000--subtracting-two-computations__workbook.html#chap" data-reference-type="ref" data-reference="b05-chap">95</a>. Basic exponents are independent of the lane, pin, precision and capacity parameters (Definition <a href="20261225T030000--lanes-bundles-and-elementary-factors__workbook.html#def:basic" data-reference-type="ref" data-reference="b03-def:basic">93.3.1</a>). Bounds hold for all inputs.</p>
+<p>On <span class="math inline">\(N_1\)</span> rails, <span class="math inline">\(M(\mathfrak{u})\)</span> and <span class="math inline">\(\widehat{M}(\mathfrak{u})\)</span> sum the original product and its accelerated replacement over kept selectors and their strings with the selector’s weight (Definition <a href="20261226T010000--subtracting-two-computations__workbook.html#def:sums" data-reference-type="ref" data-reference="b05-def:sums">95.3.2</a>). We seek a controller <span class="math inline">\(\mathfrak{u}\)</span> with <span class="math inline">\(M(\mathfrak{u})=I_{2^{N_1}}+F(\mathfrak{u})\)</span>, where <span class="math inline">\(F(\mathfrak{u})\)</span> approximates <span class="math inline">\(\widehat{M}(\mathfrak{u})\)</span> entrywise modulo <span class="math inline">\(2^{20N_1}\)</span> to within <span class="math inline">\(2^{-19N_1}\)</span>. To run <span class="math inline">\(F(\mathfrak{u})\)</span> on the original factors we need one plan per retained triple of exponent and two reports, summing all passing selector and descriptor pairs. Theorem <a href="20261226T050000--balancing-work-and-rails__workbook.html#thm:allocation" data-reference-type="ref" data-reference="b09-thm:allocation">99.4.2</a> assigns the tasks of each plan to factors. The controller of Theorem <a href="20261226T060000--a-program-that-prints-its-own-plan__workbook.html#thm:execution" data-reference-type="ref" data-reference="b10-thm:execution">100.3.1</a> prints their instructions.</p>
+<p>Supplying the bits off the rails to the compressed tasks may take too long for one factor. We cut the trace into intervals checked in at most <span class="math inline">\(V^{.5}\)</span> steps each, where <span class="math inline">\(V=2^h\)</span>. Internal messages total at most <span class="math inline">\(\Lambda/64\)</span> bits, counting each once, where <span class="math inline">\(\Lambda\)</span> bounds the shared string length. This leaves room to return both ends of reassigned rails to their common task when assigning tasks to factors <span class="citation" data-cites="Tensor">[<a href="#ref-Tensor">Tensor</a>, §§15.3–15.4, pp. 72–73]</span>.</p>
+<h1 id="sec:plan">§98.1. Which choices specify the plan? <a class="stable-tag" href="tag/E4VC.html" title="Stable tag: cite as Tag E4VC">Tag E4VC</a></h1>
+<p>To assign work in advance, which choices specify a plan and which are summed inside it? Use the interpreter, replacement and parameters of Section <a href="20261226T010000--subtracting-two-computations__workbook.html#sec:controller" data-reference-type="ref" data-reference="b05-sec:controller">95.3</a> <span class="citation" data-cites="Tensor">[<a href="#ref-Tensor">Tensor</a>, §15.1, pp. 69–70]</span>. By <a href="20261225T030000--lanes-bundles-and-elementary-factors__workbook.html#eq:counts" data-reference-type="eqref" data-reference="b03-eq:counts">(93.1.1)</a> the <span class="math inline">\(R_T\)</span> factors have <span class="math inline">\(N_0\)</span> pins in all and <span class="math inline">\(P_1\)</span> rails each. A rail interval pairs equal-numbered <span class="math inline">\(Q\)</span>-bit intervals of the two bundles in increasing lane order, row end first (Definitions <a href="20261225T010000--signed-sums-over-internal-bits__workbook.html#def:rail" data-reference-type="ref" data-reference="b01-def:rail">91.4.1</a> and <a href="20261225T030000--lanes-bundles-and-elementary-factors__workbook.html#def:bundle" data-reference-type="ref" data-reference="b03-def:bundle">93.2.3</a>). The main graph of Definition <a href="20261226T030000--sums-left-outside-the-second-compression__workbook.html#def:main" data-reference-type="ref" data-reference="b07-def:main">97.1.1</a> has <span class="math inline">\(s_0\)</span> base vertices after padding and <span class="math inline">\(S=R_Hs_0\)</span> vertices over all lanes (Problem <a href="20261226T030000--sums-left-outside-the-second-compression__workbook.html#pr:size" data-reference-type="ref" data-reference="b07-pr:size">97.1.3</a>).</p>
+<p>Recall the limits <span class="math inline">\(D_*,B_*,M_*\)</span> on advice bits, auxiliary output bits and steps from <a href="20261226T010000--subtracting-two-computations__workbook.html#eq:limits" data-reference-type="eqref" data-reference="b05-eq:limits">(95.3.2)</a>. For each kept selector <span class="math inline">\(\mathfrak{d}\)</span> the controller assigns <span class="math inline">\(P_1\)</span> rails and <span class="math inline">\(P_{\mathrm{w}}\)</span> singles per factor (Definition <a href="20261226T010000--subtracting-two-computations__workbook.html#def:controller" data-reference-type="ref" data-reference="b05-def:controller">95.3.1</a> and <a href="20261226T010000--subtracting-two-computations__workbook.html#eq:shared" data-reference-type="eqref" data-reference="b05-eq:shared">(95.3.1)</a>). The graph sums over a shared string of the prescribed length <span class="math inline">\(\ell\)</span> by equating its two padded copies in <a href="20261226T010000--subtracting-two-computations__workbook.html#eq:copies" data-reference-type="eqref" data-reference="b05-eq:copies">(95.3.3)</a> (Problem <a href="20261226T030000--sums-left-outside-the-second-compression__workbook.html#pr:word" data-reference-type="ref" data-reference="b07-pr:word">97.1.2</a>). A circuit tests descriptor validity <span class="math inline">\(\theta\in\Theta\)</span> and gives the accelerated program’s settings and exponent <span class="math inline">\(j(\theta)\)</span> on success <span class="citation" data-cites="Tensor">[<a href="#ref-Tensor">Tensor</a>, Theorem 9.1(2), pp. 35–36]</span>. Group pairs by the sum of the controller exponent <span class="math inline">\(j_{\mathfrak{d}}\)</span> and the circuit exponent as in Definition <a href="20261226T030000--sums-left-outside-the-second-compression__workbook.html#def:map" data-reference-type="ref" data-reference="b07-def:map">97.2.1</a>. For each integer <span class="math inline">\(\lvert j_0\rvert\le V^4\)</span> write <span class="math display">\[\mathcal{D}_{\mathfrak{u},j_0}:=
+  \{(\mathfrak{d},\theta):\mathfrak{d}\text{ kept},\
+  \theta\in\Theta,\ j_{\mathfrak{d}}+j(\theta)=j_0\}.\]</span> To see which tasks receive the bits off the rails, recall that a plan <span class="math inline">\(\Pi\)</span> assigns pins, headers and caps <span class="math inline">\(L_v\)</span> to tasks <span class="math inline">\(v\)</span>. Each message <span class="math inline">\(f\)</span> supplies one <span class="math inline">\(\ell_f\)</span>-bit string to two ports. An accepting choice gives these strings and one accepting path per task. The value <span class="math inline">\(A_{\Pi}\)</span> sums the products of path signs over these choices (Definition <a href="20261225T040000--tasks-messages-and-plans__workbook.html#def:plan" data-reference-type="ref" data-reference="b04-def:plan">94.2.2</a> and Problem <a href="20261225T040000--tasks-messages-and-plans__workbook.html#pr:paths" data-reference-type="ref" data-reference="b04-pr:paths">94.2.3</a>). For block zero take binary reports <span class="math inline">\(\varrho,\varrho_0\)</span> (Definition <a href="20261225T040000--tasks-messages-and-plans__workbook.html#def:report" data-reference-type="ref" data-reference="b04-def:report">94.3.1</a>). On <span class="math inline">\(j_0\)</span>, sizes, advice and the common report <span class="math inline">\(\varrho\)</span>, the common check gives <span class="math inline">\(j&#39;(\varrho)\)</span> and total message length <span class="math inline">\(W_0\)</span> on success. With the block description, ordered pin list and local report <span class="math inline">\(\varrho_0\)</span> added, the local check then rejects or issues a plan with <span class="math inline">\(\sum_f\ell_f=W_0\)</span>. Both checks are deterministic on <span class="math inline">\(O(h)\)</span>-bit words without pin or message bits.</p>
+<div id="def:setting" class="definition" data-tex-kind="definition" data-tex-number="98.1.1"><a class="stable-tag" href="tag/E4VD.html" title="Stable tag: cite as Tag E4VD">Tag E4VD</a>
+<p><strong>Definition 98.1.1</strong>. Given advice <span class="math inline">\(Y\)</span>, controller <span class="math inline">\(\mathfrak{u}\)</span>, exponent <span class="math inline">\(j_0\)</span> and binary sizes and field bounds (<span class="math inline">\(O(h)\)</span> bits each), the <em>side computation</em> tests a proposed pair <span class="math inline">\((\mathfrak{d},\theta)\)</span> for membership in <span class="math inline">\(\mathcal{D}_{\mathfrak{u},j_0}\)</span>. Reject malformed or overlong length-prefixed binary fields (limits <span class="math inline">\(M_*\)</span> and a prescribed <span class="math inline">\(V^{o(1)}\)</span> bits, respectively), then run the controller and check the descriptor and exponent sum. On success write <span class="math inline">\(s_{\mathfrak{u},\mathfrak{d},\theta}\)</span> for all bits off the rails. Output the auxiliary and padded setting intervals in bundle order, then just the designated first bit of each control interval, the rest being zero. This bit controls routing or marks whether an interval of the first <span class="math inline">\(\Lambda\)</span> single bits is among the first <span class="math inline">\(\ell/Q\)</span>.</p>
+<p>A <em>public setting</em> is a triple <span class="math inline">\(\mathfrak{s}:=(j_0,\varrho,\varrho_0)\)</span> as above, valid if both public checks pass and <span class="math inline">\(-30N_1\le j&#39;(\varrho)&lt;20N_1\)</span>. For a valid triple write <span class="math inline">\(A&#39;_{\mathfrak{s}}(x,y,s)\)</span> for the unweighted value of the local plan on rail strings <span class="math inline">\(x,y\in\{0,1\}^{N_1}\)</span> and bits <span class="math inline">\(s\)</span> off the rails. Its tasks are the <em>main tasks</em>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261226T050000--balancing-work-and-rails__workbook.html">Chapter 99</a>; <a href="20261226T060000--a-program-that-prints-its-own-plan__workbook.html">Chapter 100</a></div><!-- used-in:end -->
+</div>
+<div id="eg:three" class="example" data-tex-kind="example" data-tex-number="98.1.1">
+<p><strong>Example 98.1.1</strong>. Model one valid setting by <span class="math inline">\(j_0=0\)</span>, empty reports and <span class="math inline">\(j&#39;=-1\)</span>. On one rail with bits <span class="math inline">\(x,y\)</span>, let three passing pairs <span class="math inline">\(0,1,2\)</span> prescribe <span class="math inline">\(0,0,1\)</span> respectively at one further bit <span class="math inline">\(u\)</span>. Let the main task reject if <span class="math inline">\(x\ne y\)</span> and otherwise have one accepting path of sign <span class="math inline">\((-1)^{xu}\)</span>. At <span class="math inline">\(x=y=1\)</span> the weighted sum is <span class="math inline">\((1+1-1)/2=1/2\)</span>. We will follow the three choices through the trace.</p>
+</div>
+<p>We use the following conclusions of Theorem <a href="20261226T030000--sums-left-outside-the-second-compression__workbook.html#thm:outside" data-reference-type="ref" data-reference="b07-thm:outside">97.4.1</a> and Problems <a href="20261226T030000--sums-left-outside-the-second-compression__workbook.html#pr:advice" data-reference-type="ref" data-reference="b07-pr:advice">97.3.3</a> and <a href="20261226T030000--sums-left-outside-the-second-compression__workbook.html#pr:side" data-reference-type="ref" data-reference="b07-pr:side">97.3.4</a> <span class="citation" data-cites="Tensor">[<a href="#ref-Tensor">Tensor</a>, Lemma 10.1(2)–(3), p. 39, and §15.3, pp. 71–72, (15.2)]</span>.</p>
+<div id="lem:input" class="lemma" data-tex-kind="lemma" data-tex-number="98.1.1"><a class="stable-tag" href="tag/E4VE.html" title="Stable tag: cite as Tag E4VE">Tag E4VE</a>
+<p><strong>Lemma 98.1.1</strong> (Proved in Chapter <a href="20261226T030000--sums-left-outside-the-second-compression__workbook.html#chap" data-reference-type="ref" data-reference="b07-chap">97</a>). <em>Under square exclusion with the choices above, one delivery rule and one advice string <span class="math inline">\(Y\)</span> of at most <span class="math inline">\(D_*\)</span> bits serve every <span class="math inline">\(\mathfrak{u}\)</span>. The advice contains the base records, routing advice, control locations, auxiliary and setting bundle orders, descriptor circuit and compression data including the dictionary. Common algorithms are fixed or supplied in <span class="math inline">\(Y\)</span>. Allocations and advice alone determine delivery order, the same at both ends of a rail. Write <span id="eq:outer" class="math display">\[\begin{equation}
+\label{eq:outer}\tag{98.1.1}
+    F(\mathfrak{u})_{x,y}:=
+    \sum_{\mathfrak{s}\ \mathrm{valid}}2^{j&#39;(\varrho)}
+    \sum_{(\mathfrak{d},\theta)\in\mathcal{D}_{\mathfrak{u},j_0}}
+    A&#39;_{\mathfrak{s}}(x,y,s_{\mathfrak{u},\mathfrak{d},\theta}).
+\end{equation}\]</span> Then entrywise <span class="math display">\[F(\mathfrak{u})-\widehat{M}(\mathfrak{u})
+    \in 2^{20N_1}\mathbb{Z}+[-2^{-19N_1},2^{-19N_1}].\]</span></em></p>
+<ol>
+<li><p><em>(i) Reports, checks and main plans take <span class="math inline">\(s_0h^{O(1)}+V^{o(1)}\)</span> bits and steps. Reject malformed or overlong fields and time overruns. Within this bound list a task and offset per ordered pin interval and two port ranges per message. Inputs are consecutive by interval and port, with at most <span class="math inline">\(4S\)</span> pins and both halves of each rail interval at one task. On public acceptance, even if tasks reject, <span class="math inline">\(W_0&lt;\Lambda/128\)</span>, <span class="math inline">\(\sum_v L_v\le Sh^{O(1)}\)</span> and <span class="math inline">\(L_v\le R_Hh^{O(1)}\)</span>. For <span class="math inline">\(P_{\mathrm{ins}}\)</span> instruction pairs at <span class="math inline">\(v\)</span> <span id="eq:init" class="math display">\[\begin{equation}
+\label{eq:init}\tag{98.1.2}
+      2P_{\mathrm{ins}}+\#\text{header bits}+\#\text{input positions}
+      +\#\text{output requests}\le L_v .
+\end{equation}\]</span></em></p></li>
+<li><p><em>(ii) The side computation is deterministic and takes <span class="math inline">\(M_*h^{O(1)}\)</span> steps on <span class="math inline">\(O(h)\)</span>-bit words. Its output layout is independent of the pair, with <span class="math inline">\(B_*\)</span> auxiliary bits, <span class="math inline">\(V^{o(1)}\)</span> setting bits and at most <span class="math inline">\((N_0/Q)(1+\lg h)^{O(1)}\)</span> designated bits.</em></p></li>
+</ol>
+<p><em>All polynomial overheads are basic. The main tasks use <span class="math inline">\(O(\lg h)\)</span>-bit words and common code and dictionary of <span class="math inline">\(V^{o(1)}\)</span> bits.</em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#thm:plan">Theorem 98.1.2</a>, <a href="#pr:pieces">Problem 98.4.1</a>, <a href="#pr:issue">Problem 98.5.1</a>, <a href="#pr:traffic">Problem 98.5.2</a>, <a href="#pr:back-distribute">Problem 98.6.1</a></div><!-- used-in:end -->
+</div>
+<p>Problems <a href="#pr:public" data-reference-type="ref" data-reference="pr:public">98.1.1</a>–<a href="#pr:caps" data-reference-type="ref" data-reference="pr:caps">98.5.3</a> prove the plan statement needed for subtraction <span class="citation" data-cites="Tensor">[<a href="#ref-Tensor">Tensor</a>, §15.3, distribution and final list, p. 72, and §15.4, witness count, pp. 73–74]</span>.</p>
+<div id="thm:plan" class="theorem" data-tex-kind="theorem" data-tex-number="98.1.2"><a class="stable-tag" href="tag/E4VF.html" title="Stable tag: cite as Tag E4VF">Tag E4VF</a>
+<p><strong>Theorem 98.1.2</strong> (Distribution with paired inputs). <em>Under the hypotheses of Lemma <a href="#lem:input" data-reference-type="ref" data-reference="lem:input">98.1.1</a>, with the same delivery rule and <span class="math inline">\(Y\)</span>, for every <span class="math inline">\(\mathfrak{u}\)</span> there is one plan <span class="math inline">\(\Pi_{\mathfrak{s}}\)</span> per valid public setting such that for all <span class="math inline">\(x,y\in\{0,1\}^{N_1}\)</span> <span id="eq:inner" class="math display">\[\begin{equation}
+\label{eq:inner}\tag{98.1.3}
+    A_{\Pi_{\mathfrak{s}}}(x,y)=
+    \sum_{(\mathfrak{d},\theta)\in\mathcal{D}_{\mathfrak{u},j_0}}
+    A&#39;_{\mathfrak{s}}(x,y,s_{\mathfrak{u},\mathfrak{d},\theta}).
+\end{equation}\]</span> Thus <span class="math inline">\(F(\mathfrak{u})=\sum_{\mathfrak{s}\ \mathrm{valid}}
+  2^{j&#39;(\varrho)}A_{\Pi_{\mathfrak{s}}}\)</span> by <a href="#eq:outer" data-reference-type="eqref" data-reference="eq:outer">(98.1.1)</a>. The added tasks check a trace of the guesses and side computation. An accepting choice for these tasks alone assigns all incident messages (including those to main tasks) and one accepting path per added task, testing only the added tasks. These choices correspond bijectively to passing pairs, with sign <span class="math inline">\(+1\)</span>, and supply <span class="math inline">\(s_{\mathfrak{u},\mathfrak{d},\theta}\)</span> after local insertion of zeros.</em></p>
+<ol>
+<li><p><em>(i) Given the parameters, <span class="math inline">\(Y,\mathfrak{u}\)</span>, one deterministic procedure on <span class="math inline">\(O(h)\)</span>-bit words halts within <span class="math inline">\(D_*h^{O(1)}\)</span> steps and bits on every string of at most <span class="math inline">\(D_*\)</span> bits. It accepts exactly one code per valid setting and nothing else. On acceptance it writes <span class="math inline">\(j&#39;(\varrho)\)</span>, headers, caps, ports, lengths and ordered interval assignments. Each port and each half of a rail interval has a separate consecutive input buffer in the prescribed order, both halves at one task. The procedure copies each bit of <span class="math inline">\(\mathfrak{u}\)</span> once, in order, into its unique initialization test at a position given by lengths alone, without running the controller.</em></p></li>
+<li><p><em>(ii) On public acceptance, even if a task later rejects, <span class="math display">\[\sum_f\ell_f\le\Lambda/64,\qquad
+      \sum_v L_v\le Sh^{O(1)},\qquad \max_v L_v\le V^{.5}.\]</span> Every cap satisfies the lower bound in <a href="#eq:init" data-reference-type="eqref" data-reference="eq:init">(98.1.2)</a> and covers gathering and reordering inputs. Task words have <span class="math inline">\(O(h)\)</span> bits, common code and dictionary take <span class="math inline">\(V^{o(1)}\)</span> bits once for all settings and all polynomial overheads are basic.</em></p></li>
+</ol>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:caps">Problem 98.5.3</a>; <a href="20261226T010000--subtracting-two-computations__workbook.html">Chapter 95</a>; Chapter 99: <a href="20261226T050000--balancing-work-and-rails__workbook.html#lem:plan">Lemma 99.2.1</a>; Chapter 100: <a href="20261226T060000--a-program-that-prints-its-own-plan__workbook.html#thm:execution">Theorem 100.3.1</a></div><!-- used-in:end -->
+</div>
+<div id="pr:public" class="problem" data-tex-kind="problem" data-tex-number="98.1.1" data-progress-ids="[&quot;E4VG&quot;,&quot;20261226T040000--distributing-the-side-computation__workbook.tex#pr:public&quot;]"><a class="stable-tag" href="tag/E4VG.html" title="Stable tag: cite as Tag E4VG">Tag E4VG</a>
+<p><strong>Problem 98.1.1</strong>. Encode each valid setting uniquely in at most <span class="math inline">\(D_*\)</span> bits. Check <span class="math inline">\(j_0\)</span> and report lengths, rejecting truncated or trailing data. Test the common report, the window for <span class="math inline">\(j&#39;\)</span>, then the local report, stopping on failure. Within the length limit show that recovering <span class="math inline">\(j&#39;\)</span> and the main plan takes <span class="math inline">\(o(D_*)\)</span> steps on valid codes and rejection takes <span class="math inline">\(O(D_*)\)</span> steps. Why would a full-length selector alone exceed this allowance?</p>
+</div>
+<h1 id="sec:trace">§98.2. One trace per pair <a class="stable-tag" href="tag/E4VH.html" title="Stable tag: cite as Tag E4VH">Tag E4VH</a></h1>
+<p>For <a href="#eq:inner" data-reference-type="eqref" data-reference="eq:inner">(98.1.3)</a> we must still count two pairs separately when they supply the same bits. Can we recover the pair from the trace after its guesses have been overwritten?</p>
+<p>We use <span class="citation" data-cites="Tensor">[<a href="#ref-Tensor">Tensor</a>, §9.1, p. 36]</span> with the instructions and rows of Chapter <a href="20261225T020000--one-trace-per-accepting-path__workbook.html#chap" data-reference-type="ref" data-reference="b02-chap">92</a> (Definition <a href="20261225T020000--one-trace-per-accepting-path__workbook.html#def:trace" data-reference-type="ref" data-reference="b02-def:trace">92.2.1</a>(i)–(iii), Problems <a href="20261225T020000--one-trace-per-accepting-path__workbook.html#pr:local" data-reference-type="ref" data-reference="b02-pr:local">92.2.4</a>, <a href="20261225T020000--one-trace-per-accepting-path__workbook.html#pr:memory" data-reference-type="ref" data-reference="b02-pr:memory">92.4.1</a>–<a href="20261225T020000--one-trace-per-accepting-path__workbook.html#pr:path" data-reference-type="ref" data-reference="b02-pr:path">92.4.2</a>).</p>
+<div id="lem:trace" class="lemma" data-tex-kind="lemma" data-tex-number="98.2.1"><a class="stable-tag" href="tag/E4VJ.html" title="Stable tag: cite as Tag E4VJ">Tag E4VJ</a>
+<p><strong>Lemma 98.2.1</strong> (Trace checks). <em>For a machine of Chapter <a href="20261225T020000--one-trace-per-accepting-path__workbook.html#chap" data-reference-type="ref" data-reference="b02-chap">92</a> with <span class="math inline">\(w\ge12\)</span> and <span class="math inline">\(1\le L_{\mathrm{ram}}&lt;2^w\)</span>, use one row per program or data word, three per allotted step (two fetches and execution) and one per final output request. Here <span class="math inline">\(L_{\mathrm{ram}}\)</span> counts these words, steps and requests once each. Check row numbers <span class="math inline">\(t\)</span> from zero (quotient and remainder by three), prescribed loads, initial state, transitions, agreement of successive states, guesses, emissions and requested outputs. Require acceptance in time and repeat the accepted state without access on unused step rows. Record each access by <span class="math inline">\(a_{\mathrm{acc}}=1\)</span>, address <span class="math inline">\(a\)</span> and old and new words <span class="math inline">\(u_-,u_+\)</span>, equal on reads. Require zero in unused fields, including <span class="math inline">\(a_{\mathrm{acc}},a,u_-,u_+\)</span> on nonaccesses. Sort by <span class="math inline">\((1-a_{\mathrm{acc}},a,t)\)</span>. At each address require <span class="math inline">\(u_-=0\)</span> on first access and <span class="math inline">\(u_-\)</span> equal to the preceding <span class="math inline">\(u_+\)</span> thereafter. Passing traces correspond bijectively to accepting paths.</em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:neighbors">Problem 98.3.3</a>, <a href="#pr:back-distribute">Problem 98.6.1</a></div><!-- used-in:end -->
+</div>
+<p>One program guesses the pair and runs the side computation without emitting signs. Load <span class="math inline">\(Y,\mathfrak{u},j_0\)</span>, sizes and bounds in separate intervals, one bit per word, so lengths locate each program bit’s unique test <span class="citation" data-cites="Tensor">[<a href="#ref-Tensor">Tensor</a>, §15.4, p. 73]</span>. Allot a common step count by public sizes to locate the final reads. Store the output bits of Definition <a href="#def:setting" data-reference-type="ref" data-reference="def:setting">98.1.1</a> in consecutive cells. Request one final read per bit, with values from messages.</p>
+<div id="eg:run" class="example" data-tex-kind="example" data-tex-number="98.2.1">
+<p><strong>Example 98.2.1</strong>. In Example <a href="#eg:three" data-reference-type="ref" data-reference="eg:three">98.1.1</a> use <span class="math inline">\(w=12\)</span>, eight steps allowed and a single data word, zero at address <span class="math inline">\(24\)</span>. The following program supplies the bit in that cell. <span class="math display">\[\begin{array}{c|l}
+      i_{\mathrm{ins}}&amp;\text{operation}\\ \hline
+      0,1&amp;\text{guess }\mathsf{R}_0,\quad\mathsf{R}_1\gets2\\
+      2,3&amp;\mathsf{R}_2\gets\mathbf{1}_{\mathsf{R}_1&lt;\mathsf{R}_0},
+           \quad\text{jump to }5\text{ if }\mathsf{R}_2=0\\
+      4&amp;\text{reject}\\
+      5,6&amp;\mathsf{R}_2\gets\mathbf{1}_{\mathsf{R}_0=\mathsf{R}_1},
+           \quad\mathsf{R}_3\gets24\\
+      7,8&amp;\text{write }\mathsf{R}_2\text{ at }\mathsf{R}_3,\quad\text{accept}
+    \end{array}\]</span> Guesses <span class="math inline">\(0,1,2\)</span> encode the three pairs in order, skip rejection and give <span class="math inline">\(0,0,1\)</span>, respectively. The <span class="math inline">\(18+1+3\cdot8+1=44\)</span> rows end in the read at time <span class="math inline">\(43\)</span>.</p>
+</div>
+<div id="pr:cell" class="problem" data-tex-kind="problem" data-tex-number="98.2.1" data-progress-ids="[&quot;E4VK&quot;,&quot;20261226T040000--distributing-the-side-computation__workbook.tex#pr:cell&quot;]"><a class="stable-tag" href="tag/E4VK.html" title="Stable tag: cite as Tag E4VK">Tag E4VK</a>
+<p><strong>Problem 98.2.1</strong>. For guess <span class="math inline">\(2\)</span> in Example <a href="#eg:run" data-reference-type="ref" data-reference="eg:run">98.2.1</a>, check that the accesses at <span class="math inline">\(24\)</span> have triples <span class="math inline">\((t,u_-,u_+)\)</span> given by <span class="math inline">\((18,0,0),(39,0,1),(43,1,1)\)</span> at sorted positions <span class="math inline">\(34,35,36\)</span> from zero. Which consecutive records exclude a final read of zero?</p>
+</div>
+<div id="pr:rows" class="problem" data-tex-kind="problem" data-tex-number="98.2.2" data-progress-ids="[&quot;E4VL&quot;,&quot;20261226T040000--distributing-the-side-computation__workbook.tex#pr:rows&quot;]"><a class="stable-tag" href="tag/E4VL.html" title="Stable tag: cite as Tag E4VL">Tag E4VL</a>
+<p><strong>Problem 98.2.2</strong>. Prescribe the guess word count and require lengths and zero padding. Prove that passing traces with their output bits correspond bijectively to <span class="math inline">\(\mathcal{D}_{\mathfrak{u},j_0}\)</span> with sign <span class="math inline">\(+1\)</span>. Show that <span class="math inline">\(M_*h^{O(1)}\)</span> rows including initialization and <span class="math inline">\(O(h)\)</span>-bit words suffice.</p>
+</div>
+<h1 id="sec:tiles">§98.3. Checking pieces of the trace <a class="stable-tag" href="tag/E4VM.html" title="Stable tag: cite as Tag E4VM">Tag E4VM</a></h1>
+<p>To budget memory checks before knowing the addresses, divide the trace into groups of consecutive rows. Which groups exchange lists in each sorting layer and which neighbors check boundaries?</p>
+<p>For the sorting network of <span class="citation" data-cites="Tensor">[<a href="#ref-Tensor">Tensor</a>, §9.1, p. 36]</span> recall the exact layer count of Theorem <a href="20261225T020000--one-trace-per-accepting-path__workbook.html#thm:bitonic" data-reference-type="ref" data-reference="b02-thm:bitonic">92.3.1</a> and Problem <a href="20261225T020000--one-trace-per-accepting-path__workbook.html#pr:layers" data-reference-type="ref" data-reference="b02-pr:layers">92.3.3</a>.</p>
+<div id="lem:sort" class="lemma" data-tex-kind="lemma" data-tex-number="98.3.1"><a class="stable-tag" href="tag/E4VN.html" title="Stable tag: cite as Tag E4VN">Tag E4VN</a>
+<p><strong>Lemma 98.3.1</strong> (Bitonic sort). <em>For integers <span class="math inline">\(\ell_{\mathrm{sort}}\ge0\)</span>, bitonic sort orders <span class="math inline">\(2^{\ell_{\mathrm{sort}}}\)</span> totally ordered keys in <span class="math inline">\(\ell_{\mathrm{sort}}(\ell_{\mathrm{sort}}+1)/2\)</span> layers, each pairing positions by flipping one prescribed digit. Leave singletons alone. Sort the first half in increasing order and the second in decreasing order. Compare across halves and recursively merge each half in the desired direction. Swap only strict inversions.</em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:back-distribute">Problem 98.6.1</a></div><!-- used-in:end -->
+</div>
+<div id="def:tile" class="definition" data-tex-kind="definition" data-tex-number="98.3.1"><a class="stable-tag" href="tag/E4VP.html" title="Stable tag: cite as Tag E4VP">Tag E4VP</a>
+<p><strong>Definition 98.3.1</strong>. Take <span class="math inline">\(T_{\mathrm{row}}\in\{1,2,4,8,\ldots\}\)</span>. Pad only the sorting list with zero nonaccess records to the least power of two covering both the row count and <span class="math inline">\(T_{\mathrm{row}}\)</span>. A <em>tile</em> is a group of <span class="math inline">\(T_{\mathrm{row}}\)</span> consecutive positions starting at a multiple of <span class="math inline">\(T_{\mathrm{row}}\)</span>, the same at every layer.</p>
+</div>
+<div id="eg:tiles" class="example" data-tex-kind="example" data-tex-number="98.3.1">
+<p><strong>Example 98.3.1</strong>. In Example <a href="#eg:run" data-reference-type="ref" data-reference="eg:run">98.2.1</a> take <span class="math inline">\(T_{\mathrm{row}}=4\)</span>. Padding to <span class="math inline">\(64\)</span> gives <span class="math inline">\(16\)</span> tiles and <span class="math inline">\(21\)</span> layers. Numbering from zero at the low end, flipping digit <span class="math inline">\(2\)</span> pairs <span class="math inline">\(8,\ldots,11\)</span> with <span class="math inline">\(12,\ldots,15\)</span> in order, and digit <span class="math inline">\(1\)</span> pairs <span class="math inline">\(8,9\)</span> with <span class="math inline">\(10,11\)</span>.</p>
+</div>
+<p>Now take <span class="math inline">\(T_{\mathrm{row}}:=2^{\lfloor .4h\rfloor}\)</span>. Each tile task guesses its actual rows canonically in <span class="math inline">\(O(h)\)</span>-bit words, requiring zero in unused bits. It checks its rows and messages deterministically and emits no signs.</p>
+<div id="pr:partners" class="problem" data-tex-kind="problem" data-tex-number="98.3.1" data-progress-ids="[&quot;E4VQ&quot;,&quot;20261226T040000--distributing-the-side-computation__workbook.tex#pr:partners&quot;]"><a class="stable-tag" href="tag/E4VQ.html" title="Stable tag: cite as Tag E4VQ">Tag E4VQ</a>
+<p><strong>Problem 98.3.1</strong>. Construct the list of exchanges for each tile. Show that the digit flipped in each layer determines either comparisons within tiles or a unique partner tile at equal offsets. Bound the tile count by <span class="math inline">\(V^{.7}\)</span> and show how to list a tile’s partners in basic time from its number and the lengths.</p>
+</div>
+<p>To <em>send</em> a string, one task checks its port string for equality with it and the other uses that message as input (Definition <a href="20261225T040000--tasks-messages-and-plans__workbook.html#def:message" data-reference-type="ref" data-reference="b04-def:message">94.2.1</a>).</p>
+<div id="eg:exchange" class="example" data-tex-kind="example" data-tex-number="98.3.2">
+<p><strong>Example 98.3.2</strong>. At positions <span class="math inline">\(8,\ldots,15\)</span> of Example <a href="#eg:tiles" data-reference-type="ref" data-reference="eg:tiles">98.3.1</a> use independent sample keys <span class="math inline">\(2,5,7,8\)</span> and <span class="math inline">\(6,4,3,1\)</span>. Each task sends its four records. The first keeps the minima <span class="math inline">\(2,4,3,1\)</span>, the other the maxima <span class="math inline">\(6,5,7,8\)</span>.</p>
+</div>
+<div id="pr:exchange" class="problem" data-tex-kind="problem" data-tex-number="98.3.2" data-progress-ids="[&quot;E4VR&quot;,&quot;20261226T040000--distributing-the-side-computation__workbook.tex#pr:exchange&quot;]"><a class="stable-tag" href="tag/E4VR.html" title="Stable tag: cite as Tag E4VR">Tag E4VR</a>
+<p><strong>Problem 98.3.2</strong>. Construct the messages that implement the sort. In a layer pairing tiles, have each task send its records before the comparisons, in order, and compute its own results from both lists. For any prescribed initial records prove that the sorting and sender equalities alone force exactly one assignment to these messages and give the prescribed sort. Bound incident bits and work per tile by <span class="math inline">\(T_{\mathrm{row}}h^{O(1)}\)</span>.</p>
+</div>
+<div id="pr:neighbors" class="problem" data-tex-kind="problem" data-tex-number="98.3.3" data-progress-ids="[&quot;E4VS&quot;,&quot;20261226T040000--distributing-the-side-computation__workbook.tex#pr:neighbors&quot;]"><a class="stable-tag" href="tag/E4VS.html" title="Stable tag: cite as Tag E4VS">Tag E4VS</a>
+<p><strong>Problem 98.3.3</strong>. Supply the missing boundary data in sorted order and in time order. At each cut send the last sorted record to the next tile. At cuts between actual time rows also send the last processor state. Show that the sender’s equality tests force every such message and that the later tile can perform the boundary tests of Lemma <a href="#lem:trace" data-reference-type="ref" data-reference="lem:trace">98.2.1</a>. In Example <a href="#eg:tiles" data-reference-type="ref" data-reference="eg:tiles">98.3.1</a> verify the cuts after <span class="math inline">\(39\)</span> in time order (after the write) and <span class="math inline">\(35\)</span> in sorted order (before the final read).</p>
+</div>
+<h1 id="sec:connect">§98.4. Connecting the two computations <a class="stable-tag" href="tag/E4VT.html" title="Stable tag: cite as Tag E4VT">Tag E4VT</a></h1>
+<p>To supply the main tasks in order, how many messages suffice when a tile cuts a pin interval? In <span class="citation" data-cites="Euclidean">[<a href="#ref-Euclidean">Euclidean</a>, §16.2, Lemma 16.1, p. 80]</span> paired inputs share a trace row. Here rail ends already share a task by Lemma <a href="#lem:input" data-reference-type="ref" data-reference="lem:input">98.1.1</a>, so only pins off the rails need messages.</p>
+<div id="eg:cuts" class="example" data-tex-kind="example" data-tex-number="98.4.1">
+<p><strong>Example 98.4.1</strong>. For two four-bit intervals read in rows <span class="math inline">\(6\)</span> through <span class="math inline">\(13\)</span>, tiles of length four cut before <span class="math inline">\(8,12\)</span> and the intervals before <span class="math inline">\(10\)</span>. Send two strings of length two per interval.</p>
+</div>
+<div id="pr:pieces" class="problem" data-tex-kind="problem" data-tex-number="98.4.1" data-progress-ids="[&quot;E4VU&quot;,&quot;20261226T040000--distributing-the-side-computation__workbook.tex#pr:pieces&quot;]"><a class="stable-tag" href="tag/E4VU.html" title="Stable tag: cite as Tag E4VU">Tag E4VU</a>
+<p><strong>Problem 98.4.1</strong>. Connect each final read to its main task. Cut the full auxiliary and setting intervals at tile boundaries. Prove that <span class="math inline">\(\#\text{pieces}\le4S/Q+\#\text{tiles}\)</span> and one message per piece suffices. Give each port consecutive cells. From the read positions and the interval assignments of Lemma <a href="#lem:input" data-reference-type="ref" data-reference="lem:input">98.1.1</a>, specify both tasks, both starting cells and the length. At the receiver add the piece’s offset to the interval start. Send only designated control bits, filling zeros locally. Show that no rail interval splits.</p>
+</div>
+<div id="pr:join" class="problem" data-tex-kind="problem" data-tex-number="98.4.2" data-progress-ids="[&quot;E4VV&quot;,&quot;20261226T040000--distributing-the-side-computation__workbook.tex#pr:join&quot;]"><a class="stable-tag" href="tag/E4VV.html" title="Stable tag: cite as Tag E4VV">Tag E4VV</a>
+<p><strong>Problem 98.4.2</strong>. Show that testing the output messages against the final reads forces a unique extension of each passing trace to these messages. Recover <span class="math inline">\(s_{\mathfrak{u},\mathfrak{d},\theta}\)</span> at the receivers. Prove <a href="#eq:inner" data-reference-type="eqref" data-reference="eq:inner">(98.1.3)</a> by a sign-preserving bijection from accepting choices of the whole plan to the disjoint union over passing pairs of main accepting choices at their prescribed bits. Include the case of no passing pairs. Check the unweighted matrix <span class="math inline">\(\operatorname{diag}(3,1)\)</span> in Example <a href="#eg:run" data-reference-type="ref" data-reference="eg:run">98.2.1</a>.</p>
+</div>
+<h1 id="sec:bounds">§98.5. Bounds before execution <a class="stable-tag" href="tag/E4VW.html" title="Stable tag: cite as Tag E4VW">Tag E4VW</a></h1>
+<p>Assigning tasks to factors requires caps and incident lengths even if all choices fail. Can we list the connections before seeing the trace?</p>
+<div id="pr:issue" class="problem" data-tex-kind="problem" data-tex-number="98.5.1" data-progress-ids="[&quot;E4VX&quot;,&quot;20261226T040000--distributing-the-side-computation__workbook.tex#pr:issue&quot;]"><a class="stable-tag" href="tag/E4VX.html" title="Stable tag: cite as Tag E4VX">Tag E4VX</a>
+<p><strong>Problem 98.5.1</strong>. Use one <span class="math inline">\(O(h)\)</span>-bit record per tile, layer at a tile, boundary check, output piece or designated bit. Charge each initial constant to its checking tile. Verify that copying the <span class="math inline">\(h^2\)</span> bits of <span class="math inline">\(\mathfrak{u}\)</span> once in order to their tests requires no controller run. Bound checking and issuing the plan by <span class="math inline">\(D_*h^{O(1)}\)</span> bits and steps, including finding destinations from Lemma <a href="#lem:input" data-reference-type="ref" data-reference="lem:input">98.1.1</a>.</p>
+</div>
+<div id="pr:traffic" class="problem" data-tex-kind="problem" data-tex-number="98.5.2" data-progress-ids="[&quot;E4VY&quot;,&quot;20261226T040000--distributing-the-side-computation__workbook.tex#pr:traffic&quot;]"><a class="stable-tag" href="tag/E4VY.html" title="Stable tag: cite as Tag E4VY">Tag E4VY</a>
+<p><strong>Problem 98.5.2</strong>. Bound all new messages, including those carrying outputs, by <span class="math inline">\(M_*h^{O(1)}=o(\Lambda)\)</span> bits. Add the main messages from Lemma <a href="#lem:input" data-reference-type="ref" data-reference="lem:input">98.1.1</a> to deduce the bound <span class="math inline">\(\Lambda/64\)</span> counting each message once.</p>
+</div>
+<p>By <a href="#eq:init" data-reference-type="eqref" data-reference="eq:init">(98.1.2)</a> each main cap charges every input and header bit even on rejection. A query costs <span class="math inline">\(k+2\)</span> steps besides preparing its <span class="math inline">\(k\le\lfloor h^{4/5}\rfloor\)</span> key bits (Definitions <a href="20261225T040000--tasks-messages-and-plans__workbook.html#def:task" data-reference-type="ref" data-reference="b04-def:task">94.1.1</a> and <a href="20261225T040000--tasks-messages-and-plans__workbook.html#def:dictionary" data-reference-type="ref" data-reference="b04-def:dictionary">94.1.2</a>).</p>
+<div id="pr:caps" class="problem" data-tex-kind="problem" data-tex-number="98.5.3" data-progress-ids="[&quot;E4VZ&quot;,&quot;20261226T040000--distributing-the-side-computation__workbook.tex#pr:caps&quot;]"><a class="stable-tag" href="tag/E4VZ.html" title="Stable tag: cite as Tag E4VZ">Tag E4VZ</a>
+<p><strong>Problem 98.5.3</strong>. Charge basic work per old input bit to gather, reorder and insert zeros. Keeping the old execution limits, prove that caps <span class="math inline">\(R_Hh^{O(1)}\)</span> per main task and <span class="math inline">\(T_{\mathrm{row}}h^{O(1)}\)</span> per tile suffice for all checks and dictionary queries. Verify the cap bounds of Theorem <a href="#thm:plan" data-reference-type="ref" data-reference="thm:plan">98.1.2</a> on public acceptance alone.</p>
+</div>
+<div class="leanremark">
+<p><em>In the Lean formalization 1</em>. In <span class="citation" data-cites="OL">[<a href="#ref-OL">OL</a>]</span>, <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/Transcendence/Tensor/Diagonal/HostNetwork.lean#L123"><code>xorBit_slot</code></a> shows that flipping a position digit changes either the offset within a block or the processor owning the block. For a network whose updates use such partners, <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/Transcendence/Tensor/Diagonal/HostNetwork.lean#L190"><code>Net.check_iff</code></a> says that for a given input the checks of the initial block and each layer update at every processor hold exactly for the network’s trace.</p>
+</div>
+<h1 id="sec:back">§98.6. Looking back <a class="stable-tag" href="tag/E4W2.html" title="Stable tag: cite as Tag E4W2">Tag E4W2</a></h1>
+<p>Recall public settings (Definition <a href="#def:setting" data-reference-type="ref" data-reference="def:setting">98.1.1</a>), tiles (Definition <a href="#def:tile" data-reference-type="ref" data-reference="def:tile">98.3.1</a>) and the plan (Theorem <a href="#thm:plan" data-reference-type="ref" data-reference="thm:plan">98.1.2</a>). Attempt these problems without consulting the chapter.</p>
+<div id="pr:back-distribute" class="problem" data-tex-kind="problem" data-tex-number="98.6.1" data-progress-ids="[&quot;E4W3&quot;,&quot;20261226T040000--distributing-the-side-computation__workbook.tex#pr:back-distribute&quot;]" data-progress-review=""><a class="stable-tag" href="tag/E4W3.html" title="Stable tag: cite as Tag E4W3">Tag E4W3</a>
+<p><strong>Problem 98.6.1</strong>. <em>Reconstruct.</em> Starting from the main plan (Lemma <a href="#lem:input" data-reference-type="ref" data-reference="lem:input">98.1.1</a>) and trace checks (Lemma <a href="#lem:trace" data-reference-type="ref" data-reference="lem:trace">98.2.1</a>), reconstruct the proof of <a href="#eq:inner" data-reference-type="eqref" data-reference="eq:inner">(98.1.3)</a> for one valid setting. Use the sorting layers of Lemma <a href="#lem:sort" data-reference-type="ref" data-reference="lem:sort">98.3.1</a> to bring accesses to each address together. Which pair and main-task choices remain free?</p>
+</div>
+<div id="pr:back-sender" class="problem" data-tex-kind="problem" data-tex-number="98.6.2" data-progress-ids="[&quot;E4W4&quot;,&quot;20261226T040000--distributing-the-side-computation__workbook.tex#pr:back-sender&quot;]" data-progress-review=""><a class="stable-tag" href="tag/E4W4.html" title="Stable tag: cite as Tag E4W4">Tag E4W4</a>
+<p><strong>Problem 98.6.2</strong>. <em>Vary it.</em> In Example <a href="#eg:run" data-reference-type="ref" data-reference="eg:run">98.2.1</a> keep all memory checks but omit the comparison of the output message with the last read. Show that the weighted matrix becomes <span class="math inline">\(\operatorname{diag}(3,0)\)</span>. Which step of the bijection fails?</p>
+</div>
+<h1 class="unnumbered" id="hints" data-workbook-navigation>Hints</h1>
+<h2 class="unnumbered" id="secplan">§<a href="#sec:plan" data-reference-type="ref" data-reference="sec:plan">98.1</a></h2>
+<dl>
+<dt><a href="#pr:public" data-reference-type="ref" data-reference="pr:public">98.1.1</a></dt>
+<dd>
+<p>Prescribed field lengths and <span class="math inline">\(\lg V=h\)</span>.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="sectrace">§<a href="#sec:trace" data-reference-type="ref" data-reference="sec:trace">98.2</a></h2>
+<dl>
+<dt><a href="#pr:cell" data-reference-type="ref" data-reference="pr:cell">98.2.1</a></dt>
+<dd>
+<p>Count initialization and fetches separately.</p>
+</dd>
+<dt><a href="#pr:rows" data-reference-type="ref" data-reference="pr:rows">98.2.2</a></dt>
+<dd>
+<p>The controller cap and unique padding.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="sectiles">§<a href="#sec:tiles" data-reference-type="ref" data-reference="sec:tiles">98.3</a></h2>
+<dl>
+<dt><a href="#pr:partners" data-reference-type="ref" data-reference="pr:partners">98.3.1</a></dt>
+<dd>
+<p>Quotient and remainder by a power of two.</p>
+</dd>
+<dt><a href="#pr:exchange" data-reference-type="ref" data-reference="pr:exchange">98.3.2</a></dt>
+<dd>
+<p>Induction on the layers.</p>
+</dd>
+<dt><a href="#pr:neighbors" data-reference-type="ref" data-reference="pr:neighbors">98.3.3</a></dt>
+<dd>
+<p>Last and first positions on the two sides.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secconnect">§<a href="#sec:connect" data-reference-type="ref" data-reference="sec:connect">98.4</a></h2>
+<dl>
+<dt><a href="#pr:pieces" data-reference-type="ref" data-reference="pr:pieces">98.4.1</a></dt>
+<dd>
+<p>The union of two sets of cuts.</p>
+</dd>
+<dt><a href="#pr:join" data-reference-type="ref" data-reference="pr:join">98.4.2</a></dt>
+<dd>
+<p>Project onto the guessed pair and the main choices.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secbounds">§<a href="#sec:bounds" data-reference-type="ref" data-reference="sec:bounds">98.5</a></h2>
+<dl>
+<dt><a href="#pr:issue" data-reference-type="ref" data-reference="pr:issue">98.5.1</a></dt>
+<dd>
+<p>Index by interval number and scan in output order.</p>
+</dd>
+<dt><a href="#pr:traffic" data-reference-type="ref" data-reference="pr:traffic">98.5.2</a></dt>
+<dd>
+<p>Sum by tiles and compare <span class="math inline">\(\gamma_H\)</span> with <span class="math inline">\(20c_*\)</span>.</p>
+</dd>
+<dt><a href="#pr:caps" data-reference-type="ref" data-reference="pr:caps">98.5.3</a></dt>
+<dd>
+<p>Count input positions at each task and over all tasks.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secback">§<a href="#sec:back" data-reference-type="ref" data-reference="sec:back">98.6</a></h2>
+<dl>
+<dt><a href="#pr:back-distribute" data-reference-type="ref" data-reference="pr:back-distribute">98.6.1</a></dt>
+<dd>
+<p>Encode the guesses canonically, replay the computation, follow the forced exchanges and match the reads to the main inputs.</p>
+</dd>
+<dt><a href="#pr:back-sender" data-reference-type="ref" data-reference="pr:back-sender">98.6.2</a></dt>
+<dd>
+<p>Hold the trace unchanged, vary the message and sum the two signs.</p>
+</dd>
+</dl>
+<h1 class="unnumbered" id="references" data-workbook-navigation>References</h1>
+<div class="thebibliography">
+<div class="bib-entry" id="ref-Euclidean">
+<p><span class="bib-label">[Euclidean]</span> OpenAI, <em>Euclidean geometry in the asymptotic spectrum of tensors</em>, preprint, 24 November 2026, <a href="https://github.com/openai/math" class="uri">https://github.com/openai/math</a>, commit <code>0a7d702</code>.</p>
+</div>
+<div class="bib-entry" id="ref-OL">
+<p><span class="bib-label">[OL]</span> OpenAI, Lean formalization accompanying [ERH], <a href="https://github.com/openai/math/tree/0a7d702/lean" class="uri">https://github.com/openai/math/tree/0a7d702/lean</a>.</p>
+</div>
+<div class="bib-entry" id="ref-Tensor">
+<p><span class="bib-label">[Tensor]</span> OpenAI, <em>Arithmetic tensor geometry</em>, preprint, 11 December 2026, <a href="https://github.com/openai/math" class="uri">https://github.com/openai/math</a>, commit <code>0a7d702</code>.</p>
+</div>
+</div>
+<script>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+document.querySelectorAll(".proof > p:first-child > .toggle-proof").forEach(function(caption) {
+  function flip(e) {
+    if (e.target.closest("a")) return;  // a link in the caption is only a link
+    if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault();
+    const folded = caption.closest(".proof").classList.toggle("folded");
+    caption.setAttribute("aria-expanded", String(!folded));
+  }
+  caption.addEventListener("click", flip);
+  caption.addEventListener("keydown", flip);
+});
+</script>
+<script>
+const toggleAll = document.querySelector("#toggle-all-proofs");
+if (toggleAll) toggleAll.addEventListener("click", function(e) {
+  e.preventDefault();
+  const captions = document.querySelectorAll(".proof > p:first-child > .toggle-proof");
+  const fold = [...captions].some(function(c) { return !c.closest(".proof").classList.contains("folded"); });
+  captions.forEach(function(c) {
+    c.closest(".proof").classList.toggle("folded", fold);
+    c.setAttribute("aria-expanded", String(!fold));
+  });
+});
+</script>
+
+</body>
+</html>

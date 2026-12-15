@@ -1,0 +1,488 @@
+\newcommand{\leansrc}[3]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1\#L#2}{#3}}
+\newcommand{\leanfile}[2]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}}
+\newcommand{\npos}{n_{\mathrm{pos}}}
+\newcommand{\hi}{H_{\mathrm{hi}}}
+\newcommand{\xr}{x_{\mathrm{av}}}
+\title{Setting aside the exceptional bases}
+
+\paragraph{Prerequisites.}
+Contractions and lanes (Definitions~\ref{b01-def:network}
+and~\ref{b03-def:lanes}), networks with slots (Definition~\ref{b30-def:network})
+and the choice of coordinates (Theorem~\ref{b39-thm:coordinates}).
+
+Theorem~\ref{thm:repack} bounds the loads after regrouping and the
+total length of the strings set aside.  To halve a bound \(X\)
+on total load in Theorem~\ref{b41-thm:rounds}, we first
+group tables so that the mean load at each new base is at most a
+constant times \(X\) divided by the new number of positions.
+The subsequent reductions of energy also need a bound on the sum
+of squared excesses above a load threshold.  A bound on this sum
+alone allows all the excess to occur at one base.  We postpone
+the sums over strings incident to bases that fail the slice test of
+Definition~\ref{b39-def:tests}.
+
+\section{Which sums to postpone}\label{sec:target}
+
+To control the mean load at a new base, we average the sums of
+old loads in its groups.  Which slice means add up to this average?
+
+Take a network with \(d_0\ge4\) slots each way
+(Definition~\ref{b30-def:network}).  Partition it into blocks
+of whole components as in Definition~\ref{b03-def:block}, allowing
+all \(2d_0\) places.
+Write \(\mathcal{V}\) for the base set, \(R\) for the number of lanes
+and \(\npos:=R\lvert\mathcal{V}\rvert\) for the position count.
+Each base arc \(e:v\to v'\) gives one arc \(\alpha\) from
+\(v_{\iota}\) to \(v'_{\iota\oplus c_e}\) in each lane \(\iota\).
+
+\begin{definition}\label{def:field}
+  A \emph{field} is a shared binary string of width \(w_{\alpha}\)
+  bits on an arc \(\alpha\).  It is \emph{active} while summed on
+  that arc.
+\end{definition}
+
+The cut in Problem~\ref{b30-pr:cut} sets aside a three-bit field.
+Prescribed arguments stay with their tables.
+Only active widths enter the loads \(\ell\) at scale \(m_0\) and
+energy \(Y^2\) (Definitions~\ref{b30-def:load} and~\ref{b30-def:energy}).
+Assume the load bounds \eqref{b39-eq:loads} at \(X>0\) with
+\(D_1\ge1\), so the total is at most \(X\) and
+\(M_1,M_2\le D_1\xr\) with \(\xr=X/\npos\).
+
+Use the high and low indices \((\gamma,\lambda)\) of
+Definition~\ref{b39-def:coset}, with \(\hi\) high indices.
+Take a power of two \(\max(2,D_1^2)\le R_0\le\hi\).
+For a permutation \(T\) from new lanes to old, recall
+Definition~\ref{b39-def:tests}.
+In new coordinates \((\tau,\pi,\iota_*)\) the group varies \(\tau\)
+and the slice varies \(\iota_*\).  Write \(\mathcal{V}_{\mathrm{exc}}\)
+for the bases with some slice mean exceeding the base mean
+\(\mu_v\) by more than \(\xr\), and \(S_{\mathcal{G}}\) for the load
+sum of group \(\mathcal{G}\) before cutting.
+
+\begin{definition}\label{def:merge}
+  The \emph{group base} for the group at \(v\) with indices
+  \(\pi,\iota_*\) is \((v,\pi)\).  Its \emph{group table} in lane
+  \(\iota_*\) is the product of the old tables after the cuts in
+  increasing order of \(\tau\), retaining every argument place.
+\end{definition}
+
+\needspace{11\baselineskip}
+\begin{example}\label{eg:cycle}
+  Take three bases \(v,v',v''\) with four parallel copies of the
+  directed cycle in this order.  Use two high bits and one low bit,
+  \(m_0=1,\ R_0=4,\ D_1=2,\ X=96\).  Thus \(\xr=4\).
+  Give the first cycle widths \(2,2,0\) in every lane and the
+  others width zero.  The loads are \(3,5,3\) in every lane.
+  No base is exceptional for any \(T\).
+
+  Take \(T\) to be the identity.  Change the width on \(v'\to v''\)
+  in the first cycle to \(8\) on slice \(11\) and to zero
+  elsewhere, with zero displacement on this arc.  The means are
+  unchanged.  On this slice the loads are \(3,11,9\), so both
+  \(v'\) and \(v''\) are exceptional.  We still have
+  \(M_2^2=67/3<8^2\).  For \(t_{v'}=2\), the group with second
+  high bit \(1\) and low bit \(0\) has sum \(3+11=14\)
+  and goes to base \((v',1)\) in lane \(0\).
+\end{example}
+
+We use Theorem~\ref{b39-thm:coordinates}
+\cite[\S10.4, pp.~44--45, (10.5) through
+the choice following (10.6)]{Tensor}.
+\begin{lemma}\label{lem:choice}
+  Under the assumptions above, the sizes \eqref{b39-eq:size} and
+  some common affine \(T\) on the list of Theorem~\ref{b39-thm:coordinates}
+  satisfy both tests \eqref{b39-eq:tests} and the size and group
+  count bounds of that theorem.
+\end{lemma}
+
+\needspace{12\baselineskip}
+Recall that cutting an arc leaves its string as one common argument
+at both ends (Definition~\ref{b30-def:cut}).  To specify the length
+to send before reading the widths in individual lanes, we use
+a given upper bound on the widths for every newly cut arc.
+
+\begin{definition}\label{def:pad}
+  A \emph{padded cut} of integer length \(P_{\mathrm{cut}}\ge w_{\alpha}\)
+  replaces the active string on \(\alpha\) by the empty string.
+  At both ends supply the same new argument in
+  \(\{0,1\}^{P_{\mathrm{cut}}}\).  Each table returns zero unless
+  the last \(P_{\mathrm{cut}}-w_{\alpha}\) bits vanish, and otherwise
+  uses the first \(w_{\alpha}\) bits in the old argument place.
+\end{definition}
+
+\begin{example}\label{eg:pad}
+  Cut a two-bit string at length four.  Suppose the two tables
+  in order \(00,01,10,11\) have values \(1,0,-1,1\) and \(1,1,1,0\).
+  Only \(0000,1000\) contribute, with values \(1,-1\).
+  The cut costs four bits.
+\end{example}
+
+For real \(t\) write \(t_+:=\max(t,0)\).
+The construction and estimates come from
+\cite[\S10.4, pp.~45--46, (10.7)]{Tensor}.  We also bound the
+total padded length.
+
+\begin{theorem}[Regrouping]\label{thm:repack}
+  Under the hypotheses of Lemma~\ref{lem:choice}, use any choices
+  as in its conclusion.  Given an integer upper bound
+  \(P_{\mathrm{cut}}\) on all widths, make a padded cut of this
+  length once on each arc with at least one exceptional end,
+  including arcs of width zero, and on no others.
+  The total padded length is at most
+  \[
+    8d_0 \npos P_{\mathrm{cut}}D_1^2R_0^2/\hi.
+  \]
+  There is a loopless network of the same degree in each block
+  with \(\lg R_0\) fewer high bits and the same low bits.
+  The map sending old tables to their group positions takes
+  each old low coset bijectively onto a new low coset by
+  \(\lambda\mapsto\lambda\oplus c\) for one low string \(c\)
+  per coset.
+  Summing over one common padded word per newly cut arc recovers
+  the original contraction for each setting of the open and
+  earlier cut arguments.
+  Each group gives one product of at most \(R_0\) tables and
+  a number of auxiliary tables bounded in terms of \(d_0\) alone.
+
+  Use bars for the new quantities over all blocks together,
+  with the same \(m_0\) and excluding cut arguments.
+  There is a constant \(C_0\ge1\) depending only on \(d_0\) such that
+  \begin{equation}\label{eq:repack}
+    \begin{aligned}
+      \npos/R_0\le\bar{n}_{\mathrm{pos}}
+      &\le C_0 \npos/R_0,&
+                           \bar{Y}&\le C_0X,\\
+      \bar{M}_1,\bar{M}_2&\le C_0 X/\bar{n}_{\mathrm{pos}},&
+                                                             \bar{\ell}_{\max}&\le2R_0\ell_{\max},\\
+      \sum_{v,\iota}(\bar{\ell}(v_{\iota})-C_0R_0\xr)_+^2
+      &\le C_0 \npos D_1^2\xr^2 .
+    \end{aligned}
+  \end{equation}
+\end{theorem}
+
+Throughout the proof take the hypotheses and choices of
+Theorem~\ref{thm:repack} except where an example specifies its own data.
+
+\section{The two ends of an arc}\label{sec:ends}
+
+We preserve the contraction by giving each old assignment a unique
+extension passing the added tests.  How can we pair the bits at
+the two ends without listing all the lanes?
+
+\begin{problem}\label{pr:cut}
+  Show that \(\ell_{\max}-m_0\) bounds every width.
+  Prove the length bound in Theorem~\ref{thm:repack} and show
+  that each old assignment has exactly one extension passing
+  the padding tests.  In the width-eight case of
+  Example~\ref{eg:cycle} with \(T\) the identity verify that
+  \(P_{\mathrm{cut}}=10\) gives total padded length \(960\).
+\end{problem}
+% End problem: E5Q2
+
+\needspace{7\baselineskip}
+Write \(T_0\) for the linear part of \(T\) in Lemma~\ref{lem:choice}
+and \(\iota\) for the new source lane.
+
+\begin{problem}\label{pr:inverse}
+  Show that the new target lane is \(\iota\oplus T_0^{-1}c_e\).
+  In the constant-width case of Example~\ref{eg:cycle}, take
+  \(c_e=100\) on \(e:v\to v'\) in the first cycle and
+  \[
+    T(\gamma_1,\gamma_2,\lambda)
+    :=(\gamma_2,\gamma_1\oplus\gamma_2,\lambda\oplus\gamma_1).
+  \]
+  Check that the new displacement is \(111\).
+\end{problem}
+% End problem: E5Q3
+
+\begin{example}\label{eg:merge}
+  Continue Problem~\ref{pr:inverse} with \(t_v=4,\ t_{v'}=2\).
+  Along \(e\) the group at \(v\) with \(\iota_*=0\) meets two
+  group bases at \(v'\).  The last row gives their extra base bit.
+  \[
+    \begin{array}{c|cccc}
+      \text{new source lane}&000&010&100&110\\
+      \text{new target lane}&111&101&011&001\\
+      \pi\text{ at target}&1&0&1&0
+    \end{array}
+  \]
+  For strings \(01,10\) from \(000,100\) send \(0110\),
+  with \(01\) going to \(111\).
+\end{example}
+
+\begin{problem}\label{pr:cosets}
+  Prove the low coset assertion of Theorem~\ref{thm:repack},
+  even under repeated regrouping with the same low index space.
+  On a cut base arc prescribe the new source high index before
+  merging and list the source lanes in increasing low order.
+  Show that the padded words go to just one base at each end.
+  Show that applying \(T\) entry by entry gives one old low coset, and
+  that sorting by old low index permutes the words by the
+  corresponding low translation.
+\end{problem}
+% End problem: E5Q4
+
+\begin{problem}\label{pr:pieces}
+  On \(e:v\to v'\) with neither end exceptional, partition a source group
+  by the target groups met by its translation.
+  Prove that every nonempty part has size \(\min(t_v,t_{v'})\)
+  and that at most \(8d_0\) parts occur at either end per group.
+  Show that the pairs of new bases are independent of \(\iota_*\)
+  and that \(T_0^{-1}c_e\) with its first \(\lg R_0\) bits
+  deleted is the new displacement.
+\end{problem}
+% End problem: E5Q5
+
+\begin{problem}\label{pr:order}
+  For each part concatenate its strings on one arc in increasing
+  binary order of the full new source indices before prefix
+  deletion, most significant bit first, as in Example~\ref{eg:merge}.
+  Give the induced permutation of the target arguments, using
+  the same successive lengths at both ends.  For prescribed
+  open and cut arguments prove that assignments correspond
+  bijectively with the same product even when widths vary by lane.
+\end{problem}
+% End problem: E5Q6
+
+\section{Restoring the slots}\label{sec:trees}
+
+The compression block of Definition~\ref{b32-def:block} for reducing
+energy starts with \(d_0\) slots each way.  Discard the empty
+arcs left by the new cuts, supplying the empty word in their
+slots and keeping the padded arguments separate.  Keep every
+arc of Problem~\ref{pr:order}, even in lanes where its width
+vanishes.  The same lists then serve all remaining lanes.
+By Problem~\ref{pr:pieces} each group table has at most
+\(8d_0^2\) retained arcs each way.  How many auxiliary tables
+suffice to return to degree \(d_0\)?
+
+\needspace{11\baselineskip}
+\begin{definition}\label{def:tree}
+  Given an ordered list of strings of prescribed widths, use
+  no arc for an empty list and the string's own arc for a singleton.
+  For two or more strings a \emph{splitting tree} is a rooted
+  ordered binary tree with the list entries as leaves.
+  An arc from the group table to the root carries the whole
+  concatenation.  At each branch split the list into consecutive
+  halves, the shorter first for odd length.  Each outgoing arc
+  has width the sum of the widths in its half.
+  The branch table is one if the incoming string is the concatenation
+  of the two outgoing strings in order, and zero otherwise.
+  Reversing the arrows gives a \emph{joining tree}.
+\end{definition}
+
+\begin{example}\label{eg:tree}
+  For \(0110,1,00\), split \(0110100\) first into \(0110,100\),
+  then \(100\) into \(1,00\).  The two branch tables have sums
+  of incident widths \(14,6\), respectively.
+\end{example}
+
+Each group table has a splitting tree for its outgoing list and
+a joining tree for its incoming list.  The entries are the parts
+on uncut arcs, ordered by old slot and then by the opposite
+\(\pi\) in binary order.  Problem~\ref{pr:order} gives their
+original argument places.  Each branch has a separate base with
+the same tree in every lane.  The arcs between trees have the
+displacements of Problem~\ref{pr:pieces}, those within a tree zero.
+
+\begin{problem}\label{pr:tree}
+  Show that there are at most \(2(8d_0^2-1)\) branch bases per
+  group base and exactly one extension of each assignment on
+  the arcs between trees with all branch tables equal to one.
+\end{problem}
+% End problem: E5Q9
+
+To restore degree \(d_0\), add an opposite arc of width and displacement
+zero for each base arc.
+At each base still missing \(j_{\mathrm{def}}>0\) arcs
+each way, use two fresh bases and \(j_{\mathrm{def}}\)
+parallel directed triangles through the three bases.  Complete
+the two fresh bases by directed two-cycles between them.
+Use zero widths and displacements throughout these cycles.
+Existing tables ignore the added empty arguments and the fresh
+tables are constant one.  Number slots in each direction in construction
+order, taking left before right at branches.
+
+\begin{problem}\label{pr:degree}
+  Show that adding the reverse arcs makes the two degrees equal at
+  each base and at most three.  Verify that the cycles then restore
+  degree \(d_0\) without loops or a change of contraction.
+  For \(d_0=4\) check that a branch requires one triangle and
+  three two-cycles.
+\end{problem}
+% End problem: E5QA
+
+\begin{problem}\label{pr:count}
+  Assign the auxiliary bases to the group base for which they
+  were introduced, matching equal remaining lanes.
+  Prove that each group \(\mathcal{G}\)
+  accounts for at least one and at most
+  \(C_{\mathrm{aux}}:=3(1+2(8d_0^2-1))\) new positions.
+  Deduce
+  \[
+    \npos/R_0\le\bar{n}_{\mathrm{pos}}
+    \le6C_{\mathrm{aux}}\npos/R_0 .
+  \]
+  Verify that in each block the number of bases grows by a
+  factor of at most \(C_{\mathrm{aux}}R_0\).
+\end{problem}
+% End problem: E5QB
+
+To move a table we need its destination before we know the widths.
+The source list at a new position gives the old tables in product
+order, then both ends of each old string in its slots, source first,
+even at width zero.  Use slot order, incoming before outgoing, and
+concatenation order within slots.  New cuts are listed separately
+by old table and slot.  The destination list at an old position
+gives its uses in construction order at low index zero.
+
+\begin{proposition}\label{prop:lists}
+  Given indexed slots and displacements, \(T,(t_v)_v\) and cut flags,
+  one scan per block gives the ordered source and destination lists
+  at low index zero independently of widths.  Translation gives
+  the lists at every low index.  Length and total uses per position
+  are bounded in terms of \(d_0,R_0\) alone.  For fixed \(d_0,R_0\)
+  the bit cost per base is at most \(\hi\) times a polynomial in
+  the identifier and lane bit lengths.
+\end{proposition}
+
+\begin{problem}\label{pr:lists}
+  Prove Proposition~\ref{prop:lists} without enumerating the low
+  indices.  Show that once the widths are given, offsets and
+  lengths specify all the string operations.
+\end{problem}
+% End problem: E5QD
+
+\needspace{14\baselineskip}
+\section{The cost of a group}\label{sec:loads}
+
+To bound the sum of squared positive parts in \eqref{eq:repack}
+we charge every branch of a tree to its group.  How often does
+each squared deviation enter the bound?
+
+\begin{problem}\label{pr:charge}
+  For every position accounted for by \(\mathcal{G}\) show that
+  \(\bar{\ell}\le2S_{\mathcal{G}}\).  Show that all these loads
+  equal \(m_0\) if \(\mathcal{G}\) comes from an exceptional base.
+  Deduce the bound for \(\bar{\ell}_{\max}\) in \eqref{eq:repack}.
+\end{problem}
+% End problem: E5QF
+
+\begin{problem}\label{pr:mean}
+  At a nonexceptional \(v\), prescribe the group base
+  \((v,\pi)\).  Show that averaging
+  \(S_{\mathcal{G}}\) over \(\iota_*\) gives the sum of
+  \(t_v\) slice means, hence at most
+  \(t_v(\mu_v+\xr)\le2R_0\xr\).
+  Deduce \(\bar{M}_1\le4R_0\xr\), including the auxiliary bases.
+\end{problem}
+% End problem: E5QG
+
+\begin{problem}\label{pr:tail}
+  Prove
+  \[
+    \sum_{v,\iota}(\bar{\ell}(v_{\iota})-2R_0\xr)_+^2
+    \le4C_{\mathrm{aux}}\sum_{v,\mathcal{G}}
+    (S_{\mathcal{G}}-t_v\mu_v)^2
+    \le32C_{\mathrm{aux}}\npos D_1^2\xr^2 .
+  \]
+\end{problem}
+% End problem: E5QH
+
+\begin{problem}\label{pr:energy}
+  Show that
+  \[
+    \bar{M}_2\le2R_0\xr+
+    \sqrt{32C_{\mathrm{aux}}R_0}\,D_1\xr,\qquad
+    \bar{Y}\le\sqrt{d_0}\,\bar{n}_{\mathrm{pos}}\bar{M}_2 .
+  \]
+  Use \(D_1^2\le R_0\) and Problem~\ref{pr:count} to obtain
+  \eqref{eq:repack} with one \(C_0\) independent of \(D_1,R_0,m_0\).
+  Complete the proof of Theorem~\ref{thm:repack}.
+\end{problem}
+% End problem: E5QJ
+
+\begin{leanremark}
+  In \cite{OL} each vertex has finitely many states, each giving
+  an integer weight, a bit and a pair of nonnegative integers
+  at each of its four ports.  For prescribed bits \(x_i\),
+  \leansrc{OAI/NumberTheory/Transcendence/Tensor/Diagonal/GrammarSpec.lean}{60}{\nolinkurl{Slab.value}}
+  sums products of weights over choices of one state per vertex
+  passing two tests.  At a vertex marked \(i\) the chosen bit
+  must equal \(x_i\).  An involution pairs ports, possibly with
+  themselves.  The test
+  \leansrc{OAI/NumberTheory/Transcendence/Tensor/Diagonal/GrammarSocket.lean}{191}{\nolinkurl{Map.Match}}
+  requires the mate of every port to have the reversed pair.
+  For instance, for nonnegative integers
+  \(u,u'\) encoding strings of the same length, the test on
+  \((u,0)\) and \((0,u')\) imposes \(u=u'\).
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall padded cuts (Definition~\ref{def:pad}), group tables
+(Definition~\ref{def:merge}) and regrouping
+(Theorem~\ref{thm:repack}).
+Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-repack}
+  \emph{Reconstruct.}  Given the choice of coordinates and group
+  sizes (Lemma~\ref{lem:choice}), outline the proof of
+  Theorem~\ref{thm:repack}.  Which part of the argument needs the
+  slice means, and which part needs the squared deviations?
+\end{problem}
+% End problem: E5QL
+
+\begin{problem}\label{pr:back-order}
+  \emph{Vary it.}  Take just two tables, the indicators of \(01\)
+  at the source and \(10\) at the target in their respective local
+  orders.  Cross the two one-bit strings, pairing the first source
+  place with the second target place and conversely.  Why does
+  parsing the concatenation in local order at both ends change
+  the contraction from \(1\) to \(0\)?
+\end{problem}
+% End problem: E5QM
+
+\needspace{26\baselineskip}
+\section*{Hints}
+
+\subsection*{\S\ref{sec:ends}}
+\begin{description}
+\item[\ref{pr:cut}] Count incident slots, then use equal lane counts.
+\item[\ref{pr:inverse}] Subtract the two old addresses.
+\item[\ref{pr:cosets}] Invert the translation on one coset.
+\item[\ref{pr:pieces}] Compare the two subspaces of varying bits.
+\item[\ref{pr:order}] Pull back the order by the inverse translation.
+\end{description}
+
+\subsection*{\S\ref{sec:trees}}
+\begin{description}
+\item[\ref{pr:tree}] Induct on the number of strings.
+\item[\ref{pr:degree}] Count incidences before adding reverse arcs.
+\item[\ref{pr:count}] Count copies of a single remaining lane.
+\item[\ref{pr:lists}] Intersect translated prefixes at each slot and track the image
+  of low index zero.
+\end{description}
+
+\subsection*{\S\ref{sec:loads}}
+\begin{description}
+\item[\ref{pr:charge}] Count the bits on the two sides of a branch.
+\item[\ref{pr:mean}] Interchange averaging and summation.
+\item[\ref{pr:tail}] Compare \(2R_0\xr\) and \(2t_v\mu_v\) before squaring.
+\item[\ref{pr:energy}] Use the triangle inequality for the root
+  mean square, then count outgoing widths.
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-repack}] Postpone sums, match translated groups,
+  restore degrees, then charge the new loads to the old groups.
+\item[\ref{pr:back-order}] List the permitted pair at each end,
+  then compare after reversing one list.
+\end{description}
+
+\begin{thebibliography}{Tensor}
+\bibitem[Tensor]{Tensor} OpenAI, \emph{Arithmetic tensor geometry}, preprint, 11~December 2026 edition, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[OL]{OL} OpenAI, Lean formalization accompanying \emph{The extended Riemann hypothesis for Dedekind zeta functions}, \url{https://github.com/openai/math/tree/0a7d702/lean}.
+\end{thebibliography}

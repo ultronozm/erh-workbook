@@ -1,0 +1,573 @@
+\newcommand{\leansrc}[3]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1\#L#2}{#3}}
+\newcommand{\leanfile}[2]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\M}{\mathcal{M}}
+\newcommand{\A}{\mathcal{A}}
+\newcommand{\spec}{\operatorname{spec}}
+\title{Failure sets and finite cuts}
+
+\paragraph{Prerequisites.}
+We use centered label tensors (Definition~\ref{ex-def:label}),
+virtual spectral algebras (Definition~\ref{vs-def:vsa}) and the
+certificates and virtual programs of Definitions~\ref{a5-def:certificate}
+and~\ref{a5-def:program}.
+Recall that momentum space \(\M\) is the compact closure of the plane
+in the product of extended lines indexed by the coordinates \(u\cdot P\)
+(Definition~\ref{vs-def:momenta}).  Write \(0\) for the image of
+\(O:=(0,0)\) and \(s(P):=(1,0)\cdot P\) for the frequency.
+
+\section{From the tag test to a certificate}\label{sec:transfer}
+
+To certify the conjugate of each output, Lemma~\ref{a5-lem:eligible}
+uses a test in every virtual spectral algebra \cite[Lemma~12.2]{ERH}.
+How can one certificate cover all momenta over a compact set of
+eligible frequencies (Definition~\ref{a5-def:eligible})?
+
+\paragraph{Prerequisites from Part~IV}
+We use the definitions and statements of Chapters~\ref{b1-chap}
+and~\ref{b2-chap}.  As in Theorem~\ref{a5-thm:transfer}, take an
+unramified place \(v\mid p\) of a number field \(F\) and an integer
+\(1\le m<p\).  In \(R_v:=\mathcal{O}_{F,v}\), localizing
+\(p\mathcal{O}_F\) gives \(pR_v=vR_v\) since \(v\) has exponent one.
+Write \(k:=R_v/pR_v\) for the residue field and a bar for reduction.
+
+\phantomsection\label{def:system}
+Take an unmarked integral Bose system (Definition~\ref{b1-def:bose},
+\cite[(7.1), \S9.1]{ERH}).  Under base change to \(R_v\) the centered
+label tensor retains its labeling \(\Phi\) on a finite nonempty set
+\(E\), with \(\Phi_O\) injective.  The rows \(Y=(Y_i)_i\) and taps
+of signals \(z_j:E\to R_v[Y]\) each have a pair \((u,c)\) representing
+\(u\cdot P+c\).
+A label function is a map \(E\to R_v\).  With weights
+\(\Psi_{\omega}\in R_v[[Y]]\) of constant term one, the array \(T\)
+has entries \(T_{\Phi(\omega),d,n}=[Y^d](\Psi_{\omega}\prod_j
+z_j(\omega)^{n_j})\) at row and tap degrees \(d,n\) by~\eqref{b1-eq:bose},
+and zero elsewhere.
+
+\begin{example}\label{eg:weight}
+  With one row \(Y\) and no taps, the entry at \(\Phi(\omega)\)
+  in degree one is \(1\) for weight \(1+Y\) and \(0\) for weight \(1\).
+\end{example}
+
+Over \(F\) the sector \(T_{N,\mathbf{d}}\) keeps all words of length
+\(N\) with prescribed totals \(\mathbf{d}\) on the row and tap legs,
+multiplying entries letter by letter (Definition~\ref{b1-def:pressure}).
+At scale \(t>0\) the score per degree
+\(\rho_i\) at \((u,c)\) is \(-c/t\) for a row and \(c/t\) for a tap.
+For a functional \(Q\) the pressure is
+\(R_Q(T)=\sup_{N,\mathbf{d}}(Q(T_{N,\mathbf{d}})+\rho\cdot\mathbf{d})/N\)
+(Problem~\ref{b1-pr:repeat}).
+
+\phantomsection\label{def:read}
+Recall from Definitions~\ref{b1-def:tapped} and~\ref{b2-def:read}
+that a profile is continuous and affine on each cell of a finite
+polyhedral subdivision of the plane.  It extends uniquely and
+continuously to \(\M\) with values in \([-\infty,\infty]\)
+(Problem~\ref{a5-pr:extend}).  A read by taps of \(x\) on \(K\)
+uses taps of \(x\) whose affine functions have maximum \(K\).
+Lemma~\ref{b1-lem:taps} allows successive taps of \(x\) at pairs
+dominated by \(K\), a row at its own pair, zero at any pair and
+a label function factoring through \(\Phi_u\) at \((u,0)\)
+(Definition~\ref{ex-def:label-holding}).  One may tap \(R_v\)-linear
+combinations at a common pair and products at a common point,
+adding intercepts for products.  An actual read of \(x\) on \(g\)
+uses identities \(x=\sum_h x_{ih}\) for each \(i\) and reads by taps
+of \(x_{ih}\) on \(K_{ih}\) with \(g\le\max_i\min_h K_{ih}\).
+All lists in a read are finite and nonempty.
+
+\phantomsection\label{def:mask}
+Recall from Definition~\ref{b2-def:mask} that a mask on \(x\) has
+convex clauses \(f_0,\ldots,f_r\) with mask profile \(f=\min_j f_j\).
+For \(j>0\), \(f_j\) is affine near \(O\) with \(f_j(O)>f_0(O)\).
+The mask adds fresh rows \(Z_j\) at these affine pieces and taps
+each \(Z_j\), including \(Z_0:=x-\sum_{j=1}^r Z_j\), at the affine
+pieces of \(f_j\), omitting each row's own pair.  The dummy uses
+just these additions for \(x=0\) over the unit with weight one.
+
+To measure the cost of a mask, use the scaled Bose measure
+of Definition~\ref{b2-def:measure}.  Take \(U\) of density \(e^{-u}\)
+on \(u>0\) and an independent \(Z\sim N(0,I_2)\).  For Borel
+\(A\subseteq\R^2\setminus\{O\}\), Theorem~\ref{b8-thm:bose} gives
+\cite[\S7.4]{ERH}
+\[
+  \nu_t(A)=\frac{2}{t}\sum_{h\ge1}
+  \Pr\{t\sqrt{2U}\,Z/h\in A\}\qquad(t>0).
+\]
+
+Recall from Definition~\ref{a5-def:program} that a virtual program
+adds finitely many masks in succession, retaining rows, taps and
+weights.  Each mask profile \(f_i\) must satisfy \(f_i(0)<g_i(0)\)
+for a prior actual read of its input on \(g_i\).  The integral bound is
+\[
+  \limsup_{t\to\infty}\sum_i\int(f_i-g_i)_+\,d\nu_t,
+  \qquad a_+:=\max(a,0),
+\]
+with the system, the program and all profiles fixed.
+A certificate on a signal at a tag \(1\le j\le m\) is a finite
+derivation of a profile by the rules of Definition~\ref{a5-def:certificate}.
+
+In a virtual spectral algebra \(\A\) for \(k,E,m\), an element
+\(a\in\A\) passes tag \(j\) at \(Q\in\M\) if \(Q\notin\spec_j(a)\)
+and fails it otherwise (Definition~\ref{vs-def:vsa}).
+To prove transfer we construct an algebra at a constant gap and
+split signals by masks for cuts avoiding zero.  The proof of
+Theorem~\ref{a10-thm:transfer} concludes by contraposition.
+
+\begin{theorem}[Transfer, {\cite[Theorem~10.1]{ERH}}]\label{thm:transfer}
+  Take a label function \(z:E\to R_v\) and a tag \(1\le b\le m\).
+  Let \(D_0\subseteq\M\) be compact and
+  \(g_*:D_0\to(0,\infty)\) continuous.  For each \(P\in D_0\)
+  consider every virtual spectral algebra \(\A\) for \(k,E,m\)
+  whose \(k\)-algebra map \(\iota:k^E\to\A\) satisfies
+  \[
+    L(Q)>g_*(P)\quad\Longrightarrow\quad
+    \iota(\overline{x})\text{ passes tag }j\text{ at }Q
+  \]
+  for every tag \(j\), every label function \(x\), every profile \(L\)
+  certified on \(x\) at \(j\) in the starting system and every \(Q\in\M\).
+  Suppose that in each case \(\iota(\overline{z})\) passes tag \(b\)
+  at \(P\).  Then for every \(\epsilon>0\) there is a virtual program
+  of integral bound at most \(\epsilon\) in whose final system \(z\)
+  has a tag-\(b\) certificate on a single profile \(L_z\) with
+  \[
+    L_z(P)>g_*(P)\qquad(P\in D_0).
+  \]
+\end{theorem}
+
+If no program works for some \(\epsilon>0\), Problem~\ref{a10-pr:bad}
+gives for each program within that bound a \(P\in D_0\)
+where no certified tag-\(b\) profile on \(z\) exceeds \(g_*(P)\).
+That gap applies at every \(Q\) in the construction.  Along an
+ultrafilter we take classes of finite expressions formed from label
+functions by sums, products and cuts.  The resulting algebra satisfies
+the initial constraints at the limit target, yet \(\iota(\overline{z})\)
+fails tag \(b\) there.  The difficulty in (V2) is to find a single
+splitting with the required tag counts.
+
+\section{The algebra at a fixed gap}\label{sec:gap}
+
+To construct the spectra in (V1), which signals should represent zero?
+For closed failure sets we need profiles on all of \(\M\).
+Problems~\ref{b1-pr:min} and~\ref{b1-pr:pl} give the following
+\cite[Remark~7.5]{ERH}.
+\begin{lemma}\label{lem:pl}
+  Every profile is a finite minimum of finite maxima of affine functions.
+  A convex profile is the maximum of its distinct affine pieces attained
+  on nonempty open sets.  For profiles \(L,K\) the infimal convolution
+  \[
+    (L*K)(P):=\inf_{Q\in\R^2}\{L(Q)+K(P-Q)\}
+  \]
+  is a profile if finite everywhere on the plane.
+\end{lemma}
+
+\begin{problem}\label{pr:extend}
+  For profiles \(L,K\) with \(L\le K\) throughout the plane, show
+  that their extensions satisfy \(L\le K\) on \(\M\).  Check that
+  \(\min(s-1,1-s)=-\infty\) at \(s=+\infty\).  Why is no sum of
+  opposite infinities needed?
+\end{problem}
+% End problem: E2NM
+
+Work after any finite number of mask additions, possibly none.
+For the quotient we use Definition~\ref{a5-def:certificate} and
+Problems~\ref{a5-pr:lower}, \ref{a5-pr:scalar} and~\ref{a5-pr:concatenate}
+\cite[Definition~9.1 and the paragraphs following it]{ERH}.
+
+\begin{lemma}[Certificate rules used here]\label{lem:rules}
+  In any such system actual reads certify their profiles at every tag.
+  Multiples of \(p\) coefficientwise have every profile at every tag.
+  A certificate persists at lower positive tags, under multiplication
+  by any scalar in \(R_v\), and after further mask additions.
+  At a common tag take minima for sums, finite nonempty maxima for
+  alternatives on one signal, or decrease a profile.  If \(x\) has
+  tag-\(j\) profile \(L\) and \(y\) has a read by taps on \(K\), then
+  \(xy\) has tag-\(j\) profile \(L*K\) whenever finite everywhere.
+  Compute it in the plane before extending it.
+\end{lemma}
+
+\begin{definition}\label{def:failure}
+  Write \(B\) for the set of signals tapped at \((O,0)\), including
+  taps obtained by the rules of Lemma~\ref{b1-lem:taps}.  For a
+  constant \emph{gap} \(G_*>0\),
+  the \emph{failure set} of \(x\in B\) at tag \(1\le j\le m\) is
+  \[
+    \Sigma_j(x):=\{Q\in\M:L(Q)\le G_*
+    \text{ for every tag-}j\text{ profile }L\text{ certified on }x\}.
+  \]
+  Write \(I_j:=\{x\in B:\Sigma_j(x)=\varnothing\}\).
+\end{definition}
+
+\begin{example}\label{eg:gap}
+  Take \(p=5\), \(m=2\), \(G_*=1\).  For a label function \(x\)
+  tapped also at \(((1,0),-2)\), both failure sets lie in
+  \(\{s\le3\}\), since \(s-2\) is certified at both tags.
+  For \(5x\) both sets are empty.
+\end{example}
+
+\begin{problem}\label{pr:subring}
+  Show that \(B\) is an \(R_v\)-subalgebra of \(R_v[Y]^E\) containing
+  \(R_v^E\), and that every element of \(B\) has a read by taps on zero.
+\end{problem}
+% End problem: E2NQ
+
+\begin{problem}\label{pr:closed}
+  For \(x,y\in B\) show that the failure sets are closed and satisfy
+  \[
+    \Sigma_1(x)\subseteq\cdots\subseteq\Sigma_m(x),\qquad
+    \Sigma_j(x+y)\subseteq\Sigma_j(x)\cup\Sigma_j(y).
+  \]
+\end{problem}
+% End problem: E2NR
+
+\begin{problem}\label{pr:constant}
+  Prove that \(x\in I_j\) if and only if a constant profile \(C>G_*\)
+  is certified on \(x\) at tag \(j\).
+\end{problem}
+% End problem: E2NS
+
+\begin{problem}\label{pr:ideal}
+  Show that \(C*0=C\) for constant \(C\), and deduce that \(I_j\)
+  is an ideal of \(B\) containing \(pB\).
+\end{problem}
+% End problem: E2NT
+
+\begin{definition}\label{def:algebra}
+  The \emph{algebra at gap \(G_*\)} is \(\A_{G_*}:=B/I_m\).
+  Write \([x]\) for the class of \(x\).
+\end{definition}
+
+\begin{example}\label{eg:lift}
+  In Example~\ref{eg:gap}, \([6x]=[x]\) since \(5x\in I_2\).
+\end{example}
+
+\begin{problem}\label{pr:descend}
+  Show that \([x]=[y]\) implies \(\Sigma_j(x)=\Sigma_j(y)\) for
+  every tag.  Deduce that \(\Sigma_m([x])=\varnothing\) exactly
+  when \([x]=0\), writing \(\Sigma_j([x]):=\Sigma_j(x)\).
+\end{problem}
+% End problem: E2NV
+
+\begin{problem}\label{pr:lift}
+  Give \(\A_{G_*}\) its \(k\)-algebra structure and show that
+  \(f\mapsto[\widetilde{f}]\) is a well-defined \(k\)-algebra map
+  from \(k^E\) for arbitrary coordinatewise lifts \(\widetilde{f}\)
+  to \(R_v^E\).
+\end{problem}
+% End problem: E2NW
+
+The next problem explains why the quotient precedes adjoining
+a root \(\pi_p\) of \(X^{p-1}+p\) \cite[\S\S9.2 and~10.1]{ERH}.
+For \(w\mid v\) on \(F(\pi_p)\) write \(R_w\) for the localization
+at \(w\) and \(\mathfrak{m}_w\) for its maximal ideal.  Write
+\(v_p(a):=-\log|a|_w/\log p\) for \(a\ne0\) and \(v_p(0):=+\infty\).
+By Fact~\ref{rf-fact:local} and the definitions preceding it,
+\[
+  R_w=\{v_p\ge0\},\qquad \mathfrak{m}_w=\{v_p>0\},\qquad
+  pR_w=\{v_p\ge1\}.
+\]
+
+\begin{problem}\label{pr:ramified}
+  For \(p>2\) show that \(0,\pi_p\) lift the same residue but differ
+  by an element outside \(pR_w\).  Which step in the proof of lift
+  independence in Problem~\ref{pr:lift} would fail?
+\end{problem}
+% End problem: E2NX
+
+\begin{problem}\label{pr:unit}
+  Complete (V1) of Definition~\ref{vs-def:vsa} by showing
+  \[
+    \Sigma_j(ca)=\Sigma_j(a)\quad(c\in k^{\times},\ a\in\A_{G_*}),
+    \qquad\Sigma_m(1)\subseteq\{0\}.
+  \]
+\end{problem}
+% End problem: E2NY
+
+Problems~\ref{pr:subring}--\ref{pr:lift} and~\ref{pr:unit} give
+the following result \cite[\S10.2, p.~70]{ERH}.
+
+\begin{proposition}\label{prop:gap}
+  In any integral system as above and at any gap \(G_*>0\), the
+  quotient \(B/I_m\) is a \(k\)-algebra with a \(k\)-algebra map
+  from \(k^E\) given by lifts.  The sets \(\Sigma_j\) descend to increasing closed
+  spectra satisfying (V1) of Definition~\ref{vs-def:vsa}.
+\end{proposition}
+
+\section{Splitting along several lines}\label{sec:mask}
+
+For each affine cut given by \(L\), (V3) of Definition~\ref{vs-def:vsa}
+requires \(k\)-linear maps \(\pi_{\pm}:\A\to\A\) satisfying for all
+\(a\in\A\) and tags \(j\)
+\[
+  \pi_-+\pi_+=\mathrm{id}_{\A},\qquad
+  \spec_j(\pi_{\pm}a)\subseteq\spec_j(a)\cap\{\pm L\ge0\}.
+\]
+For \(L(0)\ne0\), can masks realize this splitting on finitely many
+inputs tapped at \((O,0)\)?  In the enlarged quotient we seek maps
+on the span of their classes whose sum is the inclusion.
+
+For (V2) we need several cuts at once.  If \(xy\) fails tag \(j\)
+at \(P\), there must be a splitting \(P=P_1+P_2\) with
+\(P_1\in\spec_m(x)\), \(P_2\in\spec_m(y)\).  Writing \(a_1,a_2\)
+for the numbers of tags passed by \(x\) at \(P_1\) and \(y\) at \(P_2\),
+we require
+\[
+  \max(a_1,a_2)<j,\qquad
+  (P_1,P_2)\ne(0,0)\ \Longrightarrow\ a_1+a_2<j.
+\]
+Addition denotes the closure of the graph of planar addition
+(Definition~\ref{vs-def:splitting}).  To locate both momenta we split
+the factors by a common list of cuts.  Can one mask per factor give
+a summand for each choice of sides?
+
+\begin{definition}\label{def:cell}
+  Take \(d_0\ge1\) affine cuts (Definition~\ref{vs-def:affine-cut})
+  with closed sides \(\{\pm L_i\ge0\}\), where
+  \(L_i(P):=u_i\cdot P+b_i\), \(u_i\in\R^2\setminus\{O\}\)
+  and \(b_i\in\R\setminus\{0\}\) for \(1\le i\le d_0\).
+  For a sign vector \(\sigma\in\{-1,1\}^{d_0}\) its \emph{strict cell} is
+  \[
+    C_{\sigma}:=\{P\in\M:\sigma_i L_i(P)>0\text{ for every }i\}.
+  \]
+  Write \(\sigma^0_i:=\operatorname{sgn}(b_i)\).
+  The \emph{central cell} is \(C_{\sigma^0}\), which contains \(0\).
+\end{definition}
+
+\begin{example}\label{eg:cells}
+  For \(L_1=s-2\), \(L_2=s-3\) the central cell is \(\{s<2\}\).
+  The cell for \((+1,-1)\) is \(\{2<s<3\}\) and that for
+  \((-1,+1)\) is empty.
+\end{example}
+
+Take \(x\in B\) and index the clauses of a mask on \(x\)
+(Definition~\ref{b2-def:mask}) by the sign vectors.  Use \(\sigma^0\)
+in place of index zero and write \(x_{\sigma}\) for the summands,
+so \(x_{\sigma^0}=x-\sum_{\sigma\ne\sigma^0}x_{\sigma}\).
+The row rule restores each omitted tap, so by Lemma~\ref{lem:pl}
+each \(x_{\sigma}\) has a read by taps on \(f_{\sigma}\).  Thus
+\(x=\sum_{\sigma}x_{\sigma}\) gives an actual read of \(x\) on \(f\).
+
+\begin{example}\label{eg:line}
+  For \(L_1=s-2\) alone take
+  \[
+    f_{-1}:=2+6(s-2),\qquad f_{+1}:=\max(0,2-6(s-2)).
+  \]
+  The row \(Y\) has pair
+  \(((-6,0),14)\).  Tap \(Y\) at \((O,0)\) and \(x-Y\) at
+  \(((6,0),-10)\).  The positive part of the mask profile is
+  \((2-6|s-2|)_+\).
+\end{example}
+
+For gaps up to \(G_{\max}>0\) we want a read above \(G_{\max}\)
+wherever even one sign is wrong.  Take \(C>G_{\max}\),
+\(M\ge2C/\min_i|b_i|\) and \(G_{\max}<C_{\sigma i}<C\).  Write
+\[
+  h_{\sigma}:=\max_i(C_{\sigma i}-M\sigma_i L_i),\qquad
+  f_{\sigma^0}:=h_{\sigma^0},\qquad
+  f_{\sigma}:=\max(0,h_{\sigma})\quad(\sigma\ne\sigma^0).
+\]
+
+\begin{problem}\label{pr:clauses}
+  Prove \(f_{\sigma^0}(0)<0<f_{\sigma}(0)\) for \(\sigma\ne\sigma^0\).
+  Choose the \(C_{\sigma i}\) so that each clause is affine near
+  zero, even when some cuts coincide.  Check that this mask on \(x\)
+  is a virtual program with prior read zero.
+\end{problem}
+% End problem: E2P4
+
+\begin{problem}\label{pr:pieces}
+  In the enlarged system recover a tap at \((O,0)\) for the central
+  summand.  Deduce that every \(x_{\sigma}\) has a read by taps on
+  \(K_{\sigma}:=\max(0,f_{\sigma})\) and that
+  \[
+    K_{\sigma}(P)>G_{\max}\qquad(P\in\M\setminus C_{\sigma}).
+  \]
+\end{problem}
+% End problem: E2P5
+
+\section{The integral bound}\label{sec:bound}
+
+To make several splits within a prescribed tolerance, we need to make
+each integral small.  What upper bound in terms of \(M\) holds for
+\(\int f_+\,d\nu_t\) uniformly in \(t>0\)?
+The projection estimate is proved in Problem~\ref{b8-pr:rescale}
+and stated in Proposition~\ref{b8-prop:scale} \cite[Lemma~7.7]{ERH}.
+\begin{lemma}\label{lem:projection}
+  For \(t>0\) and \(u\in\R^2\setminus\{O\}\), the image of \(\nu_t\)
+  under \(P\mapsto u\cdot P\) has density on \(\R\setminus\{0\}\)
+  bounded above by \(|u|/x^2\) at \(x\), with \(|u|\) the Euclidean norm.
+\end{lemma}
+
+\begin{problem}\label{pr:signs}
+  Show that for every \(P\in\R^2\), including points on a cutting line,
+  \[
+    f(P)_+\le\sum_i(C-M|L_i(P)|)_+.
+  \]
+\end{problem}
+% End problem: E2P8
+
+\begin{problem}\label{pr:triangle}
+  Show that \(x\mapsto(C-M|x+b_i|)_+\) has integral \(C^2/M\)
+  against \(d x\) and support in \(\{|x|\ge|b_i|/2\}\).  Deduce
+  \begin{equation}\label{eq:cost}
+    \int f(P)_+\,d\nu_t(P)\le
+    \frac{4C^2}{M}\sum_{i=1}^{d_0}\frac{|u_i|}{b_i^2}\qquad(t>0).
+  \end{equation}
+\end{problem}
+% End problem: E2P9
+
+To apply \eqref{eq:cost} we use the following case of the mask
+inequality (Theorem~\ref{b5-thm:mask},
+\cite[\S7.4 and Theorems~7.8, 7.12]{ERH}).
+
+\begin{theorem}\label{thm:pressure}
+  In our integral system at scale \(t>0\), take \(Q\) geometric
+  over \(F\) (Definition~\ref{gt-def:gtf}) or at \((v,\beta)\)
+  with \(\beta>0\) (Definition~\ref{rf-def:local}).  In the latter
+  case take \(F\subset\overline{\mathbb{Q}}\) and require
+  \(Q(A)\le H_{\infty}(A_{\overline{\mathbb{Q}}})+\beta\log\max_i|A_i|_v\)
+  for every nonzero placed array \(A\) over \(F\) with entries
+  \(A_i\), with \(H_{\infty}\) as in Theorem~\ref{rf-thm:adelic}
+  and \(|p|_v=p^{-1}\).
+  For an input tapped at \((O,0)\), hence with prior read zero,
+  add an integral mask of profile \(f\) with \(f(0)<0\).
+  Write \(R_0,R_1,R_{\mathrm{dum}}\)
+  for the pressures before and after the addition and of the dummy,
+  respectively.  If \(R_0\) is finite then the dummy pressure is
+  finite and the normalized pressure increment satisfies
+  \[
+    0\le R_1-R_0-R_{\mathrm{dum}}\le\int f(P)_+\,d\nu_t(P).
+  \]
+\end{theorem}
+
+\section{Linear relations after splitting}\label{sec:linear}
+
+To obtain the maps in (V3), can we split each input separately and
+still preserve all linear relations?  Throughout use the splits of
+Problems~\ref{pr:clauses} and~\ref{pr:pieces} with \(0<G_*\le G_{\max}\).
+After all splits and any further mask additions, form \(B\), the
+failure sets and the quotient anew in this one system.
+
+\begin{problem}\label{pr:strict}
+  Prove that at every tag
+  \begin{equation}\label{eq:strict}
+    \Sigma_j(x_{\sigma})=\Sigma_j(x)\cap C_{\sigma}.
+  \end{equation}
+  In Example~\ref{eg:line} with \(G_*=1\), show for each tag \(j\)
+  that \(\Sigma_j(x-Y)\subseteq\{s\le11/6\}\) and
+  \(\Sigma_j(Y)\subseteq\{s\ge13/6\}\).
+\end{problem}
+% End problem: E2PC
+
+Problems~\ref{pr:clauses}--\ref{pr:strict} and Theorem~\ref{thm:pressure}
+give the construction needed in Chapter~\ref{a10-chap}
+\cite[Lemma~10.2]{ERH}, with \cite[(10.1)]{ERH} strengthened to
+equality in Problem~\ref{pr:strict}.
+
+\begin{lemma}[Splitting by cuts]\label{lem:cutmask}
+  In any integral system of Section~\ref{sec:gap}, take \(x\in B\),
+  cuts as in Definition~\ref{def:cell} and
+  \(G_{\max},\epsilon>0\).  One mask with prior read zero and
+  \(\int f_+\,d\nu_t\le\epsilon\) for every \(t>0\) gives
+  \[
+    x=\sum_{\sigma}x_{\sigma},\qquad
+    K_{\sigma}\ge0,\qquad K_{\sigma}>G_{\max}\text{ off }C_{\sigma},
+  \]
+  where \(x_{\sigma}\) has a read by taps on the convex profile
+  \(K_{\sigma}\).
+  Each summand is tapped at \((O,0)\), and \eqref{eq:strict} holds
+  for every \(0<G_*\le G_{\max}\) even after further mask additions.
+  For the functionals of Theorem~\ref{thm:pressure} at any scale
+  with finite initial pressure, the normalized pressure increment
+  is at most \(\epsilon\).
+\end{lemma}
+
+\begin{problem}\label{pr:relations}
+  Apply Lemma~\ref{lem:cutmask} to finitely many inputs \(x_h\in B\)
+  in one system with the same ordered list of cuts.  Write
+  \(x_{h,\sigma}\) for the summands.
+  For \(c_h\in k\) prove
+  \[
+    \sum_h c_h[x_h]=0\quad\Longrightarrow\quad
+    \sum_h c_h[x_{h,\sigma}]=0\quad\text{for every }\sigma.
+  \]
+\end{problem}
+% End problem: E2PE
+
+\begin{problem}\label{pr:span}
+  For one cut with strict cells \(C_{\pm}\), split \(n\ge1\) inputs
+  \(x_h\) tapped at \((O,0)\) with total integral bound at most a given
+  \(\epsilon>0\).  Show that \([x_h]\mapsto[x_{h,\pm}]\) defines
+  \(k\)-linear maps \(\pi_{\pm}\) from the span of the \([x_h]\) to
+  \(\A_{G_*}\).  For all \(a\) in this span and all \(j\) prove
+  \[
+    \pi_-a+\pi_+a=a,\qquad
+    \Sigma_j(\pi_{\pm}a)=\Sigma_j(a)\cap C_{\pm}.
+  \]
+  Compare two splits by the same ordered cut whose inputs coincide
+  under the inclusions of polynomial rings.  Show that corresponding
+  summands agree modulo \(I_m\) computed after adjoining both sets
+  of rows and taps.
+\end{problem}
+% End problem: E2PF
+
+\begin{leanremark}
+  In \cite{OL},
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Activation/Transfer/Gap.lean}{128}{\nolinkurl{Gap.const_of_empty}}
+  gives the constant certificate.
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Activation/Transfer/Wall.lean}{213}{\nolinkurl{WallMask.exists_cheap}}
+  obtains a mask of arbitrarily small integral bound by dominated
+  convergence, and
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Activation/Transfer/Wall.lean}{241}{\nolinkurl{WallMask.resolve}}
+  groups its summands by strict cell.
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall Proposition~\ref{prop:gap} and Lemma~\ref{lem:cutmask}.
+Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-cutmask}
+  \emph{Reconstruct.}  Outline the proof of Lemma~\ref{lem:cutmask}
+  from the projection bound (Lemma~\ref{lem:projection}), the
+  certificate rules (Lemma~\ref{lem:rules}) and the mask inequality
+  (Theorem~\ref{thm:pressure}).  How does the integral bound
+  depend on the slope and the distances of the lines from zero
+  for unit normals?
+\end{problem}
+% End problem: E2PH
+
+\begin{problem}\label{pr:back-strict}
+  \emph{Why this way?}  Chapter~\ref{a10-chap} approximates a cut
+  through zero by parallel cuts at positive distances tending to zero.
+  Why translate the line before choosing the slope?
+  If failure sets lay only on the respective closed sides, where
+  would the argument for linearity break down?
+\end{problem}
+% End problem: E2PJ
+
+\section*{Hints}
+
+\begin{description}
+\item[\ref{pr:constant}] Take a finite subcover, then a minimum on a compact space.
+\item[\ref{pr:descend}] Use nesting and subtract in both directions.
+\item[\ref{pr:unit}] Lift units and their inverses.  Rescale a signed coordinate.
+\item[\ref{pr:clauses}] Avoid finitely many ties at zero.
+\item[\ref{pr:pieces}] Subtract the noncentral summands.
+\item[\ref{pr:signs}] Choose the signs at \(P\).
+\item[\ref{pr:strict}] Isolate one summand, then use the full sum.
+\item[\ref{pr:relations}] Isolate one cell and compare the spectra at tag \(m\).
+\item[\ref{pr:span}] Divide the tolerance equally.  Use disjointness again.
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-cutmask}] Penalize each wrong sign, recover the central
+  tap, then integrate the triangles in the normal coordinates.
+\item[\ref{pr:back-strict}] Check the mask at zero, then consider a failure
+  on the common boundary.
+\end{description}
+
+\begin{thebibliography}{ERH}
+\bibitem[ERH]{ERH} OpenAI, \emph{The extended Riemann hypothesis for Dedekind zeta functions}, preprint, 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[OL]{OL} OpenAI, Lean formalization accompanying [ERH], \url{https://github.com/openai/math/tree/0a7d702/lean}.
+\end{thebibliography}

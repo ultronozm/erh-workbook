@@ -1,0 +1,444 @@
+\newcommand{\leansrc}[3]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1\#L#2}{#3}}
+\newcommand{\leanfile}[2]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\GHZ}{\mathrm{GHZ}}
+\title{Geodesic extension}
+
+\paragraph{Prerequisites.}
+We use placed tensors (Chapter~\ref{ts-chap}), the proof of joint
+convexity (Chapter~\ref{ml-chap}), spectral points and folding
+(Chapter~\ref{cl-chap}), Zorn's lemma (Chapter~\ref{sc-chap}),
+spectral spaces and their limits (Definition~\ref{e1-def:space}
+and Theorem~\ref{e1-thm:limits}) and insertion of a midpoint
+(Corollary~\ref{e4-cor:finite}).  All spectral spaces are over one field \(k\).
+
+\section{Segments and tensor values}\label{sec:goal}
+
+For each nonzero tensor placed on two isometric copies of the Euclidean
+plane, Part~V needs to preserve an upper bound on its value when
+adjoining points between the copies \cite[Lemma~16.8]{ERH}.
+
+Recall spectral spaces \((X,d,Q)\), their widths \(w\) and extensions
+(Definition~\ref{e1-def:space}).  On a finite subset \(S\) of at least
+two points, \(Q\) is \(w(S)\) times the logarithm of a spectral point
+off zero (Definition~\ref{cl-def:spectrum}).
+For a finite set \(I\), nonzero finite-dimensional \(k\)-spaces \(V_i\),
+\(T\in\bigotimes_{i\in I}V_i\) and a placement \(x\colon I\to X\),
+write \(x_i:=x(i)\) and \(Q(T;x):=Q(x_*T)\), grouping factors by point
+(Definition~\ref{ts-def:pushforward}).
+An extension \(f\colon X\to Y\) preserves distances and satisfies
+\(Q_Y(T;f\circ x)=Q_X(T;x)\).
+
+\begin{example}\label{eg:wire}
+  If \(a,b\in X\) are at distance \(6\), then in every extension
+  \(f\colon X\to Y\) the binary shared label \(\GHZ_{\{f(a),f(b)\}}(2)\)
+  has value \(6\log 2\).
+\end{example}
+
+\begin{definition}\label{def:segment}
+  For points \(a,b\) of a metric space \((X,d)\) and \(0\le t\le1\), a
+  \emph{point at fraction \(t\)} from \(a\) to \(b\) is a point \(z\) with
+  \[
+    d(a,z)=td(a,b),\qquad d(z,b)=(1-t)d(a,b).
+  \]
+  At \(t=1/2\) it is a \emph{midpoint}.
+  A \emph{geodesic} of speed \(L\ge0\) is a map \(c\) from a real
+  interval to \(X\) with \(d(c(s),c(t))=L|s-t|\) for all \(s,t\)
+  in the interval.  A \emph{segment} from \(a\)
+  to \(b\) is a map \(c\colon[0,1]\to X\) with \(c(0)=a\), \(c(1)=b\)
+  and \(d(c(s),c(t))=|s-t|d(a,b)\) for all \(s,t\in[0,1]\).
+  A space is \emph{geodesic} if every pair admits a segment and
+  \emph{uniquely geodesic} if every pair admits exactly one.
+\end{definition}
+
+\begin{example}\label{eg:third}
+  In \(\R\) the segment from \(0\) to \(6\) takes \(1/3\) to \(2\).
+  The subset \(\{0,2,6\}\) retains this point at fraction \(1/3\)
+  but has no midpoint of \(0,6\).
+\end{example}
+
+Does every spectral space admit an extension with complete uniquely
+geodesic target?  We prove this and \emph{joint convexity}
+\cite[Proposition~3.3 and Corollary~3.4]{Euclidean}.  For \(T\ne0\) and placements \(x,y,z\)
+in \(X\), if each \(z_i\) is at the same fraction \(t\) from \(x_i\) to \(y_i\), then
+\begin{equation}\label{eq:joint}
+  Q(T;z)\le(1-t)Q(T;x)+tQ(T;y).
+\end{equation}
+Applied to the two legs of the \(2\times2\) identity matrix, the midpoint
+case shows that termwise midpoints of two Cauchy sequences form a
+Cauchy sequence whenever they exist.  Bisection gives segments and the general inequality.
+
+\section{Comparing midpoints}\label{sec:mid}
+
+To bound the displacement of midpoints, can we adapt the proof of
+joint convexity on the plane (Theorem~\ref{ml-thm:joint})?
+
+Write \(I_r:=\sum_{j=1}^r e_j\otimes e_j\) for the wire of
+dimension \(r\ge1\).  By Theorem~\ref{e1-thm:quotient},
+\(Q(I_r;(a,b))=d(a,b)\log r\), even at coincident ends.
+By \eqref{e1-eq:move}, moving a leg of dimension \(r\) through
+distance \(h\) changes the value of \(T\ne0\) by at most \(h\log r\).
+
+For \(A,B\) in common spaces on finite nonempty \(S\subseteq X\), recall
+the \emph{folding bound} (Problem~\ref{cl-pr:fold}, \cite[\S2.2, ordinary sums]{Euclidean}),
+immediate for a singleton.
+\[
+  Q(A+B)\le\max\{Q(A),Q(B)\}+w(S)\log 2.
+\]
+
+Let \(T\ne0\).  Move a leg of dimension \(r>1\) between \(a,b\in X\)
+at distance \(h>0\) with midpoint \(m\).  For integers \(N\ge1\) and
+\(0<\ell<r^N\) write \(n:=r^N\), \(R:=\binom{n}{\ell}\),
+\(R_{\pm}:=\binom{n}{\ell\pm1}\).  Regroup \(T^{\otimes N}\) by leg as
+\(\sum_{j=1}^n U_j\otimes e_j\) in a product basis of the moving leg.
+Use signed insertion \(L_i\) and deletion \(D_j\)
+(Definition~\ref{ml-def:operators}) with products acting on the space
+with basis the \(\ell\)-subsets of \(\{1,\ldots,n\}\).  Place the column
+at \(a\), row at \(b\) and output \(i\) at \(m\).  Define \(A,B\) by their
+slices as in Example~\ref{ml-eg:slices} (Problem~\ref{ml-pr:split}, \cite[proof of Lemma~4.4]{ERH}).
+\[
+  A_i:=\sum_{j=1}^n U_j\otimes D_jL_i,\quad
+  B_i:=\sum_{j=1}^n U_j\otimes L_iD_j,\quad
+  A_i+B_i=U_i\otimes I_R\quad(1\le i\le n).
+\]
+On \((a,m),(m,b)\), \(A\) uses wires of dimensions \((R,R_+)\)
+with input at \(b\), and \(B\) uses \((R_-,R)\) with input at \(a\)
+(Problems~\ref{ml-pr:upper} and~\ref{ml-pr:lower}).
+By Problem~\ref{ml-pr:degree} \cite[(4.6)]{ERH}, for each real \(c\)
+with \(|c|\le h\log r\) there are degrees \(\ell=\ell(N)\) such that
+\[
+  \frac{h}{N}\log(R_{\pm}/R)\longrightarrow\pm c\qquad(N\to\infty).
+\]
+
+\begin{problem}\label{pr:one}
+  Write \(p_0,p_1,p_*\) for the values of \(T\) with this leg at
+  \(a,b,m\), all others unchanged.  Bound the values of \(A,B\) respectively by
+  \[
+    Np_1+\tfrac{h}{2}\log(RR_+),\qquad
+    Np_0+\tfrac{h}{2}\log(R_-R).
+  \]
+  Deduce \(p_*\le(p_0+p_1)/2\) by folding as in Problem~\ref{ml-pr:balance}.
+\end{problem}
+% End problem: E42U
+
+In \eqref{eq:joint} write \(M\) for the number of legs of dimension
+\(>1\) moving between distinct points.  For \(M\ge2\) choose a first
+moving leg.  Number the endpoints \(x_i,y_i\) by \(0,1\).
+Write \(p_{ij}\) for the value with the first moving leg at its end \(i\)
+and each other moving leg at its own end \(j\), and
+\(\Gamma:=p_{01}+p_{10}-p_{00}-p_{11}\).
+
+We prove \eqref{eq:joint} at \(t=1/2\) by induction on \(M\)
+(Problems~\ref{ml-pr:four}--\ref{ml-pr:halve}, \cite[(4.7)]{ERH}).
+For \(M\ge2\) consider the assertion
+\begin{equation}\label{eq:four}
+  Q(T;z)\le\tfrac{1}{2}(p_{00}+p_{11})+u\Gamma
+\end{equation}
+for all \(T\ne0\) with \(M\) moves, arbitrary stationary legs, any
+first moving leg and any midpoints \(z_i\).
+
+\begin{problem}\label{pr:quarter}
+  Check the midpoint inequality for \(M=0,1\).
+  For \(M\ge2\), assuming it for fewer moves, prove \eqref{eq:four}
+  at \(u=1/4\).
+\end{problem}
+% End problem: E42V
+
+\begin{problem}\label{pr:cross}
+  For \(\Gamma>0\) let the first moving leg have dimension \(r\)
+  and endpoint distance \(h\).  Verify that \(|c|\le h\log r\) for
+  \(c:=((p_{00}-p_{10})+(p_{01}-p_{11}))/2\).
+  Split on this leg with the degree for \(c\), grouping the \(N\)
+  copies of each leg separately.  Replace the first leg
+  by the output, keeping the column and row stationary.
+  Normalize each endpoint value \(v\) of each nonzero summand once
+  by \((v-h\log R)/N\), obtaining \(\alpha_{ij}\) for \(A\), \(\beta_{ij}\)
+  for \(B\).  Prove \(\alpha_{ij},\beta_{ij}\le p_{ij}\) and verify the two
+  further bounds below and the limits of their right sides as \(N\to\infty\)
+  (Problems~\ref{ml-pr:cross-a} and~\ref{ml-pr:cross-b}).
+  \[
+    \begin{aligned}
+      \alpha_{01}&\le p_{11}+\frac{h}{N}\log(R_+/R)\longrightarrow p_{01}-\Gamma/2,\\
+      \beta_{10}&\le p_{00}+\frac{h}{N}\log(R_-/R)\longrightarrow p_{10}-\Gamma/2.
+    \end{aligned}
+  \]
+\end{problem}
+% End problem: E42W
+
+\begin{problem}\label{pr:joint}
+  Assume \eqref{eq:four} for some \(0<u\le1/4\).
+  Prove it for \(u/2\), treating \(\Gamma\le0\) directly.
+  For \(\Gamma>0\) apply \eqref{eq:four} to each nonzero summand
+  of Problem~\ref{pr:cross} and fold at the midpoints before
+  taking the limit.  Which finite set suffices for folding for all \(N\)?
+  Deduce \eqref{eq:joint} at \(t=1/2\).
+\end{problem}
+% End problem: E42X
+
+\begin{problem}\label{pr:wire}
+  For pairs \((a,b),(a',b')\) in \(X\) with midpoints \(m,m'\), prove
+  \begin{equation}\label{eq:mid}
+    d(m,m')\le\tfrac{1}{2}\bigl(d(a,a')+d(b,b')\bigr).
+  \end{equation}
+  Deduce uniqueness and continuity of the midpoint wherever it exists.
+  Rule out a cycle of four points with sides of length \(1\) and diagonals of length \(2\).
+\end{problem}
+% End problem: E42Y
+
+\section{Supplying all midpoints}\label{sec:all}
+
+To bisect repeatedly we need midpoints even for pairs of new points.
+Can we supply midpoints for all pairs at once if \(X\) is uncountable?
+
+By Theorem~\ref{e1-thm:limits} the metric completion of a spectral
+space is an extension, and pointed ultralimits over \(k\) are
+spectral over \(k\).  The latter let us pass from finite sets
+to arbitrary spaces in the following lemma.
+
+\begin{lemma}[Insertion]\label{lem:finite}
+  For any spectral space \(X\) over \(k\) and distinct \(a,b\in X\)
+  there is an extension \(f\colon X\to Y\) with \(m\in Y\) satisfying
+  \[
+    d_Y(f(a),m)=d_Y(m,f(b))=\tfrac{1}{2}d_X(a,b).
+  \]
+\end{lemma}
+
+For finite \(X\) this is Corollary~\ref{e4-cor:finite}
+\cite[Theorem~3.1, first assertion]{Euclidean}.  In general apply
+Problems~\ref{e1-pr:finite} and~\ref{e1-pr:midpoint} to these extensions of the finite
+\(B\subseteq X\) containing \(a,b\).
+
+\begin{problem}\label{pr:union}
+  Suppose a nonempty family of spectral spaces is totally ordered
+  by inclusion, each inclusion an extension.  Prove that their union
+  has a unique spectral structure making every inclusion into the
+  union an extension.
+\end{problem}
+% End problem: E433
+
+A \emph{round} on \(X\) is an extension \(f\colon X\to Y\) in which
+\(f(a),f(b)\) have a midpoint in \(Y\) for every \(a,b\in X\).
+\begin{example}\label{eg:round}
+  On the pair in Example~\ref{eg:wire} use \(Q(T):=6\log\operatorname{rank} T\)
+  for nonzero matrices after padding (Example~\ref{e1-eg:two}).
+  Insertion at distances \(3,3\) completes a round and gives two
+  new pairs for the next.
+\end{example}
+
+Reserve a distinct new symbol \(u_P\) for each two-element subset \(P\) of \(X\).
+Subspaces inherit values by inclusion, so restrict each insertion
+to the image of the entire current space and the new midpoint.
+Record values in standard coordinates.  Finite supports, dimensions
+and arrays over \(k\) form a set and determine the tensors up to
+isomorphism.  Recall Zorn's lemma (Fact~\ref{sc-fact:choice}).
+\begin{quote}
+  A nonempty partially ordered set in which every totally ordered
+  subset has an upper bound has a maximal element.
+\end{quote}
+
+\begin{problem}\label{pr:round}
+  Consider all extensions by inclusion on \(X\sqcup\{u_P:P\in A\}\),
+  where \(A\) ranges over sets of two-element subsets of \(X\) and
+  each \(u_P\) is a midpoint of \(P\).  Order them by inclusions
+  preserving all values.  Show that maximal elements exist and give
+  rounds on \(X\).
+  Why can some pairs be absent from \(A\)?
+\end{problem}
+% End problem: E434
+
+\begin{problem}\label{pr:rounds}
+  Starting with \(X_0:=X\), let \(X_{n+1}\) result from one round
+  on \(X_n\) by inclusion for \(n\ge0\).  Show that every pair in
+  \(X_{\infty}:=\bigcup_{n\ge0}X_n\) has a midpoint in \(X_{\infty}\).
+\end{problem}
+% End problem: E435
+
+\begin{problem}\label{pr:complete}
+  For Cauchy sequences \((a_n),(b_n)\) in \(X_{\infty}\), show that
+  their midpoints form a Cauchy sequence.  Prove that its limit in
+  the completion is a midpoint of the two limits, independent of
+  both representing sequences.
+\end{problem}
+% End problem: E436
+
+\section{From bisection to joint convexity}\label{sec:segments}
+
+To prove \eqref{eq:joint} at every fraction, we first construct
+segments in the completion.  Does successive bisection give all
+the required distances, even between points in different halves?
+
+Let \(Y\) be any complete spectral space in which every pair has a
+midpoint.  Take \(a,b\in Y\).  Start with \(c(0):=a\), \(c(1):=b\).
+For each integer \(n\ge0\), insert the midpoint between each two
+successive values on the grid \(\{j/2^n:0\le j\le2^n,\ j\in\mathbb{Z}\}\)
+as the value halfway between their parameters.
+
+\begin{problem}\label{pr:dyadic}
+  Prove \(d(c(s),c(t))=|s-t|d(a,b)\) for any two grid
+  parameters \(s,t\).
+  Deduce that \(c\) extends to a segment and that it is the only
+  segment from \(a\) to \(b\).
+\end{problem}
+% End problem: E438
+
+\begin{problem}\label{pr:along}
+  For segments \(c_i\) in \(Y\), \(i\in I\), and \(T\ne0\), prove
+  that \(t\mapsto Q_Y(T;(c_i(t))_{i\in I})\) is convex on \([0,1]\).
+\end{problem}
+% End problem: E439
+
+\begin{problem}\label{pr:through}
+  Suppose \(z\) is at fraction \(t\) from \(a\) to \(b\) in \(Y\).
+  Show that \(z=c(t)\).  Treat \(t=0,1\) directly.  For \(0<t<1\)
+  reparametrize the segments from \(a\) to \(z\) and from \(z\) to \(b\)
+  affinely on \([0,t]\) and \([t,1]\), respectively, and join them.
+  Deduce \eqref{eq:joint} in every spectral space, even when the
+  original pairs admit no segments.
+\end{problem}
+% End problem: E43A
+
+Problems~\ref{pr:one}--\ref{pr:through} give the extension and
+convexity assertions of \cite[Proposition~3.3 and Corollary~3.4]{Euclidean}.
+
+\begin{theorem}[Geodesic extension]\label{thm:extension}
+  Every spectral space \(X\) over \(k\) admits an extension with complete
+  uniquely geodesic target.  For \(a,b,a',b'\in X\) and \(t\in[0,1]\)
+  there is at most one point at fraction \(t\) from \(a\) to \(b\).
+  Denote it, when it exists, by \([a,b]_t\).
+  For every \(T\ne0\) and placements \(x,y\) in \(X\), joint convexity
+  \eqref{eq:joint} holds for \(z_i:=[x_i,y_i]_t\) whenever all
+  these points exist.
+  In particular, for geodesics \(c_i\colon I_0\to X\), \(i\in I\), on
+  a common interval, of any speeds \(\ge0\), the function
+  \(s\mapsto Q(T;(c_i(s))_{i\in I})\) is convex on \(I_0\).
+  For \(I_2\), \eqref{eq:joint} gives, when both points exist,
+  \begin{equation}\label{eq:distance}
+    d([a,b]_t,[a',b']_t)\le(1-t)d(a,a')+td(b,b').
+  \end{equation}
+\end{theorem}
+
+\section{Segments in limits and in two planes}\label{sec:uses}
+
+To compare three segments near a common endpoint, the proof of
+\cite[Lemma~4.4]{Euclidean} takes a pointed ultralimit at that
+endpoint with distances multiplied by integers \(j\to\infty\).
+Does taking the point at fraction \(t\) commute with the limit?
+
+\begin{problem}\label{pr:ultra}
+  In a pointed ultralimit of spectral spaces \(X_j\), \(j\in L\)
+  (Definition~\ref{e1-def:ultralimit} and Theorem~\ref{e1-thm:limits}),
+  suppose each \(X_j\) is geodesic.
+  For bounded representatives \(a,b\), prove that
+  \(t\mapsto [([a_j,b_j]_t)_{j\in L}]\) is well defined independently
+  of representatives and is a segment from \([a]\) to \([b]\).
+\end{problem}
+% End problem: E43D
+
+Part~V also needs to insert points of a segment without increasing
+width.  Recall that a binary shared label has value \(\log 2\)
+times the width of the image of its legs, even at coincidences
+(Theorem~\ref{e1-thm:quotient}).
+
+\begin{problem}\label{pr:between}
+  Let \(S\subseteq X\) be finite, \(a,b\in S\) and \(z\) a point at
+  fraction \(t\) from \(a\) to \(b\).  Apply \eqref{eq:joint} to the
+  binary shared label on \(S\sqcup\{*\}\), with the leg \(*\) placed
+  at \(a\), at \(b\) and at \(z\), to prove \(w(S\cup\{z\})=w(S)\).
+\end{problem}
+% End problem: E43E
+
+In \cite[\S16.4, after Lemma~16.8]{ERH} two isometric embeddings
+\(f,g\colon\R^2\to X\) agree at the endpoints of a horizontal
+interval.  Must they agree throughout the interval?
+
+\begin{problem}\label{pr:planes}
+  For any isometric embeddings \(f,g\colon\R^2\to X\) into a spectral
+  space, prove that
+  \(v\mapsto d(f(v),g(v))\) is convex.  Deduce that agreement at
+  any \(u,v\) implies agreement on the segment between them.
+\end{problem}
+% End problem: E43F
+
+\begin{leanremark}
+  In \cite{OL}, for a nonempty set with a
+  \leansrc{OAI/NumberTheory/Transcendence/Schanuel/TensorPrice/Basic.lean}{81}{\nolinkurl{Price}}
+  whose wire distance is a metric,
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/TensorRate/Hull.lean}{130}{\nolinkurl{Crossing.hull}}
+  embeds it isometrically with prices unchanged in a complete space
+  by a pointed ultralimit over finite subsets and natural numbers.
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/TensorRate/Convexity.lean}{79}{\nolinkurl{priceHull}}
+  combines this with joint convexity for prices, from which
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/TensorRate/Convexity.lean}{83}{\nolinkurl{jointConvexity}}
+  derives
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/TensorRate/Space.lean}{22}{\nolinkurl{JointConvexity}}
+  for
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/TensorRate/Basic.lean}{57}{\nolinkurl{Rates}},
+  defined by the spectral condition on finite subsets.
+  The hypotheses on an intermediate point use upper bounds for the
+  two distances.  The triangle inequality forces both bounds to be equalities.
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall geodesic extension and joint convexity
+(Theorem~\ref{thm:extension}).
+Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-bisection}
+  \emph{Reconstruct.}  Outline how to construct an extension with
+  complete uniquely geodesic target from midpoint insertion
+  (Lemma~\ref{lem:finite}), passage to limits
+  (Theorem~\ref{e1-thm:limits}) and joint midpoint convexity
+  (Problem~\ref{pr:joint}).  Where does one use a wire?
+\end{problem}
+% End problem: E43H
+
+\begin{problem}\label{pr:back-old-values}
+  \emph{Why this way?}  Let \(P_1,P_2\subseteq X\) be isometric copies of
+  \(\R^2\) in a spectral space.  Suppose \(Q_X(U;x)\le C\) for \(C\in\R\),
+  \(U\ne0\) and \(x\colon I\to X\) with \(x(I)\subseteq P_1\cup P_2\)
+  meeting both \(P_1\setminus P_2\) and \(P_2\setminus P_1\).
+  Which equality transports this bound to an extension?  What does
+  an isometric embedding \(X\to Y\) into a spectral space preserve
+  about wire values?  Why does preserving values on placements into
+  each \(P_i\) separately fail to give the equality directly?
+\end{problem}
+% End problem: E43J
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:mid}}
+\begin{description}
+\item[\ref{pr:one}] Subtract the value of the full wire.
+\item[\ref{pr:cross}] Track the endpoints of the auxiliary wires.
+\item[\ref{pr:wire}] Move both ends of \(I_2\).
+\end{description}
+
+\subsection*{\S\ref{sec:all}}
+\begin{description}
+\item[\ref{pr:round}] Take the union of a chain.
+\end{description}
+
+\subsection*{\S\ref{sec:segments}}
+\begin{description}
+\item[\ref{pr:dyadic}] Compare total length with endpoint distance.
+\item[\ref{pr:along}] Use bisection and the movement bound.
+\item[\ref{pr:through}] Use the triangle inequality across \(z\).
+\end{description}
+
+\subsection*{\S\ref{sec:uses}}
+\begin{description}
+\item[\ref{pr:ultra}] Compare with the constant segment at the chosen point.
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-bisection}] Compare midpoints, repeat insertions, complete and bisect.
+\item[\ref{pr:back-old-values}] Locate the support, then check the two domains.
+\end{description}
+
+\begin{thebibliography}{Euclidean}
+\bibitem[Euclidean]{Euclidean} OpenAI, \emph{Euclidean geometry in the asymptotic spectrum of tensors}, preprint, 24~November 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[ERH]{ERH} OpenAI, \emph{The extended Riemann hypothesis for Dedekind zeta functions}, preprint, 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[OL]{OL} OpenAI, Lean formalization accompanying [ERH], \url{https://github.com/openai/math/tree/0a7d702/lean}.
+\end{thebibliography}

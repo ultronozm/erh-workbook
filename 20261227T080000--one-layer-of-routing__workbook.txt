@@ -1,0 +1,525 @@
+\newcommand{\leansrc}[3]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1\#L#2}{#3}}
+\newcommand{\leanfile}[2]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}}
+\title{One layer of routing}
+
+\paragraph{Prerequisites.}
+Chapters~\ref{b01-chap}, \ref{b03-chap} and~\ref{b12-chap}.
+Assume square exclusion, that a modular line exists and no modular
+plane exists (Definition~\ref{g1-def:exclusion}).
+Let \(h\) grow through powers of two.  Recall from
+\eqref{b03-eq:counts} that \(V=2^h\) and \(R_T=2^{(\lg h)^4}\).
+Fix \(0<\kappa<1\).  Bounds may depend on \(\kappa\) and the routing
+constants below.  Subscripts on bounds allow dependence also on the
+indicated positive integer rates \(c,c_L,c_H\), as do thresholds for
+\(h,g\).
+
+\section{Two ways to stop using a call}\label{sec:layer}
+
+To shorten a program, Chapter~\ref{b12-chap} replaces products
+of tagged calls.  Can we use shorter calls of bounded total enabled
+volume in some terms and bound the spectral value of the others?
+
+A parent is a nonswitchable \(\operatorname{Tag}(g,\beta(g))\)
+checking a permutation of \(2^g\) words by their tags
+(Definition~\ref{b11-def:tag}).  Write \(R:=2^g\beta(g)\) with
+\(\beta(g)=\lceil g^{1+\kappa}\rceil\).  Physical volume counts all
+input bits, enabled volume only those of nonswitchable calls and
+calls with flag one.  Cutting leaves all bits free of the call's
+test (Definition~\ref{b12-def:volumes}).  Count paths including
+external and freed bits, each shared bit once.
+
+In each of \(r_c\) cells list \(m_c\) parents, each followed by
+its \(N_c\) catalysts \(I_2\) (Definition~\ref{b12-def:cell}).
+For an ordinary real spectral line \(\phi\)
+(Definition~\ref{b13-def:line}), place the parent arguments at
+zero and each catalyst pair at \(-1,1\) in order.  Values add on
+products and equal distance on binary wires.  After reconnection,
+Chapter~\ref{b12-chap} uses Theorem~\ref{b13-thm:rail} to bound
+the rank of each summand set aside.
+Shorter calls move data or sort memory records to check the computation
+of settings.  Our target is \cite[Lemma~13.1]{Tensor} in dimension one.
+\begin{lemma}[One layer of routing]\label{lem:layer}
+  Under square exclusion, for arbitrarily small \(\tau=2^{-W_0}\)
+  with \(W_0\) a positive integer there exist integers
+  \(M_{\mathrm{r}}\ge1\), \(g_{\mathrm{off}}\ge0\), a real
+  \(0<d'<1/10\) and a common reserve rule \(N_c=O(R)\)
+  independent of \(c\).  For each fixed positive integer \(c\), all large \(h\) and
+  all integers \(g,\widetilde{g},r_c,m_c\) with
+  \begin{equation}\label{eq:range}
+    \begin{gathered}
+      (\lg h)^2\le g\le h,\qquad
+      (\tau/2)g^{1-d'}\le\widetilde{g}\le(2/\tau)g^{1-d'},\qquad
+      g':=\lfloor\tau g\rfloor-g_{\mathrm{off}},\\
+      1\le r_c\le R_T,\qquad m_c\ge1,\qquad
+      V^{.9}\le U:=r_cm_cR\le V^2 ,
+    \end{gathered}
+  \end{equation}
+  we have in the indicated argument order
+  \begin{equation}\label{eq:layer}
+    \big(\operatorname{Tag}(g,\beta(g))\otimes I_2^{\otimes N_c}\big)^{\otimes r_cm_c}
+    =G+L+\sum_{\theta'}2^{\Delta j(\theta')}
+    \bigotimes_{i=1}^{r_c}D_i(\theta').
+  \end{equation}
+  Sum once per valid descriptor \(\theta'=(\theta'_i)_{i=1}^{r_c}\)
+  with one \(O(h)\)-bit record per cell.  The \(D_i(\theta')\) are integral on
+  disjoint arguments in cell order.  Entrywise \(G\in2^{cU}\mathbb{Z}\),
+  \(\lvert L\rvert\le2^{-cU}\).  Circuits of \(V^{o(1)}\) Boolean gates
+  check validity, compute the integer exponent \(\Delta j(\theta')\) of size \(O_c(U)\),
+  cell settings and enabled counts at \(g'\), and distinguish two classes.
+  \begin{enumerate}
+  \item[(i)] For products set aside and every independent choice of lines \(\phi_i\),
+    \[
+      \sum_i\phi_i(D_i(\theta'))\le 2r_cm_cN_c-U/(2M_{\mathrm{r}}).
+    \]
+  \item[(ii)] For all retained descriptors and cells one network
+    gives \(D_i(\theta')\) at setting \(\theta'_i\) alone.
+    It has trivalent tables and calls, of size
+    \(O_c(m_cR\operatorname{polylog}h)\) counting vertices and incidences.
+    The only calls, with width \(\beta\) at their height, are
+    \begin{itemize}
+    \item switchable at \(g'\), physical volume \(O(m_cR)\) per cell,
+      enabled volume at most \(100U\) in all,
+    \item nonswitchable at \(\widetilde{g}\), volume \(o(m_cR)\) per cell.
+    \end{itemize}
+    With all calls cut and external bits free, the trivalent part
+    still enforces the recorded enabled count at \(g'\) and has
+    at most \(2^{B_0m_cR}\) paths per cell for some constant \(B_0\).
+  \end{enumerate}
+  The physical bound at \(g'\) and \(B_0\) are independent of \(c\).
+\end{lemma}
+
+\section{What determines a route?}\label{sec:routes}
+
+To bound the number of summands per cell, how many bits specify
+tags and counts of substitution choices?  Write \(n:=2^g\).
+
+\begin{problem}\label{pr:pin}
+  Sum over permutations with the indicator that the external
+  tags give that permutation.  Show that each data test is
+  a product of \(R\) binary wires and the sum gives the tagged call.
+  Show how to check the permutation in one pass with
+  \(n\) initially zero bits, one per input position.
+\end{problem}
+% End problem: E55P
+
+Recall that a route links sites (column centers and ends) by
+equating bit strings (Definition~\ref{b19-def:links}).
+For positive integers \(q',m'\) a block uses \(q'm'\) distinct
+binary wires per pair in a finite nonempty list of pairs of
+distinct sites (Definition~\ref{b20-def:block}).  A wire template
+expands it exactly as a finite sum of ordinary terms, low corrections
+and high corrections (Definition~\ref{b36-def:template}).  Each
+term \(\alpha\), numbered within its class, is an integer contraction
+times \(2^{j_{\alpha}}\) with \(j_{\alpha}\in\mathbb{Z}\).
+
+To specify later rounds we record how often each term was chosen.
+On a list of disjoint blocks using one template, the histogram
+gives one count per term \(\alpha\), summing to the list length
+(Definition~\ref{b20-def:histogram}).
+For instance, the histogram \((2,1,0,0)\) in
+Example~\ref{b20-eg:orders} allows three orders.
+
+A valid history \(\psi\) of one parent (\(\theta\) in
+Definition~\ref{b22-def:history}) records the permutation \(\pi\)
+by tags in output order and one histogram per list per round.  Unused
+counts and fields, including idle rounds, are zero.  The tags
+and earlier histograms determine each round's lists, templates
+and repetition counts.  Replaying the test for excess above \(1/4\)
+(Definitions~\ref{b22-def:excess} and~\ref{b22-def:schedule}(iii))
+needs no separate field.
+
+Each choice of \(\alpha\) adds \(j_{\alpha}\) to the exponent \(j(\psi)\)
+and each low or high correction adds \(q'm'\) to the respective
+corrected width \(Q_L\) or \(Q_H\) (Definition~\ref{b22-def:history}).
+The code of Definition~\ref{b20-def:code} sends the class and
+index along a tree.  Theorem~\ref{b20-thm:replace} gives the
+entry and exponent bounds below and a cost of at most
+\(C_{\mathrm{code}}q'm'\) per correction for the extra index.
+We use Theorem~\ref{b22-thm:routes} and Lemma~\ref{b22-lem:blocks}
+with the bit counts of Lemma~\ref{b25-lem:route} and
+Problem~\ref{b25-pr:site} \cite[(13.2) and \S13.2]{Tensor}.
+\begin{lemma}[Routes for one permutation]\label{lem:routes}
+  Assume square exclusion.  Fix rational \(1<p_0<1+\kappa/2\)
+  and a sufficiently large integer \(W_0\) with \(W_0p_0\) integral.
+  For \(\tau=2^{-W_0}\) choose positive integers
+  \(M_{\mathrm{r}},D_{\mathrm{step}},C_{\mathrm{code}},C_{\mathrm{den}}\)
+  and a reserve \(N_c=O(R)\) independently of the positive integer
+  rates \(c_L,c_H\).  For fixed rates, all large \(g\) and each
+  permutation \(\pi\), the equality test on its data and reserve pairs is
+  \[
+    T_{\pi}(\xi)=\sum_{\psi\ \mathrm{valid\ for}\ \pi}2^{j(\psi)}
+    \sum_{\eta\in\prod_e\{0,1\}^{r_e(\psi)}}
+    \prod_v A_{v,\psi}(\xi_v,\eta|_v).
+  \]
+  Here \(r_e\) counts bits on link \(e\), including choices sent
+  between sites.  Given external bits \(\xi_v\) and incident strings
+  \(\eta|_v\), the site table sums local products of entries \(0,\pm1\),
+  counting all orders within each histogram once.
+  \begin{enumerate}
+  \item[(i)] In each of \(D_{\mathrm{step}}\) rounds substitute on
+    disjoint blocks from finitely many types of site pairs and
+    weights \(q'\) chosen before the rates.  Choose \(m'\) and a
+    template per type at the given rates.  Each exponent is
+    \(O_{c_L,c_H}(m')\).  Per block the low sum is at most
+    \(2^{-c_Lm'}\) in absolute value, the high sum lies in
+    \(2^{c_Hm'}\mathbb{Z}\) and each ordinary or low term in
+    \(2^{-(c_L+C_{\mathrm{den}})m'}\mathbb{Z}\), entrywise.
+  \item[(ii)] Each round uses \(O(n)\) sites and \(O(n)\) lists, with
+    \(O(\beta(g))\) repetitions per list and \(O(\beta(g))\) bits
+    per site including wires, catalysts, ordered choices and local arguments.
+  \item[(iii)] Sites lie in layers \(-M_{\mathrm{r}},0,M_{\mathrm{r}}\),
+    catalysts between outer layers, data and tags at zero.  Link
+    length \(\lambda_e\) dominates the coordinate difference in absolute
+    value.  Count all installed tile links and probes as \(n_{\tau}\),
+    the length-one links of scale \(\tau\) within layers.  With
+    corrected widths \(Q_L,Q_H\) the cost satisfies
+    \begin{equation}\label{eq:cost}
+      \sum_e\lambda_e r_e(\psi)+n_{\tau}\tau^{p_0}\beta(g)
+      \le 10R+2M_{\mathrm{r}}N_c+C_{\mathrm{code}}(Q_L+Q_H).
+    \end{equation}
+  \end{enumerate}
+  The reserve and all unsubscripted bounds are independent of \(c_L,c_H\).
+\end{lemma}
+
+\begin{example}\label{eg:cost}
+  For the cost calculation take \(M_{\mathrm{r}}=3\),
+  \(\tau=1/16\), \(p_0=5/4\), \(\kappa=3/4\), \(g=16\).
+  Five bits crossing both gaps on links of length three cost
+  \(5(3+3)=30\).  Five bits on one link of scale \(\tau\)
+  cost \(5+128/32=9\) within one layer.
+\end{example}
+
+\begin{problem}\label{pr:order}
+  Prove that a histogram determines the exponent increment and
+  both corrected widths.  Explain why summing over the orders
+  inside the contraction preserves the full expansion even when
+  different orders have different signs.
+\end{problem}
+% End problem: E55R
+
+\begin{problem}\label{pr:bits}
+  Bound each histogram by \(O_{c_L,c_H}(\lg g)\) bits.
+  Show that specifying one history per parent in a cell through
+  any given round, including tags, takes
+  \(O_{c_L,c_H}(m_cn(g+\lg g))=o(m_cR)\) bits.
+\end{problem}
+% End problem: E55S
+
+\section{Truncating across all cells}\label{sec:truncate}
+
+An error in one cell would be multiplied by the other entries.
+Can we estimate successive errors on the original arguments
+of \eqref{eq:layer} so they add?
+
+We use Lemma~\ref{b37-lem:substitution} with \(U_*=U\), weights
+\(q'\) and denominator constant \(C_{\mathrm{den}}\) in place of
+\(M_0\) \cite[Lemma~9.2]{Tensor}.  Agreement to precision \(z\)
+allows an entrywise difference in \(2^z\mathbb{Z}+[-2^{-z},2^{-z}]\)
+(Definition~\ref{b01-def:precision}).
+\begin{lemma}\label{lem:cut}
+  Fix the types in Lemma~\ref{lem:routes}, an integer \(B_c\ge1\)
+  and \(\delta>0\).  Write \(q_{\max}:=\max q'\) and take
+  \(c_L,c_H\) satisfying
+  \[
+    c_L\delta/q_{\max}\ge5B_c+1,\qquad
+    c_H\delta/q_{\max}\ge(c_L+C_{\mathrm{den}})B_c+3B_c+2.
+  \]
+  In a finite sum of integer contractions with weights \(2^j\),
+  \(j\in\mathbb{Z}\), select disjoint blocks as in
+  Lemma~\ref{lem:routes}(i) at these rates.  For an integer
+  \(U\ge1\) assume \(\sum m'\le B_cU\) in each term.
+  At each external entry free both ends of all selected wires.
+  Assume the sum of absolute products of table entries over all
+  terms, internal bits and free ends, omitting \(2^j\), is at most
+  \(2^{B_cU}\).
+
+  For any integer \(1\le z\le B_cU\) the following gives agreement
+  to precision \(z\).  Keep just terms with \(-z-(B_c+2)U\le j<z\).
+  Expand the selected blocks and keep exactly the choices with
+  both corrected widths, each summed over this round, at most
+  \(\delta U\).  Retained exponents are \(O_{B_c,c_L,c_H}(U)\).
+\end{lemma}
+
+\begin{problem}\label{pr:paths}
+  In each round take as terms all surviving lists of earlier
+  histories, starting with all permutations at exponent zero.
+  Over all cells show that \(\sum m'=O(U)\) per term and that the
+  absolute sum in Lemma~\ref{lem:cut} is at most \(2^{O(U)}\), independently
+  of both accuracies.  Include orders inside the networks.
+\end{problem}
+% End problem: E55V
+
+\begin{problem}\label{pr:choose}
+  Write \(K_{\mathrm{res}}:=2M_{\mathrm{r}}r_cm_cN_c\).
+  Choose \(\delta>0\) before the accuracies so the last term of
+  \eqref{eq:cost}, summed over parents for any joint history passing
+  the cutoffs, costs at most \(U\).  Deduce the total bound \(K_{\mathrm{res}}+11U\).
+\end{problem}
+% End problem: E55W
+
+\begin{problem}\label{pr:errors}
+  Take \(B_c\ge c+1\) covering Problem~\ref{pr:paths},
+  then choose the accuracies.  Apply Lemma~\ref{lem:cut} at
+  \(z:=(c+1)U\) in each round, using the accumulated exponent.
+  Show that the tests do not depend on orders within histograms.
+  Bound the exponents of surviving histories and deduce the
+  error bounds in Lemma~\ref{lem:layer} using \(D_{\mathrm{step}}\le2^U\).
+\end{problem}
+% End problem: E55X
+
+\section{Separating the cells}\label{sec:separate}
+
+To sum histories independently in each cell we test the records
+first.  Which totals suffice for the joint tests?
+
+The batches of Definition~\ref{b25-def:batch} give the following
+count \cite[\S13.3]{Tensor}.
+\begin{lemma}[Enabled count]\label{lem:count}
+  In Lemma~\ref{lem:routes} take \(g'\) as in \eqref{eq:range}
+  for large \(g\).  Each parent has predetermined lists of slots,
+  with each installed scale-\(\tau\) link assigned to one list.
+  Concatenate each link's uses in order and zero-pad once to whole
+  words.  For history \(\psi\) each list \(\mathcal{J}\) contributes
+  \[
+    \left\lceil
+      \frac{\sum_{e\in \mathcal{J}}\lceil r_e(\psi)/\beta(g')\rceil}
+      {2^{g'-1}}
+    \right\rceil
+  \]
+  enabled calls at \(g'\), zero for an empty list.
+\end{lemma}
+
+Since \(W_0p_0\) is integral, multiplying costs in \eqref{eq:cost}
+by \(2^{W_0p_0}\) gives integers.
+
+\begin{definition}\label{def:record}
+  The \emph{cell record} \(\theta'_i\) lists totals over the parents
+  of cell \(i\) in the following fields.
+  \begin{enumerate}
+  \item[(i)] For each round \(t\), the signed exponent increment
+    \(e_{i,t}\) and low and high corrected widths
+    \(q^L_{i,t},q^H_{i,t}\) in that round.
+  \item[(ii)] The enabled count of Lemma~\ref{lem:count}.
+  \item[(iii)] The total cost in \eqref{eq:cost}, the cost between
+    layers and the cost of the tile links and probes including
+    padding, each multiplied by \(2^{W_0p_0}\).
+  \end{enumerate}
+  All fields except the increments are nonnegative integers.
+  A \emph{descriptor} \(\theta'\) lists the records in cell order
+  in a unique binary encoding with zero padding.
+\end{definition}
+
+Write \(K,K_{\mathrm{cross}},K_{\tau}\) for the respective costs
+summed over cells, in the units of \eqref{eq:cost}.  Fix \(A_c>0\).
+\begin{definition}\label{def:joint}
+  A descriptor \(\theta'\) \emph{passes the joint tests} if
+  \(K_{\mathrm{cross}}+K_{\tau}\le K\le K_{\mathrm{res}}+11U\)
+  and for \(1\le t\le D_{\mathrm{step}}\)
+  \[
+    \begin{gathered}
+      \max_i\lvert e_{i,t}\rvert\le A_cm_cR,\qquad
+      -z-(B_c+2)U\le\sum_i\sum_{t'<t}e_{i,t'}<z,\\
+      \max\Bigl\{\sum_i q^L_{i,t},\sum_i q^H_{i,t}\Bigr\}\le\delta U .
+    \end{gathered}
+  \]
+\end{definition}
+
+\begin{example}\label{eg:records}
+  For the tests alone take two cells, two rounds, \(z=10\) and
+  width cutoff \(6\).  Exponent increments \((7,-5)\) and
+  \((3,-2)\) give total \(10\) after one round, so the second
+  round rejects despite the prospective final exponent \(3\).
+  If the first cell instead gives \((6,-4)\), the intermediate
+  exponent is \(9\).  First-round low widths \(4,3\) would still
+  rule out the pair.  For the count alone, at \(g'=3\) separate
+  lists of five and two words need \(2+1=3\) calls.
+\end{example}
+
+The partial costs use disjoint links.  Set aside precisely the products with
+\begin{equation}\label{eq:split}
+  K_{\mathrm{cross}}<K_{\mathrm{res}}-U .
+\end{equation}
+Below this threshold the cost between layers gives the saving
+in Lemma~\ref{lem:layer}(i).  At or above it, at most \(12U\)
+of the total cost remains for tile links and probes.
+
+\begin{problem}\label{pr:public}
+  Sum absolute block exponents before cancellation to choose
+  \(A_c\) admitting every surviving history.
+  Write \(\Delta j(\theta'):=\sum_{i,t}e_{i,t}\).  Show that
+  \(\lvert\Delta j(\theta')\rvert\le D_{\mathrm{step}}A_cU\) for
+  passing records even if no histories realize them.
+\end{problem}
+% End problem: E564
+
+\begin{problem}\label{pr:encoding}
+  Choose field lengths totaling \(O(h)\) bits per cell that fit
+  every surviving history.  Show that checking the
+  tests, computing the exponent and class and sending local records
+  as settings take \(V^{o(1)}\) Boolean gates.
+\end{problem}
+% End problem: E565
+
+For cell \(i\) write \(\mathcal{H}_i(\theta')\) for the lists of
+parent histories giving its record and \(T_i(\rho)\) for the
+integer contraction at such a list \(\rho\), with the powers of
+two removed.  Include the tag tests of Problem~\ref{pr:pin}.
+
+\begin{problem}\label{pr:product}
+  For \(\theta'\) passing the joint tests prove that its contribution is
+  \[
+    2^{\Delta j(\theta')}\bigotimes_i D_i(\theta'),\qquad
+    D_i(\theta'):=\sum_{\rho\in\mathcal{H}_i(\theta')}T_i(\rho),
+  \]
+  even if some \(\mathcal{H}_i(\theta')\) is empty.  Explain why
+  validity need not test nonemptiness.
+\end{problem}
+% End problem: E566
+
+\section{Cost between layers}\label{sec:split}
+
+To decide which products need shorter calls, how much spectral
+value can remain after placing each layer at one point and
+grouping its factors?
+
+\begin{problem}\label{pr:collapse}
+  Divide the layer coordinates by \(M_{\mathrm{r}}\).  Show that
+  for \(\rho\in\mathcal{H}_i(\theta')\) the value of \(T_i(\rho)\)
+  is at most the cell's cost between layers divided by \(M_{\mathrm{r}}\).
+  Account for the bits specifying orders.
+\end{problem}
+% End problem: E568
+
+\begin{problem}\label{pr:fold}
+  On \(S=\{-1,0,1\}\) show that the direct sum of two units
+  has value \(2\).  Use local maps to pass from the product of
+  binary wires on \((-1,0)\) and \((0,1)\) to this direct sum,
+  then to the binary wire joining \(-1\) and \(1\).
+  Deduce that the scale \(\alpha_{\mathrm{sp}}\) in
+  Definition~\ref{b13-def:line}(ii) is \(2\).  For an integer \(a_0\ge1\) and real
+  arrays \(T_1,\ldots,T_{a_0}\) on \(S\) in common spaces,
+  map each block identically to its space at each point to prove
+  \[
+    \phi\Big(\sum_{\ell=1}^{a_0}T_{\ell}\Big)
+    \le\max_{\ell}\phi(T_{\ell})+2\lg a_0 .
+  \]
+\end{problem}
+% End problem: E569
+
+\begin{problem}\label{pr:saving}
+  Apply Problem~\ref{pr:fold} to the lists in each \(\mathcal{H}_i(\theta')\).
+  Prove
+  \[
+    \sum_i\phi_i(D_i(\theta'))\le
+    K_{\mathrm{cross}}/M_{\mathrm{r}}+o(U).
+  \]
+  Deduce Lemma~\ref{lem:layer}(i) from \eqref{eq:split}, allowing
+  a cell with no histories.
+\end{problem}
+% End problem: E56A
+
+For the other products, the cost within layers limits the number
+of words to be moved.  We use the realization proved in
+Theorems~\ref{b25-thm:packing} and~\ref{b26-thm:cell}
+\cite[\S13.3]{Tensor}.
+\begin{lemma}[Realization]\label{lem:realize}
+  For the routes of Lemma~\ref{lem:routes} there exist an integer \(g_{\mathrm{off}}\ge0\)
+  and \(0<d'<1/10\) independent of the accuracies.
+  Under \eqref{eq:range} with the accuracies of Problem~\ref{pr:errors}
+  and all large \(h\), one network at setting \(\theta'_i\) alone
+  realizes the sums of Problem~\ref{pr:product} in every cell
+  whenever \(K_{\tau}\le12U\).  It uses the lists of
+  Lemma~\ref{lem:count} and satisfies the size, call type,
+  physical volume and path bounds of Lemma~\ref{lem:layer}(ii)
+  with \(B_0\) and the physical bound at \(g'\) independent of \(c\).
+  Even with all calls cut it checks the recorded count against the
+  flags.  For records realized by histories the enabled volume at \(g'\) is at most
+  \(25U\) in all.
+\end{lemma}
+
+\begin{problem}\label{pr:retain}
+  For products not set aside, prove \(K_{\tau}\le12U\).
+  Show that we can reject retained descriptors prescribing more than \(100U\)
+  enabled volume at \(g'\) without changing the array.
+  Deduce Lemma~\ref{lem:layer}(ii).
+\end{problem}
+% End problem: E56C
+
+\begin{leanremark}
+  In \cite{OL},
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/TensorRate/Basic.lean}{19}{\nolinkurl{Reads}}
+  says any two nonzero entries agreeing at the site have the
+  same summand label.  For a finite sum of finite arrays in one
+  layout over a field, if this holds at every site,
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/TensorRate/Basic.lean}{30}{\nolinkurl{IsPoint}}
+  equates the spectral point's value on the sum to the sum of
+  its values on the summands.  Folding in Problem~\ref{pr:fold}
+  gives an inequality for the logarithmic value.
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall the routing lemma (Lemma~\ref{lem:layer}) and histories
+(Definition~\ref{b22-def:history}).
+Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-layer}
+  \emph{Reconstruct.}  Given the routes (Lemma~\ref{lem:routes}),
+  joint truncation (Lemma~\ref{lem:cut}) and the realization
+  (Lemma~\ref{lem:realize}), outline why the product for each valid descriptor
+  either saves value or needs only bounded enabled volume relative
+  to \(U\).  Where is the factor \(M_{\mathrm{r}}\) lost?
+\end{problem}
+% End problem: E56E
+
+\begin{problem}\label{pr:back-records}
+  \emph{Why this way?}  Suppose each cell reports only its final
+  exponent.  Which tests would still couple the cells?
+  Why might folding one summand per order inside a cell lose
+  the spectral saving?
+\end{problem}
+% End problem: E56F
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:routes}}
+\begin{description}
+\item[\ref{pr:pin}] A visited-address array.
+\item[\ref{pr:order}] Dot products with the multiplicities.
+\item[\ref{pr:bits}] Count fields per list, then compare with the word width.
+\end{description}
+
+\subsection*{\S\ref{sec:truncate}}
+\begin{description}
+\item[\ref{pr:paths}] Count free bits and local indices before summing signs.
+\item[\ref{pr:choose}] Two allowances per round.
+\item[\ref{pr:errors}] Telescope differences on the original external bits.
+\end{description}
+
+\subsection*{\S\ref{sec:separate}}
+\begin{description}
+\item[\ref{pr:encoding}] Fixed denominators and binary addition.
+\item[\ref{pr:product}] Distributivity over a Cartesian product.
+\end{description}
+
+\subsection*{\S\ref{sec:split}}
+\begin{description}
+\item[\ref{pr:collapse}] Contract everything at one point into a single map.
+\item[\ref{pr:fold}] The two middle-site linear maps in the bit basis.
+\item[\ref{pr:saving}] Compare the logarithm of the count with \(m_cR\).
+\item[\ref{pr:retain}] Subtract the cost between layers.
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-layer}] Budget the extra bits, separate the cells,
+  then compare crossing cost with the reserve.
+\item[\ref{pr:back-records}] Trace the intermediate windows, distinguish
+  the two cutoffs, then compare orders with histograms.
+\end{description}
+
+\begin{thebibliography}{99}
+\bibitem[ERH]{ERH} OpenAI, \emph{The extended Riemann hypothesis for Dedekind zeta functions}, preprint, 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[OL]{OL} OpenAI, Lean formalization accompanying [ERH], \url{https://github.com/openai/math/tree/0a7d702/lean}.
+\bibitem[Tensor]{Tensor} OpenAI, \emph{Arithmetic tensor geometry}, preprint, 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\end{thebibliography}

@@ -1,0 +1,590 @@
+\newcommand{\leansrc}[3]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1\#L#2}{#3}}
+\newcommand{\leanfile}[2]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\GHZ}{\mathrm{GHZ}}
+\newcommand{\alg}{\mathcal{D}}
+\newcommand{\cone}{\mathcal{C}}
+\title{Strict spectral comparison}
+
+\paragraph{Prerequisites.}
+Tensors over a set (Chapter~\ref{ts-chap}), elementary linear
+algebra and compactness in the product topology
+\cite[\S\S19, 26--27, 37]{Mu}.  From Chapter~\ref{cl-chap} we need
+only compactness of the spectrum and matrix ranks across partitions
+as spectral points.
+
+\section{Comparing powers}\label{sec:target}
+
+Let \(k\) be a field.  Parts~III--V use Theorem~\ref{cl-thm:copy}
+\cite[Lemma~6.1]{ERH} to bound the increase in a geometric tensor
+functional \(p\) over \(k\) when copying a signal \(f\colon E\to A\)
+between finite sets.  In a centered label tensor the summand indexed by
+\(\omega\in E\) acquires the factor \(e_{f(\omega)}\in k^A\)
+at each destination (Definitions~\ref{gt-def:gtf} and~\ref{ex-def:label-copying}).
+For \(\lvert A\rvert>1\) and at least two points the interpolation
+grids in Section~\ref{cl-sec:grid} grow with the tensor power.
+Over finite \(k\) the proof therefore passes to the algebraic closure,
+extending the spectral point of Problem~\ref{cl-pr:plane} to preserve
+the values of \(p\) on the original tensors.
+
+Let \(B\) be a finite set with \(\lvert B\rvert\ge2\).
+Pad each \(B\)-tensor over \(k\) to \(B\) by adjoining the unit at
+each missing point.  Let \(T,U,V\) range over all such tensors.
+Write \(U\le V\) if one linear map at each
+point takes \(V\) to \(U\) (Definitions~\ref{ts-def:xtensor}
+and~\ref{ts-def:restriction}).  For integers \(j\ge0\), \(C\ge1\) write
+\(U^j:=U^{\otimes j}\) for the power regrouped by point (\(U^0:=1\))
+and \(C V\) for the direct sum of \(C\) copies of \(V\) on \(B\).
+The direct sum \(\oplus_B\) uses separate blocks at every point
+(Definitions~\ref{ts-def:tensor-product} and~\ref{ts-def:directsum}).
+
+\begin{definition}[Recalled from Definition~\ref{cl-def:spectrum}]\label{def:spectrum}
+  A \emph{spectral point} on \(B\) over \(k\) is a function \(\chi\)
+  from \(B\)-tensors over \(k\) to \(\R_{\ge0}\) such that the following
+  conditions hold for all \(U,V\):
+  \[
+    \begin{gathered}
+      \chi(0)=0,\quad\chi(1)=1,\quad
+      U\le V\ \Longrightarrow\ \chi(U)\le\chi(V),\\
+      \chi(U\otimes V)=\chi(U)\chi(V),\qquad
+      \chi(U\oplus_B V)=\chi(U)+\chi(V).
+    \end{gathered}
+  \]
+  The \emph{spectrum} \(X_B(k)\) consists of these points with the
+  topology of pointwise convergence on all arrays in
+  \(\bigotimes_{x\in B}k^{n_x}\), \(n_x\ge1\) arbitrary integers
+  \cite[\S2.1]{Euclidean}.
+\end{definition}
+
+Changes of basis give restrictions both ways, hence preserve \(\chi\).
+For \(T\ne0\), extracting a nonzero entry and rescaling gives
+\(1\le T\), so \(\chi(T)\ge1\).
+
+For a field extension \(k\subseteq k'\) and \(\chi\in X_B(k)\),
+Theorem~\ref{cf-thm:extension} gives \(\chi'\in X_B(k')\)
+with \(\chi'(T_{k'})=\chi(T)\) for every \(T\)
+(Definition~\ref{ts-def:base-change}).  The proof in
+Section~\ref{cf-sec:descent} needs a partial converse to monotonicity
+over \(k'\).  For \(U,V\ne0\) over any field \(k\), does the following
+implication hold \cite[Lemma~2.2]{Euclidean}?
+\[
+  \chi(U)<\chi(V)\ \text{for all }\chi\in X_B(k)
+  \quad\Longrightarrow\quad
+  \exists\, C\in\mathbb{Z}_{\ge1}\quad
+  \forall\, j\in\mathbb{Z}_{\ge1},\quad U^j\le C V^j .
+\]
+For the construction in Part~V, Part~VIII uses this implication
+to obtain the restrictions in the second hypothesis of
+\cite[Lemma~16.3]{ERH}.
+
+\begin{example}\label{eg:matrices}
+  On \(B:=\{1,2\}\) take the identity matrices \(U:=I_2\), \(V:=I_3\).
+  For each integer \(r\ge1\) the local isomorphisms
+  \(\bigoplus_{i=1}^r k\to k^r\) taking the \(i\)th unit to \(e_i\)
+  send the sum of \(r\) units to \(I_r\).
+  Thus \(\chi(U)=2<3=\chi(V)\) for every spectral point \(\chi\).
+  For \(C=1\) keep the rows and columns of \(V^j\) indexed by
+  words on \(\{1,2\}\).
+\end{example}
+
+Why ask for the same \(C\) at every power?
+
+\begin{problem}\label{pr:necessary}
+  For arbitrary \(U,V\), show that \(U^j\le C V^j\) for all \(j\ge1\)
+  with one \(C\) implies \(\chi(U)\le\chi(V)\) for every spectral point.
+  Reversing Example~\ref{eg:matrices}, prove for each \(j\ge1\) that
+  \(I_3^{\otimes j}\le C_j I_2^{\otimes j}\) precisely for integers
+  \(C_j\ge(3/2)^j\).  For \(j=3\) the least such integer is \(4\).
+\end{problem}
+% End problem: E3SJ
+
+\section{Differences of tensors}\label{sec:cone}
+
+To compare all powers we seek one nonzero tensor \(c'\) with
+\(c'\otimes U\le c'\otimes V\).  We can then replace the factors of
+\(V^j\) one at a time, keeping \(c'\) at each step.  We introduce
+fractions to divide by the common factor \(c'\).  To test
+\(\chi(U)<\chi(V)\) by the sign of a single value, we extend each
+spectral point to formal differences so that
+\(\chi(V-U)=\chi(V)-\chi(U)\).
+
+\begin{definition}\label{def:classes}
+  Two tensors \(U,V\) are \emph{mutual restrictions} if \(U\le V\)
+  and \(V\le U\).  Write \(S\) for the set of classes of \(B\)-tensors
+  over \(k\) under mutual restriction.  Write \(T\) also for its
+  class, in particular \(0,1\) for the classes of zero and the unit.
+  Define order, addition and multiplication on \(S\) by restriction,
+  \(\oplus_B\) and \(\otimes\), respectively, on representatives.
+\end{definition}
+
+By change of basis every class has a representative in standard coordinates.
+
+\begin{example}\label{eg:zero-block}
+  On \(B:=\{1,2\}\) the matrices \(I_2\) and \(\operatorname{diag}(1,1,0)\) represent
+  the same class by inclusion and projection, although their sizes differ.
+\end{example}
+
+For distributivity in \(S\), recall the isomorphism for \(k\)-vector spaces \(X,Y,Z\)
+\[
+  X\otimes(Y\oplus Z)\longrightarrow
+  (X\otimes Y)\oplus(X\otimes Z),\qquad
+  x\otimes(y,z)\longmapsto(x\otimes y,x\otimes z).
+\]
+
+\begin{problem}\label{pr:semiring}
+  Show that mutual restriction is an equivalence relation and
+  restriction induces a partial order on \(S\).
+  Show that both operations are well defined and preserve order in
+  each argument.  Prove that \(S\) is a \emph{commutative semiring},
+  i.e., both operations are associative and commutative with identities
+  \(0,1\) respectively, multiplication distributes over addition and
+  \(0a=0\) for every \(a\in S\).
+\end{problem}
+% End problem: E3SM
+
+For an integer \(r\ge1\) write \(r\) in \(S\) for the sum of \(r\)
+units.  By the local isomorphisms of Example~\ref{eg:matrices}
+at every \(x\in B\), this is the class of the shared label
+\(\GHZ_B(r):=\sum_{i=1}^r\bigotimes_{x\in B}e_i\in\bigotimes_{x\in B}k^r\)
+(Definition~\ref{ts-def:directsum}).
+
+\begin{problem}\label{pr:integer}
+  Let \(V_x\) be finite-dimensional \(k\)-vector spaces for \(x\in B\).
+  For \(0\ne T\in\bigotimes_{x\in B}V_x\), coefficient extraction gave
+  \(1\le T\).  Prove \(T\le\prod_{x\in B}\dim V_x\) in \(S\).
+  Deduce that products of nonzero classes are nonzero.
+\end{problem}
+% End problem: E3SN
+
+We use matrix rank to check \(1\ne0\) after inverting the nonzero
+classes and compactness to bound \(\chi(V)/\chi(U)\) uniformly away
+from \(1\) under the strict inequalities of Section~\ref{sec:target}.
+Problems~\ref{cl-pr:compact} and~\ref{cl-pr:rank} give the following
+lemma \cite[\S2.1]{Euclidean}.
+
+\begin{lemma}\label{lem:spectrum}
+  Over any field \(k\), for finite \(B\) with \(\lvert B\rvert\ge2\),
+  the spectrum \(X_B(k)\) is compact.
+  For any partition of \(B\) into two nonempty sets, matrix rank after
+  grouping the indices in one set as rows and the others as columns
+  is a spectral point.
+\end{lemma}
+
+We do not assume cancellation for direct sums.  We therefore allow
+a common summand in the test for equality of differences.
+
+\begin{definition}\label{def:fractions}
+  \label{pr:completion}
+  The \emph{additive group completion} of \(S\) is the set of
+  classes of pairs \((a,b)\in S\times S\).  Write \(a-b\) for the
+  class of \((a,b)\).  For \(a,b,c,d\in S\) define equality of classes
+  and operations on representatives as follows:
+  \[
+    \begin{gathered}
+      a-b=c-d\quad\Longleftrightarrow\quad
+      a+d+w=c+b+w\quad\text{for some }w\in S,\\
+      (a,b)+(c,d):=(a+c,b+d),\qquad (a,b)(c,d):=(ac+bd,ad+bc).
+    \end{gathered}
+  \]
+  For \(s\in S\) write \(\iota(s):=s-0\).
+
+  \label{pr:localize}
+  The \emph{localization} \(\alg\) of the completion at
+  \(\iota(S\setminus\{0\})\) consists of classes \(x/s\) of pairs
+  \((x,s)\) with \(x\) in the completion and \(0\ne s\in S\).
+  For two such pairs \((x,s),(y,t)\) define equality and operations
+  on fractions as follows, omitting \(\iota\) in products:
+  \[
+    \begin{gathered}
+      x/s=y/t\quad\Longleftrightarrow\quad
+      d(tx-sy)=0\quad\text{in the completion for some }0\ne d\in S,\\
+      x/s+y/t:=(tx+sy)/(st),\qquad (x/s)(y/t):=xy/(st).
+    \end{gathered}
+  \]
+  For \(a\in S\) we also write \(a\) for its image under the
+  canonical map \(S\to\alg,\ a\mapsto\iota(a)/1\).
+\end{definition}
+
+Both constructions give commutative rings.  To check that addition
+is independent of representatives, add the common summands \(w\)
+for differences and multiply the factors \(d\) for fractions.
+In \(\alg\) the image of each nonzero \(s\in S\) has inverse \(1/s\).
+
+\begin{example}\label{eg:fractions}
+  In \(\alg\), \((3-2)/2=(4-2)/4\), since \(4(3-2)=2(4-2)\)
+  in the completion.  The integers here count direct summands even
+  in characteristic two.
+\end{example}
+
+By monotonicity, each spectral point is constant on every class in
+\(S\).  Since \(\chi(s)\ge1\) for \(s\ne0\), we can also divide by
+the value of any denominator.
+
+\begin{problem}\label{pr:extension}
+  Show that each spectral point extends to a ring map
+  \(\chi\colon\alg\to\R\) given for \(a,b,s\in S\), \(s\ne0\), by
+  \[
+    \chi((a-b)/s):=\frac{\chi(a)-\chi(b)}{\chi(s)}.
+  \]
+  Check that its composite with \(S\to\alg\) agrees with \(\chi\) on classes.
+  Deduce that \(\alg\) is a nonzero \(\Q\)-algebra via
+  \(m/n\mapsto(m\cdot1)(n\cdot1)^{-1}\), \(m\in\mathbb{Z}\), \(n\in\mathbb{Z}_{\ge1}\).
+\end{problem}
+% End problem: E3SR
+
+If \(a\ge b\) in \(S\), every spectral point is nonnegative on
+\((a-b)/s\) for \(0\ne s\in S\), hence also on sums of such fractions.
+
+\begin{definition}\label{def:cone}
+  The \emph{cone of restrictions} \(\cone\subseteq\alg\) consists of
+  finite sums of \((a-b)/s\) with \(a,b,s\in S\), \(a\ge b\) and
+  \(s\ne0\).  For \(x,y\in\alg\) write \(x\le_{\cone}y\) if \(y-x\in\cone\).
+\end{definition}
+
+\begin{example}\label{eg:cone}
+  In Example~\ref{eg:matrices}, \(0\le_{\cone} U/V\le_{\cone}1\)
+  since the two differences are \(2/3\) and \((3-2)/3\).
+\end{example}
+
+\begin{problem}\label{pr:bounds}
+  Show that \(-1\notin\cone\) and that \(\cone\) is closed under
+  addition, nonnegative rational multiples and multiplication by
+  \(t/s\) for \(t,s\in S\), \(s\ne0\).  Prove
+  \(0\le_{\cone}t/s\le_{\cone}t\).
+  Deduce that for every \(h\in\alg\) there is an integer \(n\ge1\)
+  with \(-n\le_{\cone}h\le_{\cone}n\).
+\end{problem}
+% End problem: E3ST
+
+\section{Separating a difference}\label{sec:states}
+
+Given \(z\in\alg\setminus\cone\), we seek a spectral point \(\chi\)
+with \(\chi(z)\le0\).  We first drop multiplicativity so that we can
+extend a linear map one dimension at a time.
+
+In Problems~\ref{pr:enlarge}, \ref{pr:interval}, \ref{pr:states}
+and~\ref{pr:minimal} we allow any rational vector space \(\alg\)
+with a distinguished \(1\ne0\) and any \(\cone\subseteq\alg\)
+containing \(0,1\), excluding \(-1\), closed under addition and
+nonnegative rational multiples and such that for each \(h\in\alg\)
+some integer \(n\ge1\) satisfies \(n\cdot1\pm h\in\cone\).
+
+\begin{definition}\label{def:state}
+  A \emph{state} is a \(\Q\)-linear map \(\ell\colon\alg\to\R\)
+  with \(\ell(1)=1\) and \(\ell(h)\ge0\) for every \(h\in\cone\).
+  Write \(\mathcal{L}\subseteq\R^{\alg}\) for the set of states,
+  with the topology of pointwise convergence.
+  A subset of \(\R^{\alg}\) is \emph{convex} if it contains
+  \(t\ell_1+(1-t)\ell_2\) for any two of its elements \(\ell_1,\ell_2\)
+  and every real \(t\in[0,1]\).
+\end{definition}
+
+\begin{example}\label{eg:average}
+  On \(B:=\{1,2,3\}\) write \(\chi_i\) for matrix rank with rows
+  at \(i\in B\) and columns at the other points.  These ranks extend
+  to states by Problem~\ref{pr:extension} and monotonicity.
+  On \(T:=\GHZ_{\{1,2\}}(2)\), padded at \(3\), \(\chi_1,\chi_3\) give
+  \(2,1\).  Their average \(\ell:=(\chi_1+\chi_3)/2\) is a state with
+  \(\ell(T)=3/2\) and \(\ell(T^2)=5/2\ne\ell(T)^2\).
+\end{example}
+
+For the rest of this section fix \(z\in\alg\setminus\cone\).
+To impose \(\ell(z)\le0\) on a state \(\ell\), we require
+nonnegativity also at \(-z\).  Thus we enlarge \(\cone\) to
+\(\cone':=\{x-qz:x\in\cone,\ q\in\Q_{\ge0}\}\).
+For \(x,y\in\alg\) write \(x\le_{\cone'}y\) if \(y-x\in\cone'\).
+
+\begin{problem}\label{pr:enlarge}
+  Show that \(\cone'\) contains \(-z\), excludes \(-1\) and is closed under addition
+  and nonnegative rational multiples.
+\end{problem}
+% End problem: E3SW
+
+We start with \(q\cdot1\mapsto q\) on \(\Q\cdot1\).  This map is
+nonnegative on \(\Q\cdot1\cap\cone'\) by Problem~\ref{pr:enlarge}.
+Which values preserve nonnegativity when we extend the map?
+
+\begin{problem}\label{pr:interval}
+  Let \(L\subseteq\alg\) be a \(\Q\)-subspace containing \(1\) and
+  \(f\colon L\to\R\) a \(\Q\)-linear map with \(f(1)=1\) and
+  \(f\ge0\) on \(L\cap\cone'\).  For \(h\in\alg\setminus L\) show
+  that the interval
+  \[
+    \left[\sup_{x\in L,\ x\le_{\cone'}h} f(x),\
+      \inf_{y\in L,\ h\le_{\cone'}y} f(y)\right]
+  \]
+  has finite endpoints and is nonempty.  Show that any number in it
+  can serve as the value at \(h\) of an extension to \(L+\Q h\)
+  with the same properties.
+\end{problem}
+% End problem: E3SX
+
+To extend \(f\) to all of \(\alg\), prove compactness of \(\mathcal{L}\)
+and minimize \(\ell\mapsto\ell(z)\) on \(\mathcal{L}\), we use the following facts.
+
+\begin{fact}\label{fact:choice}
+  A nonempty partially ordered set in which every chain has an
+  upper bound has a maximal element (Zorn's lemma, \cite[\S11]{Mu}).
+  Products of compact spaces are compact in the product topology
+  (Tychonoff's theorem, \cite[Theorem~37.3]{Mu}).  Products of closed bounded
+  real intervals are compact Hausdorff with continuous projections
+  \cite[Theorems~19.4, 19.6 and Corollary~27.2]{Mu}.
+  In a compact Hausdorff space the compact sets are exactly the closed
+  sets, and any family of closed sets with the finite intersection
+  property has nonempty intersection \cite[Theorems~26.2, 26.3, 26.9]{Mu}.
+  A continuous real function on a nonempty compact space attains its
+  minimum \cite[Theorem~27.4]{Mu}.
+\end{fact}
+
+\begin{problem}\label{pr:states}
+  Extend \(q\cdot1\mapsto q\) on \(\Q\cdot1\)
+  to a state \(\ell\) with \(\ell(z)\le0\).  Show that the set
+  \(\mathcal{L}\) of all states is compact and convex.
+\end{problem}
+% End problem: E3SY
+
+\section{Multiplicativity}\label{sec:extreme}
+
+To deduce membership in \(\cone\) from strict positivity at every
+spectral point, we seek a multiplicative state in place of an average like the one in
+Example~\ref{eg:average}.  For \(z\in\alg\setminus\cone\), does the
+extension of some spectral point minimize \(\ell(z)\) over all states?
+
+\begin{definition}\label{def:face}
+  A \emph{face} of \(\mathcal{L}\) is a convex subset \(F\) such that
+  for \(\ell_1,\ell_2\in\mathcal{L}\) and real \(0<t<1\),
+  \[
+    t\ell_1+(1-t)\ell_2\in F
+    \quad\Longrightarrow\quad \ell_1,\ell_2\in F .
+  \]
+  A state \(\ell\) is \emph{extreme} if \(\{\ell\}\) is a face.
+\end{definition}
+
+\begin{example}\label{eg:face}
+  In Example~\ref{eg:average}, \(1\le T\le2\).  For the upper bound
+  send both basis vectors at \(3\) in \(\GHZ_B(2)\) to \(1\in k\).
+  Since \(T-1\in\cone\), every state takes value at least \(1\)
+  at \(T\).  The states with value \(1\) at \(T\) form a face, since a
+  weighted average of numbers at least \(1\) can equal \(1\) with
+  positive weights only if all equal \(1\).
+\end{example}
+
+\begin{problem}\label{pr:minimal}
+  For \(z\in\alg\setminus\cone\) show that the states minimizing
+  \(\ell\mapsto\ell(z)\) form a nonempty compact face.  Show that it contains a
+  nonempty compact face of \(\mathcal{L}\) minimal under inclusion
+  and that any such face is a singleton.  Deduce that some extreme
+  state \(\ell\) satisfies \(\ell(z)\le0\).
+\end{problem}
+% End problem: E3T3
+
+To prove multiplicativity for an extreme state, we write it as
+a convex combination of two states.  For this we split \(1\) into
+two fractions each of which preserves \(\cone\) by multiplication.
+We want their ratio to be an arbitrary nonzero class \(s\in S\).
+By Problem~\ref{pr:integer}, \(1\le s\le r\) for some integer \(r\).
+
+\begin{problem}\label{pr:weights}
+  Let \(s\in S\) satisfy \(1\le s\le r\) for an integer \(r\ge1\).
+  For \(u:=s/(1+s)\) and \(v:=1/(1+s)\), show that \(u+v=1\)
+  and \(1/(r+1)\le_{\cone}v\le_{\cone}u\).
+\end{problem}
+% End problem: E3T4
+
+\begin{problem}\label{pr:extreme}
+  Let \(\ell\) be an extreme state.  With \(s,u,v\) as in
+  Problem~\ref{pr:weights}, prove that the two maps \(\alg\to\R\)
+  \[
+    h\longmapsto\frac{\ell(uh)}{\ell(u)},\qquad
+    h\longmapsto\frac{\ell(vh)}{\ell(v)}
+  \]
+  are states and both equal \(\ell\).  Deduce
+  \(\ell(sh)=\ell(s)\ell(h)\) for every \(h\in\alg\).
+\end{problem}
+% End problem: E3T5
+
+\begin{problem}\label{pr:positive}
+  Show that each extreme state is the extension of a spectral point
+  on \(B\) over \(k\).  Deduce from Problem~\ref{pr:minimal} that for every \(z\in\alg\)
+  \[
+    \chi(z)>0\ \text{for every spectral point }\chi
+    \quad\Longrightarrow\quad z\in\cone .
+  \]
+\end{problem}
+% End problem: E3T6
+
+\section{One bound for all powers}\label{sec:powers}
+
+Let \(U,V\ne0\) satisfy \(\chi(U)<\chi(V)\) for every spectral
+point on \(B\) over \(k\).  Problem~\ref{pr:positive} gives
+\(V-U\in\cone\).  To recover a restriction in \(S\), we must
+allow a nonzero factor \(c\) when clearing denominators and a common
+summand \(w\) when passing from the completion to \(S\)
+(Definition~\ref{def:fractions}).  How can we use strictness to
+supply \(w\) from extra copies of \(cV\)?
+
+\begin{problem}\label{pr:margin}
+  Use compactness in Lemma~\ref{lem:spectrum} to find an integer
+  \(b\ge1\) such that
+  \(b\chi(V)>(b+1)\chi(U)\) for every spectral point.
+  Deduce \(bV-(b+1)U\in\cone\) by Problem~\ref{pr:positive}.
+\end{problem}
+% End problem: E3T8
+
+\begin{problem}\label{pr:clear}
+  For \(b\) as in Problem~\ref{pr:margin}, show that \(bV-(b+1)U\)
+  can be written as \((a-a')/s\)
+  in \(\alg\) with \(a\ge a'\) and \(s\ne0\) in \(S\).
+  Deduce that for some \(0\ne c\in S\) and \(w\in S\)
+  \begin{equation}\label{eq:common}
+    bcV+w\ge(b+1)cU+w
+    \qquad\text{in }S .
+  \end{equation}
+\end{problem}
+% End problem: E3T9
+
+\begin{example}\label{eg:twice}
+  In Example~\ref{eg:matrices} take \(b:=3\), so \(3\cdot3>4\cdot2\).
+  With \(c:=1\) and \(w:=5\), \eqref{eq:common} reads
+  \(9+5\ge8+5\).  Since \(2V\ge w\) in \(S\) (\(6\ge5\)),
+  we can apply \eqref{eq:common} twice with the same five units:
+  \[
+    24\ge 9+9+5\ge 8+9+5\ge 8+8+5\ge 16 .
+  \]
+\end{example}
+
+\begin{problem}\label{pr:retain}
+  Assume \eqref{eq:common} with \(b\in\mathbb{Z}_{\ge1}\), \(c,w\in S\),
+  \(c\ne0\).  Find an integer \(m\ge1\) with \(mcV\ge w\).
+  Show that \(m\) applications of \eqref{eq:common} give
+  \[
+    m(b+1)cV\ge mbcV+w\ge m(b+1)cU+w\ge m(b+1)cU .
+  \]
+\end{problem}
+% End problem: E3TA
+
+\begin{problem}\label{pr:reuse}
+  With \(b,c,m\) as in Problem~\ref{pr:retain} and \(c':=m(b+1)c\),
+  prove that \(c'V^j\ge c'U^j\)
+  for all \(j\ge1\).  Choose an integer \(C\) with \(1\le c'\le C\)
+  in \(S\) and deduce \(U^j\le C V^j\) for all \(j\ge1\).
+\end{problem}
+% End problem: E3TB
+
+Problems~\ref{pr:margin}--\ref{pr:reuse} prove the comparison
+\cite[Lemma~2.2]{Euclidean}.
+
+\begin{theorem}[Strict spectral comparison]\label{thm:strict}
+  Let \(k\) be a field and \(B\) a finite set with \(\lvert B\rvert\ge2\).
+  Let \(U,V\) be nonzero \(B\)-tensors over \(k\) such that
+  \(\chi(U)<\chi(V)\) for every spectral point on \(B\) over \(k\).
+  There is an integer \(C\ge1\) such that for every integer \(j\ge1\),
+  \[
+    U^j\le C V^j .
+  \]
+\end{theorem}
+
+\begin{leanremark}
+  In \cite{OL},
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/TensorRate/StrictComparison.lean}{86}{\nolinkurl{strict_comparison}}
+  reduces Theorem~\ref{thm:strict} to \(aU^d\le aV^d\) for some positive integers \(a,d\).
+  It deduces the bound for all powers by
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/TensorRate/StrictComparison.lean}{48}{\nolinkurl{all_with_catalyst}}.
+  The theorem
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/TensorRate/StrictComparison.lean}{104}{\nolinkurl{spectralComparison}}
+  combines strict comparison with compactness and field extension.
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall the localization (Definition~\ref{def:fractions}),
+the cone of restrictions (Definition~\ref{def:cone}),
+states (Definition~\ref{def:state}) and strict spectral comparison
+(Theorem~\ref{thm:strict}).
+Attempt these problems without consulting the chapter except as indicated.
+
+\begin{problem}\label{pr:back-separate}
+  \emph{Reconstruct.}  Given \(z\in\alg\setminus\cone\), outline the
+  construction of a spectral point \(\chi\) with \(\chi(z)\le0\).
+  You may look up the definitions of \(\alg,\cone\) and a state.
+  You may use Zorn's lemma to extend linear maps and compactness of
+  products to prove compactness of the set of states (Fact~\ref{fact:choice}).
+\end{problem}
+% End problem: E3TE
+
+\begin{problem}\label{pr:back-summand}
+  \emph{Why this way?}  In the proof of Theorem~\ref{thm:strict},
+  how does strictness give an integer \(b\ge1\) with
+  \(bV-(b+1)U\in\cone\)?  Given \(0\ne c\in S\), \(w\in S\)
+  and local maps realizing \(bcV+w\ge(b+1)cU+w\), how does
+  the extra copy of \(cU\) help produce a nonzero \(c'\in S\)
+  with \(c'V\ge c'U\)?  Why can restricting the maps to the
+  \(bcV\) block and projecting onto the \((b+1)cU\) block fail
+  to realize \(bcV\ge(b+1)cU\)?
+\end{problem}
+% End problem: E3TF
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:target}}
+\begin{description}
+\item[\ref{pr:necessary}] Take \(j\)th roots.  Compare matrix ranks.
+\end{description}
+
+\subsection*{\S\ref{sec:cone}}
+\begin{description}
+\item[\ref{pr:semiring}] Combine local maps by direct sum or tensor
+  product to prove monotonicity.  For the semiring laws use regroupings,
+  local distributivity and projection off a zero block.
+\item[\ref{pr:integer}] Expand in a product basis.
+\item[\ref{pr:extension}] In the two tests for equality in
+  Definition~\ref{def:fractions}, cancel \(\chi(w)\) by subtraction
+  and \(\chi(d)\) by division.
+\item[\ref{pr:bounds}] For the upper bound on \(t/s\), compare \(st\)
+  with \(t\) using \(s\ge1\).
+\end{description}
+
+\subsection*{\S\ref{sec:states}}
+\begin{description}
+\item[\ref{pr:enlarge}] Solve for \(z\) if \(-1=x-qz\) and \(q>0\).
+\item[\ref{pr:interval}] Separate the two signs of the coefficient of \(h\).
+\item[\ref{pr:states}] Order partial extensions by inclusion of graphs.
+  Use the bounds in Problem~\ref{pr:bounds} to enclose \(\mathcal{L}\)
+  in a product of compact intervals.
+\end{description}
+
+\subsection*{\S\ref{sec:extreme}}
+\begin{description}
+\item[\ref{pr:minimal}] Order the nonempty compact faces by reverse
+  inclusion.  To separate two distinct states, minimize a coordinate
+  on which they differ.
+\item[\ref{pr:weights}] Clear the denominators in the differences.
+\item[\ref{pr:extreme}] Express \(\ell\) as a convex combination with
+  weights \(\ell(u),\ell(v)\).  For multiplicativity use \(vs=u\).
+\item[\ref{pr:positive}] Multiply a fraction by its denominator.
+\end{description}
+
+\subsection*{\S\ref{sec:powers}}
+\begin{description}
+\item[\ref{pr:margin}] Minimize \(\chi(V)/\chi(U)\).
+\item[\ref{pr:clear}] Keep the extra factor from localization and absorb
+  the smaller numerator term into the common summand.
+\item[\ref{pr:retain}] Induct on the number of replacements.
+\item[\ref{pr:reuse}] Compare consecutive terms \(c'U^iV^{j-i}\).
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-separate}] Enlarge the cone, extend one direction at a time,
+  minimize \(\ell(z)\) on \(\mathcal{L}\) and split the unit.
+\item[\ref{pr:back-summand}] Count the extra copies, then consider what
+  a local map can do to two blocks.
+\end{description}
+
+\begin{thebibliography}{Euclidean}
+\bibitem[ERH]{ERH} OpenAI, \emph{The extended Riemann hypothesis for Dedekind zeta functions}, preprint, 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[Euclidean]{Euclidean} OpenAI, \emph{Euclidean geometry in the asymptotic spectrum of tensors}, preprint, 24~November 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[Mu]{Mu} J.~R.~Munkres, \emph{Topology}, 2nd ed., Prentice Hall, 2000.
+\bibitem[OL]{OL} OpenAI, Lean formalization accompanying [ERH], \url{https://github.com/openai/math/tree/0a7d702/lean}.
+\end{thebibliography}

@@ -1,0 +1,409 @@
+\newcommand{\leansrc}[3]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1\#L#2}{#3}}
+\newcommand{\leanfile}[2]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\GHZ}{\mathrm{GHZ}}
+\newcommand{\soft}{\operatorname{soft}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\conv}{\operatorname{conv}}
+\title{Geometric tensor functionals}
+
+\paragraph{Prerequisites.}
+From Chapter~\ref{ts-chap}, \emph{Tensors over a set}, we use
+\(\Sigma\)-tensors, restrictions and tensor products
+(Definitions~\ref{ts-def:xtensor}--\ref{ts-def:tensor-product}),
+direct sums and shared labels (Definition~\ref{ts-def:directsum}),
+pushforwards and placed tensors (Definitions~\ref{ts-def:pushforward}
+and~\ref{ts-def:placed}), base change (Definition~\ref{ts-def:base-change}),
+and width and the soft maximum
+(Definition~\ref{ts-def:width}).  We also use the restriction that
+moves a leg with a wire (Problem~\ref{ts-pr:wire-move}) and
+\(W(\{x,y\})=\lvert x-y\rvert\) (Problem~\ref{ts-pr:width-segment}).
+
+\section{The axioms and their consequences}\label{sec:gtf}
+
+We give axioms for assigning values to placed tensors and use them
+to bound the change in value when a leg moves.
+Let \(k\) be a field.  Write \(O:=(0,0)\) and \(D:=(1,0)\).
+For \(a>0\) and \(z\in\R^2\) define the dilation \(d_a\) and constant
+map \(c_z\) of the plane by \(d_a(x):=ax\) and \(c_z(x):=z\).
+For any presentation \((t,\pi)\), we have
+\((c_z)_*(\pi_*t)\cong (c_z\circ\pi)_*t\), and \(c_z\circ\pi\) assigns
+every leg to \(z\).
+
+\begin{definition}\label{def:gtf}
+  A \emph{geometric tensor functional over \(k\)} is a function \(p\)
+  on placed tensors over \(k\), with values in \(\R\cup\{-\infty\}\),
+  satisfying the following conditions \cite[Section~4.2]{ERH}.
+  Here \(T,T'\) range over all placed tensors over \(k\).
+  \begin{itemize}
+  \item[(G1)] \(p(T)=-\infty\) if and only if \(T=0\).
+  \item[(G2)] \(p(T')=p(T)\) whenever \(T'\cong T\).
+  \item[(G3)] \(p(T\otimes T')=p(T)+p(T')\).
+  \item[(G4)] For every integer \(n\ge1\), every family \((T^{(j)})_{j=1}^{n}\)
+    of placed tensors over \(k\) and every finite nonempty \(S\subset\R^2\)
+    containing their supports,
+    \[
+      p\Bigl(\bigoplus_S T^{(j)}\Bigr)=\soft_{W(S)}(p(T^{(1)}),\dots,p(T^{(n)})).
+    \]
+  \item[(G5)] \(p(T')\le p(T)\) whenever \(T'\) is a restriction of \(T\).
+  \item[(G6)] \(p((d_a)_*T)=a\,p(T)\) for every \(a>0\).
+  \end{itemize}
+\end{definition}
+
+Let \(p\) be a geometric tensor functional over \(k\).  By (G1) and
+(G3), \(p(1)=0\).
+
+\begin{example}\label{eg:sum-units}
+  The choice of \(S\) in (G4) matters even for two units.  By (G4),
+  their direct sum has value \(\log 2\) on \(\{O,D\}\) and zero on \(\{O\}\).
+\end{example}
+
+By (G5), mutual restrictions have the same value, so (G2) is listed
+for convenience.  There exists a geometric tensor functional on all
+placed tensors over \(\overline{\Q}\) \cite[Theorem~4.2]{ERH}.
+Let \(H\) be such a functional.  For a number field \(K\), fix an
+embedding \(K\hookrightarrow\overline{\Q}\).  Then
+\(T\mapsto H(T_{\overline{\Q}})\) satisfies (G1)--(G6) over \(K\),
+since base change preserves the operations and restrictions
+(Problem~\ref{ts-pr:base-change}) and the embedding preserves
+nonzero coefficients.
+For each finite place of \(K\) there is a geometric tensor functional
+over its residue field \cite[Theorem~4.2 and Lemma~4.3]{ERH}.
+
+Problem~\ref{pr:collapse} bounds \(p(T)\) for a nonzero placed tensor
+\(T\) by moving all its legs to one point.  How much can \(p(T)\)
+change when one leg of dimension \(r\) moves a distance \(d\)?
+For the bound in Problem~\ref{pr:movement} we need the value of
+the wire \(\GHZ_{\{x,y\}}(r)\) that moves the leg from \(x\) to
+\(y\ne x\) in Problem~\ref{ts-pr:wire-move}.
+
+\begin{problem}\label{pr:ghz-value}
+  For every finite nonempty \(S\subset\R^2\) and integer \(r\ge1\),
+  \(p(\GHZ_S(r))=W(S)\log r\).
+\end{problem}
+% End problem: E26Z
+
+\begin{problem}\label{pr:scale-entries}
+  For every placed tensor \(T\) over \(k\) and \(c\in k^{\times}\), \(p(cT)=p(T)\).
+\end{problem}
+% End problem: E272
+
+\begin{problem}\label{pr:one-point}
+  For every nonzero placed tensor \(T\) and \(z\in\R^2\),
+  \[
+    p(T)\ge0,\qquad p((c_z)_*T)=0 .
+  \]
+  In particular \(p(T)=0\) if the support of \(T\) has at most one point.
+\end{problem}
+% End problem: E273
+
+\begin{problem}\label{pr:pushforward-value}
+  Let \(\Sigma\) be a set and \(T^{(1)},\dots,T^{(n)}\), \(n\ge1\), be
+  \(\Sigma\)-tensors over \(k\).  Let \(S\subseteq\Sigma\) be a finite nonempty
+  set containing their supports.
+  For \(f\colon\Sigma\to\R^2\), prove that
+  \[
+    p\Bigl(f_*\Bigl(\bigoplus_S T^{(i)}\Bigr)\Bigr)
+    =p\Bigl(\bigoplus_{f(S)} f_*T^{(i)}\Bigr).
+  \]
+\end{problem}
+% End problem: E274
+
+\begin{problem}\label{pr:subspace}
+  Let \(T\in\bigotimes_{x\in S}V_x\) be a placed tensor over \(k\)
+  with support \(S\).  Let \(z\in S\) and let \(U\subseteq V_z\) be a
+  nonzero subspace.  The inclusion at \(z\) tensored with the identity
+  on the other factors is a map
+  \(U\otimes\bigotimes_{x\in S\setminus\{z\}}V_x\to\bigotimes_{x\in S}V_x\),
+  injective since the inclusion has a linear left inverse.
+  Suppose \(T\) belongs to its image.  Write \(T_U\) for the placed
+  tensor with support \(S\), with \(U\) in place of \(V_z\) and with
+  element the unique preimage of \(T\).  Prove that \(p(T_U)=p(T)\).
+\end{problem}
+% End problem: E275
+
+\begin{problem}\label{pr:movement}
+  Let \(A\) be finite and \(t\) a nonzero \(A\)-tensor over \(k\)
+  with support \(A\) and leg dimensions \(r_a\) for \(a\in A\).
+  Prove the \emph{movement bound} \cite[(4.1)]{ERH} for any two placements
+  \(\pi,\rho\colon A\to\R^2\).
+  \begin{equation}\label{eq:movement}
+    \lvert p(\pi_*t)-p(\rho_*t)\rvert
+    \le \sum_{a\in A}\lvert\pi(a)-\rho(a)\rvert\log r_a .
+  \end{equation}
+\end{problem}
+% End problem: E276
+
+\begin{problem}\label{pr:collapse}
+  With \(t,\pi,r_a\) as in Problem~\ref{pr:movement}, show that
+  \[
+    p(\pi_*t)\le\inf_{z\in\R^2}\sum_{a\in A}\lvert\pi(a)-z\rvert\log r_a.
+  \]
+  Show that for the wire \(\GHZ_{\{O,D\}}(r)\), \(r\ge1\), with one
+  leg at each point, equality holds and every \(z\in[O,D]\) attains
+  the infimum.
+\end{problem}
+% End problem: E277
+
+\begin{problem}\label{pr:folding}
+  Let \(T^{(1)},\dots,T^{(n)}\), \(n\ge1\), be placed tensors over \(k\)
+  with the same support and spaces.  Let \(S\subseteq\R^2\) be finite
+  and nonempty and contain their support.  Prove the \emph{folding bound}
+  \cite[(4.2)]{ERH}
+  \[
+    p\Bigl(\sum_{j=1}^{n}T^{(j)}\Bigr)
+    \le \soft_{W(S)}(p(T^{(1)}),\dots,p(T^{(n)}))
+    \le \max_j p(T^{(j)})+W(S)\log n .
+  \]
+\end{problem}
+% End problem: E278
+
+\section{The two-point model}\label{sec:two-points}
+
+Chapter~\ref{ex-chap} computes values of matrices placed at two points
+by Theorem~\ref{thm:two-points}.
+For distinct \(x,y\in\R^2\) write
+\(\iota\colon\{1,2\}\hookrightarrow\R^2\) for the placement
+\(\iota(1):=x\), \(\iota(2):=y\).  For a matrix \(M\) over \(k\),
+what value do the axioms force for \(p(\iota_*M)\)?
+We first define a function \(p_2\) and check that it satisfies the
+axioms on tensors supported in a pair of points.
+
+\begin{samepage}
+  \begin{definition}\label{def:two-points}
+    The \emph{two-point model} \(p_2\) assigns a value in
+    \(\R\cup\{-\infty\}\) to each placed tensor \(T\) over \(k\) supported
+    on at most two points.  Choose distinct \(x,y\in\R^2\) with
+    \(\{x,y\}\) containing the support of \(T\).  Write \(V_x,V_y\) for the
+    spaces after padding to this pair and \(T\) also for the resulting
+    element of \(V_x\otimes V_y\).  Write \(\rank T\) for the rank of the map
+    \[
+      V_y^*\longrightarrow V_x,\qquad
+      \ell\longmapsto(\mathrm{id}\otimes\ell)(T).
+    \]
+    In bases this is the rank of the coefficient matrix with rows at \(x\).
+    Define
+    \[
+      p_2(0):=-\infty,\qquad p_2(T):=\lvert x-y\rvert\log\rank T
+      \quad(T\ne0).
+    \]
+  \end{definition}
+
+  \begin{example}\label{eg:two-point-identity}
+    The \(2\times2\) identity at \(O,D\) has value \(\log 2\) under \(p_2\),
+    and at \(O,2D\) it has value \(2\log 2\).
+  \end{example}
+\end{samepage}
+
+Interchanging \(x,y\) in Definition~\ref{def:two-points} transposes
+the coefficient matrix.  If the original support has fewer than
+two points and \(T\ne0\), the rank is one for every
+choice of the pair.  Hence \(p_2\) is well defined and satisfies (G1).
+
+An isomorphism preserves the set of points where the space has
+dimension greater than one.  If there are two such points, it
+preserves the matrix rank there.  Otherwise a nonzero tensor has
+rank one.  This gives (G2).  Dilation by \(a>0\) multiplies the distance
+by \(a\) and preserves rank, giving (G6).
+
+To check the remaining axioms for \(p_2\), we work on a common pair
+of points, since the tensor product of two tensors supported on
+different pairs can have more than two points in its support.
+
+\begin{problem}\label{pr:matrix-product}
+  Prove (G3)--(G5) for \(p_2\) when the supports of all
+  inputs and outputs lie in a common pair \(\{x,y\}\).  In (G4) allow
+  any nonempty \(S\subseteq\{x,y\}\) containing the summands' supports.
+  The tensor product of identity matrices of sizes \(2\) and \(3\) at
+  \(O,D\) has value \(\log 6\).
+\end{problem}
+% End problem: E27B
+
+\begin{problem}\label{pr:matrix-normal-form}
+  Let \(M\) be a matrix over \(k\) of rank \(r>0\).  Show that \(M\)
+  and the identity matrix \(I_r\) of size \(r\), viewed as tensors
+  on \(\{1,2\}\), are restrictions of each other.
+\end{problem}
+% End problem: E27C
+
+\begin{problem}\label{pr:identity-value}
+  For every integer \(r\ge1\), show that
+  \(\iota_*I_r\cong\GHZ_{\{x,y\}}(r)\) and deduce that \(p(\iota_*I_r)=\lvert x-y\rvert\log r\).
+\end{problem}
+% End problem: E27D
+
+Pushforward preserves restrictions (Problem~\ref{ts-pr:pushforward-maps}).
+Thus Problems~\ref{pr:matrix-normal-form} and~\ref{pr:identity-value},
+with (G1), (G2) and (G5), give the following theorem.
+\begin{theorem}\label{thm:two-points}
+  Every geometric tensor functional \(p\) over \(k\) agrees with
+  \(p_2\) on placed tensors whose support has at most two points.  In
+  particular, for a nonzero matrix \(M\) and a placement \(\iota\)
+  sending \(1,2\) to distinct points \(x,y\), respectively,
+  \[
+    p(\iota_*M)=\lvert x-y\rvert\log\rank M.
+  \]
+\end{theorem}
+
+\section{Reduction of coefficients and of labels}\label{sec:reduction}
+
+Let \(q\) be prime and write \(\F_q:=\mathbb{Z}/q\).
+Definition~\ref{ex-def:Tplus} indexes the basis of each final copy
+by the exact output values in the ring of integers of a number field,
+since reducing the labels can lower matrix rank even over \(\F_q\).
+Can the rank over \(\Q\)
+of an integer matrix drop on reduction modulo \(q\), then drop again
+over \(\F_q\) when we sum the columns in each residue class of integer
+column labels?
+
+\begin{samepage}
+  \begin{definition}\label{def:reduction}
+    For a placed tensor \(T\) over \(\mathbb{Z}\), \emph{coefficient reduction}
+    modulo \(q\) is base change \(T_{\F_q}\) along \(\mathbb{Z}\to\F_q\).
+    Choose a basis in each factor of \(T\).  The induced bases over
+    \(\F_q\) have the same indices, and the coefficients of \(T_{\F_q}\)
+    are those of \(T\) reduced modulo \(q\).
+
+    For a matrix over \(\F_q\) with integer column labels,
+    \emph{reduction of the column labels} modulo \(q\) is the local map
+    \(e_j\mapsto e_{j\bmod q}\) on the column factor, with target basis
+    indexed by the residues that occur.
+  \end{definition}
+
+  \begin{example}\label{eg:reduce-row}
+    With column labels \(0,2\), the row \((1\ \ 3)\) becomes
+    \((1\ \ 1)\) on reducing coefficients modulo \(2\).  Reducing
+    the labels as well gives the single entry \(0\).
+  \end{example}
+\end{samepage}
+
+Lemma~\ref{ex-lem:label-reduction} supplies, for suitable \(K\) and \(q\),
+geometric tensor functionals \(H,J\) over \(K,\F_q\), respectively,
+with \(J(T_{\F_q})\le H(T_K)\) for every placed tensor \(T\)
+over \(\mathbb{Z}\).
+The proof of the arithmetic bound in Part~III
+(Theorem~\ref{a2-thm:arithmetic}) uses this inequality for tensors
+over the ring of integers of \(K\).
+Reducing labels is a further local map and can lower \(J\).
+Problem~\ref{pr:reduce-labels} uses matrix rank to compute the change
+in value when two columns are replaced by their sum.
+
+\begin{problem}\label{pr:reduce-entries}
+  For every integer matrix \(M\), show that
+  \(\rank M_{\F_q}\le\rank M_{\Q}\).  For
+  \(M=\left(\begin{smallmatrix}1&0&0\\0&1&0\\0&0&q\end{smallmatrix}\right)\)
+  with columns labeled \(0,q,1\) in this order, show that the
+  rank drops from \(3\) to \(2\) on reducing the coefficients and
+  to \(1\) on reducing the column labels as well.
+\end{problem}
+% End problem: E27H
+
+\begin{problem}\label{pr:reduce-labels}
+  Let \(H,J\) be any geometric tensor functionals over \(\Q,\F_q\),
+  respectively.  Let \(T\) be the placed tensor over \(\mathbb{Z}\) with
+  modules \(\mathbb{Z}^{\{0,1\}}\) at \(O\) and \(\mathbb{Z}^{\{0,q\}}\) at \(D\)
+  and element \(e_0\otimes e_0+e_1\otimes e_q\)
+  \cite[the example in Section~4.1]{ERH}.
+  Show that \(H(T_{\Q})=J(T_{\F_q})=\log 2\).  Now reduce the column
+  labels of \(T_{\F_q}\) modulo \(q\) as in Definition~\ref{def:reduction}.
+  Write out the resulting tensor and show that it has rank one and
+  value \(0\) under \(J\).
+\end{problem}
+% End problem: E27J
+
+\begin{samepage}
+  \begin{leanremark}
+    In \cite{OL}, a
+    \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Price/Defs.lean}{74}{\nolinkurl{ColdPrice}}
+    \(P\) uses the trivial absolute
+    value on \(k\).  For a layout \(L\) and nonempty coefficient array \(t\),
+    \texttt{P.val L t} gives \(p(T)\) for the represented tensor \(T\),
+    with bottom value \(-\infty\).  The fields
+    \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Price/Defs.lean}{40}{\nolinkurl{val_eq_bot}},
+    \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Price/Defs.lean}{42}{\nolinkurl{val_tmul}}
+    and
+    \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Price/Defs.lean}{75}{\nolinkurl{hom}}
+    correspond to (G1), (G3) and (G6).
+    For a direct sum on \(S\) as in (G4),
+    \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Price/Defs.lean}{58}{\nolinkurl{Price.direct}}
+    uses
+    disjoint sets of basis indices for distinct summands at every point
+    of \(S\).  Their ordinary sum in the enlarged spaces then has the
+    value in (G4).
+    The matrix entries of a tensor product of local maps are products
+    of local entries, all of trivial absolute value at most \(1\).
+    Thus
+    \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Price/Defs.lean}{47}{\nolinkurl{mono_kernel}}
+    gives (G5) and, applied in both directions,
+    (G2).  For the trivial absolute value,
+    \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Price/Defs.lean}{45}{\nolinkurl{val_smul}}
+    gives \(p(cT)=p(T)\) for \(c\ne0\) and \(p(0T)=-\infty\).
+  \end{leanremark}
+\end{samepage}
+
+\section{Looking back}\label{sec:back}
+
+Recall the axioms (G1)--(G6) (Definition~\ref{def:gtf}), the movement
+bound (Problem~\ref{pr:movement}) and the two-point formula
+(Theorem~\ref{thm:two-points}).
+Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-matrix-rank}
+  \emph{Reconstruct.}  Prove Theorem~\ref{thm:two-points} from the
+  axioms.  For a nonzero rectangular matrix \(M\), which axiom
+  turns the mutual restrictions of \(M\) and \(I_{\rank M}\) into
+  equality of their values after placement?
+\end{problem}
+% End problem: E27L
+
+\begin{samepage}
+  \begin{problem}\label{pr:back-moving-subspace}
+    \emph{Vary it.}  Let \((t,\pi)\) present a nonzero placed tensor
+    over \(k\), with leg set \(A\) and spaces \(V_b\) for \(b\in A\).
+    Suppose that for \(a\in A\) and an \(s\)-dimensional subspace
+    \(U\subseteq V_a\) we have
+    \(t\) lies in the image of
+    \(U\otimes\bigotimes_{b\in A\setminus\{a\}}V_b\) under the map of
+    Problem~\ref{pr:subspace} at leg \(a\).
+    Show that moving just leg \(a\) a distance \(d\) changes the value
+    under \(p\) by at most \(d\log s\).  If other legs are at the
+    starting point or the destination, which local maps give
+    restrictions in both directions between the tensors with
+    \(V_a\) and with \(U\) at leg \(a\)?
+  \end{problem}
+% End problem: E27M
+\end{samepage}
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:gtf}}
+\begin{description}
+\item[\ref{pr:one-point}] Choose bases and project onto a nonzero
+  coefficient.  Which map at \(z\) takes \(1\) to \((c_z)_*T\)?
+\item[\ref{pr:pushforward-value}] Use Problem~\ref{ts-pr:pushforward-sum}
+  to compare the two tensors by restriction in both directions.
+\item[\ref{pr:movement}] What is the value of a wire between the two
+  positions of a leg?
+\item[\ref{pr:folding}] Which local maps take the direct sum to the sum?
+\end{description}
+
+\subsection*{\S\ref{sec:two-points}}
+\begin{description}
+\item[\ref{pr:matrix-normal-form}] Use invertible row and column operations
+  to isolate an identity block of size \(r\).
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-matrix-rank}] Reduce to a matrix with a single
+  identity block, then express the block as a direct sum of units.
+\item[\ref{pr:back-moving-subspace}] At each placement group the factors
+  by point, then compare the old and new spaces at the moving leg's point.
+\end{description}
+
+\begin{thebibliography}{ERH}
+\bibitem[ERH]{ERH} OpenAI, \emph{The extended Riemann hypothesis for Dedekind zeta functions}, preprint, 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[OL]{OL} OpenAI, Lean formalization accompanying [ERH], \url{https://github.com/openai/math/tree/0a7d702/lean}.
+\end{thebibliography}

@@ -1,0 +1,562 @@
+\newcommand{\leansrc}[3]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1\#L#2}{#3}}
+\newcommand{\leanfile}[2]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}}
+\title{From a compressed stage to tagged calls}
+
+\paragraph{Prerequisites.}
+Signed computations and plans (Chapters~\ref{b01-chap}--\ref{b04-chap}),
+stages (Chapter~\ref{b11-chap}) and verification
+(Chapters~\ref{b15-chap} and~\ref{b16-chap}).
+Let \(h\) grow through powers of two with \(\gamma_H,\gamma_P\)
+fixed.  Fix common bounds on descriptor length, total setting
+length, circuit size and log occupancy as in Lemma~\ref{b12-lem:descent}.
+Size and work are per descriptor.  Precision refers to the whole
+sum over descriptors.
+
+\section{One compression step}\label{sec:target}
+
+Chapter~\ref{b12-chap} shortens a program in two steps.
+Here we allow tagged permutation calls.  The second step uses
+shorter tags at the cost of further errors.
+Recall from \eqref{b03-eq:counts} that \(V=2^h\),
+\(R_T=2^{(\lg h)^4}\), \(R_H=h^{\gamma_H}\), \(P_0=V/h^{\gamma_P}\),
+\(N_0=R_TP_0\) and \(N_1=N_0/128\).
+
+A stage (Definition~\ref{b11-def:stage}) represents
+\(A=\sum_{\theta\in\Theta}2^{j(\theta)}A_{\theta}\) on the original
+pins with \(R_T/b_{\mathrm{f}}\) identical blocks of \(b_{\mathrm{f}}\)
+slots.  A nonswitchable \(\operatorname{Tag}(g,\beta)\) checks a
+permutation of \(2^g\) words of \(\beta\) bits by their tags
+(Definition~\ref{b11-def:tag}).  We use \(g_0=h-(\gamma_P+10)\lg h\),
+\(n_0=2^{g_0}=P_0/h^{10}\) from \eqref{b15-eq:length} and
+\(\beta(g)=\lceil g^{1+\kappa}\rceil\) from Definition~\ref{b12-def:volumes}.
+
+What tagged stage size suffices for precision \(2048N_1\) on all
+original pins?  We prove the case of \cite[Lemma~11.1]{Tensor} used in
+Chapter~\ref{b12-chap}.
+\begin{lemma}[One compression step]\label{lem:speed}
+  Assume square exclusion, that is, a modular line exists and no
+  modular plane exists (Definition~\ref{g1-def:exclusion}).
+  Take \(0<a_*<.001\) from Theorem~\ref{b29-thm:compression}
+  \cite[Lemma~10.1]{Tensor}.
+  Fix \(0<\kappa<1\), take \(\gamma_H\) sufficiently large independently
+  of \(\gamma_P\), and fix \(\gamma_P\ge1\).  For all sufficiently
+  large \(h\), given a trivalent stage \(A\) of size at most \(Y\) with
+  \[
+    N_0\le Y\le V^{1.1},\qquad \lg b_{\mathrm{f}}=O((\lg h)^2),
+    \qquad D_0:=Yh^{-a_*}+N_0,
+  \]
+  there is a tagged stage \(A'\) on the same original pins of size
+  \(O(D_0 h^{\kappa}\operatorname{polylog}h)\).
+  Only \(\operatorname{Tag}(g_0,\beta(g_0))\) calls occur.
+  Occupancy is multiplied by a power of two at most \(h^{O(1)}\).
+  The stages agree to precision \(2048N_1\) on all original pins
+  (Definition~\ref{b01-def:precision}).
+\end{lemma}
+
+Use the hypotheses of Lemma~\ref{lem:speed} throughout.
+The only approximation is Lemma~\ref{lem:compression}.  It replaces
+a stage of size \(Y\) by a sum over plans with total message length
+\(O(D_0)\) per plan.  We realize \eqref{eq:replacement} exactly
+in size \(O(D_0h^{\kappa}\operatorname{polylog}h)\).  We pack the
+task computations, group blocks by work bounds known before the
+local reports are guessed, then verify each group with calls.
+
+\section{Compressing several copies together}\label{sec:compress}
+
+To bound work we count each shared message once.  After
+\(N_{\mathrm{rd}}\) rounds of halving, the message length bound
+contains \(2^{-N_{\mathrm{rd}}}C_SS\), with \(S\) the total vertex
+count and \(C_S\) a constant.  How many halvings suffice for
+a bound of order \(D_0\) at precision \(2048N_1\)?
+
+Recall from Definition~\ref{b03-def:block} that a graph block consists of
+whole components of a base graph replicated in \(R_H\) lanes.
+Tables have entries \(0,\pm1\) and at most four argument places,
+here at most three.
+Each edge matches lanes by bitwise exclusive or with a prescribed
+string.  A base pin gives a bundle in increasing lane order,
+split into \(U_0:=2^{\lfloor .05\lg h\rfloor}\) consecutive
+intervals of \(Q:=R_H/U_0\) bits (Definition~\ref{b03-def:bundle}).
+A basic bound (Definition~\ref{b03-def:basic}) is
+\(O(h^C)\) with \(C\ge0\) independent of \(\gamma_H,\gamma_P\)
+and the fixed precision and capacity requirements, though the
+constant and threshold may depend on them.
+
+\begin{problem}\label{pr:groups}
+  Group old blocks \(R_H\) at a time as lanes of a graph block,
+  leaving settings open.  Number the groups from one and write
+  \[
+    I_{\mathrm{gr}}:=\frac{R_T}{b_{\mathrm{f}}R_H},\qquad
+    s_i:=\left\lceil\frac{Y}{I_{\mathrm{gr}}R_H}\right\rceil,
+    \qquad S_i:=R_Hs_i,\qquad S:=\sum_{i=1}^{I_{\mathrm{gr}}}S_i .
+  \]
+  Prove \(1\le I_{\mathrm{gr}}\le R_T=V^{o(1)}\), with
+  \(I_{\mathrm{gr}}\) a power of two eventually exceeding every
+  fixed power of \(h\).
+\end{problem}
+% End problem: E54N
+
+\begin{problem}\label{pr:padding}
+  Pad each base graph to \(s_i\) vertices with isolated scalar
+  tables of value one.  Show that zero displacements and
+  \(O(h)\) bits per vertex for connections and one table suffice,
+  with a single basic-time rule reading the table in all lanes.
+\end{problem}
+% End problem: E54P
+
+\begin{problem}\label{pr:sizes}
+  Write \(F_i\) for the pin count in graph block \(i\).  Verify
+  \eqref{b29-eq:size} by proving
+  \[
+    s_i\ge b_{\mathrm{f}}P_0\ge V^{.9},\qquad
+    S=Y+O(R_T)\le V^{1.2},\qquad
+    \sum_i F_i\le N_0+V^{o(1)} .
+  \]
+\end{problem}
+% End problem: E54Q
+
+Write \(A_i\) for the contraction of block \(i\).
+For \(\theta\in\Theta,\ \xi\in\{0,1\}^{N_0}\) write \(\xi_i\) for
+the resulting pin bits of block \(i\), including settings.
+On rational arrays \(B\) indexed by joint block assignments write
+\((\mathcal{L}_{\theta}B)(\xi):=B((\xi_i)_i)\).
+
+\begin{example}\label{eg:lanes}
+  For the selection alone take one graph block with two lanes,
+  one slot of two bits and one setting bit per lane.  Give the
+  factors strings \(10,11\) and interchange them.  With settings
+  \(0,1\) in lane order, the two lanes receive \(110,101\).
+  The corresponding bundles are \(11,10,01\).
+\end{example}
+
+\begin{problem}\label{pr:entry}
+  Prove \(A_{\theta}(\xi)=\prod_i A_i(\xi_i)\).
+  Verify that \(\mathcal{L}_{\theta}\) is linear and uses just
+  one input entry per output.  Why can the lanes use different
+  settings even though they have identical tables?
+\end{problem}
+% End problem: E54R
+
+The checks of Definition~\ref{b04-def:report} are deterministic and see
+no pin bits or messages.  On \(j(\theta)\), sizes, advice and
+report \(\varrho\), the common check rejects or gives an integer
+exponent \(j'(\varrho)\) and totals \(W_i(\varrho)\).
+The local check also takes block \(i\)'s description, ordered pin
+list and report \(\varrho_i\).  It rejects or issues a plan \(\Pi_i\)
+with task and port records, headers and caps \(L_v\), assigning pins
+bijectively to external input positions and pairing ports into
+messages \(f\) of lengths \(\ell_f\), with
+\[
+  W_i(\varrho)=\sum_{f\text{ in }i}\ell_f
+  \qquad\text{(counting a loop once).}
+\]
+The value \(A_{\Pi_i}\) sums products of task signs over one string
+per message and one accepting path per task.  Sum only over reports
+passing their checks.
+
+We use the following case of \cite[Lemma~10.1]{Tensor},
+proved in Theorem~\ref{b29-thm:compression}.  The general bound allows
+a sum of entries for each output.  Here it suffices to select one.
+\begin{lemma}[Compression with identical tables across lanes]\label{lem:compression}
+  Assume square exclusion.  With the same \(a_*\) there is an
+  integer \(C_S\ge1\) for which the following holds for every fixed
+  \(\gamma_H\) sufficiently large in terms of the basic exponent of the
+  table rule, each \(c_z>0\) fixed afterwards and all large \(h\).
+  Take the blocks of Problems~\ref{pr:groups}--\ref{pr:sizes}
+  and the given stage's exponents and entry selections, with
+  \(\lvert j(\theta)\rvert\le V^4\) and \(V^{o(1)}\)-bit descriptors.
+  For integers \(N_{\mathrm{rd}},z\) with
+  \[
+    X_0:=C_SS,\qquad X_*:=2^{-N_{\mathrm{rd}}}X_0,\qquad
+    1\le N_{\mathrm{rd}}\le a_*\lg h,\qquad h\le z\le c_zX_*,
+  \]
+  there are report schemes such that \(A\) agrees to precision \(z\)
+  on all original pins with
+  \begin{equation}\label{eq:replacement}
+    A'(\xi):=\sum_{\theta\in\Theta,\varrho}2^{j'(\varrho)}
+    \sum_{(\varrho_i)_i}\prod_i A_{\Pi_i(\varrho,\varrho_i)}(\xi_i).
+  \end{equation}
+  The dependence on \(j(\theta)\) is understood throughout.
+  \begin{enumerate}
+  \item[(i)] The common report and check use \(V^{o(1)}\) bits and
+    steps and enforce
+    \[
+      \lvert j'\rvert\le Sh,\qquad
+      \sum_i W_i\le X_*+Sh^{-.01},\qquad W_i\le S_i h^{O(1)} .
+    \]
+  \item[(ii)] One pair of checks on \(O(h)\)-bit words and one
+    task program on \(O(\lg h)\)-bit words serve all blocks with
+    \(V^{o(1)}\) common advice bits including the dictionary,
+    depending only on the rules, parameters and sizes.
+    Local reporting, description, checking and issuing the plan
+    take \(s_i\) times a basic bound in bits and steps.  Inputs are
+    ordered by whole pin intervals and port strings, with basic
+    header lengths and numbers of ports.  For identical
+    tables across lanes every issued plan satisfies, even on rejection,
+    \[
+      L_v\le R_Hh^{O(1)},\qquad
+      \sum_{v\text{ in }i} L_v
+      \le (F_i+W_i+S_i h^{-.04})\operatorname{polylog}h .
+    \]
+  \end{enumerate}
+\end{lemma}
+
+To pack the data we choose their layout in the task construction.
+In Lemma~\ref{b44-lem:tasks} the tasks check reports, reject failed
+tests and emit signs.  The input lists and caps are those of
+Lemma~\ref{b45-lem:inputs} and Problem~\ref{b45-pr:uniform}.
+
+\begin{problem}\label{pr:layout}
+  Show that the task program in Lemma~\ref{lem:compression} can
+  be chosen without output requests.  With \(P_{\mathrm{ins}}\)
+  instruction pairs, store the \(D_v\) bits of the header and
+  inputs consecutively from cell \(2P_{\mathrm{ins}}\).
+  Prove that \(O(\lg h)\)-bit words and a constant factor in
+  each cap suffice, preserving signs and multiplicities.
+\end{problem}
+% End problem: E54T
+
+\begin{problem}\label{pr:rounds}
+  With \(C_S\) from Lemma~\ref{lem:compression}, henceforth
+  write \(X_0:=C_SS,\ D_0:=Yh^{-a_*}+N_0\) and
+  \[
+    N_{\mathrm{rd}}:=\max\{1,\min\{\lfloor a_*\lg h\rfloor,
+    \lfloor\lg(X_0/N_0)\rfloor\}\}.
+  \]
+  Show that \(X_*\asymp D_0\), including \(X_0<2N_0\).
+  For Theorem~\ref{b29-thm:compression}(i) check also
+  \(\lvert j(\theta)\rvert\le V^4\) and give common bounds
+  \(V^{o(1)}\) on descriptor length and \(2^{o(X_*)}\) on the
+  number of signed input entries per output of \(\mathcal{L}_{\theta}\).
+  Verify the hypotheses for \(z:=2048N_1\) with \(c_z:=32\)
+  and deduce \(\sum_i W_i=O(D_0)\) and \(\lvert j'\rvert\le V^3\).
+\end{problem}
+% End problem: E54U
+
+\section{One program per graph block}\label{sec:local}
+
+The new descriptor \((\theta,\varrho)\) keeps the old descriptor
+and a passing common report.  The local report bound can exceed
+the \(V^{o(1)}\) descriptor budget.  Which sums stay local?  Write
+\[
+  A'_i(\xi_i):=\sum_{\varrho_i}A_{\Pi_i(\varrho,\varrho_i)}(\xi_i).
+\]
+
+\begin{example}\label{eg:local}
+  Take one block, one common report of exponent \(-1\), two local
+  reports \(\varrho_i=0,1\) and a one-bit message \(u\).  Two
+  deterministic tasks always accept with signs
+  \((-1)^{\varrho_i u}\) and \((-1)^u\), the first receiving
+  \(\varrho_i\) in its header.  The products at \(u=0,1\) are
+  \(+1,-1\) for the first report and \(+1,+1\) for the second.
+  The block gives \(0+2=2\), contributing \(1\) after weighting.
+\end{example}
+
+\begin{problem}\label{pr:local}
+  Show that the inner sum in \eqref{eq:replacement} is
+  \(\prod_i A'_i(\xi_i)\), even if some block has no valid local
+  report.  Realize \(A'_i\) by guessing the local report, checking
+  it, guessing each message once and running the tasks in order.
+  Prove preservation of signs and multiplicities when each string
+  has one encoding and unused bits must be zero.  In particular,
+  two different reports giving the same plan must count twice.
+\end{problem}
+% End problem: E54W
+
+Verification with calls costs \(O(h\lg h)\) per long step plus
+list padding (Theorem~\ref{b15-thm:verify}).  To recover the factor
+\(h\) up to logarithms we must check many task steps at once.
+Theorem~\ref{b16-thm:packet} gives the following bound
+\cite[(11.2)]{Tensor}.
+\begin{lemma}[Packed verification]\label{lem:pack}
+  Fix an integer \(C\ge1\) and, for large \(h\), one dictionary
+  (Definition~\ref{b04-def:dictionary}).  For tasks of word width
+  between \(12\) and \(C\lg h\) and cap \(L_v\le h^C\), supply
+  the packed bit string and lists of Definition~\ref{b16-def:packed}.
+  With at most \(V^{1/2}\) bits of
+  tables installed once, one signed machine on \(h\)-bit words
+  verifies every such task in
+  \(O((1+L_v/h)\operatorname{polylog}h)\) steps, with a
+  sign-preserving bijection of accepting paths.
+\end{lemma}
+
+Choose \(C\) by Lemma~\ref{lem:compression}(ii) and
+Problem~\ref{pr:layout}.  Store bundles consecutively in lane order.
+
+\begin{problem}\label{pr:simulate}
+  For \(w/h\) a sufficiently large fixed power of two, simulate
+  each \(h\)-bit step in \(O(1)\) steps on \(w\)-bit words.
+  Keep the packing in logical \(h\)-bit words.  How must we
+  constrain the high bits of guesses to preserve multiplicities?
+\end{problem}
+% End problem: E54Y
+
+\begin{problem}\label{pr:addresses}
+  To avoid computing an address per bit, tabulate the packed list
+  of consecutive data addresses for each \(0\le D_v\le h^C\).
+  Show that \(1+h^C\) pointers and \(h^C(h^C+1)/2\) addresses use
+  \(h^{O(1)}\) bits and allow the verifier to read each list in place.
+\end{problem}
+% End problem: E54Z
+
+\begin{example}\label{eg:shift}
+  In consecutive \(16\)-bit words \(53248,12\), the eight bits
+  starting at position \(12\) (from zero at the low end) represent
+  \(53248/2^{12}+2^4\cdot12=205\).  Copying them to position
+  \(10\) in two zero words gives \(13312,3\).
+\end{example}
+
+\begin{problem}\label{pr:pack}
+  Copy between disjoint packed segments of integer length
+  \(\ell\ge0\) bits with indices and end offsets fitting words.
+  Prove a cost of \(O(1+\ell/h)\) even at unaligned ends, keeping
+  other bits intact.  Deduce \(O((F_i+W_i)/h)\) plus constant work
+  per interval and port to guess messages and supply all inputs,
+  copying each message twice.
+\end{problem}
+% End problem: E552
+
+Before the local guess, \((\theta,\varrho)\) and \(i\) must determine
+a limit on long-word steps including initialization.
+\begin{definition}\label{def:limits}
+  For positive integers \(C',C''\) the \emph{limit} of graph block
+  \(i\) is given by \cite[(11.3)]{Tensor}
+  \begin{equation}\label{eq:limit}
+    \lambda_i:=
+    \left\lceil
+      \frac{F_i+W_i+\lceil S_i h^{-.04}\rceil}{h}
+      (1+\lg h)^{C'}
+    \right\rceil .
+  \end{equation}
+  The total budget is
+  \(\lambda_{\mathrm{tot}}:=\lceil(D_0/h)(1+\lg h)^{C''}\rceil\).
+  For a divisor \(d_{\mathrm{col}}\) of \(I_{\mathrm{gr}}\), arrange
+  the graph blocks by decreasing limit, smaller index first on ties,
+  in \(d_{\mathrm{col}}\) rows of length
+  \(I_{\mathrm{new}}:=I_{\mathrm{gr}}/d_{\mathrm{col}}\), filling
+  each row from left to right.  A \emph{column} of this array
+  forms one new block.
+\end{definition}
+
+\begin{example}\label{eg:columns}
+  For the grouping alone take eight limits of sum
+  \(\lambda_{\mathrm{tot}}=48\).  The largest is twice the average,
+  so take \(d_{\mathrm{col}}=2\).
+  \[
+    \begin{array}{c|rrrr}
+      &1&2&3&4\\ \hline
+      \text{first row}&12&9&7&5\\
+      \text{second row}&4&4&4&3\\ \hline
+      \text{sum}&16&13&11&8
+    \end{array}
+  \]
+  Four copies at \(16\) cost \(64\) steps.  Eight at \(12\) would cost \(96\).
+\end{example}
+
+Fix \(C'\) sufficiently large.
+
+\begin{problem}\label{pr:limit}
+  Bound the cost of the base description, local check, headers,
+  interval and port records and task startups by \(s_i\) times
+  a basic bound.  Show that this and \(O(V^{.6})\) steps to
+  initialize tables and advice fit in \(S_i h^{-1-.04}\) for
+  large \(\gamma_H\).  Use Lemma~\ref{lem:pack} to prove that
+  \(\lambda_i\) covers computing \(A'_i\), including program and
+  data words.  Reject failures and overruns.
+\end{problem}
+% End problem: E554
+
+\section{Making the blocks identical}\label{sec:balance}
+
+Giving all graph blocks the largest limit risks the saving.  Can we
+group them in columns, each allowed twice the total budget
+divided by the column count?
+
+\begin{problem}\label{pr:average}
+  Show that for some fixed integer \(C''\) the budget
+  satisfies, for every new descriptor,
+  \[
+    \sum_i\lambda_i\le\lambda_{\mathrm{tot}},\qquad
+    \max_i\lambda_i\le
+    (\lambda_{\mathrm{tot}}/I_{\mathrm{gr}})h^{O(1)} .
+  \]
+\end{problem}
+% End problem: E556
+
+Choose a power of two \(d_{\mathrm{col}}=h^{O(1)}\) such that
+\(\max_i\lambda_i\le d_{\mathrm{col}}\lambda_{\mathrm{tot}}/I_{\mathrm{gr}}\)
+for every descriptor.  Thus \(d_{\mathrm{col}}\) divides
+\(I_{\mathrm{gr}}\) eventually.
+
+\begin{problem}\label{pr:columns}
+  Prove that the new occupancy is \(b_{\mathrm{f}}R_Hd_{\mathrm{col}}\)
+  and each column sum is at most
+  \[
+    \max_i\lambda_i+\lambda_{\mathrm{tot}}/I_{\mathrm{new}}
+    \le 2\lambda_{\mathrm{tot}}/I_{\mathrm{new}} .
+  \]
+\end{problem}
+% End problem: E557
+
+The common report can change which graph blocks share a column.
+We must describe the new order without changing any connections
+inside a new block.
+
+\begin{problem}\label{pr:circuit}
+  Give a Boolean circuit of size \(V^{o(1)}\) whose accepted
+  fixed-length descriptors correspond bijectively to pairs
+  \((\theta,\varrho)\) with \(\theta\in\Theta\) and a passing common
+  report.  For a public length bound \(m\) on \(\varrho\), prefix a one
+  and pad on the left with zeros to \(m+1\) bits as in
+  Theorem~\ref{b11-thm:accelerate}(ii).  Reject the all-zero code.
+  Account for
+  indirect reads in the common check.
+\end{problem}
+% End problem: E558
+
+\begin{problem}\label{pr:outputs}
+  Within the same size bound compute \(j'\), order the graph blocks
+  and supply slot destinations preserving pin order.  Supply old
+  settings, indices of the graph blocks, limits and common data for each local
+  check, including \(j(\theta),\varrho\), in \(V^{o(1)}\) bits
+  altogether.  Why is no list of \(P_0\) positions needed?
+\end{problem}
+% End problem: E559
+
+\section{Installing the calls}\label{sec:calls}
+
+To finish Lemma~\ref{lem:speed} we verify one bounded signed
+computation per column.  How much does one network cost?
+Theorem~\ref{b15-thm:verify} gives the following single-logarithm
+version of \cite[(11.1)]{Tensor}.
+
+\begin{lemma}[Verification with calls]\label{lem:verify}
+  For the machine of Definition~\ref{b02-def:machine} prescribe
+  \(12\le w\le Ch\) for fixed \(C>0\), instruction count, step bound
+  and data and output address lists.  With \(L_{\mathrm{ram}}\) as
+  in \eqref{b02-eq:length}, for large \(h\) in terms of \(C,\gamma_P\), if
+  \(1\le L_{\mathrm{ram}}<2^w\) and \(L_{\mathrm{ram}}\le V^3\),
+  one network of trivalent tables and nonswitchable
+  \(\operatorname{Tag}(g_0,g_0)\) calls of total size
+  \(O((L_{\mathrm{ram}}+n_0)h\lg h)\) works for all program,
+  data and requested value bits.  Internal assignments of nonzero
+  product correspond bijectively to accepting paths, with product
+  equal to path sign.
+\end{lemma}
+
+The network depends on the step bound.  To use the sum of limits
+within a column we start each program as soon as its predecessor accepts.
+
+\begin{problem}\label{pr:column-program}
+  Run the \(d_{\mathrm{col}}\) programs successively in separate memory ranges.
+  Check \(F_i+W_i\le V^{1.2}h^{O(1)}\) and reserve \(O(\lg h)\)
+  address bits for the position within the column before choosing
+  the final word width \(w=O(h)\).
+  Show that one layout of program, advice and packed inputs and
+  one bound \(L_{\mathrm{ram}}=O(\lambda_{\mathrm{tot}}/I_{\mathrm{new}})\)
+  suffice.  How can we supply the base description off the setting pins?
+  Check the length hypotheses of Lemma~\ref{lem:verify}.
+\end{problem}
+% End problem: E55C
+
+\begin{problem}\label{pr:product}
+  By concatenating accepting paths prove that the column computes
+  the product of its \(A'_i\), with the correct signs and multiplicities.
+\end{problem}
+% End problem: E55D
+
+\begin{problem}\label{pr:total}
+  By Lemma~\ref{lem:verify} bound the total size of the columns by
+  \[
+    O\big((\lambda_{\mathrm{tot}}+R_Tn_0)h\lg h\big)
+    =O(D_0\operatorname{polylog}h).
+  \]
+  Include the cost of prescribing constant bits.
+\end{problem}
+% End problem: E55E
+
+\begin{problem}\label{pr:widen}
+  Extend the input and output words of each call to \(\beta(g_0)\)
+  bits by forced zeros.  Prove a cost factor \(O(h^{\kappa})\)
+  and a unique extension at every passing call.  Deduce exact
+  realization of \eqref{eq:replacement}, proving Lemma~\ref{lem:speed}.
+\end{problem}
+% End problem: E55F
+
+\begin{leanremark}
+  In \cite{OL},
+  \leansrc{OAI/NumberTheory/Transcendence/Tensor/Diagonal/GrammarSpec.lean}{113}{\nolinkurl{HasCompression}}
+  asks for common compression of terminal networks meeting its size
+  and disk conditions.  For each allowed tuple and nonpositive input exponent,
+  \leansrc{OAI/NumberTheory/Transcendence/Tensor/Diagonal/GrammarSpec.lean}{79}{\nolinkurl{Grammar.Compression}}
+  bounds the sum of record multiset sizes across the tuple per
+  term passing the common cost test.  Identical blocks with tagged
+  calls here require the separate work bounds of Lemma~\ref{lem:compression}.
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall the compression step (Lemma~\ref{lem:speed}).
+Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-tagged}
+  \emph{Reconstruct.}  Outline the proof of Lemma~\ref{lem:speed}
+  from compression with identical tables (Lemma~\ref{lem:compression}),
+  packed verification (Lemma~\ref{lem:pack}) and verification with
+  calls (Lemma~\ref{lem:verify}).  Where do we gain and spend a
+  factor of \(h\)?
+\end{problem}
+% End problem: E55H
+
+\begin{problem}\label{pr:back-lanes}
+  \emph{Why this way?}  Suppose that different settings were built
+  into the tables of different lanes.  If the only bound for
+  \(\sum_v L_v\) in block \(i\) were \(S_i h^{O(1)}\), which estimate
+  in the proof would no longer follow?
+\end{problem}
+% End problem: E55J
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:compress}}
+\begin{description}
+\item[\ref{pr:groups}] Take binary logarithms and bound the size per old block.
+\item[\ref{pr:entry}] Distributivity on disjoint internal bits.
+\item[\ref{pr:layout}] Choose the layout before the caps.  Read by offset.
+\item[\ref{pr:rounds}] Compare with \(\max\{X_0h^{-a_*},N_0\}\).
+\end{description}
+
+\subsection*{\S\ref{sec:local}}
+\begin{description}
+\item[\ref{pr:local}] Cartesian products of report sets and of accepting paths.
+\item[\ref{pr:pack}] Two consecutive source words, shifts and bitwise masks.
+\item[\ref{pr:limit}] Count records in the plan and use \(s_i=S_i/h^{\gamma_H}\).
+\end{description}
+
+\subsection*{\S\ref{sec:balance}}
+\begin{description}
+\item[\ref{pr:average}] Compare exponents with \(-a_*\) and use \(S_i=S/I_{\mathrm{gr}}\).
+\item[\ref{pr:columns}] Average the preceding row.
+\item[\ref{pr:circuit}] Unroll the bounded check.  Select the last matching
+  write, defaulting to the initial data or zero.
+\end{description}
+
+\subsection*{\S\ref{sec:calls}}
+\begin{description}
+\item[\ref{pr:column-program}] Use one base throughout and accumulate signs.
+\item[\ref{pr:total}] Charge padding once per column and use \(R_Tn_0=N_0/h^{10}\).
+\item[\ref{pr:widen}] Count incidences and compare the two lists at the same tags.
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-tagged}] Stop halving at the pin scale or the round limit,
+  pack the tasks, balance the sums, then count incidences.
+\item[\ref{pr:back-lanes}] Compare the two work bounds,
+  then sum the cost of verification over the blocks.
+\end{description}
+
+\begin{thebibliography}{99}
+\bibitem[OL]{OL} OpenAI, Lean formalization accompanying \emph{The extended Riemann hypothesis for Dedekind zeta functions}, \url{https://github.com/openai/math/tree/0a7d702/lean}.
+\bibitem[Tensor]{Tensor} OpenAI, \emph{Arithmetic tensor geometry}, preprint, 11~December 2026 edition, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\end{thebibliography}

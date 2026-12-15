@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net 'sha256-3skhaJz2nqgbShWRwsWS+ltl9pDpI350gpNfjknxuuI=' 'sha256-gQ3dwY3Sva6mUAsb8wGs8YnWmjfZRFnhJGWbdB3dg+M=' 'sha256-kP9DDJY0YzN2VDZMxY/2eXFMzPAiy/STzAKQZ7MwIgI=' 'sha256-zwqJ+w21btfhwtvUGNWRf5djVUZoNRboHUTiYEWw/RI='; connect-src 'self' https://api.anthropic.com https://api.openai.com; style-src 'self' 'unsafe-inline'; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src https://giscus.app">
+<meta name="color-scheme" content="light dark">
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Halving the load</title>
+  <link rel="stylesheet" href="tex.css">
+<style>
+      .my-links-container {
+        position: absolute;
+        top: 0;
+        right: 0;
+        padding-right: 20px;
+        padding-top: 10px;
+      }
+      .my-link {
+        margin-left: 10px;
+      }
+      .my-links-container-2 { /* new CSS class for the second row */
+        position: absolute;
+        top: 40px; /* adjust this value based on the height of your links */
+        right: 0;
+        padding-right: 20px;
+      }
+      .my-link-2 {
+        margin-left: 10px;
+      }
+
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <script>window.MathJax = {tex: {macros: {"leansrc":["\\href{https://github.com/openai/math/blob/0a7d702/lean/#1\\#L#2}{#3}",3],"leanfile":["\\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}",2]}}};</script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml-full.js" integrity="sha384-NR8saakDju74wZ6sprPPhEoWbaP3iVtXVJH12mRSiaIgxMdi33mOQj8bnF2WxzY3" crossorigin="anonymous"></script>
+<meta name="tex-site:source" content="20261230T070000--halving-the-load__workbook.tex">
+<style>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+.proof .toggle-proof { cursor: pointer; }
+.proof.folded > :not(:first-child),
+.proof.folded > p:first-child > .proof-rest { display: none; }
+.proof.folded .toggle-proof::after { content: " (...)"; }
+</style>
+<script src="leanremark.js" defer></script>
+<meta name="workbook-chapter" content="131">
+<meta name="tex-site:chapter" content="131">
+<script type="application/json" id="tex-site-config">{"site":{"id":"erh-workbook","title":"ERH via exercises"},"modules":{"chapters":{"book":{"output":"erh-via-exercises.pdf","frontLinks":[],"siteUrl":"https://ultronozm.github.io/erh-workbook/","linkPrefix":" · "}},"comments":{"transport":"iframe","repo":"ultronozm/erh-workbook","repoId":"R_kgDOWSNxAA","category":"Announcements","categoryId":"DIC_kwDOWSNxAM4DNeLF","mapping":"pathname","strict":"0","reactionsEnabled":"1","emitMetadata":"0","inputPosition":"bottom","theme":"preferred_color_scheme","lang":"en"},"exercises":{"documents":["*__workbook.tex"],"environments":["problem"],"readingCards":{"exclude":["*--overview__workbook.tex"]},"hints":{"exclude":["*--overview__workbook.tex"]},"feedback":{"providers":["anthropic","openai"],"preamble":"ERH via exercises teaches OpenAI's proof of the extended Riemann hypothesis for Dedekind zeta functions. The reader is working through the exercises.","instruction":"Act as a referee for this solution, reading as a research mathematician reads a colleague's proof. Standard facts, and results that the reader cites by name or by formula, may be used without proof; do not ask for routine details that a competent reader supplies at once. First say in one line whether the argument is correct, correct with a gap, or wrong. If there is a genuine error, or a gap that is not routine to fill, identify the first one: quote the step, say what is missing, and, if it helps, give a one-line hint. Do not write out the proof or the computation. Mention minor points only if they are actual mistakes, at most two, one line each. Do not restate the solution, do not praise, do not pad; the review is at most about 120 words. If the solution is correct, say so in one line and stop. Write mathematics in standard LaTeX, expanding the sheet's own macros (for example \\mathbb{Q} for \\Q)."},"indexLinks":"chapters","reviewLabels":["pr:back-*"],"reviewName":"Looking back","shared":{"repo":"ultronozm/erh-workbook","repoId":"R_kgDOWSNxAA","category":"Solutions","categoryId":"DIC_kwDOWSNxAM4DNeca"}},"reference-previews":{"documents":["*__workbook.tex"]},"stable-tags":{"registry":"tags.tsv","firstTag":"E222","environments":["problem","theorem","proposition","lemma","definition"],"introductionFile":"tags-introduction.html.inc","listModules":["reference-previews"],"stylesheet":"site-theme.css"}}}</script>
+<link rel="stylesheet" href="tex-site/comments/comments.css">
+<script src="tex-site/comments/comments.js" defer></script>
+<link rel="stylesheet" href="tex-site/exercises/exercises.css">
+<script src="tex-site/exercises/exercises.js" defer></script>
+<link rel="stylesheet" href="tex-site/reference-previews/reference-preview.css">
+<script src="tex-site/reference-previews/reference-preview.js" defer></script>
+<link rel="stylesheet" href="tex-site/stable-tags/stable-tags.css">
+<link rel="alternate" type="text/plain" href="20261230T070000--halving-the-load__workbook.txt">
+<link rel="stylesheet" href="tex-site/search/backlinks.css" data-tex-site-backlinks>
+<link rel="stylesheet" href="site-theme.css">
+</head>
+<body>
+    <div class="my-links-container">
+2026-12-15 10:29:06
+      <a href="20261230T070000--halving-the-load__workbook.tex" class="my-link">tex</a>
+      <a href="20261230T070000--halving-the-load__workbook.pdf" class="my-link">pdf</a>
+      <a href="https://github.com/ultronozm/erh-workbook/commits/main/20261230T070000--halving-the-load__workbook.tex" class="my-link">history</a>
+
+      <a href="." class="my-link">home</a>
+    </div>
+<header id="title-block-header">
+<h1 class="title" data-workbook-navigation>Halving the load <a class="stable-tag" href="tag/E5QN.html" title="Stable tag: cite as Tag E5QN">Tag E5QN</a></h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#sec:bounds" id="toc-sec:bounds">§131.1. The bounds to be preserved</a></li>
+<li><a href="#sec:round" id="toc-sec:round">§131.2. One round</a></li>
+<li><a href="#sec:start" id="toc-sec:start">§131.3. Starting the induction</a></li>
+<li><a href="#sec:length" id="toc-sec:length">§131.4. How many rounds?</a></li>
+<li><a href="#sec:back" id="toc-sec:back">§131.5. Looking back</a></li>
+<li><a href="#hints" id="toc-hints">Hints</a>
+<ul>
+<li><a href="#secround" id="toc-secround">§131.2</a></li>
+<li><a href="#secstart" id="toc-secstart">§131.3</a></li>
+<li><a href="#seclength" id="toc-seclength">§131.4</a></li>
+<li><a href="#secback" id="toc-secback">§131.5</a></li>
+</ul></li>
+</ul>
+</nav>
+<p><span id="chap" data-label="chap"></span></p>
+<h4 id="prerequisites." data-workbook-navigation>Prerequisites.</h4>
+<p>Replicated graphs (Definition <a href="20261225T030000--lanes-bundles-and-elementary-factors__workbook.html#def:lanes" data-reference-type="ref" data-reference="b03-def:lanes">93.2.1</a>), load and energy (Definitions <a href="20261229T010000--energy-load-and-six-sites__workbook.html#def:load" data-reference-type="ref" data-reference="b30-def:load">119.1.4</a> and <a href="20261229T010000--energy-load-and-six-sites__workbook.html#def:energy" data-reference-type="ref" data-reference="b30-def:energy">119.1.3</a>), compression blocks, wire substitutions and repacking (Definition <a href="20261229T030000--restoring-the-degree__workbook.html#def:block" data-reference-type="ref" data-reference="b32-def:block">121.3.1</a>, Lemma <a href="20261230T040000--from-distances-to-integral-wire-widths__workbook.html#lem:sub" data-reference-type="ref" data-reference="b38-lem:sub">128.1.1</a> and Theorem <a href="20261230T060000--setting-aside-the-exceptional-bases__workbook.html#thm:repack" data-reference-type="ref" data-reference="b40-thm:repack">130.1.2</a>). Assume square exclusion, the existence of a modular line and nonexistence of a modular plane (Definitions <a href="20261223T010000--a-plane-or-a-short-approximation-to-the-identity__workbook.html#def:space" data-reference-type="ref" data-reference="g1-def:space">88.1.2</a> and <a href="20261223T010000--a-plane-or-a-short-approximation-to-the-identity__workbook.html#def:exclusion" data-reference-type="ref" data-reference="g1-def:exclusion">88.2.1</a>). As <span class="math inline">\(h\)</span> grows, fix positive integers <span class="math inline">\(\gamma_H\)</span> (giving <span class="math inline">\(h^{\gamma_H}\)</span> lanes per base initially), <span class="math inline">\(c_L,c_H\)</span> (accuracy rates) and <span class="math inline">\(m_0\)</span> (load scale). Fix also the rules for a round, one repacking followed by <span class="math inline">\(N_{\mathrm{bl}}\)</span> compression blocks.</p>
+<p>For prescribed open arguments, active fields (Definition <a href="20261230T060000--setting-aside-the-exceptional-bases__workbook.html#def:field" data-reference-type="ref" data-reference="b40-def:field">130.1.1</a>) of total width <span class="math inline">\(b_{\mathrm{int}}\)</span> bits have <span class="math inline">\(2^{b_{\mathrm{int}}}\)</span> assignments per term. To reduce this count we halve a bound on total load each round while controlling the maximum base mean and the root mean square. This works for any integer number of rounds up to <span class="math inline">\(\lfloor a_*\lg h\rfloor\)</span> for some <span class="math inline">\(a_*&gt;0\)</span>, counting bits set aside separately. Estimating the error from discarded terms is a separate step (Theorem <a href="20261230T080000--both-precisions-in-the-full-contraction__workbook.html#thm:rounds" data-reference-type="ref" data-reference="b42-thm:rounds">132.5.1</a>, <span class="citation" data-cites="Tensor">[<a href="#ref-Tensor">Tensor</a>, §10.5, p. 47]</span>).</p>
+<h1 id="sec:bounds">§131.1. The bounds to be preserved <a class="stable-tag" href="tag/E5QP.html" title="Stable tag: cite as Tag E5QP">Tag E5QP</a></h1>
+<p>To repack we bound total load, maximum base mean and root mean square.</p>
+<p>Use networks with <span class="math inline">\(d_0\ge4\)</span> slots each way (Definition <a href="20261229T010000--energy-load-and-six-sites__workbook.html#def:network" data-reference-type="ref" data-reference="b30-def:network">119.1.1</a>). Operate within blocks of whole components as in Definition <a href="20261225T030000--lanes-bundles-and-elementary-factors__workbook.html#def:block" data-reference-type="ref" data-reference="b03-def:block">93.2.2</a>, now allowing <span class="math inline">\(2d_0\)</span> places, and take statistics over their union. At the <span class="math inline">\(n_{\mathrm{pos}}\)</span> positions <span class="math inline">\(v_{\iota}\)</span> the loads count <span class="math inline">\(m_0\)</span> plus the incident active widths <span class="math inline">\(w_{\alpha}\)</span>. Problem <a href="20261229T010000--energy-load-and-six-sites__workbook.html#pr:width" data-reference-type="ref" data-reference="b30-pr:width">119.1.2</a> counts each active width twice and bounds total load by <span class="math inline">\(m_0n_{\mathrm{pos}}+2Y\)</span>. Write <span class="math inline">\(M_1\)</span> for the largest base mean, <span class="math inline">\(M_2\)</span> for the root mean square over all positions and <span class="math inline">\(\ell_{\max}\)</span> for the largest load as in Definition <a href="20261229T010000--energy-load-and-six-sites__workbook.html#def:load" data-reference-type="ref" data-reference="b30-def:load">119.1.4</a>. Recall the load bounds at <span class="math inline">\(X\)</span> with constant <span class="math inline">\(D_1\)</span> (Definition <a href="20261230T050000--one-change-of-coordinates-for-all-blocks__workbook.html#def:bounds" data-reference-type="ref" data-reference="b39-def:bounds">129.1.2</a>). The total is at most <span class="math inline">\(X\)</span> and <span class="math inline">\(M_1,M_2\le D_1 x_{\mathrm{av}}\)</span>, where <span class="math inline">\(x_{\mathrm{av}}=X/n_{\mathrm{pos}}\)</span>.</p>
+<div id="eg:means" class="example" data-tex-kind="example" data-tex-number="131.1.1">
+<p><strong>Example 131.1.1</strong>. Take three bases in a directed cycle with <span class="math inline">\(d_0\)</span> parallel arcs per side, two lanes each and <span class="math inline">\(m_0=2\)</span>. From lane zero of the first base send strings of widths <span class="math inline">\(6,2\)</span> to lanes zero and one of the second, using displacements zero and one on two arcs. All other widths vanish. The loads by base are <span class="math inline">\((10,2),(8,4),(2,2)\)</span>, with sum <span class="math inline">\(28\)</span>. At <span class="math inline">\(X=30\)</span> we have <span class="math inline">\(x_{\mathrm{av}}=5\)</span>, <span class="math inline">\(M_1=6\)</span> and <span class="math inline">\(M_2=\sqrt{32}\)</span>, so <span class="math inline">\(D_1=6/5\)</span> suffices.</p>
+</div>
+<p>To group lanes before reducing energy, split each into a high prefix with <span class="math inline">\(H_{\mathrm{hi}}\)</span> values and a low suffix of constant length (Definition <a href="20261230T050000--one-change-of-coordinates-for-all-blocks__workbook.html#def:coset" data-reference-type="ref" data-reference="b39-def:coset">129.1.1</a>). Write <span class="math inline">\(t_+:=\max(t,0)\)</span>. We use Theorem <a href="20261230T060000--setting-aside-the-exceptional-bases__workbook.html#thm:repack" data-reference-type="ref" data-reference="b40-thm:repack">130.1.2</a> in the following form.</p>
+<div id="lem:pack" class="lemma" data-tex-kind="lemma" data-tex-number="131.1.1"><a class="stable-tag" href="tag/E5QQ.html" title="Stable tag: cite as Tag E5QQ">Tag E5QQ</a>
+<p><strong>Lemma 131.1.1</strong> (Repacking). <em>Assume <a href="20261230T050000--one-change-of-coordinates-for-all-blocks__workbook.html#eq:loads" data-reference-type="eqref" data-reference="b39-eq:loads">(129.1.1)</a>. Let <span class="math inline">\(R_0\)</span> be a power of two with <span class="math inline">\(\max(2,D_1^2)\le R_0\le H_{\mathrm{hi}}\)</span>. With sizes <a href="20261230T050000--one-change-of-coordinates-for-all-blocks__workbook.html#eq:size" data-reference-type="eqref" data-reference="b39-eq:size">(129.1.2)</a> choose a common permutation passing <a href="20261230T050000--one-change-of-coordinates-for-all-blocks__workbook.html#eq:tests" data-reference-type="eqref" data-reference="b39-eq:tests">(129.1.3)</a> as in Theorem <a href="20261230T050000--one-change-of-coordinates-for-all-blocks__workbook.html#thm:coordinates" data-reference-type="ref" data-reference="b39-thm:coordinates">129.1.1</a>. Cut the arcs incident to exceptional bases and merge the groups (Definition <a href="20261230T050000--one-change-of-coordinates-for-all-blocks__workbook.html#def:tests" data-reference-type="ref" data-reference="b39-def:tests">129.1.3</a>). This consumes <span class="math inline">\(\lg R_0\)</span> high bits and restores degree <span class="math inline">\(d_0\)</span> without loops. With bars for the result, some <span class="math inline">\(C_0\ge1\)</span> depending only on <span class="math inline">\(d_0\)</span> gives <span class="math display">\[\begin{aligned}
+      n_{\mathrm{pos}}/R_0\le\bar{n}_{\mathrm{pos}}
+      &amp;\le C_0 n_{\mathrm{pos}}/R_0,&amp;
+                                      \bar{M}_1,\bar{M}_2&amp;\le C_0 X/\bar{n}_{\mathrm{pos}},\\
+      \bar{\ell}_{\max}&amp;\le2R_0\ell_{\max},&amp;
+                                             \bar{Y}&amp;\le C_0 X,\\
+      \sum_{v,\iota}(\bar{\ell}(v_{\iota})-C_0R_0x_{\mathrm{av}})_+^2
+      &amp;\le C_0 n_{\mathrm{pos}}D_1^2 x_{\mathrm{av}}^2 .
+    \end{aligned}\]</span> Summing once per cut string recovers the contraction <span class="citation" data-cites="Tensor">[<a href="#ref-Tensor">Tensor</a>, §10.4, (10.7)]</span>.</em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#def:round">Definition 131.2.1</a>, <a href="#pr:back-halving">Problem 131.5.1</a></div><!-- used-in:end -->
+</div>
+<h1 id="sec:round">§131.2. One round <a class="stable-tag" href="tag/E5QR.html" title="Stable tag: cite as Tag E5QR">Tag E5QR</a></h1>
+<p>To halve <span class="math inline">\(X\)</span> we must limit the energy error from wire substitutions. How can the weighted total of corrections help bound a sum of squares?</p>
+<p>A compression block (Definition <a href="20261229T030000--restoring-the-degree__workbook.html#def:block" data-reference-type="ref" data-reference="b32-def:block">121.3.1</a>) has <span class="math inline">\(N_{\mathrm{sh}}\)</span> steps decreasing energy up to errors and one restoring degree. Each occurrence replaces demand equalities by a sum over supply strings (Definition <a href="20261230T040000--from-distances-to-integral-wire-widths__workbook.html#def:occurrence" data-reference-type="ref" data-reference="b38-def:occurrence">128.1.1</a>, <a href="20261230T040000--from-distances-to-integral-wire-widths__workbook.html#eq:identity" data-reference-type="eqref" data-reference="b38-eq:identity">(128.1.2)</a>). The histogram <span class="math inline">\(\kappa\)</span> counts the terms chosen in the template copies. As in Definition <a href="20261230T040000--from-distances-to-integral-wire-widths__workbook.html#def:hist" data-reference-type="ref" data-reference="b38-def:hist">128.1.2</a>, <span class="math inline">\(f_H,f_L\)</span> are the high and low counts multiplied by <span class="math inline">\(m_0\)</span>, with sum <span class="math inline">\(f_{\mathrm{corr}}\)</span>. Here we need only the histogram choices of a history (Definition <a href="20261230T080000--both-precisions-in-the-full-contraction__workbook.html#def:history" data-reference-type="ref" data-reference="b42-def:history">132.2.1</a>).</p>
+<div id="eg:hist" class="example" data-tex-kind="example" data-tex-number="131.2.1">
+<p><strong>Example 131.2.1</strong>. Number three terms in order, one ordinary, one high and one low. At <span class="math inline">\(m_0=8\)</span> both orders <span class="math inline">\(1322\)</span> and <span class="math inline">\(2213\)</span> give histogram <span class="math inline">\((1,2,1)\)</span>, hence <span class="math inline">\(f_H=16,\ f_L=8\)</span> and <span class="math inline">\(f_{\mathrm{corr}}=24\)</span>.</p>
+</div>
+<p>We use the following bounds of Theorem <a href="20261229T030000--restoring-the-degree__workbook.html#thm:energy" data-reference-type="ref" data-reference="b32-thm:energy">121.4.2</a>.</p>
+<div id="lem:energy" class="lemma" data-tex-kind="lemma" data-tex-number="131.2.1"><a class="stable-tag" href="tag/E5QS.html" title="Stable tag: cite as Tag E5QS">Tag E5QS</a>
+<p><strong>Lemma 131.2.1</strong> (Energy). <em>Under square exclusion one can choose <span class="math inline">\(d_0\)</span>, a compression block with its placement rule and an integer <span class="math inline">\(\mathfrak{b}_{\mathrm{bl}}\ge1\)</span> as in Theorem <a href="20261229T030000--restoring-the-degree__workbook.html#thm:energy" data-reference-type="ref" data-reference="b32-thm:energy">121.4.2</a>. For each integer <span class="math inline">\(N_{\mathrm{bl}}\ge1\)</span> there are <span class="math inline">\(A_{\mathrm{bl}}\ge1\)</span> and an integer <span class="math inline">\(a_{\mathrm{bl}}\ge0\)</span> with the following property. Choose positive integer rates <span class="math inline">\(c_L,c_H\)</span>, then any sufficiently large multiple <span class="math inline">\(m_0\)</span> of <span class="math inline">\(\mathfrak{b}_{\mathrm{bl}}\)</span> for these rates. On any network of Section <a href="#sec:bounds" data-reference-type="ref" data-reference="sec:bounds">131.1</a> with at least <span class="math inline">\(a_{\mathrm{bl}}\)</span> high bits, <span class="math inline">\(N_{\mathrm{bl}}\)</span> repetitions of the prescribed block consume <span class="math inline">\(a_{\mathrm{bl}}\)</span> high bits and restore degree <span class="math inline">\(d_0\)</span>. With bars for input and primes for output, <span class="math inline">\(n&#39;_{\mathrm{pos}}\le\bar{n}_{\mathrm{pos}}\)</span> and every history satisfies <span class="math display">\[\begin{aligned}
+      Y&#39;&amp;\le2^{-N_{\mathrm{bl}}}\bar{Y}
+          + A_{\mathrm{bl}}\Big(m_0\bar{n}_{\mathrm{pos}}
+          +\sqrt{\bar{n}_{\mathrm{pos}}\sum f_{\mathrm{corr}}^2}\Big),\\
+      M&#39;_1&amp;\le A_{\mathrm{bl}}\bar{M}_1,\qquad
+            M&#39;_2\le A_{\mathrm{bl}}\bar{M}_2,\qquad
+            \ell&#39;_{\max}\le A_{\mathrm{bl}}\bar{\ell}_{\max},\\
+      \sum(f_{\mathrm{corr}}-A_{\mathrm{bl}}U&#39;)_+^2
+        &amp;\le A_{\mathrm{bl}}\sum_{v,\iota}(\bar{\ell}(v_{\iota})-U&#39;)_+^2
+          \qquad(U&#39;\ge m_0).
+    \end{aligned}\]</span> Both sums involving <span class="math inline">\(f_{\mathrm{corr}}\)</span> include all occurrences. Each step consumes only high bits and does not increase the position count in any graph block. List the old positions supplying each occurrence’s demands and, separately, each new position’s tables, strings and local substitutions, counting repetitions. One constant depending only on the block and <span class="math inline">\(N_{\mathrm{bl}}\)</span> bounds degrees, list lengths, total uses per old position and operations per new position in each step. Each new load and each demand width is at most this constant times the sum of old loads on its list <span class="citation" data-cites="Tensor">[<a href="#ref-Tensor">Tensor</a>, §10.3, (10.4) and following discussion]</span>.</em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#def:round">Definition 131.2.1</a>, <a href="#pr:threshold">Problem 131.2.1</a>, <a href="#thm:rounds">Theorem 131.4.1</a>, <a href="#pr:back-halving">Problem 131.5.1</a></div><!-- used-in:end -->
+</div>
+<div id="def:round" class="definition" data-tex-kind="definition" data-tex-number="131.2.1"><a class="stable-tag" href="tag/E5QT.html" title="Stable tag: cite as Tag E5QT">Tag E5QT</a>
+<p><strong>Definition 131.2.1</strong>. Take the block and <span class="math inline">\(N_{\mathrm{bl}}\)</span> of Lemma <a href="#lem:energy" data-reference-type="ref" data-reference="lem:energy">131.2.1</a>, <span class="math inline">\(D_1\ge1\)</span>, a power of two <span class="math inline">\(R_0\ge\max(2,D_1^2)\)</span> and <span class="math inline">\(\delta_1&gt;0\)</span>, then rates and scale as in that lemma, a network of Section <a href="#sec:bounds" data-reference-type="ref" data-reference="sec:bounds">131.1</a> and <span class="math inline">\(X&gt;0\)</span>. A <em>round</em> at <span class="math inline">\(X\)</span> consists of repacking (Lemma <a href="#lem:pack" data-reference-type="ref" data-reference="lem:pack">131.1.1</a>) followed by <span class="math inline">\(N_{\mathrm{bl}}\)</span> compression blocks subject to the following conditions.</p>
+<ol>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(i)</span> Require <a href="20261230T050000--one-change-of-coordinates-for-all-blocks__workbook.html#eq:loads" data-reference-type="eqref" data-reference="b39-eq:loads">(129.1.1)</a> and at least <span class="math inline">\(\lg R_0+a_{\mathrm{bl}}\)</span> high bits at entry. In a prescribed order take the first permutation passing <a href="20261230T050000--one-change-of-coordinates-for-all-blocks__workbook.html#eq:tests" data-reference-type="eqref" data-reference="b39-eq:tests">(129.1.3)</a>.</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(ii)</span> At each substitution step allow precisely the histogram choices with <span class="math inline">\(\sum f_H\le\delta_1 X\)</span> and <span class="math inline">\(\sum f_L\le\delta_1 X\)</span> over that step in all graph blocks together.</p></li>
+</ol>
+<p>Write <span class="math inline">\(F_{\mathrm{corr}}:=\sum f_{\mathrm{corr}}\)</span> over the round.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#thm:rounds">Theorem 131.4.1</a>; <a href="20261230T080000--both-precisions-in-the-full-contraction__workbook.html">Chapter 132</a></div><!-- used-in:end -->
+</div>
+<div id="eg:cutoff" class="example" data-tex-kind="example" data-tex-number="131.2.2">
+<p><strong>Example 131.2.2</strong>. Take <span class="math inline">\(X=1024,\ \delta_1=1/16,\ m_0=8\)</span>. In one substitution step after repacking let two occurrences have unweighted high and low counts <span class="math inline">\((5,1)\)</span> and <span class="math inline">\((3,7)\)</span>, with zero counts elsewhere in the round. Both sums are <span class="math inline">\(64\)</span>, so the round passes with <span class="math inline">\(F_{\mathrm{corr}}=128\)</span>. Moving one low correction to the high class would fail the test with the same combined count.</p>
+</div>
+<p>Assume the entry conditions of Definition <a href="#def:round" data-reference-type="ref" data-reference="def:round">131.2.1</a> for the following estimates.</p>
+<div id="pr:threshold" class="problem" data-tex-kind="problem" data-tex-number="131.2.1" data-progress-ids="[&quot;E5QU&quot;,&quot;20261230T070000--halving-the-load__workbook.tex#pr:threshold&quot;]"><a class="stable-tag" href="tag/E5QU.html" title="Stable tag: cite as Tag E5QU">Tag E5QU</a>
+<p><strong>Problem 131.2.1</strong>. For <span class="math inline">\(f_{\mathrm{corr}},U&#39;\ge0\)</span> prove <span class="math display">\[f_{\mathrm{corr}}^2\le
+    2A_{\mathrm{bl}}U&#39;f_{\mathrm{corr}}+
+    (f_{\mathrm{corr}}-A_{\mathrm{bl}}U&#39;)_+^2 .\]</span> Verify that <span class="math inline">\(U&#39;:=C_0R_0x_{\mathrm{av}}\)</span> is allowed in Lemma <a href="#lem:energy" data-reference-type="ref" data-reference="lem:energy">131.2.1</a> whenever <a href="20261230T050000--one-change-of-coordinates-for-all-blocks__workbook.html#eq:loads" data-reference-type="eqref" data-reference="b39-eq:loads">(129.1.1)</a> holds.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261229T030000--restoring-the-degree__workbook.html">Chapter 121</a></div><!-- used-in:end -->
+</div>
+<div id="pr:squares" class="problem" data-tex-kind="problem" data-tex-number="131.2.2" data-progress-ids="[&quot;E5QV&quot;,&quot;20261230T070000--halving-the-load__workbook.tex#pr:squares&quot;]"><a class="stable-tag" href="tag/E5QV.html" title="Stable tag: cite as Tag E5QV">Tag E5QV</a>
+<p><strong>Problem 131.2.2</strong>. Combine the two estimates for squared positive parts to show that <span id="eq:squares" class="math display">\[\begin{equation}
+\label{eq:squares}\tag{131.2.1}
+    \bar{n}_{\mathrm{pos}}\sum f_{\mathrm{corr}}^2
+    \le B_{\mathrm{bl}}
+    \left(XF_{\mathrm{corr}}+\frac{D_1^2 X^2}{R_0}\right)
+\end{equation}\]</span> with <span class="math inline">\(B_{\mathrm{bl}}:=2A_{\mathrm{bl}}C_0^2\)</span>. Where does the factor <span class="math inline">\(R_0\)</span> in the threshold cancel?</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261229T030000--restoring-the-degree__workbook.html">Chapter 121</a></div><!-- used-in:end -->
+</div>
+<div id="pr:total" class="problem" data-tex-kind="problem" data-tex-number="131.2.3" data-progress-ids="[&quot;E5QW&quot;,&quot;20261230T070000--halving-the-load__workbook.tex#pr:total&quot;]"><a class="stable-tag" href="tag/E5QW.html" title="Stable tag: cite as Tag E5QW">Tag E5QW</a>
+<p><strong>Problem 131.2.3</strong>. From Problem <a href="20261229T010000--energy-load-and-six-sites__workbook.html#pr:width" data-reference-type="ref" data-reference="b30-pr:width">119.1.2</a> and <a href="#eq:squares" data-reference-type="eqref" data-reference="eq:squares">(131.2.1)</a> deduce <span class="math display">\[\sum_{v,\iota}\ell&#39;(v_{\iota})
+    \le 2^{1-N_{\mathrm{bl}}}C_0 X+
+    C_{\mathrm{bl}}\left(\frac{X}{R_0}+\sqrt{XF_{\mathrm{corr}}}
+      +\frac{D_1 X}{\sqrt{R_0}}\right)\]</span> with <span class="math inline">\(C_{\mathrm{bl}}\)</span> depending only on the compression block and <span class="math inline">\(N_{\mathrm{bl}}\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:choose">Problem 131.2.4</a></div><!-- used-in:end -->
+</div>
+<div id="pr:choose" class="problem" data-tex-kind="problem" data-tex-number="131.2.4" data-progress-ids="[&quot;E5QX&quot;,&quot;20261230T070000--halving-the-load__workbook.tex#pr:choose&quot;]"><a class="stable-tag" href="tag/E5QX.html" title="Stable tag: cite as Tag E5QX">Tag E5QX</a>
+<p><strong>Problem 131.2.4</strong>. Show that <span class="math inline">\(F_{\mathrm{corr}}\le
+  2N_{\mathrm{bl}}(N_{\mathrm{sh}}+1)\delta_1 X\)</span> for a retained history. Choose <span class="math inline">\(N_{\mathrm{bl}}\)</span> so the leading term in Problem <a href="#pr:total" data-reference-type="ref" data-reference="pr:total">131.2.3</a> is at most <span class="math inline">\(X/4\)</span>. For any integer <span class="math inline">\(D_1\ge2A_{\mathrm{bl}}C_0\)</span> show that one can then choose <span class="math inline">\(R_0\ge\max(2,D_1^2,C_0)\)</span>, a power of two, and finally a dyadic <span class="math inline">\(\delta_1&gt;0\)</span> so that the remaining terms total at most <span class="math inline">\(X/4\)</span>, independently of the rates and <span class="math inline">\(m_0\)</span>.</p>
+</div>
+<div id="pr:moments" class="problem" data-tex-kind="problem" data-tex-number="131.2.5" data-progress-ids="[&quot;E5QY&quot;,&quot;20261230T070000--halving-the-load__workbook.tex#pr:moments&quot;]"><a class="stable-tag" href="tag/E5QY.html" title="Stable tag: cite as Tag E5QY">Tag E5QY</a>
+<p><strong>Problem 131.2.5</strong>. With these choices show that <span class="math inline">\(n&#39;_{\mathrm{pos}}\le n_{\mathrm{pos}}\)</span> and that <a href="20261230T050000--one-change-of-coordinates-for-all-blocks__workbook.html#eq:loads" data-reference-type="eqref" data-reference="b39-eq:loads">(129.1.1)</a> holds at <span class="math inline">\(X/2\)</span> with the same <span class="math inline">\(D_1\)</span>. In comparing the two mean bounds, why does a decrease in the number of positions help?</p>
+</div>
+<h1 id="sec:start">§131.3. Starting the induction <a class="stable-tag" href="tag/E5QZ.html" title="Stable tag: cite as Tag E5QZ">Tag E5QZ</a></h1>
+<p>To choose the initial bound before the accuracy rates, we combine many lanes into one position. How can we absorb its charge <span class="math inline">\(m_0\)</span> in a bound independent of <span class="math inline">\(m_0\)</span>?</p>
+<p>Take a finite nonempty family of disjoint graph blocks as in Definition <a href="20261225T030000--lanes-bundles-and-elementary-factors__workbook.html#def:block" data-reference-type="ref" data-reference="b03-def:block">93.2.2</a>. In block <span class="math inline">\(i\)</span> take <span class="math inline">\(s_i\ge1\)</span> bases, each with at most four ordered argument places. Pair distinct places by oriented base edges with displacements, now allowing loops, or leave them open as pins. Each edge carries one bit per lane. The table at each copy of a base has entries in <span class="math inline">\(\{0,1,-1\}\)</span>. With a positive integer <span class="math inline">\(\gamma_H\)</span> write <span class="math display">\[R_H:=h^{\gamma_H},\qquad S_i:=R_Hs_i,\qquad S:=\sum_i S_i .\]</span> Each base has <span class="math inline">\(R_H\)</span> lanes. As in Definition <a href="20261225T030000--lanes-bundles-and-elementary-factors__workbook.html#def:bundle" data-reference-type="ref" data-reference="b03-def:bundle">93.2.3</a>, the copies of each pin in lane order form <span class="math inline">\(U_0:=2^{\lfloor .05\lg h\rfloor}\)</span> intervals of length <span class="math inline">\(Q:=R_H/U_0\)</span>. The first <span class="math inline">\(\lg U_0\)</span> bits give the interval number, starting at zero. We reserve these high bits for the rounds.</p>
+<div id="def:prepared" class="definition" data-tex-kind="definition" data-tex-number="131.3.1"><a class="stable-tag" href="tag/E5R2.html" title="Stable tag: cite as Tag E5R2">Tag E5R2</a>
+<p><strong>Definition 131.3.1</strong>. The <em>prepared network</em> is obtained as follows.</p>
+<ol>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(i)</span> Subdivide each base loop at a fresh base testing equality of the two bits, with the old displacement on the first half and zero on the second. Add empty reverse arcs and complete both slot lists to degree <span class="math inline">\(d_0\)</span> as in Problem <a href="20261230T060000--setting-aside-the-exceptional-bases__workbook.html#pr:degree" data-reference-type="ref" data-reference="b40-pr:degree">130.3.2</a>.</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(ii)</span> Write <span class="math inline">\(w_*:=2^{\lfloor .25\lg h\rfloor}\)</span>. At each base multiply the <span class="math inline">\(w_*\)</span> tables with the same lane prefix after dropping <span class="math inline">\(\lg w_*\)</span> suffix bits, keeping all pins. On a nonempty arc of displacement <span class="math inline">\((c&#39;,c&#39;&#39;)\)</span>, order the bits by source suffix <span class="math inline">\(u\)</span> at both ends. At the target the bit in place <span class="math inline">\(u\)</span> belongs to suffix <span class="math inline">\(u\oplus c&#39;&#39;\)</span>. The new displacement is <span class="math inline">\(c&#39;\)</span>.</p></li>
+</ol>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:pad">Problem 131.3.1</a>, <a href="#pr:bundle">Problem 131.3.2</a>, <a href="#thm:rounds">Theorem 131.4.1</a>; <a href="20261230T080000--both-precisions-in-the-full-contraction__workbook.html">Chapter 132</a>; <a href="20261230T090000--what-to-report__workbook.html">Chapter 133</a>; <a href="20261230T100000--checking-and-evaluating-the-tables__workbook.html">Chapter 134</a> <details><summary>and 1 more</summary><div><a href="20261230T110000--multiplicity-work-and-message-lengths__workbook.html">Chapter 135</a></div></details></div><!-- used-in:end -->
+</div>
+<p>The prefix retains the interval number since <span class="math inline">\(\lfloor .25\lg h\rfloor+\lfloor .05\lg h\rfloor\le\gamma_H\lg h\)</span> gives <span class="math inline">\(w_*\mid Q\)</span>. Read suffixes as binary integers starting at zero.</p>
+<div id="eg:bundle" class="example" data-tex-kind="example" data-tex-number="131.3.1">
+<p><strong>Example 131.3.1</strong>. At <span class="math inline">\(h=2^{20},\ \gamma_H=1\)</span> we have <span class="math inline">\(U_0=2,\ Q=2^{19}\)</span> and <span class="math inline">\(w_*=32\)</span>. Each interval gives <span class="math inline">\(2^{14}\)</span> positions per base. A displacement with first and last bits one and all others zero exchanges the intervals and takes suffixes <span class="math inline">\(0,1,2,3\)</span> to <span class="math inline">\(1,0,3,2\)</span>, respectively.</p>
+</div>
+<div id="pr:pad" class="problem" data-tex-kind="problem" data-tex-number="131.3.1" data-progress-ids="[&quot;E5R3&quot;,&quot;20261230T070000--halving-the-load__workbook.tex#pr:pad&quot;]"><a class="stable-tag" href="tag/E5R3.html" title="Stable tag: cite as Tag E5R3">Tag E5R3</a>
+<p><strong>Problem 131.3.1</strong>. In Definition <a href="#def:prepared" data-reference-type="ref" data-reference="def:prepared">131.3.1</a>(i) show that the reverse arcs equalize the two degrees at each base at a value at most four. Prove that subdivision and completion preserve every contraction entry and leave at most <span class="math inline">\(9s_i\)</span> bases in block <span class="math inline">\(i\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:bits">Problem 131.4.2</a>; <a href="20261229T030000--restoring-the-degree__workbook.html">Chapter 121</a></div><!-- used-in:end -->
+</div>
+<div id="pr:bundle" class="problem" data-tex-kind="problem" data-tex-number="131.3.2" data-progress-ids="[&quot;E5R4&quot;,&quot;20261230T070000--halving-the-load__workbook.tex#pr:bundle&quot;]"><a class="stable-tag" href="tag/E5R4.html" title="Stable tag: cite as Tag E5R4">Tag E5R4</a>
+<p><strong>Problem 131.3.2</strong>. Show that the suffix order in Definition <a href="#def:prepared" data-reference-type="ref" data-reference="def:prepared">131.3.1</a>(ii) preserves the contraction and that <span class="math display">\[n_{\mathrm{pos}}\le9S/w_*,\qquad
+    \ell_{\max}\le m_0+4w_* .\]</span></p>
+</div>
+<div id="pr:start" class="problem" data-tex-kind="problem" data-tex-number="131.3.3" data-progress-ids="[&quot;E5R5&quot;,&quot;20261230T070000--halving-the-load__workbook.tex#pr:start&quot;]"><a class="stable-tag" href="tag/E5R5.html" title="Stable tag: cite as Tag E5R5">Tag E5R5</a>
+<p><strong>Problem 131.3.3</strong>. For every fixed <span class="math inline">\(m_0\)</span> and all sufficiently large <span class="math inline">\(h\)</span> prove <a href="20261230T050000--one-change-of-coordinates-for-all-blocks__workbook.html#eq:loads" data-reference-type="eqref" data-reference="b39-eq:loads">(129.1.1)</a> at <span class="math inline">\(X_0:=C_SS\)</span> with <span class="math inline">\(C_S:=45\)</span> and any <span class="math inline">\(D_1\ge1\)</span>. Why would counting each original vertex copy separately prevent this choice for all <span class="math inline">\(m_0\)</span>?</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:bits">Problem 131.4.2</a></div><!-- used-in:end -->
+</div>
+<h1 id="sec:length">§131.4. How many rounds? <a class="stable-tag" href="tag/E5R6.html" title="Stable tag: cite as Tag E5R6">Tag E5R6</a></h1>
+<p>Repeated halvings reduce the bound on assignments per term. How many rounds can we take without running out of high bits or losing control of the size of one table expression?</p>
+<p>Fix the choices of Problem <a href="#pr:choose" data-reference-type="ref" data-reference="pr:choose">131.2.4</a> for the induction, checking the high bits before each round. For integers <span class="math inline">\(N_{\mathrm{rd}}\ge1\)</span> and <span class="math inline">\(0\le t_{\mathrm{rd}}\le N_{\mathrm{rd}}\)</span> write <span class="math display">\[X_{t_{\mathrm{rd}}}:=2^{-t_{\mathrm{rd}}}X_0,\qquad
+  X_*:=X_{N_{\mathrm{rd}}}.\]</span> After <span class="math inline">\(t_{\mathrm{rd}}\)</span> completed rounds start the next, if any, at <span class="math inline">\(X_{t_{\mathrm{rd}}}\)</span>. Keep each history as long as it passes both tests of Definition <a href="#def:round" data-reference-type="ref" data-reference="def:round">131.2.1</a>.</p>
+<p>The node count bounds the length of a table description in Definition <a href="20261230T100000--checking-and-evaluating-the-tables__workbook.html#def:record" data-reference-type="ref" data-reference="b44-def:record">134.2.1</a>, hence the length of a dictionary key.</p>
+<div id="def:nodes" class="definition" data-tex-kind="definition" data-tex-number="131.4.1"><a class="stable-tag" href="tag/E5R7.html" title="Stable tag: cite as Tag E5R7">Tag E5R7</a>
+<p><strong>Definition 131.4.1</strong>. The <em>node count</em> of a table is the size of its expression tree expanded back to the initial groups of <span class="math inline">\(w_*\)</span> lanes, counting repeated uses separately. Count one leaf per group or constant and one node per whole-string test or rearrangement, product of boundedly many tables or sum over a string. Count the whole local map at one site for a prescribed histogram once, including order tests and the product over copies (Definition <a href="20261230T040000--from-distances-to-integral-wire-widths__workbook.html#def:codeword" data-reference-type="ref" data-reference="b38-def:codeword">128.3.1</a> and <a href="20261230T040000--from-distances-to-integral-wire-widths__workbook.html#eq:identity" data-reference-type="eqref" data-reference="b38-eq:identity">(128.1.2)</a>).</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261230T100000--checking-and-evaluating-the-tables__workbook.html">Chapter 134</a></div><!-- used-in:end -->
+</div>
+<p>Assignments and individual copies are not expanded in the tree. Allow one further node per resulting table at each substitution for extracting a signed binary digit entrywise.</p>
+<div id="eg:nodes" class="example" data-tex-kind="example" data-tex-number="131.4.1">
+<p><strong>Example 131.4.1</strong>. Join two initial groups with constant tables <span class="math inline">\(1\)</span> by a string <span class="math inline">\(u\)</span> of width <span class="math inline">\(w_*=2\)</span>. Multiplying and summing over <span class="math inline">\(u\)</span> gives four nodes, two groups, one product and one sum. Changing <span class="math inline">\(w_*\)</span> from <span class="math inline">\(2\)</span> to <span class="math inline">\(4\)</span> changes the value from <span class="math inline">\(4\)</span> to <span class="math inline">\(16\)</span> and leaves the node count unchanged.</p>
+</div>
+<div id="pr:growth" class="problem" data-tex-kind="problem" data-tex-number="131.4.1" data-progress-ids="[&quot;E5R8&quot;,&quot;20261230T070000--halving-the-load__workbook.tex#pr:growth&quot;]"><a class="stable-tag" href="tag/E5R8.html" title="Stable tag: cite as Tag E5R8">Tag E5R8</a>
+<p><strong>Problem 131.4.1</strong>. Show that one <span class="math inline">\(C_{\mathrm{rd}}\ge2\)</span> depending only on the round construction, independently of <span class="math inline">\(\gamma_H,c_L,c_H,m_0\)</span>, works throughout every round for all <span class="math inline">\(h,X\)</span>, entering networks and histogram choices.</p>
+<ol>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(i)</span> The high index count falls by a factor at most <span class="math inline">\(C_{\mathrm{rd}}\)</span>. In each graph block the number of bases grows by a factor at most <span class="math inline">\(C_{\mathrm{rd}}\)</span>.</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(ii)</span> The largest load and the largest number of nodes for a table each grow by a factor at most <span class="math inline">\(C_{\mathrm{rd}}\)</span>.</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(iii)</span> In a round starting at <span class="math inline">\(X\)</span>, the sum of the loads and the total width of strings being replaced at any one substitution step are each at most <span class="math inline">\(C_{\mathrm{rd}}X\)</span>.</p></li>
+</ol>
+</div>
+<div id="pr:bits" class="problem" data-tex-kind="problem" data-tex-number="131.4.2" data-progress-ids="[&quot;E5R9&quot;,&quot;20261230T070000--halving-the-load__workbook.tex#pr:bits&quot;]"><a class="stable-tag" href="tag/E5R9.html" title="Stable tag: cite as Tag E5R9">Tag E5R9</a>
+<p><strong>Problem 131.4.2</strong>. Choose <span class="math inline">\(0&lt;a_*&lt;.001\)</span> with <span class="math inline">\(a_*\lg C_{\mathrm{rd}}\le .001\)</span>. For <span class="math inline">\(N_{\mathrm{rd}}\le a_*\lg h\)</span>, start with the network of Problems <a href="#pr:pad" data-reference-type="ref" data-reference="pr:pad">131.3.1</a>–<a href="#pr:start" data-reference-type="ref" data-reference="pr:start">131.3.3</a>. Show by induction that every round can be performed, with <span class="math display">\[h^{.048}\le H_{\mathrm{hi}}\le U_0,\qquad
+    \lvert\{\text{bases in block }i\}\rvert\le s_i h^{.002},\qquad
+    \ell_{\max}\le h^{.252}\]</span> for all large <span class="math inline">\(h\)</span> at every stage reached by a history passing both tests so far. Prove the bound <span class="math inline">\(h^{.002}\)</span> for the number of nodes for one table.</p>
+</div>
+<div id="pr:positions" class="problem" data-tex-kind="problem" data-tex-number="131.4.3" data-progress-ids="[&quot;E5RA&quot;,&quot;20261230T070000--halving-the-load__workbook.tex#pr:positions&quot;]"><a class="stable-tag" href="tag/E5RA.html" title="Stable tag: cite as Tag E5RA">Tag E5RA</a>
+<p><strong>Problem 131.4.3</strong>. Show that the number of positions stays <span class="math inline">\(O(S/w_*)\)</span>, including intermediate steps. Prove that the sum of the widths of the final uncut strings is at most <span class="math inline">\(X_*/2\)</span>.</p>
+</div>
+<div id="pr:cuts" class="problem" data-tex-kind="problem" data-tex-number="131.4.4" data-progress-ids="[&quot;E5RB&quot;,&quot;20261230T070000--halving-the-load__workbook.tex#pr:cuts&quot;]"><a class="stable-tag" href="tag/E5RB.html" title="Stable tag: cite as Tag E5RB">Tag E5RB</a>
+<p><strong>Problem 131.4.4</strong>. Use padded cuts (Definition <a href="20261230T060000--setting-aside-the-exceptional-bases__workbook.html#def:pad" data-reference-type="ref" data-reference="b40-def:pad">130.1.3</a>) of length <span class="math inline">\(P_{\mathrm{cut}}:=\lceil h^{.252}\rceil\)</span>, counting each arc once, even at width zero or with both bases exceptional. Prove that the total padded length over all rounds is <span class="math inline">\(O(N_{\mathrm{rd}}S h^{-.046})\)</span>, hence <span class="math inline">\(O(S h^{-.046}\lg h)\)</span> and thus at most <span class="math inline">\(Sh^{-.03}\)</span> for all large <span class="math inline">\(h\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: Chapter 133: <a href="20261230T090000--what-to-report__workbook.html#pr:cuts">Problem 133.2.3</a>; Chapter 134: <a href="20261230T100000--checking-and-evaluating-the-tables__workbook.html#def:record">Definition 134.2.1</a></div><!-- used-in:end -->
+</div>
+<p>Problems <a href="#pr:threshold" data-reference-type="ref" data-reference="pr:threshold">131.2.1</a>–<a href="#pr:cuts" data-reference-type="ref" data-reference="pr:cuts">131.4.4</a> give the bounds of <span class="citation" data-cites="Tensor">[<a href="#ref-Tensor">Tensor</a>, §10.5, (10.8) and the error calculation following it]</span>, with a factor <span class="math inline">\(1/2\)</span> gained on the final active width by counting both ends in Problem <a href="20261229T010000--energy-load-and-six-sites__workbook.html#pr:width" data-reference-type="ref" data-reference="b30-pr:width">119.1.2</a>.</p>
+<div id="thm:rounds" class="theorem" data-tex-kind="theorem" data-tex-number="131.4.1"><a class="stable-tag" href="tag/E5RC.html" title="Stable tag: cite as Tag E5RC">Tag E5RC</a>
+<p><strong>Theorem 131.4.1</strong>. <em>Under square exclusion one can choose a compression block, integers <span class="math inline">\(N_{\mathrm{bl}},D_1\ge1\)</span>, a power of two <span class="math inline">\(R_0\ge\max(2,D_1^2)\)</span>, a dyadic <span class="math inline">\(\delta_1&gt;0\)</span> and <span class="math inline">\(0&lt;a_*&lt;.001\)</span> before choosing <span class="math inline">\(c_L,c_H,m_0\)</span>. Here <span class="math inline">\(\delta_1\)</span> plays the role of <span class="math inline">\(\delta\)</span> in Lemma <a href="20261230T030000--substitution-at-a-prescribed-exponent__workbook.html#lem:substitution" data-reference-type="ref" data-reference="b37-lem:substitution">127.1.2</a>. Take any positive integer rates, then a sufficiently large multiple <span class="math inline">\(m_0\)</span> as in Lemma <a href="#lem:energy" data-reference-type="ref" data-reference="lem:energy">131.2.1</a>. For each fixed positive integer <span class="math inline">\(\gamma_H\)</span> and all sufficiently large <span class="math inline">\(h\)</span>, the following holds for every family of graph blocks of Section <a href="#sec:start" data-reference-type="ref" data-reference="sec:start">131.3</a> and every integer <span class="math inline">\(1\le N_{\mathrm{rd}}\le\lfloor a_*\lg h\rfloor\)</span>.</em></p>
+<p><em>Start with the prepared network (Definition <a href="#def:prepared" data-reference-type="ref" data-reference="def:prepared">131.3.1</a>) with <span class="math inline">\(C_S=45\)</span> and <span class="math inline">\(\lg U_0\)</span> high bits. The <span class="math inline">\(N_{\mathrm{rd}}\)</span> rounds of Definition <a href="#def:round" data-reference-type="ref" data-reference="def:round">131.2.1</a> can be performed with each cut padded to <span class="math inline">\(\lceil h^{.252}\rceil\)</span> bits. The bounds hold at every stage reached by a history passing both tests so far, including the input to each substitution before its tests.</em></p>
+<ol>
+<li><p><em>(i) For every integer <span class="math inline">\(0\le t_{\mathrm{rd}}\le N_{\mathrm{rd}}\)</span>, after <span class="math inline">\(t_{\mathrm{rd}}\)</span> rounds <a href="20261230T050000--one-change-of-coordinates-for-all-blocks__workbook.html#eq:loads" data-reference-type="eqref" data-reference="b39-eq:loads">(129.1.1)</a> holds at <span class="math inline">\(X_{t_{\mathrm{rd}}}=2^{-t_{\mathrm{rd}}}C_SS\)</span>. At completion the active width is at most <span class="math inline">\(X_*/2\)</span> and the total padded cut width at most <span class="math inline">\(Sh^{-.03}\)</span>.</em></p></li>
+<li><p><em>(ii) Throughout there are <span class="math inline">\(O(S/w_*)\)</span> positions of bounded degree, with at most <span class="math inline">\(R_H/w_*\)</span> lanes per base. In block <span class="math inline">\(i\)</span> there are at most <span class="math inline">\(s_i h^{.002}\)</span> bases. We have <span class="math inline">\(h^{.048}\le H_{\mathrm{hi}}\le U_0\)</span>, <span class="math inline">\(\ell_{\max}\le h^{.252}\)</span> and at most <span class="math inline">\(h^{.002}\)</span> nodes for each table.</em></p></li>
+<li><p><em>(iii) At each substitution step in a round starting at <span class="math inline">\(X\)</span>, the sum of loads and the total width being replaced are <span class="math inline">\(O(X)\)</span> independently of <span class="math inline">\(\gamma_H,c_L,c_H,m_0\)</span>.</em></p></li>
+</ol>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261230T010000--the-compression-theorem__workbook.html">Chapter 125</a>; <a href="20261230T060000--setting-aside-the-exceptional-bases__workbook.html">Chapter 130</a>; <a href="20261230T080000--both-precisions-in-the-full-contraction__workbook.html">Chapter 132</a>: <a href="20261230T080000--both-precisions-in-the-full-contraction__workbook.html#thm:rounds">Theorem 132.5.1</a>, <a href="20261230T080000--both-precisions-in-the-full-contraction__workbook.html#pr:back-opening">Problem 132.6.1</a>; <a href="20261230T090000--what-to-report__workbook.html">Chapter 133</a> <details><summary>and 3 more</summary><div>Chapter 133: <a href="20261230T090000--what-to-report__workbook.html#lem:trials">Lemma 133.2.1</a>; <a href="20261230T100000--checking-and-evaluating-the-tables__workbook.html">Chapter 134</a>; <a href="20261230T110000--multiplicity-work-and-message-lengths__workbook.html">Chapter 135</a></div></details></div><!-- used-in:end -->
+</div>
+<div class="leanremark">
+<p><em>In the Lean formalization 1</em>. In the compression condition of <span class="citation" data-cites="OL">[<a href="#ref-OL">OL</a>]</span> described in Section <a href="20261230T010000--the-compression-theorem__workbook.html#sec:proof" data-reference-type="ref" data-reference="b29-sec:proof">125.3</a>, for a finite tuple within the terminal budget and a nonpositive incoming exponent, consider configurations that satisfy the charge inequalities at the prescribed terminal settings. Then <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/Transcendence/Tensor/Diagonal/GrammarSpec.lean#L95"><code>Grammar.Compression.bounds</code></a> bounds the sum of the cardinalities of the record multisets, counting repetitions also in the tuple. Theorem <a href="#thm:rounds" data-reference-type="ref" data-reference="thm:rounds">131.4.1</a>(i) bounds the final active and padded cut widths across all graph blocks.</p>
+</div>
+<h1 id="sec:back">§131.5. Looking back <a class="stable-tag" href="tag/E5RD.html" title="Stable tag: cite as Tag E5RD">Tag E5RD</a></h1>
+<p>Recall the three load bounds (Definition <a href="20261230T050000--one-change-of-coordinates-for-all-blocks__workbook.html#def:bounds" data-reference-type="ref" data-reference="b39-def:bounds">129.1.2</a>) and the result of iterating the round (Theorem <a href="#thm:rounds" data-reference-type="ref" data-reference="thm:rounds">131.4.1</a>). Attempt these problems without consulting the chapter.</p>
+<div id="pr:back-halving" class="problem" data-tex-kind="problem" data-tex-number="131.5.1" data-progress-ids="[&quot;E5RE&quot;,&quot;20261230T070000--halving-the-load__workbook.tex#pr:back-halving&quot;]" data-progress-review=""><a class="stable-tag" href="tag/E5RE.html" title="Stable tag: cite as Tag E5RE">Tag E5RE</a>
+<p><strong>Problem 131.5.1</strong>. <em>Reconstruct.</em> Given the repacking and energy estimates (Lemmas <a href="#lem:pack" data-reference-type="ref" data-reference="lem:pack">131.1.1</a> and <a href="#lem:energy" data-reference-type="ref" data-reference="lem:energy">131.2.1</a>), outline one halving. You may look up the two estimates. In what order can one choose the number <span class="math inline">\(N_{\mathrm{bl}}\)</span> of compression blocks, the moment constant <span class="math inline">\(D_1\)</span>, the group size bound <span class="math inline">\(R_0\)</span> and the correction fraction <span class="math inline">\(\delta_1\)</span>?</p>
+</div>
+<div id="pr:back-concentration" class="problem" data-tex-kind="problem" data-tex-number="131.5.2" data-progress-ids="[&quot;E5RF&quot;,&quot;20261230T070000--halving-the-load__workbook.tex#pr:back-concentration&quot;]" data-progress-review=""><a class="stable-tag" href="tag/E5RF.html" title="Stable tag: cite as Tag E5RF">Tag E5RF</a>
+<p><strong>Problem 131.5.2</strong>. <em>Vary it.</em> Omit the estimate for squared positive parts. Among lists of <span class="math inline">\(\bar{n}_{\mathrm{pos}}\)</span> nonnegative real numbers with the same positive sum <span class="math inline">\(F_{\mathrm{corr}}\)</span>, show that <span class="math inline">\(\bar{n}_{\mathrm{pos}}\sum f_{\mathrm{corr}}^2\)</span> can differ by a factor <span class="math inline">\(\bar{n}_{\mathrm{pos}}\)</span>, even for multiples of <span class="math inline">\(m_0\)</span> if <span class="math inline">\(m_0\bar{n}_{\mathrm{pos}}\)</span> divides the sum. Why does a small constant bound on <span class="math inline">\(F_{\mathrm{corr}}/X\)</span> alone fail to give <span class="math inline">\(\sqrt{\bar{n}_{\mathrm{pos}}\sum f_{\mathrm{corr}}^2}=O(X)\)</span> in the upper bound for <span class="math inline">\(Y&#39;\)</span>?</p>
+</div>
+<h1 class="unnumbered" id="hints" data-workbook-navigation>Hints</h1>
+<h2 class="unnumbered" id="secround">§<a href="#sec:round" data-reference-type="ref" data-reference="sec:round">131.2</a></h2>
+<dl>
+<dt><a href="#pr:threshold" data-reference-type="ref" data-reference="pr:threshold">131.2.1</a></dt>
+<dd>
+<p>Complete the square above the threshold.</p>
+</dd>
+<dt><a href="#pr:squares" data-reference-type="ref" data-reference="pr:squares">131.2.2</a></dt>
+<dd>
+<p>The upper bound on <span class="math inline">\(\bar{n}_{\mathrm{pos}}\)</span>.</p>
+</dd>
+<dt><a href="#pr:total" data-reference-type="ref" data-reference="pr:total">131.2.3</a></dt>
+<dd>
+<p>The charge per position and subadditivity of the square root.</p>
+</dd>
+<dt><a href="#pr:choose" data-reference-type="ref" data-reference="pr:choose">131.2.4</a></dt>
+<dd>
+<p>Count both classes at every step.</p>
+</dd>
+<dt><a href="#pr:moments" data-reference-type="ref" data-reference="pr:moments">131.2.5</a></dt>
+<dd>
+<p>Compare the means using <span class="math inline">\(n&#39;_{\mathrm{pos}}\le\bar{n}_{\mathrm{pos}}\)</span>.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secstart">§<a href="#sec:start" data-reference-type="ref" data-reference="sec:start">131.3</a></h2>
+<dl>
+<dt><a href="#pr:pad" data-reference-type="ref" data-reference="pr:pad">131.3.1</a></dt>
+<dd>
+<p>Count the places used by loops.</p>
+</dd>
+<dt><a href="#pr:bundle" data-reference-type="ref" data-reference="pr:bundle">131.3.2</a></dt>
+<dd>
+<p>The permutation of suffixes at the target.</p>
+</dd>
+<dt><a href="#pr:start" data-reference-type="ref" data-reference="pr:start">131.3.3</a></dt>
+<dd>
+<p>Compare <span class="math inline">\(m_0\)</span> with <span class="math inline">\(w_*\)</span>.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="seclength">§<a href="#sec:length" data-reference-type="ref" data-reference="sec:length">131.4</a></h2>
+<dl>
+<dt><a href="#pr:growth" data-reference-type="ref" data-reference="pr:growth">131.4.1</a></dt>
+<dd>
+<p>Count the old positions used at one new position and the uses of one old position.</p>
+</dd>
+<dt><a href="#pr:bits" data-reference-type="ref" data-reference="pr:bits">131.4.2</a></dt>
+<dd>
+<p>Reserve the bits for a whole round in advance.</p>
+</dd>
+<dt><a href="#pr:positions" data-reference-type="ref" data-reference="pr:positions">131.4.3</a></dt>
+<dd>
+<p>Count at round boundaries first.</p>
+</dd>
+<dt><a href="#pr:cuts" data-reference-type="ref" data-reference="pr:cuts">131.4.4</a></dt>
+<dd>
+<p>Equal lane counts at all bases.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secback">§<a href="#sec:back" data-reference-type="ref" data-reference="sec:back">131.5</a></h2>
+<dl>
+<dt><a href="#pr:back-halving" data-reference-type="ref" data-reference="pr:back-halving">131.5.1</a></dt>
+<dd>
+<p>Match the two thresholds, pass from energy to load, then compare the means.</p>
+</dd>
+<dt><a href="#pr:back-concentration" data-reference-type="ref" data-reference="pr:back-concentration">131.5.2</a></dt>
+<dd>
+<p>Spread the counts evenly, then concentrate them and let the list length grow.</p>
+</dd>
+</dl>
+<h1 class="unnumbered" id="references" data-workbook-navigation>References</h1>
+<div class="thebibliography">
+<div class="bib-entry" id="ref-ERH">
+<p><span class="bib-label">[ERH]</span> OpenAI, <em>The extended Riemann hypothesis for Dedekind zeta functions</em>, preprint, 11 December 2026, <a href="https://github.com/openai/math" class="uri">https://github.com/openai/math</a>, commit <code>0a7d702</code>.</p>
+</div>
+<div class="bib-entry" id="ref-OL">
+<p><span class="bib-label">[OL]</span> OpenAI, Lean formalization accompanying [ERH], <a href="https://github.com/openai/math/tree/0a7d702/lean" class="uri">https://github.com/openai/math/tree/0a7d702/lean</a>.</p>
+</div>
+<div class="bib-entry" id="ref-Tensor">
+<p><span class="bib-label">[Tensor]</span> OpenAI, <em>Arithmetic tensor geometry</em>, preprint, 11 December 2026, <a href="https://github.com/openai/math" class="uri">https://github.com/openai/math</a>, commit <code>0a7d702</code>.</p>
+</div>
+</div>
+<script>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+document.querySelectorAll(".proof > p:first-child > .toggle-proof").forEach(function(caption) {
+  function flip(e) {
+    if (e.target.closest("a")) return;  // a link in the caption is only a link
+    if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault();
+    const folded = caption.closest(".proof").classList.toggle("folded");
+    caption.setAttribute("aria-expanded", String(!folded));
+  }
+  caption.addEventListener("click", flip);
+  caption.addEventListener("keydown", flip);
+});
+</script>
+<script>
+const toggleAll = document.querySelector("#toggle-all-proofs");
+if (toggleAll) toggleAll.addEventListener("click", function(e) {
+  e.preventDefault();
+  const captions = document.querySelectorAll(".proof > p:first-child > .toggle-proof");
+  const fold = [...captions].some(function(c) { return !c.closest(".proof").classList.contains("folded"); });
+  captions.forEach(function(c) {
+    c.closest(".proof").classList.toggle("folded", fold);
+    c.setAttribute("aria-expanded", String(!fold));
+  });
+});
+</script>
+
+</body>
+</html>

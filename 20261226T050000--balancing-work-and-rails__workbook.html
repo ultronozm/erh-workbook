@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net 'sha256-3skhaJz2nqgbShWRwsWS+ltl9pDpI350gpNfjknxuuI=' 'sha256-gQ3dwY3Sva6mUAsb8wGs8YnWmjfZRFnhJGWbdB3dg+M=' 'sha256-kP9DDJY0YzN2VDZMxY/2eXFMzPAiy/STzAKQZ7MwIgI=' 'sha256-zwqJ+w21btfhwtvUGNWRf5djVUZoNRboHUTiYEWw/RI='; connect-src 'self' https://api.anthropic.com https://api.openai.com; style-src 'self' 'unsafe-inline'; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src https://giscus.app">
+<meta name="color-scheme" content="light dark">
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Balancing work and rails</title>
+  <link rel="stylesheet" href="tex.css">
+<style>
+      .my-links-container {
+        position: absolute;
+        top: 0;
+        right: 0;
+        padding-right: 20px;
+        padding-top: 10px;
+      }
+      .my-link {
+        margin-left: 10px;
+      }
+      .my-links-container-2 { /* new CSS class for the second row */
+        position: absolute;
+        top: 40px; /* adjust this value based on the height of your links */
+        right: 0;
+        padding-right: 20px;
+      }
+      .my-link-2 {
+        margin-left: 10px;
+      }
+
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <script>window.MathJax = {tex: {macros: {"leansrc":["\\href{https://github.com/openai/math/blob/0a7d702/lean/#1\\#L#2}{#3}",3],"leanfile":["\\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}",2]}}};</script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml-full.js" integrity="sha384-NR8saakDju74wZ6sprPPhEoWbaP3iVtXVJH12mRSiaIgxMdi33mOQj8bnF2WxzY3" crossorigin="anonymous"></script>
+<meta name="tex-site:source" content="20261226T050000--balancing-work-and-rails__workbook.tex">
+<style>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+.proof .toggle-proof { cursor: pointer; }
+.proof.folded > :not(:first-child),
+.proof.folded > p:first-child > .proof-rest { display: none; }
+.proof.folded .toggle-proof::after { content: " (...)"; }
+</style>
+<script src="leanremark.js" defer></script>
+<meta name="workbook-chapter" content="99">
+<meta name="tex-site:chapter" content="99">
+<script type="application/json" id="tex-site-config">{"site":{"id":"erh-workbook","title":"ERH via exercises"},"modules":{"chapters":{"book":{"output":"erh-via-exercises.pdf","frontLinks":[],"siteUrl":"https://ultronozm.github.io/erh-workbook/","linkPrefix":" · "}},"comments":{"transport":"iframe","repo":"ultronozm/erh-workbook","repoId":"R_kgDOWSNxAA","category":"Announcements","categoryId":"DIC_kwDOWSNxAM4DNeLF","mapping":"pathname","strict":"0","reactionsEnabled":"1","emitMetadata":"0","inputPosition":"bottom","theme":"preferred_color_scheme","lang":"en"},"exercises":{"documents":["*__workbook.tex"],"environments":["problem"],"readingCards":{"exclude":["*--overview__workbook.tex"]},"hints":{"exclude":["*--overview__workbook.tex"]},"feedback":{"providers":["anthropic","openai"],"preamble":"ERH via exercises teaches OpenAI's proof of the extended Riemann hypothesis for Dedekind zeta functions. The reader is working through the exercises.","instruction":"Act as a referee for this solution, reading as a research mathematician reads a colleague's proof. Standard facts, and results that the reader cites by name or by formula, may be used without proof; do not ask for routine details that a competent reader supplies at once. First say in one line whether the argument is correct, correct with a gap, or wrong. If there is a genuine error, or a gap that is not routine to fill, identify the first one: quote the step, say what is missing, and, if it helps, give a one-line hint. Do not write out the proof or the computation. Mention minor points only if they are actual mistakes, at most two, one line each. Do not restate the solution, do not praise, do not pad; the review is at most about 120 words. If the solution is correct, say so in one line and stop. Write mathematics in standard LaTeX, expanding the sheet's own macros (for example \\mathbb{Q} for \\Q)."},"indexLinks":"chapters","reviewLabels":["pr:back-*"],"reviewName":"Looking back","shared":{"repo":"ultronozm/erh-workbook","repoId":"R_kgDOWSNxAA","category":"Solutions","categoryId":"DIC_kwDOWSNxAM4DNeca"}},"reference-previews":{"documents":["*__workbook.tex"]},"stable-tags":{"registry":"tags.tsv","firstTag":"E222","environments":["problem","theorem","proposition","lemma","definition"],"introductionFile":"tags-introduction.html.inc","listModules":["reference-previews"],"stylesheet":"site-theme.css"}}}</script>
+<link rel="stylesheet" href="tex-site/comments/comments.css">
+<script src="tex-site/comments/comments.js" defer></script>
+<link rel="stylesheet" href="tex-site/exercises/exercises.css">
+<script src="tex-site/exercises/exercises.js" defer></script>
+<link rel="stylesheet" href="tex-site/reference-previews/reference-preview.css">
+<script src="tex-site/reference-previews/reference-preview.js" defer></script>
+<link rel="stylesheet" href="tex-site/stable-tags/stable-tags.css">
+<link rel="alternate" type="text/plain" href="20261226T050000--balancing-work-and-rails__workbook.txt">
+<link rel="stylesheet" href="tex-site/search/backlinks.css" data-tex-site-backlinks>
+<link rel="stylesheet" href="site-theme.css">
+</head>
+<body>
+    <div class="my-links-container">
+2026-12-15 10:29:06
+      <a href="20261226T050000--balancing-work-and-rails__workbook.tex" class="my-link">tex</a>
+      <a href="20261226T050000--balancing-work-and-rails__workbook.pdf" class="my-link">pdf</a>
+      <a href="https://github.com/ultronozm/erh-workbook/commits/main/20261226T050000--balancing-work-and-rails__workbook.tex" class="my-link">history</a>
+
+      <a href="." class="my-link">home</a>
+    </div>
+<header id="title-block-header">
+<h1 class="title" data-workbook-navigation>Balancing work and rails <a class="stable-tag" href="tag/E4W5.html" title="Stable tag: cite as Tag E4W5">Tag E4W5</a></h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#sec:fit" id="toc-sec:fit">§99.1. What has to fit?</a></li>
+<li><a href="#sec:balance" id="toc-sec:balance">§99.2. Four quantities per task</a></li>
+<li><a href="#sec:move" id="toc-sec:move">§99.3. Exactly the prescribed numbers of pins</a></li>
+<li><a href="#sec:cost" id="toc-sec:cost">§99.4. Writing and running the instructions</a></li>
+<li><a href="#sec:back" id="toc-sec:back">§99.5. Looking back</a></li>
+<li><a href="#hints" id="toc-hints">Hints</a>
+<ul>
+<li><a href="#secfit" id="toc-secfit">§99.1</a></li>
+<li><a href="#secbalance" id="toc-secbalance">§99.2</a></li>
+<li><a href="#secmove" id="toc-secmove">§99.3</a></li>
+<li><a href="#seccost" id="toc-seccost">§99.4</a></li>
+<li><a href="#secback" id="toc-secback">§99.5</a></li>
+</ul></li>
+</ul>
+</nav>
+<p><span id="chap" data-label="chap"></span></p>
+<h4 id="prerequisites." data-workbook-navigation>Prerequisites.</h4>
+<p>Signed machines (Chapter <a href="20261225T020000--one-trace-per-accepting-path__workbook.html#chap" data-reference-type="ref" data-reference="b02-chap">92</a>), interpreter factors (Chapter <a href="20261225T030000--lanes-bundles-and-elementary-factors__workbook.html#chap" data-reference-type="ref" data-reference="b03-chap">93</a>) and plans (Chapter <a href="20261225T040000--tasks-messages-and-plans__workbook.html#chap" data-reference-type="ref" data-reference="b04-chap">94</a>). Write <span class="math inline">\(\lg:=\log_2\)</span>. As <span class="math inline">\(h\)</span> tends to infinity through powers of two, the lane and pin exponents <span class="math inline">\(\gamma_H,\gamma_P\)</span>, the other parameter exponents, the negative power of two <span class="math inline">\(\sigma\)</span> in <a href="20261226T010000--subtracting-two-computations__workbook.html#eq:shared" data-reference-type="eqref" data-reference="b05-eq:shared">(95.3.1)</a> and the algorithms are fixed. Basic exponents are independent of the lane, pin, precision and capacity parameters (Definition <a href="20261225T030000--lanes-bundles-and-elementary-factors__workbook.html#def:basic" data-reference-type="ref" data-reference="b03-def:basic">93.3.1</a>).</p>
+<p>In Chapter <a href="20261226T010000--subtracting-two-computations__workbook.html#chap" data-reference-type="ref" data-reference="b05-chap">95</a> the controller <span class="math inline">\(\mathfrak{u}\)</span> reads a selector (a bit string) and writes programs for the factors. In the weighted sum <span class="math inline">\(M(\mathfrak{u})\)</span> over retained selectors, one selector must contribute the identity and the rest a weighted sum <span class="math inline">\(F(\mathfrak{u})\)</span> of plan values. Here we recover one unweighted plan value by summing the product of the original factor values over one shared string <span class="citation" data-cites="Tensor">[<a href="#ref-Tensor">Tensor</a>, §15.4]</span>.</p>
+<p>We must give each factor its prescribed numbers of rails and single pins. Recall that the rails are disjoint ordered pairs of pins, row at <span class="math inline">\(-1\)</span>, column at <span class="math inline">\(1\)</span> (Definition <a href="20261225T030000--lanes-bundles-and-elementary-factors__workbook.html#def:factor" data-reference-type="ref" data-reference="b03-def:factor">93.1.1</a>). Separate pins receive the singles, the two copies of the shared string and zeros in <a href="20261226T010000--subtracting-two-computations__workbook.html#eq:copies" data-reference-type="eqref" data-reference="b05-eq:copies">(95.3.3)</a>. Each bundle lists the <span class="math inline">\(R_H\)</span> copies of one base pin in increasing lane order. Its <span class="math inline">\(U_0\)</span> successive intervals have length <span class="math inline">\(Q\)</span>, with matching intervals paired on a rail (Definition <a href="20261225T030000--lanes-bundles-and-elementary-factors__workbook.html#def:bundle" data-reference-type="ref" data-reference="b03-def:bundle">93.2.3</a>).</p>
+<p>Why not give each factor all the rails of its tasks? With room for two more intervals a factor cannot take all three intervals of another task. We first balance work, rails, message bits and instructions approximately. We then move exactly the surplus rail intervals to factors with deficits, leaving the tasks in place.</p>
+<h1 id="sec:fit">§99.1. What has to fit? <a class="stable-tag" href="tag/E4W6.html" title="Stable tag: cite as Tag E4W6">Tag E4W6</a></h1>
+<p>To specify the controller’s output we recall the space on one factor. How many auxiliary bits per pin interval does the budget allow on average?</p>
+<p>Recall the counts of <a href="20261225T030000--lanes-bundles-and-elementary-factors__workbook.html#eq:counts" data-reference-type="eqref" data-reference="b03-eq:counts">(93.1.1)</a>. <span class="math display">\[\begin{gathered}
+    V=2^h,\qquad R_T=2^{(\lg h)^4},\qquad R_H=h^{\gamma_H},
+    \qquad U_0=2^{\lfloor .05\lg h\rfloor},\qquad Q=R_H/U_0,\\
+    P_0=V/h^{\gamma_P},\qquad P_1=P_0/128,\qquad
+    N_0=R_TP_0,\qquad N_1=R_TP_1.
+  \end{gathered}\]</span> The load estimates need only <span class="math inline">\(0&lt;\epsilon&lt;1\)</span>. For the plans we use the stronger <span class="math inline">\(0&lt;\epsilon&lt;a_*/10\)</span> of Section <a href="20261226T010000--subtracting-two-computations__workbook.html#sec:controller" data-reference-type="ref" data-reference="b05-sec:controller">95.3</a>, where <span class="math inline">\(0&lt;a_*&lt;.001\)</span> is the compression constant of <span class="citation" data-cites="Tensor">[<a href="#ref-Tensor">Tensor</a>, Lemma 10.1]</span>. Take integers <span class="math inline">\(4\le c_{\mathrm{fac}}&lt;c_*\)</span>, with <span class="math inline">\(c_*\)</span> exceeding by at least two the basic exponents for planning and execution, including products of overheads. Then take integers <span class="math inline">\(\gamma_H&gt;100c_*\)</span>, <span class="math inline">\(\gamma_P&gt;10c_*\)</span>, in that order. We work throughout at sufficiently large <span class="math inline">\(h\)</span>.</p>
+<p>For these parameters Theorem <a href="20261225T030000--lanes-bundles-and-elementary-factors__workbook.html#thm:factor" data-reference-type="ref" data-reference="b03-thm:factor">93.4.2</a> gives <span class="math inline">\(R_T\)</span> independent factors with <span class="math inline">\(P_0\)</span> pins and <span class="math inline">\(P_1\)</span> rails each, computing the signed accepting count for every program and data setting. Recall from <a href="20261225T030000--lanes-bundles-and-elementary-factors__workbook.html#eq:cap" data-reference-type="eqref" data-reference="b03-eq:cap">(93.4.1)</a> the word length <span class="math inline">\(w=128h\)</span>, the <span class="math inline">\(P_{\mathrm{ins}}=h^2/(2w)\)</span> instruction pairs and the step bound <span class="math inline">\(L_{\mathrm{fac}}=\lfloor V/h^{c_{\mathrm{fac}}}\rfloor\)</span>. The first <span class="math inline">\(h^2\)</span> pins off the rails hold the instruction pairs in address order, most significant bit first per word. After the program use consecutive words, one low bit each, higher bits zero, row then column per rail in order, then the other data in prescribed order. Each path accepting within <span class="math inline">\(L_{\mathrm{fac}}\)</span> steps contributes the product of its signs. There is no output test.</p>
+<p>Use the limits <span class="math inline">\(D_*,B_*,M_*\)</span> on advice bits, auxiliary output bits and steps in <a href="20261226T010000--subtracting-two-computations__workbook.html#eq:limits" data-reference-type="eqref" data-reference="b05-eq:limits">(95.3.2)</a> <span class="citation" data-cites="Tensor">[<a href="#ref-Tensor">Tensor</a>, §15.1]</span>. The controller of Definition <a href="20261226T010000--subtracting-two-computations__workbook.html#def:controller" data-reference-type="ref" data-reference="b05-def:controller">95.3.1</a> must assign each factor <span class="math inline">\(P_1\)</span> rails and <span class="math inline">\(P_{\mathrm{w}}\)</span> singles in whole intervals and write <span class="math inline">\(B_*/R_T\)</span> program and data bits there. By <a href="20261226T010000--subtracting-two-computations__workbook.html#eq:shared" data-reference-type="eqref" data-reference="b05-eq:shared">(95.3.1)</a>, <span class="math inline">\(\Lambda=\sigma N_0&lt;N_1/100\)</span> and <span class="math inline">\(R_TP_{\mathrm{w}}=16\Lambda\)</span>. We must pack the messages into a string <span class="math inline">\(u\)</span> of length <span class="math inline">\(\ell\le\Lambda\)</span> divisible by <span class="math inline">\(Q\)</span>. In the target identity <span class="math inline">\(M(\mathfrak{u})=I_{2^{N_1}}+F(\mathfrak{u})\)</span>, each selector requesting a plan must give its value upon summing over <span class="math inline">\(u\)</span>, before weighting (Definition <a href="20261226T010000--subtracting-two-computations__workbook.html#def:sums" data-reference-type="ref" data-reference="b05-def:sums">95.3.2</a>).</p>
+<p>By Problems <a href="20261225T030000--lanes-bundles-and-elementary-factors__workbook.html#pr:powers" data-reference-type="ref" data-reference="b03-pr:powers">93.1.1</a> and <a href="20261226T010000--subtracting-two-computations__workbook.html#pr:fit" data-reference-type="ref" data-reference="b05-pr:fit">95.3.1</a>, for large <span class="math inline">\(h\)</span> <span class="math display">\[R_H\mid R_T,P_1,P_{\mathrm{w}},\Lambda,B_*/R_T,\qquad
+  2P_1+P_{\mathrm{w}}+B_*/R_T&lt;P_0.\]</span></p>
+<div id="pr:room" class="problem" data-tex-kind="problem" data-tex-number="99.1.1" data-progress-ids="[&quot;E4W7&quot;,&quot;20261226T050000--balancing-work-and-rails__workbook.tex#pr:room&quot;]"><a class="stable-tag" href="tag/E4W7.html" title="Stable tag: cite as Tag E4W7">Tag E4W7</a>
+<p><strong>Problem 99.1.1</strong>. Bound the number of pin intervals and, for padding, the number of ordered pairs of factors multiplied by <span class="math inline">\(Q\)</span>. Show that <span class="math display">\[N_0/Q\le D_*,\qquad R_T^2Q=o(\Lambda).\]</span> Show that <span class="math inline">\(B_*\)</span> allows at least <span class="math inline">\(h^{10c_*-.05}\)</span> bits on average per pin interval, whereas even one instruction bit per pin would exceed <span class="math inline">\(B_*\)</span>.</p>
+</div>
+<h1 id="sec:balance">§99.2. Four quantities per task <a class="stable-tag" href="tag/E4W8.html" title="Stable tag: cite as Tag E4W8">Tag E4W8</a></h1>
+<p>To leave room for moving rails, we need a bound at every factor on the message bits already assigned to it. Can one assignment also control the work and the lengths of the instructions?</p>
+<p>Recall from Definition <a href="20261225T040000--tasks-messages-and-plans__workbook.html#def:plan" data-reference-type="ref" data-reference="b04-def:plan">94.2.2</a> that a plan <span class="math inline">\(\Pi\)</span> specifies bounded signed computations (tasks), with their initial data (headers), caps <span class="math inline">\(L_v\)</span> and input positions. Each message <span class="math inline">\(\eta_f\)</span> fills two lists of positions (ports) with the same <span class="math inline">\(\ell_f\)</span> bits. With the remaining inputs supplied by rails <span class="math inline">\(x,y\in\{0,1\}^{N_1}\)</span>, the plan has value <span class="math display">\[A_{\Pi}(x,y)=\sum_{\eta}\prod_v A_v(\xi_v,\eta_v),\]</span> where <span class="math inline">\(\eta:=(\eta_f)_f\)</span> ranges over all message assignments. Here <span class="math inline">\(\xi_v,\eta_v\)</span> are the rail bits and port strings at task <span class="math inline">\(v\)</span>, and <span class="math inline">\(A_v\)</span> is its signed count. An accepting choice consists of <span class="math inline">\(\eta\)</span> and one accepting path per task. Its sign is the product of their signs.</p>
+<p>Only the plan data and bounds enter the allocation. For <span class="math inline">\(F(\mathfrak{u})\)</span> assume square exclusion, that a modular line exists and no modular plane exists (Definition <a href="20261223T010000--a-plane-or-a-short-approximation-to-the-identity__workbook.html#def:exclusion" data-reference-type="ref" data-reference="g1-def:exclusion">88.2.1</a>). Use the choices of Section <a href="20261226T010000--subtracting-two-computations__workbook.html#sec:controller" data-reference-type="ref" data-reference="b05-sec:controller">95.3</a>, with <span class="math inline">\(\gamma_H,\gamma_P\)</span> sufficiently large in that order. Recall from Problem <a href="20261226T030000--sums-left-outside-the-second-compression__workbook.html#pr:size" data-reference-type="ref" data-reference="b07-pr:size">97.1.3</a> that the padded graph has <span class="math inline">\(S=R_Hs_0\)</span> vertices over all lanes, with <span class="math inline">\(S\sim N_0h^{2\epsilon}\)</span>.</p>
+<p>In Definition <a href="20261226T040000--distributing-the-side-computation__workbook.html#def:setting" data-reference-type="ref" data-reference="b08-def:setting">98.1.1</a> a public setting <span class="math inline">\(\mathfrak{s}=(j_0,\varrho,\varrho_0)\)</span> consists of an integer <span class="math inline">\(j_0\)</span> with <span class="math inline">\(\lvert j_0\rvert\le V^4\)</span> and common and local reports. It is valid if both reports pass their public checks and the new exponent satisfies <span class="math inline">\(-30N_1\le j&#39;(\varrho)&lt;20N_1\)</span>.</p>
+<p>When issuing plans, reserve a separate buffer of consecutive task cells for each port and for each half of each rail interval, in the prescribed order. Task code reads this layout, with any rearrangement charged to the cap.</p>
+<div id="lem:plan" class="lemma" data-tex-kind="lemma" data-tex-number="99.2.1"><a class="stable-tag" href="tag/E4W9.html" title="Stable tag: cite as Tag E4W9">Tag E4W9</a>
+<p><strong>Lemma 99.2.1</strong> (Plan bounds, Theorem <a href="20261226T040000--distributing-the-side-computation__workbook.html#thm:plan" data-reference-type="ref" data-reference="b08-thm:plan">98.1.2</a>). <em>Under these hypotheses one advice string <span class="math inline">\(Y\)</span> of at most <span class="math inline">\(D_*\)</span> bits serves every <span class="math inline">\(\mathfrak{u}\)</span>. It includes the dictionary and the advice for the delivery rule of Chapter <a href="20261226T020000--routing-whole-intervals-of-pins__workbook.html#chap" data-reference-type="ref" data-reference="b06-chap">96</a> used in forming the plans (Chapter <a href="20261226T030000--sums-left-outside-the-second-compression__workbook.html#chap" data-reference-type="ref" data-reference="b07-chap">97</a>, <span class="citation" data-cites="Tensor">[<a href="#ref-Tensor">Tensor</a>, §15.3]</span>). Each valid setting has a unique code of at most <span class="math inline">\(D_*\)</span> bits. Given the parameters, <span class="math inline">\(Y,\mathfrak{u}\)</span> and any code of at most <span class="math inline">\(D_*\)</span> bits, one deterministic procedure in <span class="math inline">\(D_*h^{O(1)}\)</span> bits and steps rejects invalid codes and otherwise issues <span class="math inline">\(j&#39;(\varrho)\)</span> and a plan <span class="math inline">\(\Pi_{\mathfrak{s}}\)</span> <span class="citation" data-cites="Tensor">[<a href="#ref-Tensor">Tensor</a>, §15.3, final list]</span>. Then <span class="math display">\[F(\mathfrak{u})=\sum_{\mathfrak{s}\ \mathrm{valid}}
+    2^{j&#39;(\varrho)}A_{\Pi_{\mathfrak{s}}}.\]</span> The plan lists headers, caps, ports, lengths and ordered interval assignments in the layout above. On public acceptance, even if a task later rejects, both ends of each rail interval go intact to one task and <span id="eq:plan" class="math display">\[\begin{equation}
+\label{eq:plan}\tag{99.2.1}
+    \sum_f\ell_f\le\Lambda/64,\qquad
+    \sum_v L_v\le S h^{O(1)},\qquad L_v\le V^{.5}.
+\end{equation}\]</span> Caps cover initialization, gathering inputs and output checks. Task words have <span class="math inline">\(O(h)\)</span> bits. Common code, fixed or supplied in <span class="math inline">\(Y\)</span>, and dictionary take <span class="math inline">\(V^{o(1)}\)</span> bits together. All polynomial overheads are basic.</em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#lem:order">Lemma 99.4.1</a>, <a href="#thm:allocation">Theorem 99.4.2</a>, <a href="#pr:back-rail-move">Problem 99.5.1</a></div><!-- used-in:end -->
+</div>
+<p>Take any plan <span class="math inline">\(\Pi\)</span> issued on public acceptance. Its ordered ports are disjoint and all <span class="math inline">\(N_1\)</span> rails are assigned once. For each task <span class="math inline">\(v\)</span> with <span class="math inline">\(P_{\mathrm{ins}}\)</span> instruction pairs, the execution allowance in Definition <a href="20261225T040000--tasks-messages-and-plans__workbook.html#def:task" data-reference-type="ref" data-reference="b04-def:task">94.1.1</a> satisfies <span class="math display">\[L_{\mathrm{step}}=L_v-2P_{\mathrm{ins}}-\#\text{header bits}
+  -\#\text{input positions}-\#\text{output requests}\ge0 .\]</span> Use one record per task for its cap and data locations and one per rail interval or nonempty port for starting addresses and lengths. Count task-specific constants with the header. Reserve a constant multiple of <span class="math inline">\(h\)</span> bits per record, since <span class="math inline">\(D_*h^{O(1)}+Sh^{O(1)}=2^{h+o(h)}\)</span>.</p>
+<div id="def:load" class="definition" data-tex-kind="definition" data-tex-number="99.2.1"><a class="stable-tag" href="tag/E4WA.html" title="Stable tag: cite as Tag E4WA">Tag E4WA</a>
+<p><strong>Definition 99.2.1</strong>. For any assignment of tasks to factors the four <em>loads</em> at a factor are the sums over its tasks of the following quantities.</p>
+<ol>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(i)</span> The cap <span class="math inline">\(L_v\)</span>.</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(ii)</span> The number of rails, counting each pair once.</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(iii)</span> The number of incident message bits, the sum of the lengths at the ports, counting both ends even at one task.</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(iv)</span> The length in bits of the header and the records just specified.</p></li>
+</ol>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:records">Problem 99.2.1</a></div><!-- used-in:end -->
+</div>
+<div id="eg:three" class="example" data-tex-kind="example" data-tex-number="99.2.1">
+<p><strong>Example 99.2.1</strong>. For the load calculation alone take two factors, <span class="math inline">\(Q=2\)</span> and three tasks with four rails each. Connect each pair of tasks by a one-bit message. Give each task cap <span class="math inline">\(40\)</span>, an empty header and five records of <span class="math inline">\(32\)</span> bits each, one for the task, two for rail intervals and two for ports. Its four numbers are <span class="math inline">\((40,4,2,160)\)</span>. Assign the tasks in order to factors <span class="math inline">\(1,2,1\)</span>. The loads are <span class="math inline">\((80,8,4,320)\)</span> and <span class="math inline">\((40,4,2,160)\)</span>.</p>
+</div>
+<div id="pr:records" class="problem" data-tex-kind="problem" data-tex-number="99.2.1" data-progress-ids="[&quot;E4WB&quot;,&quot;20261226T050000--balancing-work-and-rails__workbook.tex#pr:records&quot;]"><a class="stable-tag" href="tag/E4WB.html" title="Stable tag: cite as Tag E4WB">Tag E4WB</a>
+<p><strong>Problem 99.2.1</strong>. Bound each number per task by <span class="math inline">\(V^{.6}\)</span> and the total for Definition <a href="#def:load" data-reference-type="ref" data-reference="def:load">99.2.1</a>(iv) by <span class="math inline">\(D_*h^{O(1)}\)</span>. Show that the mean of the third load is at most <span class="math inline">\(\Lambda/(32R_T)\)</span>.</p>
+</div>
+<p>To balance all four loads, group tasks of comparable size <span class="citation" data-cites="Euclidean">[<a href="#ref-Euclidean">Euclidean</a>, §16.3]</span>. Choose a fixed rational <span class="math inline">\(0&lt;\rho&lt;1\)</span>. In each coordinate separate zero and divide the positive integers by the intervals <span class="math display">\[[(1+\rho)^n,(1+\rho)^{n+1}),\qquad n=0,1,\ldots .\]</span> Group the tasks according to all four choices together.</p>
+<div id="pr:classes" class="problem" data-tex-kind="problem" data-tex-number="99.2.2" data-progress-ids="[&quot;E4WC&quot;,&quot;20261226T050000--balancing-work-and-rails__workbook.tex#pr:classes&quot;]"><a class="stable-tag" href="tag/E4WC.html" title="Stable tag: cite as Tag E4WC">Tag E4WC</a>
+<p><strong>Problem 99.2.2</strong>. Show that there are <span class="math inline">\(O_{\rho}(h^4)\)</span> possible groups and that one can find the group of each task with basic work from its four numbers, using exact integer arithmetic.</p>
+</div>
+<div id="pr:cycle" class="problem" data-tex-kind="problem" data-tex-number="99.2.3" data-progress-ids="[&quot;E4WD&quot;,&quot;20261226T050000--balancing-work-and-rails__workbook.tex#pr:cycle&quot;]"><a class="stable-tag" href="tag/E4WD.html" title="Stable tag: cite as Tag E4WD">Tag E4WD</a>
+<p><strong>Problem 99.2.3</strong>. Within each group, in plan order, assign tasks cyclically to factors <span class="math inline">\(1,\ldots,R_T\)</span>, starting at <span class="math inline">\(1\)</span>. For each coordinate with mean load <span class="math inline">\(\bar{\lambda}\)</span> over the factors, prove <span id="eq:spread" class="math display">\[\begin{equation}
+\label{eq:spread}\tag{99.2.2}
+    \lvert\text{load at any factor}-\bar{\lambda}\rvert
+    \le \rho\bar{\lambda}+V^{.7}.
+\end{equation}\]</span> First compare two factors in one group, pairing their tasks until at most one task remains.</p>
+</div>
+<h1 id="sec:move">§99.3. Exactly the prescribed numbers of pins <a class="stable-tag" href="tag/E4WE.html" title="Stable tag: cite as Tag E4WE">Tag E4WE</a></h1>
+<p>To give the controller legal assignments we must remove the deviation in <a href="#eq:spread" data-reference-type="eqref" data-reference="eq:spread">(99.2.2)</a> for rails. How many single pins does this cost? Take <span class="math inline">\(0&lt;\rho\le\sigma\)</span> in the allocation.</p>
+<div id="pr:transfer" class="problem" data-tex-kind="problem" data-tex-number="99.3.1" data-progress-ids="[&quot;E4WF&quot;,&quot;20261226T050000--balancing-work-and-rails__workbook.tex#pr:transfer&quot;]"><a class="stable-tag" href="tag/E4WF.html" title="Stable tag: cite as Tag E4WF">Tag E4WF</a>
+<p><strong>Problem 99.3.1</strong>. Initially send the rails to the factors running their tasks, listing intervals at each factor by increasing external index. Match surplus intervals to missing intervals in factor order, taking surplus intervals from the end of each list. Prove that this leaves exactly <span class="math inline">\(P_1\)</span> rails per factor while moving at most <span class="math inline">\(\rho P_1+V^{.7}\)</span> rails to or from any factor. Keep each pair together in terminal order.</p>
+<p>For each moved interval a <em>transfer</em> is an extra shared string of length <span class="math inline">\(2Q\)</span> from the new factor to the old one. At the new factor gather the row bits and then the column bits from the alternating words and compare the result with the transfer. At the old factor copy its halves to the task’s two input buffers. Show that for every rail assignment exactly one choice of transfers passes these tests.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:once">Problem 99.3.4</a></div><!-- used-in:end -->
+</div>
+<div id="pr:incidence" class="problem" data-tex-kind="problem" data-tex-number="99.3.2" data-progress-ids="[&quot;E4WG&quot;,&quot;20261226T050000--balancing-work-and-rails__workbook.tex#pr:incidence&quot;]"><a class="stable-tag" href="tag/E4WG.html" title="Stable tag: cite as Tag E4WG">Tag E4WG</a>
+<p><strong>Problem 99.3.2</strong>. Before padding, count at each factor load (iii) plus <span class="math inline">\(2Q\)</span> incident bits per transfer touching it. Show that the additional count at any factor is at most <span class="math display">\[2(\rho P_1+V^{.7})\le\Lambda/(16R_T).\]</span> Deduce from <a href="#eq:spread" data-reference-type="eqref" data-reference="eq:spread">(99.2.2)</a> that each factor now has at most <span class="math inline">\(\Lambda/R_T\)</span> incident bits and that original messages and transfers, counted once each, have total length at most <span class="math inline">\(\Lambda/2\)</span>.</p>
+</div>
+<p>The controller can assign only whole intervals of singles. Padding each message separately could cost nearly <span class="math inline">\(Q\)</span> bits for a single bit. Instead number ports by occurrence in the issued list and orient each original message from the lower to the higher number. For each ordered pair of factors, including equal factors, concatenate the original messages in increasing order of the lower number, then append transfers in increasing order of the original external interval index. Pad each concatenation with zeros to the next multiple of <span class="math inline">\(Q\)</span>, adding nothing for a multiple. Use these strings in lexicographic order of the pairs to form <span class="math inline">\(u\)</span> in <a href="20261226T010000--subtracting-two-computations__workbook.html#eq:copies" data-reference-type="eqref" data-reference="b05-eq:copies">(95.3.3)</a>. The first factor of the pair receives the corresponding part of the first copy and the second factor the same part of the second copy.</p>
+<div id="eg:packing" class="example" data-tex-kind="example" data-tex-number="99.3.1">
+<p><strong>Example 99.3.1</strong>. For the packing calculation alone, take Example <a href="#eg:three" data-reference-type="ref" data-reference="eg:three">99.2.1</a> and move one interval from factor <span class="math inline">\(1\)</span> to factor <span class="math inline">\(2\)</span>, leaving six rails at each. Suppose the row and column strings moved are <span class="math inline">\(10,01\)</span>. Choose the port list so the factor pairs are <span class="math inline">\((1,1),(1,2),(2,1)\)</span>, with bits <span class="math inline">\(1,0,1\)</span>, respectively. The transfer goes from <span class="math inline">\(2\)</span> to <span class="math inline">\(1\)</span>. We obtain <span class="math display">\[\begin{array}{c|ccc}
+      \text{pair}&amp;(1,1)&amp;(1,2)&amp;(2,1)\\ \hline
+      \text{before padding}&amp;1&amp;0&amp;1\,10\,01\\
+      \text{after padding}&amp;10&amp;00&amp;11\,00\,10
+    \end{array}\]</span> Thus <span class="math inline">\(\ell=10\)</span>. Factor <span class="math inline">\(1\)</span> receives <span class="math inline">\(2+2+2+6=12\)</span> bits and factor <span class="math inline">\(2\)</span> receives <span class="math inline">\(2+6=8\)</span> before zero filling.</p>
+</div>
+<div id="pr:padding" class="problem" data-tex-kind="problem" data-tex-number="99.3.3" data-progress-ids="[&quot;E4WH&quot;,&quot;20261226T050000--balancing-work-and-rails__workbook.tex#pr:padding&quot;]"><a class="stable-tag" href="tag/E4WH.html" title="Stable tag: cite as Tag E4WH">Tag E4WH</a>
+<p><strong>Problem 99.3.3</strong>. Show that <span class="math inline">\(\ell\le\Lambda/2+R_T^2Q\le\Lambda\)</span> and that each factor receives at most <span class="math inline">\(\Lambda/R_T+2R_TQ\le2\Lambda/R_T&lt;P_{\mathrm{w}}\)</span> bits from the two copies of <span class="math inline">\(u\)</span>. Show that the remaining zeros in <a href="20261226T010000--subtracting-two-computations__workbook.html#eq:copies" data-reference-type="eqref" data-reference="b05-eq:copies">(95.3.3)</a> fill every factor to exactly <span class="math inline">\(P_{\mathrm{w}}\)</span> singles by whole intervals.</p>
+</div>
+<div id="pr:once" class="problem" data-tex-kind="problem" data-tex-number="99.3.4" data-progress-ids="[&quot;E4WJ&quot;,&quot;20261226T050000--balancing-work-and-rails__workbook.tex#pr:once&quot;]"><a class="stable-tag" href="tag/E4WJ.html" title="Stable tag: cite as Tag E4WJ">Tag E4WJ</a>
+<p><strong>Problem 99.3.4</strong>. For each ordered pair let its first factor check the padding in its copy of <span class="math inline">\(u\)</span> for zero. With the transfer tests of Problem <a href="#pr:transfer" data-reference-type="ref" data-reference="pr:transfer">99.3.1</a>, prove that for each <span class="math inline">\((x,y)\)</span> the passing strings <span class="math inline">\(u\)</span> correspond bijectively to assignments <span class="math inline">\(\eta\)</span> of the original messages, even when both ports are at one task.</p>
+</div>
+<h1 id="sec:cost">§99.4. Writing and running the instructions <a class="stable-tag" href="tag/E4WK.html" title="Stable tag: cite as Tag E4WK">Tag E4WK</a></h1>
+<p>The controller must tell each factor where its inputs arrive. Can it give copying instructions in <span class="math inline">\(B_*/R_T\)</span> bits without naming every rail bit separately? The order depends on the assignment <span class="citation" data-cites="Tensor">[<a href="#ref-Tensor">Tensor</a>, §15.2]</span>.</p>
+<div id="lem:order" class="lemma" data-tex-kind="lemma" data-tex-number="99.4.1"><a class="stable-tag" href="tag/E4WL.html" title="Stable tag: cite as Tag E4WL">Tag E4WL</a>
+<p><strong>Lemma 99.4.1</strong> (Interval order, Theorem <a href="20261226T020000--routing-whole-intervals-of-pins__workbook.html#thm:router" data-reference-type="ref" data-reference="b06-thm:router">96.5.1</a>). <em>For the parameters above, give each interval of <span class="math inline">\(Q\)</span> positions in the input bundles a destination factor, assigning exactly <span class="math inline">\(P_1\)</span> rails or, separately, <span class="math inline">\(P_{\mathrm{w}}\)</span> singles per factor. Use the delivery rule and routing advice of Lemma <a href="#lem:plan" data-reference-type="ref" data-reference="lem:plan">99.2.1</a>, independent of the assignment. The order of arrival at every factor can be computed from the assignments deterministically on <span class="math inline">\(128h\)</span>-bit words in a total of <span class="math inline">\((N_0/R_H)h^{O(1)}\)</span> steps. Routing advice takes at most <span class="math inline">\((N_0/R_H)h^{O(1)}\)</span> bits, with both overheads basic. Order within each interval and within each rail is preserved.</em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:back-rail-move">Problem 99.5.1</a>; <a href="20261226T020000--routing-whole-intervals-of-pins__workbook.html">Chapter 96</a></div><!-- used-in:end -->
+</div>
+<div id="pr:pieces" class="problem" data-tex-kind="problem" data-tex-number="99.4.1" data-progress-ids="[&quot;E4WM&quot;,&quot;20261226T050000--balancing-work-and-rails__workbook.tex#pr:pieces&quot;]"><a class="stable-tag" href="tag/E4WM.html" title="Stable tag: cite as Tag E4WM">Tag E4WM</a>
+<p><strong>Problem 99.4.1</strong>. Cut the strings at each factor at both message and interval boundaries before putting intervals in arrival order. Show that two divisions of a string into nonempty pieces give at most the sum of their piece counts after both sets of cuts. Deduce that the fourth load, up to a constant factor, plus <span class="math inline">\(O(hP_0/Q)\)</span> bits suffices for headers, copying instructions and tests. Allow one record per piece for its source, length, operation and offset in the prescribed buffer. Include moved rails, both ends of a message within one factor, and padding.</p>
+</div>
+<div id="pr:instructions" class="problem" data-tex-kind="problem" data-tex-number="99.4.2" data-progress-ids="[&quot;E4WN&quot;,&quot;20261226T050000--balancing-work-and-rails__workbook.tex#pr:instructions&quot;]"><a class="stable-tag" href="tag/E4WN.html" title="Stable tag: cite as Tag E4WN">Tag E4WN</a>
+<p><strong>Problem 99.4.2</strong>. Include the <span class="math inline">\(h^2\)</span> program bits and a copy of the common code and dictionary at each factor. Show that the number of bits needed there is at most <span class="math display">\[(D_*/R_T)h^{O(1)}+V^{.8}+(P_0/Q)h^{O(1)}
+    =o(B_*/R_T).\]</span> Use zeros to complete the field of <span class="math inline">\(B_*/R_T\)</span> bits.</p>
+</div>
+<p>Each factor checks transfers for rails it received and padding where it is first in the pair. It gathers the input bits and simulates its tasks successively, rejecting on any failure. Use a separate, initially empty binary tree for each task memory. At a vertex follow the left or right child for an address bit <span class="math inline">\(0\)</span> or <span class="math inline">\(1\)</span>, respectively, starting with the highest bit at the root. Create missing vertices as needed, with zero at a new leaf. Initialize program and data, keep program cells read-only, enforce <span class="math inline">\(L_{\mathrm{step}}\)</span> and test every output request (Definitions <a href="20261225T020000--one-trace-per-accepting-path__workbook.html#def:machine" data-reference-type="ref" data-reference="b02-def:machine">92.1.1</a> and <a href="20261225T020000--one-trace-per-accepting-path__workbook.html#def:path" data-reference-type="ref" data-reference="b02-def:path">92.1.4</a>). Reproduce each emitted sign. For a guess use the least number of whole factor words holding the task word and require zero in unused bits.</p>
+<p>Store dictionary answers by key length, then in binary order, starting with the empty key. By Definition <a href="20261225T040000--tasks-messages-and-plans__workbook.html#def:dictionary" data-reference-type="ref" data-reference="b04-def:dictionary">94.1.2</a> a query reads <span class="math inline">\(k\)</span> consecutive cells and costs <span class="math inline">\(k+2\)</span> task steps. Reject for <span class="math inline">\(k&gt;\lfloor h^{4/5}\rfloor\)</span>, address wraparound or a nonbinary cell. Return codes <span class="math inline">\(0,1,2\)</span> for <span class="math inline">\(0,1,-1\)</span>, respectively.</p>
+<div id="pr:worker" class="problem" data-tex-kind="problem" data-tex-number="99.4.3" data-progress-ids="[&quot;E4WP&quot;,&quot;20261226T050000--balancing-work-and-rails__workbook.tex#pr:worker&quot;]"><a class="stable-tag" href="tag/E4WP.html" title="Stable tag: cite as Tag E4WP">Tag E4WP</a>
+<p><strong>Problem 99.4.3</strong>. </p>
+<ol>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(i)</span> Show that each task simulation preserves guesses and signs with basic work per step, including memory accesses and dictionary queries. Charge startup to the task record.</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(ii)</span> Prove that the steps per factor, including gathering and tests, are at most <span class="math display">\[(S/R_T)h^{O(1)}+V^{.8}+P_0h^{O(1)}
+      =o(L_{\mathrm{fac}}).\]</span> Check that addresses fit in <span class="math inline">\(128h\)</span> bits and the simulation algorithm fits in the program field.</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(iii)</span> Match accepting choices of <span class="math inline">\(\Pi\)</span> bijectively with strings <span class="math inline">\(u\)</span> together with one accepting path per factor, preserving signs. Deduce that summing the products of factor values over <span class="math inline">\(u\)</span> gives <span class="math inline">\(A_{\Pi}(x,y)\)</span>.</p></li>
+</ol>
+</div>
+<div id="pr:controller" class="problem" data-tex-kind="problem" data-tex-number="99.4.4" data-progress-ids="[&quot;E4WQ&quot;,&quot;20261226T050000--balancing-work-and-rails__workbook.tex#pr:controller&quot;]"><a class="stable-tag" href="tag/E4WQ.html" title="Stable tag: cite as Tag E4WQ">Tag E4WQ</a>
+<p><strong>Problem 99.4.4</strong>. Show that checking any proposed code of at most <span class="math inline">\(D_*\)</span> bits and, on success, generating the plan, assigning tasks and intervals, computing the orders and writing all instructions take <span class="math display">\[D_*h^{O(1)}+B_*h^{O(1)}=o(M_*)\]</span> deterministic steps. Account for the ordered pairs of factors and for sorting records. Why does no step require scanning the <span class="math inline">\(N_1\)</span> rails bit by bit?</p>
+</div>
+<p>Problems <a href="#pr:room" data-reference-type="ref" data-reference="pr:room">99.1.1</a>–<a href="#pr:controller" data-reference-type="ref" data-reference="pr:controller">99.4.4</a> give the allocation in <span class="citation" data-cites="Tensor">[<a href="#ref-Tensor">Tensor</a>, §15.4]</span>.</p>
+<div id="thm:allocation" class="theorem" data-tex-kind="theorem" data-tex-number="99.4.2"><a class="stable-tag" href="tag/E4WR.html" title="Stable tag: cite as Tag E4WR">Tag E4WR</a>
+<p><strong>Theorem 99.4.2</strong>. <em>With the hypotheses, layout, advice and delivery rule of Lemma <a href="#lem:plan" data-reference-type="ref" data-reference="lem:plan">99.2.1</a>, one deterministic procedure takes <span class="math inline">\(o(M_*)\)</span> steps on any proposed code of at most <span class="math inline">\(D_*\)</span> bits. It rejects invalid codes without allocation. On success it generates the plan, assigns tasks and writes legal output.</em></p>
+<p><em>On acceptance each factor receives exactly <span class="math inline">\(P_1\)</span> rails and <span class="math inline">\(P_{\mathrm{w}}\)</span> singles in whole intervals, and <span class="math inline">\(B_*/R_T\)</span> program and data bits. It takes <span class="math inline">\(o(L_{\mathrm{fac}})\)</span> steps. The two copies in <a href="20261226T010000--subtracting-two-computations__workbook.html#eq:copies" data-reference-type="eqref" data-reference="b05-eq:copies">(95.3.3)</a> supply the two ports of each original message. The factor receiving a moved interval checks the transfer against its pins. The first factor of each pair checks its padding for zero.</em></p>
+<p><em>For each valid <span class="math inline">\(\mathfrak{s}\)</span> and each <span class="math inline">\(x,y\)</span>, accepting choices of <span class="math inline">\(\Pi_{\mathfrak{s}}\)</span> correspond bijectively, preserving signs, to strings <span class="math inline">\(u\)</span> together with one accepting path per factor. Thus summing the product of factor values over <span class="math inline">\(u\)</span> gives <span class="math inline">\(A_{\Pi_{\mathfrak{s}}}(x,y)\)</span>. The selector for <span class="math inline">\(\mathfrak{s}\)</span> uses the returned exponent <span class="math inline">\(j&#39;(\varrho)\)</span> to weight this sum in <span class="math inline">\(M(\mathfrak{u})\)</span>.</em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:back-rail-move">Problem 99.5.1</a>, <a href="#pr:back-message-padding">Problem 99.5.2</a>; <a href="20261226T040000--distributing-the-side-computation__workbook.html">Chapter 98</a>; Chapter 100: <a href="20261226T060000--a-program-that-prints-its-own-plan__workbook.html#lem:allocate">Lemma 100.2.2</a></div><!-- used-in:end -->
+</div>
+<div class="leanremark">
+<p><em>In the Lean formalization 1</em>. In <span class="citation" data-cites="OL">[<a href="#ref-OL">OL</a>]</span>, <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/Transcendence/Tensor/Diagonal/HostSimulate.lean#L414"><code>Sim.Session.score_eq</code></a> expresses a score as a sum of weights over ordered tapes with valid contents of the prescribed exponent. Here both copies come from one string, the rail tests force the transfer bits and the padding checks force zeros.</p>
+</div>
+<h1 id="sec:back">§99.5. Looking back <a class="stable-tag" href="tag/E4WS.html" title="Stable tag: cite as Tag E4WS">Tag E4WS</a></h1>
+<p>Recall the four loads (Definition <a href="#def:load" data-reference-type="ref" data-reference="def:load">99.2.1</a>) and the allocation (Theorem <a href="#thm:allocation" data-reference-type="ref" data-reference="thm:allocation">99.4.2</a>). Attempt these problems without consulting the chapter.</p>
+<div id="pr:back-rail-move" class="problem" data-tex-kind="problem" data-tex-number="99.5.1" data-progress-ids="[&quot;E4WT&quot;,&quot;20261226T050000--balancing-work-and-rails__workbook.tex#pr:back-rail-move&quot;]" data-progress-review=""><a class="stable-tag" href="tag/E4WT.html" title="Stable tag: cite as Tag E4WT">Tag E4WT</a>
+<p><strong>Problem 99.5.1</strong>. <em>Reconstruct.</em> Outline the proof of Theorem <a href="#thm:allocation" data-reference-type="ref" data-reference="thm:allocation">99.4.2</a> given the plan bounds (Lemma <a href="#lem:plan" data-reference-type="ref" data-reference="lem:plan">99.2.1</a>) and the order of arrival (Lemma <a href="#lem:order" data-reference-type="ref" data-reference="lem:order">99.4.1</a>). Give a sufficient relative error in the rail counts in terms of <span class="math inline">\(\sigma\)</span>.</p>
+</div>
+<div id="pr:back-message-padding" class="problem" data-tex-kind="problem" data-tex-number="99.5.2" data-progress-ids="[&quot;E4WU&quot;,&quot;20261226T050000--balancing-work-and-rails__workbook.tex#pr:back-message-padding&quot;]" data-progress-review=""><a class="stable-tag" href="tag/E4WU.html" title="Stable tag: cite as Tag E4WU">Tag E4WU</a>
+<p><strong>Problem 99.5.2</strong>. <em>Vary it.</em> In Example <a href="#eg:packing" data-reference-type="ref" data-reference="eg:packing">99.3.1</a> the unpadded lengths are <span class="math inline">\(1,1,5\)</span> and <span class="math inline">\(Q=2\)</span>. Keep the transfer tests but ignore padding and omit all checks on padding inside <span class="math inline">\(u\)</span>. Show that each original message assignment now has eight encodings and that the signed sum is multiplied by eight. Which map in the proof of Theorem <a href="#thm:allocation" data-reference-type="ref" data-reference="thm:allocation">99.4.2</a> ceases to be injective?</p>
+</div>
+<h1 class="unnumbered" id="hints" data-workbook-navigation>Hints</h1>
+<h2 class="unnumbered" id="secfit">§<a href="#sec:fit" data-reference-type="ref" data-reference="sec:fit">99.1</a></h2>
+<dl>
+<dt><a href="#pr:room" data-reference-type="ref" data-reference="pr:room">99.1.1</a></dt>
+<dd>
+<p>Compare binary exponents and use <span class="math inline">\(Q=R_H/U_0\)</span>.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secbalance">§<a href="#sec:balance" data-reference-type="ref" data-reference="sec:balance">99.2</a></h2>
+<dl>
+<dt><a href="#pr:records" data-reference-type="ref" data-reference="pr:records">99.2.1</a></dt>
+<dd>
+<p>Charge nonempty ports to input positions.</p>
+</dd>
+<dt><a href="#pr:classes" data-reference-type="ref" data-reference="pr:classes">99.2.2</a></dt>
+<dd>
+<p>Clear denominators before comparing.</p>
+</dd>
+<dt><a href="#pr:cycle" data-reference-type="ref" data-reference="pr:cycle">99.2.3</a></dt>
+<dd>
+<p>Average the pairwise differences.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secmove">§<a href="#sec:move" data-reference-type="ref" data-reference="sec:move">99.3</a></h2>
+<dl>
+<dt><a href="#pr:transfer" data-reference-type="ref" data-reference="pr:transfer">99.3.1</a></dt>
+<dd>
+<p>Conservation of the total rail count.</p>
+</dd>
+<dt><a href="#pr:incidence" data-reference-type="ref" data-reference="pr:incidence">99.3.2</a></dt>
+<dd>
+<p>Compare <span class="math inline">\(P_1\)</span> with <span class="math inline">\(\Lambda/R_T\)</span>.</p>
+</dd>
+<dt><a href="#pr:padding" data-reference-type="ref" data-reference="pr:padding">99.3.3</a></dt>
+<dd>
+<p>Count the two ends of each ordered pair.</p>
+</dd>
+<dt><a href="#pr:once" data-reference-type="ref" data-reference="pr:once">99.3.4</a></dt>
+<dd>
+<p>Delete the forced bits.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="seccost">§<a href="#sec:cost" data-reference-type="ref" data-reference="sec:cost">99.4</a></h2>
+<dl>
+<dt><a href="#pr:pieces" data-reference-type="ref" data-reference="pr:pieces">99.4.1</a></dt>
+<dd>
+<p>Take the union of the cuts.</p>
+</dd>
+<dt><a href="#pr:instructions" data-reference-type="ref" data-reference="pr:instructions">99.4.2</a></dt>
+<dd>
+<p>Compare each term with <span class="math inline">\(B_*/R_T\)</span>.</p>
+</dd>
+<dt><a href="#pr:worker" data-reference-type="ref" data-reference="pr:worker">99.4.3</a></dt>
+<dd>
+<p>Use the tree depth, the mean cap sum per factor and the bijection after checking padding.</p>
+</dd>
+<dt><a href="#pr:controller" data-reference-type="ref" data-reference="pr:controller">99.4.4</a></dt>
+<dd>
+<p>Merge sorted lists in pairs.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secback">§<a href="#sec:back" data-reference-type="ref" data-reference="sec:back">99.5</a></h2>
+<dl>
+<dt><a href="#pr:back-rail-move" data-reference-type="ref" data-reference="pr:back-rail-move">99.5.1</a></dt>
+<dd>
+<p>Group comparable tasks, bound the transfers, then count interval descriptions.</p>
+</dd>
+<dt><a href="#pr:back-message-padding" data-reference-type="ref" data-reference="pr:back-message-padding">99.5.2</a></dt>
+<dd>
+<p>Locate the free bits, then count independent choices.</p>
+</dd>
+</dl>
+<h1 class="unnumbered" id="references" data-workbook-navigation>References</h1>
+<div class="thebibliography">
+<div class="bib-entry" id="ref-Euclidean">
+<p><span class="bib-label">[Euclidean]</span> OpenAI, <em>Euclidean geometry in the asymptotic spectrum of tensors</em>, preprint, 24 November 2026, <a href="https://github.com/openai/math" class="uri">https://github.com/openai/math</a>, commit <code>0a7d702</code>.</p>
+</div>
+<div class="bib-entry" id="ref-OL">
+<p><span class="bib-label">[OL]</span> OpenAI, Lean formalization accompanying [ERH], <a href="https://github.com/openai/math/tree/0a7d702/lean" class="uri">https://github.com/openai/math/tree/0a7d702/lean</a>.</p>
+</div>
+<div class="bib-entry" id="ref-Tensor">
+<p><span class="bib-label">[Tensor]</span> OpenAI, <em>Arithmetic tensor geometry</em>, preprint, 11 December 2026, <a href="https://github.com/openai/math" class="uri">https://github.com/openai/math</a>, commit <code>0a7d702</code>.</p>
+</div>
+</div>
+<script>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+document.querySelectorAll(".proof > p:first-child > .toggle-proof").forEach(function(caption) {
+  function flip(e) {
+    if (e.target.closest("a")) return;  // a link in the caption is only a link
+    if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault();
+    const folded = caption.closest(".proof").classList.toggle("folded");
+    caption.setAttribute("aria-expanded", String(!folded));
+  }
+  caption.addEventListener("click", flip);
+  caption.addEventListener("keydown", flip);
+});
+</script>
+<script>
+const toggleAll = document.querySelector("#toggle-all-proofs");
+if (toggleAll) toggleAll.addEventListener("click", function(e) {
+  e.preventDefault();
+  const captions = document.querySelectorAll(".proof > p:first-child > .toggle-proof");
+  const fold = [...captions].some(function(c) { return !c.closest(".proof").classList.contains("folded"); });
+  captions.forEach(function(c) {
+    c.closest(".proof").classList.toggle("folded", fold);
+    c.setAttribute("aria-expanded", String(!fold));
+  });
+});
+</script>
+
+</body>
+</html>

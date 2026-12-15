@@ -1,0 +1,599 @@
+\newcommand{\leansrc}[3]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1\#L#2}{#3}}
+\newcommand{\leanfile}[2]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\GHZ}{\mathrm{GHZ}}
+\newcommand{\CAT}{\operatorname{CAT}}
+\title{Unfolding two pages}
+
+\paragraph{Prerequisites.}
+Chapters~\ref{ts-chap} and~\ref{gt-chap} on tensors and geometric
+tensor functionals.  We recall the inputs from Parts~VII and~VIII.
+Let \(q\) be prime and \(J\) a geometric tensor functional over
+\(\F_q\) (Definition~\ref{gt-def:gtf}).  For S4 we take \(q\)
+and \(J\) as in Theorem~\ref{pf-thm:pair}.
+In the limit of tensor powers only the exponent \(n\) varies.
+
+For a nonzero tensor \(U\) on two pages, Chapter~\ref{c11-chap}
+needs a lower bound for \(\lim_{n\to\infty}t_n(U)/n\), where \(t_n(U)\)
+is the normalized value of a sum over permutations of \(n\) copies.
+For each \(U\) we will embed the pages isometrically in a common
+metric space with a tensor evaluation agreeing with \(J\) on each
+page.  The images of \((0,1)\) will be distance two apart, and the
+image of \(U\) will have value at most this limit.
+
+\section{Permuting the copies}\label{sec:twist}
+
+Recall the pages of Definition~\ref{c11-def:pages} for a finite
+set \(S\) of positive diameter in the closed lower half-plane
+with \(O=(0,0)\in S\).  The inclusions \(j_i:\R^2\to\Sigma\)
+identify the two copies along \(S\), and \(\rho\circ j_i=\mathrm{id}_{\R^2}\).
+Write \(a_i:=j_i(0,1)\) for \(i=1,2\).
+Write \(S,O\) also for their common images.
+
+For finite nonempty sets \(R,\Lambda\) the \emph{shared label} or
+\emph{diagonal} on \(R\) has support \(R\) and element
+(Definition~\ref{ts-def:directsum})
+\[
+  \GHZ_R(\Lambda):=\sum_{\omega\in \Lambda}\bigotimes_{z\in R}e_{\omega}
+  \in\bigotimes_{z\in R}\F_q^{\Lambda}
+\]
+in the standard bases.  Write \(\GHZ_R(b)\) for \(\Lambda=\{1,\ldots,b\}\),
+\(b\ge1\).  A diagonal on two points is a \emph{wire}.
+
+For planar \(R\), \(W(R)\) is half the perimeter of its convex hull,
+counting a segment twice (Problem~\ref{ts-pr:width-perimeter}).
+By Definition~\ref{gt-def:gtf} and Problem~\ref{gt-pr:ghz-value},
+\(J(0)=-\infty\), \(J\) is finite off zero, additive on products
+and monotone for restriction.  For \(b\) tensors \(X_i\) supported
+in \(R\) with \(J(X_i)=c\in\R\), the direct sum uses disjoint blocks
+at each point of \(R\) and
+\[
+  J(\GHZ_R(b))=W(R)\log b,\qquad
+  J\Bigl(\bigoplus_R X_i\Bigr)=c+W(R)\log b.
+\]
+
+Let \(U\) range over nonzero \(\Sigma\)-tensors and \(n\) over positive integers.
+
+\begin{definition}[Twist by a list]\label{def:twist}
+  For a permutation \(\pi\in\mathfrak{S}_n\) of \(1,\ldots,n\) write
+  \(U_{\pi,n}\) for \(U^{\otimes n}\) with copy \(i\) sent to position \(\pi i\)
+  at every point of \(j_2(\R^2\setminus S)\) and nowhere else.
+  For a list \(\Pi\colon \Lambda\to\mathfrak{S}_n\), \(\omega\mapsto\pi_{\omega}\),
+  with \(\Lambda\) finite nonempty, use the standard basis of a new factor
+  \(\F_q^{\Lambda}\) at each \(z\in S\).  The \emph{twist} is a placed tensor.
+  Define it and its \emph{normalized value} by
+  \[
+    \mathcal{T}_{n,\Pi}(U):=\rho_*\Bigl(\sum_{\omega\in \Lambda}
+    U_{\pi_{\omega},n}\otimes\bigotimes_{z\in S}e_{\omega}\Bigr),
+    \qquad
+    t_{n,\Pi}(U):=J(\mathcal{T}_{n,\Pi}(U))-W(S)\log\lvert \Lambda\rvert .
+  \]
+  The pushforward \(\rho_*\) regroups by tensor product the factors
+  with the same coordinates (Definition~\ref{ts-def:pushforward}).  For the full
+  list of all permutations, each once, omit \(\Pi\) in both symbols.
+  Write \(t(U):=\sup_{n\ge1}t_n(U)/n\).
+\end{definition}
+
+\begin{example}\label{eg:repeat}
+  Let \(S:=\{O,(1,0)\}\), \(n:=2\), and take the list
+  \((1,1,(1\,2))\), with \(1\) the identity permutation.
+  The two identity terms have different indices at \(O\).
+  The subtraction is \(\log 3\).  Concatenating this list with
+  its left translate by \((1\,2)\) gives three occurrences of
+  each permutation.
+\end{example}
+
+The index at \(O\) separates the nonzero summands, so the twist
+is nonzero.  We subtract the value of the separate shared label
+\(\GHZ_S(\Lambda)\) on \(S\).  We use restrictions and factors supported
+on one page to bound \(t_n(U)\) linearly in \(n\) by sending factors
+from \(O\).  Comparing sums over permutations gives subadditivity
+on products.  For convergence of \(t_n(U)/n\) we also compare two
+blocks with the full list.  Does allowing all permutations give
+\(t_{n+n'}(U)\ge t_n(U)+t_{n'}(U)\)?
+
+\begin{problem}\label{pr:restriction}
+  Write \(A\le U\) if local linear maps after padding take \(U\)
+  to \(A\) (Definition~\ref{ts-def:restriction}).  For \(0\ne A\le U\)
+  show \(\mathcal{T}_n(A)\le\mathcal{T}_n(U)\), even at coordinates
+  occupied on both pages.  Deduce \(0\le t_n(A)\le t_n(U)\)
+  by also considering the unit.
+\end{problem}
+% End problem: E3E4
+
+\begin{problem}\label{pr:page}
+  For \(X\ne0\) supported on one page show
+  \[
+    \mathcal{T}_n(U\otimes X)\cong
+    \mathcal{T}_n(U)\otimes(\rho_*X)^{\otimes n},\qquad
+    t_n(U\otimes X)=t_n(U)+nJ(\rho_*X).
+  \]
+  On the second page, which local changes of basis at \(S\)
+  complete the permutation of the copies of \(X\)?
+\end{problem}
+% End problem: E3E5
+
+To compare lists, we need a lower bound for a sum with its index
+recorded on \(S\).  Part~VII (Definition~\ref{cl-def:context},
+Theorem~\ref{cl-thm:copy}) bounds the increase from copying
+\cite[Lemma~6.1]{ERH}.  The lower bound on the increase follows
+by forgetting the new indices, \(e_c\mapsto1\).
+\begin{lemma}\label{lem:copy}
+  Let \(\varnothing\ne S\subseteq R\subseteq D\) be finite planar sets.  Take maps
+  \(f\colon I\to C\) and \(\Phi_z\colon I\to C_z\) (\(z\in D\))
+  between finite nonempty sets.  For each \(z\in S\) suppose
+  \(\Phi_z(\omega)=\Phi_z(\omega')\) implies \(f(\omega)=f(\omega')\).
+  Take nonzero finite-dimensional \(\F_q\)-spaces \(V_z\) for \(z\in D\).
+  After padding to \(D\) and regrouping by point, let
+  \[
+    A:=\sum_{\omega\in I}\Bigl(\bigotimes_{z\in D}
+    e_{\Phi_z(\omega)}\Bigr)\otimes A_{\omega}\ne0,\qquad
+    A_{\omega}\in\bigotimes_{z\in D}V_z,
+  \]
+  using the standard bases of \(\F_q^{C_z}\).
+  Write \(A'\) for the result of appending \(e_{f(\omega)}\in\F_q^C\)
+  at every point of \(R\) in term \(\omega\).  For \(b:=\lvert C\rvert\),
+  \[
+    0\le J(A')-J(A)\le (W(R)-W(S))\log b.
+  \]
+\end{lemma}
+
+\begin{problem}\label{pr:sum}
+  Let \(\Lambda\) be finite and nonempty.  For \(\omega\in \Lambda\) take placed
+  tensors \(X_{\omega}\) on the same spaces on a finite planar
+  \(R\supseteq S\), with \(J(X_{\omega})=c\in\R\).  Show that
+  \[
+    J\Bigl(\sum_{\omega\in \Lambda}X_{\omega}\otimes
+    \bigotimes_{z\in S}e_{\omega}\Bigr)\ge c+W(S)\log\lvert \Lambda\rvert .
+  \]
+  Explain why copying the index to \(R\) gives the value of the
+  direct sum on \(R\), even with duplicate copies on \(S\).
+\end{problem}
+% End problem: E3E7
+
+For finite nonempty alphabets \(I,I'\) we split labels by the basis
+isomorphism \(\F_q^{I\times I'}\to\F_q^I\otimes\F_q^{I'}\),
+\(e_{(i,h)}\mapsto e_i\otimes e_h\), regrouping factors by point.
+
+\begin{problem}\label{pr:list}
+  For any list \(\Pi\) concatenate its translates
+  \((\sigma\pi_{\omega})_{\omega\in \Lambda}\) over \(\sigma\in\mathfrak{S}_n\).
+  Show that the normalized value cannot decrease and the new twist
+  is isomorphic to \(\mathcal{T}_n(U)\otimes\GHZ_S(\Lambda)\).
+  Deduce \(t_{n,\Pi}(U)\le t_n(U)\).
+\end{problem}
+% End problem: E3E8
+
+\begin{problem}\label{pr:blocks}
+  For \(n,n'\ge1\) list the permutations preserving the two successive
+  blocks of lengths \(n,n'\), each once.  Show that the twist is
+  isomorphic to the product of the two full twists.  Deduce
+  \(t_{n+n'}(U)\ge t_n(U)+t_{n'}(U)\).
+\end{problem}
+% End problem: E3E9
+
+\begin{problem}\label{pr:relative}
+  In \(\mathcal{T}_n(U_1)\otimes\mathcal{T}_n(U_2)\) for nonzero
+  \(\Sigma\)-tensors \(U_1,U_2\), relabel the pair
+  \((\pi_1,\pi_2)\) on \(S\) by \((\sigma,\pi_1)\) with
+  \(\sigma:=\pi_2\pi_1^{-1}\).  Show that for each \(\sigma\)
+  the sum over \(\pi_1\), keeping only the \(\pi_1\) label throughout
+  \(S\), is isomorphic to \(\mathcal{T}_n(U_1\otimes U_2)\).  Deduce
+  \(t_n(U_1\otimes U_2)\le t_n(U_1)+t_n(U_2)\).
+\end{problem}
+% End problem: E3EA
+
+Moving a leg of dimension \(r\) of \(T\) from \(x\) to \(y\ne x\)
+gives \(T_{\mathrm{moved}}\le T\otimes\GHZ_{\{x,y\}}(r)\) by contraction
+in a basis at \(x\) (Problem~\ref{ts-pr:wire-move}).
+
+\begin{problem}\label{pr:limit}
+  Let \(U\) have support \(B\) and local dimensions \(r_x\).
+  By sending the factors for \(x\ne O\) from \(O\) on wires, show
+  \[
+    t_n(U)\le n\sum_{x\in B}\lvert\rho(x)\rvert\log r_x .
+  \]
+  For each integer \(h\ge1\) show \(\liminf_{n\to\infty}t_n(U)/n\ge t_h(U)/h\).
+\end{problem}
+% End problem: E3EB
+
+Problems~\ref{pr:restriction}--\ref{pr:limit} prove the twist lemma
+\cite[Lemma~16.6 and its proof, pp.~103--104]{ERH}.
+\begin{lemma}\label{lem:twist}
+  For every nonzero \(\Sigma\)-tensor \(U\),
+  \[
+    t(U)=\lim_{n\to\infty}t_n(U)/n=\sup_{n\ge1}t_n(U)/n<\infty .
+  \]
+  For each list \(\Pi\) of Definition~\ref{def:twist},
+  \(t_{n,\Pi}(U)\le t_n(U)\).
+  On nonzero tensors \(t\) is monotone for restriction and
+  subadditive on products, with equality if one factor is supported
+  on one page.  On either page \(t(X)=J(\rho_*X)\).
+\end{lemma}
+
+\section{Prescribing values on finite sets}\label{sec:fit}
+
+To separate \(a_1,a_2\) we need a lower bound for the value of a
+wire under a new evaluation.  The formula for \(t\) proved in
+Chapter~\ref{c13-chap} \cite[Lemma~16.7]{ERH} applies to every
+geometric \(J\) over \(\F_q\), since the proof uses only the
+geometric axioms for \(J\).
+
+\begin{lemma}\label{lem:wire}
+  For \(S\) finite of positive diameter in the closed lower half-plane
+  with \(O\in S\), and every integer \(d_w\ge1\),
+  \[
+    E_{d_w}:=\GHZ_{\{a_1,a_2\}}(d_w),\qquad t(E_{d_w})=2\log d_w.
+  \]
+\end{lemma}
+
+Recall Definitions~\ref{cl-def:spectrum} and~\ref{cl-def:functional}
+\cite[\S2.1]{Euclidean}, \cite[\S16.1.1]{ERH}.
+\begin{definition}\label{def:spectrum}
+  On a finite set \(B\) of at least two points a \emph{spectral point}
+  \(\chi\) takes nonnegative real values on \(B\)-tensors.  It preserves
+  zero and unit, is monotone for restriction, multiplicative on products
+  and additive on direct sums on \(B\).  The \emph{spectrum} is the set
+  of these points with the topology of pointwise convergence.
+  A \emph{spectral functional} of \emph{scale} \(w\ge0\) is
+  \(Q:=w\log\chi\) off zero, with \(Q(0):=-\infty\).
+  For \(\varnothing\ne A\subseteq B\) write the \emph{widths}
+  \[
+    W_Q(A):=\frac{Q(\GHZ_A(2))}{\log 2},\qquad
+    W_{\chi}(A):=W_{\log\chi}(A),\qquad W_Q(A)=w W_{\chi}(A).
+  \]
+  For \(x,y\in B\) write
+  \[
+    d_{\chi}(x,y):=W_{\chi}(\{x,y\}),\qquad
+    d_Q(x,y):=W_Q(\{x,y\})=w d_{\chi}(x,y).
+  \]
+\end{definition}
+
+The full direct sum rule gives \(\chi(\GHZ_B(2))=2\), so \(W_{\chi}(B)=1\).
+For \(X\ne0\) of local dimensions \(r_z\) on \(B\), evaluation
+at \(X\) is continuous and \(1\le\chi(X)\le\prod_{z\in B}r_z\)
+by restriction to the unit and from the diagonal indexed by all
+entries (Problem~\ref{cl-pr:bounds}).
+
+Choose one \(U\) and a finite \(B\subset\Sigma\) containing \(S\),
+\(a_1,a_2\) and the support of \(U\).  Write \(B_i:=B\cap j_i(\R^2)\).
+Can one spectral functional \(Q_B\) agree with \(X\mapsto J(\rho_*X)\)
+on each \(B_i\) and satisfy \(Q_B(E_2)\ge2\log 2\) and \(Q_B(U)\le t(U)\)?
+For general products we know only subadditivity of \(t\), so we
+first impose the bounds on integrals.  With just one extra upper
+bound, on \(U\), we can then select and rescale a single spectral point.
+Theorems~\ref{e2-thm:fit} and~\ref{e2-thm:proportional} give the
+measure and proportionality, respectively, under
+\eqref{e2-eq:positive} and~\eqref{e2-eq:test} \cite[Lemma~16.3 and (16.2)]{ERH}.
+
+\begin{theorem}[Simultaneous bounds]\label{thm:fit}
+  Let \(B\) be a finite set of at least two points.  Prescribe
+  countably many real upper or lower bounds on values of nonzero
+  \(B\)-tensors over \(\F_q\).  Suppose the following conditions hold.
+  \begin{enumerate}
+  \item[(i)] Some finite list of tensors \(X_i\) with upper bounds
+    satisfies \(\sum_i\log\chi(X_i)>0\) for every spectral point \(\chi\).
+  \item[(ii)] Take any products \(L,P\) of tensors prescribed lower
+    and upper bounds respectively, with sums of bounds \(b_L,b_P\).
+    Allow repetitions and empty products.  Require \(b_L\le b_P\)
+    whenever some integer \(C\ge1\) satisfies, in the notation
+    \(C U:=\GHZ_B(C)\otimes U\) of \eqref{e2-eq:copies},
+    \[
+      L^{\otimes k}\le C P^{\otimes k}
+      \qquad\text{for all integers }k\ge1.
+    \]
+    The factor \(\GHZ_B(C)\) gives \(C\)
+    direct summands by \(e_i\otimes v\mapsto v\) in block \(i\).
+  \end{enumerate}
+  There is a finite nonnegative Borel measure \(\nu\) on the spectrum
+  such that \(X\mapsto\int\log\chi(X)\,d\nu(\chi)\) for \(X\ne0\)
+  meets all bounds.
+
+  For \(A\subseteq B\) with \(\lvert A\rvert\ge2\), pad \(A\)-tensors
+  to \(B\) when applying \(\chi\).  If the integrals agree with a
+  spectral functional \(Q_A\) of scale \(w>0\) on all nonzero
+  \(A\)-tensors \(X\), then for \(\nu\)-almost every \(\chi\), simultaneously
+  for all such \(X\),
+  \[
+    \log\chi(X)=\lambda_{\chi} Q_A(X),\qquad
+    \lambda_{\chi}:=W_{\chi}(A)/w,\qquad \int\lambda_{\chi}\,d\nu=1 .
+  \]
+\end{theorem}
+
+For the chosen \(U,B\) prescribe the following values for \(Q_B\).
+\[
+  \begin{array}{c|c}
+    \text{tensor}&\text{prescribed value}\\ \hline
+    X\ne0\text{ supported in }B_i\text{ for some }i\in\{1,2\}
+                 & J(\rho_*X)\text{ exactly}\\
+    E_2 & \ge 2\log 2\\
+    U & \le t(U)
+  \end{array}
+\]
+An exact value imposes both bounds.  For each tuple of positive
+dimensions \((r_z)_{z\in B}\) take the \(q^{\prod_z r_z}\) arrays
+in standard coordinates, omitting zero.  This suffices by mutual
+restriction under changes of basis and gives countably many bounds.
+The lower bounds use only one type of wire between pages, with
+arbitrary repetitions.  Its copies combine into a wire of larger
+dimension, to which Lemma~\ref{lem:wire} still applies.
+
+\begin{example}\label{eg:two-wires}
+  Two copies of \(E_2\) give \(E_4\) up to the basis relabeling
+  \(e_i\otimes e_j\mapsto e_{2(i-1)+j}\) at both ends.  Thus
+  \(t(E_2^{\otimes 2})=2\log 4=4\log 2\).
+\end{example}
+
+\begin{problem}\label{pr:star}
+  For the displayed prescriptions verify condition~\textup{(i)} of
+  Theorem~\ref{thm:fit} by showing for every spectral point \(\chi\) on \(B\)
+  \[
+    \sum_{x\in B\setminus\{O\}}\log\chi(\GHZ_{\{O,x\}}(2))\ge\log 2.
+  \]
+\end{problem}
+% End problem: E3EH
+
+\begin{problem}\label{pr:powers}
+  For the displayed prescriptions and products \(L,P\) of
+  Theorem~\ref{thm:fit}\textup{(ii)} show \(t(L^{\otimes k})=kb_L\)
+  and \(t(P^{\otimes k})\le kb_P\) for every \(k\ge1\).
+  If the restriction holds with one \(C\) for all \(k\), deduce
+  \(k(b_L-b_P)\le t(\GHZ_B(C))\).
+  Conclude that some measure \(\nu\) as in Theorem~\ref{thm:fit}
+  meets all prescriptions.
+\end{problem}
+% End problem: E3EJ
+
+The bijection \(\rho|_{B_i}\colon B_i\to\rho(B_i)\) preserves full
+direct sums.  By Problem~\ref{cl-pr:plane} and \cite[\S4.2]{ERH},
+\[
+  X\longmapsto\exp\bigl(J(\rho_*X)/W(\rho(B_i))\bigr)
+  \quad\text{is a spectral point on }B_i.
+\]
+Thus \(X\mapsto J(\rho_*X)\) has scale \(W(\rho(B_i))>0\) on \(B_i\).
+
+A \emph{pseudometric} is a nonnegative symmetric function of two
+points, zero on the diagonal, satisfying the triangle inequality.
+Both \(d_{\chi}\) and \(d_Q\) are pseudometrics \cite[\S2.2]{Euclidean}.
+Indeed a singleton diagonal and the unit restrict to each other.
+For distinct \(x,y,z\), contracting the binary wires on \(\{x,y\}\)
+and \(\{y,z\}\) at \(y\) by \(e_i\otimes e_j\mapsto\mathbf{1}_{i=j}\)
+gives the wire on \(\{x,z\}\) up to a trivial factor.  This proves
+the triangle inequality by monotonicity and multiplicativity.
+For repeated points it follows from symmetry, nonnegativity and
+\(d_{\chi}(x,x)=0\).
+
+\begin{problem}\label{pr:common}
+  Take \(\nu\) as in Problem~\ref{pr:powers}.  As in
+  Problem~\ref{e2-pr:overlap}, show that both factors
+  \(W_{\chi}(B_i)/W(\rho(B_i))\) in Theorem~\ref{thm:fit}
+  agree \(\nu\)-almost everywhere with
+  \(\lambda_{\chi}:=W_{\chi}(S)/W(S)\).
+  Prove that \(\nu\)-almost everywhere
+  \[
+    d_{\chi}(a_1,a_2)\le d_{\chi}(a_1,O)+d_{\chi}(O,a_2)=2\lambda_{\chi}
+  \]
+  and show by integration that equality holds \(\nu\)-almost everywhere.
+\end{problem}
+% End problem: E3EK
+
+\begin{problem}\label{pr:select}
+  Among points satisfying both proportionalities and the distance
+  equality, show that one can choose \(\chi\) with
+  \[
+    \lambda_{\chi}>0,\qquad \log\chi(U)\le\lambda_{\chi} t(U).
+  \]
+  Account also for any mass on \(\{\lambda_{\chi}=0\}\).
+  Deduce that \(Q_B:=\lambda_{\chi}^{-1}\log\chi\) on nonzero tensors
+  meets every prescription on \(B\).
+\end{problem}
+% End problem: E3EL
+
+\section{Passing to the two planes}\label{sec:planes}
+
+The reflected strip in Problem~\ref{c11-pr:strip} uses an upper
+half-strip from each page in one metric space.  How can we preserve
+the prescriptions without assuming that the \(Q_B\) agree on overlaps?
+
+\begin{definition}\label{def:space}
+  A \emph{spectral space} over \(\F_q\) is a metric space \((M,d)\)
+  with an \(\R\cup\{-\infty\}\)-valued evaluation \(Q\) on all
+  \(M\)-tensors such that the following conditions hold.
+  \begin{enumerate}
+  \item[(i)] Padding preserves \(Q\).  On each finite subset of at
+    least two points \(Q\) is a spectral functional.
+  \item[(ii)] \(Q(0)=-\infty\) and \(Q\) vanishes on nonzero tensors
+    supported on at most one point.
+  \item[(iii)] \(d(x,y)=W_Q(\{x,y\})\) for \(x,y\in M\), where
+    \(W_Q(L)=Q(\GHZ_L(2))/\log 2\) for each finite nonempty \(L\subseteq M\).
+  \end{enumerate}
+\end{definition}
+
+\begin{example}\label{eg:plane}
+  The plane with \(J\) is a spectral space by
+  Problems~\ref{cl-pr:plane} and~\ref{gt-pr:one-point}
+  \cite[\S4.2]{ERH}.  A binary wire from \(O\) to \((0,1)\)
+  has value \(\log 2\).
+\end{example}
+
+\begin{definition}\label{def:geodesic}
+  A \emph{geodesic} of speed \(c\ge0\) on an interval \(I\) is a map
+  \(z:I\to M\) with \(d(z(u),z(v))=c\lvert u-v\rvert\) for all \(u,v\in I\).
+  A \emph{segment} is a geodesic on a compact interval.  Write
+  \([x,y]\) for its image when the endpoints \(x,y\) determine it uniquely.
+  A metric space is \emph{geodesic} if each pair of points is joined by
+  a segment.  It is \emph{\(\CAT(0)\)} if also distances between points
+  on sides of any geodesic triangle are at most those in the Euclidean
+  triangle of the same side lengths, matching fractions along corresponding sides.
+\end{definition}
+
+For the limit over finite sets we use Definitions~\ref{e1-def:directed}
+and~\ref{e1-def:ultralimit} and Problem~\ref{e1-pr:tails}.
+
+\begin{definition}\label{def:directed}
+  A nonempty partially ordered set \(I\) is \emph{directed} if any
+  two elements have a common upper bound.  The sets \(B\) above,
+  ordered by inclusion, are directed by union.  In a directed set
+  \(I\) a \emph{tail} is \(\{i\in I:i\ge j\}\) for some \(j\in I\).
+
+  A \emph{proper filter} on \(I\) is a family of subsets of \(I\)
+  containing \(I\) but not \(\varnothing\), closed under finite
+  intersections and enlargement.  An \emph{ultrafilter} is a proper
+  filter containing exactly one of \(A,I\setminus A\) for each \(A\subseteq I\).
+\end{definition}
+
+Finite intersections of tails contain a tail, so sets containing a
+tail form a proper filter.  Extend it to a maximal proper filter
+\(\mathcal{U}\) by Zorn's lemma, since unions of nonempty chains
+of such filters are proper filters.  If \(A\notin\mathcal{U}\), adjoining
+\(A\) would destroy properness, so some member misses \(A\) and
+\(I\setminus A\in\mathcal{U}\).  Thus \(\mathcal{U}\) is an ultrafilter.
+
+\begin{definition}\label{def:limit}
+  The \emph{ultralimit} of a bounded real family \((u_i)_{i\in I}\)
+  along \(\mathcal{U}\) is the unique \(u:=\lim_{\mathcal{U}}u_i\) with
+  \(\{i:\lvert u_i-u\rvert<\epsilon\}\in\mathcal{U}\) for every
+  \(\epsilon>0\).
+
+  For spectral spaces \((M_i,d_i,Q_i)\) over the same field \(\F_q\)
+  with basepoints \(o_i\) and scales \(c_i>0\), the \emph{pointed ultralimit}
+  consists of families \(x=(x_i)\) with \(x_i\in M_i\) and
+  \(\sup_i c_i d_i(x_i,o_i)<\infty\), modulo zero distance for
+  \[
+    d([x],[y]):=\lim_{\mathcal{U}}c_i d_i(x_i,y_i).
+  \]
+\end{definition}
+
+For the real limit, repeatedly bisect a closed bounding interval,
+keeping a closed half whose preimage belongs to \(\mathcal{U}\).
+The nested intervals shrink to a point satisfying this condition.
+Disjoint neighborhoods exclude two limits.
+
+Theorems~\ref{e1-thm:quotient} and~\ref{e1-thm:limits} give the
+following tensor statements
+\cite[\S16.1.1]{ERH},
+\cite[\S\S2.2--2.3, Corollary~3.4 and Theorem~4.3]{Euclidean}.
+
+\begin{theorem}\label{thm:limits}
+  Let \(Q\) be a spectral functional on finite \(B\) with
+  \(\lvert B\rvert\ge2\).  Write \(x\sim y\) if and only if \(d_Q(x,y)=0\).
+  The metric quotient \(B/{\sim}\) is a spectral space.  Its evaluation
+  \(\bar{Q}\) and the quotient map \(p\colon B\to B/{\sim}\) satisfy
+  \[
+    \bar{Q}(p_*X)=Q(X)\qquad\text{for every }B\text{-tensor }X.
+  \]
+
+  For any ultrafilter \(\mathcal{U}\) containing all tails of \(I\),
+  the pointed ultralimit \(M\) of Definition~\ref{def:limit} is a
+  spectral space with evaluation \(Q\).  For a nonzero
+  tensor \(T\) on a finite set \(F\) and maps \(f_i\colon F\to M_i\)
+  representing \(f\colon F\to M\) by \(f(z)=[(f_i(z))_{i\in I}]\),
+  \[
+    Q(f_*T)=\lim_{\mathcal{U}} c_i Q_i((f_i)_*T).
+  \]
+\end{theorem}
+
+\begin{problem}\label{pr:pass}
+  Apply Theorem~\ref{thm:limits} with \(c_B:=1\) and an ultrafilter
+  containing all tails to the quotients for \(Q_B\), based at the image
+  of \(O\).  For \(x\in\Sigma\), use its image when
+  \(x\in B\) and the basepoint otherwise.  Show that this gives
+  isometric embeddings of both pages, agreeing on \(S\), and that
+  every prescription survives in the limit.
+\end{problem}
+% End problem: E3ET
+
+Problems~\ref{pr:star}--\ref{pr:pass} and the extension in
+Theorem~\ref{c11-thm:geometry}(i) to a complete geodesic \(\CAT(0)\)
+spectral space prove the unfolding lemma
+\cite[Lemma~16.8]{ERH}.
+
+\begin{lemma}[Unfolding]\label{lem:unfold}
+  Let \(S\) be finite of positive diameter in the closed lower
+  half-plane with \(O\in S\).  For every nonzero \(\Sigma\)-tensor
+  \(U\) there are a geodesic \(\CAT(0)\) spectral space \(M\)
+  over \(\F_q\) and a map \(\iota\colon\Sigma\to M\) such that
+  \(\iota_i:=\iota\circ j_i\) are isometric embeddings,
+  \(Q((\iota_i)_*X)=J(X)\) for every placed tensor \(X\) and \(i=1,2\),
+  and
+  \[
+    d(\iota(a_1),\iota(a_2))=2,\qquad Q(\iota_*U)\le t(U).
+  \]
+\end{lemma}
+
+\begin{leanremark}
+  In \cite{OL} prices on nonzero tensors are our values divided by
+  \(\log 2\).  The price of zero is set to zero.
+  The lemma
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Reflection/Mirror/TwistCost.lean}{149}{\nolinkurl{cost_list_le}}
+  compares lists,
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Reflection/Mirror/TwistLimit.lean}{31}{\nolinkurl{twistPrice_limit}}
+  gives the limit and
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Reflection/Mirror/TwistLimit.lean}{61}{\nolinkurl{twistPrice_laws}}
+  the product and restriction rules.
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Reflection/Mirror/FitUnfoldProof.lean}{24}{\nolinkurl{unfold_pages}}
+  gives a price on \(\Sigma\) agreeing with the plane price on both
+  pages, with distance two between \(a_1,a_2\) and price at most
+  \(t(U)/\log 2\) on the chosen \(U\), before quotient and extension.
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall the twist by a list (Definition~\ref{def:twist}), the limit
+and unfolding (Lemmas~\ref{lem:twist} and~\ref{lem:unfold}).
+Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-unfold}
+  \emph{Reconstruct.}  Outline the construction of one \(Q_B\) meeting
+  all the prescriptions in \S\ref{sec:fit} for the chosen \(U\), given
+  the twist rules (Lemma~\ref{lem:twist}), the wire value
+  (Lemma~\ref{lem:wire}) and simultaneous bounds (Theorem~\ref{thm:fit}).
+  Where does the choice of functional depend on \(U\)?
+\end{problem}
+% End problem: E3EW
+
+\begin{problem}\label{pr:back-wire-powers}
+  \emph{Why this way?}  If only \(t(E_2)=2\log 2\) were given, which
+  inequality for \(t(E_2^{\otimes k})\) would subadditivity give?
+  Which inequality does the proof need?
+\end{problem}
+% End problem: E3EX
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:twist}}
+\begin{description}
+\item[\ref{pr:restriction}] Tensor powers of local maps.
+\item[\ref{pr:page}] A permutation controlled by the local index.
+\item[\ref{pr:sum}] The copy bound and local maps in both directions.
+\item[\ref{pr:list}] Left multiplication at a given list position.
+\item[\ref{pr:blocks}] The two components of the index.
+\item[\ref{pr:relative}] The inverse relative permutation.
+\item[\ref{pr:limit}] Euclidean division by \(h\).
+\end{description}
+
+\subsection*{\S\ref{sec:fit}}
+\begin{description}
+\item[\ref{pr:star}] The diagonal subspace at the origin.
+\item[\ref{pr:powers}] Products of wires with common endpoints.
+\item[\ref{pr:common}] The diagonal on \(S\), then integration.
+\item[\ref{pr:select}] The sign of \(\log\chi(U)-\lambda_{\chi} t(U)\).
+\end{description}
+
+\subsection*{\S\ref{sec:planes}}
+\begin{description}
+\item[\ref{pr:pass}] A tail for each finite support.
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-unfold}] Integrate the bounds, force equality on the wire, then select.
+\item[\ref{pr:back-wire-powers}] Compare a power with its factors, then test a lower bound.
+\end{description}
+
+\begin{thebibliography}{ERH}
+\bibitem[Euclidean]{Euclidean} OpenAI, \emph{Euclidean geometry in the asymptotic spectrum of tensors}, preprint, 24~November 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[ERH]{ERH} OpenAI, \emph{The extended Riemann hypothesis for Dedekind zeta functions}, preprint, 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[OL]{OL} OpenAI, Lean formalization accompanying [ERH], \url{https://github.com/openai/math/tree/0a7d702/lean}.
+\end{thebibliography}

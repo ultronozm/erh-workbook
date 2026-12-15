@@ -1,0 +1,611 @@
+\newcommand{\pendingchapter}[2]{
+\newcommand{\leansrc}[3]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1\#L#2}{#3}}
+\newcommand{\leanfile}[2]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\at}{\mathbin{\text{@}}}
+\title{Realizing a depth derivation}
+
+\paragraph{Prerequisites.}
+Chapters~\ref{ts-chap}--\ref{ex-chap} on placed tensors and copies,
+Chapters~\ref{b1-chap}--\ref{b3-chap} on pressure and probes,
+and dominated convergence.  The tensor, functional and probe list
+are fixed as the pressure scale \(t>0\) tends to infinity.
+
+Let \(q\) be prime, \(k:=\F_q\), \(J\) any geometric tensor functional
+over \(k\) (Definition~\ref{gt-def:gtf}) and \(T\) a centered label tensor
+after base change to \(k\).  Its summand for \(\omega\) in a finite
+nonempty set \(E\) has indices \(\Phi_V(\omega)\) at points \(V\)
+of the plane, constant off a finite set, with \(\Phi_O\) injective
+at \(O:=(0,0)\).  A \emph{genuine signal} is a function \(x\colon E\to k\).
+A point \(V\) \emph{holds} \(x\) if \(x\) factors through \(\Phi_V\).
+Write \(T[x_i\at V_i]_i\) for copies appending \(x_i(\omega)\)
+at \(V_i\) with alphabet \(k\)
+(Definitions~\ref{ex-def:label}--\ref{ex-def:label-copying}).
+
+Write \(P=(s,r)\in\R^2\) and \(c_+:=\max(c,0)\) for real \(c\).
+For \(P=a\vartheta\ne O\), \(a>0\), \(\vartheta\in S^1\), write
+\(d\Lambda(P):=d\mu(\vartheta)\,d a/a^2\), with \(\mu\) half arc length
+on the unit circle \(S^1\).  Compare functions pointwise.
+
+We prove the probe rules (Theorem~\ref{b3-thm:probe-rules}) for every
+such \(J\) by the argument of \cite[Theorem~8.2, \S\S8.2--8.3]{ERH},
+using the general finite read theorems of Chapters~\ref{rv-chap}
+and~\ref{zs-chap}.  The rules enter Theorem~\ref{pf-thm:pair}(c).
+The arithmetic bound in part~(b) does not use them.
+
+\section{Approximating the requests}\label{sec:approx}
+
+To compare probes with copies we approximate their profiles from below.
+
+\phantomsection\label{def:depth}
+Recall probes, probe lists, depth bounds and the rules (i)--(iv)
+of Definition~\ref{b3-def:probe-depth}.
+Write commas for concatenation of lists.
+We seek a real \(C(\mathcal{L})\) for each list, independent of
+order and jointly convex in positive multipliers of the profiles.
+We require \(C(\varnothing)=0\).
+If a genuine \(x\) has depth at least \(g\) after \(\mathcal{L}\),
+we require for every probe profile \(f\)
+\begin{equation}\label{eq:change}
+  0\le C(\mathcal{L},(x,f))-C(\mathcal{L})
+  \le \int(f-g)_+\,d\Lambda .
+\end{equation}
+Part~V uses these properties through Problem~\ref{b3-pr:secant}.
+
+To define \(C\) we let the approximation errors tend to zero at
+fixed \(t\), then take an upper limit as \(t\to\infty\).
+How do the errors affect pressure at scale \(t\)?
+
+\phantomsection\label{def:bose}
+We use unmarked Bose systems \(A\) of weight one over \(T\)
+(Definitions~\ref{b1-def:pressure} and~\ref{b1-def:bose}).
+A pair \((V,b)\) denotes \(V\cdot P+b\).
+At scale \(t\) a displayed profile \(F\) represents \(P\mapsto F(tP)/t\).
+For rows \(Y_i\) at \((V_i,c_i)\) and taps of \(u_j\in k^E[Y]\)
+at \((W_j,b_j)\), the entry and score at degrees \(d,n\) are
+\[
+  A(\Phi(\omega),d,n)=[Y^d]\prod_j u_j(\omega,Y)^{n_j},
+  \qquad \frac{\sum_j b_j n_j-\sum_i c_i d_i}{t}.
+\]
+Here \(\Phi(\omega):=(\Phi_V(\omega))_V\) on the support of \(T\).
+In a sector \(U\) of length \(N\) the degrees on each leg form a
+word with prescribed total.  By repetition (Problem~\ref{b1-pr:repeat}),
+\(R_J(A)\) is the supremum of \((J(U)+\operatorname{score}(U))/N\)
+over all such sectors.  Without rows or taps \(R_J(T)=J(T)\).
+
+\begin{example}\label{eg:words}
+  For \(N=2\), no rows and one tap of a genuine \(x\) with total one,
+  the degree factor over \((\omega_1,\omega_2)\) is
+  \(x(\omega_2)e_{(0,1)}+x(\omega_1)e_{(1,0)}\).
+\end{example}
+
+\begin{lemma}[Problem~\ref{b1-pr:convex}, {\cite[\S7.1]{ERH}}]\label{lem:convex}
+  For a fixed nonzero array of coefficients with separate leg indices,
+  write \(R(v)\) for its pressure, possibly \(+\infty\), with all
+  positions and scores per degree given by \(v\).  For any two choices
+  \(v,w\), \(0<\theta<1\) and \(a>0\),
+  \[
+    R(\theta v+(1-\theta)w)\le\theta R(v)+(1-\theta)R(w),\qquad
+    R(av)=aR(v).
+  \]
+\end{lemma}
+
+\phantomsection\label{def:read}
+Recall from Definitions~\ref{b1-def:tapped} and~\ref{b2-def:read}
+that a read by taps of \(u\) on \(G\) uses taps of \(u\) whose
+affine functions have maximum \(G\).
+\phantomsection\label{lem:taps}
+From now on a read by taps of \(u\) on \(G\) may use taps of \(u\)
+that are not in the system but can be added to it by
+Lemma~\ref{b1-lem:taps}.  In particular, we can tap a row at its
+own pair, zero at any pair and a genuine signal held at \(V\)
+at \((V,0)\), all without changing pressure.
+
+A read by decomposition, or read, of \(z\) on \(G\) uses expressions
+\(z=\sum_j u_{ij}\) in \(k^E[Y]\), one for each \(i\), with reads
+by taps of \(u_{ij}\) on \(F_{ij}\) and \(G\le\max_i\min_j F_{ij}\).
+The lists in either kind of read are finite and nonempty.
+
+\phantomsection\label{def:mask}
+To supply one decomposition we use a mask (Definition~\ref{b2-def:mask}).
+Its convex PL clauses \(F_j\) have minimum \(\widetilde{f}\).
+For \(j>0\), \(F_j(O)>F_0(O)\) and \(F_j\) is affine near \(O\).
+With fresh rows \(Z_j\) for \(j>0\) and \(Z_0:=z-\sum_{j>0}Z_j\),
+the mask gives a read by taps of each \(Z_j\) on \(F_j\), hence a
+read of \(z\) on \(\widetilde{f}\).
+Write \(\widehat{R}_J(A):=R_J(A)-\sum_m R_J(D_m)\) for the
+normalized pressure, where \(D_m\) is the dummy for mask \(m\)
+with \(z=0\) over the unit at the same scale, counting repetitions.
+
+With one clause the dummy has only taps of zero, so only its
+all-zero degree vector contributes and its pressure is zero.
+
+We use the measure estimates of Proposition~\ref{b8-prop:scale}
+and the mask inequality of Theorem~\ref{b2-thm:mask}, proved in
+Theorem~\ref{b5-thm:mask}
+\cite[\S7.4, (7.2), Lemma~7.7 and Theorem~7.12]{ERH}.
+
+\begin{lemma}\label{lem:mask}
+  There are positive Borel measures \(\nu_t\), \(t>0\), on
+  \(\R^2\setminus\{O\}\) with densities satisfying
+  \[
+    0<\frac{d\nu_t}{d\Lambda}(P)\uparrow1\quad(t\to\infty,\ P\ne O),\qquad
+    \int_{\lvert P\rvert>c}\lvert P\rvert\,d\nu_t<\infty\quad(c>0).
+  \]
+  In a Bose system of finite pressure at scale \(t\), let \(z\)
+  have a read on \(G\).  Add a mask on \(z\) with profile
+  \(\widetilde{f}\) satisfying \(\widetilde{f}(O)<G(O)\).
+  Its dummy pressure is finite and
+  \[
+    0\le\widehat{R}_J(\text{after})-\widehat{R}_J(\text{before})
+    \le\int(\widetilde{f}-G)_+\,d\nu_t .
+  \]
+\end{lemma}
+
+To obtain the strict inequality at \(O\), we perturb a representation
+from Problem~\ref{b1-pr:min} \cite[Remark~7.5]{ERH}.
+
+\begin{lemma}\label{lem:min}
+  Every PL function \(f\) has a representation
+  \(f=\min_i\max_j A_{ij}\) by nonempty finite lists of affine
+  functions \(A_{ij}\).
+\end{lemma}
+
+\begin{problem}\label{pr:approx}
+  For \(\epsilon>0\) lower each occurrence of an intercept in
+  Lemma~\ref{lem:min} by an amount in \((0,\epsilon)\), making all
+  intercepts distinct.  Show that for a probe profile \(f\)
+  the perturbed minimum is a mask profile \(\widetilde{f}\) with
+  \(f-\epsilon\le \widetilde{f}\le f\) and \(\widetilde{f}(O)<0\).
+\end{problem}
+% End problem: E2XJ
+
+\begin{definition}\label{def:cost}
+  At fixed \(t>0\), an \emph{implementation} of
+  \(\mathcal{L}=((x_i,f_i))_i\) chooses for each occurrence the
+  clauses of Problem~\ref{pr:approx} for \(f_i\) with tolerance
+  \(\epsilon_i>0\) and applies the mask to \(x_i\) over \(T\),
+  with mutually disjoint fresh rows.  Write \(A_t\) for the resulting
+  system.  Its \emph{cost} is \(\widehat{R}_J(A_t)-J(T)\).
+\end{definition}
+
+\begin{example}\label{eg:approx}
+  Over \(\F_2\) take the single probe \((0,f)\) with
+  \(f(P):=\min(1,(s-1)_+)\) and \(\epsilon=1/2\).
+  The choice \(\widetilde{f}(P):=\min(7/8,\max(-1/4,s-11/8))\)
+  gives \(\widetilde{f}(O)=-1/4\) and \(\widetilde{f}(2,0)=5/8\).
+  Over the unit this mask is its dummy.  Over any \(T\), taps of
+  zero on the affine pieces and at \((O,0)\) give a read on a
+  nonnegative majorant, so Lemma~\ref{lem:mask} gives cost zero.
+\end{example}
+
+\begin{problem}\label{pr:compare}
+  Show first that costs are finite, using the tap of each \(x_i\)
+  at \((O,0)\).  Compare two implementations of the same list at
+  the same \(t\), matching occurrences after any permutation.
+  For costs \(c,c'\) and disjoint rows, use the reads of the first
+  to show that
+  \[
+    c'-c\le\sum_i\epsilon_i\,\nu_t(\operatorname{supp} f_i)
+  \]
+  with the errors of the first implementation.  Reverse the order
+  and deduce that the cost has a limit \(C_t(\mathcal{L})\)
+  independent of choices and order as each \(\epsilon_i\to0\)
+  at fixed \(t\).
+\end{problem}
+% End problem: E2XL
+
+\begin{problem}\label{pr:finite}
+  Show that \(C_t\) vanishes on the empty list and
+  \(0\le C_t(\mathcal{L})\le\sum_i\int f_i\,d\nu_t
+  \le\sum_i\int f_i\,d\Lambda<\infty\).
+\end{problem}
+% End problem: E2XM
+
+\begin{definition}\label{def:increment}
+  The \emph{probe increment} is
+  \(C(\mathcal{L}):=\limsup_{t\to\infty} C_t(\mathcal{L})\)
+  over positive real \(t\).
+\end{definition}
+
+\begin{example}\label{eg:increment}
+  In Example~\ref{eg:approx} the same argument works for every
+  implementation, so \(C((0,f))=0\).
+\end{example}
+
+\begin{problem}\label{pr:convex}
+  Replace each pair \((V,b)\) of mask \(i\) and its dummy by
+  \((\lambda_i V,\lambda_i b)\), with \(\lambda_i>0\).
+  Prove that the cost is jointly convex in the \(\lambda_i\),
+  accounting for the dummies.  Deduce joint convexity of
+  \(C((x_i,\lambda_i f_i)_i)\).
+\end{problem}
+% End problem: E2XP
+
+\section{Substituting for indeterminates}\label{sec:realize}
+
+To prove \eqref{eq:change} we need a read on \(g-\eta\) for each \(\eta>0\).
+Can we substitute for an indeterminate \(u_1\) in
+\(x=u_1+(x-u_1)\) while preserving all later polynomial identities?
+
+Recall rule~(iv) of Definition~\ref{b3-def:probe-depth}.
+Given \(x\) with bound \(f\) and depth bounds \(f_1,f_2\) with
+\(\min(f_1,f_2)\le f\), a \emph{split} adjoins a fresh indeterminate
+\(u_1\) over the current algebra, sets \(u_2:=x-u_1\) and gives
+\(u_i\) the bound \(f_i\).  Retain old bounds under the inclusion.
+
+\begin{definition}\label{def:realize}
+  Let \(\Delta\) be a finite derivation with resulting algebra
+  \(\mathcal{R}_{\Delta}\), and let a Bose system on the same
+  labels have rows \(Y\).
+  A \emph{realization of \(\Delta\) to error \(\epsilon>0\)} consists
+  of a \(k^E\)-algebra map \(\phi\colon \mathcal{R}_{\Delta}\to k^E[Y]\)
+  and a read of \(\phi(x)\) on \(g-\epsilon\) for each assertion
+  in \(\Delta\) giving \(x\) the bound \(g\).
+\end{definition}
+
+\begin{example}\label{eg:split}
+  For genuine \(x\) with bound \(f=0\) take \(f_1:=s_+\), \(f_2:=(-s)_+\).
+  With incoming error \(\epsilon=1/10\), lower the four occurrences
+  of the zero intercept separately by amounts in \((2\epsilon,3\epsilon)\)
+  to obtain \(\max(-0.21,s-0.22)\), \(\max(-0.23,-s-0.24)\)
+  with minimum at most \(-0.21\).  The second is lowest at \(O\),
+  so the first gets a row \(Y\) and the substitution
+  \(u_1\mapsto Y,\ u_2\mapsto x-Y\) gives both reads to error
+  \(0.24<3\epsilon\).
+\end{example}
+
+\begin{problem}\label{pr:start}
+  Given implementation errors at most \(\epsilon\), realize each
+  initial assertion in \(\Delta\) to error \(\epsilon\).  Zero has every
+  bound.  A genuine \(x\) has every profile listed for it and the
+  bound \(h_U(P):=\max_{V\in U} V\cdot P\) for any polytope \(U\ni O\)
+  holding \(x\) at its vertices (Definition~\ref{ex-def:label-holding}).
+  Preserve the error under decreasing bounds, maxima for one
+  signal and \(k\)-linear combinations at the minimum of the bounds.
+\end{problem}
+% End problem: E2XS
+
+\begin{problem}\label{pr:margin}
+  In a system of finite pressure realizing the previous steps to
+  error \(\epsilon\), implement a split by
+  one mask on the image of \(x\).  Combine the two lists of clauses
+  for \(f_1,f_2\), lowering intercepts as in Problem~\ref{pr:approx}
+  but by amounts in \((2\epsilon,3\epsilon)\).
+  Show that \(\widetilde{f}\le f-2\epsilon\) and that normalized pressure
+  is unchanged, even for \(f(O)>0\).
+\end{problem}
+% End problem: E2XT
+
+\begin{problem}\label{pr:substitute}
+  Group the mask summands according to the two lists.  Prove that sending
+  \(u_1\) to the first sum extends the old substitution and gives
+  a realization to error \(3\epsilon\).
+\end{problem}
+% End problem: E2XU
+
+For real PL functions \(F,G\) write
+\((F*G)(P):=\inf_{X+Z=P}(F(X)+G(Z))\) for their \emph{infimal convolution}.
+
+\begin{lemma}[Problems~\ref{b1-pr:pl} and~\ref{b1-pr:match}(iii),
+  {\cite[Lemma~7.4 and Remark~7.5]{ERH}}]\label{lem:convolution}
+  If \(F*G\) is finite at one point, it is finite everywhere and PL.
+  In this case reads by taps of \(u,v\) on \(F,G\), respectively,
+  give a read by taps of \(uv\) on \(F*G\).
+\end{lemma}
+
+\begin{problem}\label{pr:product}
+  In a system of finite pressure realizing the previous steps to
+  error \(\epsilon>0\), suppose \(x,y\) have bounds \(f,g\).
+  The product rule gives \(xy\) the bound \(f*g\).  Apply the
+  perturbation of Problem~\ref{pr:margin} separately to each list,
+  using one mask on the image of each factor.
+  For the resulting clauses \(F_i,G_j\) prove each \(F_i*G_j\) finite
+  and obtain a read of the product on
+  \[
+    \min_{i,j}(F_i*G_j)=(\min_i F_i)*(\min_j G_j)\ge f*g-6\epsilon .
+  \]
+\end{problem}
+% End problem: E2XW
+
+\begin{problem}\label{pr:power}
+  In a system of finite pressure realizing the previous steps to
+  error \(\epsilon>0\), suppose \(x\) has bound \(f\).  For \(h:=q^j\),
+  \(j\ge0\) integral, the power rule gives \(x^h\) the bound
+  \(h f(P/h)\).  Using one mask as in Problem~\ref{pr:product},
+  realize this bound to error \(3h\epsilon\).  Deduce that for any \(\eta>0\),
+  sufficiently small implementation errors suffice to realize
+  a whole finite derivation to error \(\eta\).
+\end{problem}
+% End problem: E2XX
+
+\begin{problem}\label{pr:remove}
+  Add any finite family of masks implementing further probes and
+  taps with negative intercepts on genuine signals, with fresh rows
+  independent of the auxiliary masks.  Show that removing the
+  auxiliary masks used for splits, products and powers in reverse
+  order leaves normalized pressure unchanged.
+\end{problem}
+% End problem: E2XY
+
+Problems~\ref{pr:start}--\ref{pr:remove} give the key step of
+\cite[\S8.2.2]{ERH}.
+
+\begin{lemma}[Realization]\label{lem:realize}
+  For each \(t>0\), finite derivation after \(\mathcal{L}\) and
+  \(\eta>0\), there is a \(\delta>0\) such that every implementation
+  of \(\mathcal{L}\) with all \(\epsilon_i<\delta\) admits a realization
+  of the derivation to error \(\eta\) after adjoining auxiliary masks.
+  These leave normalized pressure unchanged, also with the additions
+  of Problem~\ref{pr:remove}.
+\end{lemma}
+
+\begin{problem}\label{pr:change}
+  Under the hypotheses of \eqref{eq:change}, show that adjoining
+  a mask implementing \((x,f)\) increases normalized pressure by
+  at most \(\int(f-\max(0,g-\eta))_+\,d\nu_t\) for \(\eta>0\)
+  and sufficiently accurate masks implementing \(\mathcal{L}\)
+  as in Lemma~\ref{lem:realize}.  Pass to \(C_t\), then let \(\eta\downarrow0\).
+  Prove \eqref{eq:change} by taking upper limits of the bounds
+  on \(C_t(\mathcal{L},(x,f))\).
+\end{problem}
+% End problem: E2Y2
+
+\section{Finite reads in a sector}\label{sec:finite}
+
+To bound \(C\) from above we compare the two orders of adjoining
+probe masks and finite reads.  Does adjoining tuples of summands of
+the \(x_i\) give the required reads by decomposition?
+
+Recall from Definition~\ref{rv-def:context} that a context \(A\)\phantomsection\label{def:context}
+is a nonzero placed tensor presented, up to regrouping by point, as
+\[
+  A\cong\sum_{\omega\in E'}
+  \left(\bigotimes_{V\in S}e_{\Phi_V(\omega)}\right)\otimes A_{\omega},
+  \qquad A_{\omega}\in\bigotimes_{V\in S} W_V .
+\]
+Here \(E',S\) are finite nonempty sets of labels and points,
+\(O\in S\), the \(\Phi_V\) take values in finite alphabets with
+\(\Phi_O\) injective, and the \(W_V\) are nonzero finite-dimensional
+\(k\)-spaces.  Individual \(A_{\omega}\) may vanish.
+
+For \(z\colon E'\to k\) and a list \(R_i=(U_{ij})_{j=1}^{m_i}\)
+of \(m_i\ge1\) polytopes containing \(O\), recall the finite read
+\(A[z;R_i]\) (Definitions~\ref{b3-def:read} and~\ref{rv-def:read},
+\cite[Definition~6.2]{ERH}).  Sum each term over all tuples
+\(u\in k^{m_i}\) with \(\sum_j u_j=z(\omega)\), appending \(u\)
+at \(O\) with alphabet \(k^{m_i}\) and copying each share \(u_j\)
+at every vertex of \(U_{ij}\) with alphabet \(k\).
+Pull old signals and tensors back by forgetting \(u\).
+The baseline \(B_i:=B_J(R_i;k)\) is the value of \(J\)
+for this read of zero over the unit at \(O\) with one label.
+
+\begin{example}\label{eg:tuples}
+  For \(k=\F_2\) and two shares of zero the only tuples are
+  \((0,0)\) and \((1,1)\).  The tuple factor at \(O\) still has
+  all four basis vectors \(e_u\), \(u\in\F_2^2\).
+\end{example}
+
+\begin{lemma}[Theorems~\ref{rv-thm:read} and~\ref{zs-thm:baseline},
+  {\cite[Theorem~6.3(1)--(2), (6.2)]{ERH}}]\label{lem:baseline}
+  For every such context and read, write \(F_i:=\min_j h_{U_{ij}}\)
+  for the profile represented by \(R_i\).  Then
+  \[
+    J(A[z;R_i])-J(A)\ge B_i
+    =(\log q)\int_{S^1}\Bigl(\sum_j h_{U_{ij}}-F_i\Bigr)\,d\mu .
+  \]
+\end{lemma}
+
+For each \((x_i,f_i)\) of \(\mathcal{L}\) take such a list \(R_i\)
+with \(F_i\ge f_i\).  For \(R:=(R_i)_i\) write \(T_R\) for the
+reads of all \(x_i\) on \(T\), taking the Cartesian product of the
+tuple choices for each \(\omega\).  For no reads retain \(T\) with
+its presentation.
+
+\begin{problem}\label{pr:first}
+  On \(T_R\) pull back the masks implementing \(\mathcal{L}\) along
+  projection to \(\omega\).  Show that the shares give reads of the
+  \(x_i\) by decomposition on \(F_i\), so the joint system has
+  normalized pressure \(J(T_R)\).
+\end{problem}
+% End problem: E2Y5
+
+\begin{problem}\label{pr:word}
+  Start instead with a nonzero sector of the masks implementing
+  \(\mathcal{L}\) on \(T\).  Exhibit it as a context on \(E^N\),
+  keeping all degree legs in the extra factor.  For each \(i\) and
+  \(1\le h\le N\) read \(x_i(\omega_h)\) with \(R_i\).
+  Show that these successive reads give the joint sector up to
+  isomorphism, with unchanged score and increase in \(J\) at least
+  \(N\sum_i B_i\).  Use the regrouping
+  \(\bigotimes_h e_{a_h}\mapsto e_{(a_h)_h}\) on basis words,
+  retaining separate legs even at coincident points.
+\end{problem}
+% End problem: E2Y6
+
+To express the bound in terms of the profiles alone we use
+Theorem~\ref{rv-thm:read} \cite[Theorem~6.3(3) for one read]{ERH}.
+
+\begin{lemma}\label{lem:independence}
+  For a nonempty family, if \(R'_i\) represents the same \(F_i\)
+  as \(R_i\) for every \(i\), then
+  \[
+    J(T_R)-J(T)-\sum_i B_i
+    =J(T_{R'})-J(T)-\sum_i B_J(R'_i;k).
+  \]
+\end{lemma}
+
+Write \(I_J^T((x_i,F_i)_i)\) for this common value, the
+\emph{joint normalized increment} (Definition~\ref{rv-def:read}).
+For no reads it is zero.
+
+\begin{problem}\label{pr:upper}
+  Compare the two orders and take both limits to prove
+  \(C(\mathcal{L})\le I_J^T((x_i,F_i)_i)\).
+\end{problem}
+% End problem: E2Y8
+
+\section{Completing a shell}\label{sec:shell}
+
+To bound \(C\) from below we compare the two orders of adjoining
+probe masks and taps, then recover copies by interpolation.
+For no copies the bound is \(0\le C(\mathcal{L})\)
+by Problem~\ref{pr:finite} and Definition~\ref{def:increment}.
+
+Take genuine \(z_i\) with bounds \(g_i\) after \(\mathcal{L}\)
+and points \(V_i\in\R^2\), \(1\le i\le\ell\), for any \(\ell\ge1\).
+Write \(T':=T[z_i\at V_i]_i\).
+For a PL function \(\rho\) strictly positive off \(O\) with
+\(\rho(aP)=a\rho(P)\) for \(a>0\), write
+\(\mathcal{D}:=\{P:1\le\rho(P)\le q\}\) for its \emph{shell}
+(Definition~\ref{b3-def:shell}).
+First suppose \(g_i(P)\ge V_i\cdot P\) on \(\mathcal{D}\) for every \(i\).
+How far beyond the shell must we propagate a lower bound of the
+form \(V_i\cdot P-C_*\) before interpolating?
+
+\begin{problem}\label{pr:extend}
+  Choose \(C_*>0\) so \(b_i(P):=V_i\cdot P-C_*\le0\) on \(\rho\le1\).
+  For each \(M>1\) derive bounds \(G_i\ge b_i\) throughout
+  \(\rho\le M\) by taking maxima over finitely many powers.
+  Explain how to combine separate derivations in one polynomial algebra.
+\end{problem}
+% End problem: E2YA
+
+\begin{problem}\label{pr:tail}
+  Write \(R_t\) for the pressure of \(T\) with just the taps of
+  \(z_i\) at \((V_i,-C_*)\) at scale \(t\).  Treat each as a mask
+  with one clause.  Compare adding taps before and after the probes
+  to prove
+  \[
+    R_t-J(T)\le C_t(\mathcal{L})+
+    \sum_i\int_{\rho>M}(b_i)_+\,d\nu_t .
+  \]
+  Deduce \(R_t-J(T)\le C_t(\mathcal{L})\) at each \(t>0\).
+\end{problem}
+% End problem: E2YB
+
+To recover the copies by interpolation we use the following case
+of sector comparison (Problem~\ref{b1-pr:comparison},
+\cite[Lemma~7.2]{ERH}).
+
+\begin{lemma}\label{lem:comparison}
+  Let \(U\) be a placed \(k\)-tensor, \(A\) an unmarked array over \(k\),
+  \(R:=R_J(A)\), \(\delta\ge0\), and \(S\) a finite nonempty set
+  containing both sets of positions.  Suppose there are constants
+  \(c\ge1,d\ge0\) such that for every integer \(N\ge1\),
+  \(U^{\otimes N}\) is a sum of at most \(c(1+N)^d\) restrictions
+  by local linear maps at the points of \(S\) from sectors of \(A\)
+  of length \(N\), each with every total at most \(cN\) and score
+  at least \(-N\delta\).  Then \(J(U)\le R+\delta\).
+\end{lemma}
+
+\begin{problem}\label{pr:interpolate}
+  Retain powers \(0,\ldots,q-1\) in each copy at each tap.
+  Recover \((T')^{\otimes N}\) by local maps and summation over
+  at most \((1+(q-1)N)^{\ell}\) vectors of totals.  Prove
+  \(J(T')\le R_t+\ell(q-1)C_*/t\), hence \(J(T')-J(T)\le C(\mathcal{L})\).
+\end{problem}
+% End problem: E2YD
+
+\begin{problem}\label{pr:taper}
+  Drop the inequalities on the shell.  For \(0<\epsilon<1/2\) write
+  \[
+    p_{i,\epsilon}(P):=\min\bigl((V_i\cdot P)_+,
+    L_{\epsilon}(\rho(P)-1+\epsilon)_+,L_{\epsilon}(q+\epsilon-\rho(P))_+\bigr).
+  \]
+  Choose \(L_{\epsilon}>0\) so that \(p_{i,\epsilon}(P)=(V_i\cdot P)_+\)
+  on \(\mathcal{D}\) for every \(i\).  Adjoin the probes
+  \((z_i,p_{i,\epsilon})\).
+  Use \eqref{eq:change} and let \(\epsilon\downarrow0\) to prove
+  \[
+    J(T')-J(T)\le C(\mathcal{L})+
+    \sum_i\int_{\mathcal{D}}(V_i\cdot P-g_i(P))_+\,d\Lambda .
+  \]
+\end{problem}
+% End problem: E2YE
+
+Problems~\ref{pr:approx}--\ref{pr:convex}, \ref{pr:change},
+\ref{pr:upper} and~\ref{pr:taper} give the following result
+\cite[Theorem~8.2]{ERH}.
+
+\begin{theorem}\label{thm:rules}
+  For every prime \(q\), centered label tensor \(T\) over \(\F_q\)
+  and geometric \(J\) over \(\F_q\), the increments \(C\) of
+  Definition~\ref{def:increment} satisfy all four clauses of
+  Theorem~\ref{b3-thm:probe-rules} simultaneously for all probe lists.
+\end{theorem}
+
+\begin{leanremark}
+  In \cite{OL},
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Reflection/Probes/Future.lean}{77}{\nolinkurl{split}}
+  and
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Reflection/Probes/Future.lean}{100}{\nolinkurl{mul}}
+  give reads for the two summands and the product, respectively,
+  after extensions of zero normalized cost.
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Reflection/Probes/ComparisonSector.lean}{102}{\nolinkurl{press_add_baseline_le}}
+  gives the pressure bound for a finite read, and
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Reflection/Probes/ComparisonMain.lean}{179}{\nolinkurl{completion}}
+  gives the copy bound for vector components with a common
+  destination and depth bound.
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall the probe increment (Definition~\ref{def:increment}),
+realization (Lemma~\ref{lem:realize}) and the probe rules
+(Theorem~\ref{thm:rules}).
+Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-probe-orders}
+  \emph{Reconstruct.}  Bound \(C\) above by the joint normalized
+  increment of finite reads dominating the probes,
+  using the mask inequality (Lemma~\ref{lem:mask}) and nonnegativity
+  for finite reads (Theorem~\ref{rv-thm:read}).  You may look up
+  the definitions of reads and probe increments.
+\end{problem}
+% End problem: E2YH
+
+\begin{problem}\label{pr:back-genuine}
+  \emph{Why this way?}  For a split indeterminate can we still
+  take powers, propagate a bound for the same signal and interpolate
+  a copy?
+\end{problem}
+% End problem: E2YJ
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:approx}}
+\begin{description}
+\item[\ref{pr:compare}] Take the maximum of the profiles from the
+  central tap and the first mask's read of the same signal.
+\item[\ref{pr:convex}] Use subadditivity of the upper limit.
+\end{description}
+
+\subsection*{\S\ref{sec:realize}}
+\begin{description}
+\item[\ref{pr:start}] Take all combinations of expressions.
+\item[\ref{pr:product}] Interchange a finite minimum and an infimum.
+\item[\ref{pr:power}] Use the product of the successive error factors.
+\item[\ref{pr:change}] Apply dominated convergence to the error term.
+\end{description}
+
+\subsection*{\S\ref{sec:shell}}
+\begin{description}
+\item[\ref{pr:tail}] At fixed \(t\) use \((b_i)_+\) as majorant.
+\item[\ref{pr:interpolate}] Use the Vandermonde matrix over \(k\).
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-probe-orders}] Add the shares first for equality
+  after dummy subtraction, then start with a sector and keep its
+  degree legs together.
+\item[\ref{pr:back-genuine}] Separate additivity of Frobenius from its
+  fixed points, then check the alphabet for interpolation.
+\end{description}
+
+\begin{thebibliography}{ERH}
+\bibitem[ERH]{ERH} OpenAI, \emph{The extended Riemann hypothesis for Dedekind zeta functions}, preprint, 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[OL]{OL} OpenAI, Lean formalization accompanying [ERH], \url{https://github.com/openai/math/tree/0a7d702/lean}.
+\end{thebibliography}

@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net 'sha256-3skhaJz2nqgbShWRwsWS+ltl9pDpI350gpNfjknxuuI=' 'sha256-Jn9MABFkVCE6TtHWzcgRsvi68CHFCe8lr4i0AUnUCIU=' 'sha256-gQ3dwY3Sva6mUAsb8wGs8YnWmjfZRFnhJGWbdB3dg+M=' 'sha256-kP9DDJY0YzN2VDZMxY/2eXFMzPAiy/STzAKQZ7MwIgI='; connect-src 'self' https://api.anthropic.com https://api.openai.com; style-src 'self' 'unsafe-inline'; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src https://giscus.app">
+<meta name="color-scheme" content="light dark">
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>A digit read after a carry</title>
+  <link rel="stylesheet" href="tex.css">
+<style>
+      .my-links-container {
+        position: absolute;
+        top: 0;
+        right: 0;
+        padding-right: 20px;
+        padding-top: 10px;
+      }
+      .my-link {
+        margin-left: 10px;
+      }
+      .my-links-container-2 { /* new CSS class for the second row */
+        position: absolute;
+        top: 40px; /* adjust this value based on the height of your links */
+        right: 0;
+        padding-right: 20px;
+      }
+      .my-link-2 {
+        margin-left: 10px;
+      }
+
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <script>window.MathJax = {tex: {macros: {"leansrc":["\\href{https://github.com/openai/math/blob/0a7d702/lean/#1\\#L#2}{#3}",3],"leanfile":["\\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}",2],"Q":"\\mathbb{Q}","R":"\\mathbb{R}","Z":"\\mathbb{Z}","F":"\\mathbb{F}","OK":"\\mathcal{O}_K","GHZ":"\\mathrm{GHZ}"}}};</script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml-full.js" integrity="sha384-NR8saakDju74wZ6sprPPhEoWbaP3iVtXVJH12mRSiaIgxMdi33mOQj8bnF2WxzY3" crossorigin="anonymous"></script>
+<meta name="tex-site:source" content="20261219T030000--a-digit-read-after-a-carry__workbook.tex">
+<style>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+.proof .toggle-proof { cursor: pointer; }
+.proof.folded > :not(:first-child),
+.proof.folded > p:first-child > .proof-rest { display: none; }
+.proof.folded .toggle-proof::after { content: " (...)"; }
+</style>
+<script src="leanremark.js" defer></script>
+<meta name="workbook-chapter" content="36">
+<meta name="tex-site:chapter" content="36">
+<script type="application/json" id="tex-site-config">{"site":{"id":"erh-workbook","title":"ERH via exercises"},"modules":{"chapters":{"book":{"output":"erh-via-exercises.pdf","frontLinks":[],"siteUrl":"https://ultronozm.github.io/erh-workbook/","linkPrefix":" · "}},"comments":{"transport":"iframe","repo":"ultronozm/erh-workbook","repoId":"R_kgDOWSNxAA","category":"Announcements","categoryId":"DIC_kwDOWSNxAM4DNeLF","mapping":"pathname","strict":"0","reactionsEnabled":"1","emitMetadata":"0","inputPosition":"bottom","theme":"preferred_color_scheme","lang":"en"},"exercises":{"documents":["*__workbook.tex"],"environments":["problem"],"readingCards":{"exclude":["*--overview__workbook.tex"]},"hints":{"exclude":["*--overview__workbook.tex"]},"feedback":{"providers":["anthropic","openai"],"preamble":"ERH via exercises teaches OpenAI's proof of the extended Riemann hypothesis for Dedekind zeta functions. The reader is working through the exercises.","instruction":"Act as a referee for this solution, reading as a research mathematician reads a colleague's proof. Standard facts, and results that the reader cites by name or by formula, may be used without proof; do not ask for routine details that a competent reader supplies at once. First say in one line whether the argument is correct, correct with a gap, or wrong. If there is a genuine error, or a gap that is not routine to fill, identify the first one: quote the step, say what is missing, and, if it helps, give a one-line hint. Do not write out the proof or the computation. Mention minor points only if they are actual mistakes, at most two, one line each. Do not restate the solution, do not praise, do not pad; the review is at most about 120 words. If the solution is correct, say so in one line and stop. Write mathematics in standard LaTeX, expanding the sheet's own macros (for example \\mathbb{Q} for \\Q)."},"indexLinks":"chapters","reviewLabels":["pr:back-*"],"reviewName":"Looking back","shared":{"repo":"ultronozm/erh-workbook","repoId":"R_kgDOWSNxAA","category":"Solutions","categoryId":"DIC_kwDOWSNxAM4DNeca"}},"reference-previews":{"documents":["*__workbook.tex"]},"stable-tags":{"registry":"tags.tsv","firstTag":"E222","environments":["problem","theorem","proposition","lemma","definition"],"introductionFile":"tags-introduction.html.inc","listModules":["reference-previews"],"stylesheet":"site-theme.css"}}}</script>
+<link rel="stylesheet" href="tex-site/comments/comments.css">
+<script src="tex-site/comments/comments.js" defer></script>
+<link rel="stylesheet" href="tex-site/exercises/exercises.css">
+<script src="tex-site/exercises/exercises.js" defer></script>
+<link rel="stylesheet" href="tex-site/reference-previews/reference-preview.css">
+<script src="tex-site/reference-previews/reference-preview.js" defer></script>
+<link rel="stylesheet" href="tex-site/stable-tags/stable-tags.css">
+<link rel="alternate" type="text/plain" href="20261219T030000--a-digit-read-after-a-carry__workbook.txt">
+<link rel="stylesheet" href="tex-site/search/backlinks.css" data-tex-site-backlinks>
+<link rel="stylesheet" href="site-theme.css">
+</head>
+<body>
+    <div class="my-links-container">
+2026-12-15 09:57:45
+      <a href="20261219T030000--a-digit-read-after-a-carry__workbook.tex" class="my-link">tex</a>
+      <a href="20261219T030000--a-digit-read-after-a-carry__workbook.pdf" class="my-link">pdf</a>
+      <a href="https://github.com/ultronozm/erh-workbook/commits/main/20261219T030000--a-digit-read-after-a-carry__workbook.tex" class="my-link">history</a>
+
+      <a href="." class="my-link">home</a>
+    </div>
+<header id="title-block-header">
+<h1 class="title" data-workbook-navigation>A digit read after a carry <a class="stable-tag" href="tag/E368.html" title="Stable tag: cite as Tag E368">Tag E368</a></h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#sec:scale" id="toc-sec:scale">§36.1. One independent digit</a></li>
+<li><a href="#sec:cost" id="toc-sec:cost">§36.2. The cost of sharing a difference</a></li>
+<li><a href="#sec:shares" id="toc-sec:shares">§36.3. Successive congruences</a></li>
+<li><a href="#sec:cancel" id="toc-sec:cancel">§36.4. Cancellation</a></li>
+<li><a href="#sec:back" id="toc-sec:back">§36.5. Looking back</a></li>
+<li><a href="#hints" id="toc-hints">Hints</a>
+<ul>
+<li><a href="#secscale" id="toc-secscale">§36.1</a></li>
+<li><a href="#seccost" id="toc-seccost">§36.2</a></li>
+<li><a href="#secshares" id="toc-secshares">§36.3</a></li>
+<li><a href="#secback" id="toc-secback">§36.5</a></li>
+</ul></li>
+</ul>
+</nav>
+<p><span id="chap" data-label="chap"></span></p>
+<h4 id="prerequisites." data-workbook-navigation>Prerequisites.</h4>
+<p>Chapters <a href="20261215T010000--frobenius-classes-and-regular-data__workbook.html#chap" data-reference-type="ref" data-reference="fr-chap">1</a>–<a href="20261215T030000--the-excess-per-output__workbook.html#chap" data-reference-type="ref" data-reference="ex-chap">4</a> and Chapter <a href="20261219T010000--sharing-a-difference__workbook.html#chap" data-reference-type="ref" data-reference="c1-chap">34</a>. Part VII extends the read laws of <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, §6]</span> for <span class="math inline">\(H,J\)</span> to arbitrary geometric functionals over the respective fields.</p>
+<p>For S4 (Theorem <a href="20261215T060000--the-proof-from-four-statements__workbook.html#thm:pair" data-reference-type="ref" data-reference="pf-thm:pair">7.1.3</a>(c)), Chapter <a href="20261219T020000--three-choices-of-precision__workbook.html#chap" data-reference-type="ref" data-reference="c2-chap">35</a> needs a lower bound for the excess per output (Definition <a href="20261215T030000--the-excess-per-output__workbook.html#def:excess" data-reference-type="ref" data-reference="ex-def:excess">4.3.1</a>) in Chapter <a href="20261219T010000--sharing-a-difference__workbook.html#chap" data-reference-type="ref" data-reference="c1-chap">34</a>. Copying the block <span class="math inline">\(Y_1\)</span> of <span class="math inline">\(A\)</span> extra digits before sharing <span class="math inline">\(w\)</span> contributes at least <span class="math inline">\(A\Delta(\log q)/100\)</span> per output, where <span class="math inline">\(q\)</span> is the digit prime and <span class="math inline">\(\Delta\)</span> the integral in S4. To bound the loss from sharing <span class="math inline">\(w\)</span>, we subtract the common baseline and compare the normalized increments in <span class="math inline">\(H\)</span> and in <span class="math inline">\(J\)</span>, the latter after copying the low residues and <span class="math inline">\(Y_1\)</span>.</p>
+<h1 id="sec:scale">§36.1. One independent digit <a class="stable-tag" href="tag/E369.html" title="Stable tag: cite as Tag E369">Tag E369</a></h1>
+<p>We estimate the contribution of the shares one digit at a time. Let <span class="math inline">\(q\)</span> be prime and <span class="math inline">\(J\)</span> geometric over <span class="math inline">\(\mathbb{F}_q\)</span>. Recall that for a geometric functional <span class="math inline">\(p\)</span> over a field <span class="math inline">\(k\)</span> and placed tensors over <span class="math inline">\(k\)</span> (Definition <a href="20261215T020000--geometric-tensor-functionals__workbook.html#def:gtf" data-reference-type="ref" data-reference="gt-def:gtf">3.1.1</a>, <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, §4.2]</span>), <span class="math display">\[p(U\otimes V)=p(U)+p(V),\qquad
+  T&#39;\text{ a restriction of }T\ \Longrightarrow\ p(T&#39;)\le p(T).\]</span></p>
+<div id="def:context" class="definition" data-tex-kind="definition" data-tex-number="36.1.1"><a class="stable-tag" href="tag/E36A.html" title="Stable tag: cite as Tag E36A">Tag E36A</a>
+<p><strong>Definition 36.1.1</strong> (Recalled from Definition <a href="20261220T060000--reading-a-finite-value__workbook.html#def:context" data-reference-type="ref" data-reference="rv-def:context">60.1.2</a>). Take a finite nonempty label set <span class="math inline">\(E\)</span> and a finite set <span class="math inline">\(S\subset\mathbb{R}^2\)</span> containing <span class="math inline">\(O:=(0,0)\)</span>. For <span class="math inline">\(z\in S\)</span> take maps <span class="math inline">\(\Phi_z\colon E\to B_z\)</span> to finite nonempty alphabets and nonzero finite-dimensional <span class="math inline">\(k\)</span>-spaces <span class="math inline">\(V_z\)</span>. A <em>context</em> over <span class="math inline">\(k\)</span> is a nonzero placed tensor with presentation <span class="math display">\[T:=\sum_{\omega\in E}
+    \Bigl(\bigotimes_{z\in S}e_{\Phi_z(\omega)}\Bigr)\otimes A_{\omega},
+    \qquad A_{\omega}\in\bigotimes_{z\in S}V_z,\quad\Phi_O\text{ injective}.\]</span> Use standard bases of <span class="math inline">\(k^{B_z}\)</span>, regroup by point and pad new points by units with singleton indices (Definitions <a href="20261215T015000--tensors-over-a-set__workbook.html#def:tensor-product" data-reference-type="ref" data-reference="ts-def:tensor-product">2.1.3</a> and <a href="20261215T015000--tensors-over-a-set__workbook.html#def:xtensor" data-reference-type="ref" data-reference="ts-def:xtensor">2.1.1</a>). A <em>signal</em> <span class="math inline">\(x\colon E\to B\)</span> is <em>held</em> at <span class="math inline">\(z\)</span> if it factors through <span class="math inline">\(\Phi_z\)</span>. A <em>copy</em> appends <span class="math inline">\(x\)</span> to that index, using <span class="math inline">\(x(E)\)</span> as alphabet unless specified. On a polytope use all vertices. In an <em>independent product</em> labels range over the Cartesian product and each factor uses only its own label. Use the product basis map <span class="math inline">\(e_i\otimes e_j\mapsto e_{(i,j)}\)</span>.</p>
+</div>
+<p>Write <span class="math inline">\(P=(s,r)\in\mathbb{R}^2\)</span>, <span class="math inline">\(D:=(1,0)\)</span>, <span class="math inline">\(c_+:=\max(c,0)\)</span> for real <span class="math inline">\(c\)</span>, and <span class="math inline">\(\mu\)</span> for half arc length on the unit circle. For nonempty compact <span class="math inline">\(U\subset\mathbb{R}^2\)</span>, recall (Definition <a href="20261215T015000--tensors-over-a-set__workbook.html#def:width" data-reference-type="ref" data-reference="ts-def:width">2.2.1</a>) <span class="math display">\[h_U(P):=\max_{x\in U}x\cdot P,\qquad W(U):=\int h_U\,d\mu .\]</span> Here <span class="math inline">\(R=(R_i)_i\)</span> denotes a nonempty finite list of polytopes containing <span class="math inline">\(O\)</span>. A <em>profile</em> is any minimum <span class="math inline">\(f:=\min_i h_{R_i}\)</span> (Definition <a href="20261220T060000--reading-a-finite-value__workbook.html#def:profile" data-reference-type="ref" data-reference="rv-def:profile">60.1.1</a>). Use <span class="math inline">\(aR:=(aR_i)_i\)</span> for <span class="math inline">\(af\)</span>, <span class="math inline">\(a\ge0\)</span>.</p>
+<p>Recall from Definition <a href="20261220T060000--reading-a-finite-value__workbook.html#def:read" data-reference-type="ref" data-reference="rv-def:read">60.1.3</a> that <span class="math inline">\(T[x;R]\)</span> records the tuple of shares of <span class="math inline">\(x:E\to M\)</span> at <span class="math inline">\(O\)</span> and share <span class="math inline">\(i\)</span> on <span class="math inline">\(R_i\)</span>, for <span class="math inline">\(M\)</span> finite abelian. The normalized increment is <span class="math display">\[I_p^T(x;f)=p(T[x;R])-p(T)-B_p(R;M).\]</span> For joint reads subtract the sum of the baselines. A read is <em>free</em> if its normalized increment is zero.</p>
+<p>For given <span class="math inline">\(p,T,x\)</span> the increment depends on <span class="math inline">\(R\)</span> only through <span class="math inline">\(f\)</span>. For every context over <span class="math inline">\(k\)</span> and <span class="math inline">\(a\ge0\)</span>, Theorems <a href="20261220T070000--the-zero-sum-tensor__workbook.html#thm:baseline" data-reference-type="ref" data-reference="zs-thm:baseline">61.5.1</a> and <a href="20261220T060000--reading-a-finite-value__workbook.html#thm:read" data-reference-type="ref" data-reference="rv-thm:read">60.2.2</a> give <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Theorem 6.3, (6.2)]</span> <span class="math display">\[\begin{aligned}
+    B_p(R;M)&amp;=(\log\lvert M\rvert)\int\Bigl(\sum_i h_{R_i}-f\Bigr)\,d\mu,\\
+    0\le I_p^T(x;af)&amp;\le a(\log\lvert M\rvert)\int f\,d\mu,
+                      \qquad a\longmapsto I_p^T(x;af)\ \text{is convex}.
+  \end{aligned}\]</span></p>
+<div id="eg:aux" class="example" data-tex-kind="example" data-tex-number="36.1.1">
+<p><strong>Example 36.1.1</strong>. Over the unit at <span class="math inline">\(O\)</span> with one label, read both constants <span class="math inline">\(4,1\in\mathbb{F}_5\)</span> on the same list <span class="math inline">\(([O,D],[O,2D])\)</span>. In the term with respective shares <span class="math inline">\((1,3)\)</span> and <span class="math inline">\((3,3)\)</span>, subtraction at <span class="math inline">\(O,D,2D\)</span> gives shares <span class="math inline">\((3,0)\)</span> of <span class="math inline">\(4-1\)</span>.</p>
+</div>
+<p>In an extension <span class="math inline">\(T&#39;\)</span> with label map <span class="math inline">\(\pi_E:E&#39;\to E\)</span>, each <span class="math inline">\(\Phi_z\circ\pi_E\)</span> factors through <span class="math inline">\(\Phi&#39;_z\)</span> after padding (Definition <a href="20261220T080000--combining-reads-of-zero-increment__workbook.html#def:known" data-reference-type="ref" data-reference="cr-def:known">62.1.3</a>). This includes <span class="math inline">\(T\)</span> itself. A signal in a finite cyclic <span class="math inline">\(q\)</span>-group is <em>known on</em> <span class="math inline">\(f\)</span> if certified in finitely many steps by the rules of that definition. Derivations persist in extensions. Constants are known on every profile. Negation preserves the profile and addition in one group takes the minimum. Each share <span class="math inline">\(u_i\)</span> is held on <span class="math inline">\(R_i\)</span>, hence known on <span class="math inline">\(h_{R_i}\)</span>, so their sum is known on <span class="math inline">\(f\)</span> (Corollary <a href="20261220T080000--combining-reads-of-zero-increment__workbook.html#cor:read-known" data-reference-type="ref" data-reference="cr-cor:read-known">62.1.1</a>).</p>
+<p>In a context <span class="math inline">\(T\)</span> over <span class="math inline">\(\mathbb{F}_q\)</span> let <span class="math inline">\(x_i\colon E\to M_i\)</span> be known on <span class="math inline">\(f_i\)</span> for <span class="math inline">\(1\le i\le d\)</span>, <span class="math inline">\(d\ge1\)</span>, with <span class="math inline">\(M_i\)</span> cyclic of order <span class="math inline">\(q^{b_i}\)</span>, <span class="math inline">\(b_i\)</span> a nonnegative integer. In any extension <span class="math inline">\(T&#39;\)</span>, read the <span class="math inline">\(x_i\circ\pi_E\)</span> on any lists <span class="math inline">\(R^{(i)}\)</span> representing <span class="math inline">\(f_i\)</span>. Theorem <a href="20261220T080000--combining-reads-of-zero-increment__workbook.html#thm:knowledge" data-reference-type="ref" data-reference="cr-thm:knowledge">62.4.2</a> gives <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Theorem 6.6]</span> <span class="math display">\[J(T&#39;_{\mathrm{final}})-J(T&#39;)=\sum_{i=1}^d B_J(R^{(i)};M_i).\]</span> For <span class="math inline">\(M^n\)</span> transpose the share and coordinate indices to obtain <span class="math inline">\(n\)</span> coordinate reads. Their baselines add since <span class="math inline">\(\log\lvert M^n\rvert=n\log\lvert M\rvert\)</span>.</p>
+<div id="pr:exchange" class="problem" data-tex-kind="problem" data-tex-number="36.1.1" data-progress-ids="[&quot;E36B&quot;,&quot;20261219T030000--a-digit-read-after-a-carry__workbook.tex#pr:exchange&quot;]"><a class="stable-tag" href="tag/E36B.html" title="Stable tag: cite as Tag E36B">Tag E36B</a>
+<p><strong>Problem 36.1.1</strong>. Take two signals <span class="math inline">\(x_i\colon E\to M_i\)</span> of <span class="math inline">\(T\)</span> in finite abelian groups with lists <span class="math inline">\(R^{(i)}\)</span>, <span class="math inline">\(i=1,2\)</span>. Permute the tuples and copies to show that the joint increment for <span class="math inline">\(p\)</span> is independent of order (Problem <a href="20261220T080000--combining-reads-of-zero-increment__workbook.html#pr:order" data-reference-type="ref" data-reference="cr-pr:order">62.1.1</a>). If the last read in each order is free, deduce that the separate increments agree.</p>
+</div>
+<p>Take independent contexts <span class="math inline">\(U,V\)</span> over <span class="math inline">\(\mathbb{F}_q\)</span> carrying signals <span class="math inline">\(u&#39;,o\)</span> respectively in <span class="math inline">\(\mathbb{F}_q^n\)</span>, <span class="math inline">\(n\ge1\)</span>. Choose a list <span class="math inline">\(R\)</span> representing a profile <span class="math inline">\(F\)</span>, write <span class="math inline">\(I_F:=\int F\,d\mu\)</span> and take <span class="math inline">\(0&lt;t\le1\)</span>. What lower bound for <span class="math inline">\(I_J^{U\otimes V}(u&#39;-o;F)\)</span> follows from one for <span class="math inline">\(I_J^V(o;tF)\)</span>?</p>
+<p>To compare <span class="math inline">\(o\)</span> and <span class="math inline">\(u&#39;-o\)</span> on <span class="math inline">\(tF\)</span>, make an auxiliary read of <span class="math inline">\(u&#39;\)</span> on <span class="math inline">\(tR\)</span> in <span class="math inline">\(U\otimes V\)</span>, keeping this list throughout. Write <span class="math inline">\(D_1(a)\)</span> for the subsequent normalized increment in <span class="math inline">\(J\)</span> of reading <span class="math inline">\(u&#39;-o\)</span> on <span class="math inline">\(aF\)</span>, <span class="math inline">\(a\ge0\)</span>.</p>
+<div id="pr:mutual" class="problem" data-tex-kind="problem" data-tex-number="36.1.2" data-progress-ids="[&quot;E36C&quot;,&quot;20261219T030000--a-digit-read-after-a-carry__workbook.tex#pr:mutual&quot;]"><a class="stable-tag" href="tag/E36C.html" title="Stable tag: cite as Tag E36C">Tag E36C</a>
+<p><strong>Problem 36.1.2</strong>. After the auxiliary read, show that reading either <span class="math inline">\(o\)</span> or <span class="math inline">\(u&#39;-o\)</span> on <span class="math inline">\(tF\)</span> makes the other read on <span class="math inline">\(tF\)</span> free.</p>
+</div>
+<div id="pr:chord" class="problem" data-tex-kind="problem" data-tex-number="36.1.3" data-progress-ids="[&quot;E36D&quot;,&quot;20261219T030000--a-digit-read-after-a-carry__workbook.tex#pr:chord&quot;]"><a class="stable-tag" href="tag/E36D.html" title="Stable tag: cite as Tag E36D">Tag E36D</a>
+<p><strong>Problem 36.1.3</strong>. Show that the auxiliary read leaves <span class="math inline">\(V\)</span> an independent factor. Deduce <span class="math inline">\(D_1(t)=I_J^V(o;tF)\)</span> and <span class="math inline">\(D_1(1)\ge D_1(t)/t\)</span>.</p>
+</div>
+<div id="pr:remove" class="problem" data-tex-kind="problem" data-tex-number="36.1.4" data-progress-ids="[&quot;E36E&quot;,&quot;20261219T030000--a-digit-read-after-a-carry__workbook.tex#pr:remove&quot;]"><a class="stable-tag" href="tag/E36E.html" title="Stable tag: cite as Tag E36E">Tag E36E</a>
+<p><strong>Problem 36.1.4</strong>. Write <span class="math inline">\(a_0,a_1\)</span> for the normalized increments of the auxiliary read before and after the read of <span class="math inline">\(u&#39;-o\)</span> on <span class="math inline">\(F\)</span>, respectively. Show that <span class="math display">\[I_J^{U\otimes V}(u&#39;-o;F)=D_1(1)+a_0-a_1,\qquad
+    a_0-a_1\ge-ntI_F\log q .\]</span></p>
+</div>
+<p>Problems <a href="#pr:mutual" data-reference-type="ref" data-reference="pr:mutual">36.1.2</a>–<a href="#pr:remove" data-reference-type="ref" data-reference="pr:remove">36.1.4</a> give <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Lemma 14.2]</span> for general <span class="math inline">\(F,\Delta\)</span>.</p>
+<div id="lem:carry" class="lemma" data-tex-kind="lemma" data-tex-number="36.1.1"><a class="stable-tag" href="tag/E36F.html" title="Stable tag: cite as Tag E36F">Tag E36F</a>
+<p><strong>Lemma 36.1.1</strong> (One digit with a carry). <em>For <span class="math inline">\(U,V,u&#39;,o,F,t\)</span> as above and <span class="math inline">\(\varepsilon,\Delta\ge0\)</span>, <span class="math display">\[I_J^V(o;tF)\ge n(t\Delta\log q-\varepsilon)
+    \quad\Longrightarrow\quad
+    I_J^{U\otimes V}(u&#39;-o;F)
+    \ge n\Bigl(\Delta\log q-\frac{\varepsilon}{t}-tI_F\log q\Bigr).\]</span></em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:total">Problem 36.4.3</a>, <a href="#pr:back-assembly">Problem 36.5.1</a></div><!-- used-in:end -->
+</div>
+<h1 id="sec:cost">§36.2. The cost of sharing a difference <a class="stable-tag" href="tag/E36G.html" title="Stable tag: cite as Tag E36G">Tag E36G</a></h1>
+<p>For the excess in Chapter <a href="20261219T010000--sharing-a-difference__workbook.html#chap" data-reference-type="ref" data-reference="c1-chap">34</a>, which terms cancel between the upper bound in <span class="math inline">\(H\)</span> and the lower bound in <span class="math inline">\(J\)</span> before we consider the individual digits?</p>
+<p>Let <span class="math inline">\(K/\mathbb{Q}\)</span> be finite Galois with digit prime <span class="math inline">\(q\)</span> and principal prime <span class="math inline">\((\alpha)\)</span> above it (Definition <a href="20261215T010000--frobenius-classes-and-regular-data__workbook.html#def:digit-prime" data-reference-type="ref" data-reference="fr-def:digit-prime">1.2.2</a>). Take any geometric <span class="math inline">\(H\)</span> over <span class="math inline">\(K\)</span> and <span class="math inline">\(J\)</span> over <span class="math inline">\(\mathbb{F}_q\)</span>. For integers <span class="math inline">\(\ell\ge1\)</span> choose a generator <span class="math inline">\(\beta_{\ell}\)</span> of <span class="math inline">\((\alpha^{\ell})\)</span> and a set <span class="math inline">\(B_{\ell}\subset\mathcal{O}_K\)</span> of representatives, one per class modulo <span class="math inline">\(\alpha^{\ell}\)</span>, used entrywise. The congruences use only <span class="math inline">\((\beta_{\ell})=(\alpha^{\ell})\)</span>. Chapter <a href="20261219T020000--three-choices-of-precision__workbook.html#chap" data-reference-type="ref" data-reference="c2-chap">35</a> also needs size bounds. As proved in Chapter <a href="20261219T010000--sharing-a-difference__workbook.html#chap" data-reference-type="ref" data-reference="c1-chap">34</a> <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, §13.1]</span>, reduction gives <span class="math display">\[\mathbb{Z}/q^{\ell}\longrightarrow G_{\ell}:=\mathcal{O}_K/(\alpha^{\ell}),
+  \qquad\text{a ring isomorphism}.\]</span> Take integers <span class="math inline">\(1\le m&lt;N\)</span>, <span class="math inline">\(A,n\ge1\)</span>. Write <span class="math inline">\(\pi_{\ell}\colon\mathcal{O}_K^n\to G_{\ell}^n\)</span> for reduction, using the isomorphism above to view <span class="math inline">\(G_1\)</span> as <span class="math inline">\(\mathbb{F}_q\)</span>. Use <a href="20261219T010000--sharing-a-difference__workbook.html#eq:triangle" data-reference-type="eqref" data-reference="c1-eq:triangle">(34.2.1)</a> with <span class="math inline">\(R=R_{\triangle}\)</span>, so <span class="math inline">\(K_y=\operatorname{conv}\{O,a,b\}\)</span> and <span class="math inline">\(F=\min_h h_{R_h}\)</span>. Recall <span class="math inline">\(\Omega=\{s&gt;0,\ 2\le r/s\le3\}\)</span> and <span class="math inline">\(\Delta=\int_{\Omega}s\,d\mu\)</span> (Definition <a href="20261219T010000--sharing-a-difference__workbook.html#def:allowed" data-reference-type="ref" data-reference="c1-def:allowed">34.2.1</a> and Problem <a href="20261219T010000--sharing-a-difference__workbook.html#pr:mass" data-reference-type="ref" data-reference="c1-pr:mass">34.2.1</a>). On <span class="math inline">\(\Omega\)</span>, <span class="math inline">\(a\cdot P,b\cdot P\le0\)</span>, so <span class="math inline">\(h_{K_y}=0\)</span> and <span class="math inline">\(F=s\)</span>. Changing variables to <span class="math inline">\(r/s\)</span> gives the <span class="math inline">\(\Delta\)</span> of Theorem <a href="20261215T060000--the-proof-from-four-statements__workbook.html#thm:pair" data-reference-type="ref" data-reference="pf-thm:pair">7.1.3</a>(c).</p>
+<p>For centered label tensors over <span class="math inline">\(\mathbb{Z}\)</span> (Definition <a href="20261215T030000--the-excess-per-output__workbook.html#def:label" data-reference-type="ref" data-reference="ex-def:label">4.1.1</a>), reads and copies act on the labeling, one basis term per new label. They commute with base change to <span class="math inline">\(K,\mathbb{F}_q\)</span> for <span class="math inline">\(H,J\)</span>, which changes only coefficients. A <em>lane</em> is an output index in <span class="math inline">\(\{1,\ldots,n\}\)</span>.</p>
+<p>Of the assembly data in Definition <a href="20261219T010000--sharing-a-difference__workbook.html#def:assembly" data-reference-type="ref" data-reference="c1-def:assembly">34.4.1</a> we need only the independent <span class="math inline">\(T_j\)</span> on <span class="math inline">\(E_j\)</span> with <span class="math inline">\(n\)</span> common lanes, <span class="math inline">\(o_j,z_j:E_j\to\mathcal{O}_K^n\)</span>, the low copies and allowances, and the following conditions for <span class="math inline">\(m\le j&lt;N\)</span>. In <span class="math inline">\(T_j^{\mathrm{low}}\)</span> the correction <span class="math inline">\(\pi_N(z_j-\beta_j o_j)\)</span> is known on <span class="math inline">\(F\)</span> in each lane. For <span class="math inline">\(0&lt;t_j\le1\)</span> and <span class="math inline">\(b_j,\varepsilon_j\ge0\)</span>, <span id="eq:data" class="math display">\[\begin{equation}
+\label{eq:data}\tag{36.2.1}
+  J(T_j^{\mathrm{low}})\ge H(T_j)+\mathcal{B}_{\mathrm{low},j}-nb_j,\qquad
+  I_J^{T_j^{\mathrm{low}}}(\pi_1(o_j);t_jF)
+  \ge n(t_j\Delta\log q-\varepsilon_j).
+\end{equation}\]</span> Only knowledge of the correction requires a derivation valid in extensions <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Definition 13.1, free correction]</span>.</p>
+<div id="eg:zero" class="example" data-tex-kind="example" data-tex-number="36.2.1">
+<p><strong>Example 36.2.1</strong>. If <span class="math inline">\(\pi_1(o_j)\)</span> is known on <span class="math inline">\(t_jF\)</span> in each lane of <span class="math inline">\(T_j^{\mathrm{low}}\)</span>, as in Example <a href="20261219T010000--sharing-a-difference__workbook.html#eg:zero-digit" data-reference-type="ref" data-reference="c1-eg:zero-digit">34.3.2</a>, the read is free. The second inequality in <a href="#eq:data" data-reference-type="eqref" data-reference="eq:data">(36.2.1)</a> then reduces to <span class="math inline">\(\varepsilon_j/t_j\ge\Delta\log q\)</span>.</p>
+</div>
+<p>In the construction of Definition <a href="20261219T010000--sharing-a-difference__workbook.html#def:assembly" data-reference-type="ref" data-reference="c1-def:assembly">34.4.1</a> allow the representatives and lengths above. Recall that the independent labels <span class="math inline">\(Y_0,Y_1\)</span> on <span class="math inline">\(\{O,a,b\}\)</span> range over <span class="math inline">\(B_m^n,B_A^n\)</span> (Definition <a href="20261215T015000--tensors-over-a-set__workbook.html#def:directsum" data-reference-type="ref" data-reference="ts-def:directsum">2.1.6</a>), with <span class="math display">\[y=Y_0+\beta_m Y_1,\qquad w=y-\sum_{j=m}^{N-1}z_j .\]</span> The read of <span class="math inline">\(\pi_N(w)\)</span> on <span class="math inline">\(R\)</span> gives three shares with lifts <span class="math inline">\(U^{(h)}\)</span>. The integer carry copied at <span class="math inline">\(D\)</span> to obtain <span class="math inline">\(T\)</span> satisfies <span class="math display">\[w=\sum_{h=1}^3 U^{(h)}+\beta_N C_{\mathrm{int}}.\]</span> Take a finite <span class="math inline">\(\mathcal{C}\subset\mathcal{O}_K\)</span> containing all carry entries on all labels. For <span class="math inline">\(v_*&gt;0\)</span> form <span class="math inline">\(T_{v_*}^+\)</span> from <span class="math inline">\(T\)</span> in two steps (Definitions <a href="20261215T030000--the-excess-per-output__workbook.html#def:copydata" data-reference-type="ref" data-reference="ex-def:copydata">4.2.1</a>, <a href="20261215T030000--the-excess-per-output__workbook.html#def:Tplus" data-reference-type="ref" data-reference="ex-def:Tplus">4.2.2</a> and <a href="20261215T030000--the-excess-per-output__workbook.html#def:excess" data-reference-type="ref" data-reference="ex-def:excess">4.3.1</a>). First copy each low residue at its own <span class="math inline">\(V_i\)</span>, <span class="math inline">\(i\in\bigsqcup_j I_j\)</span>, indexed by <span class="math inline">\(\mathbb{F}_q\)</span>. Then copy each exact entry of <span class="math inline">\(y\)</span> at <span class="math inline">\(v_*D\)</span>, indexed by its image. The excess per output is <span class="math display">\[e_{v_*}(T):=\frac{J(T_{v_*}^+)-H(T)-\sum_j\mathcal{B}_{\mathrm{low},j}}{n},
+  \qquad e(T)=e_{1/100}(T).\]</span></p>
+<p>For finite nonempty <span class="math inline">\(S\subset\mathbb{R}^2\)</span> and finite nonempty <span class="math inline">\(B\)</span>, reindex <span class="math inline">\(B\)</span> by a bijection with <span class="math inline">\(\{1,\ldots,\lvert B\rvert\}\)</span>. For <span class="math inline">\(p=H,J\)</span>, Problem <a href="20261215T020000--geometric-tensor-functionals__workbook.html#pr:ghz-value" data-reference-type="ref" data-reference="gt-pr:ghz-value">3.1.1</a> gives <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, §4.2]</span> <span class="math display">\[p(\mathrm{GHZ}_S(B))=W(S)\log\lvert B\rvert .\]</span></p>
+<div id="pr:common" class="problem" data-tex-kind="problem" data-tex-number="36.2.1" data-progress-ids="[&quot;E36H&quot;,&quot;20261219T030000--a-digit-read-after-a-carry__workbook.tex#pr:common&quot;]"><a class="stable-tag" href="tag/E36H.html" title="Stable tag: cite as Tag E36H">Tag E36H</a>
+<p><strong>Problem 36.2.1</strong>. Show that the two shared labels together contribute <span class="math inline">\(P_0\)</span> and the read of <span class="math inline">\(\pi_N(w)\)</span> has baseline <span class="math inline">\(\mathcal{B}\)</span> over both fields, where <span class="math display">\[P_0:=n(m+A)(\log q)W(K_y),\qquad
+    \mathcal{B}:=nN(\log q)\int\Bigl(\sum_h h_{R_h}-F\Bigr)\,d\mu .\]</span></p>
+</div>
+<p>For a context <span class="math inline">\(U\)</span> over <span class="math inline">\(k\)</span>, geometric <span class="math inline">\(p\)</span> over <span class="math inline">\(k\)</span> and signal <span class="math inline">\(x\)</span> held at <span class="math inline">\(O\)</span> with finite nonempty alphabet <span class="math inline">\(B\)</span>, pad to include <span class="math inline">\(D\)</span>. Apply Theorem <a href="20261220T030000--copying-a-common-label__workbook.html#thm:copy" data-reference-type="ref" data-reference="cl-thm:copy">57.4.1</a> <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Lemma 6.1]</span> from <span class="math inline">\(\{O\}\)</span> to <span class="math inline">\(\{O,D\}\)</span> to get <span class="math display">\[0\le p(U[x\mathbin{\text{@}}D])-p(U)\le W(\{O,D\})\log\lvert B\rvert
+  =\log\lvert B\rvert .\]</span> The lower bound follows by forgetting. The copy at <span class="math inline">\(O\)</span> is redundant since <span class="math inline">\(O\)</span> holds <span class="math inline">\(x\)</span>, and <span class="math inline">\(W(\{O,D\})=\lvert D\rvert\)</span> (Problem <a href="20261215T015000--tensors-over-a-set__workbook.html#pr:width-segment" data-reference-type="ref" data-reference="ts-pr:width-segment">2.2.2</a>).</p>
+<div id="pr:upper" class="problem" data-tex-kind="problem" data-tex-number="36.2.2" data-progress-ids="[&quot;E36J&quot;,&quot;20261219T030000--a-digit-read-after-a-carry__workbook.tex#pr:upper&quot;]"><a class="stable-tag" href="tag/E36J.html" title="Stable tag: cite as Tag E36J">Tag E36J</a>
+<p><strong>Problem 36.2.2</strong>. Prove the upper bound <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, (14.7)]</span> <span class="math display">\[H(T)\le\sum_j H(T_j)+P_0+\mathcal{B}
+    +nNI_F\log q+n\log\lvert\mathcal{C}\rvert .\]</span></p>
+</div>
+<div id="pr:forget" class="problem" data-tex-kind="problem" data-tex-number="36.2.3" data-progress-ids="[&quot;E36K&quot;,&quot;20261219T030000--a-digit-read-after-a-carry__workbook.tex#pr:forget&quot;]"><a class="stable-tag" href="tag/E36K.html" title="Stable tag: cite as Tag E36K">Tag E36K</a>
+<p><strong>Problem 36.2.3</strong>. Over <span class="math inline">\(\mathbb{F}_q\)</span> discard the copy of <span class="math inline">\(C_{\mathrm{int}}\)</span> from <span class="math inline">\(T_{v_*}^+\)</span> and replace the final copies of <span class="math inline">\(y\)</span> by copies of <span class="math inline">\(Y_1\)</span> alone. Show that these are local linear maps preserving the injective index at <span class="math inline">\(O\)</span>, even for <span class="math inline">\(v_*=1\)</span> (compare Problem <a href="20261215T030000--the-excess-per-output__workbook.html#pr:label-forget" data-reference-type="ref" data-reference="ex-pr:label-forget">4.2.3</a>).</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:diagonals">Problem 36.2.4</a></div><!-- used-in:end -->
+</div>
+<p>Over <span class="math inline">\(\mathbb{F}_q\)</span> write <span class="math inline">\(S\)</span> for the product of all <span class="math inline">\(T_j^{\mathrm{low}}\)</span> with the two shared labels, including the additional copy of <span class="math inline">\(Y_1\)</span> at <span class="math inline">\(v_*D\)</span>.</p>
+<div id="pr:diagonals" class="problem" data-tex-kind="problem" data-tex-number="36.2.4" data-progress-ids="[&quot;E36L&quot;,&quot;20261219T030000--a-digit-read-after-a-carry__workbook.tex#pr:diagonals&quot;]"><a class="stable-tag" href="tag/E36L.html" title="Stable tag: cite as Tag E36L">Tag E36L</a>
+<p><strong>Problem 36.2.4</strong>. Show that the result of Problem <a href="#pr:forget" data-reference-type="ref" data-reference="pr:forget">36.2.3</a> is isomorphic to <span class="math inline">\(S[\pi_N(w);R]\)</span>. Deduce <span class="math display">\[\begin{aligned}
+      J(T_{v_*}^+)&amp;\ge J(S)+\mathcal{B}+I_J^S(\pi_N(w);F),\\
+      J(S)-P_0-\sum_j J(T_j^{\mathrm{low}})
+                  &amp;=nA(\log q)\int(v_*s-h_{K_y})_+\,d\mu
+                    \ge nAv_*\Delta\log q .
+    \end{aligned}\]</span></p>
+</div>
+<p>We do not assume <span class="math inline">\(\beta_j\mid z_j\)</span>. To isolate the digit in position <span class="math inline">\(j\)</span>, write <span class="math inline">\(w&#39;:=\pi_N(y-\sum_j\beta_j o_j)\)</span>. Here <span class="math inline">\(w&#39;\)</span> denotes the residue of the vector called <span class="math inline">\(w&#39;\)</span> in Chapter <a href="20261219T010000--sharing-a-difference__workbook.html#chap" data-reference-type="ref" data-reference="c1-chap">34</a>.</p>
+<div id="pr:change" class="problem" data-tex-kind="problem" data-tex-number="36.2.5" data-progress-ids="[&quot;E36M&quot;,&quot;20261219T030000--a-digit-read-after-a-carry__workbook.tex#pr:change&quot;]"><a class="stable-tag" href="tag/E36M.html" title="Stable tag: cite as Tag E36M">Tag E36M</a>
+<p><strong>Problem 36.2.5</strong>. Show that <span class="math inline">\(w&#39;-\pi_N(w)\)</span> is known on <span class="math inline">\(F\)</span> in <span class="math inline">\(S\)</span> lane by lane. Deduce <span class="math inline">\(I_J^S(\pi_N(w);F)=I_J^S(w&#39;;F)\)</span>.</p>
+</div>
+<h1 id="sec:shares">§36.3. Successive congruences <a class="stable-tag" href="tag/E36N.html" title="Stable tag: cite as Tag E36N">Tag E36N</a></h1>
+<p>To apply Lemma <a href="#lem:carry" data-reference-type="ref" data-reference="lem:carry">36.1.1</a>, we need to express one read of <span class="math inline">\(w&#39;\)</span> as successive reads. Which signal must the three shares sum to at each position?</p>
+<p>Take any label of <span class="math inline">\(S\)</span> and arbitrary <span class="math inline">\(d_h\in G_N^n\)</span>, <span class="math inline">\(1\le h\le3\)</span>. At <span class="math inline">\(O\)</span> we retain the vertex copies of the shares as well as the tuple. Appending them from the tuple and forgetting them are local maps, so omitting them leaves values unchanged.</p>
+<div id="pr:coordinates" class="problem" data-tex-kind="problem" data-tex-number="36.3.1" data-progress-ids="[&quot;E36P&quot;,&quot;20261219T030000--a-digit-read-after-a-carry__workbook.tex#pr:coordinates&quot;]"><a class="stable-tag" href="tag/E36P.html" title="Stable tag: cite as Tag E36P">Tag E36P</a>
+<p><strong>Problem 36.3.1</strong>. For <span class="math inline">\(m\le j&lt;N\)</span> prove that multiplication by <span class="math inline">\(\beta_j\)</span> induces an additive isomorphism <span class="math inline">\(G_1\longrightarrow(\alpha^j)/(\alpha^{j+1})\)</span>. Deduce the unique expansions <span class="math display">\[d_h=\pi_N\Bigl(U_h^{(0)}+\sum_{j=m}^{N-1}\beta_j u_{h,j}\Bigr),\]</span> with <span class="math inline">\(U_h^{(0)}\in B_m^n\)</span>, <span class="math inline">\(u_{h,j}\in B_1^n\)</span>. Show that this gives a bijection <span class="math inline">\(G_N^n\to G_m^n\times(G_1^n)^{N-m}\)</span> at each endpoint, including unused indices. At the center <span class="math inline">\(O\)</span> give the bijections for the tuple and the separate vertex copies.</p>
+</div>
+<div id="def:carry" class="definition" data-tex-kind="definition" data-tex-number="36.3.1"><a class="stable-tag" href="tag/E36Q.html" title="Stable tag: cite as Tag E36Q">Tag E36Q</a>
+<p><strong>Definition 36.3.1</strong> (Successive carries). For <span class="math inline">\(m\le j\le N\)</span> write <span class="math display">\[U_h^{(&lt;j)}:=U_h^{(0)}+\sum_{m\le i&lt;j}\beta_i u_{h,i},
+    \qquad
+    L_j:=y-\sum_{m\le i&lt;j}\beta_i o_i-\sum_{h=1}^3 U_h^{(&lt;j)} .\]</span> For <span class="math inline">\(j&lt;N\)</span> and <span class="math inline">\(L_j\in\beta_j\mathcal{O}_K^n\)</span>, the <em>carry at position <span class="math inline">\(j\)</span></em> is <span class="math inline">\(C_j:=\pi_1(L_j/\beta_j)\)</span>.</p>
+</div>
+<div id="eg:unit" class="example" data-tex-kind="example" data-tex-number="36.3.1">
+<p><strong>Example 36.3.1</strong>. Take <span class="math inline">\(K=\mathbb{Q}(i)\)</span>, <span class="math inline">\(\alpha=2+i\)</span>, <span class="math inline">\(q=5\)</span>, <span class="math inline">\(m=A=n=1\)</span>, <span class="math inline">\(N=3\)</span>, <span class="math inline">\(\beta_1=\alpha\)</span>, <span class="math inline">\(\beta_2=i\alpha^2\)</span>. Choose zero to represent zero. With <span class="math inline">\(y=0\)</span>, <span class="math inline">\(o_1=\alpha\)</span> and <span class="math inline">\(U_h^{(0)}=u_{h,1}=0\)</span> for all <span class="math inline">\(h\)</span>, <span class="math inline">\(L_2=-\alpha^2\)</span>. Thus <span class="math inline">\(C_2=\pi_1(i)=3\)</span> in <span class="math inline">\(\mathbb{F}_5\)</span>. Replacing <span class="math inline">\(o_1\)</span> by zero leaves its residue unchanged but gives <span class="math inline">\(C_2=0\)</span>.</p>
+</div>
+<div id="pr:chain" class="problem" data-tex-kind="problem" data-tex-number="36.3.2" data-progress-ids="[&quot;E36R&quot;,&quot;20261219T030000--a-digit-read-after-a-carry__workbook.tex#pr:chain&quot;]"><a class="stable-tag" href="tag/E36R.html" title="Stable tag: cite as Tag E36R">Tag E36R</a>
+<p><strong>Problem 36.3.2</strong>. Test the congruence first and then the equations in increasing order of <span class="math inline">\(j\)</span>, evaluating <span class="math inline">\(C_j\)</span> only after all earlier tests pass. <span class="math display">\[\sum_h U_h^{(0)}\equiv Y_0\pmod{\alpha^m},\qquad
+    \sum_h\pi_1(u_{h,j})=C_j-\pi_1(o_j)\quad(m\le j&lt;N).\]</span> Show for <span class="math inline">\(m\le j\le N\)</span> that the initial test and the digit tests before <span class="math inline">\(j\)</span> amount to <span class="math inline">\(L_j\in\beta_j\mathcal{O}_K^n\)</span>. Deduce that all tests pass exactly when <span class="math inline">\(\sum_h d_h=w&#39;\)</span>. Under the initial congruence show <span class="math inline">\(C_m=\pi_1(Y_1+(Y_0-\sum_h U_h^{(0)})/\beta_m)\)</span>.</p>
+</div>
+<div id="pr:successive" class="problem" data-tex-kind="problem" data-tex-number="36.3.3" data-progress-ids="[&quot;E36S&quot;,&quot;20261219T030000--a-digit-read-after-a-carry__workbook.tex#pr:successive&quot;]"><a class="stable-tag" href="tag/E36S.html" title="Stable tag: cite as Tag E36S">Tag E36S</a>
+<p><strong>Problem 36.3.3</strong>. Start in <span class="math inline">\(S\)</span> and read <span class="math inline">\(\pi_m(Y_0)\)</span>, then <span class="math inline">\(C_j-\pi_1(o_j)\)</span> in increasing order of <span class="math inline">\(j\)</span>, always on <span class="math inline">\(R\)</span>. Show that <span class="math inline">\(C_j\)</span> is a signal at the time of its use, and that every choice of shares at each stage extends to a full triple. Prove that the resulting tensor is isomorphic to <span class="math inline">\(S[w&#39;;R]\)</span>, with each triple of sum <span class="math inline">\(w&#39;\)</span> occurring once per original label. Show that the baselines add to <span class="math inline">\(\mathcal{B}\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:separate">Problem 36.4.2</a></div><!-- used-in:end -->
+</div>
+<h1 id="sec:cancel">§36.4. Cancellation <a class="stable-tag" href="tag/E36T.html" title="Stable tag: cite as Tag E36T">Tag E36T</a></h1>
+<p>To compare with the upper allowance <span class="math inline">\(NI_F\log q\)</span> per lane in Problem <a href="#pr:upper" data-reference-type="ref" data-reference="pr:upper">36.2.2</a>, how far can <span class="math inline">\(I_J^S(w&#39;;F)/n\)</span> fall below <span class="math inline">\(N\Delta\log q\)</span>?</p>
+<p>Let <span class="math inline">\(T\)</span> be a context over <span class="math inline">\(k\)</span> and <span class="math inline">\(p\)</span> geometric over <span class="math inline">\(k\)</span>. Take an independent diagonal <span class="math inline">\(X\)</span> with label <span class="math inline">\(x\)</span> ranging over a finite abelian group <span class="math inline">\(M\)</span>, copied precisely at <span class="math inline">\(O\)</span> and the vertices of a polytope <span class="math inline">\(U\ni O\)</span>. For any profile <span class="math inline">\(f\)</span>, Corollary <a href="20261220T060000--reading-a-finite-value__workbook.html#cor:fresh" data-reference-type="ref" data-reference="rv-cor:fresh">60.2.3</a> gives <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Corollary 6.4]</span> <span class="math display">\[I_p^{T\otimes X}(x;f)=(\log\lvert M\rvert)\int(f-h_U)_+\,d\mu .\]</span></p>
+<div id="pr:first" class="problem" data-tex-kind="problem" data-tex-number="36.4.1" data-progress-ids="[&quot;E36U&quot;,&quot;20261219T030000--a-digit-read-after-a-carry__workbook.tex#pr:first&quot;]"><a class="stable-tag" href="tag/E36U.html" title="Stable tag: cite as Tag E36U">Tag E36U</a>
+<p><strong>Problem 36.4.1</strong>. Prove that even with <span class="math inline">\(Y_1\)</span> copied at <span class="math inline">\(v_*D\)</span>, <span class="math display">\[I_J^S(\pi_m(Y_0);F)
+    =nm(\log q)\int(F-h_{K_y})_+\,d\mu
+    \ge nm\Delta\log q .\]</span></p>
+</div>
+<div id="pr:separate" class="problem" data-tex-kind="problem" data-tex-number="36.4.2" data-progress-ids="[&quot;E36V&quot;,&quot;20261219T030000--a-digit-read-after-a-carry__workbook.tex#pr:separate&quot;]"><a class="stable-tag" href="tag/E36V.html" title="Stable tag: cite as Tag E36V">Tag E36V</a>
+<p><strong>Problem 36.4.2</strong>. Just before position <span class="math inline">\(j\)</span> in Problem <a href="#pr:successive" data-reference-type="ref" data-reference="pr:successive">36.3.3</a>, show that <span class="math inline">\(T_j^{\mathrm{low}}\)</span> is still an independent factor and that <span class="math inline">\(C_j\)</span> depends only on the other factor. Account for the full vectors <span class="math inline">\(o_i\)</span> with <span class="math inline">\(i&lt;j\)</span> and the earlier share labels.</p>
+</div>
+<div id="pr:total" class="problem" data-tex-kind="problem" data-tex-number="36.4.3" data-progress-ids="[&quot;E36W&quot;,&quot;20261219T030000--a-digit-read-after-a-carry__workbook.tex#pr:total&quot;]"><a class="stable-tag" href="tag/E36W.html" title="Stable tag: cite as Tag E36W">Tag E36W</a>
+<p><strong>Problem 36.4.3</strong>. Apply Lemma <a href="#lem:carry" data-reference-type="ref" data-reference="lem:carry">36.1.1</a> for <span class="math inline">\(m\le j&lt;N\)</span> to prove <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, (14.8)]</span> <span class="math display">\[I_J^S(w&#39;;F)\ge nN\Delta\log q
+    -n\sum_{j=m}^{N-1}
+    \Bigl(\frac{\varepsilon_j}{t_j}+t_j I_F\log q\Bigr).\]</span></p>
+</div>
+<div id="pr:subtract" class="problem" data-tex-kind="problem" data-tex-number="36.4.4" data-progress-ids="[&quot;E36X&quot;,&quot;20261219T030000--a-digit-read-after-a-carry__workbook.tex#pr:subtract&quot;]"><a class="stable-tag" href="tag/E36X.html" title="Stable tag: cite as Tag E36X">Tag E36X</a>
+<p><strong>Problem 36.4.4</strong>. Subtract the upper bound for <span class="math inline">\(H(T)\)</span> from the lower bound for <span class="math inline">\(J(T_{v_*}^+)\)</span>. Show that <span class="math inline">\(P_0+\mathcal{B}\)</span> cancels and the terms from the <span class="math inline">\(T_j\)</span> contribute at least <span class="math inline">\(-n\sum_j b_j\)</span> after subtracting the residue allowances. Divide by <span class="math inline">\(n\)</span> and collect the losses per lane from the profile outside <span class="math inline">\(\Omega\)</span>, the integer carry and the individual digits.</p>
+</div>
+<p>Problems <a href="#pr:common" data-reference-type="ref" data-reference="pr:common">36.2.1</a>–<a href="#pr:change" data-reference-type="ref" data-reference="pr:change">36.2.5</a>, <a href="#pr:successive" data-reference-type="ref" data-reference="pr:successive">36.3.3</a> and <a href="#pr:first" data-reference-type="ref" data-reference="pr:first">36.4.1</a>–<a href="#pr:subtract" data-reference-type="ref" data-reference="pr:subtract">36.4.4</a> give the following finite form of <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Proposition 14.3, (14.6)]</span>.</p>
+<div id="prop:assembly" class="proposition" data-tex-kind="proposition" data-tex-number="36.4.1"><a class="stable-tag" href="tag/E36Y.html" title="Stable tag: cite as Tag E36Y">Tag E36Y</a>
+<p><strong>Proposition 36.4.1</strong> (Assembly estimate). <em>Under the hypotheses of Section <a href="#sec:cost" data-reference-type="ref" data-reference="sec:cost">36.2</a>, including the free correction and <a href="#eq:data" data-reference-type="eqref" data-reference="eq:data">(36.2.1)</a>, for every <span class="math inline">\(v_*&gt;0\)</span>, <span class="math display">\[\begin{aligned}
+      e_{v_*}(T)\ge{}&amp;v_*A\Delta\log q-N(I_F-\Delta)\log q
+                       -\log\lvert\mathcal{C}\rvert\\
+                     &amp;-\sum_{j=m}^{N-1}
+                       \Bigl(b_j+\frac{\varepsilon_j}{t_j}+t_j I_F\log q\Bigr).
+    \end{aligned}\]</span></em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261219T010000--sharing-a-difference__workbook.html">Chapter 34</a>; Chapter 35: <a href="20261219T020000--three-choices-of-precision__workbook.html#prop:assembly">Proposition 35.2.3</a></div><!-- used-in:end -->
+</div>
+<div class="leanremark">
+<p><em>In the Lean formalization 1</em>. In <span class="citation" data-cites="OL">[<a href="#ref-OL">OL</a>]</span> take independent centered label tensors <span class="math inline">\(U,V\)</span> on finite nonempty sets <span class="math inline">\(E,E&#39;\)</span> and <span class="math inline">\(p\)</span> of type <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Price/Defs.lean#L74"><code>ColdPrice</code></a> over a field. Assume <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Read/FiniteRead.lean#L122"><code>ReadKnowledge</code></a>. Beyond the finite read rules we need only that after reading two signals in a finite abelian group <span class="math inline">\(G\)</span> on the same list, reading their sum or difference on that list is free (Problem <a href="20261220T060000--reading-a-finite-value__workbook.html#pr:subtract" data-reference-type="ref" data-reference="rv-pr:subtract">60.1.5</a>). For <span class="math inline">\(x\colon E\to G\)</span>, <span class="math inline">\(y\colon E&#39;\to G\)</span>, a profile <span class="math inline">\(F\)</span> and <span class="math inline">\(0\le t\le1\)</span>, <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/DigitSum/Triangular.lean#L67"><code>DigitSum.readCost_add_lower_bound</code></a> gives <span class="math display">\[I_p^V(y;tF)\le t\bigl(I_p^{U\otimes V}(x+y;F)+tI_F\log\lvert G\rvert\bigr).\]</span> Take <span class="math inline">\(p=J\)</span>, <span class="math inline">\(G=\mathbb{F}_q^n\)</span>, <span class="math inline">\(x=u&#39;\)</span>, <span class="math inline">\(y=-o\)</span>. Negating the central tuple and every share copy is a local basis permutation. To obtain Lemma <a href="#lem:carry" data-reference-type="ref" data-reference="lem:carry">36.1.1</a> for these tensors, insert its hypothesis on <span class="math inline">\(I_J^V(o;tF)\)</span> and divide by <span class="math inline">\(t&gt;0\)</span>.</p>
+<p>Under the finite read rules take a short exact sequence <span class="math inline">\(0\to A\xrightarrow{i}B\xrightarrow{g}C\to0\)</span> of finite abelian groups and signals <span class="math inline">\(x\colon E\to B\)</span>, <span class="math inline">\(y\colon E&#39;\to A\)</span>. For a common list <span class="math inline">\(R\)</span> of profile <span class="math inline">\(f\)</span>, <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/DigitSum/ExactSequence.lean#L85"><code>DigitSum.exists_carry_readCost_le</code></a> gives, for some <span class="math inline">\(A\)</span>-valued signal <span class="math inline">\(u\)</span> on the labels of <span class="math inline">\(U[gx;R]\)</span> alone, <span class="math display">\[I_p^{U\otimes V}(x+i(y);f)
+    \ge I_p^U(gx;f)+I_p^{U[gx;R]\otimes V}(u+y;f).\]</span> Problem <a href="#pr:successive" data-reference-type="ref" data-reference="pr:successive">36.3.3</a> gives an isomorphism for our expansions.</p>
+</div>
+<h1 id="sec:back">§36.5. Looking back <a class="stable-tag" href="tag/E36Z.html" title="Stable tag: cite as Tag E36Z">Tag E36Z</a></h1>
+<p>The main results are Lemma <a href="#lem:carry" data-reference-type="ref" data-reference="lem:carry">36.1.1</a> and Proposition <a href="#prop:assembly" data-reference-type="ref" data-reference="prop:assembly">36.4.1</a>. Attempt these problems without consulting the chapter.</p>
+<div id="pr:back-assembly" class="problem" data-tex-kind="problem" data-tex-number="36.5.1" data-progress-ids="[&quot;E372&quot;,&quot;20261219T030000--a-digit-read-after-a-carry__workbook.tex#pr:back-assembly&quot;]" data-progress-review=""><a class="stable-tag" href="tag/E372.html" title="Stable tag: cite as Tag E372">Tag E372</a>
+<p><strong>Problem 36.5.1</strong>. <em>Reconstruct.</em> Outline the upper and lower bounds giving the assembly estimate. Use the one-digit bound (Lemma <a href="#lem:carry" data-reference-type="ref" data-reference="lem:carry">36.1.1</a>), the increment for an independent diagonal (Corollary <a href="20261220T060000--reading-a-finite-value__workbook.html#cor:fresh" data-reference-type="ref" data-reference="rv-cor:fresh">60.2.3</a>) and the rules certifying zero joint increment (Definition <a href="20261220T080000--combining-reads-of-zero-increment__workbook.html#def:known" data-reference-type="ref" data-reference="cr-def:known">62.1.3</a> and Theorem <a href="20261220T080000--combining-reads-of-zero-increment__workbook.html#thm:knowledge" data-reference-type="ref" data-reference="cr-thm:knowledge">62.4.2</a>). You may look up the construction in Section <a href="#sec:cost" data-reference-type="ref" data-reference="sec:cost">36.2</a>.</p>
+</div>
+<div id="pr:back-keep-carry" class="problem" data-tex-kind="problem" data-tex-number="36.5.2" data-progress-ids="[&quot;E373&quot;,&quot;20261219T030000--a-digit-read-after-a-carry__workbook.tex#pr:back-keep-carry&quot;]" data-progress-review=""><a class="stable-tag" href="tag/E373.html" title="Stable tag: cite as Tag E373">Tag E373</a>
+<p><strong>Problem 36.5.2</strong>. <em>Vary it.</em> Suppose we keep the copy of the integer carry at <span class="math inline">\(D\)</span> when estimating <span class="math inline">\(J\)</span>. Which assertion of independence would then lack justification? Why do the successive carries pose no such difficulty?</p>
+</div>
+<h1 class="unnumbered" id="hints" data-workbook-navigation>Hints</h1>
+<h2 class="unnumbered" id="secscale">§<a href="#sec:scale" data-reference-type="ref" data-reference="sec:scale">36.1</a></h2>
+<dl>
+<dt><a href="#pr:chord" data-reference-type="ref" data-reference="pr:chord">36.1.3</a></dt>
+<dd>
+<p>Additivity and the chord from zero.</p>
+</dd>
+<dt><a href="#pr:remove" data-reference-type="ref" data-reference="pr:remove">36.1.4</a></dt>
+<dd>
+<p>Order invariance for the lists <span class="math inline">\(tR\)</span> and <span class="math inline">\(R\)</span>.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="seccost">§<a href="#sec:cost" data-reference-type="ref" data-reference="sec:cost">36.2</a></h2>
+<dl>
+<dt><a href="#pr:forget" data-reference-type="ref" data-reference="pr:forget">36.2.3</a></dt>
+<dd>
+<p>Reduction modulo <span class="math inline">\(\alpha^m\)</span> and exact division.</p>
+</dd>
+<dt><a href="#pr:change" data-reference-type="ref" data-reference="pr:change">36.2.5</a></dt>
+<dd>
+<p>Compare the two orders after summing the corrections.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secshares">§<a href="#sec:shares" data-reference-type="ref" data-reference="sec:shares">36.3</a></h2>
+<dl>
+<dt><a href="#pr:chain" data-reference-type="ref" data-reference="pr:chain">36.3.2</a></dt>
+<dd>
+<p>Compare <span class="math inline">\(L_{j+1}\)</span> and <span class="math inline">\(L_j\)</span> modulo <span class="math inline">\(\alpha^{j+1}\)</span>.</p>
+</dd>
+<dt><a href="#pr:successive" data-reference-type="ref" data-reference="pr:successive">36.3.3</a></dt>
+<dd>
+<p>The tuple at the center and the logarithm of the group order.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secback">§<a href="#sec:back" data-reference-type="ref" data-reference="sec:back">36.5</a></h2>
+<dl>
+<dt><a href="#pr:back-assembly" data-reference-type="ref" data-reference="pr:back-assembly">36.5.1</a></dt>
+<dd>
+<p>Discard the carry copy. Move the residue and <span class="math inline">\(Y_1\)</span> copies ahead of the read. Compare the sums, then expand the shares.</p>
+</dd>
+<dt><a href="#pr:back-keep-carry" data-reference-type="ref" data-reference="pr:back-keep-carry">36.5.2</a></dt>
+<dd>
+<p>Compare the two numerators. Trace the current digit label.</p>
+</dd>
+</dl>
+<h1 class="unnumbered" id="references" data-workbook-navigation>References</h1>
+<div class="thebibliography">
+<div class="bib-entry" id="ref-ERH">
+<p><span class="bib-label">[ERH]</span> OpenAI, <em>The extended Riemann hypothesis for Dedekind zeta functions</em>, preprint, 11 December 2026, <a href="https://github.com/openai/math" class="uri">https://github.com/openai/math</a>, commit <code>0a7d702</code>.</p>
+</div>
+<div class="bib-entry" id="ref-OL">
+<p><span class="bib-label">[OL]</span> OpenAI, Lean formalization accompanying [ERH], <a href="https://github.com/openai/math/tree/0a7d702/lean" class="uri">https://github.com/openai/math/tree/0a7d702/lean</a>.</p>
+</div>
+</div>
+<script>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+document.querySelectorAll(".proof > p:first-child > .toggle-proof").forEach(function(caption) {
+  function flip(e) {
+    if (e.target.closest("a")) return;  // a link in the caption is only a link
+    if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault();
+    const folded = caption.closest(".proof").classList.toggle("folded");
+    caption.setAttribute("aria-expanded", String(!folded));
+  }
+  caption.addEventListener("click", flip);
+  caption.addEventListener("keydown", flip);
+});
+</script>
+<script>
+const toggleAll = document.querySelector("#toggle-all-proofs");
+if (toggleAll) toggleAll.addEventListener("click", function(e) {
+  e.preventDefault();
+  const captions = document.querySelectorAll(".proof > p:first-child > .toggle-proof");
+  const fold = [...captions].some(function(c) { return !c.closest(".proof").classList.contains("folded"); });
+  captions.forEach(function(c) {
+    c.closest(".proof").classList.toggle("folded", fold);
+    c.setAttribute("aria-expanded", String(!fold));
+  });
+});
+</script>
+
+</body>
+</html>

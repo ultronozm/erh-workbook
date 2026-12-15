@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net 'sha256-3skhaJz2nqgbShWRwsWS+ltl9pDpI350gpNfjknxuuI=' 'sha256-FwkcmaAh/Qsby783y32OCVxCx1RGXORBibx+LndGb7g=' 'sha256-gQ3dwY3Sva6mUAsb8wGs8YnWmjfZRFnhJGWbdB3dg+M=' 'sha256-kP9DDJY0YzN2VDZMxY/2eXFMzPAiy/STzAKQZ7MwIgI='; connect-src 'self' https://api.anthropic.com https://api.openai.com; style-src 'self' 'unsafe-inline'; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src https://giscus.app">
+<meta name="color-scheme" content="light dark">
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Two errors through one descent</title>
+  <link rel="stylesheet" href="tex.css">
+<style>
+      .my-links-container {
+        position: absolute;
+        top: 0;
+        right: 0;
+        padding-right: 20px;
+        padding-top: 10px;
+      }
+      .my-link {
+        margin-left: 10px;
+      }
+      .my-links-container-2 { /* new CSS class for the second row */
+        position: absolute;
+        top: 40px; /* adjust this value based on the height of your links */
+        right: 0;
+        padding-right: 20px;
+      }
+      .my-link-2 {
+        margin-left: 10px;
+      }
+
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <script>window.MathJax = {tex: {macros: {"leansrc":["\\href{https://github.com/openai/math/blob/0a7d702/lean/#1\\#L#2}{#3}",3],"leanfile":["\\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}",2],"Z":"\\mathbb{Z}"}}};</script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml-full.js" integrity="sha384-NR8saakDju74wZ6sprPPhEoWbaP3iVtXVJH12mRSiaIgxMdi33mOQj8bnF2WxzY3" crossorigin="anonymous"></script>
+<meta name="tex-site:source" content="20261227T040000--two-errors-through-one-descent__workbook.tex">
+<style>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+.proof .toggle-proof { cursor: pointer; }
+.proof.folded > :not(:first-child),
+.proof.folded > p:first-child > .proof-rest { display: none; }
+.proof.folded .toggle-proof::after { content: " (...)"; }
+</style>
+<script src="leanremark.js" defer></script>
+<meta name="workbook-chapter" content="104">
+<meta name="tex-site:chapter" content="104">
+<script type="application/json" id="tex-site-config">{"site":{"id":"erh-workbook","title":"ERH via exercises"},"modules":{"chapters":{"book":{"output":"erh-via-exercises.pdf","frontLinks":[],"siteUrl":"https://ultronozm.github.io/erh-workbook/","linkPrefix":" · "}},"comments":{"transport":"iframe","repo":"ultronozm/erh-workbook","repoId":"R_kgDOWSNxAA","category":"Announcements","categoryId":"DIC_kwDOWSNxAM4DNeLF","mapping":"pathname","strict":"0","reactionsEnabled":"1","emitMetadata":"0","inputPosition":"bottom","theme":"preferred_color_scheme","lang":"en"},"exercises":{"documents":["*__workbook.tex"],"environments":["problem"],"readingCards":{"exclude":["*--overview__workbook.tex"]},"hints":{"exclude":["*--overview__workbook.tex"]},"feedback":{"providers":["anthropic","openai"],"preamble":"ERH via exercises teaches OpenAI's proof of the extended Riemann hypothesis for Dedekind zeta functions. The reader is working through the exercises.","instruction":"Act as a referee for this solution, reading as a research mathematician reads a colleague's proof. Standard facts, and results that the reader cites by name or by formula, may be used without proof; do not ask for routine details that a competent reader supplies at once. First say in one line whether the argument is correct, correct with a gap, or wrong. If there is a genuine error, or a gap that is not routine to fill, identify the first one: quote the step, say what is missing, and, if it helps, give a one-line hint. Do not write out the proof or the computation. Mention minor points only if they are actual mistakes, at most two, one line each. Do not restate the solution, do not praise, do not pad; the review is at most about 120 words. If the solution is correct, say so in one line and stop. Write mathematics in standard LaTeX, expanding the sheet's own macros (for example \\mathbb{Q} for \\Q)."},"indexLinks":"chapters","reviewLabels":["pr:back-*"],"reviewName":"Looking back","shared":{"repo":"ultronozm/erh-workbook","repoId":"R_kgDOWSNxAA","category":"Solutions","categoryId":"DIC_kwDOWSNxAM4DNeca"}},"reference-previews":{"documents":["*__workbook.tex"]},"stable-tags":{"registry":"tags.tsv","firstTag":"E222","environments":["problem","theorem","proposition","lemma","definition"],"introductionFile":"tags-introduction.html.inc","listModules":["reference-previews"],"stylesheet":"site-theme.css"}}}</script>
+<link rel="stylesheet" href="tex-site/comments/comments.css">
+<script src="tex-site/comments/comments.js" defer></script>
+<link rel="stylesheet" href="tex-site/exercises/exercises.css">
+<script src="tex-site/exercises/exercises.js" defer></script>
+<link rel="stylesheet" href="tex-site/reference-previews/reference-preview.css">
+<script src="tex-site/reference-previews/reference-preview.js" defer></script>
+<link rel="stylesheet" href="tex-site/stable-tags/stable-tags.css">
+<link rel="alternate" type="text/plain" href="20261227T040000--two-errors-through-one-descent__workbook.txt">
+<link rel="stylesheet" href="site-theme.css">
+<link rel="stylesheet" href="tex-site/search/backlinks.css" data-tex-site-backlinks>
+</head>
+<body>
+    <div class="my-links-container">
+2026-12-15 10:29:06
+      <a href="20261227T040000--two-errors-through-one-descent__workbook.tex" class="my-link">tex</a>
+      <a href="20261227T040000--two-errors-through-one-descent__workbook.pdf" class="my-link">pdf</a>
+      <a href="https://github.com/ultronozm/erh-workbook/commits/main/20261227T040000--two-errors-through-one-descent__workbook.tex" class="my-link">history</a>
+
+      <a href="." class="my-link">home</a>
+    </div>
+<header id="title-block-header">
+<h1 class="title" data-workbook-navigation>Two errors through one descent <a class="stable-tag" href="tag/E52B.html" title="Stable tag: cite as Tag E52B">Tag E52B</a></h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#sec:target" id="toc-sec:target">§104.1. The numerical part of the descent</a></li>
+<li><a href="#sec:paths" id="toc-sec:paths">§104.2. Counting before the replacement</a></li>
+<li><a href="#sec:window" id="toc-sec:window">§104.3. The two ends of the interval</a></li>
+<li><a href="#sec:sum" id="toc-sec:sum">§104.4. Adding the differences</a></li>
+<li><a href="#sec:back" id="toc-sec:back">§104.5. Looking back</a></li>
+<li><a href="#hints" id="toc-hints">Hints</a>
+<ul>
+<li><a href="#secpaths" id="toc-secpaths">§104.2</a></li>
+<li><a href="#secwindow" id="toc-secwindow">§104.3</a></li>
+<li><a href="#secsum" id="toc-secsum">§104.4</a></li>
+<li><a href="#secback" id="toc-secback">§104.5</a></li>
+</ul></li>
+</ul>
+</nav>
+<p><span id="chap" data-label="chap"></span></p>
+<h4 id="prerequisites." data-workbook-navigation>Prerequisites.</h4>
+<p>Signed sums (Chapter <a href="20261225T010000--signed-sums-over-internal-bits__workbook.html#chap" data-reference-type="ref" data-reference="b01-chap">91</a>) and the counts of Chapter <a href="20261225T030000--lanes-bundles-and-elementary-factors__workbook.html#chap" data-reference-type="ref" data-reference="b03-chap">93</a>. Let <span class="math inline">\(h\)</span> grow through powers of two with <span class="math inline">\(\gamma_P\)</span> fixed.</p>
+<h1 id="sec:target">§104.1. The numerical part of the descent <a class="stable-tag" href="tag/E52C.html" title="Stable tag: cite as Tag E52C">Tag E52C</a></h1>
+<p>To shorten a program, Chapter <a href="20261227T020000--returning-the-saving-to-the-original-rails__workbook.html#chap" data-reference-type="ref" data-reference="b12-chap">102</a> replaces tables in successive steps. We need to control two errors through all these steps.</p>
+<p>Recall from <a href="20261225T030000--lanes-bundles-and-elementary-factors__workbook.html#eq:counts" data-reference-type="eqref" data-reference="b03-eq:counts">(93.1.1)</a> that <span class="math inline">\(V=2^h\)</span>, <span class="math inline">\(R_T=2^{(\lg h)^4}\)</span>, <span class="math inline">\(N_0=R_TV/h^{\gamma_P}\)</span> and <span class="math inline">\(N_1=N_0/128\)</span>. Take <span class="math inline">\(h\)</span> large enough for these counts to be integers. Fix <span class="math inline">\(N_0\)</span> ordered external positions and an ordered list of <span class="math inline">\(N_1\)</span> disjoint ordered pairs of them, the rails. Write <span class="math inline">\(\xi=(x,y,s)\)</span> for an assignment on the original positions, with row and column bits <span class="math inline">\(x,y\)</span> at <span class="math inline">\(-1,1\)</span> in rail order and setting <span class="math inline">\(s\)</span> off the rails. For an array <span class="math inline">\(B\)</span> write <span class="math inline">\(B(s)_{x,y}:=B(\xi)\)</span> and <span class="math inline">\(\nu(B(s)):=2\lg\operatorname{rank}_{\mathbb{Q}}B(s)\)</span> for rational entries (Definition <a href="20261225T010000--signed-sums-over-internal-bits__workbook.html#def:rail" data-reference-type="ref" data-reference="b01-def:rail">91.4.1</a>). For a positive integer <span class="math inline">\(z\)</span>, agreement of two real arrays of the same shape to precision <span class="math inline">\(z\)</span> means that their difference has the form <span class="math display">\[G+L,\qquad G\in2^z\mathbb{Z},\qquad \lvert L\rvert\le2^{-z}
+  \quad\text{entrywise}\]</span> with divisible error <span class="math inline">\(G\)</span> and small error <span class="math inline">\(L\)</span> (Definition <a href="20261225T010000--signed-sums-over-internal-bits__workbook.html#def:precision" data-reference-type="ref" data-reference="b01-def:precision">91.3.2</a>).</p>
+<p>Recall from Definition <a href="20261225T010000--signed-sums-over-internal-bits__workbook.html#def:dyadic" data-reference-type="ref" data-reference="b01-def:dyadic">91.3.1</a> that a dyadic sum has one term <span class="math inline">\(2^{j(\theta)}A_{\theta}\)</span> per valid bit string <span class="math inline">\(\theta\)</span>, its descriptor. The exponent <span class="math inline">\(j(\theta)\)</span> is integral. The contraction <span class="math inline">\(A_{\theta}\)</span> sums products of table entries over internal bits, one bit per pair of joined arguments. The unpaired arguments are pins. Each term identifies its unprescribed pins bijectively with the original positions. Extra pins keep the values prescribed by the descriptor.</p>
+<p>We start with a dyadic sum approximating a real array <span class="math inline">\(A\)</span> on the original positions. In one descent we replace tables in the sum successively, setting aside some new weighted terms at each step and retaining the rest. What local precision suffices for the final sum plus all terms set aside to agree with <span class="math inline">\(A\)</span> to precision <span class="math inline">\(1800N_1\)</span>?</p>
+<p>The networks use trivalent tables and tagged calls (Definition <a href="20261227T010000--one-accelerated-network-for-all-settings__workbook.html#def:tag" data-reference-type="ref" data-reference="b11-def:tag">101.2.2</a>). The argument applies to any <span class="math inline">\(0,1\)</span>-valued table designated for cutting. Cutting removes the table but keeps every bit, even between two removed tables (Definition <a href="20261227T020000--returning-the-saving-to-the-original-rails__workbook.html#def:volumes" data-reference-type="ref" data-reference="b12-def:volumes">102.2.1</a>).</p>
+<div id="eg:call" class="example" data-tex-kind="example" data-tex-number="104.1.1">
+<p><strong>Example 104.1.1</strong>. Join each argument of the table <span class="math inline">\(I_2(u_1,u_2):=\mathbf{1}_{u_1=u_2}\)</span> to a separate one-bit table constant one. The contraction counts <span class="math inline">\(00,11\)</span> and equals two. Cutting this table allows <span class="math inline">\(01,10\)</span> as well. An error in the replacement can contribute at all four assignments.</p>
+</div>
+<p>To control the number of terms and the amplification of errors we use the following conditions from <span class="citation" data-cites="Tensor">[<a href="#ref-Tensor">Tensor</a>, proof of Lemma 14.1]</span>.</p>
+<div id="def:descent" class="definition" data-tex-kind="definition" data-tex-number="104.1.1"><a class="stable-tag" href="tag/E52D.html" title="Stable tag: cite as Tag E52D">Tag E52D</a>
+<p><strong>Definition 104.1.1</strong>. Fix positive constants <span class="math inline">\(C_{\mathrm{add}},C\)</span>. For each fixed positive integer <span class="math inline">\(c\)</span> and all sufficiently large <span class="math inline">\(h\)</span>, a <em>descent</em> consists of an initial dyadic sum <span class="math inline">\(A^{(0)}\)</span>, a sequence of <span class="math inline">\(\ell_{\mathrm{end}}\)</span> replacements with retained sums <span class="math inline">\(A^{(\ell+1)}\)</span> and positive integer scales <span class="math inline">\(\mathcal{W}_{\ell},U_{\ell}^{\mathrm{par}}\)</span> such that the following conditions hold.</p>
+<ol>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(D1)</span> The scales satisfy <span id="eq:scale" class="math display">\[\begin{equation}
+\label{eq:scale}\tag{104.1.1}
+      \begin{gathered}
+        0\le\ell&lt;\ell_{\mathrm{end}},\qquad
+        1\le\ell_{\mathrm{end}}=O(\lg h),\qquad
+        \mathcal{W}_{\ell}=2^{13\ell}\mathcal{W}_0,\\
+        N_0\le\mathcal{W}_{\ell}\le U_{\ell}^{\mathrm{par}}\le2\mathcal{W}_{\ell}
+        \le N_0h^{O(1)} .
+      \end{gathered}
+\end{equation}\]</span></p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(D2)</span> The sum <span class="math inline">\(A^{(0)}\)</span> agrees with <span class="math inline">\(A\)</span> to precision <span class="math inline">\(z:=2048N_1\)</span>. Each network of <span class="math inline">\(A^{(0)}\)</span> has <span class="math inline">\(o(\mathcal{W}_0)\)</span> incidences (argument places), including the calls, and its exponent satisfies <span class="math inline">\(\lvert j(\theta)\rvert\le V^3\)</span> <span class="citation" data-cites="Tensor">[<a href="#ref-Tensor">Tensor</a>, §11, Stages and their descriptors, and Lemma 11.1]</span>.</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(D3)</span> At step <span class="math inline">\(\ell\)</span> the preparation of each term of <span class="math inline">\(A^{(\ell)}\)</span> preserves its contraction at every <span class="math inline">\(\xi\)</span>. Cut all calls in both networks and all inserted binary identities <span class="math inline">\(I_2\)</span> in the prepared network. The old trivalent tables left after cutting, their internal joins and the prescribed settings must remain intact. Preparation may only join free ends, forget unused bits and add tables with at most <span class="math inline">\(C_{\mathrm{add}}\mathcal{W}_{\ell}\)</span> incidences in all, including the new cut arguments.</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(D4)</span> The calls selected for replacement and the inserted identities form <span class="math inline">\(r_c\ge1\)</span> groups. Write <span class="math inline">\(\Phi_{\mathrm{sel}}\)</span> for their product on disjoint argument lists before imposing the joins. For each step and old descriptor <span class="math inline">\(\theta\)</span> the following holds entrywise, summing over valid new strings <span class="math inline">\(\theta&#39;\)</span> for this pair <span class="citation" data-cites="Tensor">[<a href="#ref-Tensor">Tensor</a>, Lemma 13.1]</span>. <span id="eq:replace" class="math display">\[\begin{equation}
+\label{eq:replace}\tag{104.1.2}
+      \begin{gathered}
+        \Phi_{\mathrm{sel}}-\sum_{\theta&#39;}2^{\Delta j(\theta&#39;)}\Phi_{\theta&#39;}
+        =G_{\Phi}+L_{\Phi},\\
+        G_{\Phi}\in2^{cU_{\ell}^{\mathrm{par}}}\mathbb{Z},\qquad
+        \lvert L_{\Phi}\rvert\le2^{-cU_{\ell}^{\mathrm{par}}}.
+      \end{gathered}
+\end{equation}\]</span> We suppress the step and the old descriptor. Each <span class="math inline">\(\Phi_{\theta&#39;}\)</span> is a product of integral arrays, one per group of calls with its identities. The integer exponent increment satisfies <span class="math inline">\(\lvert\Delta j(\theta&#39;)\rvert=O_c(U_{\ell}^{\mathrm{par}})\)</span>. The initial descriptors, new strings and encodings of <span class="math inline">\((\theta,\theta&#39;)\)</span> with both lengths recorded have <span class="math inline">\(V^{o(1)}\)</span> bits uniformly over steps and descriptors for fixed <span class="math inline">\(c\)</span>. After omitting old terms according to their exponents, reconnect each new product as before with weight <span class="math inline">\(2^{j(\theta)+\Delta j(\theta&#39;)}\)</span>. Each weighted term is either set aside as <span class="math inline">\(B_{\zeta}\)</span>, <span class="math inline">\(\zeta:=(\ell,\theta,\theta&#39;)\)</span>, or retained in <span class="math inline">\(A^{(\ell+1)}\)</span> with the encoded pair as descriptor.</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(D5)</span> In each retained product the array for each group is given by trivalent tables and new calls. Cut all calls in the group as above and leave the arguments of its array free. At most <span class="math inline">\(2^{CU_{\ell}^{\mathrm{par}}/r_c}\)</span> assignments, counting the free bits, give nonzero product of the trivalent entries <span class="citation" data-cites="Tensor">[<a href="#ref-Tensor">Tensor</a>, Lemma 13.1]</span>.</p></li>
+</ol>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#lem:errors">Lemma 104.1.1</a>; Chapter 102: <a href="20261227T020000--returning-the-saving-to-the-original-rails__workbook.html#lem:errors">Lemma 102.5.1</a></div><!-- used-in:end -->
+</div>
+<div id="eg:descent" class="example" data-tex-kind="example" data-tex-number="104.1.2">
+<p><strong>Example 104.1.2</strong>. For (D4) and (D5) alone take one group, <span class="math inline">\(U_{\ell}^{\mathrm{par}}=2\)</span> and <span class="math inline">\(C=1\)</span>. Retain the identity in Example <a href="#eg:call" data-reference-type="ref" data-reference="eg:call">104.1.1</a> unchanged with one empty new string and exponent increment zero. Both errors vanish. Cutting leaves four assignments of its arguments, exactly <span class="math inline">\(2^{2C}\)</span>.</p>
+</div>
+<p>In Chapter <a href="20261227T020000--returning-the-saving-to-the-original-rails__workbook.html#chap" data-reference-type="ref" data-reference="b12-chap">102</a>, Problems <a href="20261227T020000--returning-the-saving-to-the-original-rails__workbook.html#pr:height" data-reference-type="ref" data-reference="b12-pr:height">102.2.1</a> and <a href="20261227T020000--returning-the-saving-to-the-original-rails__workbook.html#pr:round" data-reference-type="ref" data-reference="b12-pr:round">102.3.3</a> give (D1), Lemma <a href="20261227T020000--returning-the-saving-to-the-original-rails__workbook.html#lem:start" data-reference-type="ref" data-reference="b12-lem:start">102.2.1</a> gives (D2), and Problem <a href="20261227T020000--returning-the-saving-to-the-original-rails__workbook.html#pr:prepare" data-reference-type="ref" data-reference="b12-pr:prepare">102.5.1</a> checks (D3). The groups are the cells of Definition <a href="20261227T020000--returning-the-saving-to-the-original-rails__workbook.html#def:cell" data-reference-type="ref" data-reference="b12-def:cell">102.3.2</a>. For (D4) and (D5) Lemma <a href="20261227T080000--one-layer-of-routing__workbook.html#lem:layer" data-reference-type="ref" data-reference="b18-lem:layer">108.1.1</a> uses <span class="math inline">\(U=U_{\ell}^{\mathrm{par}}=r_cm_cR_{\ell}\)</span>, the total volume of the parents.</p>
+<p>To repeat the descent we need the same bound on the new exponents. Problems <a href="20261227T020000--returning-the-saving-to-the-original-rails__workbook.html#pr:settings" data-reference-type="ref" data-reference="b12-pr:settings">102.4.5</a> and <a href="20261227T020000--returning-the-saving-to-the-original-rails__workbook.html#pr:update" data-reference-type="ref" data-reference="b12-pr:update">102.4.6</a> also bound the total length of extra pin settings and the circuit size for checking descriptors and supplying exponents and settings by <span class="math inline">\(V^{o(1)}\)</span>. Here we need only the length bound on descriptors to count the terms set aside.</p>
+<p>We prove the numerical part of <span class="citation" data-cites="Tensor">[<a href="#ref-Tensor">Tensor</a>, proof of Lemma 14.1, Propagation of numerical errors]</span>.</p>
+<div id="lem:errors" class="lemma" data-tex-kind="lemma" data-tex-number="104.1.1"><a class="stable-tag" href="tag/E52E.html" title="Stable tag: cite as Tag E52E">Tag E52E</a>
+<p><strong>Lemma 104.1.1</strong>. <em>For a descent satisfying <span class="upright">(D1)–(D5)</span> of Definition <a href="#def:descent" data-reference-type="ref" data-reference="def:descent">104.1.1</a> there is a fixed integer <span class="math inline">\(C_1\ge1\)</span> such that for any fixed integer <span class="math inline">\(c&gt;C_1+5000\)</span> and all large <span class="math inline">\(h\)</span> the following rule suffices. Keep for replacement precisely the terms with old exponent <span class="math inline">\(j:=j(\theta)\)</span> satisfying <span id="eq:window" class="math display">\[\begin{equation}
+\label{eq:window}\tag{104.1.3}
+    -z-(C_1+2)\mathcal{W}_{\ell}\le j&lt;z .
+\end{equation}\]</span> Write <span class="math inline">\(A&#39;:=A^{(\ell_{\mathrm{end}})}\)</span>. Then <span class="math display">\[A-A&#39;=\sum_{\zeta}B_{\zeta}+G+L,\qquad
+    G\in2^{1800N_1}\mathbb{Z},\qquad \lvert L\rvert\le2^{-1800N_1}\]</span> entrywise, summing over the triples with old exponent in <a href="#eq:window" data-reference-type="eqref" data-reference="eq:window">(104.1.3)</a> and new product set aside. There are at most <span class="math inline">\(2^{V^{o(1)}}\)</span> terms <span class="math inline">\(B_{\zeta}\)</span>, all with entries in <span class="math inline">\(2^{-b}\mathbb{Z}\)</span> for a common integer <span class="math inline">\(0\le b\le N_0h^{O(1)}\)</span>. The final exponents satisfy <span class="math inline">\(\lvert j\rvert\le V^3\)</span>.</em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:denominator">Problem 104.4.1</a>, <a href="#pr:sum">Problem 104.4.3</a>, <a href="#pr:back-window">Problem 104.5.1</a>; <a href="20261227T020000--returning-the-saving-to-the-original-rails__workbook.html">Chapter 102</a></div><!-- used-in:end -->
+</div>
+<p>In the application, Problem <a href="20261227T030000--identities-in-series-on-a-rail__workbook.html#pr:gap" data-reference-type="ref" data-reference="b13-pr:gap">103.4.5</a> gives <span class="math inline">\(\nu(B_{\zeta}(s))\le(2-\delta_0)N_1\)</span> with a common <span class="math inline">\(\delta_0&gt;0\)</span>. To see why the count matters, take <span class="math inline">\(n_{\mathrm{sum}}\ge1\)</span> rational matrices <span class="math inline">\(B_i(s)\)</span> on the rails at a common setting <span class="math inline">\(s\)</span>, each satisfying the bound just given. By subadditivity of rank (Problem <a href="20261225T010000--signed-sums-over-internal-bits__workbook.html#pr:rank" data-reference-type="ref" data-reference="b01-pr:rank">91.4.1</a>), <span class="math display">\[\nu\Bigl(\sum_{i=1}^{n_{\mathrm{sum}}}B_i(s)\Bigr)
+  \le (2-\delta_0)N_1+2\lg n_{\mathrm{sum}}.\]</span> The empty sum has value <span class="math inline">\(-\infty\)</span>. Thus <span class="math inline">\(\lg n_{\mathrm{sum}}=o(N_1)\)</span> suffices to keep the value at most <span class="math inline">\((2-\delta_0/2)N_1\)</span> for large <span class="math inline">\(h\)</span>.</p>
+<h1 id="sec:paths">§104.2. Counting before the replacement <a class="stable-tag" href="tag/E52F.html" title="Stable tag: cite as Tag E52F">Tag E52F</a></h1>
+<p>To choose <span class="math inline">\(c\)</span> we must bound the amplification of the small error in <a href="#eq:replace" data-reference-type="eqref" data-reference="eq:replace">(104.1.2)</a> after reconnection. With the calls and inserted identities cut, are there at most <span class="math inline">\(2^{C_1\mathcal{W}_{\ell}}\)</span> contributing assignments over all old descriptors and original pin assignments at step <span class="math inline">\(\ell\)</span>, with <span class="math inline">\(C_1\)</span> independent of <span class="math inline">\(c\)</span>?</p>
+<div id="def:outside" class="definition" data-tex-kind="definition" data-tex-number="104.2.1"><a class="stable-tag" href="tag/E52G.html" title="Stable tag: cite as Tag E52G">Tag E52G</a>
+<p><strong>Definition 104.2.1</strong>. For an old descriptor <span class="math inline">\(\theta\)</span> at step <span class="math inline">\(\ell\)</span>, an <em>exterior path</em> is an assignment of all bits in the prepared network after cutting every factor of <span class="math inline">\(\Phi_{\mathrm{sel}}\)</span> and every other call, with nonzero product of the remaining trivalent entries. Include the original pins and keep the extra settings prescribed by <span class="math inline">\(\theta\)</span>.</p>
+</div>
+<div id="eg:outside" class="example" data-tex-kind="example" data-tex-number="104.2.1">
+<p><strong>Example 104.2.1</strong>. On one rail with bits <span class="math inline">\(x,y\)</span>, join <span class="math inline">\(\Phi_{\mathrm{sel}}(u_1,u_2):=\mathbf{1}_{u_1=u_2}\)</span> to the tables <span class="math inline">\((-1)^{xu_1}\)</span> and <span class="math inline">\((-1)^{yu_2}\)</span>, respectively. At <span class="math inline">\(x=0,y=1\)</span> the four exterior paths in order <span class="math inline">\(00,01,10,11\)</span> have signs <span class="math inline">\(+,-,+,-\)</span>. Restoring <span class="math inline">\(\Phi_{\mathrm{sel}}\)</span> leaves the first and last, giving zero. Over all <span class="math inline">\(x,y\)</span> there are <span class="math inline">\(16\)</span> exterior paths, and the contraction with <span class="math inline">\(\Phi_{\mathrm{sel}}\)</span> is <span class="math inline">\(2I_2\)</span>.</p>
+</div>
+<div id="pr:linear" class="problem" data-tex-kind="problem" data-tex-number="104.2.1" data-progress-ids="[&quot;E52H&quot;,&quot;20261227T040000--two-errors-through-one-descent__workbook.tex#pr:linear&quot;]"><a class="stable-tag" href="tag/E52H.html" title="Stable tag: cite as Tag E52H">Tag E52H</a>
+<p><strong>Problem 104.2.1</strong>. For an assignment <span class="math inline">\(\xi\)</span> on the original positions and a string <span class="math inline">\(u\)</span> on the arguments of <span class="math inline">\(\Phi_{\mathrm{sel}}\)</span>, write <span class="math inline">\(P_{\theta}(\xi,u)\)</span> for the number of exterior paths with those bits. Prove that inserting any real array <span class="math inline">\(B\)</span> in place of <span class="math inline">\(\Phi_{\mathrm{sel}}\)</span>, with the other calls restored, gives an unweighted entry <span class="math display">\[\sum_u a_{\theta}(\xi,u)B(u),\qquad
+    a_{\theta}(\xi,u)\in\mathbb{Z},\qquad
+    \lvert a_{\theta}(\xi,u)\rvert\le P_{\theta}(\xi,u),\]</span> with the same coefficients for every <span class="math inline">\(B\)</span>. Include the case of two arguments joined directly to each other.</p>
+</div>
+<div id="pr:join" class="problem" data-tex-kind="problem" data-tex-number="104.2.2" data-progress-ids="[&quot;E52J&quot;,&quot;20261227T040000--two-errors-through-one-descent__workbook.tex#pr:join&quot;]"><a class="stable-tag" href="tag/E52J.html" title="Stable tag: cite as Tag E52J">Tag E52J</a>
+<p><strong>Problem 104.2.2</strong>. For one retained product at step <span class="math inline">\(\ell\)</span>, deduce from condition (D5) that the new tables in all groups together, with calls cut, have at most <span class="math inline">\(2^{CU_{\ell}^{\mathrm{par}}}\)</span> assignments with nonzero product. Show that joining free ends or imposing constraints on existing bits cannot increase this count. Prove that adding tables with <span class="math inline">\(n\)</span> incidences can increase it by a factor of at most <span class="math inline">\(2^n\)</span>.</p>
+</div>
+<div id="pr:paths" class="problem" data-tex-kind="problem" data-tex-number="104.2.3" data-progress-ids="[&quot;E52K&quot;,&quot;20261227T040000--two-errors-through-one-descent__workbook.tex#pr:paths&quot;]"><a class="stable-tag" href="tag/E52K.html" title="Stable tag: cite as Tag E52K">Tag E52K</a>
+<p><strong>Problem 104.2.3</strong>. Prove that for some fixed integer <span class="math inline">\(C_1\ge1\)</span> independent of <span class="math inline">\(c\)</span>, for each fixed <span class="math inline">\(c\)</span> and all sufficiently large <span class="math inline">\(h\)</span>, <span id="eq:paths" class="math display">\[\begin{equation}
+\label{eq:paths}\tag{104.2.1}
+    \sum_{\theta,\xi,u}P_{\theta}(\xi,u)
+    \le 2^{C_1\mathcal{W}_{\ell}}
+    \qquad(0\le\ell&lt;\ell_{\mathrm{end}}).
+\end{equation}\]</span> Sum over all valid old descriptors <span class="math inline">\(\theta\)</span> before testing <a href="#eq:window" data-reference-type="eqref" data-reference="eq:window">(104.1.3)</a>, all original assignments <span class="math inline">\(\xi\)</span> and all argument strings <span class="math inline">\(u\)</span> for that descriptor. Include the preparation at the current step and the retained products of the earlier steps. Show why the threshold for <span class="math inline">\(h\)</span> may depend on <span class="math inline">\(c\)</span> even though <span class="math inline">\(C_1\)</span> does not.</p>
+</div>
+<h1 id="sec:window">§104.3. The two ends of the interval <a class="stable-tag" href="tag/E52L.html" title="Stable tag: cite as Tag E52L">Tag E52L</a></h1>
+<p>Take <span class="math inline">\(C_1\)</span> from <a href="#eq:paths" data-reference-type="eqref" data-reference="eq:paths">(104.2.1)</a>. To use precision <span class="math inline">\(cU_{\ell}^{\mathrm{par}}\)</span> with one integer <span class="math inline">\(c\)</span> throughout the descent, which old exponents must we treat separately?</p>
+<div id="pr:unit" class="problem" data-tex-kind="problem" data-tex-number="104.3.1" data-progress-ids="[&quot;E52M&quot;,&quot;20261227T040000--two-errors-through-one-descent__workbook.tex#pr:unit&quot;]"><a class="stable-tag" href="tag/E52M.html" title="Stable tag: cite as Tag E52M">Tag E52M</a>
+<p><strong>Problem 104.3.1</strong>. For any fixed positive integer <span class="math inline">\(c\)</span> show that the bound <span class="math inline">\(\lvert j\rvert\le V^3\)</span> allows both <span class="math inline">\(j=\pm cU_{\ell}^{\mathrm{par}}\)</span> for large <span class="math inline">\(h\)</span>. In each case give a scalar agreeing with zero to precision <span class="math inline">\(cU_{\ell}^{\mathrm{par}}\)</span> that becomes <span class="math inline">\(1\)</span> on multiplication by <span class="math inline">\(2^j\)</span>. Verify that <span class="math inline">\(1\)</span> and <span class="math inline">\(0\)</span> fail to agree even to precision one.</p>
+</div>
+<p>We include the terms outside <a href="#eq:window" data-reference-type="eqref" data-reference="eq:window">(104.1.3)</a> directly in the errors. A crude bound on the lower tail suffices.</p>
+<div id="pr:tails" class="problem" data-tex-kind="problem" data-tex-number="104.3.2" data-progress-ids="[&quot;E52N&quot;,&quot;20261227T040000--two-errors-through-one-descent__workbook.tex#pr:tails&quot;]"><a class="stable-tag" href="tag/E52N.html" title="Stable tag: cite as Tag E52N">Tag E52N</a>
+<p><strong>Problem 104.3.2</strong>. Show that at each entry the terms with <span class="math inline">\(j\ge z\)</span> sum to an element of <span class="math inline">\(2^z\mathbb{Z}\)</span>, and that the sum of absolute values of the terms with <span class="math inline">\(j&lt;-z-(C_1+2)\mathcal{W}_{\ell}\)</span> is at most <span class="math inline">\(2^{-z-2\mathcal{W}_{\ell}}\)</span>.</p>
+</div>
+<p>Fix an integer <span class="math inline">\(c&gt;C_1+5000\)</span>. Since <span class="math inline">\(5000&gt;2\cdot2048+2\)</span>, we need only <span class="math inline">\(U_{\ell}^{\mathrm{par}}\ge\mathcal{W}_{\ell}\ge N_1\)</span>. For terms in <a href="#eq:window" data-reference-type="eqref" data-reference="eq:window">(104.1.3)</a>, use Problem <a href="#pr:linear" data-reference-type="ref" data-reference="pr:linear">104.2.1</a> to track the two errors in <a href="#eq:replace" data-reference-type="eqref" data-reference="eq:replace">(104.1.2)</a> separately.</p>
+<div id="pr:divisible" class="problem" data-tex-kind="problem" data-tex-number="104.3.3" data-progress-ids="[&quot;E52P&quot;,&quot;20261227T040000--two-errors-through-one-descent__workbook.tex#pr:divisible&quot;]"><a class="stable-tag" href="tag/E52P.html" title="Stable tag: cite as Tag E52P">Tag E52P</a>
+<p><strong>Problem 104.3.3</strong>. Prove <span class="math inline">\(cU_{\ell}^{\mathrm{par}}+j\ge z\)</span> throughout <a href="#eq:window" data-reference-type="eqref" data-reference="eq:window">(104.1.3)</a>. Deduce that after reconnection and multiplication by <span class="math inline">\(2^j\)</span> the contribution of <span class="math inline">\(G_{\Phi}\)</span> lies in <span class="math inline">\(2^z\mathbb{Z}\)</span> entrywise.</p>
+</div>
+<div id="pr:small" class="problem" data-tex-kind="problem" data-tex-number="104.3.4" data-progress-ids="[&quot;E52Q&quot;,&quot;20261227T040000--two-errors-through-one-descent__workbook.tex#pr:small&quot;]"><a class="stable-tag" href="tag/E52Q.html" title="Stable tag: cite as Tag E52Q">Tag E52Q</a>
+<p><strong>Problem 104.3.4</strong>. Show that at any entry the contribution from <span class="math inline">\(L_{\Phi}\)</span>, summed over all old descriptors in the interval, has magnitude at most <span class="math display">\[2^{C_1\mathcal{W}_{\ell}+z-cU_{\ell}^{\mathrm{par}}}\le2^{-z}.\]</span> Why is there no factor counting the new descriptors?</p>
+</div>
+<div id="eg:replace" class="example" data-tex-kind="example" data-tex-number="104.3.1">
+<p><strong>Example 104.3.1</strong>. In Example <a href="#eg:outside" data-reference-type="ref" data-reference="eg:outside">104.2.1</a> write <span class="math inline">\(E_{00}\)</span> and <span class="math inline">\(E_{11}\)</span> for the two diagonal matrix units and <span class="math inline">\(\Omega\)</span> for the all-ones matrix of order two. Replace <span class="math inline">\(\Phi_{\mathrm{sel}}\)</span> by <span class="math display">\[-63E_{00}+E_{11}-2^{-6}\Omega.\]</span> The difference is <span class="math inline">\(64E_{00}+2^{-6}\Omega\)</span>, giving precision six before reconnection. With old exponent <span class="math inline">\(-1\)</span> the divisible part becomes <span class="math inline">\(32\Omega\)</span>, since <span class="math inline">\(00\)</span> has positive sign for every <span class="math inline">\(x,y\)</span>. The small part becomes <span class="math inline">\(2^{-5}E_{00}\)</span>, since the signs sum to four at <span class="math inline">\(x=y=0\)</span> and to zero elsewhere.</p>
+</div>
+<div id="pr:instance" class="problem" data-tex-kind="problem" data-tex-number="104.3.5" data-progress-ids="[&quot;E52R&quot;,&quot;20261227T040000--two-errors-through-one-descent__workbook.tex#pr:instance&quot;]"><a class="stable-tag" href="tag/E52R.html" title="Stable tag: cite as Tag E52R">Tag E52R</a>
+<p><strong>Problem 104.3.5</strong>. For the arithmetic alone form the weighted sum of three occurrences of <span class="math inline">\(2I_2\)</span> from Example <a href="#eg:outside" data-reference-type="ref" data-reference="eg:outside">104.2.1</a> with exponents <span class="math inline">\(-10,-1,2\)</span>. Omit the first and last as tails. Apply the replacement in Example <a href="#eg:replace" data-reference-type="ref" data-reference="eg:replace">104.3.1</a> to the middle term and set aside the contribution from <span class="math inline">\(-63E_{00}\)</span>. Show that the matrix set aside is <span class="math inline">\(-63\Omega/2\)</span> of rank one. Verify that subtracting the retained sum and this matrix from the original sum gives <span class="math inline">\(G+L\)</span>, where <span class="math display">\[G:=8I_2+32\Omega,\qquad L:=2^{-9}I_2+2^{-5}E_{00}.\]</span> Verify agreement to precision two after this subtraction.</p>
+</div>
+<h1 id="sec:sum">§104.4. Adding the differences <a class="stable-tag" href="tag/E52S.html" title="Stable tag: cite as Tag E52S">Tag E52S</a></h1>
+<p>To repeat the descent we need both the exponent bound for <span class="math inline">\(A&#39;\)</span> and a count of the matrices set aside. After all steps, what bounds hold for the common denominator, the number of products set aside and the total error?</p>
+<div id="pr:denominator" class="problem" data-tex-kind="problem" data-tex-number="104.4.1" data-progress-ids="[&quot;E52T&quot;,&quot;20261227T040000--two-errors-through-one-descent__workbook.tex#pr:denominator&quot;]"><a class="stable-tag" href="tag/E52T.html" title="Stable tag: cite as Tag E52T">Tag E52T</a>
+<p><strong>Problem 104.4.1</strong>. Prove <span class="math inline">\(\lvert j+\Delta j(\theta&#39;)\rvert=O_c(\mathcal{W}_{\ell})\)</span> for every product formed from <a href="#eq:window" data-reference-type="eqref" data-reference="eq:window">(104.1.3)</a>. Deduce the bound <span class="math inline">\(V^3\)</span> for retained exponents and the common denominator bound in Lemma <a href="#lem:errors" data-reference-type="ref" data-reference="lem:errors">104.1.1</a> for the terms set aside. Given the exponents and increments as signed binary words of <span class="math inline">\(O(h)\)</span> bits and both endpoints as circuit constants, show that testing <a href="#eq:window" data-reference-type="eqref" data-reference="eq:window">(104.1.3)</a> and adding the increments for one descriptor over all steps take <span class="math inline">\(V^{o(1)}\)</span> extra Boolean gates.</p>
+</div>
+<div id="pr:products" class="problem" data-tex-kind="problem" data-tex-number="104.4.2" data-progress-ids="[&quot;E52U&quot;,&quot;20261227T040000--two-errors-through-one-descent__workbook.tex#pr:products&quot;]"><a class="stable-tag" href="tag/E52U.html" title="Stable tag: cite as Tag E52U">Tag E52U</a>
+<p><strong>Problem 104.4.2</strong>. Count the full descriptors of terms set aside, including their step indices. Prove the bound <span class="math inline">\(2^{V^{o(1)}}\)</span> even if some different strings specify the same product. Which index of a term set aside is absent from <a href="#eq:paths" data-reference-type="eqref" data-reference="eq:paths">(104.2.1)</a>? Why would even a bound of <span class="math inline">\(2^{C_1\mathcal{W}_{\ell}}\)</span> on the number of terms at step <span class="math inline">\(\ell\)</span> be insufficient for the rank estimate?</p>
+</div>
+<div id="pr:sum" class="problem" data-tex-kind="problem" data-tex-number="104.4.3" data-progress-ids="[&quot;E52V&quot;,&quot;20261227T040000--two-errors-through-one-descent__workbook.tex#pr:sum&quot;]"><a class="stable-tag" href="tag/E52V.html" title="Stable tag: cite as Tag E52V">Tag E52V</a>
+<p><strong>Problem 104.4.3</strong>. Separate the terms set aside and the two errors in <span class="math inline">\(A^{(\ell)}-A^{(\ell+1)}\)</span>. Sum over <span class="math inline">\(\ell\)</span> and add <span class="math inline">\(A-A^{(0)}\)</span> to prove Lemma <a href="#lem:errors" data-reference-type="ref" data-reference="lem:errors">104.1.1</a> with the entrywise bounds <span class="math display">\[G\in2^z\mathbb{Z},\qquad
+    \lvert L\rvert\le(1+2\ell_{\mathrm{end}})2^{-z}\le2^{-1800N_1}.\]</span></p>
+</div>
+<div class="leanremark">
+<p><em>In the Lean formalization 1</em>. For real <span class="math inline">\(x,y,\varepsilon\)</span>, the relation <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/Transcendence/Tensor/Diagonal/Near.lean#L19"><code>Near</code></a> in <span class="citation" data-cites="OL">[<a href="#ref-OL">OL</a>]</span> with tolerance <span class="math inline">\(\varepsilon\)</span> means <span class="math inline">\(\exists a\in\mathbb{Z},\ \lvert x-y-2a\rvert\le\varepsilon\)</span>. The triangle inequality <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/Transcendence/Tensor/Diagonal/Near.lean#L70"><code>Near.trans</code></a> adds the two tolerances. For modulus <span class="math inline">\(2^z\)</span> in Problem <a href="#pr:sum" data-reference-type="ref" data-reference="pr:sum">104.4.3</a>, divide the entries and tolerances by <span class="math inline">\(2^{z-1}\)</span> before applying this scalar inequality.</p>
+</div>
+<h1 id="sec:back">§104.5. Looking back <a class="stable-tag" href="tag/E52W.html" title="Stable tag: cite as Tag E52W">Tag E52W</a></h1>
+<p>Recall Definition <a href="#def:outside" data-reference-type="ref" data-reference="def:outside">104.2.1</a> and Lemma <a href="#lem:errors" data-reference-type="ref" data-reference="lem:errors">104.1.1</a>. Attempt these problems without consulting the chapter.</p>
+<div id="pr:back-window" class="problem" data-tex-kind="problem" data-tex-number="104.5.1" data-progress-ids="[&quot;E52X&quot;,&quot;20261227T040000--two-errors-through-one-descent__workbook.tex#pr:back-window&quot;]" data-progress-review=""><a class="stable-tag" href="tag/E52X.html" title="Stable tag: cite as Tag E52X">Tag E52X</a>
+<p><strong>Problem 104.5.1</strong>. <em>Reconstruct.</em> Outline the proof of Lemma <a href="#lem:errors" data-reference-type="ref" data-reference="lem:errors">104.1.1</a>. You may look up the initial sum and the hypotheses on one step. Why does the number of paths enter the lower endpoint of the interval of old exponents but not the upper endpoint?</p>
+</div>
+<div id="pr:back-cut" class="problem" data-tex-kind="problem" data-tex-number="104.5.2" data-progress-ids="[&quot;E52Y&quot;,&quot;20261227T040000--two-errors-through-one-descent__workbook.tex#pr:back-cut&quot;]" data-progress-review=""><a class="stable-tag" href="tag/E52Y.html" title="Stable tag: cite as Tag E52Y">Tag E52Y</a>
+<p><strong>Problem 104.5.2</strong>. <em>Why this way?</em> Give an unweighted scalar contraction with a two-argument indicator designated for cutting. Require it to vanish on every exterior path. Arrange that replacing the indicator by a table differing from it by at most <span class="math inline">\(1/8\)</span> entrywise changes the contraction by <span class="math inline">\(1/4\)</span>. Which path count bounds this change?</p>
+</div>
+<h1 class="unnumbered" id="hints" data-workbook-navigation>Hints</h1>
+<h2 class="unnumbered" id="secpaths">§<a href="#sec:paths" data-reference-type="ref" data-reference="sec:paths">104.2</a></h2>
+<dl>
+<dt><a href="#pr:linear" data-reference-type="ref" data-reference="pr:linear">104.2.1</a></dt>
+<dd>
+<p>Group by the bits at the cut arguments.</p>
+</dd>
+<dt><a href="#pr:join" data-reference-type="ref" data-reference="pr:join">104.2.2</a></dt>
+<dd>
+<p>Cartesian products and restrictions.</p>
+</dd>
+<dt><a href="#pr:paths" data-reference-type="ref" data-reference="pr:paths">104.2.3</a></dt>
+<dd>
+<p>A geometric sum and the descriptor length.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secwindow">§<a href="#sec:window" data-reference-type="ref" data-reference="sec:window">104.3</a></h2>
+<dl>
+<dt><a href="#pr:unit" data-reference-type="ref" data-reference="pr:unit">104.3.1</a></dt>
+<dd>
+<p>Reciprocals of the weights.</p>
+</dd>
+<dt><a href="#pr:tails" data-reference-type="ref" data-reference="pr:tails">104.3.2</a></dt>
+<dd>
+<p>Integrality and the path bound.</p>
+</dd>
+<dt><a href="#pr:divisible" data-reference-type="ref" data-reference="pr:divisible">104.3.3</a></dt>
+<dd>
+<p>The lower endpoint and <span class="math inline">\(U_{\ell}^{\mathrm{par}}\ge\mathcal{W}_{\ell}\ge N_1\)</span>.</p>
+</dd>
+<dt><a href="#pr:small" data-reference-type="ref" data-reference="pr:small">104.3.4</a></dt>
+<dd>
+<p>The upper endpoint and the triangle inequality.</p>
+</dd>
+<dt><a href="#pr:instance" data-reference-type="ref" data-reference="pr:instance">104.3.5</a></dt>
+<dd>
+<p>Separate the two omitted weights.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secsum">§<a href="#sec:sum" data-reference-type="ref" data-reference="sec:sum">104.4</a></h2>
+<dl>
+<dt><a href="#pr:denominator" data-reference-type="ref" data-reference="pr:denominator">104.4.1</a></dt>
+<dd>
+<p>Take the largest denominator and count its exponent’s bits.</p>
+</dd>
+<dt><a href="#pr:products" data-reference-type="ref" data-reference="pr:products">104.4.2</a></dt>
+<dd>
+<p>Step index and length-delimited strings.</p>
+</dd>
+<dt><a href="#pr:sum" data-reference-type="ref" data-reference="pr:sum">104.4.3</a></dt>
+<dd>
+<p>Telescope on the original pins.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secback">§<a href="#sec:back" data-reference-type="ref" data-reference="sec:back">104.5</a></h2>
+<dl>
+<dt><a href="#pr:back-window" data-reference-type="ref" data-reference="pr:back-window">104.5.1</a></dt>
+<dd>
+<p>Count with the calls cut, remove the tails, then apply the two bounds separately.</p>
+</dd>
+<dt><a href="#pr:back-cut" data-reference-type="ref" data-reference="pr:back-cut">104.5.2</a></dt>
+<dd>
+<p>Choose disjoint supports, then use a perturbation of constant sign.</p>
+</dd>
+</dl>
+<h1 class="unnumbered" id="references" data-workbook-navigation>References</h1>
+<div class="thebibliography">
+<div class="bib-entry" id="ref-ERH">
+<p><span class="bib-label">[ERH]</span> OpenAI, <em>The extended Riemann hypothesis for Dedekind zeta functions</em>, preprint, 11 December 2026, <a href="https://github.com/openai/math" class="uri">https://github.com/openai/math</a>, commit <code>0a7d702</code>.</p>
+</div>
+<div class="bib-entry" id="ref-OL">
+<p><span class="bib-label">[OL]</span> OpenAI, Lean formalization accompanying [ERH], <a href="https://github.com/openai/math/tree/0a7d702/lean" class="uri">https://github.com/openai/math/tree/0a7d702/lean</a>.</p>
+</div>
+<div class="bib-entry" id="ref-Tensor">
+<p><span class="bib-label">[Tensor]</span> OpenAI, <em>Arithmetic tensor geometry</em>, preprint, 11 December 2026, <a href="https://github.com/openai/math" class="uri">https://github.com/openai/math</a>, commit <code>0a7d702</code>.</p>
+</div>
+</div>
+<script>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+document.querySelectorAll(".proof > p:first-child > .toggle-proof").forEach(function(caption) {
+  function flip(e) {
+    if (e.target.closest("a")) return;  // a link in the caption is only a link
+    if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault();
+    const folded = caption.closest(".proof").classList.toggle("folded");
+    caption.setAttribute("aria-expanded", String(!folded));
+  }
+  caption.addEventListener("click", flip);
+  caption.addEventListener("keydown", flip);
+});
+</script>
+<script>
+const toggleAll = document.querySelector("#toggle-all-proofs");
+if (toggleAll) toggleAll.addEventListener("click", function(e) {
+  e.preventDefault();
+  const captions = document.querySelectorAll(".proof > p:first-child > .toggle-proof");
+  const fold = [...captions].some(function(c) { return !c.closest(".proof").classList.contains("folded"); });
+  captions.forEach(function(c) {
+    c.closest(".proof").classList.toggle("folded", fold);
+    c.setAttribute("aria-expanded", String(!fold));
+  });
+});
+</script>
+
+</body>
+</html>

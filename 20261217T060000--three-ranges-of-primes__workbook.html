@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net 'sha256-3skhaJz2nqgbShWRwsWS+ltl9pDpI350gpNfjknxuuI=' 'sha256-gQ3dwY3Sva6mUAsb8wGs8YnWmjfZRFnhJGWbdB3dg+M=' 'sha256-kP9DDJY0YzN2VDZMxY/2eXFMzPAiy/STzAKQZ7MwIgI=' 'sha256-qDGNzQAjJ8lMJGr75EJhOaVZWYPRK5Usqt3q5LRlHnM='; connect-src 'self' https://api.anthropic.com https://api.openai.com; style-src 'self' 'unsafe-inline'; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src https://giscus.app">
+<meta name="color-scheme" content="light dark">
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Three ranges of primes</title>
+  <link rel="stylesheet" href="tex.css">
+<style>
+      .my-links-container {
+        position: absolute;
+        top: 0;
+        right: 0;
+        padding-right: 20px;
+        padding-top: 10px;
+      }
+      .my-link {
+        margin-left: 10px;
+      }
+      .my-links-container-2 { /* new CSS class for the second row */
+        position: absolute;
+        top: 40px; /* adjust this value based on the height of your links */
+        right: 0;
+        padding-right: 20px;
+      }
+      .my-link-2 {
+        margin-left: 10px;
+      }
+
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <script>window.MathJax = {tex: {macros: {"leansrc":["\\href{https://github.com/openai/math/blob/0a7d702/lean/#1\\#L#2}{#3}",3],"leanfile":["\\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}",2],"Q":"\\mathbb{Q}","Z":"\\mathbb{Z}","R":"\\mathbb{R}","M":"\\mathcal{M}","Frob":"\\operatorname{Frob}"}}};</script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml-full.js" integrity="sha384-NR8saakDju74wZ6sprPPhEoWbaP3iVtXVJH12mRSiaIgxMdi33mOQj8bnF2WxzY3" crossorigin="anonymous"></script>
+<meta name="tex-site:source" content="20261217T060000--three-ranges-of-primes__workbook.tex">
+<style>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+.proof .toggle-proof { cursor: pointer; }
+.proof.folded > :not(:first-child),
+.proof.folded > p:first-child > .proof-rest { display: none; }
+.proof.folded .toggle-proof::after { content: " (...)"; }
+</style>
+<script src="leanremark.js" defer></script>
+<meta name="workbook-chapter" content="17">
+<meta name="tex-site:chapter" content="17">
+<script type="application/json" id="tex-site-config">{"site":{"id":"erh-workbook","title":"ERH via exercises"},"modules":{"chapters":{"book":{"output":"erh-via-exercises.pdf","frontLinks":[],"siteUrl":"https://ultronozm.github.io/erh-workbook/","linkPrefix":" · "}},"comments":{"transport":"iframe","repo":"ultronozm/erh-workbook","repoId":"R_kgDOWSNxAA","category":"Announcements","categoryId":"DIC_kwDOWSNxAM4DNeLF","mapping":"pathname","strict":"0","reactionsEnabled":"1","emitMetadata":"0","inputPosition":"bottom","theme":"preferred_color_scheme","lang":"en"},"exercises":{"documents":["*__workbook.tex"],"environments":["problem"],"readingCards":{"exclude":["*--overview__workbook.tex"]},"hints":{"exclude":["*--overview__workbook.tex"]},"feedback":{"providers":["anthropic","openai"],"preamble":"ERH via exercises teaches OpenAI's proof of the extended Riemann hypothesis for Dedekind zeta functions. The reader is working through the exercises.","instruction":"Act as a referee for this solution, reading as a research mathematician reads a colleague's proof. Standard facts, and results that the reader cites by name or by formula, may be used without proof; do not ask for routine details that a competent reader supplies at once. First say in one line whether the argument is correct, correct with a gap, or wrong. If there is a genuine error, or a gap that is not routine to fill, identify the first one: quote the step, say what is missing, and, if it helps, give a one-line hint. Do not write out the proof or the computation. Mention minor points only if they are actual mistakes, at most two, one line each. Do not restate the solution, do not praise, do not pad; the review is at most about 120 words. If the solution is correct, say so in one line and stop. Write mathematics in standard LaTeX, expanding the sheet's own macros (for example \\mathbb{Q} for \\Q)."},"indexLinks":"chapters","reviewLabels":["pr:back-*"],"reviewName":"Looking back","shared":{"repo":"ultronozm/erh-workbook","repoId":"R_kgDOWSNxAA","category":"Solutions","categoryId":"DIC_kwDOWSNxAM4DNeca"}},"reference-previews":{"documents":["*__workbook.tex"]},"stable-tags":{"registry":"tags.tsv","firstTag":"E222","environments":["problem","theorem","proposition","lemma","definition"],"introductionFile":"tags-introduction.html.inc","listModules":["reference-previews"],"stylesheet":"site-theme.css"}}}</script>
+<link rel="stylesheet" href="tex-site/comments/comments.css">
+<script src="tex-site/comments/comments.js" defer></script>
+<link rel="stylesheet" href="tex-site/exercises/exercises.css">
+<script src="tex-site/exercises/exercises.js" defer></script>
+<link rel="stylesheet" href="tex-site/reference-previews/reference-preview.css">
+<script src="tex-site/reference-previews/reference-preview.js" defer></script>
+<link rel="stylesheet" href="tex-site/stable-tags/stable-tags.css">
+<link rel="alternate" type="text/plain" href="20261217T060000--three-ranges-of-primes__workbook.txt">
+<link rel="stylesheet" href="tex-site/search/backlinks.css" data-tex-site-backlinks>
+<link rel="stylesheet" href="site-theme.css">
+</head>
+<body>
+    <div class="my-links-container">
+2026-12-15 09:57:45
+      <a href="20261217T060000--three-ranges-of-primes__workbook.tex" class="my-link">tex</a>
+      <a href="20261217T060000--three-ranges-of-primes__workbook.pdf" class="my-link">pdf</a>
+      <a href="https://github.com/ultronozm/erh-workbook/commits/main/20261217T060000--three-ranges-of-primes__workbook.tex" class="my-link">history</a>
+
+      <a href="." class="my-link">home</a>
+    </div>
+<header id="title-block-header">
+<h1 class="title" data-workbook-navigation>Three ranges of primes <a class="stable-tag" href="tag/E2KG.html" title="Stable tag: cite as Tag E2KG">Tag E2KG</a></h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#sec:target" id="toc-sec:target">§17.1. The two covers</a></li>
+<li><a href="#sec:gain" id="toc-sec:gain">§17.2. From places to pressure</a></li>
+<li><a href="#sec:shape" id="toc-sec:shape">§17.3. Short active sets</a></li>
+<li><a href="#sec:first" id="toc-sec:first">§17.4. The range with prime excess</a></li>
+<li><a href="#sec:later" id="toc-sec:later">§17.5. Two sets of primes at smaller scales</a></li>
+<li><a href="#sec:circle" id="toc-sec:circle">§17.6. Covering the circle</a></li>
+<li><a href="#sec:back" id="toc-sec:back">§17.7. Looking back</a></li>
+<li><a href="#hints" id="toc-hints">Hints</a>
+<ul>
+<li><a href="#secback" id="toc-secback">§17.7</a></li>
+</ul></li>
+</ul>
+</nav>
+<p><span id="chap" data-label="chap"></span></p>
+<h4 id="prerequisites." data-workbook-navigation>Prerequisites.</h4>
+<p>We use Definitions <a href="20261215T010000--frobenius-classes-and-regular-data__workbook.html#def:regular" data-reference-type="ref" data-reference="fr-def:regular">1.2.3</a> and <a href="20261215T050000--admissible-families__workbook.html#def:admissible" data-reference-type="ref" data-reference="ad-def:admissible">6.1.3</a>, Chapters <a href="20261217T010000--one-comparison-pair__workbook.html#chap" data-reference-type="ref" data-reference="a1-chap">12</a>–<a href="20261217T050000--tag-certificates-and-the-tag-test__workbook.html#chap" data-reference-type="ref" data-reference="a5-chap">16</a> and the definitions and statements of Chapters <a href="20261218T010000--finite-sectors-and-powers__workbook.html#chap" data-reference-type="ref" data-reference="b1-chap">26</a> and <a href="20261218T020000--from-a-band-of-powers-to-a-copy__workbook.html#chap" data-reference-type="ref" data-reference="b2-chap">27</a>. As <span class="math inline">\(X\to\infty\)</span> in <span class="math inline">\(\mathcal{X}\)</span> the regular and admissible families are fixed. In each pressure limit all data at <span class="math inline">\(X\)</span>, including the list of sensors, are fixed.</p>
+<p>Write <span class="math inline">\(s=s(P)\)</span> for the first coordinate of <span class="math inline">\(P\in\mathbb{R}^2\)</span>. Recall from Definitions <a href="20261218T020000--from-a-band-of-powers-to-a-copy__workbook.html#def:mask" data-reference-type="ref" data-reference="b2-def:mask">27.2.1</a> and <a href="20261218T020000--from-a-band-of-powers-to-a-copy__workbook.html#def:sensor" data-reference-type="ref" data-reference="b2-def:sensor">27.2.3</a> that a sensor on <span class="math inline">\(z\)</span> has profile <span class="math inline">\(W_*:=\min(f^+,f^-)\)</span> of positive maximum. Each clause <span class="math inline">\(f^{\pm}\)</span> is a finite maximum of affine functions of <span class="math inline">\(s\)</span> with slopes of the indicated sign. We have <span class="math inline">\(f^+(0)&lt;0&lt;f^-(0)\)</span> and <span class="math inline">\(f^-\)</span> is affine near zero.</p>
+<p>In the Bose system (Definition <a href="20261218T010000--finite-sectors-and-powers__workbook.html#def:bose" data-reference-type="ref" data-reference="b1-def:bose">26.2.1</a> and Problem <a href="20261218T020000--from-a-band-of-powers-to-a-copy__workbook.html#pr:sensor" data-reference-type="ref" data-reference="b2-pr:sensor">27.2.1</a>) each sensor has its own variable <span class="math inline">\(Y\)</span>. The facet of <span class="math inline">\(f^-\)</span> near zero gives the row selecting a coefficient in <span class="math inline">\(Y\)</span>. The taps select powers of <span class="math inline">\(z+Y\)</span> on <span class="math inline">\(f^+\)</span> and of <span class="math inline">\(Y\)</span> on the other facets of <span class="math inline">\(f^-\)</span> (Definition <a href="20261217T020000--sensors-and-the-two-estimates__workbook.html#def:array" data-reference-type="ref" data-reference="a2-def:array">13.3.1</a>). A facet <span class="math inline">\(A_i(s)=as+b\)</span> gives the pair <span class="math inline">\(((a,0),b)\)</span>. At scale <span class="math inline">\(t&gt;0\)</span> its score per degree is <span class="math inline">\(\rho_i:=b/t\)</span> on a tap and <span class="math inline">\(\rho_i:=-b/t\)</span> on a row.</p>
+<p>Recall from Definition <a href="20261218T010000--finite-sectors-and-powers__workbook.html#def:pressure" data-reference-type="ref" data-reference="b1-def:pressure">26.1.1</a> and Problem <a href="20261218T010000--finite-sectors-and-powers__workbook.html#pr:repeat" data-reference-type="ref" data-reference="b1-pr:repeat">26.1.2</a> that the unmarked sector <span class="math inline">\(T_{N,\mathbf{d}}\)</span> keeps all words of length <span class="math inline">\(N\ge1\)</span> with prescribed nonnegative integer totals <span class="math inline">\(\mathbf{d}:=(d_i)_i\)</span> on the rows and taps. Its entries are products over the copies. For a geometric functional <span class="math inline">\(Q\)</span> the pressure <span class="math inline">\(R_Q(t)\)</span> is the supremum of the rates <span class="math inline">\((Q(T_{N,\mathbf{d}})+\sum_i\rho_i d_i)/N\)</span>. To obtain <span class="math inline">\(\widehat{R}_Q(t)\)</span>, subtract the pressure of each dummy, the sensor alone on zero over the unit (Definition <a href="20261218T020000--from-a-band-of-powers-to-a-copy__workbook.html#def:mask" data-reference-type="ref" data-reference="b2-def:mask">27.2.1</a>).</p>
+<p>Recall from Definitions <a href="20261218T010000--finite-sectors-and-powers__workbook.html#def:tapped" data-reference-type="ref" data-reference="b1-def:tapped">26.3.1</a> and <a href="20261218T020000--from-a-band-of-powers-to-a-copy__workbook.html#def:read" data-reference-type="ref" data-reference="b2-def:read">27.1.1</a> that an actual read of <span class="math inline">\(z\)</span> on <span class="math inline">\(G\)</span> gives decompositions <span class="math inline">\(z=\sum_j z_{ij}\)</span> with taps of <span class="math inline">\(z_{ij}\)</span> whose affine functions have maximum <span class="math inline">\(K_{ij}\)</span>, such that <span class="math inline">\(G\le\max_i\min_j K_{ij}\)</span>. A mask splits its input using fresh rows and taps the summands on convex clauses (Definition <a href="20261218T020000--from-a-band-of-powers-to-a-copy__workbook.html#def:mask" data-reference-type="ref" data-reference="b2-def:mask">27.2.1</a>).</p>
+<p>A virtual program adds finitely many masks to an integral Bose system. It gives a certificate if the integral rules derive the stated profile at the given tag in the enlarged system (Definitions <a href="20261217T050000--tag-certificates-and-the-tag-test__workbook.html#def:program" data-reference-type="ref" data-reference="a5-def:program">16.2.1</a> and <a href="20261217T050000--tag-certificates-and-the-tag-test__workbook.html#def:certificate" data-reference-type="ref" data-reference="a5-def:certificate">16.1.1</a>). At step <span class="math inline">\(i\)</span> the minimum <span class="math inline">\(F_i\)</span> of the clauses must satisfy <span class="math inline">\(F_i(0)&lt;G_i(0)\)</span> for a prior actual read of the input on <span class="math inline">\(G_i\)</span>. With the Bose measures <span class="math inline">\(\nu_t\)</span> of Definition <a href="20261218T020000--from-a-band-of-powers-to-a-copy__workbook.html#def:measure" data-reference-type="ref" data-reference="b2-def:measure">27.2.2</a>, the integral bound is <span class="math inline">\(\limsup_{t\to\infty}\sum_i\int(F_i-G_i)_+\,d\nu_t\)</span> for real <span class="math inline">\(t\)</span> and fixed profiles, where <span class="math inline">\(x_+:=\max(x,0)\)</span>. The empty program has bound zero.</p>
+<h1 id="sec:target">§17.1. The two covers <a class="stable-tag" href="tag/E2KH.html" title="Stable tag: cite as Tag E2KH">Tag E2KH</a></h1>
+<p>To distinguish auxiliary labels by reduction, recovery of exact outputs (Theorem <a href="20261217T030000--recovering-an-exact-output__workbook.html#thm:recovery" data-reference-type="ref" data-reference="a3-thm:recovery">14.4.1</a>) uses a place of residue degree one over a prime <span class="math inline">\(\ell\)</span> with <span class="math inline">\(\log\ell\ge m^2\)</span>, where <span class="math inline">\(m\)</span> is the multiplicity. We impose <span class="math inline">\(\log\ell\le2m^2\)</span> so that <span class="math inline">\(O(m^2)\)</span> intervals of fixed radius cover <span class="math inline">\(\mathbb{R}/(\log\ell)\mathbb{Z}\)</span>. How can the <span class="math inline">\(\asymp\log m\)</span> components of <span class="math inline">\(\mathcal{R}\)</span> in (R3) supply such a cover for each output? Only the first of three stages uses prime excess.</p>
+<p>Fix a regular family for <span class="math inline">\(K,q,(\alpha),g,\delta\)</span> with eventual prime excess <a href="20261215T010000--frobenius-classes-and-regular-data__workbook.html#eq:excess" data-reference-type="eqref" data-reference="fr-eq:excess">(1.3.1)</a> and an admissible family over it, as in Theorem <a href="20261215T060000--the-proof-from-four-statements__workbook.html#thm:pair" data-reference-type="ref" data-reference="pf-thm:pair">7.1.3</a>(b). Fix an embedding <span class="math inline">\(K\hookrightarrow\overline{\mathbb{Q}}\)</span> and any geometric functional <span class="math inline">\(H_{\infty}\)</span> satisfying the adelic comparison of Theorem <a href="20261220T010000--reduction-at-a-finite-place__workbook.html#thm:adelic" data-reference-type="ref" data-reference="rf-thm:adelic">55.2.1</a> <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Theorem 4.2]</span>. As in Definition <a href="20261217T010000--one-comparison-pair__workbook.html#def:pair" data-reference-type="ref" data-reference="a1-def:pair">12.4.1</a>, write <span class="math inline">\(H(U):=H_{\infty}(U_{\overline{\mathbb{Q}}})\)</span> for placed tensors over <span class="math inline">\(K\)</span>. At <span class="math inline">\(X\in\mathcal{X}\)</span> write <span class="math inline">\(d:=[K:\mathbb{Q}]\)</span>, <span class="math inline">\(\xi:=\delta/1000\)</span> and <span class="math inline">\(m:=q^u\asymp X^{1/2-\delta}\)</span>. For the centered label tensor <span class="math inline">\(T\)</span> on <span class="math inline">\(E\)</span> (Definition <a href="20261215T030000--the-excess-per-output__workbook.html#def:label" data-reference-type="ref" data-reference="ex-def:label">4.1.1</a>) write <span class="math inline">\(H(T):=H(T_K)\)</span>. The low signals <span class="math inline">\(x_i:E\to\mathcal{O}_K\)</span>, <span class="math inline">\(i\in I\)</span> with <span class="math inline">\(I\)</span> finite, have frequency bands <span class="math inline">\(\mathcal{F}_i\)</span> and destinations <span class="math inline">\(v_i(1,0)\)</span>, <span class="math inline">\(v_i&gt;0\)</span>. For the outputs <span class="math inline">\(y_j:E\to\mathcal{O}_K\)</span>, <span class="math inline">\(1\le j\le n\)</span>, <span class="math inline">\(n\ge1\)</span>, write <span class="math inline">\(w_j:=g\circ y_j\)</span> (Definition <a href="20261215T050000--admissible-families__workbook.html#def:adm-size" data-reference-type="ref" data-reference="ad-def:adm-size">6.1.1</a>).</p>
+<p>We use sensors, facets, covers with a slope bound, normalized pressure and barred limits as in Definitions <a href="20261217T020000--sensors-and-the-two-estimates__workbook.html#def:sensor" data-reference-type="ref" data-reference="a2-def:sensor">13.2.1</a>, <a href="20261217T020000--sensors-and-the-two-estimates__workbook.html#def:cover" data-reference-type="ref" data-reference="a2-def:cover">13.2.2</a>, <a href="20261217T020000--sensors-and-the-two-estimates__workbook.html#def:normalized" data-reference-type="ref" data-reference="a2-def:normalized">13.4.2</a> and <a href="20261217T020000--sensors-and-the-two-estimates__workbook.html#def:bar" data-reference-type="ref" data-reference="a2-def:bar">13.4.3</a>.</p>
+<p>For the first estimate (Theorem <a href="20261217T020000--sensors-and-the-two-estimates__workbook.html#thm:list" data-reference-type="ref" data-reference="a2-thm:list">13.5.1</a>), find a constant <span class="math inline">\(C&#39;&gt;0\)</span> and errors <span class="math inline">\(e_X\ge0\)</span> tending to zero such that for all large <span class="math inline">\(X\)</span> and every completely split prime <span class="math inline">\(\ell\)</span> with <span class="math inline">\(m^2\le\log\ell\le2m^2\)</span> some finite list on the <span class="math inline">\(x_i,w_j\)</span> satisfies <span id="eq:goal" class="math display">\[\begin{equation}
+\label{eq:goal}\tag{17.1.1}
+  \begin{aligned}
+    x_i&amp;\text{ covered at depth }v_i\text{ modulo }q^{\mathbb{Z}},\\
+    w_j&amp;\text{ covered at depth }1/100\text{ modulo }\ell^{\mathbb{Z}}
+         \text{ with slope bound }C&#39;,\\
+    \overline{\widehat{R}_H}&amp;\le H(T)+\mathcal{B}_{\mathrm{low}}+ne_X.
+  \end{aligned}
+\end{equation}\]</span> Here <span class="math inline">\(\mathcal{B}_{\mathrm{low}}\)</span> is the allowance for residue copies (Definition <a href="20261215T030000--the-excess-per-output__workbook.html#def:excess" data-reference-type="ref" data-reference="ex-def:excess">4.3.1</a>). For a prime <span class="math inline">\(p\)</span>, taking logarithms turns a cover modulo <span class="math inline">\(p^{\mathbb{Z}}\)</span> into a cover of <span class="math inline">\(\mathbb{R}/(\log p)\mathbb{Z}\)</span>, with <span class="math inline">\(p=\ell\)</span> for the outputs.</p>
+<h1 id="sec:gain">§17.2. From places to pressure <a class="stable-tag" href="tag/E2KJ.html" title="Stable tag: cite as Tag E2KJ">Tag E2KJ</a></h1>
+<p>We use a lower bound on a sum over finite places to control each addition to the list in <a href="#eq:goal" data-reference-type="eqref" data-reference="eq:goal">(17.1.1)</a>. What must the places supply to keep the increase in <span class="math inline">\(\overline{\widehat{R}_H}\)</span> small? For <span class="math inline">\(v\mid p\)</span> write <span class="math inline">\(n_v:=[K_v:\mathbb{Q}_p]/d\)</span> and <span class="math inline">\(d_p:=(p-1)/p^2\)</span>.</p>
+<div id="def:active" class="definition" data-tex-kind="definition" data-tex-number="17.2.1"><a class="stable-tag" href="tag/E2KK.html" title="Stable tag: cite as Tag E2KK">Tag E2KK</a>
+<p><strong>Definition 17.2.1</strong>. The <em>active set</em> of a facet <span class="math inline">\(A\)</span> of <span class="math inline">\(f^{\pm}\)</span> is <span class="math display">\[\{s:A(s)=f^{\pm}(s)=W_*(s)\ge0\}.\]</span> A facet is <em>active</em> if this set is nonempty. A <em>cutoff</em> is a number <span class="math inline">\(s_0&gt;0\)</span> with <span class="math inline">\(f^+&lt;\min(0,f^-)\)</span> on <span class="math inline">\(s\le s_0\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261217T070000--how-often-does-a-power-occur__workbook.html">Chapter 18</a>: <a href="20261217T070000--how-often-does-a-power-occur__workbook.html#pr:back-clause">Problem 18.5.1</a>; <a href="20261217T080000--one-sector-at-every-place__workbook.html">Chapter 19</a></div><!-- used-in:end -->
+</div>
+<div id="eg:active" class="example" data-tex-kind="example" data-tex-number="17.2.1">
+<p><strong>Example 17.2.1</strong>. For <span class="math inline">\(f^+(s):=2s-1\)</span>, <span class="math inline">\(f^-(s):=2-s\)</span>, the two active sets are <span class="math inline">\([1/2,1]\)</span> and <span class="math inline">\([1,2]\)</span>. A cutoff is <span class="math inline">\(1/3\)</span>.</p>
+</div>
+<p>When adding sensors we must bound the contribution of the old sensors at infinity (Theorem <a href="20261217T040000--low-sensors__workbook.html#thm:low-arch" data-reference-type="ref" data-reference="a4-thm:low-arch">15.4.1</a>). For the enlarged list take a near-optimal choice as in Definition <a href="20261217T040000--low-sensors__workbook.html#def:activation" data-reference-type="ref" data-reference="a4-def:activation">15.3.1</a>, a nonzero sector <span class="math inline">\(T_{N,\mathbf{d}}\)</span> of rate <span class="math inline">\(R_H(t)-o_t(1)\)</span> at each positive integer <span class="math inline">\(t\)</span>. Bars denote limits along one nonprincipal ultrafilter on these integers. Choose a height bound <span class="math inline">\(\eta\ge0\)</span> per sensor on <span class="math inline">\(z\)</span>, with <span class="math inline">\(\lvert\sigma(z(\omega))\rvert\le e^{\eta}\)</span> for all <span class="math inline">\(\omega\in E\)</span> and embeddings <span class="math inline">\(\sigma:K\hookrightarrow\mathbb{C}\)</span>. Per sensor write <span class="math inline">\(d_+,d_-,d_0\)</span> for the totals on the taps of <span class="math inline">\(f^+,f^-\)</span> and the row, respectively. Write <span class="math display">\[k_*:=\frac{d_++d_--d_0}{tN},\quad D_f:=\frac{d_+}{tN},\quad
+  \mathcal{U}_{\mathrm{old}}:=
+  \sum_{\mathrm{old}}\bar{k}_*\left(\eta+
+    \log\frac{e\overline{D_f}}{\bar{k}_*}\right),\]</span> taking zero at <span class="math inline">\(\bar{k}_*=0\)</span>. By Lemma <a href="20261217T070000--how-often-does-a-power-occur__workbook.html#lem:sector" data-reference-type="ref" data-reference="a7-lem:sector">18.2.1</a> <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Lemma 11.1]</span>, <span class="math inline">\(0\le k_*\le D_f\)</span>, <span class="math inline">\(D_f\)</span> stays bounded as <span class="math inline">\(t\to\infty\)</span> for fixed data, and <span class="math inline">\(\overline{D_f}\le1/s_0\)</span> for any cutoff <span class="math inline">\(s_0\)</span>.</p>
+<p>At <span class="math inline">\(v\mid p\)</span>, <span class="math inline">\(p&gt;m\)</span>, start over <span class="math inline">\(R_v:=\mathcal{O}_{K,v}\)</span> with <span class="math inline">\(T_{R_v}\)</span>, just the old sensors and weight one. Use integral coefficients and scalars in <span class="math inline">\(R_v\)</span> and integer tags <span class="math inline">\(1\le j\le m\)</span> (Definition <a href="20261217T050000--tag-certificates-and-the-tag-test__workbook.html#def:certificate" data-reference-type="ref" data-reference="a5-def:certificate">16.1.1</a>, <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Definition 9.1, §§10.1, 11.2.1–11.2.2]</span>). Profiles extend by finite minima and maxima of affine functions to momentum space <span class="math inline">\(\mathcal{M}\)</span>, where <span class="math inline">\(s(P)\)</span> extends the first coordinate (Definition <a href="20261215T040000--virtual-spectral-algebras__workbook.html#def:momenta" data-reference-type="ref" data-reference="vs-def:momenta">5.2.1</a> and Problem <a href="20261217T050000--tag-certificates-and-the-tag-test__workbook.html#pr:extend" data-reference-type="ref" data-reference="a5-pr:extend">16.2.2</a>).</p>
+<p>Since the central index separates labels, each new input factors through it and has an actual read on zero in the old system (Definition <a href="20261215T030000--the-excess-per-output__workbook.html#def:label-holding" data-reference-type="ref" data-reference="ex-def:label-holding">4.1.2</a> and Lemma <a href="20261218T010000--finite-sectors-and-powers__workbook.html#lem:taps" data-reference-type="ref" data-reference="b1-lem:taps">26.3.1</a>). Thus in combining <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, (11.4), (11.9)]</span> we use <span class="math inline">\(P_*:=\sup_{P\in\mathbb{R}^2}(W_*(s(P))-0)_+=\max W_*\)</span>. Problem <a href="20261217T070000--how-often-does-a-power-occur__workbook.html#pr:lipschitz" data-reference-type="ref" data-reference="a7-pr:lipschitz">18.3.1</a> and Corollary <a href="20261217T070000--how-often-does-a-power-occur__workbook.html#cor:surplus" data-reference-type="ref" data-reference="a7-cor:surplus">18.4.3</a> give the following estimate <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, (11.3), §§11.2.1–11.2.2, Corollary 11.3 and end of §11.3]</span>.</p>
+<div id="cor:surplus" class="corollary" data-tex-kind="corollary" data-tex-number="17.2.1">
+<p><strong>Corollary 17.2.1</strong> (Surplus). <em>For <span class="math inline">\(K,T,H,m\)</span> as above, add a finite nonempty group of new sensors to any finite list, all on <span class="math inline">\(\mathcal{O}_K\)</span>-valued signals. Write <span class="math inline">\(B\)</span> for the increase in <span class="math inline">\(\overline{\widehat{R}_H}\)</span>. Keep the old list and all slopes fixed. Vary the new facet intercepts together in the open set preserving all facets, row choices and sensor conditions. Work at a point of total differentiability of <span class="math inline">\(B\)</span>. Such points have full Lebesgue measure there.</em></p>
+<p><em>Let <span class="math inline">\(r_*&gt;0\)</span> be the required <em>surplus</em> over the height bound. For each active facet <span class="math inline">\(i\)</span> of a new sensor on <span class="math inline">\(z\)</span> choose finitely many distinct places <span class="math inline">\(v\mid p\)</span>, <span class="math inline">\(p&gt;m\)</span>, with one integer tag <span class="math inline">\(1\le\tau(v)\le m\)</span> per place, giving <em>gain</em> <span class="math display">\[\gamma:=\sum_v n_v\tau(v)d_p\log p\ge\eta+r_* .\]</span> On the union of the place lists extend each facet’s tags by zero off its list. At each place with <span class="math inline">\(\tau(v)&gt;0\)</span> require a closed neighborhood <span class="math inline">\(Y_{i,v}\subset(0,\infty)\)</span> of the active set such that for every <span class="math inline">\(\epsilon&gt;0\)</span> some virtual program from the old list of integral bound at most <span class="math inline">\(\epsilon\)</span> gives <span class="math inline">\(z\)</span> a certificate at tag <span class="math inline">\(\tau(v)\)</span> with profile strictly above <span class="math inline">\(W_*(s(P))\)</span> whenever <span class="math inline">\(P\in\mathcal{M}\)</span> and <span class="math inline">\(s(P)\in Y_{i,v}\)</span>. The program may depend on <span class="math inline">\(\epsilon\)</span>, but <span class="math inline">\(Y_{i,v}\)</span> must work for all <span class="math inline">\(\epsilon\)</span>. For every near-optimal choice in the enlarged list, every <span class="math inline">\(U\ge\mathcal{U}_{\mathrm{old}}\)</span> and any cutoff <span class="math inline">\(s_0\)</span> per sensor, <span id="eq:surplus" class="math display">\[\begin{equation}
+\label{eq:surplus}\tag{17.2.1}
+    0\le B\le\frac{2\max_{\mathrm{new}}\max W_*}{r_*}
+    \left(U+e^{-r_*/2}\sum_{\mathrm{new}}1/s_0\right).
+\end{equation}\]</span> One can always take <span class="math inline">\(U:=\sum_{\mathrm{old}}(1+\eta)/s_0\)</span>.</em></p>
+</div>
+<p>The first simultaneous addition has prescribed scales, so we need a sharper bound on <span class="math inline">\(\mathcal{U}_{\mathrm{old}}\)</span>. This bound and the certificates from (A7) follow from Proposition <a href="20261217T040000--low-sensors__workbook.html#prop:low-cost" data-reference-type="ref" data-reference="a4-prop:low-cost">15.2.2</a>, Theorem <a href="20261217T040000--low-sensors__workbook.html#thm:low-arch" data-reference-type="ref" data-reference="a4-thm:low-arch">15.4.1</a> and Lemma <a href="20261217T050000--tag-certificates-and-the-tag-test__workbook.html#lem:eligible" data-reference-type="ref" data-reference="a5-lem:eligible">16.3.2</a> <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, (12.1), Lemmas 12.1 and 12.2]</span>.</p>
+<div id="lem:low" class="lemma" data-tex-kind="lemma" data-tex-number="17.2.2"><a class="stable-tag" href="tag/E2KL.html" title="Stable tag: cite as Tag E2KL">Tag E2KL</a>
+<p><strong>Lemma 17.2.2</strong> (Low sensors). <em>At every sufficiently large <span class="math inline">\(X\)</span> there are <span class="math inline">\(\rho&gt;0\)</span> and, for each <span class="math inline">\(i\)</span>, a nonempty finite list of sensors on <span class="math inline">\(x_i\)</span> with affine clauses. Write <span class="math inline">\(W_i\)</span> for the maximum of their profiles. For <span class="math inline">\(s&gt;0\)</span>, <span class="math display">\[\operatorname{dist}(\log s,\log\mathcal{F}_i)\le\rho
+    \quad\Longrightarrow\quad W_i(s)\ge v_i s .\]</span> The combined list satisfies <span class="math inline">\(\overline{\widehat{R}_H}\le H(T)+\mathcal{B}_{\mathrm{low}}+o(n)\)</span>. For any finite addition and every near-optimal choice in the enlarged list, <span class="math inline">\(\mathcal{U}_{\mathrm{old}}\le nm^{2+60\xi}\)</span>, using <span class="math inline">\(\eta_i\)</span> from (A2) for each sensor indexed by <span class="math inline">\(i\)</span>. Let <span class="math inline">\(p\ge X/m^{5\xi}\)</span> be an unramified prime, <span class="math inline">\(v\mid p\)</span> with <span class="math inline">\(\operatorname{Frob}_v=g^{-1}\)</span>, and <span class="math inline">\(Y\subset(0,\infty)\)</span> compact with <span class="math display">\[\operatorname{dist}(\log(ps),\log L^{\circ})\le\rho\qquad(s\in Y).\]</span> For every <span class="math inline">\(\epsilon&gt;0\)</span> a virtual program at <span class="math inline">\(v\)</span> from this list of integral bound at most <span class="math inline">\(\epsilon\)</span> gives all <span class="math inline">\(w_j\)</span> certificates at tag <span class="math inline">\(m\)</span> with profiles strictly above <span class="math inline">\(3s(P)/4\)</span> on <span class="math inline">\(\{P\in\mathcal{M}:s(P)\in Y\}\)</span>.</em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:eligible">Problem 17.4.2</a>, <a href="#pr:first-cost">Problem 17.4.4</a>, <a href="#pr:sum">Problem 17.6.5</a>, <a href="#pr:back-three">Problem 17.7.1</a></div><!-- used-in:end -->
+</div>
+<h1 id="sec:shape">§17.3. Short active sets <a class="stable-tag" href="tag/E2KM.html" title="Stable tag: cite as Tag E2KM">Tag E2KM</a></h1>
+<p>To use Lemma <a href="#lem:low" data-reference-type="ref" data-reference="lem:low">17.2.2</a> with the same primes throughout each active set, we need short active sets at depths <span class="math inline">\(a\in\{1/2,1/5,1/16\}\)</span>. Can we shorten these sets without shortening a common interval on which <span class="math inline">\(W_*(s)&gt;0.8as\)</span>?</p>
+<div id="eg:tent" class="example" data-tex-kind="example" data-tex-number="17.3.1">
+<p><strong>Example 17.3.1</strong>. Before imposing a radius constraint, take the tent <span class="math inline">\(W_*(s):=s/2-10\lvert s-1\rvert\)</span>. It is nonnegative exactly on <span class="math inline">\([20/21,20/19]\)</span> and exceeds <span class="math inline">\(0.4s\)</span> on <span class="math inline">\([0.995,1.005]\)</span>. The two active sets meet at <span class="math inline">\(1\)</span>.</p>
+</div>
+<p>Write <span class="math inline">\(I(S,b):=[Se^{-b},Se^b]\)</span> for <span class="math inline">\(S,b&gt;0\)</span>. Fix <span class="math inline">\(0&lt;r_0&lt;\min(\log 2,c/4)\)</span>, where <span class="math inline">\(c\)</span> is the lower bound on logarithmic lengths in (R3).</p>
+<div id="def:batch" class="definition" data-tex-kind="definition" data-tex-number="17.3.1"><a class="stable-tag" href="tag/E2KN.html" title="Stable tag: cite as Tag E2KN">Tag E2KN</a>
+<p><strong>Definition 17.3.1</strong> (<span><span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, §12.2.1, p. 80]</span></span>). A <em>batch</em> consists of a scale <span class="math inline">\(S&gt;0\)</span>, a depth <span class="math inline">\(a\in\{1/2,1/5,1/16\}\)</span>, a radius <span class="math inline">\(0&lt;r_1&lt;r_0\)</span> and one sensor on <span class="math inline">\(w_j\)</span> for each <span class="math inline">\(1\le j\le n\)</span>, counting repeated outputs separately, such that the following conditions hold. Each sensor has cutoff <span class="math inline">\(S/2\)</span>, its profile is negative outside the interior of <span class="math inline">\(I(S,r_0)\)</span>, and <span class="math display">\[W_*(s)&lt;1.1as\quad(s&gt;0),\qquad
+    W_*(s)&gt;0.8as\quad(s\in I(S,r_1)).\]</span> The <em>core of the batch</em> is <span class="math inline">\(I(S,r_1)\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:tent">Problem 17.3.1</a>, <a href="#pr:back-three">Problem 17.7.1</a></div><!-- used-in:end -->
+</div>
+<div id="pr:tent" class="problem" data-tex-kind="problem" data-tex-number="17.3.1" data-progress-ids="[&quot;E2KP&quot;,&quot;20261217T060000--three-ranges-of-primes__workbook.tex#pr:tent&quot;]"><a class="stable-tag" href="tag/E2KP.html" title="Stable tag: cite as Tag E2KP">Tag E2KP</a>
+<p><strong>Problem 17.3.1</strong>. In the variable <span class="math inline">\(x:=s/S\)</span> start with <span class="math inline">\(S(ax-C\lvert x-1\rvert)\)</span>. Choose <span class="math inline">\(C\)</span> large and then <span class="math inline">\(r_1&gt;0\)</span> small, both independent of <span class="math inline">\(S,a\)</span>, to meet Definition <a href="#def:batch" data-reference-type="ref" data-reference="def:batch">17.3.1</a> with one affine function per clause. Keep these constants henceforth.</p>
+</div>
+<div id="pr:tangents" class="problem" data-tex-kind="problem" data-tex-number="17.3.2" data-progress-ids="[&quot;E2KQ&quot;,&quot;20261217T060000--three-ranges-of-primes__workbook.tex#pr:tangents&quot;]"><a class="stable-tag" href="tag/E2KQ.html" title="Stable tag: cite as Tag E2KQ">Tag E2KQ</a>
+<p><strong>Problem 17.3.2</strong>. Divide both clauses by <span class="math inline">\(S\)</span> and add <span class="math inline">\(\epsilon_0(x-1)^2\)</span> to each, with <span class="math inline">\(\epsilon_0&gt;0\)</span> sufficiently small. Replace each quadratic by the maximum of its tangents at finitely many distinct points of <span class="math inline">\([1/2,2]\)</span> chosen so that each <span class="math inline">\(x\)</span> there is within <span class="math inline">\(h&gt;0\)</span> of one. Show that a tangent at <span class="math inline">\(u\)</span> has error <span class="math inline">\(\epsilon_0(x-u)^2\)</span>, so every maximizing tangent there has <span class="math inline">\(\lvert x-u\rvert\le h\)</span>.</p>
+</div>
+<div id="pr:short" class="problem" data-tex-kind="problem" data-tex-number="17.3.3" data-progress-ids="[&quot;E2KR&quot;,&quot;20261217T060000--three-ranges-of-primes__workbook.tex#pr:short&quot;]"><a class="stable-tag" href="tag/E2KR.html" title="Stable tag: cite as Tag E2KR">Tag E2KR</a>
+<p><strong>Problem 17.3.3</strong>. Multiply back by <span class="math inline">\(S\)</span>. Show that each tangent gives a facet, the slopes in <span class="math inline">\(s\)</span> have the required signs and are bounded by <span class="math inline">\(C+2\)</span> in absolute value, and all the batch inequalities persist, including on the two tails. Show that the diameter of the logarithm of each nonempty active set is at most <span class="math inline">\(4h\)</span>.</p>
+</div>
+<div id="pr:open" class="problem" data-tex-kind="problem" data-tex-number="17.3.4" data-progress-ids="[&quot;E2KS&quot;,&quot;20261217T060000--three-ranges-of-primes__workbook.tex#pr:open&quot;]"><a class="stable-tag" href="tag/E2KS.html" title="Stable tag: cite as Tag E2KS">Tag E2KS</a>
+<p><strong>Problem 17.3.4</strong>. Fix the old list. Given finitely many batch scales and depths and <span class="math inline">\(\Delta&gt;0\)</span>, use the preceding construction with <span class="math inline">\(4h&lt;\Delta\)</span>. Show that small independent intercept changes preserve all facets, the batch conditions and logarithmic diameters <span class="math inline">\(&lt;\Delta\)</span>. Arrange unique maximizers at zero for <span class="math inline">\(f^-\)</span> and joint differentiability in Corollary <a href="#cor:surplus" data-reference-type="ref" data-reference="cor:surplus">17.2.1</a>. Verify <span class="math inline">\(\max W_*\ll S\)</span> independently of the number of facets.</p>
+</div>
+<h1 id="sec:first">§17.4. The range with prime excess <a class="stable-tag" href="tag/E2KT.html" title="Stable tag: cite as Tag E2KT">Tag E2KT</a></h1>
+<p>The sum over split primes in the second stage will use disjoint cores. How much does it cost in barred normalized pressure to add one batch of depth <span class="math inline">\(1/2\)</span> per component of <span class="math inline">\(X^{-1}\mathcal{R}\)</span>? Add all of them at once to the list of Lemma <a href="#lem:low" data-reference-type="ref" data-reference="lem:low">17.2.2</a>, using Problem <a href="#pr:open" data-reference-type="ref" data-reference="pr:open">17.3.4</a> with <span class="math inline">\(\Delta=\rho/2\)</span> <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, §12.2.2, p. 81]</span>. Since <span class="math inline">\(\sigma\mapsto\sigma\circ g\)</span> permutes the embeddings, (A1) gives all <span class="math inline">\(w_j\)</span> the common height bound <span class="math display">\[\eta_w:=m(\log q)/d+\lvert\varepsilon(X)\rvert\log m,
+  \qquad \varepsilon(X)\to0.\]</span></p>
+<div id="pr:centers" class="problem" data-tex-kind="problem" data-tex-number="17.4.1" data-progress-ids="[&quot;E2KU&quot;,&quot;20261217T060000--three-ranges-of-primes__workbook.tex#pr:centers&quot;]"><a class="stable-tag" href="tag/E2KU.html" title="Stable tag: cite as Tag E2KU">Tag E2KU</a>
+<p><strong>Problem 17.4.1</strong>. Recall <span class="math inline">\(\mathcal{R},L^{\circ}\subseteq[m^{-\xi},m^{\xi}]\)</span>. For each component <span class="math inline">\([A,B&#39;]\)</span> of <span class="math inline">\(X^{-1}\mathcal{R}\)</span> take <span class="math inline">\(S:=\sqrt{AB&#39;}\)</span>. By (R3) there are <span class="math inline">\(\asymp\log m\)</span> components of logarithmic lengths in <span class="math inline">\([c,c^{-1}]\)</span>. Deduce that we get disjoint cores with <span class="math inline">\(I(S,r_0)\subset[A,B&#39;]\)</span> and <span class="math inline">\(m^{-\xi}/X\le S\le m^{\xi}/X\)</span>.</p>
+</div>
+<div id="pr:eligible" class="problem" data-tex-kind="problem" data-tex-number="17.4.2" data-progress-ids="[&quot;E2KV&quot;,&quot;20261217T060000--three-ranges-of-primes__workbook.tex#pr:eligible&quot;]"><a class="stable-tag" href="tag/E2KV.html" title="Stable tag: cite as Tag E2KV">Tag E2KV</a>
+<p><strong>Problem 17.4.2</strong>. For each new active facet choose <span class="math inline">\(s\)</span> in its active set. Show that <span class="math inline">\(\lambda:=Xs\in\mathcal{R}\)</span>. For each place counted at <span class="math inline">\(\lambda\)</span> in <a href="20261215T010000--frobenius-classes-and-regular-data__workbook.html#eq:excess" data-reference-type="eqref" data-reference="fr-eq:excess">(1.3.1)</a> we have <span class="math inline">\(\operatorname{Frob}_v=g^{-1}\)</span>, <span class="math inline">\(ps\in L^{\circ}\)</span> and <span class="math inline">\(p\ge X/m^{2\xi}&gt;m\)</span> (Problem <a href="20261215T050000--admissible-families__workbook.html#pr:adm-prime-range" data-reference-type="ref" data-reference="ad-pr:adm-prime-range">6.1.2</a>). Show that <span class="math inline">\(I(s,\rho/2)\)</span> is a closed neighborhood of the active set to which Lemma <a href="#lem:low" data-reference-type="ref" data-reference="lem:low">17.2.2</a> applies for all these places.</p>
+</div>
+<div id="pr:first-gain" class="problem" data-tex-kind="problem" data-tex-number="17.4.3" data-progress-ids="[&quot;E2KW&quot;,&quot;20261217T060000--three-ranges-of-primes__workbook.tex#pr:first-gain&quot;]"><a class="stable-tag" href="tag/E2KW.html" title="Stable tag: cite as Tag E2KW">Tag E2KW</a>
+<p><strong>Problem 17.4.3</strong>. Use <span class="math inline">\(1.1/2&lt;3/4\)</span> to justify tag <span class="math inline">\(m\)</span> throughout that neighborhood. The place sum in <a href="20261215T010000--frobenius-classes-and-regular-data__workbook.html#eq:excess" data-reference-type="eqref" data-reference="fr-eq:excess">(1.3.1)</a> is at least <span class="math inline">\((\log q)/d+m^{-1+\xi}\)</span>. As in Problem <a href="20261215T060000--the-proof-from-four-statements__workbook.html#pr:tag-surplus" data-reference-type="ref" data-reference="pf-pr:tag-surplus">7.2.3</a>, deduce on every new active facet <span class="math display">\[\gamma\ge m(\log q)/d+m^{\xi}\ge\eta_w+r_*,
+    \qquad r_*:=m^{\xi}/2.\]</span></p>
+</div>
+<div id="pr:first-cost" class="problem" data-tex-kind="problem" data-tex-number="17.4.4" data-progress-ids="[&quot;E2KX&quot;,&quot;20261217T060000--three-ranges-of-primes__workbook.tex#pr:first-cost&quot;]"><a class="stable-tag" href="tag/E2KX.html" title="Stable tag: cite as Tag E2KX">Tag E2KX</a>
+<p><strong>Problem 17.4.4</strong>. Deduce from <a href="#eq:surplus" data-reference-type="eqref" data-reference="eq:surplus">(17.2.1)</a> and Lemma <a href="#lem:low" data-reference-type="ref" data-reference="lem:low">17.2.2</a> that <span class="math display">\[B\ll\frac{m^{\xi}}{Xr_*}
+    \left(nm^{2+60\xi}+e^{-r_*/2}nXm^{\xi}\log m\right)=o(n).\]</span> Check that <span class="math inline">\(1/(1/2-\delta)&gt;2+60\xi\)</span>.</p>
+</div>
+<h1 id="sec:later">§17.5. Two sets of primes at smaller scales <a class="stable-tag" href="tag/E2KY.html" title="Stable tag: cite as Tag E2KY">Tag E2KY</a></h1>
+<p>At smaller <span class="math inline">\(S\)</span> the primes will be larger, beyond the range of the excess hypothesis. We need two prime sums, one to recover <span class="math inline">\(m(\log q)/d\)</span> and one to pay for the next batch. How much does each earlier core contribute by Frobenius? In either transition <span class="math inline">\((a_{\mathrm{old}},a)=(1/2,1/5)\)</span> or <span class="math inline">\((1/5,1/16)\)</span>, suppose the preceding stage gave <span class="math inline">\(B_0\gg\log m\)</span> disjoint cores <span class="math inline">\(I(S_i,r_1)\)</span> with <span class="math inline">\(S_i\le m^{\xi}/X\)</span>, <span class="math inline">\(1\le i\le B_0\)</span>. Use only these preceding-stage batches in the second sum. Keep <span class="math inline">\(X\)</span> and the entire previous list fixed while choosing one new batch at sufficiently small <span class="math inline">\(S\)</span>. Take <span class="math inline">\(\Delta:=\min(\rho,r_1)/2\)</span> in Problem <a href="#pr:open" data-reference-type="ref" data-reference="pr:open">17.3.4</a>.</p>
+<div id="pr:separate" class="problem" data-tex-kind="problem" data-tex-number="17.5.1" data-progress-ids="[&quot;E2KZ&quot;,&quot;20261217T060000--three-ranges-of-primes__workbook.tex#pr:separate&quot;]"><a class="stable-tag" href="tag/E2KZ.html" title="Stable tag: cite as Tag E2KZ">Tag E2KZ</a>
+<p><strong>Problem 17.5.1</strong>. For each <span class="math inline">\(s\in I(S,r_0)\)</span> form the two collections <span class="math display">\[\begin{array}{c|c|c}
+      &amp;\text{unramified primes}&amp;\text{places above them}\\ \hline
+      \mathrm{I}&amp; ps\in L^{\circ} &amp; \operatorname{Frob}_v=g^{-1}\\
+      \mathrm{II}&amp; ps\in\bigcup_i I(S_i,r_1/2),\ p\text{ split completely}
+                               &amp;\text{all}
+    \end{array}.\]</span> Write <span class="math inline">\(\gamma(s)\)</span> for their total gain with tags <span class="math inline">\(m,1\)</span>, respectively. Show that the prime sets are disjoint, even if <span class="math inline">\(g=1\)</span>, and that for all sufficiently small <span class="math inline">\(S\)</span> and every such <span class="math inline">\(s\)</span> the primes exceed both <span class="math inline">\(m\)</span> and <span class="math inline">\(X/m^{5\xi}\)</span>. Why would counting one place in both collections violate Corollary <a href="#cor:surplus" data-reference-type="ref" data-reference="cor:surplus">17.2.1</a>?</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:means">Problem 17.5.3</a></div><!-- used-in:end -->
+</div>
+<p>Recall the Frobenius rule of Definition <a href="20261217T050000--tag-certificates-and-the-tag-test__workbook.html#def:certificate" data-reference-type="ref" data-reference="a5-def:certificate">16.1.1</a> <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Definition 9.1, rule 2, and (11.1)]</span>. At <span class="math inline">\(v\mid p\)</span>, <span class="math inline">\(p&gt;m\)</span>, let <span class="math inline">\(x,z:E\to R_v\)</span> be label functions. An old sensor on <span class="math inline">\(z\)</span> gives an actual read on <span class="math inline">\(P\mapsto W_*(s(P))\)</span> by <span class="math inline">\(z=(z+Y)-Y\)</span>. By Lemma <a href="20261218T010000--finite-sectors-and-powers__workbook.html#lem:taps" data-reference-type="ref" data-reference="b1-lem:taps">26.3.1</a> we may tap the row <span class="math inline">\(Y\)</span> at its own pair and negate each tap of <span class="math inline">\(Y\)</span> by an integral linear combination to read <span class="math inline">\(-Y\)</span> on <span class="math inline">\(f^-\)</span>. If <span class="math inline">\(z\)</span> has this actual read in the old system, then <span class="math display">\[x(\omega)^p-z(\omega)\in pR_v\quad(\omega\in E)
+  \ \Longrightarrow\ x\text{ has tag }1
+  \text{ on } W_*(p s(P))/p \quad(P\in\mathbb{R}^2).\]</span> The formula extends to <span class="math inline">\(P\in\mathcal{M}\)</span> of finite frequency. Adjoining sensors embeds the old polynomial ring in one with fresh variables, preserving identities, profiles and the integral bound of any program replayed with fresh rows (Problem <a href="20261217T050000--tag-certificates-and-the-tag-test__workbook.html#pr:concatenate" data-reference-type="ref" data-reference="a5-pr:concatenate">16.2.1</a>).</p>
+<div id="pr:frob" class="problem" data-tex-kind="problem" data-tex-number="17.5.2" data-progress-ids="[&quot;E2L2&quot;,&quot;20261217T060000--three-ranges-of-primes__workbook.tex#pr:frob&quot;]"><a class="stable-tag" href="tag/E2L2.html" title="Stable tag: cite as Tag E2L2">Tag E2L2</a>
+<p><strong>Problem 17.5.2</strong>. For each new active facet choose <span class="math inline">\(s\)</span> in its active set. Show that <span class="math inline">\(I(s,\Delta)\)</span> contains this set in its interior. Use the places chosen at <span class="math inline">\(s\)</span> throughout <span class="math inline">\(I(s,\Delta)\)</span>. For collection <span class="math inline">\(\mathrm{I}\)</span> justify tag <span class="math inline">\(m\)</span> there. For collection <span class="math inline">\(\mathrm{II}\)</span> use complete splitting (Definition <a href="20261215T010000--frobenius-classes-and-regular-data__workbook.html#def:digit-prime" data-reference-type="ref" data-reference="fr-def:digit-prime">1.2.2</a>) to show <span class="math inline">\(w_j^p\equiv w_j\bmod pR_v\)</span>. For <span class="math inline">\(s&#39;\in I(s,\Delta)\)</span> prove that <span class="math inline">\(ps&#39;\)</span> is in the corresponding earlier core. Writing <span class="math inline">\(W_{\mathrm{old}}\)</span> for the corresponding profile on <span class="math inline">\(w_j\)</span>, show <span class="math display">\[W_{\mathrm{old}}(ps&#39;)/p&gt;0.8a_{\mathrm{old}}s&#39;
+    &gt;1.1as&#39;&gt;W_*(s&#39;).\]</span> Deduce that tag one with the empty program suffices there in both transitions.</p>
+</div>
+<p>By <a href="20261215T010000--frobenius-classes-and-regular-data__workbook.html#eq:placeweight" data-reference-type="eqref" data-reference="fr-eq:placeweight">(1.1.1)</a> and Problem <a href="20261215T010000--frobenius-classes-and-regular-data__workbook.html#pr:prime-mean" data-reference-type="ref" data-reference="fr-pr:prime-mean">1.3.1</a>, for fixed finite Galois <span class="math inline">\(K/\mathbb{Q}\)</span>, <span class="math inline">\(\tau\in\operatorname{Gal}(K/\mathbb{Q})\)</span> and band <span class="math inline">\(Y\)</span> (Definition <a href="20261215T010000--frobenius-classes-and-regular-data__workbook.html#def:band" data-reference-type="ref" data-reference="fr-def:band">1.2.1</a>), <span id="eq:mean" class="math display">\[\begin{equation}
+\label{eq:mean}\tag{17.5.1}
+  \lim_{s\downarrow0}\sum_{\substack{p\ \mathrm{unramified}\\ps\in Y}}
+  d_p\log p\sum_{\substack{v\mid p\\\operatorname{Frob}_v=\tau}} n_v
+  =\lvert Y\rvert_{\log}/d.
+\end{equation}\]</span></p>
+<div id="pr:means" class="problem" data-tex-kind="problem" data-tex-number="17.5.3" data-progress-ids="[&quot;E2L3&quot;,&quot;20261217T060000--three-ranges-of-primes__workbook.tex#pr:means&quot;]"><a class="stable-tag" href="tag/E2L3.html" title="Stable tag: cite as Tag E2L3">Tag E2L3</a>
+<p><strong>Problem 17.5.3</strong>. For a single interval <span class="math inline">\([A,B&#39;]\)</span>, <span class="math inline">\(0&lt;A&lt;B&#39;\)</span>, in place of either band in Problem <a href="#pr:separate" data-reference-type="ref" data-reference="pr:separate">17.5.1</a>, show that both rules give limiting weight <span class="math inline">\(\log(B&#39;/A)/d\)</span> before multiplication by the tag. Explain why <span class="math inline">\(\sum_{v\mid p}n_v=1\)</span> at each such split prime and why these are exactly the primes with trivial Frobenius (Fact <a href="20261215T010000--frobenius-classes-and-regular-data__workbook.html#fact:unramified-local" data-reference-type="ref" data-reference="fr-fact:unramified-local">1.1.1</a>).</p>
+</div>
+<div id="pr:boost" class="problem" data-tex-kind="problem" data-tex-number="17.5.4" data-progress-ids="[&quot;E2L4&quot;,&quot;20261217T060000--three-ranges-of-primes__workbook.tex#pr:boost&quot;]"><a class="stable-tag" href="tag/E2L4.html" title="Stable tag: cite as Tag E2L4">Tag E2L4</a>
+<p><strong>Problem 17.5.4</strong>. Show that for sufficiently small <span class="math inline">\(s\)</span> each half-radius interval of logarithmic length <span class="math inline">\(r_1\)</span> contributes at least <span class="math inline">\(r_1/(2d)\)</span> at tag one. Use (R4)–(R5), which give <span class="math inline">\(\lvert L^{\circ}\rvert_{\log}\ge\log q-m^{-3}\)</span>, to deduce that for all sufficiently small <span class="math inline">\(S\)</span> and every <span class="math inline">\(s\in I(S,r_0)\)</span>, <span id="eq:boost" class="math display">\[\begin{equation}
+\label{eq:boost}\tag{17.5.2}
+    \gamma(s)\ge m(\log q)/d-1+\kappa_* B_0,\qquad
+    \kappa_*:=r_1/(2d).
+\end{equation}\]</span></p>
+</div>
+<div id="pr:small" class="problem" data-tex-kind="problem" data-tex-number="17.5.5" data-progress-ids="[&quot;E2L5&quot;,&quot;20261217T060000--three-ranges-of-primes__workbook.tex#pr:small&quot;]"><a class="stable-tag" href="tag/E2L5.html" title="Stable tag: cite as Tag E2L5">Tag E2L5</a>
+<p><strong>Problem 17.5.5</strong>. In the second stage (R3) gives <span class="math inline">\(\kappa_* B_0\gg\log m\)</span>, enough to absorb the <span class="math inline">\(o(\log m)\)</span> allowance in (A1). Take <span class="math inline">\(r_*:=\kappa_* B_0/2\)</span>. Prove <span class="math inline">\(1+\lvert\varepsilon(X)\rvert\log m\le r_*\)</span> for large <span class="math inline">\(X\)</span>, so <span class="math inline">\(\gamma(s)\ge\eta_w+r_*\)</span>. Fix <span class="math inline">\(U:=\sum_{\mathrm{old}}(1+\eta)/s_0\)</span> before choosing <span class="math inline">\(S\le ne^{-r_*/2}/(1+U)\)</span>. Deduce <span id="eq:small" class="math display">\[\begin{equation}
+\label{eq:small}\tag{17.5.3}
+    B\ll (SU+ne^{-r_*/2})/r_*\ll ne^{-r_*/2}/r_* .
+\end{equation}\]</span></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:circle">Problem 17.6.4</a></div><!-- used-in:end -->
+</div>
+<h1 id="sec:circle">§17.6. Covering the circle <a class="stable-tag" href="tag/E2L6.html" title="Stable tag: cite as Tag E2L6">Tag E2L6</a></h1>
+<p>The second-stage surplus <span class="math inline">\(\kappa_* B_0/2\)</span> may be a small multiple of <span class="math inline">\(\log m\)</span>. Can we raise this multiple so <span class="math inline">\(O(m^2)\)</span> third-stage batches increase <span class="math inline">\(\overline{\widehat{R}_H}\)</span> by only <span class="math inline">\(o(n)\)</span> <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, §12.2.4]</span>?</p>
+<div id="pr:middle" class="problem" data-tex-kind="problem" data-tex-number="17.6.1" data-progress-ids="[&quot;E2L7&quot;,&quot;20261217T060000--three-ranges-of-primes__workbook.tex#pr:middle&quot;]"><a class="stable-tag" href="tag/E2L7.html" title="Stable tag: cite as Tag E2L7">Tag E2L7</a>
+<p><strong>Problem 17.6.1</strong>. For any fixed <span class="math inline">\(C_0&gt;0\)</span> add <span class="math inline">\(\lceil C_0\log m\rceil\)</span> batches of depth <span class="math inline">\(1/5\)</span> one by one with disjoint cores and centers at most <span class="math inline">\(m^{\xi}/X\)</span>. Use the first-stage cores in <a href="#eq:boost" data-reference-type="eqref" data-reference="eq:boost">(17.5.2)</a> and <a href="#eq:small" data-reference-type="eqref" data-reference="eq:small">(17.5.3)</a> to show that the total increase is <span class="math inline">\(o(n)\)</span>.</p>
+</div>
+<div id="pr:last" class="problem" data-tex-kind="problem" data-tex-number="17.6.2" data-progress-ids="[&quot;E2L8&quot;,&quot;20261217T060000--three-ranges-of-primes__workbook.tex#pr:last&quot;]"><a class="stable-tag" href="tag/E2L8.html" title="Stable tag: cite as Tag E2L8">Tag E2L8</a>
+<p><strong>Problem 17.6.2</strong>. Take <span class="math inline">\(C_0&gt;12/\kappa_*\)</span>. For new batches of depth <span class="math inline">\(1/16\)</span> use the second-stage cores to get <span class="math inline">\(e^{-r_*/2}\le m^{-3}\)</span>. Deduce that <span class="math inline">\(O(m^2)\)</span> such batches, added successively at sufficiently small scales, cost <span class="math inline">\(o(n)\)</span> in total.</p>
+</div>
+<div id="pr:split" class="problem" data-tex-kind="problem" data-tex-number="17.6.3" data-progress-ids="[&quot;E2L9&quot;,&quot;20261217T060000--three-ranges-of-primes__workbook.tex#pr:split&quot;]"><a class="stable-tag" href="tag/E2L9.html" title="Stable tag: cite as Tag E2L9">Tag E2L9</a>
+<p><strong>Problem 17.6.3</strong>. Apply <a href="#eq:mean" data-reference-type="eqref" data-reference="eq:mean">(17.5.1)</a> with <span class="math inline">\(Y=[1,2]\)</span> to find for all large <span class="math inline">\(m\)</span> a completely split prime <span class="math inline">\(\ell\)</span> with <span class="math inline">\(m^2\le\log\ell\le2m^2\)</span>.</p>
+</div>
+<div id="pr:circle" class="problem" data-tex-kind="problem" data-tex-number="17.6.4" data-progress-ids="[&quot;E2LA&quot;,&quot;20261217T060000--three-ranges-of-primes__workbook.tex#pr:circle&quot;]"><a class="stable-tag" href="tag/E2LA.html" title="Stable tag: cite as Tag E2LA">Tag E2LA</a>
+<p><strong>Problem 17.6.4</strong>. For any such <span class="math inline">\(\ell\)</span> choose <span class="math inline">\(O(m^2)\)</span> points of <span class="math inline">\(\mathbb{R}/(\log\ell)\mathbb{Z}\)</span> so that every point lies within <span class="math inline">\(r_1\)</span> of one. For each in turn choose a representative <span class="math inline">\(\log S\)</span> so far to the left that Problem <a href="#pr:small" data-reference-type="ref" data-reference="pr:small">17.5.5</a> applies. Show that the resulting third-stage cores cover modulo <span class="math inline">\(\ell^{\mathbb{Z}}\)</span> and that <span class="math inline">\(0.8/16&gt;1/100\)</span>.</p>
+</div>
+<div id="pr:sum" class="problem" data-tex-kind="problem" data-tex-number="17.6.5" data-progress-ids="[&quot;E2LB&quot;,&quot;20261217T060000--three-ranges-of-primes__workbook.tex#pr:sum&quot;]"><a class="stable-tag" href="tag/E2LB.html" title="Stable tag: cite as Tag E2LB">Tag E2LB</a>
+<p><strong>Problem 17.6.5</strong>. Use (A3), <span class="math inline">\(\bigcup_{k\in\mathbb{Z}}q^k\mathcal{F}_i=(0,\infty)\)</span>, for the low covers. Check the slope bound for the output covers and add the three increases to the pressure in Lemma <a href="#lem:low" data-reference-type="ref" data-reference="lem:low">17.2.2</a> to obtain <a href="#eq:goal" data-reference-type="eqref" data-reference="eq:goal">(17.1.1)</a>.</p>
+</div>
+<p>Problems <a href="#pr:tent" data-reference-type="ref" data-reference="pr:tent">17.3.1</a>–<a href="#pr:sum" data-reference-type="ref" data-reference="pr:sum">17.6.5</a> give the first estimate of Chapter <a href="20261217T020000--sensors-and-the-two-estimates__workbook.html#chap" data-reference-type="ref" data-reference="a2-chap">13</a> (Theorem <a href="20261217T020000--sensors-and-the-two-estimates__workbook.html#thm:list" data-reference-type="ref" data-reference="a2-thm:list">13.5.1</a>) <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, (12.1)–(12.4)]</span>.</p>
+<div id="thm:covers" class="theorem" data-tex-kind="theorem" data-tex-number="17.6.1"><a class="stable-tag" href="tag/E2LC.html" title="Stable tag: cite as Tag E2LC">Tag E2LC</a>
+<p><strong>Theorem 17.6.1</strong>. <em>Take <span class="math inline">\(H\)</span> as in Section <a href="#sec:target" data-reference-type="ref" data-reference="sec:target">17.1</a>, a regular family with eventual prime excess and any admissible family over it. There are a constant <span class="math inline">\(C&#39;&gt;0\)</span> and errors <span class="math inline">\(e_X\ge0\)</span> tending to zero such that at each sufficiently large <span class="math inline">\(X\in\mathcal{X}\)</span> some completely split prime <span class="math inline">\(\ell\)</span> satisfies <span class="math inline">\(m^2\le\log\ell\le2m^2\)</span> and for every such prime a finite list on the <span class="math inline">\(x_i,w_j\)</span> satisfies <a href="#eq:goal" data-reference-type="eqref" data-reference="eq:goal">(17.1.1)</a>.</em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261217T020000--sensors-and-the-two-estimates__workbook.html">Chapter 13</a></div><!-- used-in:end -->
+</div>
+<div class="leanremark">
+<p><em>In the Lean formalization 1</em>. In <span class="citation" data-cites="OL">[<a href="#ref-OL">OL</a>]</span>, <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Activation/High/Seed.lean#L173"><code>seed</code></a> schedules the first group under a cost hypothesis and <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Activation/High/Propagate.lean#L108"><code>Pool.propagate</code></a> allows the next batch at arbitrarily small scales. <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Activation/High/ScheduleProof.lean#L126"><code>eventually_schedules</code></a> uses <span class="math inline">\(m^3\)</span> final centers and surplus <span class="math inline">\(8\log m\)</span> in the first and last stages. Under its own scale and height hypotheses, <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Activation/High/Statement.lean#L27"><code>Law</code></a> allows an increase of <span class="math inline">\(3n\)</span> over the low list.</p>
+</div>
+<h1 id="sec:back">§17.7. Looking back <a class="stable-tag" href="tag/E2LD.html" title="Stable tag: cite as Tag E2LD">Tag E2LD</a></h1>
+<p>Recall the batches (Definition <a href="#def:batch" data-reference-type="ref" data-reference="def:batch">17.3.1</a>) and the two covers (Theorem <a href="#thm:covers" data-reference-type="ref" data-reference="thm:covers">17.6.1</a>). Attempt these problems without consulting the chapter.</p>
+<div id="pr:back-three" class="problem" data-tex-kind="problem" data-tex-number="17.7.1" data-progress-ids="[&quot;E2LE&quot;,&quot;20261217T060000--three-ranges-of-primes__workbook.tex#pr:back-three&quot;]" data-progress-review=""><a class="stable-tag" href="tag/E2LE.html" title="Stable tag: cite as Tag E2LE">Tag E2LE</a>
+<p><strong>Problem 17.7.1</strong>. <em>Reconstruct.</em> Given the low sensors (Lemma <a href="#lem:low" data-reference-type="ref" data-reference="lem:low">17.2.2</a>), the surplus estimate (Corollary <a href="#cor:surplus" data-reference-type="ref" data-reference="cor:surplus">17.2.1</a>) and the limit for a fixed band <a href="#eq:mean" data-reference-type="eqref" data-reference="eq:mean">(17.5.1)</a>, recover the three chosen lower bounds for the surplus and explain how to cover the circle at cost <span class="math inline">\(o(n)\)</span>. You may look up Definition <a href="#def:batch" data-reference-type="ref" data-reference="def:batch">17.3.1</a>.</p>
+</div>
+<div id="pr:back-order" class="problem" data-tex-kind="problem" data-tex-number="17.7.2" data-progress-ids="[&quot;E2LF&quot;,&quot;20261217T060000--three-ranges-of-primes__workbook.tex#pr:back-order&quot;]" data-progress-review=""><a class="stable-tag" href="tag/E2LF.html" title="Stable tag: cite as Tag E2LF">Tag E2LF</a>
+<p><strong>Problem 17.7.2</strong>. <em>Why this way?</em> Why does choosing each later scale after the previous batches avoid a prime number theorem uniform in the earlier intervals?</p>
+</div>
+<h1 class="unnumbered" id="hints" data-workbook-navigation>Hints</h1>
+<dl>
+<dt><a href="#pr:tent" data-reference-type="ref" data-reference="pr:tent">17.3.1</a></dt>
+<dd>
+<p>Divide by <span class="math inline">\(s\)</span> for <span class="math inline">\(s&gt;0\)</span>.</p>
+</dd>
+<dt><a href="#pr:short" data-reference-type="ref" data-reference="pr:short">17.3.3</a></dt>
+<dd>
+<p>Use monotonicity on the tails and the mean value theorem.</p>
+</dd>
+<dt><a href="#pr:open" data-reference-type="ref" data-reference="pr:open">17.3.4</a></dt>
+<dd>
+<p>Take limits of pairs. Avoid the finitely many hyperplanes of ties.</p>
+</dd>
+<dt><a href="#pr:first-cost" data-reference-type="ref" data-reference="pr:first-cost">17.4.4</a></dt>
+<dd>
+<p>Bound peaks and reciprocal cutoffs at opposite endpoints.</p>
+</dd>
+<dt><a href="#pr:separate" data-reference-type="ref" data-reference="pr:separate">17.5.1</a></dt>
+<dd>
+<p>Compare <span class="math inline">\(2m^{\xi}/X\)</span> with <span class="math inline">\(m^{-\xi}\)</span>.</p>
+</dd>
+<dt><a href="#pr:frob" data-reference-type="ref" data-reference="pr:frob">17.5.2</a></dt>
+<dd>
+<p>Use the residue field and the ramification index.</p>
+</dd>
+<dt><a href="#pr:boost" data-reference-type="ref" data-reference="pr:boost">17.5.4</a></dt>
+<dd>
+<p>Take the limit with <span class="math inline">\(m\)</span> and the intervals fixed.</p>
+</dd>
+<dt><a href="#pr:split" data-reference-type="ref" data-reference="pr:split">17.6.3</a></dt>
+<dd>
+<p>Dilate <span class="math inline">\([1,2]\)</span> to the lower endpoint.</p>
+</dd>
+<dt><a href="#pr:circle" data-reference-type="ref" data-reference="pr:circle">17.6.4</a></dt>
+<dd>
+<p>Use an equally spaced net in the quotient.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secback">§<a href="#sec:back" data-reference-type="ref" data-reference="sec:back">17.7</a></h2>
+<dl>
+<dt><a href="#pr:back-three" data-reference-type="ref" data-reference="pr:back-three">17.7.1</a></dt>
+<dd>
+<p>Multiply by the tag, sum over earlier cores, then choose the number of middle batches.</p>
+</dd>
+<dt><a href="#pr:back-order" data-reference-type="ref" data-reference="pr:back-order">17.7.2</a></dt>
+<dd>
+<p>Fix the bands, bound the old sum, then move one center.</p>
+</dd>
+</dl>
+<h1 class="unnumbered" id="references" data-workbook-navigation>References</h1>
+<div class="thebibliography">
+<div class="bib-entry" id="ref-ERH">
+<p><span class="bib-label">[ERH]</span> OpenAI, <em>The extended Riemann hypothesis for Dedekind zeta functions</em>, preprint, 11 December 2026, <a href="https://github.com/openai/math" class="uri">https://github.com/openai/math</a>, commit <code>0a7d702</code>.</p>
+</div>
+<div class="bib-entry" id="ref-OL">
+<p><span class="bib-label">[OL]</span> OpenAI, Lean formalization accompanying [ERH], <a href="https://github.com/openai/math/tree/0a7d702/lean" class="uri">https://github.com/openai/math/tree/0a7d702/lean</a>.</p>
+</div>
+</div>
+<script>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+document.querySelectorAll(".proof > p:first-child > .toggle-proof").forEach(function(caption) {
+  function flip(e) {
+    if (e.target.closest("a")) return;  // a link in the caption is only a link
+    if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault();
+    const folded = caption.closest(".proof").classList.toggle("folded");
+    caption.setAttribute("aria-expanded", String(!folded));
+  }
+  caption.addEventListener("click", flip);
+  caption.addEventListener("keydown", flip);
+});
+</script>
+<script>
+const toggleAll = document.querySelector("#toggle-all-proofs");
+if (toggleAll) toggleAll.addEventListener("click", function(e) {
+  e.preventDefault();
+  const captions = document.querySelectorAll(".proof > p:first-child > .toggle-proof");
+  const fold = [...captions].some(function(c) { return !c.closest(".proof").classList.contains("folded"); });
+  captions.forEach(function(c) {
+    c.closest(".proof").classList.toggle("folded", fold);
+    c.setAttribute("aria-expanded", String(!fold));
+  });
+});
+</script>
+
+</body>
+</html>

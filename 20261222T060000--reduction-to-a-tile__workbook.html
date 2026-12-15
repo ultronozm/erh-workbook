@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net 'sha256-3skhaJz2nqgbShWRwsWS+ltl9pDpI350gpNfjknxuuI=' 'sha256-gQ3dwY3Sva6mUAsb8wGs8YnWmjfZRFnhJGWbdB3dg+M=' 'sha256-kP9DDJY0YzN2VDZMxY/2eXFMzPAiy/STzAKQZ7MwIgI=' 'sha256-td8zXb/7RsJxbqM0i3vcNGDfpwggiZDbBzI/1N30EWI='; connect-src 'self' https://api.anthropic.com https://api.openai.com; style-src 'self' 'unsafe-inline'; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src https://giscus.app">
+<meta name="color-scheme" content="light dark">
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Reduction to a tile</title>
+  <link rel="stylesheet" href="tex.css">
+<style>
+      .my-links-container {
+        position: absolute;
+        top: 0;
+        right: 0;
+        padding-right: 20px;
+        padding-top: 10px;
+      }
+      .my-link {
+        margin-left: 10px;
+      }
+      .my-links-container-2 { /* new CSS class for the second row */
+        position: absolute;
+        top: 40px; /* adjust this value based on the height of your links */
+        right: 0;
+        padding-right: 20px;
+      }
+      .my-link-2 {
+        margin-left: 10px;
+      }
+
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <script>window.MathJax = {tex: {macros: {"leansrc":["\\href{https://github.com/openai/math/blob/0a7d702/lean/#1\\#L#2}{#3}",3],"leanfile":["\\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}",2],"Q":"\\mathbb{Q}","R":"\\mathbb{R}","Z":"\\mathbb{Z}","HH":"\\mathcal{H}","Arch":"\\mathcal{A}_{F'}","diag":"\\operatorname{diag}"}}};</script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml-full.js" integrity="sha384-NR8saakDju74wZ6sprPPhEoWbaP3iVtXVJH12mRSiaIgxMdi33mOQj8bnF2WxzY3" crossorigin="anonymous"></script>
+<meta name="tex-site:source" content="20261222T060000--reduction-to-a-tile__workbook.tex">
+<style>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+.proof .toggle-proof { cursor: pointer; }
+.proof.folded > :not(:first-child),
+.proof.folded > p:first-child > .proof-rest { display: none; }
+.proof.folded .toggle-proof::after { content: " (...)"; }
+</style>
+<script src="leanremark.js" defer></script>
+<meta name="workbook-chapter" content="78">
+<meta name="tex-site:chapter" content="78">
+<script type="application/json" id="tex-site-config">{"site":{"id":"erh-workbook","title":"ERH via exercises"},"modules":{"chapters":{"book":{"output":"erh-via-exercises.pdf","frontLinks":[],"siteUrl":"https://ultronozm.github.io/erh-workbook/","linkPrefix":" · "}},"comments":{"transport":"iframe","repo":"ultronozm/erh-workbook","repoId":"R_kgDOWSNxAA","category":"Announcements","categoryId":"DIC_kwDOWSNxAM4DNeLF","mapping":"pathname","strict":"0","reactionsEnabled":"1","emitMetadata":"0","inputPosition":"bottom","theme":"preferred_color_scheme","lang":"en"},"exercises":{"documents":["*__workbook.tex"],"environments":["problem"],"readingCards":{"exclude":["*--overview__workbook.tex"]},"hints":{"exclude":["*--overview__workbook.tex"]},"feedback":{"providers":["anthropic","openai"],"preamble":"ERH via exercises teaches OpenAI's proof of the extended Riemann hypothesis for Dedekind zeta functions. The reader is working through the exercises.","instruction":"Act as a referee for this solution, reading as a research mathematician reads a colleague's proof. Standard facts, and results that the reader cites by name or by formula, may be used without proof; do not ask for routine details that a competent reader supplies at once. First say in one line whether the argument is correct, correct with a gap, or wrong. If there is a genuine error, or a gap that is not routine to fill, identify the first one: quote the step, say what is missing, and, if it helps, give a one-line hint. Do not write out the proof or the computation. Mention minor points only if they are actual mistakes, at most two, one line each. Do not restate the solution, do not praise, do not pad; the review is at most about 120 words. If the solution is correct, say so in one line and stop. Write mathematics in standard LaTeX, expanding the sheet's own macros (for example \\mathbb{Q} for \\Q)."},"indexLinks":"chapters","reviewLabels":["pr:back-*"],"reviewName":"Looking back","shared":{"repo":"ultronozm/erh-workbook","repoId":"R_kgDOWSNxAA","category":"Solutions","categoryId":"DIC_kwDOWSNxAM4DNeca"}},"reference-previews":{"documents":["*__workbook.tex"]},"stable-tags":{"registry":"tags.tsv","firstTag":"E222","environments":["problem","theorem","proposition","lemma","definition"],"introductionFile":"tags-introduction.html.inc","listModules":["reference-previews"],"stylesheet":"site-theme.css"}}}</script>
+<link rel="stylesheet" href="tex-site/comments/comments.css">
+<script src="tex-site/comments/comments.js" defer></script>
+<link rel="stylesheet" href="tex-site/exercises/exercises.css">
+<script src="tex-site/exercises/exercises.js" defer></script>
+<link rel="stylesheet" href="tex-site/reference-previews/reference-preview.css">
+<script src="tex-site/reference-previews/reference-preview.js" defer></script>
+<link rel="stylesheet" href="tex-site/stable-tags/stable-tags.css">
+<link rel="alternate" type="text/plain" href="20261222T060000--reduction-to-a-tile__workbook.txt">
+<link rel="stylesheet" href="site-theme.css">
+<link rel="stylesheet" href="tex-site/search/backlinks.css" data-tex-site-backlinks>
+</head>
+<body>
+    <div class="my-links-container">
+2026-12-15 03:26:24
+      <a href="20261222T060000--reduction-to-a-tile__workbook.tex" class="my-link">tex</a>
+      <a href="20261222T060000--reduction-to-a-tile__workbook.pdf" class="my-link">pdf</a>
+      <a href="https://github.com/ultronozm/erh-workbook/commits/main/20261222T060000--reduction-to-a-tile__workbook.tex" class="my-link">history</a>
+
+      <a href="." class="my-link">home</a>
+    </div>
+<header id="title-block-header">
+<h1 class="title" data-workbook-navigation>Reduction to a tile <a class="stable-tag" href="tag/E4BE.html" title="Stable tag: cite as Tag E4BE">Tag E4BE</a></h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#sec:height" id="toc-sec:height">§78.1. The height estimate</a></li>
+<li><a href="#sec:tile" id="toc-sec:tile">§78.2. Two bounds for products</a></li>
+<li><a href="#sec:positions" id="toc-sec:positions">§78.3. Integral positions</a></li>
+<li><a href="#sec:units" id="toc-sec:units">§78.4. One scalar for all places</a></li>
+<li><a href="#sec:fraction" id="toc-sec:fraction">§78.5. Choosing the fraction</a></li>
+<li><a href="#sec:back" id="toc-sec:back">§78.6. Looking back</a></li>
+<li><a href="#hints" id="toc-hints">Hints</a>
+<ul>
+<li><a href="#secheight" id="toc-secheight">§78.1</a></li>
+<li><a href="#secpositions" id="toc-secpositions">§78.3</a></li>
+<li><a href="#secunits" id="toc-secunits">§78.4</a></li>
+<li><a href="#secback" id="toc-secback">§78.6</a></li>
+</ul></li>
+</ul>
+</nav>
+<p><span id="chap" data-label="chap"></span></p>
+<h4 id="prerequisites." data-workbook-navigation>Prerequisites.</h4>
+<p>Placed tensors and geometric tensor functionals (Chapters <a href="20261215T015000--tensors-over-a-set__workbook.html#chap" data-reference-type="ref" data-reference="ts-chap">2</a> and <a href="20261215T020000--geometric-tensor-functionals__workbook.html#chap" data-reference-type="ref" data-reference="gt-chap">3</a>), arrays and translation invariance (Chapters <a href="20261220T010000--reduction-at-a-finite-place__workbook.html#chap" data-reference-type="ref" data-reference="rf-chap">55</a> and <a href="20261220T020000--moving-all-the-legs-together__workbook.html#chap" data-reference-type="ref" data-reference="ml-chap">56</a>), ideals, units and places of number fields <span class="citation" data-cites="Milne">[<a href="#ref-Milne">Milne</a>, Chs. 3–5, 7–8]</span>.</p>
+<h1 id="sec:height">§78.1. The height estimate <a class="stable-tag" href="tag/E4BF.html" title="Stable tag: cite as Tag E4BF">Tag E4BF</a></h1>
+<p>For adelic comparison (Theorem <a href="20261220T010000--reduction-at-a-finite-place__workbook.html#thm:adelic" data-reference-type="ref" data-reference="rf-thm:adelic">55.2.1</a>), Chapter <a href="20261222T020000--forcing-the-value-of-every-shared-label__workbook.html#chap" data-reference-type="ref" data-reference="f2-chap">74</a> needs a lower bound on the weighted sum of log norms after subtraction.</p>
+<p>Let <span class="math inline">\(F&#39;\subset\overline{\mathbb{Q}}\)</span> be a totally imaginary number field. We use the notation of Section <a href="20261222T010000--one-functional-for-all-number-fields__workbook.html#sec:target" data-reference-type="ref" data-reference="f1-sec:target">73.1</a> for arrays, products, geometric functionals, <span class="math inline">\(F&#39;_v\)</span>, <span class="math inline">\(n_v\)</span> and <span class="math inline">\(\mathcal{A}_{F&#39;}\)</span>. In product bases each norm is multiplicative, since both maxima of moduli and sums of squared moduli factor. An array <span class="math inline">\(U\)</span> is <em>integral at</em> a finite <span class="math inline">\(v\)</span> if <span class="math inline">\(F&#39;_v(U)\le1\)</span>. Throughout, <span class="math inline">\(\Omega\)</span> ranges over finite sets of finite places of <span class="math inline">\(F&#39;\)</span> containing all places over <span class="math inline">\(2\)</span>. The argument in <span class="citation" data-cites="Arithmetic">[<a href="#ref-Arithmetic">Arithmetic</a>, §A6]</span> needs bounds at every place over <span class="math inline">\(2\)</span> to prove divisibility by powers of <span class="math inline">\(2\)</span>.</p>
+<p>Let <span class="math inline">\(\mathcal{H}\)</span> be a geometric tensor functional over <span class="math inline">\(F&#39;\)</span> (Definition <a href="20261215T020000--geometric-tensor-functionals__workbook.html#def:gtf" data-reference-type="ref" data-reference="gt-def:gtf">3.1.1</a>). Let <span class="math inline">\(T\)</span> be a nonzero placed array over <span class="math inline">\(F&#39;\)</span> integral at every finite place outside <span class="math inline">\(\Omega\)</span>. Fix <span class="math inline">\(\gamma&gt;0\)</span>. At each <span class="math inline">\(v\in\Omega\)</span> we may subtract from <span class="math inline">\(T^n\)</span> an independently chosen <span class="math inline">\(Z_v\)</span> with <span class="math inline">\(\mathcal{H}(Z_v)\le n(\mathcal{H}(T)-\gamma)\)</span>. Can fixed rates <span class="math inline">\(a_v\)</span> with weighted sum less than <span class="math inline">\(-\mathcal{A}_{F&#39;}(T)\)</span> give <span class="math inline">\(n^{-1}\log F&#39;_v(T^n-Z_v)\le a_v\)</span> simultaneously at all <span class="math inline">\(v\in\Omega\)</span> for arbitrarily large <span class="math inline">\(n\)</span>?</p>
+<p>We seek one <span class="math inline">\(\mathcal{H}\)</span> satisfying the following estimate for every nonzero placed array <span class="math inline">\(T\)</span> over <span class="math inline">\(F&#39;\)</span>. In <span class="citation" data-cites="Arithmetic">[<a href="#ref-Arithmetic">Arithmetic</a>, §A3, Lemma A.6]</span> we take <span class="math inline">\(E_v:=T^n\)</span>, <span class="math inline">\(Z_v:=0\)</span> and <span class="math inline">\(a_v:=\log F&#39;_v(T)\)</span> at infinity, so multiplicativity gives <span class="math inline">\(\log F&#39;_v(E_v)=na_v\)</span>.</p>
+<div id="def:height" class="definition" data-tex-kind="definition" data-tex-number="78.1.1"><a class="stable-tag" href="tag/E4BG.html" title="Stable tag: cite as Tag E4BG">Tag E4BG</a>
+<p><strong>Definition 78.1.1</strong> (Height estimate). The <em>height estimate</em> for <span class="math inline">\(\mathcal{H}\)</span> is the following assertion. Let <span class="math inline">\(\Omega\)</span> be as above and let <span class="math inline">\(T\)</span> be a nonzero placed array over <span class="math inline">\(F&#39;\)</span> integral at every finite place outside <span class="math inline">\(\Omega\)</span>. Suppose <span class="math inline">\(\gamma&gt;0\)</span> and <span class="math inline">\(a_v\in\mathbb{R}\)</span> for <span class="math inline">\(v\in\Omega\)</span> satisfy <span class="math display">\[\sum_{v\in\Omega}n_v a_v+\mathcal{A}_{F&#39;}(T)&lt;0.\]</span> Then for all sufficiently large integers <span class="math inline">\(n\)</span> there are no simultaneous decompositions over <span class="math inline">\(F&#39;\)</span> in the format of <span class="math inline">\(T^n\)</span> satisfying <span id="eq:height" class="math display">\[\begin{equation}
+\tag{H}\label{eq:height}
+    T^n=E_v+Z_v,\quad
+    \mathcal{H}(Z_v)\le n(\mathcal{H}(T)-\gamma),\quad
+    \log F&#39;_v(E_v)\le n a_v\qquad(v\in\Omega).
+\end{equation}\]</span></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#thm:height">Theorem 78.5.1</a>, <a href="#pr:back-tile">Problem 78.6.1</a>, <a href="#pr:back-strict-height">Problem 78.6.2</a>; <a href="20261222T070000--two-tensors-in-the-wrong-order__workbook.html">Chapter 79</a></div><!-- used-in:end -->
+</div>
+<div id="eg:diagonal" class="example" data-tex-kind="example" data-tex-number="78.1.1">
+<p><strong>Example 78.1.1</strong>. Place <span class="math inline">\(T:=\operatorname{diag}(1,2)\)</span> at <span class="math inline">\((0,0)\)</span> and <span class="math inline">\((1,0)\)</span>. For <span class="math inline">\(n=1\)</span> and <span class="math inline">\(v\mid2\)</span> take <span class="math inline">\(Z_v:=\operatorname{diag}(1,0)\)</span> and <span class="math inline">\(E_v:=T-Z_v\)</span>. By Theorem <a href="20261215T020000--geometric-tensor-functionals__workbook.html#thm:two-points" data-reference-type="ref" data-reference="gt-thm:two-points">3.2.1</a> (see also <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, §4.2]</span>), <span class="math display">\[\mathcal{H}(M)=\log\operatorname{rank} M
+    \qquad(M\ne0\text{ a matrix at these two points}).\]</span> Thus <span class="math inline">\(\mathcal{H}(T)-\mathcal{H}(Z_v)=\log 2\)</span> and <span class="math inline">\(\log F&#39;_v(E_v)-\log F&#39;_v(T)=-\log 2\)</span> for <span class="math inline">\(v\mid2\)</span>. At infinity <span class="math inline">\(\log F&#39;_v(T)=\tfrac{1}{2}\log 5\)</span>. For <span class="math inline">\(\Omega:=\{v:v\mid2\}\)</span> and <span class="math inline">\(a_v:=-\log 2\)</span> the weighted sum is <span class="math inline">\(\tfrac{1}{2}\log(5/4)&gt;0\)</span>, since the weights above each place of <span class="math inline">\(\mathbb{Q}\)</span> sum to one. Thus these rates do not satisfy the hypothesis of Definition <a href="#def:height" data-reference-type="ref" data-reference="def:height">78.1.1</a>, although each <span class="math inline">\(Z_v\)</span> lowers <span class="math inline">\(\mathcal{H}\)</span> by <span class="math inline">\(\log 2\)</span>.</p>
+</div>
+<div id="fact:product" class="fact" data-tex-kind="fact" data-tex-number="78.1.1">
+<p><strong>Fact 78.1.1</strong> (Product formula). <em>For every number field <span class="math inline">\(F&#39;\)</span> and <span class="math inline">\(c\in(F&#39;)^{\times}\)</span>, <span class="math display">\[\sum_v n_v\log\lvert c\rvert_v=0.\]</span> Indeed the normalized absolute values of <span class="citation" data-cites="Milne">[<a href="#ref-Milne">Milne</a>, Theorem 7.15 and Lemma 8.6]</span> are <span class="math inline">\(\lvert c\rvert_v^{[F&#39;_v:\mathbb{Q}_{v_0}]}\)</span>. Take logarithms and divide by <span class="math inline">\([F&#39;:\mathbb{Q}]\)</span>.</em></p>
+</div>
+<div id="pr:entry" class="problem" data-tex-kind="problem" data-tex-number="78.1.1" data-progress-ids="[&quot;E4BH&quot;,&quot;20261222T060000--reduction-to-a-tile__workbook.tex#pr:entry&quot;]"><a class="stable-tag" href="tag/E4BH.html" title="Stable tag: cite as Tag E4BH">Tag E4BH</a>
+<p><strong>Problem 78.1.1</strong>. Let <span class="math inline">\(T\ne0\)</span> be integral at every finite place outside <span class="math inline">\(\Omega\)</span>. Show that <span class="math inline">\(\sum_{v\in\Omega}n_v\log F&#39;_v(T)+\mathcal{A}_{F&#39;}(T)\ge0\)</span>. Deduce the height estimate for every <span class="math inline">\(\mathcal{H}\)</span> if all <span class="math inline">\(Z_v\)</span> must vanish.</p>
+</div>
+<h1 id="sec:tile">§78.2. Two bounds for products <a class="stable-tag" href="tag/E4BJ.html" title="Stable tag: cite as Tag E4BJ">Tag E4BJ</a></h1>
+<p>We shall produce tile data from any failure of the height estimate. To exclude such data, Chapter <a href="20261222T070000--two-tensors-in-the-wrong-order__workbook.html#chap" data-reference-type="ref" data-reference="f7-chap">79</a> uses two bounds on products arising when we expand powers of an ordinary sum. Which terms have small norm, and which have small geometric value?</p>
+<p>Write <span class="math inline">\(O:=(0,0)\)</span>. In all weighted sums below omit terms of weight zero. A positive multiple of <span class="math inline">\(-\infty\)</span> gives <span class="math inline">\(-\infty\)</span> for the sum.</p>
+<div id="def:tile" class="definition" data-tex-kind="definition" data-tex-number="78.2.1"><a class="stable-tag" href="tag/E4BK.html" title="Stable tag: cite as Tag E4BK">Tag E4BK</a>
+<p><strong>Definition 78.2.1</strong> (Tile data). For <span class="math inline">\(\mathcal{H},\Omega\)</span>, <em>tile data</em> consist of a finite <span class="math inline">\(S\subset\mathbb{Z}^2\)</span> containing <span class="math inline">\(O\)</span>, a tree on <span class="math inline">\(S\)</span> of total Euclidean length <span class="math inline">\(\ell\)</span>, a rational <span class="math inline">\(0&lt;\rho&lt;1\)</span>, a nonzero array <span class="math inline">\(T_*\)</span> with support <span class="math inline">\(S\)</span> and arrays <span class="math inline">\(E_v,Z_v\)</span> over <span class="math inline">\(F&#39;\)</span> in its format for <span class="math inline">\(v\in\Omega\)</span>, such that the following conditions hold.</p>
+<ol>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(i)</span> <span class="math inline">\(T_*\)</span> is integral at every finite place outside <span class="math inline">\(\Omega\)</span>, and <span class="math inline">\(\log F&#39;_v(T_*)\le-100\)</span> for every <span class="math inline">\(v\mid\infty\)</span>.</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(ii)</span> Write <span class="math inline">\(W_*:=1+4\ell\)</span>. At every <span class="math inline">\(v\in\Omega\)</span>, <span class="math inline">\(T_*=E_v+Z_v\)</span> and the following bounds hold for real <span class="math inline">\(t\)</span> in the indicated intervals. <span id="eq:tile" class="math display">\[\begin{equation}
+\tag{T}\label{eq:tile}
+      \begin{aligned}
+        (1-t)\log F&#39;_v(E_v)+t\log F&#39;_v(Z_v)&amp;\le-100
+        &amp;&amp;(0\le t\le\rho),\\
+        (1-t)\mathcal{H}(E_v)+t\mathcal{H}(Z_v)&amp;\le\mathcal{H}(T_*)-100W_*
+        &amp;&amp;(\rho\le t\le1).
+      \end{aligned}
+\end{equation}\]</span></p></li>
+</ol>
+<p>We call <span class="math inline">\(T_*\)</span> the <em>tile</em>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:tile">Problem 78.5.3</a>, <a href="#pr:back-tile">Problem 78.6.1</a>; <a href="20261222T070000--two-tensors-in-the-wrong-order__workbook.html">Chapter 79</a>; <a href="20261222T100000--comparing-tensors-on-the-retained-points__workbook.html">Chapter 82</a></div><!-- used-in:end -->
+</div>
+<div id="eg:split" class="example" data-tex-kind="example" data-tex-number="78.2.1">
+<p><strong>Example 78.2.1</strong> (Checking the constants and fractions). For <span class="math inline">\(S=\{O,(1,0)\}\)</span> we have <span class="math inline">\(\ell=1\)</span> and <span class="math inline">\(W_*=5\)</span>. For <span class="math inline">\(\rho=1/3\)</span>, two <span class="math inline">\(Z_v\)</span>’s among six factors give the common endpoint <span class="math inline">\(t=1/3\)</span> in <a href="#eq:tile" data-reference-type="eqref" data-reference="eq:tile">(T)</a>.</p>
+</div>
+<p>For an integer <span class="math inline">\(j\ge1\)</span>, the argument in <span class="citation" data-cites="Arithmetic">[<a href="#ref-Arithmetic">Arithmetic</a>, §§A3–A5]</span> places a copy of <span class="math inline">\(T_*\)</span> at <span class="math inline">\(x+S/j\)</span> for each <span class="math inline">\(x\in j^{-1}\mathbb{Z}^2\)</span> with <span class="math inline">\(x+S/j\subseteq[0,1]^2\)</span>. At each copy the terms of the <span class="math inline">\(b\)</span>-th power of <span class="math inline">\(E_v+Z_v\)</span> are grouped by the number of <span class="math inline">\(Z_v\)</span> factors. The tree length controls the cost of summation. Each group has at most <span class="math inline">\(2^b\)</span> terms, and the argument bounds the value of their sum by their maximum value plus <span class="math inline">\(bW_*\log 2/j\)</span> <span class="citation" data-cites="Arithmetic">[<a href="#ref-Arithmetic">Arithmetic</a>, Lemmas A.7(ii) and A.8]</span>. We first bound a single term.</p>
+<div id="pr:words" class="problem" data-tex-kind="problem" data-tex-number="78.2.1" data-progress-ids="[&quot;E4BL&quot;,&quot;20261222T060000--reduction-to-a-tile__workbook.tex#pr:words&quot;]"><a class="stable-tag" href="tag/E4BL.html" title="Stable tag: cite as Tag E4BL">Tag E4BL</a>
+<p><strong>Problem 78.2.1</strong>. Given tile data, <span class="math inline">\(v\in\Omega\)</span> and an integer <span class="math inline">\(b\ge1\)</span>, let <span class="math inline">\(U\)</span> be an ordered tensor product of <span class="math inline">\(b\)</span> factors, each <span class="math inline">\(E_v\)</span> or <span class="math inline">\(Z_v\)</span>. Write <span class="math inline">\(i\)</span> for the number of <span class="math inline">\(Z_v\)</span> factors. Show that <span class="math display">\[i\le\rho b\ \Longrightarrow\ \log F&#39;_v(U)\le-100b,\qquad
+    i\ge\rho b\ \Longrightarrow\ \mathcal{H}(U)\le b(\mathcal{H}(T_*)-100W_*).\]</span> Substituting <span class="math inline">\(b=6\)</span>, <span class="math inline">\(i=2\)</span>, <span class="math inline">\(\rho=1/3\)</span>, <span class="math inline">\(\ell=1\)</span> (Example <a href="#eg:split" data-reference-type="ref" data-reference="eg:split">78.2.1</a>) into the right sides gives <span class="math inline">\(-600\)</span> and <span class="math inline">\(6\mathcal{H}(T_*)-3000\)</span>, respectively.</p>
+</div>
+<p>The following input is Theorem <a href="20261222T070000--two-tensors-in-the-wrong-order__workbook.html#thm:exclude" data-reference-type="ref" data-reference="f7-thm:exclude">79.6.2</a> <span class="citation" data-cites="Arithmetic">[<a href="#ref-Arithmetic">Arithmetic</a>, §§A2–A6, proof of Lemma A.6]</span>.</p>
+<div id="thm:exclude" class="theorem" data-tex-kind="theorem" data-tex-number="78.2.1"><a class="stable-tag" href="tag/E4BM.html" title="Stable tag: cite as Tag E4BM">Tag E4BM</a>
+<p><strong>Theorem 78.2.1</strong> (Exclusion of tile data). <em>For every totally imaginary number field <span class="math inline">\(F&#39;\subset\overline{\mathbb{Q}}\)</span> there exists a geometric tensor functional <span class="math inline">\(\mathcal{H}\)</span> over <span class="math inline">\(F&#39;\)</span> for which no tile data exist for any finite set <span class="math inline">\(\Omega\)</span> of finite places containing all places over <span class="math inline">\(2\)</span>.</em></p>
+</div>
+<h1 id="sec:positions">§78.3. Integral positions <a class="stable-tag" href="tag/E4BN.html" title="Stable tag: cite as Tag E4BN">Tag E4BN</a></h1>
+<p>One set of integral positions for all powers lets us keep <span class="math inline">\(W_*\)</span> independent of the exponent. How accurately must we approximate the points?</p>
+<p>Suppose <span class="math inline">\(\mathcal{H}\)</span> fails the height estimate. Fix <span class="math inline">\(T,\Omega,\gamma,(a_v)\)</span> as in Definition <a href="#def:height" data-reference-type="ref" data-reference="def:height">78.1.1</a> and let <span class="math inline">\(n\)</span> range over an unbounded set of positive integers admitting <a href="#eq:height" data-reference-type="eqref" data-reference="eq:height">(H)</a>. Adjoining or deleting unit legs with basis <span class="math inline">\(\{1\}\)</span> preserves <a href="#eq:height" data-reference-type="eqref" data-reference="eq:height">(H)</a> (Definition <a href="20261215T015000--tensors-over-a-set__workbook.html#def:xtensor" data-reference-type="ref" data-reference="ts-def:xtensor">2.1.1</a> and Problem <a href="20261215T015000--tensors-over-a-set__workbook.html#pr:remove-factor" data-reference-type="ref" data-reference="ts-pr:remove-factor">2.1.2</a>). Indeed, at each added point the unit isomorphism <span class="math display">\[(F&#39;)^{\otimes n}\longrightarrow F&#39;,\qquad
+  c_1\otimes\cdots\otimes c_n\longmapsto\prod_{i=1}^n c_i\]</span> takes the unique product basis vector to <span class="math inline">\(1\)</span>. Applying it to all terms preserves their entries and identifies the power of the padded array with the padding of the power. If the support is empty, pad to <span class="math inline">\(\{O\}\)</span>.</p>
+<p>For a nonzero array <span class="math inline">\(U\)</span> with finite leg set <span class="math inline">\(I\)</span>, leg dimensions <span class="math inline">\(r_i\)</span> and placements <span class="math inline">\(x,y\colon I\to\mathbb{R}^2\)</span>, write <span class="math inline">\(\mathcal{H}(U;x)\)</span> for its value at <span class="math inline">\(x\)</span>. Recall Problem <a href="20261215T020000--geometric-tensor-functionals__workbook.html#pr:movement" data-reference-type="ref" data-reference="gt-pr:movement">3.1.6</a>, Theorem <a href="20261220T020000--moving-all-the-legs-together__workbook.html#thm:joint" data-reference-type="ref" data-reference="ml-thm:joint">56.4.1</a> and (G6) of Definition <a href="20261215T020000--geometric-tensor-functionals__workbook.html#def:gtf" data-reference-type="ref" data-reference="gt-def:gtf">3.1.1</a> <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, §4.2, (4.1) and the paragraph after (4.2)]</span>. For every <span class="math inline">\(z\in\mathbb{R}^2\)</span> and <span class="math inline">\(a&gt;0\)</span>, <span class="math display">\[\begin{gathered}
+    \lvert\mathcal{H}(U;x)-\mathcal{H}(U;y)\rvert
+    \le\sum_{i\in I}\lvert x_i-y_i\rvert\log r_i,\\
+    \mathcal{H}(U;(x_i+z)_i)=\mathcal{H}(U;x),\qquad
+    \mathcal{H}(U;ax)=a\mathcal{H}(U;x).
+  \end{gathered}\]</span></p>
+<div id="pr:move" class="problem" data-tex-kind="problem" data-tex-number="78.3.1" data-progress-ids="[&quot;E4BP&quot;,&quot;20261222T060000--reduction-to-a-tile__workbook.tex#pr:move&quot;]"><a class="stable-tag" href="tag/E4BP.html" title="Stable tag: cite as Tag E4BP">Tag E4BP</a>
+<p><strong>Problem 78.3.1</strong>. Index the distinct points of <span class="math inline">\(T\)</span> by <span class="math inline">\(i\)</span>, with grouped spaces <span class="math inline">\(V_i\)</span> of dimensions <span class="math inline">\(r_i:=\dim V_i\)</span>. For <span class="math inline">\(\eta&gt;0\)</span> move each point once by at most <span class="math inline">\(\eta\)</span> to a rational point, keeping distinct points distinct. Show that the value of any nonzero array in the format of <span class="math inline">\(T^n\)</span> changes by at most <span class="math inline">\(n\eta\sum_i\log r_i\)</span>, independently of its entries, and that no local norm changes.</p>
+</div>
+<div id="pr:gap" class="problem" data-tex-kind="problem" data-tex-number="78.3.2" data-progress-ids="[&quot;E4BQ&quot;,&quot;20261222T060000--reduction-to-a-tile__workbook.tex#pr:gap&quot;]"><a class="stable-tag" href="tag/E4BQ.html" title="Stable tag: cite as Tag E4BQ">Tag E4BQ</a>
+<p><strong>Problem 78.3.2</strong>. Choose <span class="math inline">\(\eta\)</span> independently of <span class="math inline">\(n\)</span> so that after the move <span class="math inline">\(\mathcal{H}(Z_v)\le n(\mathcal{H}(T)-\gamma/2)\)</span> with both values at the new points. Clear position denominators by a dilation of integer factor <span class="math inline">\(d\ge1\)</span> and translate one point to <span class="math inline">\(O\)</span>. Show that <a href="#eq:height" data-reference-type="eqref" data-reference="eq:height">(H)</a> now holds with gap <span class="math inline">\(\gamma&#39;:=d\gamma/2\)</span>.</p>
+</div>
+<h1 id="sec:units">§78.4. One scalar for all places <a class="stable-tag" href="tag/E4BR.html" title="Stable tag: cite as Tag E4BR">Tag E4BR</a></h1>
+<p>To obtain the norm bound in <a href="#eq:tile" data-reference-type="eqref" data-reference="eq:tile">(T)</a> we scale each power admitting <a href="#eq:height" data-reference-type="eqref" data-reference="eq:height">(H)</a> at the new positions <span class="math inline">\(S\)</span> with gap <span class="math inline">\(\gamma&#39;\)</span>. Keep the letters <span class="math inline">\(T,E_v,Z_v\)</span>, with <span class="math inline">\(E_v,Z_v\)</span> depending on <span class="math inline">\(n\)</span>. Can we choose <span class="math inline">\(\zeta&gt;0\)</span> and, for each sufficiently large such <span class="math inline">\(n\)</span>, one <span class="math inline">\(u_n\in(F&#39;)^{\times}\)</span> making the norms of <span class="math inline">\(u_n E_v\)</span> at <span class="math inline">\(v\in\Omega\)</span> and of <span class="math inline">\(u_nT^n\)</span> at infinity at most <span class="math inline">\(e^{-\zeta n}\)</span> while preserving integrality of <span class="math inline">\(u_nT^n\)</span> at finite places outside <span class="math inline">\(\Omega\)</span>?</p>
+<p>Write <span class="math inline">\(\Sigma:=\Omega\cup\{v:v\mid\infty\}\)</span>. A <em><span class="math inline">\(\Sigma\)</span>-unit</em> is a <span class="math inline">\(u\in(F&#39;)^{\times}\)</span> with <span class="math inline">\(\lvert u\rvert_v=1\)</span> outside <span class="math inline">\(\Sigma\)</span>. By Fact <a href="#fact:product" data-reference-type="ref" data-reference="fact:product">78.1.1</a> its logarithm vector belongs to the hyperplane <span class="math display">\[L(u):=(\log\lvert u\rvert_v)_{v\in\Sigma}\in
+  V:=\Bigl\{y\in\mathbb{R}^{\Sigma}:\sum_{v\in\Sigma}n_v y_v=0\Bigr\}.\]</span></p>
+<div id="eg:two" class="example" data-tex-kind="example" data-tex-number="78.4.1">
+<p><strong>Example 78.4.1</strong>. The <span class="math inline">\(\Sigma\)</span>-unit <span class="math inline">\(2\)</span> has log sizes <span class="math inline">\(-\log 2\)</span> over <span class="math inline">\(2\)</span>, <span class="math inline">\(\log 2\)</span> at infinity and zero elsewhere. For a <span class="math inline">\(\Sigma\)</span>-unit <span class="math inline">\(u\)</span> and <span class="math inline">\(k\in\mathbb{Z}\)</span>, we have <span class="math inline">\(L(2^k u)=L(u)+kL(2)\)</span>, so each coordinate over <span class="math inline">\(2\)</span> changes by <span class="math inline">\(-k\log 2\)</span>.</p>
+</div>
+<p>To vary finite coordinates separately and then adjust the infinite ones we use two classical results.</p>
+<div id="fact:units" class="fact" data-tex-kind="fact" data-tex-number="78.4.1">
+<p><strong>Fact 78.4.1</strong>. <em>For any number field <span class="math inline">\(F&#39;\)</span> with ring of integers <span class="math inline">\(\mathcal{O}:=\mathcal{O}_{F&#39;}\)</span>, the ideal class group is finite <span class="citation" data-cites="Milne">[<a href="#ref-Milne">Milne</a>, Theorem 4.4]</span>. By Dirichlet’s unit theorem (Fact <a href="20261215T010000--frobenius-classes-and-regular-data__workbook.html#fact:units" data-reference-type="ref" data-reference="fr-fact:units">1.5.2</a>, <span class="citation" data-cites="Milne">[<a href="#ref-Milne">Milne</a>, Theorem 5.9]</span>), <span class="math display">\[L(\mathcal{O}^{\times})\text{ is a full lattice in }
+    V_{\infty}:=\{y\in V:y_v=0\text{ for }v\in\Omega\}.\]</span> To pass from Fact <a href="20261215T010000--frobenius-classes-and-regular-data__workbook.html#fact:units" data-reference-type="ref" data-reference="fr-fact:units">1.5.2</a> to this form, keep each real coordinate and one per complex conjugate pair, then append zeros on <span class="math inline">\(\Omega\)</span>. Milne counts each complex coordinate twice in the hyperplane equation.</em></p>
+</div>
+<div id="pr:primes" class="problem" data-tex-kind="problem" data-tex-number="78.4.1" data-progress-ids="[&quot;E4BS&quot;,&quot;20261222T060000--reduction-to-a-tile__workbook.tex#pr:primes&quot;]"><a class="stable-tag" href="tag/E4BS.html" title="Stable tag: cite as Tag E4BS">Tag E4BS</a>
+<p><strong>Problem 78.4.1</strong>. For each <span class="math inline">\(v\in\Omega\)</span> find a <span class="math inline">\(\Sigma\)</span>-unit <span class="math inline">\(\pi_v\)</span> with <span class="math inline">\(\lvert\pi_v\rvert_v&lt;1\)</span> and <span class="math inline">\(\lvert\pi_v\rvert_w=1\)</span> at all other finite <span class="math inline">\(w\)</span>. Choose a real basis of <span class="math inline">\(V_{\infty}\)</span> whose integer span is <span class="math inline">\(L(\mathcal{O}^{\times})\)</span> (Fact <a href="#fact:units" data-reference-type="ref" data-reference="fact:units">78.4.1</a>). Show that adjoining the <span class="math inline">\(L(\pi_v)\)</span> gives a basis of <span class="math inline">\(V\)</span>.</p>
+</div>
+<div id="pr:round" class="problem" data-tex-kind="problem" data-tex-number="78.4.2" data-progress-ids="[&quot;E4BT&quot;,&quot;20261222T060000--reduction-to-a-tile__workbook.tex#pr:round&quot;]"><a class="stable-tag" href="tag/E4BT.html" title="Stable tag: cite as Tag E4BT">Tag E4BT</a>
+<p><strong>Problem 78.4.2</strong>. Show that there exists <span class="math inline">\(C_{0}&gt;0\)</span> depending only on <span class="math inline">\(F&#39;,\Sigma\)</span> such that for every <span class="math inline">\(y\in V\)</span> some <span class="math inline">\(\Sigma\)</span>-unit <span class="math inline">\(u\)</span> satisfies <span class="math inline">\(\bigl\lvert\log\lvert u\rvert_v-y_v\bigr\rvert\le C_{0}\)</span> for all <span class="math inline">\(v\in\Sigma\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:center">Problem 78.4.3</a>, <a href="#pr:back-tile">Problem 78.6.1</a></div><!-- used-in:end -->
+</div>
+<p>At infinity write <span class="math inline">\(a_v:=\log F&#39;_v(T)\)</span>, so that <span class="math inline">\(\log F&#39;_v(T^n)=na_v\)</span>. We aim to replace the bounds <span class="math inline">\(na_v\)</span> by their weighted mean, up to the rounding error <span class="math inline">\(C_{0}\)</span>.</p>
+<div id="pr:center" class="problem" data-tex-kind="problem" data-tex-number="78.4.3" data-progress-ids="[&quot;E4BU&quot;,&quot;20261222T060000--reduction-to-a-tile__workbook.tex#pr:center&quot;]"><a class="stable-tag" href="tag/E4BU.html" title="Stable tag: cite as Tag E4BU">Tag E4BU</a>
+<p><strong>Problem 78.4.3</strong>. Write <span class="math display">\[\zeta:=-\frac{\sum_{v\in\Sigma}n_v a_v}{2\sum_{v\in\Sigma}n_v}.\]</span> Show that <span class="math inline">\(\zeta&gt;0\)</span> and <span class="math inline">\(y:=(-n(a_v+2\zeta))_{v\in\Sigma}\in V\)</span>. Choose <span class="math inline">\(u_n\)</span> as in Problem <a href="#pr:round" data-reference-type="ref" data-reference="pr:round">78.4.2</a> for this <span class="math inline">\(y\)</span>. For <span class="math inline">\(T_n:=u_nT^n\)</span> and <span class="math inline">\(E_{v,n}:=u_n E_v\)</span>, prove for <span class="math inline">\(n\ge C_{0}/\zeta\)</span> that <span class="math display">\[\log F&#39;_v(E_{v,n})\le-\zeta n\quad(v\in\Omega),\qquad
+    \log F&#39;_v(T_n)\le-\zeta n\quad(v\mid\infty).\]</span> Check integrality of <span class="math inline">\(T_n\)</span> at finite places outside <span class="math inline">\(\Omega\)</span>.</p>
+</div>
+<div id="pr:other" class="problem" data-tex-kind="problem" data-tex-number="78.4.4" data-progress-ids="[&quot;E4BV&quot;,&quot;20261222T060000--reduction-to-a-tile__workbook.tex#pr:other&quot;]"><a class="stable-tag" href="tag/E4BV.html" title="Stable tag: cite as Tag E4BV">Tag E4BV</a>
+<p><strong>Problem 78.4.4</strong>. For <span class="math inline">\(Z_{v,n}:=u_n Z_v\)</span> show that for <span class="math inline">\(n\ge C_{0}/\zeta\)</span> <span class="math display">\[\log F&#39;_v(Z_{v,n})\le Cn\quad(v\in\Omega),\qquad
+    C:=\max\{1,\max_{v\in\Omega}(\log F&#39;_v(T)-a_v)\}.\]</span> In particular <span class="math inline">\(C\)</span> is independent of the decompositions.</p>
+</div>
+<h1 id="sec:fraction">§78.5. Choosing the fraction <a class="stable-tag" href="tag/E4BW.html" title="Stable tag: cite as Tag E4BW">Tag E4BW</a></h1>
+<p>To prove <a href="#eq:tile" data-reference-type="eqref" data-reference="eq:tile">(T)</a>, can we choose <span class="math inline">\(\rho\)</span> small enough for the norm bound and then <span class="math inline">\(n\)</span> large enough for the geometric bound?</p>
+<div id="pr:fraction" class="problem" data-tex-kind="problem" data-tex-number="78.5.1" data-progress-ids="[&quot;E4BX&quot;,&quot;20261222T060000--reduction-to-a-tile__workbook.tex#pr:fraction&quot;]"><a class="stable-tag" href="tag/E4BX.html" title="Stable tag: cite as Tag E4BX">Tag E4BX</a>
+<p><strong>Problem 78.5.1</strong>. Choose a rational <span class="math inline">\(0&lt;\rho&lt;1\)</span> with <span class="math inline">\((C+\zeta)\rho\le\zeta/2\)</span>. Show that for <span class="math inline">\(n\ge C_{0}/\zeta\)</span> and every <span class="math inline">\(v\in\Omega\)</span>, <span class="math display">\[(1-t)\log F&#39;_v(E_{v,n})+t\log F&#39;_v(Z_{v,n})\le-\zeta n/2
+    \qquad(0\le t\le\rho).\]</span> Check <span class="math inline">\((C+\zeta)\rho\le\zeta/2\)</span> for <span class="math inline">\(\zeta=1\)</span>, <span class="math inline">\(C=3\)</span>, <span class="math inline">\(\rho=1/8\)</span>.</p>
+</div>
+<p>To bound the value of <span class="math inline">\(E_{v,n}=T_n-Z_{v,n}\)</span>, recall the width <span class="math inline">\(W(S):=\int\max_{x\in S}x\cdot P\,d\mu(P)\)</span>, with <span class="math inline">\(\mu\)</span> half arc length on the unit circle (Definition <a href="20261215T015000--tensors-over-a-set__workbook.html#def:width" data-reference-type="ref" data-reference="ts-def:width">2.2.1</a>). For arrays <span class="math inline">\(U,U&#39;\)</span> in one format on <span class="math inline">\(S\)</span> and <span class="math inline">\(c\in(F&#39;)^{\times}\)</span>, scalar invariance and folding give (Problems <a href="20261215T020000--geometric-tensor-functionals__workbook.html#pr:scale-entries" data-reference-type="ref" data-reference="gt-pr:scale-entries">3.1.2</a> and <a href="20261215T020000--geometric-tensor-functionals__workbook.html#pr:folding" data-reference-type="ref" data-reference="gt-pr:folding">3.1.8</a>, <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, §4.2, p. 28, paragraph after (4.1) and equation (4.2)]</span>) <span class="math display">\[\mathcal{H}(cU)=\mathcal{H}(U),\qquad
+  \mathcal{H}(U+U&#39;)\le\max\{\mathcal{H}(U),\mathcal{H}(U&#39;)\}+W(S)\log 2.\]</span></p>
+<div id="pr:fold" class="problem" data-tex-kind="problem" data-tex-number="78.5.2" data-progress-ids="[&quot;E4BY&quot;,&quot;20261222T060000--reduction-to-a-tile__workbook.tex#pr:fold&quot;]"><a class="stable-tag" href="tag/E4BY.html" title="Stable tag: cite as Tag E4BY">Tag E4BY</a>
+<p><strong>Problem 78.5.2</strong>. For every <span class="math inline">\(v\in\Omega\)</span> show that <span class="math display">\[\mathcal{H}(Z_{v,n})\le\mathcal{H}(T_n)-n\gamma&#39;,\qquad
+    \mathcal{H}(E_{v,n})\le\mathcal{H}(T_n)+W(S)\log 2.\]</span> Deduce that for <span class="math inline">\(\rho\le t\le1\)</span>, <span class="math display">\[(1-t)\mathcal{H}(E_{v,n})+t\mathcal{H}(Z_{v,n})
+    \le\mathcal{H}(T_n)+W(S)\log 2-\rho n\gamma&#39;.\]</span></p>
+</div>
+<div id="pr:tile" class="problem" data-tex-kind="problem" data-tex-number="78.5.3" data-progress-ids="[&quot;E4BZ&quot;,&quot;20261222T060000--reduction-to-a-tile__workbook.tex#pr:tile&quot;]"><a class="stable-tag" href="tag/E4BZ.html" title="Stable tag: cite as Tag E4BZ">Tag E4BZ</a>
+<p><strong>Problem 78.5.3</strong>. Choose any tree on <span class="math inline">\(S\)</span> and form <span class="math inline">\(W_*\)</span> as in Definition <a href="#def:tile" data-reference-type="ref" data-reference="def:tile">78.2.1</a>. Show that one exponent <span class="math inline">\(n\)</span> with <span class="math display">\[n\zeta\ge\max\{C_{0},200\},\qquad
+    \rho n\gamma&#39;\ge100W_*+W(S)\log 2\]</span> yields tile data with <span class="math inline">\(T_*:=T_n\)</span>. Explain why such an exponent exists even when <a href="#eq:height" data-reference-type="eqref" data-reference="eq:height">(H)</a> holds only along a subsequence.</p>
+</div>
+<div class="samepage">
+<p>Problems <a href="#pr:move" data-reference-type="ref" data-reference="pr:move">78.3.1</a>–<a href="#pr:tile" data-reference-type="ref" data-reference="pr:tile">78.5.3</a> and Theorem <a href="#thm:exclude" data-reference-type="ref" data-reference="thm:exclude">78.2.1</a> give the estimate used in Chapter <a href="20261222T020000--forcing-the-value-of-every-shared-label__workbook.html#chap" data-reference-type="ref" data-reference="f2-chap">74</a>.</p>
+<div id="thm:height" class="theorem" data-tex-kind="theorem" data-tex-number="78.5.1"><a class="stable-tag" href="tag/E4C2.html" title="Stable tag: cite as Tag E4C2">Tag E4C2</a>
+<p><strong>Theorem 78.5.1</strong> (Height estimate). <em>For every totally imaginary number field <span class="math inline">\(F&#39;\subset\overline{\mathbb{Q}}\)</span> there exists a geometric tensor functional <span class="math inline">\(\mathcal{H}\)</span> over <span class="math inline">\(F&#39;\)</span> satisfying Definition <a href="#def:height" data-reference-type="ref" data-reference="def:height">78.1.1</a>.</em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261222T020000--forcing-the-value-of-every-shared-label__workbook.html">Chapter 74</a></div><!-- used-in:end -->
+</div>
+</div>
+<div class="leanremark">
+<p><em>In the Lean formalization 1</em>. In <span class="citation" data-cites="OL">[<a href="#ref-OL">OL</a>]</span>, <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Price/Height/Spec.lean#L25"><code>ColdPrice.height</code></a> defines the following property of a given functional over a number field. For every nonzero <span class="math inline">\(T\)</span> with algebraic integer entries and any finite set of finite places, it requires the weighted sum including infinity to be nonnegative whenever <a href="#eq:height" data-reference-type="eqref" data-reference="eq:height">(H)</a> holds for arbitrarily large common powers with fixed rates and a fixed positive gap per factor. The theorem <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Price/Height/Obstruction.lean#L231"><code>archOnly_height</code></a> deduces this property from <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Price/Height/ArchOnly.lean#L17"><code>ArchOnly</code></a>. At one sufficiently large power its proof replaces the <span class="math inline">\(Z_v\)</span> by a single linear combination <span class="math inline">\(\sum_v d_v Z_v\)</span>.</p>
+</div>
+<h1 id="sec:back">§78.6. Looking back <a class="stable-tag" href="tag/E4C3.html" title="Stable tag: cite as Tag E4C3">Tag E4C3</a></h1>
+<p>Recall the tile data (Definition <a href="#def:tile" data-reference-type="ref" data-reference="def:tile">78.2.1</a>) and the height estimate (Theorem <a href="#thm:height" data-reference-type="ref" data-reference="thm:height">78.5.1</a>). Write <span class="math inline">\(\Sigma:=\Omega\cup\{v:v\mid\infty\}\)</span>. Attempt these problems without consulting the chapter.</p>
+<div id="pr:back-tile" class="problem" data-tex-kind="problem" data-tex-number="78.6.1" data-progress-ids="[&quot;E4C4&quot;,&quot;20261222T060000--reduction-to-a-tile__workbook.tex#pr:back-tile&quot;]" data-progress-review=""><a class="stable-tag" href="tag/E4C4.html" title="Stable tag: cite as Tag E4C4">Tag E4C4</a>
+<p><strong>Problem 78.6.1</strong>. <em>Reconstruct.</em> Suppose a geometric tensor functional <span class="math inline">\(\mathcal{H}\)</span> fails Definition <a href="#def:height" data-reference-type="ref" data-reference="def:height">78.1.1</a>. Outline how to obtain tile data for the same <span class="math inline">\(\mathcal{H}\)</span>. You may look up Definitions <a href="#def:height" data-reference-type="ref" data-reference="def:height">78.1.1</a> and <a href="#def:tile" data-reference-type="ref" data-reference="def:tile">78.2.1</a> and assume the approximation by <span class="math inline">\(\Sigma\)</span>-units (Problem <a href="#pr:round" data-reference-type="ref" data-reference="pr:round">78.4.2</a>). Which choices do you make before choosing the power?</p>
+</div>
+<div id="pr:back-strict-height" class="problem" data-tex-kind="problem" data-tex-number="78.6.2" data-progress-ids="[&quot;E4C5&quot;,&quot;20261222T060000--reduction-to-a-tile__workbook.tex#pr:back-strict-height&quot;]" data-progress-review=""><a class="stable-tag" href="tag/E4C5.html" title="Stable tag: cite as Tag E4C5">Tag E4C5</a>
+<p><strong>Problem 78.6.2</strong>. <em>Vary it.</em> In Definition <a href="#def:height" data-reference-type="ref" data-reference="def:height">78.1.1</a> allow the weighted sum to be zero. Show that <span class="math inline">\(T=1\)</span> gives a counterexample for every <span class="math inline">\(\mathcal{H}\)</span> and every <span class="math inline">\(\gamma&gt;0\)</span>. In your counterexample, why can no <span class="math inline">\(\Sigma\)</span>-unit make the norms of the <span class="math inline">\(E_v\)</span> at <span class="math inline">\(v\in\Omega\)</span> and of <span class="math inline">\(T^n\)</span> at infinity all less than one?</p>
+</div>
+<h1 class="unnumbered" id="hints" data-workbook-navigation>Hints</h1>
+<h2 class="unnumbered" id="secheight">§<a href="#sec:height" data-reference-type="ref" data-reference="sec:height">78.1</a></h2>
+<dl>
+<dt><a href="#pr:entry" data-reference-type="ref" data-reference="pr:entry">78.1.1</a></dt>
+<dd>
+<p>The product formula for one nonzero entry.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secpositions">§<a href="#sec:positions" data-reference-type="ref" data-reference="sec:positions">78.3</a></h2>
+<dl>
+<dt><a href="#pr:move" data-reference-type="ref" data-reference="pr:move">78.3.1</a></dt>
+<dd>
+<p>The grouped dimensions in the power.</p>
+</dd>
+<dt><a href="#pr:gap" data-reference-type="ref" data-reference="pr:gap">78.3.2</a></dt>
+<dd>
+<p>Apply the movement bound twice.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secunits">§<a href="#sec:units" data-reference-type="ref" data-reference="sec:units">78.4</a></h2>
+<dl>
+<dt><a href="#pr:primes" data-reference-type="ref" data-reference="pr:primes">78.4.1</a></dt>
+<dd>
+<p>The order of a prime ideal class.</p>
+</dd>
+<dt><a href="#pr:round" data-reference-type="ref" data-reference="pr:round">78.4.2</a></dt>
+<dd>
+<p>Nearest integers in basis coordinates.</p>
+</dd>
+<dt><a href="#pr:other" data-reference-type="ref" data-reference="pr:other">78.4.4</a></dt>
+<dd>
+<p>The ultrametric inequality for the difference.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secback">§<a href="#sec:back" data-reference-type="ref" data-reference="sec:back">78.6</a></h2>
+<dl>
+<dt><a href="#pr:back-tile" data-reference-type="ref" data-reference="pr:back-tile">78.6.1</a></dt>
+<dd>
+<p>Move the points, balance the norms, then compare the two bounds as the fraction varies.</p>
+</dd>
+<dt><a href="#pr:back-strict-height" data-reference-type="ref" data-reference="pr:back-strict-height">78.6.2</a></dt>
+<dd>
+<p>Take zero subtractions, then apply the product formula to the scalar.</p>
+</dd>
+</dl>
+<h1 class="unnumbered" id="references" data-workbook-navigation>References</h1>
+<div class="thebibliography">
+<div class="bib-entry" id="ref-Arithmetic">
+<p><span class="bib-label">[Arithmetic]</span> OpenAI, <em>Adelic comparison for tensors and Hodge filtrations</em>, preprint, 11 December 2026, <a href="https://github.com/openai/math" class="uri">https://github.com/openai/math</a>, commit <code>0a7d702</code>.</p>
+</div>
+<div class="bib-entry" id="ref-ERH">
+<p><span class="bib-label">[ERH]</span> OpenAI, <em>The extended Riemann hypothesis for Dedekind zeta functions</em>, preprint, 11 December 2026, <a href="https://github.com/openai/math" class="uri">https://github.com/openai/math</a>, commit <code>0a7d702</code>.</p>
+</div>
+<div class="bib-entry" id="ref-Milne">
+<p><span class="bib-label">[Milne]</span> J. S. Milne, <em>Algebraic Number Theory</em>, version 3.08, 2020, <a href="https://www.jmilne.org/math/CourseNotes/ANT.pdf" class="uri">https://www.jmilne.org/math/CourseNotes/ANT.pdf</a>.</p>
+</div>
+<div class="bib-entry" id="ref-OL">
+<p><span class="bib-label">[OL]</span> OpenAI, Lean formalization accompanying [ERH], <a href="https://github.com/openai/math/tree/0a7d702/lean" class="uri">https://github.com/openai/math/tree/0a7d702/lean</a>.</p>
+</div>
+</div>
+<script>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+document.querySelectorAll(".proof > p:first-child > .toggle-proof").forEach(function(caption) {
+  function flip(e) {
+    if (e.target.closest("a")) return;  // a link in the caption is only a link
+    if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault();
+    const folded = caption.closest(".proof").classList.toggle("folded");
+    caption.setAttribute("aria-expanded", String(!folded));
+  }
+  caption.addEventListener("click", flip);
+  caption.addEventListener("keydown", flip);
+});
+</script>
+<script>
+const toggleAll = document.querySelector("#toggle-all-proofs");
+if (toggleAll) toggleAll.addEventListener("click", function(e) {
+  e.preventDefault();
+  const captions = document.querySelectorAll(".proof > p:first-child > .toggle-proof");
+  const fold = [...captions].some(function(c) { return !c.closest(".proof").classList.contains("folded"); });
+  captions.forEach(function(c) {
+    c.closest(".proof").classList.toggle("folded", fold);
+    c.setAttribute("aria-expanded", String(!fold));
+  });
+});
+</script>
+
+</body>
+</html>

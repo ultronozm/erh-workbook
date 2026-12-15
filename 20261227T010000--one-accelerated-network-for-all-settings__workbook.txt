@@ -1,0 +1,573 @@
+\newcommand{\leansrc}[3]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1\#L#2}{#3}}
+\newcommand{\leanfile}[2]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\title{One accelerated network for all settings}
+
+\paragraph{Prerequisites.}
+Signed sums and circuits (Chapter~\ref{b01-chap}), lanes and
+elementary factors (Chapter~\ref{b03-chap}).  All bounds are
+uniform in the elementary factor and the pin assignment.
+
+\section{The acceleration theorem}\label{sec:target}
+
+Chapter~\ref{b05-chap} uses a difference of weighted sums to
+approximate the identity by a matrix of low rank with the two
+errors of Theorem~\ref{g1-thm:short}.  How small can we make one
+trivalent program that supplies a replacement sum for every
+setting of the original pins off the rails?
+
+Recall from \eqref{b03-eq:counts} that \(V=2^h\),
+\(R_T=2^{(\lg h)^4}\), \(R_H=h^{\gamma_H}\), \(P_0=V/h^{\gamma_P}\),
+\(P_1=P_0/128\), \(N_0=R_TP_0\) and \(N_1=R_TP_1\).
+For large \(h\) these are integers and \(R_H\mid R_T\)
+(Problem~\ref{b03-pr:powers}).
+An elementary factor is a trivalent program of size at most \(V\)
+on \(P_0\) pins with \(P_1\) disjoint ordered pairs of pins, the rails
+(Definition~\ref{b03-def:factor}).  Size counts vertices and argument
+places (Definition~\ref{b01-def:network}).
+Number the \(R_T\) independent copies from zero and order pins and
+rails by copy, then within a copy.  Write \(A\) for their contraction.
+At a setting \(s\) off the rails an array \(B\) gives the matrix
+\(B(s)_{x,y}=B(x,y,s)\) in rail order (Definition~\ref{b01-def:rail}).
+Recall \(\nu(B)=2\lg\operatorname{rank}_{\Q}B\) for rational
+matrices at \(-1,1\) (Problem~\ref{g1-pr:rank}).
+
+In a replicated graph a base edge \(e\) joins lane \(\iota\) to
+\(\iota\oplus c_e\) by bitwise exclusive or.  The \(R_H\) copies
+of a pin in lane order form a bundle (Definitions~\ref{b03-def:lanes}
+and~\ref{b03-def:bundle}).  A dyadic sum counts one term per valid
+descriptor, even for equal terms (Definition~\ref{b01-def:dyadic}).
+
+We prove the following case of \cite[Theorem~9.1]{Tensor}.\par\nobreak
+\begin{theorem}[Acceleration]\label{thm:accelerate}
+  Assume square exclusion, that is, a modular line exists and no
+  modular plane exists (Definitions~\ref{g1-def:space}
+  and~\ref{g1-def:exclusion}).
+  For each fixed \(\epsilon>0\), every sufficiently large fixed
+  \(\gamma_H\) and each fixed \(\gamma_P\ge1\), there is a
+  \(\delta_*>0\) such that for all large \(h\) and every elementary
+  factor there is a dyadic sum \(\widehat{A}\) on the original pins
+  with the following properties.
+  \begin{enumerate}
+  \item[(i)] For every \(s\) there are matrices \(Z_s,G_s,L_s\)
+    with
+    \[
+      A(s)-\widehat{A}(s)=Z_s+G_s+L_s,\qquad
+      \nu(Z_s)\le(2-\delta_*)N_1 .
+    \]
+    For a common integer \(0\le b\le N_0h^{O(1)}\), entrywise
+    \[
+      Z_s\in2^{-b}\Z,\qquad G_s\in2^{1000N_1}\Z,\qquad
+      \lvert L_s\rvert\le 2^{-1000N_1}.
+    \]
+    The bound on \(b\) is independent of the factor and \(s\).
+  \item[(ii)] One trivalent program of size at most \(N_0h^{\epsilon}\)
+    with contraction \(A'\) gives, for every original assignment \(\xi\),
+    \[
+      \widehat{A}(\xi)=
+      \sum_{\theta\in\Theta}2^{j(\theta)}A'(\xi,s(\theta)),
+      \qquad j(\theta)\in\Z,\quad \lvert j(\theta)\rvert\le V^3 .
+    \]
+    The program is replicated with identical tables at all \(R_H\)
+    copies of each base vertex.  In each consecutive group of
+    \(R_H\) factors, the factors occupy lanes in order and
+    corresponding pins form bundles.
+    One circuit tests validity and supplies \(j(\theta)\) and
+    the extra pin setting \(s(\theta)\)
+    on acceptance, independently of \(\xi\).  Descriptors are the
+    accepted strings of one length \(n_{\mathrm{in}}\).  Encode a
+    variable-length string by prefixing a one and padding on the
+    left with zeros.  The circuit gives \(j(\theta)\) as a sign
+    bit and \(3h+1\) magnitude bits.  Circuit size, descriptor length and setting
+    length including padding to whole bundles are \(V^{o(1)}\).
+    Program and circuit may depend on the factor.
+  \end{enumerate}
+\end{theorem}
+
+Replication in (ii) lets one record describe \(R_H\) vertices in
+the controller's advice (Problem~\ref{b03-pr:encoding}).
+
+The hard step is to reduce the size bound while it exceeds
+\(N_0h^{\epsilon/2}\), allowing each descriptor to permute whole
+factors.  We then implement all these permutations inside one
+program at an added cost of \(o(N_0h^{\epsilon})\).
+
+We iterate one descent (Chapter~\ref{b12-chap}).  It starts by
+compressing the program (Chapter~\ref{b17-chap}), using the two
+verification methods of Chapters~\ref{b15-chap} and~\ref{b16-chap}.
+Each layer of routing (Chapter~\ref{b18-chap}) then sets aside
+terms whose rank on the original rails is bounded in
+Chapter~\ref{b13-chap}.  Chapter~\ref{b14-chap} controls the two
+errors through the descent.
+
+\section{One shortening step}\label{sec:stage}
+
+To iterate the reduction we specify its input and output.
+Circuit size counts gates of at most two inputs, with free
+reordering and repetition of outputs (Definition~\ref{b01-def:circuit}).
+
+\begin{definition}[Stages]\label{def:stage}
+  A \emph{stage} consists of a network with an ordered list of
+  \emph{slots} and a list of extra pins, a descriptor length
+  \(n_{\mathrm{in}}\) and a Boolean circuit on that many bits,
+  such that the following conditions hold
+  \cite[\S11, pp.~50--51]{Tensor}.
+  \begin{enumerate}
+  \item[(i)] Each slot is an ordered list of \(P_0\) pins.
+    The slots and extra list partition the pins.  The
+    \emph{occupancy} is the number \(b_{\mathrm{f}}\) of slots.
+    It divides \(R_T\).  Each of \(R_T/b_{\mathrm{f}}\) disjoint
+    copies of the network is a \emph{block} of the stage.
+    Number slots from zero by block, then by position within it.
+  \item[(ii)] Write \(\Theta\) for the set of accepted strings.
+    On acceptance the circuit gives an integer \(j(\theta)\)
+    with \(\lvert j(\theta)\rvert\le V^3\), all extra settings
+    in block order and a bijection to the slots, one
+    \(\lg R_T\)-bit destination per factor in factor order.
+  \item[(iii)] Descriptor length, total settings length and circuit
+    size are \(V^{o(1)}\).
+  \end{enumerate}
+  The stage \emph{represents} the array
+  \(\sum_{\theta\in\Theta}2^{j(\theta)}A_{\theta}\) on the original
+  pins, where \(A_{\theta}(\xi)\) is the product of the block
+  contractions at the bits of \(\xi\) carried in order to the slots
+  by the bijection for \(\theta\) and at the extra settings for \(\theta\).
+  Its size counts vertices and incidences in all blocks once.
+  A \emph{trivalent stage} uses a trivalent program for each block.
+\end{definition}
+
+\begin{example}\label{eg:slots}
+  In the examples with four factors take \(R_T=4\), \(P_0=2\)
+  and no rails.  Take factors \(10,00,11,01\), slots \(0,1\) in block
+  zero and \(2,3\) in block one, and one setting bit per block in
+  block order.  Each block tests equality of its first slot's
+  first bit with its setting and uses three unary tables constant one.
+  Total size is \(2(4+5)=18\).  Both one-bit descriptors are valid.
+  \[
+    \begin{array}{c|c|c|c|r}
+      \theta&\text{destinations}&\text{slots in order}
+      &\text{settings}&j(\theta)\\ \hline
+      0&0,1,2,3&10,00\,|\,11,01&11&0\\
+      1&2,0,3,1&00,01\,|\,10,11&01&-1
+    \end{array}
+  \]
+  Both blocks pass in each row, giving \(1+1/2=3/2\).
+  With identity destinations in the second row its contribution
+  is zero and the sum is \(1\).
+\end{example}
+
+To shorten a stage we first allow one table to check a permutation
+of words \cite[\S11, pp.~50--51]{Tensor}.
+
+\begin{definition}\label{def:tag}
+  Let \(g,\beta\) be positive integers and write \(N:=2^g\).
+  A \emph{tagged permutation call} of \emph{height} \(g\) and
+  \emph{width} \(\beta\) is a vertex with input and output lists
+  \(u,u'\), respectively, of \(N\) words of \(\beta\) bits each
+  and a list \(\pi\) of \(N\) unsigned \(g\)-bit integers,
+  most significant bit first, with one argument place per bit.
+  The \emph{tag} of output \(i\) is \(\pi_i\), its proposed input
+  position.  The \emph{nonswitchable call} has table
+  \[
+    \operatorname{Tag}(g,\beta)(u,u',\pi):=
+    \mathbf{1}_{\pi\text{ permutes }0,\ldots,N-1}
+    \prod_{i=0}^{N-1}\mathbf{1}_{u'_i=u_{\pi_i}} .
+  \]
+  A \emph{switchable call} adds a flag bit.  At flag one use the
+  displayed table.  At flag zero require all data bits in both
+  lists to be zero and \(\pi_i=i\) for every \(i\), giving one
+  if these tests pass and zero otherwise.
+  A \emph{tagged stage} uses trivalent tables and such calls,
+  counting all incidences even at flag zero.
+\end{definition}
+
+\begin{example}\label{eg:tag}
+  For \(g=\beta=2\), write the strings as unsigned integers.
+  With \(u=(3,1,1,2)\) and \(u'=(1,1,2,3)\), both
+  \(\pi=(1,2,3,0)\) and \((2,1,3,0)\) pass.  There are
+  \(4(4+2)=24\) argument places.  With the extra
+  flag there are \(25\).  At flag zero the only passing lists are
+  \(u=u'=(0,0,0,0)\) and \(\pi=(0,1,2,3)\).
+\end{example}
+
+To return to trivalent programs we need the cost of replacing
+each remaining call exactly (Lemma~\ref{b15-lem:remove}).
+\begin{lemma}[Exact implementation]\label{lem:exact}
+  Each call of height \(g\) and width \(\beta\), switchable or not,
+  is the contraction of a trivalent program of size
+  \(O(2^g(\beta+g)g^2)\).  For each assignment of the call's
+  arguments there is exactly one path, of product \(+1\), if
+  the call equals one there, and none otherwise.
+\end{lemma}
+
+Lemma~\ref{b12-lem:descent} gives the reduction in size before
+these replacements.
+
+\begin{lemma}[One descent]\label{lem:descent}
+  Assume square exclusion.  There is a fixed \(0<a_*<.001\)
+  with the following property.  Fix \(0<\kappa<a_*/10\), take
+  \(\gamma_H\) sufficiently large independently of \(\gamma_P\)
+  and fix \(\gamma_P\ge1\).  Fix \(C>0\) and
+  \(D_{\mathrm{in}}(h)=V^{o(1)}\).
+  For large \(h\) let a trivalent stage represent \(A\), with
+  \(\lg b_{\mathrm{f}}\le C(\lg h)^2\), descriptor length, total
+  setting length and circuit size at most \(D_{\mathrm{in}}(h)\)
+  and size at most \(Y\), where \(N_0\le Y\le R_TV\).
+  Write \(D_0:=Yh^{-a_*}+N_0\).
+  There is a tagged stage representing \(A'\) on the same pins with
+  \[
+    \text{size } O(D_0h^{3\kappa}\operatorname{polylog}h),
+    \qquad \text{all call heights below } (\lg h)^2.
+  \]
+  The occupancy is multiplied by a power of two at most
+  \(2^{O((\lg h)^2)}\).  For some arrays \(B_{\zeta},G,L\)
+  on the original pins and every setting \(s\) off the rails,
+  \[
+    A(s)-A'(s)=\sum_{\zeta}B_{\zeta}(s)+G(s)+L(s),
+    \qquad \nu(B_{\zeta}(s))\le(2-\delta_0)N_1 .
+  \]
+  \begin{enumerate}
+  \item[(i)] There are at most \(2^{V^{o(1)}}\) arrays \(B_{\zeta}\),
+    with entries in \(2^{-b}\mathbb{Z}\) for a common integer
+    \(0\le b\le N_0h^{O(1)}\).
+  \item[(ii)] Entrywise, \(G\in2^{1800N_1}\mathbb{Z}\) and
+    \(\lvert L\rvert\le2^{-1800N_1}\).
+  \end{enumerate}
+  The threshold, bounds and gap \(\delta_0>0\) may depend on
+  \(C,D_{\mathrm{in}}\) but are uniform over the stages and settings.
+\end{lemma}
+
+\begin{problem}\label{pr:remove}
+  In the output of Lemma~\ref{lem:descent} implement every
+  call by Lemma~\ref{lem:exact}.
+  Bound the cost per old incidence by \(O((1+\lg h)^4)\).
+  Show that the resulting stage is trivalent, has size at most
+  \(D_0h^{4\kappa}\) for large \(h\) and gives precisely the
+  same entry at every valid descriptor and assignment.
+\end{problem}
+% End problem: E4XT
+
+\section{A bounded number of descents}\label{sec:iterate}
+
+For the rest of the proof assume square exclusion, fix
+\(\epsilon>0\) as in Theorem~\ref{thm:accelerate} and take \(a_*\)
+from Lemma~\ref{lem:descent}.  To leave room for the permutations,
+how many descents suffice to reach a size bound of
+\(N_0h^{\epsilon/2}\)?  Choose
+\[
+  0<\kappa<\min(a_*/10,\epsilon/8),\qquad
+  \alpha:=a_*-4\kappa .
+\]
+Choose \(\gamma_H\) as in Lemma~\ref{lem:descent} before
+\(\gamma_P\), then take any elementary factor at sufficiently
+large \(h\).  The two restrictions on \(\kappa\) allow the
+descent and keep its additive cost below the stopping threshold,
+respectively \cite[\S14, proof of Theorem~9.1]{Tensor}.
+
+\begin{problem}\label{pr:start}
+  Realize \(A\) as a trivalent stage with one empty descriptor
+  of exponent zero, occupancy one and size at most
+  \(Y_0:=R_TV=N_0h^{\gamma_P}\).
+  Check the circuit bound \(O(1+h+R_T\lg R_T)=V^{o(1)}\)
+  including all destinations.
+\end{problem}
+% End problem: E4XV
+
+After \(\ell\ge0\) descents, stop if the size bound \(Y_{\ell}\) is at
+most \(N_0h^{\epsilon/2}\).  Otherwise take the bound from
+Problem~\ref{pr:remove},
+\[
+  Y_{\ell+1}:=h^{-\alpha}Y_{\ell}+N_0h^{4\kappa}.
+\]
+
+\begin{problem}\label{pr:count}
+  Show that whenever a descent is required,
+  \(N_0\le Y_{\ell}\le R_TV\) for large \(h\).  Prove that
+  \[
+    Y_{\ell}/N_0\le h^{\gamma_P-\ell\alpha}
+    +\frac{h^{4\kappa}}{1-h^{-\alpha}} .
+  \]
+  Write \(N_{\mathrm{st}}\) for the number of stages, counting
+  the initial stage.  Show that for large \(h\) the number
+  \(N_{\mathrm{st}}-1\) of descents is bounded by any fixed
+  integer greater than \(\gamma_P/\alpha\).
+\end{problem}
+% End problem: E4XW
+
+\begin{problem}\label{pr:lanes}
+  Using each step's output bounds as the next input bounds,
+  prove by induction that \(\lg b_{\mathrm{f}}=O((\lg h)^2)\)
+  and Definition~\ref{def:stage}(iii) hold throughout
+  the bounded number of steps in Problem~\ref{pr:count}.
+\end{problem}
+% End problem: E4XX
+
+\begin{problem}\label{pr:bundles}
+  Prove that \(R_H\) divides the final number of blocks
+  \(R_T/b_{\mathrm{f}}\).  Deduce that the blocks can be grouped
+  in sets of \(R_H\), with corresponding settings forming whole
+  bundles.
+\end{problem}
+% End problem: E4XY
+
+Write \(A^{(\ell)}\) for the array after \(\ell\) descents, so
+\(A-A^{(N_{\mathrm{st}}-1)}=\sum_{\ell=0}^{N_{\mathrm{st}}-2}
+(A^{(\ell)}-A^{(\ell+1)})\).
+At each \(s\) apply Lemma~\ref{lem:descent} to each difference,
+taking the least gap \(\delta_0\) for the input bounds in
+Problem~\ref{pr:lanes}.  To add ranks we use
+\(\operatorname{rank}_{\Q}(\sum_i B_i)\le\sum_i\operatorname{rank}_{\Q} B_i\)
+(Problem~\ref{b01-pr:rank}), and to compare the cost with \(N_1\)
+we use \(N_1=2^{h+o(h)}\) (Problem~\ref{b03-pr:height}).
+
+\begin{problem}\label{pr:rank}
+  Over all descents write \(n_{\mathrm{sum}}\) for the number of
+  matrices \(B_{\zeta}(s)\) in Lemma~\ref{lem:descent}(i) and \(Z_s\) for their sum.
+  Show that
+  \(2^b\) clears denominators for some \(0\le b\le N_0h^{O(1)}\).
+  For \(n_{\mathrm{sum}}>0\) prove
+  \[
+    \nu(Z_s)\le (2-\delta_0)N_1+2\lg n_{\mathrm{sum}},
+    \qquad 2\lg n_{\mathrm{sum}}\le 2V^{o(1)}=o(N_1).
+  \]
+  Deduce \(\nu(Z_s)\le (2-\delta_0/2)N_1\) for large \(h\),
+  including the empty sum.
+\end{problem}
+% End problem: E4XZ
+
+\begin{problem}\label{pr:errors}
+  Sum the errors of Lemma~\ref{lem:descent}(ii) over the descents.
+  Show that each entry of the sum is a multiple of \(2^{1800N_1}\)
+  plus an error at most \((N_{\mathrm{st}}-1)2^{-1800N_1}\) in absolute value.
+  Deduce Theorem~\ref{thm:accelerate}(i) with
+  \(A^{(N_{\mathrm{st}}-1)}\) in place of \(\widehat{A}\).
+  Why is there no further factor of \(2^{j(\theta)}\)?
+\end{problem}
+% End problem: E4Y2
+
+\section{Permuting the factors}\label{sec:switch}
+
+The last stage assigns slots by descriptor.  Can one network
+keep the original factor pins in order and realize every bijection
+to the slots by varying only extra setting pins?
+
+Recall from Section~\ref{b06-sec:split} that a switch exchanges two
+strings at control one and leaves them in place at zero.  A layer
+applies switches on disjoint pairs simultaneously.
+
+We prove the binary Bene\v{s} construction for any power of two
+\(n\ge2\), with a circuit bound for finding the switch controls
+\cite[\S14, proof of Theorem~9.1]{Tensor}.
+Number the \(n\) factors and slots by \(\lg n\)-bit addresses.
+In each layer switch all pairs differing just in one prescribed bit.
+
+\begin{example}\label{eg:switch}
+  In the second row of Example~\ref{eg:slots} use the low,
+  high and low bits in succession.  List controls by increasing
+  smaller address of each pair.  Start with labels \(0,1,2,3\).
+  \[
+    \begin{array}{c|c|c|c}
+      \text{pairs}&\text{settings}&\text{labels after switching}
+      &\text{strings after switching}\\ \hline
+      (0,1),(2,3)&01&0,1,3,2&10,00,01,11\\
+      (0,2),(1,3)&10&3,1,0,2&01,00,10,11\\
+      (0,1),(2,3)&10&1,3,0,2&00,01,10,11
+    \end{array}
+  \]
+  Factor zero reaches slot two.  All-zero controls give the identity.
+\end{example}
+
+Pair entering and exiting addresses by their low bit.  Use the
+entering pairs on the left and exiting pairs on the right as
+vertices of a bipartite multigraph.  Each factor joins its
+entering pair to the pair containing its destination.
+
+\begin{problem}\label{pr:color}
+  Prove that the graph is a disjoint union of even cycles,
+  allowing two parallel edges as a cycle.  Color the edges
+  alternately zero and one around each cycle.  Show that the
+  first layer can send each factor to a position with low bit
+  its color, and that within each color the remaining address
+  bits must undergo a permutation to reach the correct exiting
+  pairs.  For Example~\ref{eg:switch} give factor zero color
+  zero and check that the factors of color zero are \(0,3\).
+\end{problem}
+% End problem: E4Y4
+
+\begin{problem}\label{pr:recurse}
+  Use a last layer on the low bit to deliver the factors to
+  their destinations.  By recursion on the other bits in the two
+  colors in parallel, prove that \(2\lg n-1\) layers suffice
+  with the same sequence of address bits for
+  every permutation.
+\end{problem}
+% End problem: E4Y5
+
+Choose controls deterministically per descriptor.  Counting
+both colorings of one cycle, all else unchanged, would double the term.
+
+\begin{problem}\label{pr:plan}
+  Give a deterministic Boolean circuit of size \(n^{O(1)}\) computing
+  switch controls from binary destinations in input order.
+  For \(n>2\) proceed as follows.
+  \begin{enumerate}
+  \item[(i)] Give color zero to the edge of least entering
+    address on each cycle.  To find the colors, compute for each
+    pair of edges whether one can get from the first to the second
+    in at most \(n\) moves, testing even and odd lengths
+    separately.  A move goes to a distinct edge at a common vertex.
+  \item[(ii)] From the colors compute the outer controls and both
+    recursive destination lists.  Bound the gate count over the recursion.
+  \end{enumerate}
+\end{problem}
+% End problem: E4Y6
+
+Problems~\ref{pr:color}--\ref{pr:plan} give the following result.
+\begin{lemma}[Binary Bene\v{s} network]\label{lem:benes}
+  For every power of two \(n\ge2\), one sequence of \(2\lg n-1\)
+  layers, each pairing addresses along one prescribed bit,
+  realizes every permutation.  From binary destinations in input
+  address order a Boolean circuit of size \(n^{O(1)}\) gives the
+  controls realizing it, one per switch in layer order, then by
+  increasing smaller address of the pair.
+\end{lemma}
+
+\section{Switches in the lanes}\label{sec:replicate}
+
+To finish Theorem~\ref{thm:accelerate}(ii), can the switches
+use identical tables in every lane, even when two lanes need
+different settings?
+
+Take \(n=R_T\) in Lemma~\ref{lem:benes}.  The low
+\(\lg R_H\) bits of the original factor index give the lane,
+the high bits the base position.
+
+Group consecutive final blocks in sets of \(R_H\).  Write a slot
+number as (group, block within group, slot within block).  The
+circuit outputs destinations in the order (group, slot within block,
+block within group).  Then the \(R_H\) blocks of a group are the
+lanes and corresponding pins form bundles.
+
+\begin{example}\label{eg:lanes}
+  Take \(R_H=2\) and use the blocks in Example~\ref{eg:slots}
+  as the two lanes.
+  Slot numbers \(0,1,2,3\) in the old order become \(0,2,1,3\).
+  The destination list for \(\theta=1\) becomes \(1,0,3,2\).
+  By the rule of Problem~\ref{pr:plan} the three layers have
+  settings \(00,00,11\), respectively.  Only the last layer
+  exchanges strings.  From \(10,00,11,01\) it gives
+  \(00,10,01,11\).  Lane zero receives positions \(0,2\),
+  hence \(00,01\), and lane one receives \(1,3\), hence
+  \(10,11\).  The two setting bits \(0,1\) for the tests in
+  the blocks now occupy a single bundle.
+\end{example}
+
+\begin{problem}\label{pr:partners}
+  Supply the same switch setting on an extra pin at each
+  of the two positions of a pair.  At each position select its own
+  string for zero, its partner's for one.  Show that each input
+  bit \(u\) can be copied to the two positions as \(u',u''\) by
+  \(\mathbf{1}_{u=u'=u''}\) and selected with a bounded number
+  of trivalent tables.  Give the base edges and displacements
+  when the flipped bit is a lane bit and when it is a higher bit.
+  Prove that each input and setting has a unique extension to
+  the outputs and internal bits of the layer with nonzero
+  product, and that this product is one.
+\end{problem}
+% End problem: E4Y9
+
+\begin{problem}\label{pr:cost}
+  Show that \(P_0-1\) copy tables distribute one setting to
+  \(P_0\) selectors at a position, excluding internal copies in
+  the selectors.  Prove that all layers add
+  \(O(N_0\lg R_T)=o(N_0h^{\epsilon})\) to the size.
+\end{problem}
+% End problem: E4YA
+
+\begin{problem}\label{pr:controls}
+  Count \(R_T(2\lg R_T-1)\) new setting pins, one per position
+  per layer.
+  Show that the new settings come in whole bundles and the
+  combined circuit size remains \(V^{o(1)}\).
+\end{problem}
+% End problem: E4YB
+
+\begin{problem}\label{pr:finish}
+  Connect the last layer to the slots.  For each valid
+  \(\theta\) and each \(\xi\), prove that summing over the
+  internal bits of the switches and the connecting bits gives
+  exactly \(A_{\theta}(\xi)\) of the last stage.
+  Deduce Theorem~\ref{thm:accelerate}, checking the total size
+  and the length of the settings including padding.
+\end{problem}
+% End problem: E4YC
+
+\begin{leanremark}
+  In \cite{OL},
+  \leansrc{OAI/NumberTheory/Transcendence/Tensor/Diagonal/PhaseA.lean}{138}{\nolinkurl{CompressionImpliesPhaseA.assemblyStep}}
+  shows under its hypotheses that compression gives, for each
+  sufficiently large scale, one approximant
+  for all inputs
+  (\leansrc{OAI/NumberTheory/Transcendence/Tensor/Diagonal/Final.lean}{22}{\nolinkurl{PhaseA}}).
+  At each input the difference of the scalar values lies within
+  \(1/4\) of an even integer
+  (\leansrc{OAI/NumberTheory/Transcendence/Tensor/Diagonal/Near.lean}{19}{\nolinkurl{Near}}).
+  Here we also bound \(\nu(Z_s)\) for each setting.
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall Theorem~\ref{thm:accelerate} and Definition~\ref{def:stage}.
+Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-accelerate}
+  \emph{Reconstruct.}  Outline the proof of
+  Theorem~\ref{thm:accelerate} from one descent
+  (Lemma~\ref{lem:descent}) and the exact implementation of
+  a call (Lemma~\ref{lem:exact}).  Give a fixed upper
+  bound on the number of descents and the fraction of
+  \(\delta_0N_1\) retained in the bound on \(\nu(Z_s)\).
+  Explain how one network serves all descriptors.
+\end{problem}
+% End problem: E4YE
+
+\begin{problem}\label{pr:back-switch}
+  \emph{Why this way?}  Why does \(P_0\) enter the layer size
+  but not its setting length?  Which bound in
+  Theorem~\ref{thm:accelerate} fails if we supply a separate
+  setting pin for each bit selected, repeating the same value?
+\end{problem}
+% End problem: E4YF
+
+\section*{Hints}
+
+\begin{description}
+\item[\ref{pr:remove}] Count the arguments of a call before replacing it.
+\item[\ref{pr:start}] The identity permutation and constant gates.
+\item[\ref{pr:count}] Compare successive bounds.  Sum a geometric progression.
+\item[\ref{pr:lanes}] Add the logarithms of the occupancy factors.
+\item[\ref{pr:bundles}] Compare the binary logarithms of the powers of two.
+\item[\ref{pr:rank}] The largest denominator and the logarithm of the count.
+\item[\ref{pr:errors}] Telescope the represented arrays.
+\item[\ref{pr:color}] Count degrees on both sides.
+\item[\ref{pr:recurse}] Start with a single switch.
+\item[\ref{pr:plan}] Update the two parity tests one move at a time.
+\item[\ref{pr:partners}] Use one local copy and one translated copy.
+\item[\ref{pr:cost}] A binary tree of equality tables.
+\item[\ref{pr:finish}] Sum first over the bits forced by the switches.
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-accelerate}] Iterate the size bound, telescope
+  the errors, then color the cycles.
+\item[\ref{pr:back-switch}] Count positions and selections separately,
+  then compare each count with the setting length bound.
+\end{description}
+
+\begin{thebibliography}{99}
+\bibitem[ERH]{ERH} OpenAI, \emph{The extended Riemann hypothesis for Dedekind zeta functions}, preprint, 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[OL]{OL} OpenAI, Lean formalization accompanying [ERH], \url{https://github.com/openai/math/tree/0a7d702/lean}.
+\bibitem[Tensor]{Tensor} OpenAI, \emph{Arithmetic tensor geometry}, preprint, 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\end{thebibliography}

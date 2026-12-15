@@ -1,0 +1,543 @@
+\newcommand{\pendingchapter}[2]{
+\newcommand{\leansrc}[3]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1\#L#2}{#3}}
+\newcommand{\leanfile}[2]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\at}{\mathbin{\text{@}}}
+\newcommand{\GHZ}{\mathrm{GHZ}}
+\newcommand{\Kin}{K_{\mathrm{in}}}
+\newcommand{\Tl}{T^{\mathrm{low}}}
+\newcommand{\Bl}{\mathcal{B}_{\mathrm{low}}}
+\title{The initial bounds and the seed}
+
+\paragraph{Prerequisites.}
+Fix a regular family for \(K,q,(\alpha),g,\delta\)
+(Definition~\ref{fr-def:regular}) and a generator \(\alpha\), with \(q\)
+sufficiently large in terms of \(K,\delta\).  We use only geometricity
+of \(H,J\) over \(K,\F_q\) in Theorem~\ref{pf-thm:pair}.
+As \(X\to\infty\), constants may depend on the regular data,
+\(\alpha\), the regularity constants and \(C_0\) below.
+The limit in the number of coordinates is separate.
+
+\section{Two increments}\label{sec:target}
+
+The circuit of Chapter~\ref{c4-chap} needs the initial comparison
+of Definition~\ref{c1-def:full}(ii).  The same argument bounds the increase
+in \(J\) from copying a permuted input, as needed in
+Chapter~\ref{c8-chap} for the fourth digit condition.
+
+Let \(X\in\mathcal{X}\) be sufficiently large, with \(u,L^{\circ},L\)
+as in Definition~\ref{fr-def:regular}.
+Write \(\xi:=\delta/1000\), \(m:=q^u\asymp X^{1/2-\delta}\),
+\(N:=\lfloor m^{1+2\xi}\rfloor\).  For an integer \(m\le j<N\) recall
+the degree \(k_f\) and precision \(R\) from Section~\ref{c4-sec:sets}
+and \eqref{c1-eq:precision}
+\cite[(13.1), \S17.2]{ERH}.
+\[
+  (k_f,R)=
+  \begin{cases}
+    (m,m^{100}) & j<N/2\quad\text{(\emph{low})},\\
+    (q,(N-j+\log m)^{20}) & j\ge N/2\quad\text{(\emph{high})}.
+  \end{cases}
+  \qquad B=R^{C_0}.
+\]
+As in Problem~\ref{c4-pr:scales}, we choose \(C_0\ge1\) so that for low \(j\),
+\(\max L\le B\) and \(\operatorname{dist}(L^{\circ},\R\setminus L)\ge B^{-1}\).
+We have \(k_f\le R\le B\) for large \(X\).
+Write \(O:=(0,0)\), \(D:=(1,0)\), \(P=(s,r)\in\R^2\)
+and \(t_+:=\max(t,0)\) for \(t\in\R\).
+For nonempty compact \(U\subset\R^2\) recall the support function
+and width (Definition~\ref{ts-def:width}), with \(\mu\) half arc
+length on the unit circle.
+\[
+  h_U(P):=\max_{a\in U}a\cdot P,\qquad W(U):=\int h_U\,d\mu .
+\]
+
+The \emph{sector} of an interval \(I\subseteq\R\) is
+\(C(I):=\{(s,r):s>0,\ r/s\in I\}\).  For an allowed profile
+represented by polytopes \(U\ni O\) recall from Definition~\ref{c1-def:allowed}
+\[
+  F=\min_U h_U,\quad 0\le F\le s_+,\quad F=s\text{ on }C([2,3]),\quad
+  F=0\text{ off }C([1.9,3.1]).
+\]
+
+To describe how copying changes a tensor, we recall Definitions~\ref{ex-def:label},
+\ref{ex-def:label-holding} and~\ref{ex-def:label-copying}
+\cite[\S4.1]{ERH}.  Let \(E\) be a finite nonempty set of labels
+and \(S'\subset\R^2\) a finite set containing \(O\).  For each \(z\in S'\)
+let \(\Phi_z:E\to B_z\) be a map to a finite set, with \(\Phi_O\)
+injective.  The \emph{centered label tensor} is the placed tensor
+\[
+  T:=\sum_{\omega\in E}\bigotimes_{z\in S'}e_{\Phi_z(\omega)}
+  \in\bigotimes_{z\in S'}\Z^{B_z}.
+\]
+Outside \(S'\) the index sets are singletons.  Base change to the field of
+the functional changes only coefficients.  A \emph{signal} is a function
+of the label \(\omega\).  A polytope \emph{holds} it if each vertex
+index determines it.  Write \(T[f\at V]\) for \(T\) with \(f(\omega)\)
+appended to the index at \(V\).  Copying on a polytope means copying
+at its vertices.
+
+Labels are \emph{independent} if they range over the full Cartesian
+product.  For \(n\ge1\) coordinates (\emph{lanes}), the independent
+inputs are \(Y\in\{0,\ldots,q-1\}^n\), \(\pi\) in the full permutation
+group of the lanes and, for low \(j\), \(A_0\in\{0,\ldots,q-1\}^n\).
+Write \(b:=\pi Y\), with \(b_{\pi(a)}:=Y_a\) for \(1\le a\le n\).
+For low \(j\) the low signals are the coordinates of \(A_0+\alpha Y\) with
+destination \(10k_fD\).  The high seed has no low signals at this stage.
+Write \(T\) for the tensor after the filtered power of Definition~\ref{c4-def:power}
+and before residue copies, \(\Tl\) for \(T\) with
+the low residues modulo \(\alpha\) copied to their destinations and
+\(\Bl\) for their allowance (Definitions~\ref{ex-def:Tplus}
+and~\ref{ex-def:excess}).
+
+How much can the splits in the filtered power change the increment
+from copying \(b\) to \(V:=(-1,1)\)?  We seek the first estimate
+for every integer \(n\ge1\) and the second for all sufficiently large
+\(n\) after \(X,j,F\) are chosen.
+\begin{align}
+  J(\Tl)-H(T)&=\Bl+O(nB^{-120}),\label{eq:initial}\\
+  J(\Tl[b\at V])-J(\Tl)
+             &\ge n\left((\log q)\int_{s>0,\ r>s}(r-s)\,d\mu-O(B^{-120})\right).
+               \label{eq:mirror}
+\end{align}
+For high \(j\) we also verify the interval, support and list bounds
+for the last multiplication in the seed used in Part~VI
+\cite[Definition~15.3]{ERH}.
+
+\section{The cost of splitting}\label{sec:splits}
+
+To prove both bounds we compare the same splits with and without
+earlier copies.  Recall from Definition~\ref{c6-def:error} that a
+step records a fresh label at \(O\) and appends the specified copies.
+The step has increment error at most \(\epsilon\) if there is a
+single \(b_0\in\R\) such that for every centered label tensor \(U\)
+with the required input bounds and holdings, the resulting tensor
+\(U'\) satisfies
+\[
+  b_0\le p(U')-p(U)\le b_0+\epsilon\qquad(p=H,J).
+\]
+
+An \emph{independent diagonal} records a fresh label once at each
+point of a finite \(S'\subset\R^2\) containing \(O\), with no other
+new copies.  For \(a\ge1\) possible values the extension is isomorphic
+to the product of the original tensor with the shared label
+\(\GHZ_{S'}(a)\) (Definition~\ref{ts-def:directsum}).
+The isomorphism pads by units at missing points and regroups by
+\(e_i\otimes e_j\mapsto e_{(i,j)}\) at each point.
+For geometric \(p\) and placed tensors \(A,A'\) over its field,
+Definition~\ref{gt-def:gtf} and Problem~\ref{gt-pr:ghz-value} give
+\cite[\S\S4.1--4.2, \S13.3]{ERH}
+\[
+  A\cong A'\Rightarrow p(A)=p(A'),\quad
+  p(A\otimes A')=p(A)+p(A'),\quad
+  p(\GHZ_{S'}(a))=W(S')\log a .
+\]
+\begin{example}\label{eg:error}
+  Adding a freely ranging three-valued label at \(O\) and \(2D\) gives
+  \(b_0=2\log 3\) and error zero since \(\int s_+\,d\mu=1\).
+\end{example}
+
+Copying an input to a required vertex within its holding polytope
+leaves both functionals unchanged.
+For geometric \(p\), \(f\) held on \(U\) in a centered label tensor
+\(T'\) and \(a\in U\), Theorem~\ref{cl-thm:copy}
+and Problem~\ref{ex-pr:label-one-copy} give \cite[Lemma~6.1]{ERH}
+\[
+  p(T'[f\at a])=p(T').
+\]
+
+Recall that a log size bound \(h\) bounds every coefficient in
+absolute value by \(e^h\) at every embedding (Definition~\ref{c1-def:log-size}).
+For the integer splits we use Lemma~\ref{c6-lem:split} and
+Corollary~\ref{c6-cor:fan} \cite[Lemma~15.1, (15.1), Corollary~15.2]{ERH}.
+
+\begin{lemma}[Integer splits]\label{lem:exact}
+  Let \(x\) be a signal of log size at most \(h\) held on \(U\ni O\)
+  with values in \(\Z\) or \(\mathcal{O}_K\).  Fix an integral basis.
+  The constant \(C\) depends only on the ring and basis.
+  \begin{enumerate}
+  \item[(i)] For polytopes \(A',B'\) and \(\ell_0\ge1\) one step gives
+    \(x=x_1+x_2\) with the pieces held on the hulls of \(U\) with
+    \(A',B'\), respectively, with log sizes at most \(h+\ell_0+C\)
+    and increment error at most
+    \[
+      C(h+\ell_0)\int(\min(h_{A'},h_{B'})-h_U)_+\,d\mu
+      +Ce^{-\ell_0}\max_{a\in B'}\lVert a\rVert .
+    \]
+  \item[(ii)] For a fan of \(b_f\) arcs (Definition~\ref{c6-def:packet}), \(D_0\ge1\),
+    \(0<\epsilon\le1\), write \(Q_0:=(2+h)b_fD_0/\epsilon\).
+    A finite sequence of steps splits \(x\) exactly into one summand
+    per arc, with sum of increment errors at most \(\epsilon\) and log sizes at most
+    \(h+C\log(b_f+1)\log Q_0\).  Each summand is held on the hull of
+    \(U\) and at most \(C\log(b_f+1)\) additional points of norm
+    at most \(Q_0^C\).  The support function of this hull is at least
+    \(D_0\lVert P\rVert\) outside the open sector of the arc, with
+    common points for the given ring, basis, fan and \(h,D_0,\epsilon\).
+  \end{enumerate}
+\end{lemma}
+
+\section{Sizes and accumulated error}\label{sec:sizes}
+
+For \eqref{eq:initial} and \eqref{eq:mirror} we sum the split errors.
+How many splits are there and how large are their inputs?  Recall
+the scales of \eqref{c4-eq:scales} and the polytopes of \eqref{c4-eq:sets}.
+\[
+  T_0=B^{120},\ U_0=B^{130},\ \rho_g=B^{-200},\quad
+  w_f=B^{-250},\ W_0=B^{5000},\ \chi=B^{-12}.
+\]
+The circuit starts with independent diagonals for \(\pi\) at \(O\)
+and the vertices of \(S\), and for \(Y\) at \(O\) and the vertices
+of \(\Kin\).  For low \(j\) it records \(A_0\) at the same points as
+\(Y\) and copies \(x_a:=(A_0+\alpha Y)_a\) on \(U_a:=\Kin\) for each lane \(a\).
+
+Recall from Definition~\ref{c4-def:degree} that at assigned degree
+\(i\) the low circuit splits all \(i+1\) coefficients of the polynomial
+starting from \(A_0+ZY\), and the leading signal is the coefficient
+of order \(i\).  For high \(j\) it is the vector itself, starting from \(Y\).
+
+Each split uses the least common log size bound \(h\) over lanes
+and coefficients (Definition~\ref{c4-def:gap}).  In a gap split
+the two segments run from \(O\) to \(B^{210}(3\rho_g,\mp1)\)
+and \(\ell_0=500\log B\).
+The fan of Definition~\ref{c4-def:fan} has \(\lceil2U_0/w_f\rceil\)
+regular bins in \([-U_0,U_0]\) and three other arcs, with
+\(D_0=W_0\) and \(\epsilon=B^{-900}\) per integer.
+
+To count the splits, we follow the leading signals in the two
+branches of Definition~\ref{c4-def:power}.  The initial gap split
+gives \(b=v^{(1)}+a_-\).  At stage \(2\le i\le k_f\) the gate of
+Definition~\ref{c4-def:gate} first splits both factors on their
+input or gap polytopes.  The pairs are \((Y,\pi^{-1}v^{(i-1)})\)
+in branch~\(\mathrm{I}\) and \((a_-,v^{(i-1)})\) in branch~\(\mathrm{II}\).
+In each branch the gate then splits each product \(xy'\) of
+packets with regular bins \(I_x\subseteq[-U_0,-\rho_g]\) and
+\(I_y\subseteq[\rho_g,U_0]\).  It retains a packet \(w\) with regular
+bin \(I_w\) if some \((a_x,a_y,a_w)\in I_x\times I_y\times I_w\) satisfies
+\begin{equation}\label{eq:test}
+  \left|\frac{a_y-a_w}{a_y-a_x}-\frac{1}{i}\right|\le\chi .
+\end{equation}
+The signed sum \(R_i=\pi(\sum_{\mathrm{I}}w)-\sum_{\mathrm{II}}w\)
+gives the next up piece \(v^{(i)}\) by a gap split if \(i<k_f\),
+and \(o=R_{k_f}\) at the last stage.
+The gap and product splits take place on \(K_c\).  Since \(S\)
+contains both \(K_c\) and \(B^{210}(3\rho_g,-1)\), it contains the
+holding polytope of the up piece, as needed to apply \(\pi^{-1}\)
+(Problem~\ref{c4-pr:controller}).
+
+For low \(j\) write \(\sum_{h=0}^{k_f}C_hZ^h\) for the polynomial
+output, so \(o=C_{k_f}\).
+
+\begin{problem}\label{pr:count}
+  Show that \(b_f=\lceil2U_0/w_f\rceil+3=O(B^{380})\).
+  Per lane show that there are \(O(k_f^2b_f^2)=O(B^{762})\)
+  scalar fan splits, of total increment error \(O(B^{-138})\).
+\end{problem}
+% End problem: E38A
+
+\begin{problem}\label{pr:stage}
+  Bound the split parameters \(h\) from above starting with \(\log q\).
+  While \(h\le B^4\) at each split, prove \(Q_0=O(B^{6284})\) for
+  each fan and show that stage \(i\ge2\) adds \(O(\log^2 B)\)
+  to the log size bound through stage \(i-1\), including the initial gap split.
+  Account for the degree-one factor and the at most \(2b_f^3\)
+  terms in \(R_i\).
+\end{problem}
+% End problem: E38B
+
+\begin{problem}\label{pr:induct}
+  Prove a log size bound \(O(i\log^2 B)\) through stage \(i\),
+  ruling out a first gap or fan input with \(h>B^4\) even partway
+  through a stage.  Show that the radii
+  and vertex counts of all specified holding polytopes are polynomially
+  bounded in \(B\), hence in \(m\).
+\end{problem}
+% End problem: E38C
+
+\begin{problem}\label{pr:gap}
+  Show that the two gap segments have simultaneously positive support
+  only for \(s>0,\ \lvert r\rvert<3\rho_gs\), with smaller support
+  at most \(3B^{10}\) on the circle.  Deduce an error \(O(B^{-186})\)
+  per scalar gap split.  Sum over \(O(k_f^2)\) such splits per lane
+  to bound the combined error of all splits by \(O(nB^{-138})\).
+\end{problem}
+% End problem: E38D
+
+The norm gives the mean log absolute value of a generator of
+\((\alpha^j)\).  We need a bound at each embedding, so for low \(j\)
+take a balanced generator (Problem~\ref{fr-pr:balanced}, \cite[(3.10)]{ERH})
+\[
+  (\beta_j)=(\alpha^j),\qquad
+  \lvert\sigma(\beta_j)\rvert\asymp_K q^{j/[K:\Q]}
+  \quad(\sigma:K\hookrightarrow\mathbb{C}).
+\]
+
+\begin{problem}\label{pr:output}
+  For high \(j\), show that \(o\) has log size \(O(\log^2 R)\).
+  For low \(j\), prove the log size bound
+  \[
+    jc_q+O(m\log^2 m)\quad\text{for}\quad
+    z:=\sum_{h=0}^{k_f}\beta_j\alpha^{h-k_f}C_h,\qquad
+    c_q:=\frac{\log q}{[K:\Q]} .
+  \]
+\end{problem}
+% End problem: E38E
+
+By Definition~\ref{fr-def:regular}, \(L\) has at most \(m^{\kappa}\)
+components for fixed \(\kappa>0\), and
+\[
+  L\subseteq[m^{-\xi},m^{\xi}],\qquad
+  \bigcup_{d\in\Z}q^dL=(0,\infty),\qquad \int_L d t/t=\log q .
+\]
+
+\begin{problem}\label{pr:cost}
+  For low \(j\) take \(v_a:=10m\), \(V_a:=v_aD\),
+  \(\mathcal{F}_a:=L/m\), \(\varphi_a:=m^{-\xi}/m\).
+  Verify (A2)--(A4), (A6) of Definition~\ref{ad-def:adm-size}.
+  Show that \(U_a\ni O\) holds \(x_a\) with a common fixed log size
+  bound \(\eta_a\), and that \(\mathcal{F}_a\) satisfies both identities
+  above and \(\inf\mathcal{F}_a\ge\varphi_a\).  Give one bound
+  \(\exp((\log m)^C)\) with fixed \(C>0\) for the signal count per lane,
+  \(\eta_a\), the radius and vertex count of \(U_a\), the component
+  count and maximum of \(\mathcal{F}_a\), \(\varphi_a^{\pm1}\) and \(v_a^{\pm1}\).
+  Show that the left side of (A5) is \(O(nm^{1+\xi})\), hence meets
+  the tighter digit budget \cite[Definition~13.1]{ERH}
+  \[
+    \sum_{a=1}^n\frac{1+\eta_a}{\varphi_a}
+    \int_{s>0,\ 20ms\ge h_{\Kin}(P)}s\,d\mu
+    \le nm^{1+10\xi}.
+  \]
+\end{problem}
+% End problem: E38F
+
+\section{Moving a copy before the splits}\label{sec:move}
+
+For \eqref{eq:initial} and \eqref{eq:mirror}, how much does copying
+the residues and \(b\) before the splits change the increments?
+Keep all steps, including alphabets, bounds, copy functions and sites,
+the same in both orders.  Reordering and regrouping indices gives
+isomorphic final tensors.  Even comparing \(H\) without prior copies
+to \(J\) with them, the increases differ by at most the step error
+(Definition~\ref{c6-def:error}), hence by \(O(nB^{-138})\) in total
+(Problem~\ref{pr:gap}).
+
+For a digit prime the inclusion of integers induces a bijection
+(see Definition~\ref{fr-def:digit-prime})
+\[
+  \Z/q\longrightarrow\mathcal{O}_K/(\alpha),\qquad
+  d\bmod q\longmapsto d\bmod\alpha .
+\]
+
+\begin{problem}\label{pr:initial}
+  For low \(j\) turn the residue copies into a copy of \(A_0\) by a
+  bijective relabeling of indices.  Show that before the splits the
+  increment for either functional
+  equals the allowance of Definition~\ref{ex-def:excess},
+  \[
+    \Bl:=n(\log q)\int(10k_fs-h_{\Kin}(P))_+\,d\mu .
+  \]
+  For high \(j\) we have \(\Bl=0\).  Prove \eqref{eq:initial} in both
+  cases and deduce \(J(\Tl)\ge H(T)+\Bl-O(n/R)\), the initial bound
+  in \cite[Definition~13.1]{ERH}.
+\end{problem}
+% End problem: E38H
+
+For the copy of \(b\) we use the following result, with \(K_0,S\)
+denoting finite sets of generators for the polytopes in the application
+below.  It follows from
+Theorem~\ref{c11-thm:mirror} \cite[Theorem~16.1, (16.1)]{ERH}.
+
+\begin{theorem}[Mirror bound]\label{thm:mirror}
+  Let \(J\) be geometric over \(\F_q\), \(T_0\ge1\) and
+  \(K_0\subseteq K_1\), \(S\) finite sets in the plane such that
+  the following conditions hold.
+  \begin{enumerate}
+  \item[(i)] \(K_0\) contains \(O\), lies in the closed upper half-plane
+    and has \(h_{K_0}=0\) for \(s>0,\ r\le-s\).
+  \item[(ii)] \(h_{K_1}=h_{K_0}\) for \(s>0,\ r\ge-T_0s\).
+  \item[(iii)] \(S\) contains \(O\) and lies in the closed lower
+    half-plane.  Its points on the horizontal axis span an interval
+    containing \([-T_0,T_0]\) and the horizontal projection of \(K_0\).
+  \end{enumerate}
+  For \(n\ge1\) take independent diagonals \(Y\) on \(K_1\) and
+  \(\pi\) on \(S\), ranging over \(\F_q^n\) and the full symmetric
+  group on \(n\) lanes.  Write \(C_n\) for the increase in \(J\)
+  from copying \(\pi Y\) to \(V\).  The limit exists and
+  \[
+    \lim_{n\to\infty}\frac{C_n}{n\log q}\ge
+    \int_{s>0,\ s<r\le T_0s}(r-s)\,d\mu
+    =\frac{1}{2}\left(\sqrt{2}-\frac{T_0+1}{\sqrt{T_0^2+1}}\right).
+  \]
+\end{theorem}
+
+\begin{problem}\label{pr:sets}
+  In Theorem~\ref{thm:mirror} take \(K_0=\{O,-W_0D,W_0(1,1)\}\),
+  \(K_1=K_0\cup\{W_0(-T_0,-1)\}\), and for \(S\) take \(O\) and
+  the vertices of the rectangle in \eqref{c4-eq:sets}.
+  Verify (i)--(iii).  Show that before
+  splitting, with residue copies present, the increment for \(b\) is
+  \(C_n\) even for low \(j\).  Justify copies at extra
+  generators in both tensors by the formula for copying within a holding polytope.
+\end{problem}
+% End problem: E38K
+
+Why keep the precision \(B^{-120}\)?  Division by \(B^{-105}\)
+in Chapter~\ref{c8-chap} leaves an error \(O(B^{-15})\) per lane
+from \eqref{eq:mirror} \cite[\S17.2, \S18.2.3]{ERH}.
+
+\begin{problem}\label{pr:finite}
+  Show that extending the integral in Theorem~\ref{thm:mirror} to
+  \(s>0,\ r>s\) adds at most \(1/(2T_0)\).
+  For each \(X,j,F\) take \(n\) large enough to lose at most \(B^{-120}\)
+  in \(C_n/n\) from its limit.  Prove \eqref{eq:mirror}.  Keep this
+  \(n\) in Chapter~\ref{c8-chap}.  No rate in \(n\) is required.
+\end{problem}
+% End problem: E38L
+
+\section{The last multiplication}\label{sec:seed}
+
+Part~VI needs a restriction on every triple of slopes for a retained
+packet.  Why does one triple passing \eqref{eq:test} suffice
+for every triple to pass with twice the tolerance?
+
+\begin{example}\label{eg:slopes}
+  At \(i=4\), bins containing \(-2,2,1\), respectively, pass the
+  test since \((2-1)/(2-(-2))=1/4\).  Replacing \(1\) by \(1+u'\)
+  in the same bin changes the ratio by \(-u'/4\).
+\end{example}
+
+\begin{problem}\label{pr:stable}
+  For a retained packet write \(d_{xy}:=\operatorname{dist}(I_x,I_y)\ge2\rho_g\).
+  Show that the witnessing ratio belongs to \([0,1]\) and moving
+  all three slopes within their bins changes it by at most
+  \(2w_f/d_{xy}=O(B^{-50})\).  Deduce the test with \(2\chi\)
+  for every triple.
+\end{problem}
+% End problem: E38N
+
+Take high \(j\) and \(i=k_f=q\).  Write
+\(h_x,h_{y'},h_w\) for the support functions of the specified
+holding polytopes of the packets.
+
+\begin{problem}\label{pr:intervals}
+  For each retained \(w\) prove for all triples that
+  \[
+    a_x<a_w<a_y,\qquad
+    \frac{1}{2q}\le\frac{a_y-a_w}{a_y-a_x}\le\frac{2}{q} .
+  \]
+  Prove that the three closed intervals have positive lengths at
+  most \(d_{xy}/q^2\), and \(M:=B^{210}\ge1000q\) bounds
+  \(1/d_{xy}\) and all absolute endpoint values.
+\end{problem}
+% End problem: E38P
+
+\begin{problem}\label{pr:supports}
+  Show that \(h_x,h_{y'}\) are at least \(M^{10}\lVert P\rVert\)
+  off their respective sectors.  On \(1/2\le s\le2\), prove that
+  \(h_w\ge100\) off the interior of \(C(I_w)\), and that
+  \(xy'-w\) is a finite sum of \(\Z^n\)-valued signals, hence also
+  \(\mathcal{O}_K^n\)-valued, each held on a polytope
+  with support at least \(100\) throughout the strip in
+  \(C(I_w)\), including both boundary rays.
+\end{problem}
+% End problem: E38Q
+
+\begin{problem}\label{pr:list}
+  (i) Express \(o\) as a signed sum of at most \(2b_f^3\) packets \(w\)
+  with signs independent of the label, permuting only the first
+  branch by \(\pi\) held
+  on \(S\supseteq\{\pm1000D\}\).  Show that \(x,y',w\) have log sizes
+  \(O(\log^2 R)\).
+
+  (ii) Part~VI uses one set of low signals per first factor.
+  List the first factors used at the last stage with their bins and
+  polytopes, once per branch and first-factor bin across all lanes
+  and uses.  Prove
+  \[
+    \sum_x\int_{C(I_x)}s\,d\mu\le2.
+  \]
+\end{problem}
+% End problem: E38R
+
+Chapter~\ref{c8-chap} proves the fourth digit condition, the lower bound
+for the normalized increment in \(J\) from reading \(o\bmod\alpha\)
+at \(R^{-1/2}F\).  From the joint increase subtract, per lane, the
+value of reading zero over the unit using the same list of polytopes
+as the joint read.
+
+Problems~\ref{pr:count}--\ref{pr:list} give the following part of
+the construction \cite[\S17.4, (17.4)]{ERH}.
+\begin{proposition}\label{prop:initial}
+  For all sufficiently large \(X\), every integer \(m\le j<N\)
+  and every allowed \(F\), the filtered power of Chapter~\ref{c4-chap} satisfies
+  \eqref{eq:initial} for all \(n\ge1\).  The size, band, holding and budget conditions
+  of Problems~\ref{pr:induct}, \ref{pr:output} and~\ref{pr:cost} hold.
+  For high \(j\) the signed sum for \(o\) has the bounds of
+  Problems~\ref{pr:intervals}--\ref{pr:list}, with \(M\) and the number
+  of terms polynomially bounded in \(R\).
+  For each \(X,j,F\), \eqref{eq:mirror} holds for all sufficiently large
+  \(n\), with error constant independent of \(X,j,F,n\).
+\end{proposition}
+
+\begin{leanremark}
+  In \cite{OL},
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Integration/Realization.lean}{212}{\nolinkurl{birth}}
+  gives the initial lower bound with loss \(n/B^{120}\).
+  For the copy of the permuted input,
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Integration/Realization.lean}{220}{\nolinkurl{reveal_lb}}
+  shows that the increment after splitting is at least the increment
+  before splitting minus \(n/B^{120}\).
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Geometry/Fraction.lean}{33}{\nolinkurl{Retain.stable}}
+  gives the tolerance \(2\chi\).
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall the two increments and the last multiplication
+(Proposition~\ref{prop:initial}).  The questions recover the mirror
+bound after splitting and test the support of the remainder \(xy'-w\).
+Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-permuted}
+  \emph{Reconstruct.}  Given the mirror bound (Theorem~\ref{thm:mirror})
+  and a total increment error \(O(nB^{-138})\), recover the lower
+  bound \eqref{eq:mirror}.  You may look up the input polytopes.
+\end{problem}
+% End problem: E38U
+
+\begin{problem}\label{pr:back-boundary}
+  \emph{Vary it.}  Suppose each packet's support bound held only
+  outside the cone of nonnegative multiples of its closed arc.
+  On \(1/2\le s\le2\), would the estimate for the summands of \(xy'-w\)
+  still follow on a boundary ray shared by \(w\) and another packet
+  of the same product split?
+\end{problem}
+% End problem: E38V
+
+\section*{Hints}
+
+\begin{description}
+\item[\ref{pr:count}] Count pairs before coefficients.
+\item[\ref{pr:stage}] Coefficient convolution and the logarithm of the number of terms.
+\item[\ref{pr:gap}] The angular length of the overlap.
+\item[\ref{pr:output}] Bound both \(\lvert\sigma(\alpha)\rvert\) and its reciprocal.
+\item[\ref{pr:initial}] The width of a hull.
+\item[\ref{pr:sets}] The independent diagonal with its extra copy.
+\item[\ref{pr:finite}] Telescope in both orders.
+\item[\ref{pr:stable}] Subtract the witnessing ratio over the new denominator.
+\item[\ref{pr:supports}] The other packets of the same split.
+\item[\ref{pr:list}] Disjoint interiors within each fan.
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-permuted}] Telescoping and the mirror limit.
+\item[\ref{pr:back-boundary}] Continuity of a finite maximum.
+\end{description}
+
+\begin{thebibliography}{ERH}
+\bibitem[ERH]{ERH} OpenAI, \emph{The extended Riemann hypothesis for Dedekind zeta functions}, preprint, 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[OL]{OL} OpenAI, Lean formalization accompanying [ERH], \url{https://github.com/openai/math/tree/0a7d702/lean}.
+\end{thebibliography}

@@ -1,0 +1,545 @@
+\newcommand{\leansrc}[3]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1\#L#2}{#3}}
+\newcommand{\leanfile}[2]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}}
+\title{One trace per accepting path}
+
+\paragraph{Prerequisites.}
+Binary notation and Chapter~\ref{b01-chap}.  A trivalent program
+sums products of table entries in \(\{0,1,-1\}\) over its internal
+bits, leaving the bits at its pins free.  Each table has at most
+three arguments.  Size counts tables and argument places.
+All implied constants are absolute.
+
+In the proof of the short approximation recalled in Chapter~\ref{b01-chap},
+a particular choice of computation makes two dyadic sums of matrices
+differ by exactly \(I_{2^{N_1}}\), the identity on strings of \(N_1\) bits
+\cite[\S15.4, p.~74]{Tensor}.  To preserve these sums we will count
+each accepted choice once, with its sign.  We construct one trivalent
+program with pins for the bits specifying the computation.
+
+\section{Instructions and signs}\label{sec:machine}
+
+To specify the sum that the trivalent program must give, we describe
+a machine that can choose among several continuations at a step.
+We use the operations of \cite[\S9.1, after Theorem~9.1]{Tensor}
+with the following choice of encoding.
+
+\begin{definition}[Machine data]\label{def:machine}
+  For an integer \(w\ge12\), a \emph{word} is an unsigned integer
+  written in \(w\) binary digits with leading zeros.  The \emph{data}
+  of a \emph{signed random-access machine} are a word length \(w\),
+  a program of \(P_{\mathrm{ins}}\) pairs of words, an ordered list
+  of data words with distinct addresses, a step bound \(L_{\mathrm{step}}\)
+  and an ordered list of output requests (address, word), subject
+  to the following conditions.
+  \begin{enumerate}
+  \item[(i)] The step bound, number of pairs and lengths of both lists
+    are nonnegative integers fitting in words.  All addresses are
+    words.  Output addresses may repeat.
+  \item[(ii)] The program occupies cells \(0,\ldots,2P_{\mathrm{ins}}-1\)
+    in order, with \(2P_{\mathrm{ins}}<2^w\).  Data addresses lie
+    outside the program.
+  \end{enumerate}
+  The machine has a processor with four word registers
+  \(\mathsf{R}_0,\ldots,\mathsf{R}_3\) and a word \(i_{\mathrm{ins}}\)
+  giving the current instruction number.
+  All five start at zero.  Memory has one cell per address, each
+  holding one word and taking the same time to read or write.
+  Program cells are read-only after initialization.  Initially the
+  data cells hold the given words and all other cells outside the
+  program hold zero.
+  Write
+  \begin{equation}\label{eq:length}
+    L_{\mathrm{ram}}:=L_{\mathrm{step}}
+    +2P_{\mathrm{ins}}+\#\text{data words}+\#\text{output requests},
+  \end{equation}
+  counting occurrences.
+\end{definition}
+
+\begin{example}\label{eg:data}
+  Take \(w=12\), seven pairs, no data, eight steps allowed
+  and a request for \(5\) in cell \(30\).  Of the \(4096\) cells,
+  \(0,\ldots,13\) hold the program.  Cells \(30,31\) both start at
+  zero.  Here \(L_{\mathrm{ram}}=8+14+1=23\).
+\end{example}
+
+For the rest of the chapter prescribe \(w\), \(P_{\mathrm{ins}}\),
+the ordered lists of data and output addresses and \(L_{\mathrm{step}}\)
+as in Definition~\ref{def:machine}, with \(1\le L_{\mathrm{ram}}<2^w\).
+We seek a trivalent program of size \(O(L_{\mathrm{ram}}w^3)\)
+whose pins carry just the program words, data values and requested
+values in their respective orders.
+
+\begin{definition}[One step]\label{def:step}
+  The \emph{interpreter} repeats the following procedure for any
+  program until halting or exhausting the step bound.
+  At each step check \(i_{\mathrm{ins}}<P_{\mathrm{ins}}\), then
+  fetch one pair by reading cells \(2i_{\mathrm{ins}},2i_{\mathrm{ins}}+1\)
+  in order.  Reject if decoding fails.  Execute the decoded operation
+  using the register values at the start of the step.
+  \begin{enumerate}
+  \item[(i)] Set a register to a constant from the pair,
+    to a register's value or to a function of two registers.
+    Allow any Boolean function applied separately to corresponding
+    bits, addition and subtraction modulo \(2^w\), the tests
+    \(=\) and \(<\) returning the words \(0,1\) for false and true,
+    and shifts of the first word left or right by the second.
+    A shift drops bits leaving the word and fills vacancies with zeros.
+  \item[(ii)] At the address in a register, copy the cell into a
+    register without changing the cell, or replace its contents
+    by a register's value.
+  \item[(iii)] Jump to an instruction number given in the pair,
+    either unconditionally or if a specified register is zero.
+  \item[(iv)] Guess an arbitrary word for a register, emit the sign
+    \((-1)^{a_{\mathrm{em}}}\) for the low bit \(a_{\mathrm{em}}\)
+    of a register, or halt accepting or rejecting.
+  \end{enumerate}
+  A taken jump sets \(i_{\mathrm{ins}}\) to its target.  Otherwise advance to
+  \(i_{\mathrm{ins}}+1\) unless halting.  Leave all unmentioned values unchanged.
+  Reject on a failed check, an attempted write to the program or
+  failure to halt within the bound.
+\end{definition}
+
+\begin{example}\label{eg:step}
+  In Example~\ref{eg:data}, suppose a step begins with
+  \(i_{\mathrm{ins}}=3\) and registers \((30,5,31,0)\).
+  If the pair fetched from cells \(6,7\) writes \(\mathsf{R}_1\)
+  at the address in \(\mathsf{R}_0\), cell \(30\) becomes \(5\),
+  the registers stay unchanged and \(i_{\mathrm{ins}}\) becomes \(4\).
+\end{example}
+
+To allow program bits at pins, we encode the operations as follows.
+
+\begin{definition}[Instruction table]\label{def:code}
+  The valid \emph{instructions} are exactly the pairs of words
+  \[
+    (c_{\mathrm{op}}+64s_1+256s_2+1024s_3,\ c_{\mathrm{lit}})
+  \]
+  with a six-bit code \(c_{\mathrm{op}}\) from the table, two bits
+  each for \(s_1,s_2,s_3\) and all unused entries and bits zero.  When used,
+  \(\mathsf{R}_{s_1},\mathsf{R}_{s_2}\) are the first and second sources,
+  \(\mathsf{R}_{s_3}\) is the destination and \(c_{\mathrm{lit}}\)
+  is a constant or jump target.
+  \[
+    \begin{array}{c|l|l}
+      c_{\mathrm{op}}&\text{operation in code order}&\text{entries used}\\ \hline
+      0&\text{set to constant}&c_{\mathrm{lit}},s_3\\
+      1&\text{copy}&s_1,s_3\\
+      2,3,4,5&\text{add, subtract, test equality, test less than}&s_1,s_2,s_3\\
+      6,7&\text{shift left, shift right}&s_1,s_2,s_3\\
+      8&\text{read at address in register }s_1&s_1,s_3\\
+      9&\text{write }\mathsf{R}_{s_2}\text{ at address in }\mathsf{R}_{s_1}&s_1,s_2\\
+      10&\text{jump}&c_{\mathrm{lit}}\\
+      11&\text{jump if register }s_1\text{ is zero}&s_1,c_{\mathrm{lit}}\\
+      12&\text{guess}&s_3\\
+      13&\text{emit sign}&s_1\\
+      14,15&\text{accept, reject}&\text{none}\\
+      16,\ldots,31&\text{bitwise Boolean function}&s_1,s_2,s_3
+    \end{array}
+  \]
+  In the last line the low four bits of \(c_{\mathrm{op}}\), from
+  low to high, give the results on \(00,01,10,11\), respectively,
+  with the bit from \(\mathsf{R}_{s_1}\) first.
+\end{definition}
+
+The first word uses \(6+3\cdot2=12\) bits, hence the lower bound on \(w\).
+
+\begin{example}\label{eg:code}
+  Example~\ref{eg:step} uses \((9+256,0)=(265,0)\).
+  The machine rejects on fetching \((265,1)\), since a write
+  uses no constant.
+\end{example}
+
+\begin{problem}\label{pr:decode}
+  Show that each valid pair decodes uniquely.  Check that
+  \((3208,0)\) and \((3080,0)\) read into \(\mathsf{R}_3\)
+  from the addresses in \(\mathsf{R}_2\) and \(\mathsf{R}_0\),
+  respectively.
+\end{problem}
+% End problem: E4QK
+
+\begin{definition}[Acceptance]\label{def:path}
+  A \emph{run} follows the interpreter from the initial state,
+  choosing one word at each guess.  An \emph{accepting path} is a
+  run that halts accepting within the bound and satisfies every
+  output request.  Each occurrence tests the final word at its
+  address.  Successive guesses distinguish paths even if overwritten.
+  A path's \emph{sign} is the product of its emitted signs, initially
+  \(1\).  The machine's \emph{value} is the sum over accepting paths
+  of their signs.  A program is \emph{deterministic} if it contains
+  no guess instruction.  It then has one run for each input.
+\end{definition}
+
+\begin{example}\label{eg:guess}
+  Take \(w=12\), data bit \(x_{\mathrm{in}}\) in cell \(30\)
+  as a word, seven steps allowed and no output requests.
+  \[
+    \begin{array}{c|l}
+      i_{\mathrm{ins}}&\text{instruction}\\ \hline
+      0&\text{guess }y_{\mathrm{g}}\text{ in }\mathsf{R}_0\\
+      1&\mathsf{R}_1\gets30\\
+      2&\text{read the cell addressed by }\mathsf{R}_1\text{ into }\mathsf{R}_1\\
+      3&\mathsf{R}_2\gets\mathbf{1}_{\mathsf{R}_1<\mathsf{R}_0}\\
+      4&\text{jump to }6\text{ if }\mathsf{R}_2\text{ is zero}\\
+      5&\text{reject}\\
+      6&\text{emit from }\mathsf{R}_0\\
+      7&\text{accept}
+    \end{array}
+  \]
+  At \(x_{\mathrm{in}}=1\) both guesses \(0,1\) give zero in
+  \(\mathsf{R}_2\), so both paths skip instruction \(5\).
+  The emitted signs \(+1,-1\) cancel.
+\end{example}
+
+\begin{problem}\label{pr:sum}
+  Show that the value in Example~\ref{eg:guess} is
+  \(1-x_{\mathrm{in}}\).  Show that reducing the step bound to
+  six makes both values zero.
+\end{problem}
+% End problem: E4QM
+
+\section{Checks in time order}\label{sec:trace}
+
+We check processor steps in time order and group reads and writes
+by cell to avoid searching back for each read.  An \emph{access}
+is a read (including a fetch) or a write of one cell.  Given the
+processor state, decoded operation and any guess, what memory data
+suffice for the processor check?  Supply the word read.  Record
+the old word even on writes to test all successive accesses alike.
+
+\begin{definition}\label{def:trace}
+  A proposed \emph{trace} is a table with one row per program word
+  in address order, one per data word in list order, three per
+  allotted step (two fetches and execution) and one per output
+  request in list order.
+
+  Each row records its number \(t\) from zero (quotient and remainder
+  on division by three in a word and two bits), a guess word
+  \(y_{\mathrm{g}}\), an emission bit \(a_{\mathrm{em}}\), an access bit
+  \(a_{\mathrm{acc}}\), an address \(a\) and proposed words \(u_-,u_+\)
+  before and after access.  It records both processor states, before
+  and after, each with \(i_{\mathrm{ins}}\), four registers, the fetched
+  pair and status (running \(00\), accepted \(01\) or rejected \(10\)).
+
+  A trace passes exactly when the following conditions hold.
+  \begin{enumerate}
+  \item[(i)] Row numbers are correct and processor states agree
+    across row boundaries.  Start running with processor and memory zero.
+    Load the program and data from the pins before protecting the
+    program against writes.  Initialization and output rows leave
+    the processor state unchanged.
+  \item[(ii)] While running, follow the interpreter.  Each fetch sets
+    only its own word to \(u_-\).  After two valid fetches execute the
+    decoded operation on the third row and clear both words.  An accepting
+    halt sets the status to accepted and retains \(i_{\mathrm{ins}}\).
+    Remaining step rows repeat the state without access.  Reject on
+    any failed check, rejected or invalid status, or status other than
+    accepted at the end of the step rows.  Read each requested cell
+    and check its value against the pins.
+  \item[(iii)] Record each access with \(a_{\mathrm{acc}}=1\), its address
+    and the correct old and new words, equal on reads.  Record each
+    guess and emission in \(y_{\mathrm{g}}\) and \(a_{\mathrm{em}}\),
+    respectively.  All unused fields are zero, including
+    \(a_{\mathrm{acc}},a,u_-,u_+\) when there is no access.
+  \end{enumerate}
+\end{definition}
+
+There are \(L_{\mathrm{ram}}+2L_{\mathrm{step}}\le3L_{\mathrm{ram}}\)
+rows, so \(\lfloor t/3\rfloor<L_{\mathrm{ram}}<2^w\).
+Listing all of memory would cost \(w2^w\) bits per step.
+
+\begin{example}\label{eg:access}
+  Use the following program in Example~\ref{eg:data}.  The two
+  columns after the pair give the times of the writes and fetches.
+  At each initial write \(a=t\), \(u_-=0\) and \(u_+\) is the indicated
+  word.  Each fetch reads that cell with \(u_-=u_+\) equal to the word.
+  \[
+    \begin{array}{c|c|c|c|l}
+      i_{\mathrm{ins}}&\text{pair}&\text{writes}&\text{fetches}&\text{instruction}\\ \hline
+      0&(0,30)&0,1&14,15&\mathsf{R}_0\gets30\\
+      1&(1024,5)&2,3&17,18&\mathsf{R}_1\gets5\\
+      2&(2048,31)&4,5&20,21&\mathsf{R}_2\gets31\\
+      3&(265,0)&6,7&23,24&\text{write }5\text{ at }30\\
+      4&(3208,0)&8,9&26,27&\text{read cell }31\text{ into }\mathsf{R}_3\\
+      5&(3080,0)&10,11&29,30&\text{read cell }30\text{ into }\mathsf{R}_3\\
+      6&(14,0)&12,13&32,33&\text{accept}
+    \end{array}
+  \]
+  The remaining rows show the state after each operation.
+  Both fetched words are then zero.  A dash means no access.
+  Throughout the run \(y_{\mathrm{g}}=a_{\mathrm{em}}=0\).
+  \[
+    \begin{array}{r|l|c|c|c|c}
+      t& & (a,u_-,u_+)& i_{\mathrm{ins}} &\text{registers}&\text{status}\\ \hline
+      16&\text{execute}&-&1&(30,0,0,0)&00\\
+      19&\text{execute}&-&2&(30,5,0,0)&00\\
+      22&\text{execute}&-&3&(30,5,31,0)&00\\
+      25&\text{execute}&(30,0,5)&4&(30,5,31,0)&00\\
+      28&\text{execute}&(31,0,0)&5&(30,5,31,0)&00\\
+      31&\text{execute}&(30,5,5)&6&(30,5,31,5)&00\\
+      34&\text{execute}&-&6&(30,5,31,5)&01\\
+      35,36,37&\text{after halt}&-&6&(30,5,31,5)&01\\
+      38&\text{output}&(30,5,5)&6&(30,5,31,5)&01
+    \end{array}
+  \]
+  The row numbered \(38\) stores time as \((12,2)\).  Its read gives
+  the requested \(5\), so the path contributes \(+1\).
+\end{example}
+
+\begin{problem}\label{pr:false}
+  In Example~\ref{eg:access} replace both fives in the access at
+  \(t=31\) by fours.  Show that changing just the subsequent values
+  of \(\mathsf{R}_3\), starting with the state after this read,
+  makes every processor transition correct for the proposed reads,
+  while the output read still gives \(5\).  Which write contradicts the read?
+\end{problem}
+% End problem: E4QQ
+
+To bound the cost of the tests, recall that each Boolean gate
+computes one bit from at most two bits (Chapter~\ref{b01-chap}).
+
+\begin{problem}\label{pr:word}
+  Give circuits of size \(O(w)\) for addition and subtraction
+  modulo \(2^w\), comparison and exchanging two words if a
+  given bit is one.
+\end{problem}
+% End problem: E4QR
+
+\begin{problem}\label{pr:shift}
+  For a shift by a variable word, give a circuit of size
+  \(O(w\lg w)\).  Include amounts at least \(w\).
+  For \(w=12\), check that shifting \(5\) left by \(10\) gives
+  \(1024\), and by \(16\) gives zero.
+\end{problem}
+% End problem: E4QS
+
+\begin{problem}\label{pr:local}
+  Given the pin and trace bits, check the fields and transitions of
+  Definition~\ref{def:trace} in \(O(w\lg w)\) gates per row, including
+  \(u_+=u_-\) on reads.  With the proposed \(u_-\) as responses,
+  the recorded execution must reach accepted status by the end of
+  the step rows and give the requested outputs.  Show that only
+  consistency of the \(u_-\) with memory remains.
+\end{problem}
+% End problem: E4QT
+
+\section{Sorting by prescribed comparisons}\label{sec:sort}
+
+To bring successive accesses to one cell together, we will sort by
+\((a,t)\).  For a given power of two, can one sequence of pairs
+and directions sort every list of that length?  We give Batcher's
+construction as used in \cite[\S9.1, after Theorem~9.1]{Tensor}.
+
+Give each entry a value in a totally ordered set.  A comparison
+exchanges the two entries exactly for a strict inversion of their
+values in the chosen direction.  A \emph{layer} consists of
+simultaneous comparisons on disjoint pairs.
+
+Throughout this section take lists of length \(2^{\ell_{\mathrm{sort}}}\)
+for an integer \(\ell_{\mathrm{sort}}\ge0\).  The \emph{merge} in
+either direction acts on any such list.  Do nothing on a singleton.
+Otherwise compare corresponding positions in the two halves
+(opposite positions on a circle), then merge the halves separately
+in parallel, using the same direction throughout.
+
+\begin{example}\label{eg:merge}
+  To merge \((2,5,7,8)\) and \((6,4,3,1)\) in increasing order,
+  the successive layers give
+  \[
+    (2,4,3,1,6,5,7,8),\quad (2,1,3,4,6,5,7,8),\quad
+    (1,2,3,4,5,6,7,8).
+  \]
+\end{example}
+
+\begin{problem}\label{pr:split}
+  Replace values at most a threshold by zero and the rest by one.
+  Show that comparison commutes with this replacement on values.
+  Suppose in a binary list of positive even length the zeros
+  are consecutive around a circle, allowing all or none.
+  Compare opposite positions, minima in the first half.
+  Show that the zeros in each half are again consecutive around
+  a circle, and either the first half is all zeros or the second
+  is all ones.
+\end{problem}
+% End problem: E4QV
+
+\begin{problem}\label{pr:merge}
+  Prove that the merge sorts every binary list
+  with consecutive zeros around a circle.  Deduce that it sorts
+  two oppositely ordered halves of arbitrary entries in
+  \(\ell_{\mathrm{sort}}\) layers, in either desired order.
+\end{problem}
+% End problem: E4QW
+
+\begin{problem}\label{pr:layers}
+  Leave a singleton alone.  Otherwise sort the halves recursively
+  in parallel, the first increasing and the second decreasing,
+  then merge in the requested direction.  Prove the layer count
+  \(\ell_{\mathrm{sort}}(\ell_{\mathrm{sort}}+1)/2\).
+  Number positions from zero.  Show that in each layer all pairs
+  differ in the same single bit.  For eight positions check the
+  bit indices \(0,1,0,2,1,0\), counting from zero at the low bit.
+\end{problem}
+% End problem: E4QX
+
+Problems~\ref{pr:split}--\ref{pr:layers} give the following bound.\par\nobreak
+\begin{theorem}[Batcher's bitonic sort]\label{thm:bitonic}
+  For every integer \(\ell_{\mathrm{sort}}\ge0\), the construction
+  of Problem~\ref{pr:layers} sorts \(2^{\ell_{\mathrm{sort}}}\)
+  entries by prescribed pairs and directions, using
+  \(\ell_{\mathrm{sort}}(\ell_{\mathrm{sort}}+1)/2\) layers.
+  Each layer pairs positions by flipping one prescribed digit.
+\end{theorem}
+
+\section{Checking memory}\label{sec:memory}
+
+To count paths with their signs, we must recover the reads from
+the pin bits and guesses.  Given the processor checks and these inputs,
+how do comparisons of successive accesses force every \(u_-\)
+on replay, including those of the fetches?
+
+Take one entry \((a_{\mathrm{acc}},a,t,u_-,u_+)\) per row.
+Pad with zero entries to the least power of two at least as large
+as the row count.  Sort all entries in increasing lexicographic
+order of \((1-a_{\mathrm{acc}},a,t)\), comparing the quotient
+before the remainder for \(t\).  Test only entries with
+\(a_{\mathrm{acc}}=1\).
+
+\begin{example}\label{eg:sorted}
+  In Example~\ref{eg:access} pad the \(39\) rows to \(64\) entries.
+  The last four accesses after sorting have \((a,t,u_-,u_+)\) equal to
+  \[
+    (30,25,0,5),\quad (30,31,5,5),\quad
+    (30,38,5,5),\quad (31,28,0,0).
+  \]
+  The read at time \(31\) agrees with both the write at \(25\)
+  and the output read at \(38\).  The change in Problem~\ref{pr:false}
+  breaks both agreements.
+\end{example}
+
+\begin{problem}\label{pr:memory}
+  At each address require \(u_-=0\) at the first access and
+  \(u_+\) equal to the next \(u_-\) for consecutive accesses.
+  Prove that these tests pass exactly when replay from zero memory,
+  setting cell \(a\) to \(u_+\) at each access in time order,
+  gives every recorded old word.
+  Why does the first test work even for the program cells?
+\end{problem}
+% End problem: E4R2
+
+\begin{problem}\label{pr:path}
+  Prove that the tests of Problems~\ref{pr:local} and~\ref{pr:memory}
+  give exactly one passing trace per accepting path and no others.
+  In particular, account for the unused guess words, the rows
+  after a halt and the case \(L_{\mathrm{step}}=0\).
+\end{problem}
+% End problem: E4R3
+
+To sum over the trace we use Theorem~\ref{b01-thm:circuit}.
+\begin{lemma}[Circuit conversion]\label{lem:circuit}
+  For a two-output circuit with \(n_{\mathrm{in}}\) inputs and \(s_{\mathrm{g}}\)
+  gates, a trivalent program of size \(O(1+n_{\mathrm{in}}+s_{\mathrm{g}})\)
+  sums the signed value over any prescribed subset of the inputs,
+  with one path per accepted choice, preserving signs.
+\end{lemma}
+
+\begin{problem}\label{pr:cost}
+  Bound the gate count for sorting and testing neighbors by
+  \(O(L_{\mathrm{ram}}w\lg^2(2L_{\mathrm{ram}}))\).
+  Show that there are \(w(L_{\mathrm{ram}}-L_{\mathrm{step}})\) pins.
+  Use the parity of the emission bits for the sign.  Apply
+  Lemma~\ref{lem:circuit} to sum over all trace bits and obtain
+  total size \(O(L_{\mathrm{ram}}w^3)\).
+\end{problem}
+% End problem: E4R5
+
+Problems~\ref{pr:memory}--\ref{pr:cost} prove the following version
+of the bounded computation check in \cite[\S9.1, p.~36]{Tensor}
+for our encoding.
+\begin{theorem}\label{thm:trace}
+  For the signed machine of Definitions~\ref{def:machine}--\ref{def:path},
+  prescribe \(w\ge12\), the number of instruction pairs, the
+  ordered lists of data and output addresses and the step bound.  Suppose
+  \(1\le L_{\mathrm{ram}}<2^w\) in \eqref{eq:length}.
+  One trivalent program of size \(O(L_{\mathrm{ram}}w^3)\)
+  works for all program, data and requested output bits at its pins.
+  For each pin assignment the paths of the trivalent program
+  correspond bijectively to the accepting paths of the machine,
+  with product equal to path sign.  Thus the contraction gives
+  the machine value.
+\end{theorem}
+
+\begin{leanremark}
+  Index the entries by \(0,\ldots,2^{\ell_{\mathrm{sort}}}-1\),
+  with a linear order on the entry type.  The sorter in \cite{OL} uses at most
+  \(\ell_{\mathrm{sort}}^2\) layers by
+  \leansrc{OAI/NumberTheory/Transcendence/Tensor/Diagonal/HostNetwork.lean}{254}{\nolinkurl{sorter_depth}}.
+  Its output is nondecreasing by
+  \leansrc{OAI/NumberTheory/Transcendence/Tensor/Diagonal/HostNetwork.lean}{258}{\nolinkurl{sorter_monotone}}.
+  By
+  \leansrc{OAI/NumberTheory/Transcendence/Tensor/Diagonal/HostNetwork.lean}{262}{\nolinkurl{sorter_sum}}
+  it preserves the sum of any function of the entries with values
+  in an additive commutative monoid.  For multiplicities use the
+  \(\mathbb{N}\)-valued function equal to \(1\) at the chosen element
+  and \(0\) elsewhere.
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall the trace (Definition~\ref{def:trace}), the sorting bound
+(Theorem~\ref{thm:bitonic}) and the signed count
+(Theorem~\ref{thm:trace}).
+Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-path}
+  \emph{Reconstruct.}  Outline the proof of Theorem~\ref{thm:trace}
+  from the sorting bound (Theorem~\ref{thm:bitonic}) and circuit
+  conversion (Lemma~\ref{lem:circuit}).  How do we recover a path
+  from an internal assignment of nonzero product and conversely?
+  Where does the third power of the word length come from?
+\end{problem}
+% End problem: E4R8
+
+\begin{problem}\label{pr:back-padding}
+  \emph{Why this way?}  In Example~\ref{eg:guess} at
+  \(x_{\mathrm{in}}=1\), suppose one extra internal bit must be zero
+  on the positive path and is unrestricted on the negative path.
+  Keep the original product on each allowed extension and give
+  the others product zero.
+  Show that the contraction becomes \(-1\) even though exactly
+  the same paths have passing traces.
+\end{problem}
+% End problem: E4R9
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:trace}}
+\begin{description}
+\item[\ref{pr:word}] Carries, borrows and bitwise selection.
+\item[\ref{pr:shift}] Controlled shifts by powers of two.
+\item[\ref{pr:local}] The finite instruction table and selection among four registers.
+\end{description}
+
+\subsection*{\S\ref{sec:sort}}
+\begin{description}
+\item[\ref{pr:split}] Project the shorter circular interval modulo half the length.
+\item[\ref{pr:merge}] Induction on binary lists, then a threshold separating an inversion.
+\item[\ref{pr:layers}] The leading digit within each aligned block.
+\end{description}
+
+\subsection*{\S\ref{sec:memory}}
+\begin{description}
+\item[\ref{pr:path}] Induction in time order with the guesses prescribed.
+\item[\ref{pr:cost}] Count bits per comparison and layers separately.
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-path}] Check successive states, group by address,
+  then count choices and gates.
+\item[\ref{pr:back-padding}] Count extensions separately, then add with signs.
+\end{description}
+
+\begin{thebibliography}{Tensor}
+\bibitem[OL]{OL} OpenAI, Lean formalization accompanying \emph{The extended Riemann hypothesis for Dedekind zeta functions}, \url{https://github.com/openai/math/tree/0a7d702/lean}.
+\bibitem[Tensor]{Tensor} OpenAI, \emph{Arithmetic tensor geometry}, preprint, 11~December 2026 edition, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\end{thebibliography}

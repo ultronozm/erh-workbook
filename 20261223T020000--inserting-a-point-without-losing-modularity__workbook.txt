@@ -1,0 +1,591 @@
+\newcommand{\leansrc}[3]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1\#L#2}{#3}}
+\newcommand{\leanfile}[2]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\GHZ}{\mathrm{GHZ}}
+\newcommand{\CAT}{\operatorname{CAT}}
+\newcommand{\Mle}{\preceq_{\mathrm{M}}}
+\newcommand{\U}{\mathfrak{U}}
+\title{Inserting a point without losing modularity}
+
+\paragraph{Prerequisites.}
+Tensors over a set (Chapter~\ref{ts-chap}), spectral spaces and their
+limits (Chapter~\ref{e1-chap}), segments and squared distances
+(Chapters~\ref{e5-chap} and~\ref{e6-chap}), and midpoint insertion
+in Chapter~\ref{f13-chap}.  For modular spectral spaces over \(\Q\)
+(Definition~\ref{g1-def:space}) we write \(p:=(\log 2)b\) for the
+value in natural units when \(b\) is the value in bits
+(see after Definition~\ref{e1-def:space}).  Write \(\lg:=\log_2\)
+and \(\log 0:=-\infty\).  As the power \(n\) grows, the arrays,
+accuracy \(c\) and copy exponent \(\epsilon\) are fixed.
+
+A \emph{modular line} or \emph{modular plane} is a modular spectral
+space on all of \(\R\) or \(\R^2\), respectively, with Euclidean distance.
+For \(Q:=\{0,1\}^2\) and any \(x:Q\to X\) in a metric space
+\((X,d)\), write \(x_u:=x(u)\) and
+\[
+  \Delta(x):=\max_{u,v\in Q}\bigl\lvert d(x_u,x_v)-\lvert u-v\rvert\bigr\rvert .
+\]
+The reduction in Chapter~\ref{g1-chap} needs a modular line and,
+if there is no modular plane, a uniform positive lower bound on
+\(\Delta(x)\) (Theorem~\ref{g1-thm:square}).
+Does \(\Delta(x_j)\to0\) for maps \(x_j:Q\to X_j\) in modular spectral spaces
+force a modular plane?  We shall fill the limiting square by segments
+and enlarge it about its center.  For this we must insert points
+without changing any old tensor value or losing modularity.
+The insertion argument is that of Chapter~\ref{f13-chap} with
+dyadic comparison \(\Mle\) (Definition~\ref{f13-def:dyadic}) in
+place of the blocked comparison \(\preceq\).  Two points are new.
+Both error bounds must survive the summation at the new point,
+and the maps must have height \(O(n)\)
+(Problems~\ref{pr:accuracy} and~\ref{pr:height}).
+
+\section{Prescribing two distances}\label{sec:prescribe}
+
+To insert a point we prescribe its distances to two old points.
+
+On any finite \(S\) of at least two points, pad rational \(S\)-tensors
+by \(1\in\Q\) at missing points.  Products and powers use the regrouping
+\(\bigotimes_i(\bigotimes_{x\in S}V_{ix})\to
+\bigotimes_{x\in S}(\bigotimes_i V_{ix})\)
+for spaces \(V_{ix}\) at \(x\) in factor \(i\)
+(Definition~\ref{ts-def:tensor-product}).
+For integers \(r\ge1\) write \(rT\) for the direct sum on \(S\) of
+\(r\) copies, with separate blocks at every point.
+An \emph{array} gives the coefficients after padding in chosen bases,
+using product and summand bases for products and sums.
+For distinct \(a,b\in S\) the \emph{binary wire}
+\(D_{ab}:=\GHZ_{\{a,b\}}(2)\) has element
+\(\sum_{i=0}^1 e_i\otimes e_i\) in \(\Q^2\otimes\Q^2\) on the pair,
+with basis indexed by \(0,1\).  Pad it to \(S\)
+(Definition~\ref{ts-def:directsum}).
+
+Let \(B\) be finite with \(\lvert B\rvert\ge2\).
+A \emph{spectral point} on \(B\) is a function \(\chi\) from rational
+\(B\)-tensors to \(\R_{\ge0}\) preserving zero, unit, product and
+direct sum on \(B\), monotone under restriction by one linear map per
+point (Definitions~\ref{ts-def:restriction} and~\ref{cl-def:spectrum}).
+For every spectral point \(\chi\), Problem~\ref{cl-pr:bounds} gives
+\[
+  1\le\chi(T)\qquad(T\ne0).
+\]
+
+A spectral point is \emph{modular} if it is monotone for \(\Mle\)
+on dyadic \(B\)-arrays (Definition~\ref{g1-def:dyadic}).
+
+We use the following input proved in Chapter~\ref{g3-chap}
+\cite[Proposition~3.1, Lemma~5.2 and the paragraph after it, Lemma~5.3]{Tensor}.
+\begin{theorem}\label{thm:comparison}
+  On every finite \(B\) of size at least two the modular points form
+  a nonempty compact set for pointwise convergence.  On two points
+  matrix rank is modular.  For dyadic \(B\)-arrays \(U,V\),
+  \[
+    U\Mle V\quad\Longleftrightarrow\quad
+    \chi(U)\le\chi(V)\quad\text{for every modular point }\chi\text{ on }B.
+  \]
+  For a map \(x:B\to C\) to a finite set of size at least two,
+  \(U\Mle V\) implies \(x_*U\Mle x_*V\) after grouping at equal images
+  and padding to \(C\) (Definition~\ref{ts-def:pushforward}).
+\end{theorem}
+
+Let \(\chi_0\) be modular on \(B\), \(a,b\in B\) distinct with
+\(\theta:=\chi_0(D_{ab})>1\), and \(0\le t\le1\).  At scale one
+the distance is \(d:=\lg\theta\) (Theorem~\ref{e1-thm:quotient}).
+Write \(B':=B\sqcup\{z\}\) and \(\iota\) for padding at \(z\).
+Take \(S=B'\) for the following comparison.
+Since \(\lg(\theta^t)=td\) and \(\lg(\theta^{1-t})=(1-t)d\), we vary
+Definition~\ref{f13-def:tests} as follows.
+
+\begin{definition}\label{def:tests}
+  The \emph{tests} and their prescribed values are
+  \[
+    f(\iota A):=\chi_0(A),\qquad
+    f(D_{az}):=\theta^t,\qquad f(D_{bz}):=\theta^{1-t},
+  \]
+  where \(A\) runs through nonzero integer arrays on \(B\).
+  A \emph{realization} is a spectral point \(\psi\) on \(B'\) with
+  \(\psi(A)=f(A)\) for every test \(A\).  For finite formal products
+  of tests write \(f(\prod_j A_j^{m_j}):=\prod_j f(A_j)^{m_j}\)
+  for integers \(m_j\ge0\).  In arrays the same product denotes the
+  regrouped tensor product, with empty product the unit.
+\end{definition}
+
+\begin{example}\label{eg:third}
+  For matrix rank on \(\{a,b\}\) and \(t=1/3\), the prescriptions
+  \(2^{1/3},2^{2/3}\) give wire lengths \(1/3,2/3\).
+\end{example}
+
+Every realization satisfies \(\psi(\iota A)=\chi_0(A)\) for every
+\(B\)-tensor \(A\).  For nonzero arrays we can clear denominators
+by an invertible scalar at one point, and both spectral points vanish at zero.
+Suppose there is no modular realization.  What comparison follows?
+
+\begin{problem}\label{pr:failure}
+  As in Problem~\ref{f13-pr:tests}, find distinct tests
+  \(A_1,\ldots,A_s\), including both new wires, and \(\sigma>0\)
+  such that at every modular point \(\psi\) on \(B'\) some
+  \(\psi(A_j)/f(A_j)\) or its reciprocal exceeds \(1+\sigma\).
+\end{problem}
+% End problem: E4MR
+
+Choose an integer \(m\ge1\) with \((1+\sigma)^m>8s\).
+Write \(T:=\prod_{j=1}^s A_j^m\) and form \(T_1,\ldots,T_{2s}\)
+by changing one exponent to \(0\) or \(2m\), once per choice.
+
+\begin{problem}\label{pr:multiplicities}
+  Adapt Problems~\ref{f13-pr:variants} and~\ref{f13-pr:compare}
+  to find positive integers \(r,r_i\) such that, writing
+  \(U:=rT,\ V:=\bigoplus_{B'}(r_iT_i)_{i=1}^{2s}\), we have
+  \begin{equation}\label{eq:failed}
+    U\Mle V,\qquad \frac{1}{8s}<\frac{r_i f(T_i)}{r f(T)}<\frac{1}{4s}
+    \quad(1\le i\le2s).
+  \end{equation}
+\end{problem}
+% End problem: E4MS
+
+\section{Removing the new point}\label{sec:remove}
+
+To contradict modularity of \(\chi_0\), how can we turn
+\eqref{eq:failed} into a comparison on \(B\)?
+In \(T\) equal wire counts allow the identity pairing at \(z\)
+without rounding the prescribed length.
+For a formal product \(R\) of tests write \(A\) for the product of
+its old arrays, possibly the unit, and \(u,v\) for the counts of
+\(D_{az},D_{bz}\).  Replace these wires by wires of at least the
+prescribed total length, rounding up only once.
+\[
+  (\iota A)D_{az}^u D_{bz}^v
+  \quad\longmapsto\quad
+  \widehat{R}:=A D_{ab}^{k(u,v)},\qquad
+  k(u,v):=\lceil tu+(1-t)v\rceil .
+\]
+Take \(S=B\) for the resulting sums \(\widehat{U},\widehat{V}\).
+Use the word basis isomorphism \((\Q^2)^{\otimes u}\to\Q^{2^u}\)
+in lexicographic order, including the empty word, and, for any space
+\(E\), the unit map \(E\otimes\Q\to E,\ x\otimes c\mapsto cx\).
+
+\begin{example}\label{eg:round}
+  For \(t=1/3\), counts \((2,1)\) give prescribed length \(4d/3\),
+  rounded up to \(2d\).  Counts \((2,2)\) give \(2d\) exactly.
+  For \(D_{az}^2D_{bz}^2\) alone, pairing the two-bit indices at
+  \(z\) by equality leaves the identity matrix of size four at \(a,b\).
+\end{example}
+
+At \(z\) in \(U\) index the basis by a copy \(\ell\) and \(m\)-bit strings \(i,j\).
+The form
+\[
+  \lambda:\bigoplus_{\ell=1}^r(\Q^{2^m}\otimes\Q^{2^m})\longrightarrow\Q,
+  \qquad e_{\ell,i,j}\longmapsto\mathbf{1}_{i=j}
+\]
+takes \(U\) to \(\widehat{U}\) up to regrouping, retaining the copy
+index at each old point (Problem~\ref{f13-pr:pair}).  Thus
+\(\lambda^{\otimes n}\) sums \((r2^m)^n\) entries per output entry.
+
+\begin{problem}\label{pr:accuracy}
+  For accuracy \(c\) and rate \(\epsilon\) in the comparison of
+  \(\widehat{U},\widehat{V}\), take \(U^n=P_n+G_n+L_n\) in
+  Definition~\ref{f13-def:dyadic} at accuracy
+  \(c+m+\lceil\lg r\rceil\) and the same \(\epsilon\).
+  Check both error bounds at accuracy \(c\) after applying
+  \(\lambda^{\otimes n}\).
+\end{problem}
+% End problem: E4MU
+
+Index the summands of \(V\) by \(J:=\{(i,k):1\le i\le2s,\ 1\le k\le r_i\}\).
+At each point write \(E_{(i,k)}\) for the space of copy \(k\) of
+\(T_i\).  Write \(R_n\) for the number of outer copies of \(V^n\)
+used to obtain \(P_n\).  In each copy use the
+distributive isomorphism
+\[
+  \Bigl(\bigoplus_{\alpha\in J}E_{\alpha}\Bigr)^{\otimes n}
+  \longrightarrow
+  \bigoplus_{(\alpha_1,\ldots,\alpha_n)\in J^n}\bigotimes_{j=1}^n E_{\alpha_j}.
+\]
+A \emph{word} is an element of \(J^n\).  For instance, \(((1,1),(2,1))\)
+selects the first copy of \(T_1\) and then the first copy of \(T_2\).
+By construction only entries with the same word at all points can be nonzero.
+
+\begin{problem}\label{pr:pull}
+  Compose the map at \(z\) producing \(P_n\) with \(\lambda^{\otimes n}\).
+  For one outer copy and word write \(u_j,v_j\) for the wire counts at
+  position \(j\), and \(u_*:=\sum_j u_j,\ v_*:=\sum_j v_j\).
+  As in Problem~\ref{f13-pr:matrix}, show that applying this form
+  before the maps at the old points
+  leaves the old factors times a dyadic matrix \(M\) at \(a,b\)
+  of size \(2^{u_*}\) by \(2^{v_*}\) and height \(O(n)\)
+  independently of the word and outer copy.
+\end{problem}
+% End problem: E4MV
+
+\begin{problem}\label{pr:short}
+  Prove
+  \(\sum_j k(u_j,v_j)\ge tu_*+(1-t)v_*\ge\min(u_*,v_*)\).
+  As in Problem~\ref{f13-pr:short}, give maps at \(a,b\) taking
+  the replacement wires to \(M\), using only entries of \(M\),
+  zeros and ones.  Include \(u_*v_*=0\).
+\end{problem}
+% End problem: E4MW
+
+\begin{problem}\label{pr:height}
+  Combine the word maps and compose with the original maps at the
+  old points.  Show that \(R_n\) outer copies of \(\widehat{V}^n\)
+  suffice and each entry of a composed local matrix is a sum of at
+  most \(2^{O(n)}\) products of at most two original map entries.
+  For the composed matrices bound the absolute values of the entries
+  and a common denominator over all words and copies by \(2^{O(n)}\).
+  Deduce \(\widehat{U}\Mle\widehat{V}\).
+\end{problem}
+% End problem: E4MX
+
+\begin{problem}\label{pr:contradiction}
+  Use restriction from the direct sum of two units on \(B\),
+  isomorphic to \(\GHZ_B(2)\), to show \(\theta\le2\).
+  Prove \(\chi_0(\widehat{T})=f(T)\) and
+  \(\chi_0(\widehat{T}_i)\le2f(T_i)\).  Deduce from
+  \eqref{eq:failed} that \(\chi_0(\widehat{V})<\chi_0(\widehat{U})\),
+  a contradiction.
+\end{problem}
+% End problem: E4MY
+
+\Needspace{6\baselineskip}
+Problems~\ref{pr:failure}--\ref{pr:contradiction} prove
+\cite[Lemma~5.5]{Tensor}.
+\begin{theorem}[Insertion]\label{thm:insert}
+  For every modular point \(\chi_0\) on a finite \(B\), distinct
+  \(a,b\in B\) with \(\theta:=\chi_0(D_{ab})>1\) and \(0\le t\le1\),
+  there is a modular point on \(B\sqcup\{z\}\) agreeing with
+  \(\chi_0\) on padded tensors and taking the values \(\theta^t,\theta^{1-t}\)
+  on \(D_{az},D_{bz}\), respectively.
+\end{theorem}
+
+\section{Segments and limits}\label{sec:segments}
+
+To fill the limiting square we need segments.  Can we extend finite
+modular spaces so the limit stays modular and contains a segment
+between every two points?
+
+Recall Definitions~\ref{e1-def:space} and~\ref{g1-def:space}.
+In a modular spectral space \((X,d,p)\), on each finite
+\(B\subseteq X\) of size at least two
+\[
+  p=w_p(B)\log\chi_B,\qquad
+  w_p(B):=p(\GHZ_B(2))/\log 2>0,\qquad \chi_B\text{ is modular}.
+\]
+The wire rule is \(p(D_{ab})=d(a,b)\log 2\) for \(a\ne b\).
+An \emph{extension} of spectral spaces is an isometric embedding
+\(i:X\to Y\) with \(p_Y(i_*T)=p_X(T)\) for all \(X\)-tensors \(T\).
+
+Recall Lemma~\ref{f13-lem:finite} and Theorem~\ref{e1-thm:quotient}
+\cite[\S3.2]{Tensor}.
+\begin{lemma}\label{lem:quotient}
+  For a spectral point \(\chi\) on finite \(B\) with \(\lvert B\rvert\ge2\)
+  and \(w>0\), write \(p:=w\log\chi\).  Then \(d(i,i):=0\) and
+  \(d(i,j):=w\lg\chi(D_{ij})\) for \(i\ne j\) define a pseudometric.
+  The metric quotient \(\pi:B\to Y\) identifying points at distance
+  zero carries a spectral space with
+  \(p_Y(\pi_*T)=p(T)\) for every \(B\)-tensor \(T\).
+\end{lemma}
+
+\begin{problem}\label{pr:quotient}
+  \begin{enumerate}
+  \item[(i)] For modular \(\chi\) show that \(T\mapsto p(x_*T)\)
+    is monotone for \(\Mle\) on dyadic \(I\)-arrays for every map
+    \(x:I\to B\) from a finite set of at least two points.
+    Deduce modularity on the quotient.
+  \item[(ii)] Check that multiplying distances and finite values by
+    the same positive number preserves modularity.
+  \item[(iii)] For \(a,b\) in a finite modular spectral space and \(0\le t\le1\),
+    use Theorem~\ref{thm:insert} to obtain a modular extension with a
+    point at distances \(td(a,b),(1-t)d(a,b)\) from \(a,b\).
+    It may be an old point.  For \(a=b\) take \(a\).
+  \end{enumerate}
+\end{problem}
+% End problem: E4N4
+
+Take an ultrafilter \(\U\) on the positive integers containing all
+tails (Problem~\ref{e1-pr:tails}).  Ultralimits of bounded real
+sequences preserve inequalities holding on a set in \(\U\)
+(Problem~\ref{e1-pr:continuous}).  Write \(p(T;x):=p(x_*T)\).
+Recall Definition~\ref{e1-def:ultralimit} and Theorem~\ref{e1-thm:limits}
+\cite[\S2.3]{Euclidean}, \cite[Proposition~3.3]{Tensor}.
+\begin{lemma}\label{lem:limits}
+  Let \(I\) be finite, \(V_i\) nonzero finite-dimensional rational
+  spaces and \(0\ne T\in\bigotimes_{i\in I}V_i\).  For spectral spaces
+  \((X_j,d_j,p_j)\) over \(\Q\) with origins \(o_j\), \(j\ge1\), the pointed ultralimit
+  consists of sequences \(u\) with \(\sup_j d_j(u_j,o_j)<\infty\),
+  modulo zero limiting distance.  It is spectral, with
+  \[
+    d([u],[v])=\lim_{\U}d_j(u_j,v_j),\qquad
+    p(T;[x])=\lim_{\U}p_j(T;x_j)
+  \]
+  for placements \(x_j:I\to X_j\) with \(\sup_j d_j(x_j(i),o_j)<\infty\)
+  for each \(i\), where \([x](i):=[(x_j(i))_j]\).
+  For a spectral space \((X_0,d_0,p_0)\) over \(\Q\), the completion
+  \(i_0:X_0\to\widehat{X}_0\) is a spectral extension with
+  \[
+    \widehat{p}(T;y)=\lim_{j\to\infty}p_0(T;y_j)
+    \quad\text{if }i_0(y_j(i))\to y(i)\text{ for every }i\in I,
+  \]
+  for \(y_j:I\to X_0\), \(y:I\to\widehat{X}_0\).
+  Both functionals take the value \(-\infty\) at zero.
+\end{lemma}
+
+\begin{problem}\label{pr:limits}
+  Prove that both constructions preserve modularity.  For a finite
+  subset \(B\) of the limiting space with \(\lvert B\rvert\ge2\), check
+  that representatives are distinct eventually or on a set in \(\U\).
+  For nonzero dyadic
+  \(B\)-arrays \(U\Mle V\), prove \(p(U)\le p(V)\) for the limiting
+  functional \(p\) before dividing by \(w_p(B)>0\).
+  Treat zero arrays separately.
+\end{problem}
+% End problem: E4N6
+
+A point at \emph{fraction} \(t\in[0,1]\) from \(x\) to \(y\) has
+distances \(td(x,y),(1-t)d(x,y)\) to \(x,y\), respectively.
+A space is \emph{geodesic} if every pair is joined by a \emph{segment}, a map
+\(g:[0,1]\to X\) with endpoints \(x,y\) and
+\(d(g(s),g(t))=\lvert s-t\rvert d(x,y)\)
+(Definition~\ref{e5-def:segment}).
+
+Recall Theorems~\ref{e5-thm:extension} and~\ref{e6-thm:cat}
+\cite[Corollary~3.4 and (4.4)]{Euclidean}.
+\begin{lemma}\label{lem:geometry}
+  In a spectral space \(X\), for \(x,y,x',y'\in X\) and \(0\le t\le1\),
+  the point at fraction \(t\) from \(x\) to \(y\) is unique if it
+  exists.  Write \([x,y]_t\) for it.  If \([x,y]_t\) and \([x',y']_t\) exist,
+  \begin{equation}\label{eq:wire}
+    d([x,y]_t,[x',y']_t)\le(1-t)d(x,x')+td(y,y').
+  \end{equation}
+  If \(X\) is geodesic it is \(\CAT(0)\), that is, for every \(z\in X\),
+  \begin{equation}\label{eq:cn}
+    d(z,[x,y]_t)^2\le(1-t)d(z,x)^2+td(z,y)^2-t(1-t)d(x,y)^2.
+  \end{equation}
+\end{lemma}
+
+\begin{problem}\label{pr:rounds}
+  As in Problems~\ref{f13-pr:rounds} and~\ref{f13-pr:completion},
+  start with a finite modular spectral space.  In each round insert
+  midpoints (fraction \(1/2\)) successively for all distinct pairs
+  present at its start, retaining each old point as the name of its image.
+  Prove that the union after countably many rounds is modular.
+  Use \eqref{eq:wire} to extend midpoints to the completion and
+  bisection to make it geodesic.
+\end{problem}
+% End problem: E4N8
+
+Problems~\ref{pr:quotient}--\ref{pr:rounds} and Lemma~\ref{lem:geometry}
+give the extension in \cite[Proposition~5.7]{Tensor}.
+\begin{theorem}\label{thm:extension}
+  Every finite modular spectral space has a complete geodesic
+  \(\CAT(0)\) modular spectral extension.  For a modular point \(\chi\)
+  on finite \(B\) with \(\lvert B\rvert\ge2\) and \(w>0\), the quotient
+  followed by this embedding gives a map \(x:B\to X\) into such a space.
+  It may identify points and satisfies, for every \(B\)-tensor \(T\),
+  \[
+    d_X(x(i),x(j))=w\lg\chi(D_{ij})\quad(i\ne j),\qquad
+    p_X(x_*T)=w\log\chi(T).
+  \]
+\end{theorem}
+
+\section{Filling a rectangle}\label{sec:rectangle}
+
+To get a plane by enlarging a square we need its interior.
+In a geodesic spectral space, does an isometry on the corners of a
+Euclidean rectangle extend to an isometric embedding of the closed
+rectangle?  We follow \cite[(4.5) and \S4.4]{Euclidean} for the
+planar case of \cite[Lemma~5.6]{Tensor}.
+
+\begin{problem}\label{pr:quad}
+  In a geodesic spectral space, for any points \(x_1,x_2,x_3,x_4\) prove
+  \begin{equation}\label{eq:quad}
+    d(x_1,x_3)^2+d(x_2,x_4)^2\le
+    d(x_1,x_2)^2+d(x_2,x_3)^2+d(x_3,x_4)^2+d(x_4,x_1)^2 .
+  \end{equation}
+  At equality show that \(m:=[x_1,x_3]_{1/2}\) is also the midpoint
+  of \(x_2,x_4\) and that \eqref{eq:cn} is sharp on the segment from
+  \(x_1\) to \(x_3\) at \(1/2\) with \(z=x_2,x_4\).
+\end{problem}
+% End problem: E4NB
+
+If \(m=[x,y]_{1/2}\) and \eqref{eq:cn} is sharp at \(1/2\) for \(z\),
+Lemma~\ref{e6-lem:midpoint} gives the sector hypotheses of
+Definition~\ref{e6-def:sector} for the segments from \(m\) to \(x,z\)
+\cite[Lemma~4.4]{Euclidean}.  With speeds \(d(m,x),d(m,z)\) and
+endpoint separation \(d(x,z)\), Lemma~\ref{e6-lem:sector} at
+\((0,0)\) and \((1-s,s)\) gives, for \(0\le s\le1\),
+\[
+  d(m,[x,z]_s)^2=(1-s)d(m,x)^2+s d(m,z)^2-s(1-s)d(x,z)^2.
+\]
+
+Now let \(a,b>0\).  Suppose the map \((ai,bj)\mapsto x_{ij}\)
+for \(i,j\in\{0,1\}\) is an isometry from the corners of
+\([0,a]\times[0,b]\) onto four points of a geodesic spectral space.
+For \(0\le s\le1\) write
+\(E_s:=[x_{00},x_{10}]_s\) and \(F_s:=[x_{01},x_{11}]_s\).
+
+\begin{problem}\label{pr:center}
+  Prove equality in \eqref{eq:quad}.  For \(m:=[x_{00},x_{11}]_{1/2}\) show that
+  \[
+    d(m,E_s)^2=d(m,F_s)^2=a^2(s-1/2)^2+b^2/4.
+  \]
+\end{problem}
+% End problem: E4NC
+
+\begin{problem}\label{pr:vertices}
+  Prove
+  \[
+    d(E_s,x_{11})^2=(1-s)^2a^2+b^2,\qquad d(E_s,x_{01})^2=s^2a^2+b^2.
+  \]
+  Show that \(d(F_s,x_{10})^2,d(F_s,x_{00})^2\) have the same respective values.
+\end{problem}
+% End problem: E4ND
+
+\begin{problem}\label{pr:opposite}
+  Prove \(d(E_s,F_s)=b\).
+\end{problem}
+% End problem: E4NE
+
+\begin{problem}\label{pr:cross}
+  For \(0<s<1\) prove that
+  \[
+    t\longmapsto d(E_s,F_t)^2-a^2(t-s)^2-b^2
+  \]
+  is convex on \([0,1]\) and vanishes at \(0,s,1\).
+  Deduce that it vanishes identically, including for \(s=0,1\).
+\end{problem}
+% End problem: E4NF
+
+\begin{problem}\label{pr:fill}
+  Show that \((as,bt)\mapsto[E_s,F_s]_t\) is an isometric
+  embedding of \([0,a]\times[0,b]\).  For \(s\ne s'\), which
+  four points form the rectangle to which Problem~\ref{pr:cross}
+  applies a second time?
+\end{problem}
+% End problem: E4NG
+
+\section{From four points to a plane}\label{sec:square}
+
+For Theorem~\ref{g1-thm:square}, is \(\Delta(x)\) bounded away from
+zero in all modular spectral spaces if there is no modular plane?
+
+\begin{problem}\label{pr:enlarge}
+  For \(k=1,2\), suppose a modular spectral space contains an
+  isometric copy of \([-1/2,1/2]^k\).  Multiply distances and finite
+  values by \(j\) and take the pointed ultralimit at the center.
+  Represent \(x\in\R^k\) by \(x/j\) in the copy for all large \(j\),
+  using the center otherwise.  Show that these classes give an
+  isometric embedding \(i:\R^k\to X_{\infty}\) into the ultralimit.
+  Restrict its functional \(p_{\infty}\) to the image and prove that
+  \(p_k(T):=p_{\infty}(i_*T)\) makes \(\R^k\) modular.
+  Deduce the line case from matrix rank at scale one and
+  Theorem~\ref{thm:extension}.
+\end{problem}
+% End problem: E4NJ
+
+Recall that a pointed ultralimit of geodesic spectral spaces is
+geodesic (Problem~\ref{e5-pr:ultra}).
+\begin{problem}\label{pr:gap}
+  Given \(x_j:Q\to X_j\) in modular spectral spaces with
+  \(\Delta(x_j)\to0\), restrict each space to its marked points
+  \(x_j(Q)\) and extend by Theorem~\ref{thm:extension}.
+  Show that the pointed ultralimit at one corner is geodesic and
+  contains an exact unit square.  Deduce a modular plane.
+  If there is no modular plane, deduce a uniform positive lower
+  bound on the maximum error, even after positive rescaling.
+\end{problem}
+% End problem: E4NK
+
+\Needspace{8\baselineskip}
+Problems~\ref{pr:enlarge} and~\ref{pr:gap} give the planar case of
+\cite[Proposition~5.7]{Tensor}.
+\begin{theorem}\label{thm:square}
+  There exists a modular line.  If no modular plane exists, there is
+  \(\eta_{\square}>0\) such that in every modular spectral space
+  \((X,d,b)\), for every \(x:Q\to X\) and every \(\lambda>0\),
+  \[
+    \max_{u,v\in Q}\bigl\lvert\lambda d(x_u,x_v)-\lvert u-v\rvert\bigr\rvert
+    \ge\eta_{\square}.
+  \]
+\end{theorem}
+
+\begin{leanremark}
+  In \cite{OL}, under
+  \leansrc{OAI/NumberTheory/Transcendence/Schanuel/Cube/Geodesic.lean}{18}{\nolinkurl{Geometry}},
+  \leansrc{OAI/NumberTheory/Transcendence/Schanuel/Cube/Geodesic.lean}{98}{\nolinkurl{addSite}}
+  extends a
+  \leansrc{OAI/NumberTheory/Transcendence/Schanuel/TensorPrice/Basic.lean}{81}{\nolinkurl{Price}}
+  on a finite nonempty set over a field by a point at any fraction
+  between two old points.  The extension pulls back to the original
+  function.  Distances are binary wire values, and the zero tensor
+  has dummy value zero.  We do not identify
+  \leansrc{OAI/NumberTheory/Transcendence/Schanuel/TensorPrice/Basic.lean}{63}{\nolinkurl{AsymptoticOrder}}
+  with the comparison in Definition~\ref{f13-def:dyadic}.
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall insertion (Theorem~\ref{thm:insert}), geodesic extension
+(Theorem~\ref{thm:extension}) and the square bound
+(Theorem~\ref{thm:square}).
+Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-dyadic-insertion}
+  \emph{Reconstruct.}  Outline the proof of insertion from compactness
+  and comparison (Theorem~\ref{thm:comparison}).  Why do just two
+  tests involving \(z\) beyond padding suffice?
+\end{problem}
+% End problem: E4NN
+
+\begin{problem}\label{pr:back-square-sides}
+  \emph{Why this way?}  In filling a rectangle by segments,
+  which diagonal lengths does the second interpolation need?
+  Why does the equal-parameter calculation alone fail to supply them?
+\end{problem}
+% End problem: E4NP
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:prescribe}}
+\begin{description}
+\item[\ref{pr:failure}] Open covers by strict ratio inequalities.
+\item[\ref{pr:multiplicities}] Amplification by powers and rational approximation.
+\end{description}
+
+\subsection*{\S\ref{sec:remove}}
+\begin{description}
+\item[\ref{pr:pull}] Index the form by the two strings of bits.
+\item[\ref{pr:short}] Factor through the smaller coordinate space.
+\item[\ref{pr:height}] Direct sums of maps and a common power of two.
+\end{description}
+
+\subsection*{\S\ref{sec:rectangle}}
+\begin{description}
+\item[\ref{pr:quad}] Two midpoint bounds and the triangle inequality.
+\item[\ref{pr:vertices}] Use \eqref{eq:cn} on the bottom side
+  for upper bounds and on the diagonals for lower bounds.
+\item[\ref{pr:opposite}] Apply \eqref{eq:quad} to \(x_{00},E_s,F_s,x_{01}\)
+  and \eqref{eq:wire} to the two horizontal sides.
+\item[\ref{pr:cross}] Apply the squared-distance inequality to subsegments.
+  Compare secant slopes.
+\end{description}
+
+\subsection*{\S\ref{sec:square}}
+\begin{description}
+\item[\ref{pr:gap}] Take segments between representatives.
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-dyadic-insertion}] Amplify a failed prescription,
+  pair the equal words, transmit the shorter index and bound rounding.
+\item[\ref{pr:back-square-sides}] Choose two vertical segments,
+  then compare their opposite endpoints.
+\end{description}
+
+\begin{thebibliography}{Euclidean}
+\bibitem[Euclidean]{Euclidean} OpenAI, \emph{Euclidean geometry in the asymptotic spectrum of tensors}, preprint, 24~November 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[OL]{OL} OpenAI, Lean formalization accompanying [ERH], \url{https://github.com/openai/math/tree/0a7d702/lean}.
+\bibitem[Tensor]{Tensor} OpenAI, \emph{Arithmetic tensor geometry}, preprint, 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\end{thebibliography}

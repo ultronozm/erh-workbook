@@ -1,0 +1,536 @@
+\newcommand{\leansrc}[3]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1\#L#2}{#3}}
+\newcommand{\leanfile}[2]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\title{Replacing wires on a ball}
+
+\paragraph{Prerequisites.}
+Products and local maps over \(\Q\) (Chapter~\ref{ts-chap}),
+spectral points (Definition~\ref{cl-def:spectrum}), contractions
+(Chapter~\ref{b01-chap}) and the distance tests of Chapter~\ref{b19-chap}.
+Keep the radius of the balls, the bound on
+the core degree, the column height \(M_{\mathrm{r}}\) on either side of the
+center and the number \(N\) of stages fixed
+(Definition~\ref{b19-def:ball} and \eqref{b19-eq:parameters}).
+
+On a ball of discrepancy at least \(\delta>0\), Chapter~\ref{b21-chap}
+needs a decrease in total charge.  We replace sufficiently many
+copies of the selected wires by an exact weighted sum.  The saving
+pays for sending the choice of summand to every site, except for
+the index within either of two correction sums, one divisible by
+a large power of two and the other small entrywise.
+
+\section{A supply for each modular point}\label{sec:separate}
+
+To obtain the weighted sum, we first compare products of wires.
+We use the binary wires \(D_{uv}\) imposing equality of bits
+(Section~\ref{g1-sec:plane}) and modular points \(\chi\), multiplicative
+on products and monotone for dyadic comparison
+(Definitions~\ref{cl-def:spectrum} and~\ref{g1-def:dyadic}).
+
+On a core ball \(B\) take the tests of Definition~\ref{b19-def:test}
+with no probes or one matching \cite[\S12, Local distance constraints]{Tensor}.
+Write \(E_0\) for the list of occurrences \(e\) tested there,
+\(I_B\) for its sublist of demands \(i\) with proposals
+\(0\le\mathsf{x}_i\le a_i\) (Definition~\ref{b19-def:demands}),
+\(D_e\) for the wire on \(e\) and \(d'_e\) for the trial distance.
+
+\begin{definition}\label{def:charge}
+  The \emph{charge} \(\mathsf{p}_e(\mathsf{x})\), abbreviated \(\mathsf{p}_e\), for
+  one wire on \(e\) is the right side of its distance test.
+  \[
+    \begin{array}{c|c|c}
+      e & \mathsf{p}_e & \text{test}\\ \hline
+      \text{demand }i\text{ with proposed distance }\mathsf{x}_i & \mathsf{x}_i & d'_e=\mathsf{p}_e\\
+      \text{end pair} & 2M_{\mathrm{r}} & d'_e=\mathsf{p}_e\\
+      \text{tested link of length }\lambda_e & \lambda_e & d'_e\le \mathsf{p}_e
+    \end{array}
+  \]
+  A \emph{supply} is a product with any nonnegative integer
+  number of wires on each \(e\in E_0\), even when \(\mathsf{p}_e=0\).
+\end{definition}
+
+Charges add over wires.  Initially select all end pairs and
+all demands of positive charge.  Write \(D_0\) for this list and
+\(L_*:=\sum_{e\in D_0}\mathsf{p}_e\).
+
+\begin{example}\label{eg:tile}
+  In all examples use only the following four-site fragment of a
+  ball for \(E_0,D_0\) and any spanning tree.  A tile joins the
+  input center \(v_0\) to the output center \(v_1\).  Write \(v_-,v_+\)
+  for the ends of the output column.  Take \(M_{\mathrm{r}}=2\)
+  and propose zero for both signed demands from \(v_0\) to these ends.
+  In order \(v_0v_-, v_0v_+, v_-v_+, v_0v_1, v_1v_-, v_1v_+\)
+  the charges are \((0,0,4,1,2,2)\).  Only the end pair is in \(D_0\),
+  so \(L_*=4\).  One wire on each signed demand gives the wire on the end pair
+  upon applying \(e_a\otimes e_b\mapsto\mathbf{1}_{a=b}\) at \(v_0\).
+  Both new wires still have to be routed.  Their present charge is zero.
+\end{example}
+
+At scale \(\rho=1\), Lemma~\ref{b19-lem:tree} gives a pseudometric
+\(d\) for each modular point on \(B\) with \(2\le\lvert B\rvert<\infty\).
+Write \(d_{uv}=\lg\chi(D_{uv})\) for \(u\ne v\) and \(d_e\) for
+the distance on \(e\).  For every spanning tree \(T\) on \(B\),
+\begin{equation}\label{eq:tree}
+  0\le d_{uv}\le 1\le\sum_{e\in T}d_e\qquad(u,v\in B).
+\end{equation}
+
+The discrepancy \(\Delta_B(\mathsf{x})\) is the least possible
+maximum test error over points and scales (Definition~\ref{b19-def:test}
+and Problem~\ref{b19-pr:minimum}).  In
+Example~\ref{eg:tile} error at most \(\eta_{\mathrm{err}}\ge0\) implies
+\(4-\eta_{\mathrm{err}}\le 2\eta_{\mathrm{err}}\) by the triangle
+inequality, so even these six constraints force discrepancy at least \(4/3\).
+
+For positive discrepancy, can we choose an integer \(q'\ge1\) and
+a finite list of supplies, each of charge \(<q'L_*\), whose maximum
+value at each modular point dominates the value of the product of
+\(q'\) wires per selected occurrence?
+
+\begin{problem}\label{pr:zero}
+  Suppose \(\Delta_B(\mathsf{x})\ge\delta>0\).  Prove \(\lvert B\rvert\ge2\)
+  and \(L_*\ge\delta\).  Choose a spanning tree \(T\) of core links
+  in \(B\).  For every family \((\ell_e)_{e\in E_0}\) with
+  \(\ell_e>\mathsf{p}_e\) for all \(e\), show that every modular point
+  \(\chi\) satisfies
+  \[
+    R_{\ell}:=\max_{e\in E_0}d_e/\ell_e
+    \ \ge\ \frac{1}{\sum_{e\in T}\ell_e}.
+  \]
+\end{problem}
+% End problem: E57J
+
+Keep the hypothesis and tree of Problem~\ref{pr:zero}.  We increase even
+the zero charges to allow division.  After rescaling, how far
+must one of the tested distances fall below its charge?
+
+\begin{problem}\label{pr:separate}
+  Choose any rational family \((\ell_e)_{e\in E_0}\) with
+  \(0<\ell_e-\mathsf{p}_e<\delta/(4\lvert D_0\rvert)\) for all \(e\).
+  Let \(d\) come from an arbitrary modular point \(\chi\).
+  (i) For \(d':=d/R_{\ell}\) show that some \(e\in D_0\)
+  has \(d'_e\le \mathsf{p}_e-\delta\).
+  (ii) Deduce that
+  \[
+    \sum_{e\in D_0}d_e\le (L_*-3\delta/4)R_{\ell}.
+  \]
+\end{problem}
+% End problem: E57K
+
+As for links in Definition~\ref{b19-def:links}, the \emph{width}
+on an occurrence is its number of binary wires.
+To turn lengths into widths, keep the family of
+Problem~\ref{pr:separate} and choose a rational
+\(L_-\) strictly between \(L_*-\delta/2\) and \(L_*-\delta/4\).
+For a positive integer \(q'\) write
+\begin{equation}\label{eq:choices}
+  U:=\bigotimes_{e\in D_0}D_e^{\otimes q'},\qquad
+  k_e:=\lfloor q'L_-/\ell_e\rfloor,\qquad Y_e:=D_e^{\otimes k_e}
+  \quad(e\in E_0).
+\end{equation}
+Use the scalar unit for zero copies.  For spaces \(V_{\kappa}\)
+indexed by a finite set \(I\) with sites \(v:I\to B\), use the regrouping
+\(\bigotimes_{\kappa\in I}V_{\kappa}\to
+\bigotimes_{u\in B}\bigotimes_{\kappa:\,v(\kappa)=u}V_{\kappa}\)
+permuting factors by site, and the unit maps
+\(V\otimes\Q\to V,\ z\otimes a\mapsto az\) and
+\(\Q\otimes V\to V,\ a\otimes z\mapsto az\)
+(Definitions~\ref{ts-def:tensor-product} and~\ref{ts-def:pushforward}).
+
+\begin{problem}\label{pr:round}
+  Take \(q'>4\sum_{e\in T}\ell_e/\delta\).
+  Show that each supply \(Y_e\) has charge \(k_e\mathsf{p}_e<q'L_*\),
+  while at every modular point
+  \[
+    \lg\chi(U)=q'\sum_{e\in D_0}d_e
+    \le\max_{e\in E_0} k_ed_e=\max_{e\in E_0}\lg\chi(Y_e).
+  \]
+\end{problem}
+% End problem: E57L
+
+\begin{example}\label{eg:choices}
+  For the fragment in Example~\ref{eg:tile} use the floor formula
+  \eqref{eq:choices} with \(\ell=(1,1,5,2,3,3)\), \(L_-=3\)
+  and \(q'=2\) to keep the blocks in Example~\ref{eg:block} small.
+  At \(\delta=4/3\) the sufficient conditions above fail, but we
+  can check the comparison directly.  The widths
+  \((6,6,1,3,2,2)\) give maximum charge \(4\) against \(8\) for
+  \(U\), and the triangle inequality gives
+  \[
+    2d_{v_-v_+}\le 4\max(d_{v_0v_-},d_{v_0v_+})
+    \le\max_{e\in E_0} k_ed_e .
+  \]
+\end{example}
+
+\section{Finitely many choices}\label{sec:cover}
+
+A positive lower bound on selected proposals helps
+Chapter~\ref{b21-chap} bound how many wires it can remove.
+Can we keep such a bound and a common saving on all balls of
+discrepancy at least \(\delta\)?
+
+Problem~\ref{b19-pr:overlap} gives finitely many forms of the
+list \(E_0\) up to relabeling, with proposals allowed to vary.
+By Problem~\ref{b19-pr:lip}, changing each proposal by at most
+\(\eta_{\mathrm{err}}\) changes the discrepancy by at most
+\(\eta_{\mathrm{err}}\).
+
+\begin{problem}\label{pr:finite}
+  At \(\mathsf{x}\) with \(\Delta_B(\mathsf{x})\ge\delta>0\) choose
+  \(D_0,q',(k_e)_e\) by Problem~\ref{pr:round}.  Keep them unchanged
+  as \(\mathsf{y}\) varies in the box within \(\eta_{\mathrm{err}}\ge0\)
+  of \(\mathsf{x}\) in each coordinate.  Show that the difference
+  \[
+    \sum_{e\in D_0}\mathsf{p}_e(\mathsf{y})-\max_{e\in E_0} k_e\mathsf{p}_e(\mathsf{y})/q'
+  \]
+  decreases by at most
+  \((\lvert D_0\rvert+\max_e k_e/q')\eta_{\mathrm{err}}\).  Show that its initial
+  value exceeds \(\delta/4\).
+\end{problem}
+% End problem: E57N
+
+\begin{problem}\label{pr:cover}
+  Around each \(\mathsf{x}\) with \(\Delta_B(\mathsf{x})\ge\delta>0\)
+  choose a relative open neighborhood small enough that, with the
+  choice at \(\mathsf{x}\) unchanged, the difference in
+  Problem~\ref{pr:finite} stays above \(\delta/4\) and each selected
+  demand retains at least half its proposal.  Show that finitely
+  many such neighborhoods cover all these \(\mathsf{x}\), with
+  common constants \(\beta_{\min},\gamma_{\mathrm{loc}}>0\)
+  such that for every \(\mathsf{y}\) in each neighborhood
+  \begin{equation}\label{eq:gap}
+    \mathsf{y}_i\ge\beta_{\min}\quad(i\in I_B\cap D_0),\qquad
+    \sum_{e\in D_0}\mathsf{p}_e(\mathsf{y})-\max_{e\in E_0} k_e\mathsf{p}_e(\mathsf{y})/q'
+    \ge\gamma_{\mathrm{loc}}.
+  \end{equation}
+  Why does the spectral comparison persist even if some unselected
+  proposals become positive?
+\end{problem}
+% End problem: E57P
+
+Problems~\ref{pr:round}--\ref{pr:cover} give the following conclusion
+of \cite[\S13.1, ``A local substitution'']{Tensor}.\par\nobreak
+\begin{lemma}\label{lem:supply}
+  For every \(\delta>0\) there is a finite list of choices
+  \((D_0,q',(k_e)_e)\) up to relabeling such that every ball of
+  discrepancy at least \(\delta\) admits one of them
+  satisfying \eqref{eq:gap} throughout a neighborhood of its proposals,
+  with common positive constants, and \(\chi(U)\le\max_e\chi(Y_e)\)
+  at every modular point on the ball.
+\end{lemma}
+
+\section{Sending the choice of summand}\label{sec:code}
+
+To use Lemma~\ref{lem:supply} inside a contraction we need one
+identity valid simultaneously at all sites.  Can we pay for telling
+each site which local map to apply?  The input proved in
+Lemma~\ref{b36-lem:templates} separates the two errors so that we can
+count the bits for each separately \cite[Lemma~5.10]{Tensor}.
+
+\begin{lemma}[Wire templates]\label{lem:templates}
+  On a finite set \(B\) of at least two sites let \(U\) and a finite
+  nonempty list \(Y_e\) be products of binary wires over \(\Q\).
+  Suppose \(\chi(U)\le\max_e\chi(Y_e)\) at every modular point.
+  There is an integer \(M_0\ge1\) depending only on the products
+  such that for every \(0<\epsilon\le1\), positive integers \(c_L,c_H\)
+  and all sufficiently large integers \(m'\) there is a wire
+  template as in Definition~\ref{b36-def:template}.  In the expansion
+  \(U^{\otimes m'}=A'+G+L\), each term is \(2^j T\).  For \(A'\)
+  the tensor \(T\) uses local maps on at most \(m'\) alternatives
+  \(Y_e\), for the corrections just local vectors, all with entries
+  \(0,\pm1\).  Entrywise \(G_i\in2^{c_Hm'}\Z\) and
+  \(\lvert L_i\rvert\le2^{-c_Lm'}\).  The list bounds are
+  \[
+    \begin{array}{c|c|c}
+      &\text{number of summands at most}& j/m'\\ \hline
+      A'&2^{\epsilon m'}&[-c_L-M_0,c_H)\\
+      G&2^{M_0m'}&[c_H,c_H+M_0]\\
+      L&2^{M_0m'}&[-c_L-M_0,-c_L]
+    \end{array}
+  \]
+\end{lemma}
+
+Apply Lemma~\ref{lem:templates} to each choice in Lemma~\ref{lem:supply}.
+Assume all tested links, including any tested probes, are installed.
+Each installed link incurs its padding charge only once
+(Definition~\ref{b19-def:scale}).  We draw on the reserve of
+wires between column ends (Definition~\ref{b21-def:balance}).
+\begin{definition}\label{def:block}
+  A \emph{block} is the product \(U^{\otimes m'}\) of
+  \(b_*:=q'm'\) distinct wires on each selected occurrence in \(D_0\).
+  On an end pair take fresh reserve wires.
+  Number the summands from zero
+  within each of \(A',G,L\), counting repetitions separately.
+  A \emph{correction} is a numbered summand of \(G\) or \(L\).
+\end{definition}
+
+\begin{example}\label{eg:block}
+  For Example~\ref{eg:choices} we verify a particular expansion
+  directly at \(m'=6\), with \(12\) wires on the end pair.
+  Number each list in the order shown.  Take two ordinary terms
+  \(\mathsf{A},\mathsf{B}\).
+  Each takes two copies of each six-wire supply on the signed
+  demands.  At \(v_0\) test equality of the two strings of length
+  \(12\), requiring first bit \(0\) for \(\mathsf{A}\) and \(1\)
+  for \(\mathsf{B}\).  At each end use the word basis map
+  \[
+    (\Q^2)^{\otimes12}\to\Q^{\{0,1\}^{12}},\qquad
+    \bigotimes_{\kappa=1}^{12} e_{a_{\kappa}}\mapsto e_{(a_1,\ldots,a_{12})}.
+  \]
+  In \(\mathsf{B}\) take also the one-wire supply on the end pair
+  and send both basis vectors at each of its ends
+  to \(1\).  Summing its bit gives a factor \(2\).  With exponents
+  \(0,-1\), respectively, the sum has coefficient matrix \(I_{2^{12}}\)
+  in the word bases at the ends.
+  The two terms use four and five alternatives, respectively.
+
+  Take \(\epsilon=1/6,\ c_L=c_H=1\).  To illustrate corrections,
+  include in \(G\) the terms \(2^6 E_{\mathrm{zero}},-2^6 E_{\mathrm{zero}}\),
+  where \(E_{\mathrm{zero}}\) has a single \(1\) at the pair of
+  all-zero strings and zeros elsewhere.  Take \(L\) empty.
+  These lists satisfy the bounds of Lemma~\ref{lem:templates}
+  with \(M_0=1\).
+\end{example}
+
+In Definition~\ref{b21-def:balance} removing a block saves
+\(b_*\sum_{e\in D_0}\mathsf{p}_e\) before paying for supplies.  A supplied
+demand remains to be routed, a link is used directly and a wire
+on an end pair goes through the center without a new credit.
+
+\begin{problem}\label{pr:base}
+  Show that for every summand the charge removed less the charge
+  of all supplies is at least \(\gamma_{\mathrm{loc}}b_*\).
+  Bound the number of supplied wires by \(b_*\max_e k_e/q'\),
+  even when a charge is zero.  Write \(C_{\mathrm{sup}}\) for a
+  common positive upper bound on \(\max_e k_e/q'\) over the list.
+\end{problem}
+% End problem: E57U
+
+\begin{definition}\label{def:code}
+  Fix a spanning tree \(T\) of core links for each choice in
+  Lemma~\ref{lem:supply}.  On each tree edge
+  the \emph{code} of a summand consists of the following fields,
+  written in binary with leading zeros.
+  \begin{enumerate}
+  \item[(i)] Two class bits \(00,01,10\) for \(A',G,L\), respectively.
+  \item[(ii)] An index of \(\lceil\epsilon m'\rceil\) bits in \(A'\),
+    zero for a correction.
+  \item[(iii)] For a correction only, its index of \(M_0m'\) bits
+    in its own class.
+  \end{enumerate}
+  The \emph{code width} is the total bit count for the prescribed
+  class.  The code \emph{passes at a site} if all incident code
+  words agree, the class matches, the index is in range and the
+  required padding is zero.
+\end{definition}
+
+A failed check gives table entry zero.
+\begin{example}\label{eg:code}
+  In Example~\ref{eg:block} the ordinary index takes one bit.
+  Thus \(\mathsf{A},\mathsf{B}\) have codes \(000,001\) of width three.
+  A high correction needs six further bits, giving width nine.
+\end{example}
+
+\begin{problem}\label{pr:code}
+  Use one shared bit per code wire.  For each class separately,
+  prove that the assignments passing the code checks, before
+  evaluation of the local maps, correspond bijectively to its
+  numbered summands, with all sites agreeing on the choice.
+  In Example~\ref{eg:block} check the correction codes
+  \(010\,000000\) and \(010\,000001\).
+\end{problem}
+% End problem: E57W
+
+\begin{problem}\label{pr:saving}
+  Write \(P_T:=\sum_{e\in T}\lambda_e\).
+  (i) Choose a common \(0<\epsilon\le1\) before \(c_L,c_H\)
+  so that for all sufficiently large \(m'\) the cost
+  \(P_T(2+\lceil\epsilon m'\rceil)\) is at most
+  \(\gamma_{\mathrm{loc}}b_*/2\) for every choice.
+  Bound the extra cost by \(C_{\mathrm{code}} b_*\) per correction,
+  taking a positive integer \(C_{\mathrm{code}}\) bounding
+  \(P_T M_0/q'\) over the list independently of \(c_L,c_H\).
+  (ii) Independently of (i), check the actual costs in
+  Example~\ref{eg:block}.  Take the three links as tree.
+  For \(\mathsf{A},\mathsf{B}\)
+  check the respective net savings \(33,29\) and the extra cost
+  \(30\) per correction.  The common cost \(15\) exceeds even
+  half the actual gap times the width, \((4-4/2)b_*/2=12\).
+\end{problem}
+% End problem: E57X
+
+\section{Repeating a block}\label{sec:orders}
+
+To construct the network we need all widths before the contraction
+sums over orders.  Do the counts of the summands determine these
+widths even when the code lengths vary?
+
+\begin{definition}\label{def:histogram}
+  For an integer \(n_{\mathrm{rep}}\ge1\) use the same numbered expansion on
+  \(n_{\mathrm{rep}}\) disjoint blocks in a common order.  The \emph{histogram}
+  gives the count \(\mathsf{h}_{\alpha}\) of each numbered summand
+  \(\alpha\), including its class in the index.  Thus
+  \(\mathsf{h}_{\alpha}\in\Z_{\ge0}\) and \(\sum_{\alpha}\mathsf{h}_{\alpha}=n_{\mathrm{rep}}\).
+\end{definition}
+
+\begin{example}\label{eg:orders}
+  In Example~\ref{eg:block} the histogram \((2,1,0,0)\), listing
+  the two terms of \(A'\) first, allows
+  \(\mathsf{AAB},\mathsf{ABA},\mathsf{BAA}\).
+  Each uses \(36\) wires on each signed demand, one wire
+  through the center, and nine code bits per tree edge.  Each has
+  exponent \(-1\).  At three successive strings on the end pair starting
+  with \(0,1,0\), equal at their two ends, only \(\mathsf{ABA}\)
+  contributes.
+\end{example}
+
+\begin{problem}\label{pr:totals}
+  Write \(k_{e,\alpha}\) for the number of supply wires on occurrence
+  \(e\) and \(j_{\alpha}\) for the exponent in term \(\alpha\).
+  Show that the histogram determines the supply widths
+  \(\sum_{\alpha}\mathsf{h}_{\alpha}k_{e,\alpha}\) and total exponent
+  \(\sum_{\alpha}\mathsf{h}_{\alpha}j_{\alpha}\).
+  If \(\mathsf{h}_G,\mathsf{h}_L\) are the total counts in the two correction classes,
+  show that each tree edge needs exactly
+  \(n_{\mathrm{rep}}(2+\lceil\epsilon m'\rceil)+(\mathsf{h}_G+\mathsf{h}_L)M_0m'\)
+  code bits with this convention.
+\end{problem}
+% End problem: E582
+
+For \(n_{\mathrm{rep}}\) blocks with one prescribed histogram, extend
+Definition~\ref{def:code} by concatenating fields (i) and (ii)
+in block order, then field (iii) in correction order.  Each site
+tests equality of the complete incident strings, decodes the common
+string and checks all fields and counts, using zero for any failure.
+For each occurrence \(e\) use the supplied wires in consecutive
+intervals in block order, ordering alternatives within each
+summand once and for all.
+
+In the contraction of Definition~\ref{b01-def:network}, each
+internal wire carries a single shared bit summed over both values.
+
+\begin{problem}\label{pr:orders}
+  Prescribe the original block-end bits as pins.  After the checks
+  multiply the selected local entries at each site.
+  (i) Show that both ends use the same interval on each occurrence
+  for each block.  At given supply bits prove that summing over
+  tree codes counts every order with the prescribed histogram once.
+  (ii) Sum independently over one shared bit per supplied wire,
+  using the unique middle extension for a wire routed through its center.
+  Show that weighting each such contraction by
+  \(2^{\sum_{\alpha} \mathsf{h}_{\alpha}j_{\alpha}}\) and summing over
+  histograms recovers the array of \(n_{\mathrm{rep}}\) blocks in order.
+  Why would multiplying the contribution of one order by the
+  number of orders fail in Example~\ref{eg:orders}?
+\end{problem}
+% End problem: E583
+
+Problems~\ref{pr:base}--\ref{pr:orders} give the local replacement
+used in Chapter~\ref{b21-chap}
+\cite[\S13.1, ``A local substitution'']{Tensor}.\par\nobreak
+\begin{theorem}\label{thm:replace}
+  On a ball of discrepancy at least \(\delta>0\) with tested links
+  installed, take a choice from Lemma~\ref{lem:supply} valid on
+  a neighborhood of its proposals.  Use the trees and common
+  \(\epsilon\) of Problem~\ref{pr:saving} and write \(C_{\mathrm{den}}:=\max M_0\)
+  over the list of choices.
+  For any positive integers \(c_L,c_H\) and every sufficiently
+  large integer \(m'\) (depending on the accuracies), one template
+  works throughout that neighborhood for all integers \(n_{\mathrm{rep}}\ge1\).
+
+  The product of \(n_{\mathrm{rep}}\) disjoint blocks of width \(b_*=q'm'\)
+  expands exactly as a sum over histograms with widths and exponent
+  as in Problem~\ref{pr:totals}.  After extracting the powers of two
+  the local tables have entries \(0,\pm1\) before contraction.
+  Each ordinary term and each low correction of one block has
+  entries in \(2^{-(c_L+C_{\mathrm{den}})m'}\Z\).
+  Each exponent satisfies
+  \(\lvert j_{\alpha}\rvert\le(c_L+c_H+C_{\mathrm{den}})m'\).
+  In each block the low corrections sum to an array with entries
+  of absolute value at most \(2^{-c_Lm'}\), the high corrections
+  to one with entries in \(2^{c_Hm'}\Z\).
+  With \(\lvert T\rvert\) counting edges, at most
+  \(\lvert T\rvert(2+\lceil\epsilon m'\rceil+C_{\mathrm{den}}m')\) code bits
+  suffice per block.  This is bounded by a common constant times \(b_*\).
+
+  Each histogram uses at most \(C_{\mathrm{sup}}n_{\mathrm{rep}}b_*\) supply
+  wires and saves at least \(\gamma_{\mathrm{loc}}n_{\mathrm{rep}}b_*/2\) after
+  paying for supplies and codes except for the extra indices.
+  These cost at most \(C_{\mathrm{code}} b_*(\mathsf{h}_G+\mathsf{h}_L)\).
+  The constants are independent of the accuracies.
+\end{theorem}
+
+\begin{leanremark}
+  In \cite{OL},
+  \leansrc{OAI/NumberTheory/Transcendence/Schanuel/TensorPrice/Menu.lean}{348}{\nolinkurl{Menu.tx_iff}}
+  gives a related comparison under
+  \leansrc{OAI/NumberTheory/Transcendence/Schanuel/TensorPrice/Basic.lean}{332}{\nolinkurl{Laws}}.
+  Over a field on a finite nonempty site set, take two finite sets
+  of tensor objects modulo local coordinate permutations, with all
+  zeros identified.  Each set must contain a nonzero object.  The relation
+  \leansrc{OAI/NumberTheory/Transcendence/Schanuel/TensorPrice/Basic.lean}{63}{\nolinkurl{AsymptoticOrder}}
+  holds from the first set to the second exactly when the maximum
+  (\leansrc{OAI/NumberTheory/Transcendence/Schanuel/TensorPrice/Menu.lean}{153}{\nolinkurl{Price.pay}})
+  on the first is at most that on the second for every
+  \leansrc{OAI/NumberTheory/Transcendence/Schanuel/TensorPrice/Basic.lean}{81}{\nolinkurl{Price}}.
+  Such a real price \(p\) is nonnegative, has dummy value zero at
+  zero, is additive on products of nonzero objects and does not
+  increase under restriction.  For finite \(V\) containing a nonzero
+  object, the order from \(\{x\}\) to \(V\) must imply
+  \(p(x)\le p(y)\) for some \(y\in V\).
+  This comparison does not supply the two array estimates of
+  \cite[Lemma~5.10(2)--(3)]{Tensor}.
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall the finite list of supplies (Lemma~\ref{lem:supply})
+and the replacement on a ball (Theorem~\ref{thm:replace}).
+Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-wire-gap}
+  \emph{Reconstruct.}  On one ball of positive discrepancy, outline
+  how to choose an integer \(q'\ge1\) and finitely many supplies,
+  each of charge \(<q'L_*\), whose maximum value at each modular
+  point dominates that of the product of \(q'\) wires per selected
+  occurrence.
+  Where do the tree bound \eqref{eq:tree} and the zero metric enter?
+\end{problem}
+% End problem: E586
+
+\begin{problem}\label{pr:back-extra}
+  \emph{Why this way?}  Suppose we reserve the full extra index on
+  every tree edge for every block, forcing unused bits to zero.
+  Which bound on the weighted length of the extra indices in terms
+  of \(\mathsf{h}_G,\mathsf{h}_L\) fails even on a histogram without corrections?
+\end{problem}
+% End problem: E587
+
+\section*{Hints}
+
+\begin{description}
+\item[\ref{pr:zero}] Zero scale and a shortest-path tree in edge count.
+\item[\ref{pr:separate}] The one-sided errors under rescaling.
+\item[\ref{pr:round}] Round at an occurrence attaining the maximum ratio
+  and use \(d_e\le1\).
+\item[\ref{pr:finite}] The maximum of finitely many linear functions.
+\item[\ref{pr:cover}] Continuity for a constant choice and a finite subcover.
+\item[\ref{pr:base}] Count alternatives with multiplicity.
+\item[\ref{pr:code}] Connectedness.
+\item[\ref{pr:saving}] The ceiling bound and finiteness of the list.
+\item[\ref{pr:totals}] Add widths and multiply scalar factors.
+\item[\ref{pr:orders}] Prefix sums of widths and distributivity.
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-wire-gap}] Test zero, raise the caps, rescale and round.
+\item[\ref{pr:back-extra}] Count reserved wires, then compare with
+  the correction count.
+\end{description}
+
+\begin{thebibliography}{Tensor}
+\bibitem[Euclidean]{Euclidean} OpenAI, \emph{Euclidean geometry in the asymptotic spectrum of tensors}, preprint, 24~November 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[OL]{OL} OpenAI, Lean formalization accompanying \emph{The extended Riemann hypothesis for Dedekind zeta functions}, \url{https://github.com/openai/math/tree/0a7d702/lean}.
+\bibitem[Tensor]{Tensor} OpenAI, \emph{Arithmetic tensor geometry}, preprint, repository edition of 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\end{thebibliography}

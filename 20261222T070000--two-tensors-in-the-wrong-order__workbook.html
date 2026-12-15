@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net 'sha256-3skhaJz2nqgbShWRwsWS+ltl9pDpI350gpNfjknxuuI=' 'sha256-DssRxjXdtSgVoxELC2kPAvbKfMaTohvwJpyljmmTHjQ=' 'sha256-gQ3dwY3Sva6mUAsb8wGs8YnWmjfZRFnhJGWbdB3dg+M=' 'sha256-kP9DDJY0YzN2VDZMxY/2eXFMzPAiy/STzAKQZ7MwIgI='; connect-src 'self' https://api.anthropic.com https://api.openai.com; style-src 'self' 'unsafe-inline'; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src https://giscus.app">
+<meta name="color-scheme" content="light dark">
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Two tensors in the wrong order</title>
+  <link rel="stylesheet" href="tex.css">
+<style>
+      .my-links-container {
+        position: absolute;
+        top: 0;
+        right: 0;
+        padding-right: 20px;
+        padding-top: 10px;
+      }
+      .my-link {
+        margin-left: 10px;
+      }
+      .my-links-container-2 { /* new CSS class for the second row */
+        position: absolute;
+        top: 40px; /* adjust this value based on the height of your links */
+        right: 0;
+        padding-right: 20px;
+      }
+      .my-link-2 {
+        margin-left: 10px;
+      }
+
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <script>window.MathJax = {tex: {macros: {"leansrc":["\\href{https://github.com/openai/math/blob/0a7d702/lean/#1\\#L#2}{#3}",3],"leanfile":["\\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}",2],"Q":"\\mathbb{Q}","R":"\\mathbb{R}","GHZ":"\\mathrm{GHZ}","Z":"\\mathbb{Z}","HH":"\\mathcal{H}","Oc":"\\mathcal{O}","soft":"\\operatorname{soft}"}}};</script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml-full.js" integrity="sha384-NR8saakDju74wZ6sprPPhEoWbaP3iVtXVJH12mRSiaIgxMdi33mOQj8bnF2WxzY3" crossorigin="anonymous"></script>
+<meta name="tex-site:source" content="20261222T070000--two-tensors-in-the-wrong-order__workbook.tex">
+<style>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+.proof .toggle-proof { cursor: pointer; }
+.proof.folded > :not(:first-child),
+.proof.folded > p:first-child > .proof-rest { display: none; }
+.proof.folded .toggle-proof::after { content: " (...)"; }
+</style>
+<script src="leanremark.js" defer></script>
+<meta name="workbook-chapter" content="79">
+<meta name="tex-site:chapter" content="79">
+<script type="application/json" id="tex-site-config">{"site":{"id":"erh-workbook","title":"ERH via exercises"},"modules":{"chapters":{"book":{"output":"erh-via-exercises.pdf","frontLinks":[],"siteUrl":"https://ultronozm.github.io/erh-workbook/","linkPrefix":" · "}},"comments":{"transport":"iframe","repo":"ultronozm/erh-workbook","repoId":"R_kgDOWSNxAA","category":"Announcements","categoryId":"DIC_kwDOWSNxAM4DNeLF","mapping":"pathname","strict":"0","reactionsEnabled":"1","emitMetadata":"0","inputPosition":"bottom","theme":"preferred_color_scheme","lang":"en"},"exercises":{"documents":["*__workbook.tex"],"environments":["problem"],"readingCards":{"exclude":["*--overview__workbook.tex"]},"hints":{"exclude":["*--overview__workbook.tex"]},"feedback":{"providers":["anthropic","openai"],"preamble":"ERH via exercises teaches OpenAI's proof of the extended Riemann hypothesis for Dedekind zeta functions. The reader is working through the exercises.","instruction":"Act as a referee for this solution, reading as a research mathematician reads a colleague's proof. Standard facts, and results that the reader cites by name or by formula, may be used without proof; do not ask for routine details that a competent reader supplies at once. First say in one line whether the argument is correct, correct with a gap, or wrong. If there is a genuine error, or a gap that is not routine to fill, identify the first one: quote the step, say what is missing, and, if it helps, give a one-line hint. Do not write out the proof or the computation. Mention minor points only if they are actual mistakes, at most two, one line each. Do not restate the solution, do not praise, do not pad; the review is at most about 120 words. If the solution is correct, say so in one line and stop. Write mathematics in standard LaTeX, expanding the sheet's own macros (for example \\mathbb{Q} for \\Q)."},"indexLinks":"chapters","reviewLabels":["pr:back-*"],"reviewName":"Looking back","shared":{"repo":"ultronozm/erh-workbook","repoId":"R_kgDOWSNxAA","category":"Solutions","categoryId":"DIC_kwDOWSNxAM4DNeca"}},"reference-previews":{"documents":["*__workbook.tex"]},"stable-tags":{"registry":"tags.tsv","firstTag":"E222","environments":["problem","theorem","proposition","lemma","definition"],"introductionFile":"tags-introduction.html.inc","listModules":["reference-previews"],"stylesheet":"site-theme.css"}}}</script>
+<link rel="stylesheet" href="tex-site/comments/comments.css">
+<script src="tex-site/comments/comments.js" defer></script>
+<link rel="stylesheet" href="tex-site/exercises/exercises.css">
+<script src="tex-site/exercises/exercises.js" defer></script>
+<link rel="stylesheet" href="tex-site/reference-previews/reference-preview.css">
+<script src="tex-site/reference-previews/reference-preview.js" defer></script>
+<link rel="stylesheet" href="tex-site/stable-tags/stable-tags.css">
+<link rel="alternate" type="text/plain" href="20261222T070000--two-tensors-in-the-wrong-order__workbook.txt">
+<link rel="stylesheet" href="site-theme.css">
+<link rel="stylesheet" href="tex-site/search/backlinks.css" data-tex-site-backlinks>
+</head>
+<body>
+    <div class="my-links-container">
+2026-12-15 03:26:24
+      <a href="20261222T070000--two-tensors-in-the-wrong-order__workbook.tex" class="my-link">tex</a>
+      <a href="20261222T070000--two-tensors-in-the-wrong-order__workbook.pdf" class="my-link">pdf</a>
+      <a href="https://github.com/ultronozm/erh-workbook/commits/main/20261222T070000--two-tensors-in-the-wrong-order__workbook.tex" class="my-link">history</a>
+
+      <a href="." class="my-link">home</a>
+    </div>
+<header id="title-block-header">
+<h1 class="title" data-workbook-navigation>Two tensors in the wrong order <a class="stable-tag" href="tag/E4C6.html" title="Stable tag: cite as Tag E4C6">Tag E4C6</a></h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#sec:tile" id="toc-sec:tile">§79.1. Excluding tile data</a></li>
+<li><a href="#sec:blocks" id="toc-sec:blocks">§79.2. Comparison on blocks</a></li>
+<li><a href="#sec:plane" id="toc-sec:plane">§79.3. Which functional to choose</a></li>
+<li><a href="#sec:retained" id="toc-sec:retained">§79.4. What remains after restriction</a></li>
+<li><a href="#sec:groups" id="toc-sec:groups">§79.5. Simulation on blocks</a></li>
+<li><a href="#sec:contradiction" id="toc-sec:contradiction">§79.6. The contradiction</a></li>
+<li><a href="#sec:back" id="toc-sec:back">§79.7. Looking back</a></li>
+<li><a href="#hints" id="toc-hints">Hints</a>
+<ul>
+<li><a href="#secgroups" id="toc-secgroups">§79.5</a></li>
+<li><a href="#secback" id="toc-secback">§79.7</a></li>
+</ul></li>
+</ul>
+</nav>
+<p><span id="chap" data-label="chap"></span></p>
+<h4 id="prerequisites." data-workbook-navigation>Prerequisites.</h4>
+<p>Tensors over a set and geometric tensor functionals (Chapters <a href="20261215T015000--tensors-over-a-set__workbook.html#chap" data-reference-type="ref" data-reference="ts-chap">2</a> and <a href="20261215T020000--geometric-tensor-functionals__workbook.html#chap" data-reference-type="ref" data-reference="gt-chap">3</a>), spectral points (Chapter <a href="20261220T030000--copying-a-common-label__workbook.html#chap" data-reference-type="ref" data-reference="cl-chap">57</a>) and the reduction to a tile (Chapter <a href="20261222T060000--reduction-to-a-tile__workbook.html#chap" data-reference-type="ref" data-reference="f6-chap">78</a>). Throughout, <span class="math inline">\(F&#39;\subset\overline{\mathbb{Q}}\)</span> is a totally imaginary number field, <span class="math inline">\(\mathcal{O}:=\mathcal{O}_{F&#39;}\)</span> its ring of integers, and <span class="math inline">\(\Omega\)</span> a finite set of finite places of <span class="math inline">\(F&#39;\)</span> containing all places over <span class="math inline">\(2\)</span>.</p>
+<h1 id="sec:tile">§79.1. Excluding tile data <a class="stable-tag" href="tag/E4C7.html" title="Stable tag: cite as Tag E4C7">Tag E4C7</a></h1>
+<p>We recall the tile data to be excluded for the height estimate of Definition <a href="20261222T060000--reduction-to-a-tile__workbook.html#def:height" data-reference-type="ref" data-reference="f6-def:height">78.1.1</a>. One geometric tensor functional <span class="math inline">\(\mathcal{H}\)</span> over <span class="math inline">\(F&#39;\)</span> must exclude them for every <span class="math inline">\(\Omega\)</span>.</p>
+<p>We use the notation of Section <a href="20261222T010000--one-functional-for-all-number-fields__workbook.html#sec:target" data-reference-type="ref" data-reference="f1-sec:target">73.1</a> for arrays, products, norms and geometric functionals. An array <span class="math inline">\(U\)</span> is <em>integral</em> if all entries lie in <span class="math inline">\(\mathcal{O}\)</span>, and <em>integral at</em> a finite <span class="math inline">\(v\)</span> if <span class="math inline">\(F&#39;_v(U)\le1\)</span>. Write <span class="math inline">\(O:=(0,0)\)</span>. Recall that the tile <span class="math inline">\(T_*\)</span> has support <span class="math inline">\(S\subset\mathbb{Z}^2\)</span> and decompositions <span class="math inline">\(T_*=E_v+Z_v\)</span> at <span class="math inline">\(v\in\Omega\)</span> satisfying the two bounds in <a href="20261222T060000--reduction-to-a-tile__workbook.html#eq:tile" data-reference-type="eqref" data-reference="f6-eq:tile">(T)</a>.</p>
+<p>Given tile data for our choice of <span class="math inline">\(\mathcal{H}\)</span> (Definition <a href="20261222T060000--reduction-to-a-tile__workbook.html#def:tile" data-reference-type="ref" data-reference="f6-def:tile">78.2.1</a>), we seek nonzero integral arrays <span class="math inline">\(D_0,Y_0\)</span> on one finite set with <span class="math inline">\(\mathcal{H}(Y_0)&lt;\mathcal{H}(D_0)\)</span>. We will compare their powers up to two errors by the test below and require that passing it imply <span class="math inline">\(\mathcal{H}(D_0)\le\mathcal{H}(Y_0)\)</span>.</p>
+<h1 id="sec:blocks">§79.2. Comparison on blocks <a class="stable-tag" href="tag/E4C8.html" title="Stable tag: cite as Tag E4C8">Tag E4C8</a></h1>
+<p>To compose comparisons, we prescribe which copies must stay together. To control matrix entries when passing to a larger field, we bound the number of copies each matrix acts on.</p>
+<p>Write <span class="math inline">\(U\le V\)</span> if one linear map per point takes <span class="math inline">\(V\)</span> to <span class="math inline">\(U\)</span> after padding (Definition <a href="20261215T015000--tensors-over-a-set__workbook.html#def:restriction" data-reference-type="ref" data-reference="ts-def:restriction">2.1.2</a>). <em>Mutual restriction</em> means <span class="math inline">\(\le\)</span> both ways. Clearing denominators gives an integral representative since a nonzero scalar and its inverse act at any one point.</p>
+<div id="def:blocked" class="definition" data-tex-kind="definition" data-tex-number="79.2.1"><a class="stable-tag" href="tag/E4C9.html" title="Stable tag: cite as Tag E4C9">Tag E4C9</a>
+<p><strong>Definition 79.2.1</strong> (Blocked comparison). For tensors on a finite set <span class="math inline">\(B\)</span> of at least two points over <span class="math inline">\(F&#39;\)</span>, choose integral representatives <span class="math inline">\(U,V\)</span> up to mutual restriction. Write <span class="math inline">\(U\preceq V\)</span> if the following <em>test</em> succeeds for every integer accuracy <span class="math inline">\(c\ge1\)</span>, real rate <span class="math inline">\(\epsilon&gt;0\)</span> and integer bound <span class="math inline">\(b\ge1\)</span> <span class="citation" data-cites="Arithmetic">[<a href="#ref-Arithmetic">Arithmetic</a>, Definition A.2]</span>. There must be integers <span class="math inline">\(M,n_0\ge1\)</span> and a finite list of integral matrices such that for every <span class="math inline">\(n\ge n_0\)</span> and every partition of <span class="math inline">\(\{1,\ldots,n\}\)</span> into sets of size at most <span class="math inline">\(b\)</span>, called <em>seeds</em>, there are arrays <span class="math inline">\(P_n,G_n,L_n\)</span> over <span class="math inline">\(F&#39;\)</span> in the format of <span class="math inline">\(U^n\)</span> satisfying, for every entry <span class="math inline">\(i\)</span>, <span id="eq:test" class="math display">\[\begin{equation}
+\tag{D}\label{eq:test}
+    U^n=P_n+G_n+L_n,\qquad
+    (G_n)_i\in2^{cn}\mathcal{O},\qquad \lvert(L_n)_i\rvert_v\le2^{-cn}\quad(v\mid\infty).
+\end{equation}\]</span> Here <span class="math inline">\(P_n\)</span> is an ordinary sum of at most <span class="math inline">\(e^{\epsilon n}\)</span> terms. Each term has its own partition into <em>blocks</em>, each a union of seeds of total size at most <span class="math inline">\(M\)</span>. On each block of length <span class="math inline">\(l\)</span> apply one listed matrix per point to <span class="math inline">\(V^l\)</span> into the format of <span class="math inline">\(U^l\)</span>, in increasing position order. Take the tensor product over blocks, permute factors back to position order at each point and multiply by a scalar <span class="math inline">\(z\in F&#39;\)</span> with <span class="math inline">\(2^{Mn}z\in\mathcal{O}\)</span> and <span class="math inline">\(\lvert z\rvert_v\le e^{Mn}\)</span> for all <span class="math inline">\(v\mid\infty\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:integral">Problem 79.2.1</a>; <a href="20261222T080000--lifting-matrix-entries-to-a-larger-field__workbook.html">Chapter 80</a>; <a href="20261222T090000--the-trace-and-the-two-errors__workbook.html">Chapter 81</a>; <a href="20261222T100000--comparing-tensors-on-the-retained-points__workbook.html">Chapter 82</a>; <a href="20261222T110000--two-estimates-on-a-square__workbook.html">Chapter 83</a>; <a href="20261222T120000--values-at-distance-one-over-j__workbook.html">Chapter 84</a> <details><summary>and 6 more</summary><div><a href="20261222T130000--a-minimal-plane-over-the-chosen-field__workbook.html">Chapter 85</a>; <a href="20261222T140000--from-spectral-inequalities-to-maps-on-blocks__workbook.html">Chapter 86</a>: <a href="20261222T140000--from-spectral-inequalities-to-maps-on-blocks__workbook.html#pr:back-whole">Problem 86.6.1</a>; <a href="20261222T150000--composition-with-prescribed-partitions__workbook.html">Chapter 87</a>: <a href="20261222T150000--composition-with-prescribed-partitions__workbook.html#pr:clear">Problem 87.2.2</a>, <a href="20261222T150000--composition-with-prescribed-partitions__workbook.html#pr:back-patterns">Problem 87.6.1</a></div></details></div><!-- used-in:end -->
+</div>
+<div id="eg:seeds" class="example" data-tex-kind="example" data-tex-number="79.2.1">
+<p><strong>Example 79.2.1</strong>. Take <span class="math inline">\(b=2\)</span>, <span class="math inline">\(M=3\)</span> and seeds <span class="math inline">\(\{1,3\},\{2\},\{4\}\)</span>. The blocks <span class="math inline">\(\{1,2,3\},\{4\}\)</span> are allowed. The blocks <span class="math inline">\(\{1,2\},\{3,4\}\)</span> would split the first seed.</p>
+</div>
+<div id="pr:integral" class="problem" data-tex-kind="problem" data-tex-number="79.2.1" data-progress-ids="[&quot;E4CA&quot;,&quot;20261222T070000--two-tensors-in-the-wrong-order__workbook.tex#pr:integral&quot;]"><a class="stable-tag" href="tag/E4CA.html" title="Stable tag: cite as Tag E4CA">Tag E4CA</a>
+<p><strong>Problem 79.2.1</strong>. Show that a restriction of integral arrays by integral matrices passes the test of Definition <a href="#def:blocked" data-reference-type="ref" data-reference="def:blocked">79.2.1</a> with <span class="math inline">\(M=b\)</span>, one term and both errors zero.</p>
+</div>
+<p>The next result is Theorem <a href="20261222T150000--composition-with-prescribed-partitions__workbook.html#thm:order" data-reference-type="ref" data-reference="f15-thm:order">87.3.1</a> <span class="citation" data-cites="Arithmetic">[<a href="#ref-Arithmetic">Arithmetic</a>, Lemma A.3]</span>.</p>
+<div id="lem:preorder" class="lemma" data-tex-kind="lemma" data-tex-number="79.2.1"><a class="stable-tag" href="tag/E4CB.html" title="Stable tag: cite as Tag E4CB">Tag E4CB</a>
+<p><strong>Lemma 79.2.1</strong>. <em>On such <span class="math inline">\(B\)</span>, <span class="math inline">\(\preceq\)</span> is independent of representatives, extends <span class="math inline">\(\le\)</span> and is a <em>semiring preorder</em>. It is reflexive, transitive and preserved by tensoring or taking a direct sum on <span class="math inline">\(B\)</span> with any tensor. Padding and pushforward along maps of finite sets preserve it (group spaces in each fiber, Definition <a href="20261215T015000--tensors-over-a-set__workbook.html#def:pushforward" data-reference-type="ref" data-reference="ts-def:pushforward">2.1.4</a>). On a singleton first pad both tensors by a unit leg at a new point.</em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261222T100000--comparing-tensors-on-the-retained-points__workbook.html">Chapter 82</a></div><!-- used-in:end -->
+</div>
+<p>For <span class="math inline">\(U\preceq V\preceq Z\)</span>, use the blocks of each term for <span class="math inline">\(U^n\)</span> from <span class="math inline">\(V^n\)</span> as seeds in the test for <span class="math inline">\(V^n\)</span> from <span class="math inline">\(Z^n\)</span>. Otherwise two partitions into alternating pairs on an even cycle could force one block, since their union connects all positions.</p>
+<p>We will apply the test when the input array has denominators.</p>
+<div id="pr:restore" class="problem" data-tex-kind="problem" data-tex-number="79.2.2" data-progress-ids="[&quot;E4CC&quot;,&quot;20261222T070000--two-tensors-in-the-wrong-order__workbook.tex#pr:restore&quot;]"><a class="stable-tag" href="tag/E4CC.html" title="Stable tag: cite as Tag E4CC">Tag E4CC</a>
+<p><strong>Problem 79.2.2</strong>. Suppose <span class="math inline">\(U\preceq V\)</span> and <span class="math inline">\(U,dV\)</span> are integral for an integer <span class="math inline">\(d\ge1\)</span>. Rewrite the witnessing terms for <span class="math inline">\(U,dV\)</span> using <span class="math inline">\(V^n\)</span>. Show that only the scalar changes, to <span class="math inline">\(d^n z\)</span>, and check the bounds with <span class="math inline">\(M\)</span> increased by <span class="math inline">\(\lceil\log d\rceil\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261222T080000--lifting-matrix-entries-to-a-larger-field__workbook.html">Chapter 80</a>; <a href="20261222T090000--the-trace-and-the-two-errors__workbook.html">Chapter 81</a></div><!-- used-in:end -->
+</div>
+<h1 id="sec:plane">§79.3. Which functional to choose <a class="stable-tag" href="tag/E4CD.html" title="Stable tag: cite as Tag E4CD">Tag E4CD</a></h1>
+<p>We need <span class="math inline">\(\mathcal{H}\)</span> monotone for <span class="math inline">\(\preceq\)</span> (Definition <a href="#def:blocked" data-reference-type="ref" data-reference="def:blocked">79.2.1</a>) and must choose it so that tile data yield the strict inequality <span class="math inline">\(\mathcal{H}(Y_0)&lt;\mathcal{H}(D_0)\)</span>.</p>
+<p>Let <span class="math inline">\(B\)</span> be finite with <span class="math inline">\(\lvert B\rvert\ge2\)</span>. Recall Definitions <a href="20261220T030000--copying-a-common-label__workbook.html#def:spectrum" data-reference-type="ref" data-reference="cl-def:spectrum">57.2.1</a> and <a href="20261220T030000--copying-a-common-label__workbook.html#def:functional" data-reference-type="ref" data-reference="cl-def:functional">57.2.2</a>. A <em>spectral point</em> on <span class="math inline">\(B\)</span> over <span class="math inline">\(F&#39;\)</span> is a nonnegative real function <span class="math inline">\(\chi\)</span> on <span class="math inline">\(B\)</span>-tensors preserving zero, unit, product and direct sum on <span class="math inline">\(B\)</span>, monotone for <span class="math inline">\(\le\)</span>. Direct sums use separate blocks at every point of <span class="math inline">\(B\)</span> (Definition <a href="20261215T015000--tensors-over-a-set__workbook.html#def:directsum" data-reference-type="ref" data-reference="ts-def:directsum">2.1.6</a>). For <span class="math inline">\(T\ne0\)</span>, extracting a nonzero entry and dividing by it at one point gives <span class="math inline">\(1\le T\)</span>, hence <span class="math inline">\(1=\chi(1)\le\chi(T)\)</span>. A <em>spectral functional</em> of scale <span class="math inline">\(a&gt;0\)</span> is <span class="math inline">\(p:=a\log\chi\)</span>. For nonempty <span class="math inline">\(S\subseteq B\)</span>, the <em>shared label</em> <span class="math inline">\(\mathrm{GHZ}_S(r):=\sum_{i=1}^r\bigotimes_{x\in S}e_i\)</span> uses the standard basis <span class="math inline">\(e_i\)</span> of <span class="math inline">\((F&#39;)^r\)</span> for integral <span class="math inline">\(r\ge1\)</span>. The coordinate maps <span class="math inline">\(\bigoplus_{i=1}^r F&#39;\to(F&#39;)^r\)</span> take the direct sum of <span class="math inline">\(r\)</span> units on <span class="math inline">\(B\)</span> to <span class="math inline">\(\mathrm{GHZ}_B(r)\)</span>, so <span class="math inline">\(p(\mathrm{GHZ}_B(2))=a\log 2\)</span>.</p>
+<div id="def:modular" class="definition" data-tex-kind="definition" data-tex-number="79.3.1"><a class="stable-tag" href="tag/E4CE.html" title="Stable tag: cite as Tag E4CE">Tag E4CE</a>
+<p><strong>Definition 79.3.1</strong>. A spectral point is <em>modular</em> if monotone for <span class="math inline">\(\preceq\)</span>. A <em>modular spectral space</em> over <span class="math inline">\(F&#39;\)</span> is a spectral space <span class="math inline">\((X,d,p)\)</span> (Definition <a href="20261221T010000--spectral-spaces-and-their-limits__workbook.html#def:space" data-reference-type="ref" data-reference="e1-def:space">64.1.1</a>) in which each spectral point <span class="math inline">\(\chi_B\)</span> giving <span class="math inline">\(p=w_p(B)\log\chi_B\)</span> on a finite set <span class="math inline">\(B\subseteq X\)</span> of size at least two is modular <span class="citation" data-cites="Arithmetic">[<a href="#ref-Arithmetic">Arithmetic</a>, §A2]</span>. Here <span class="math inline">\(w_p(A):=p(\mathrm{GHZ}_A(2))/\log 2\)</span> for finite nonempty <span class="math inline">\(A\subseteq X\)</span>, so <span class="math inline">\(w_p(\{x,y\})=d(x,y)\)</span>. A <em>modular plane</em> uses <span class="math inline">\(X=\mathbb{R}^2\)</span> with Euclidean distance. It is <em>homogeneous</em> if dilating all positions by <span class="math inline">\(a&gt;0\)</span> multiplies <span class="math inline">\(p\)</span> by <span class="math inline">\(a\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261222T100000--comparing-tensors-on-the-retained-points__workbook.html">Chapter 82</a>; <a href="20261222T110000--two-estimates-on-a-square__workbook.html">Chapter 83</a>; <a href="20261222T120000--values-at-distance-one-over-j__workbook.html">Chapter 84</a>; <a href="20261222T130000--a-minimal-plane-over-the-chosen-field__workbook.html">Chapter 85</a>; <a href="20261222T140000--from-spectral-inequalities-to-maps-on-blocks__workbook.html">Chapter 86</a>; <a href="20261222T150000--composition-with-prescribed-partitions__workbook.html">Chapter 87</a></div><!-- used-in:end -->
+</div>
+<div id="eg:wire" class="example" data-tex-kind="example" data-tex-number="79.3.1">
+<p><strong>Example 79.3.1</strong>. On a modular plane <span class="math inline">\(\mathrm{GHZ}_{\{O,(3,4)\}}(2)\)</span> has value <span class="math inline">\(5\log 2\)</span>.</p>
+</div>
+<p>The first assertion below is Theorem <a href="20261222T130000--a-minimal-plane-over-the-chosen-field__workbook.html#thm:plane" data-reference-type="ref" data-reference="f13-thm:plane">85.5.1</a> <span class="citation" data-cites="Arithmetic">[<a href="#ref-Arithmetic">Arithmetic</a>, Lemma A.5]</span>. The second follows from Theorem <a href="20261221T030000--width-on-a-flat-region__workbook.html#thm:flat" data-reference-type="ref" data-reference="e3-thm:flat">66.5.1</a> <span class="citation" data-cites="Euclidean">[<a href="#ref-Euclidean">Euclidean</a>, Theorem 5.3]</span>.</p>
+<div id="thm:plane" class="theorem" data-tex-kind="theorem" data-tex-number="79.3.1"><a class="stable-tag" href="tag/E4CF.html" title="Stable tag: cite as Tag E4CF">Tag E4CF</a>
+<p><strong>Theorem 79.3.1</strong>. <em>For every totally imaginary <span class="math inline">\(F&#39;\)</span> there exists a homogeneous modular plane over <span class="math inline">\(F&#39;\)</span> with geometric functional <span class="math inline">\(\mathcal{H}\)</span> and the following <em>minimality</em> property. For each modular plane over <span class="math inline">\(F&#39;\)</span> with functional <span class="math inline">\(p\)</span>, even without homogeneity, <span class="math display">\[p(T)\le\mathcal{H}(T)\text{ for every placed }T
+    \quad\Longrightarrow\quad p=\mathcal{H}.\]</span> On every modular plane <span class="math inline">\(w_p(S)=W(S)\)</span> for every finite nonempty <span class="math inline">\(S\subset\mathbb{R}^2\)</span>.</em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#thm:retained">Theorem 79.4.1</a>, <a href="#pr:back-tile-exclusion">Problem 79.7.1</a>; <a href="20261222T100000--comparing-tensors-on-the-retained-points__workbook.html">Chapter 82</a>; <a href="20261222T110000--two-estimates-on-a-square__workbook.html">Chapter 83</a>; <a href="20261222T120000--values-at-distance-one-over-j__workbook.html">Chapter 84</a></div><!-- used-in:end -->
+</div>
+<h1 id="sec:retained">§79.4. What remains after restriction <a class="stable-tag" href="tag/E4CG.html" title="Stable tag: cite as Tag E4CG">Tag E4CG</a></h1>
+<p>To compare <span class="math inline">\(D_0,Y_0\)</span> we use extra points. After applying a linear form at each extra point, what must we reproduce from powers of <span class="math inline">\(Y_0\)</span>?</p>
+<p>Let <span class="math inline">\(D_0,Y_0\)</span> be nonzero integral arrays on a finite <span class="math inline">\(B\subset\mathbb{R}^2\)</span>, <span class="math inline">\(\lvert B\rvert\ge2\)</span>. For an integer <span class="math inline">\(j\ge1\)</span> let <span class="math inline">\(R_j\ne0\)</span> be an array on <span class="math inline">\(B\)</span> (the <em>retained</em> points) and finitely many <em>hidden</em> points, labeled separately even at coincident coordinates.</p>
+<div id="def:chunks" class="definition" data-tex-kind="definition" data-tex-number="79.4.1"><a class="stable-tag" href="tag/E4CH.html" title="Stable tag: cite as Tag E4CH">Tag E4CH</a>
+<p><strong>Definition 79.4.1</strong>. A <em>chunk</em> of length <span class="math inline">\(l\ge1\)</span> is an array over <span class="math inline">\(F&#39;\)</span> in the format of <span class="math inline">\(R_j^l\)</span> together with a rational number, its <em>weight</em>. A <em>closure</em> of a chunk is its image under one linear form at each hidden point and one linear map at each retained point, all over <span class="math inline">\(F&#39;\)</span>. It has the length and weight of the chunk.</p>
+<p><em>Chunk lists</em> for <span class="math inline">\(R_j\)</span> consist of an integer <span class="math inline">\(a\ge1\)</span> and, for each <span class="math inline">\(v\in\Omega\)</span> and each integer <span class="math inline">\(l\ge1\)</span>, a list <span class="math inline">\(\mathcal{L}_{v,l}\)</span> of at most <span class="math inline">\((l+1)^a\)</span> chunks of length <span class="math inline">\(l\)</span>, such that the following condition holds. For <span class="math inline">\(v\in\Omega\)</span>, <span class="math inline">\(n\ge1\)</span> and a partition <span class="math inline">\(\mathcal{I}\)</span> of <span class="math inline">\(\{1,\dots,n\}\)</span>, write <span class="math inline">\(\mathcal{C}_{v,n}(\mathcal{I})\)</span> for the sum of the products <span class="math inline">\(\bigotimes_{I\in\mathcal{I}}c_I\)</span> over all choices of <span class="math inline">\(c_I\in\mathcal{L}_{v,\lvert I\rvert}\)</span> whose weights have nonnegative sum. Count choices by list index. Here the factors of <span class="math inline">\(c_I\)</span> occupy the positions of <span class="math inline">\(I\)</span> in increasing order. Then <span class="math inline">\(\mathcal{C}_{v,n}(\mathcal{I})\)</span> is the same array <span class="math inline">\(\mathcal{C}_{v,n}\)</span> for every <span class="math inline">\(\mathcal{I}\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#thm:retained">Theorem 79.4.1</a>, <a href="#thm:trace">Theorem 79.6.1</a>; <a href="20261222T090000--the-trace-and-the-two-errors__workbook.html">Chapter 81</a>: <a href="20261222T090000--the-trace-and-the-two-errors__workbook.html#thm:trace">Theorem 81.1.1</a>; <a href="20261222T100000--comparing-tensors-on-the-retained-points__workbook.html">Chapter 82</a></div><!-- used-in:end -->
+</div>
+<p>The partition for expanding <span class="math inline">\(\mathcal{C}_{v,n}\)</span> may vary with the term of Definition <a href="#def:blocked" data-reference-type="ref" data-reference="def:blocked">79.2.1</a>.</p>
+<div id="eg:weights" class="example" data-tex-kind="example" data-tex-number="79.4.1">
+<p><strong>Example 79.4.1</strong>. Given <span class="math inline">\(R_j=U+V\)</span>, list for each <span class="math inline">\(0\le i\le l\)</span> the sum of words in <span class="math inline">\((U+V)^l\)</span> with <span class="math inline">\(i\)</span> letters <span class="math inline">\(V\)</span>. Give it weight <span class="math inline">\(5i-3l\)</span>. Thus <span class="math inline">\(U,V\)</span> have weights <span class="math inline">\(-3,2\)</span>. In each partition a word with <span class="math inline">\(k\)</span> letters <span class="math inline">\(V\)</span> among <span class="math inline">\(n\)</span> has one tuple of counts and weight <span class="math inline">\(5k-3n\)</span>, nonnegative exactly for <span class="math inline">\(k/n\ge3/5\)</span>.</p>
+</div>
+<p>Theorem <a href="20261222T100000--comparing-tensors-on-the-retained-points__workbook.html#thm:retained" data-reference-type="ref" data-reference="f10-thm:retained">82.5.2</a> uses minimality in Theorem <a href="#thm:plane" data-reference-type="ref" data-reference="thm:plane">79.3.1</a> to prove the following <span class="citation" data-cites="Arithmetic">[<a href="#ref-Arithmetic">Arithmetic</a>, Lemma A.8 and end of §A5]</span>.</p>
+<div id="thm:retained" class="theorem" data-tex-kind="theorem" data-tex-number="79.4.1"><a class="stable-tag" href="tag/E4CJ.html" title="Stable tag: cite as Tag E4CJ">Tag E4CJ</a>
+<p><strong>Theorem 79.4.1</strong>. <em>Let <span class="math inline">\(\mathcal{H}\)</span> be as in Theorem <a href="#thm:plane" data-reference-type="ref" data-reference="thm:plane">79.3.1</a>. Given tile data for <span class="math inline">\(\mathcal{H},\Omega\)</span>, one can choose <span class="math inline">\(B,D_0,Y_0\)</span> as above with <span class="math inline">\(\mathcal{H}(Y_0)&lt;\mathcal{H}(D_0)\)</span>. For every sufficiently large integer <span class="math inline">\(j\)</span> one can choose the hidden points, <span class="math inline">\(R_j\)</span> and lists as in Definition <a href="#def:chunks" data-reference-type="ref" data-reference="def:chunks">79.4.1</a> with <span class="math inline">\(R_j\)</span> integral at every finite place outside <span class="math inline">\(\Omega\)</span> and <span id="eq:F"></span><span id="eq:R" class="math display">\[\begin{align}
+    D_0^j&amp;\preceq R_j,\qquad F&#39;_v(R_j)\le e^{-10j^2}
+    &amp;&amp;(v\mid\infty),\tag{R}\label{eq:R}\\
+    F&#39;_v(R_j^n-\mathcal{C}_{v,n})&amp;\le e^{-10j^2n}
+    &amp;&amp;(v\in\Omega,\ n\ge1).\tag{F}\label{eq:F}
+\end{align}\]</span> For any sequence from the lists at <span class="math inline">\(v\in\Omega\)</span> of total length <span class="math inline">\(n&gt;0\)</span> and nonnegative total weight, all closures <span class="math inline">\(U_i\)</span> and all spectral points <span class="math inline">\(\chi\)</span> on <span class="math inline">\(B\)</span> over <span class="math inline">\(F&#39;\)</span>, with <span class="math inline">\(p:=W(B)\log\chi\)</span>, <span id="eq:S" class="math display">\[\begin{equation}
+\tag{S}\label{eq:S}
+    p\Bigl(\bigotimes_i U_i\Bigr)&lt;jn\,p(Y_0).
+\end{equation}\]</span></em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:contradiction">Problem 79.6.1</a>, <a href="#pr:back-tile-exclusion">Problem 79.7.1</a>; <a href="20261222T100000--comparing-tensors-on-the-retained-points__workbook.html">Chapter 82</a></div><!-- used-in:end -->
+</div>
+<p>In <span class="citation" data-cites="Arithmetic">[<a href="#ref-Arithmetic">Arithmetic</a>, §A5]</span> the same construction is also made at <span class="math inline">\(v\mid\infty\)</span>. We omit it, since <a href="#eq:R" data-reference-type="eqref" data-reference="eq:R">(R)</a> bounds all of <span class="math inline">\(R_j\)</span> at those places.</p>
+<div id="pr:small" class="problem" data-tex-kind="problem" data-tex-number="79.4.1" data-progress-ids="[&quot;E4CK&quot;,&quot;20261222T070000--two-tensors-in-the-wrong-order__workbook.tex#pr:small&quot;]"><a class="stable-tag" href="tag/E4CK.html" title="Stable tag: cite as Tag E4CK">Tag E4CK</a>
+<p><strong>Problem 79.4.1</strong>. For <span class="math inline">\(\lvert B\rvert=2\)</span>, <span class="math inline">\(j=1\)</span> and <span class="math inline">\(Y_0:=\mathrm{GHZ}_B(2)\)</span>, take three copies of <span class="math inline">\(e_1\otimes e_1\)</span> of weight <span class="math inline">\(2\)</span> and two of <span class="math inline">\(\mathrm{GHZ}_B(4)\)</span> of weight <span class="math inline">\(-3\)</span> as length-one closures. For every spectral point <span class="math inline">\(\chi\)</span> on <span class="math inline">\(B\)</span>, check the values <span class="math inline">\(16,32\)</span> on their product and <span class="math inline">\(Y_0^5\)</span>, respectively.</p>
+</div>
+<h1 id="sec:groups">§79.5. Simulation on blocks <a class="stable-tag" href="tag/E4CL.html" title="Stable tag: cite as Tag E4CL">Tag E4CL</a></h1>
+<p>To use <a href="#eq:S" data-reference-type="eqref" data-reference="eq:S">(S)</a> for blocked comparison we need exact sums with integral maps on bounded blocks. Given a finite list of closures, can we partition every sequence of nonnegative total weight from the list into such blocks of nonnegative weight?</p>
+<p>Fix <span class="math inline">\(j\ge1\)</span>, <span class="math inline">\(v\in\Omega\)</span> and assume only <a href="#eq:S" data-reference-type="eqref" data-reference="eq:S">(S)</a>. List finitely many closures <span class="math inline">\(U_i\)</span> at <span class="math inline">\(v\)</span>, <span class="math inline">\(1\le i\le m\)</span>, of lengths <span class="math inline">\(l_i\)</span> in the formats of <span class="math inline">\(D_0^{jl_i}\)</span>. Lengths and weights belong to indices, even for equal arrays. Multiply the weights by a positive common denominator to get <span class="math inline">\(q:=(q_i)\in\mathbb{Z}^m\)</span>. Write <span class="math inline">\(x_i\)</span> for the count of index <span class="math inline">\(i\)</span>, <span class="math inline">\(L(x):=\sum_i l_i x_i\)</span> and <span class="math inline">\(e_i\)</span> for the standard vectors in <span class="math inline">\(\mathbb{R}^m\)</span>. A <em>group</em> is a subset of occurrences, possibly nonconsecutive.</p>
+<div id="pr:cone" class="problem" data-tex-kind="problem" data-tex-number="79.5.1" data-progress-ids="[&quot;E4CM&quot;,&quot;20261222T070000--two-tensors-in-the-wrong-order__workbook.tex#pr:cone&quot;]"><a class="stable-tag" href="tag/E4CM.html" title="Stable tag: cite as Tag E4CM">Tag E4CM</a>
+<p><strong>Problem 79.5.1</strong>. Write <span class="math inline">\(A\)</span> for the set of <span class="math inline">\(e_i\)</span> with <span class="math inline">\(q_i\ge0\)</span> and <span class="math inline">\((-q_k)e_i+q_i e_k\)</span> with <span class="math inline">\(q_i&gt;0&gt;q_k\)</span>. Show that every <span class="math inline">\(x\in\mathbb{R}_{\ge0}^m\)</span> with <span class="math inline">\(q\cdot x\ge0\)</span> is a nonnegative linear combination of vectors in <span class="math inline">\(A\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:monoid">Problem 79.5.2</a>, <a href="#pr:balance">Problem 79.5.3</a></div><!-- used-in:end -->
+</div>
+<div id="pr:monoid" class="problem" data-tex-kind="problem" data-tex-number="79.5.2" data-progress-ids="[&quot;E4CN&quot;,&quot;20261222T070000--two-tensors-in-the-wrong-order__workbook.tex#pr:monoid&quot;]"><a class="stable-tag" href="tag/E4CN.html" title="Stable tag: cite as Tag E4CN">Tag E4CN</a>
+<p><strong>Problem 79.5.2</strong>. For integral <span class="math inline">\(x\)</span> in Problem <a href="#pr:cone" data-reference-type="ref" data-reference="pr:cone">79.5.1</a> round the coefficients down. Show that the remainder <span class="math inline">\(y\)</span> satisfies <span class="math inline">\(0\le y\le\sum_{u\in A}u\)</span> and <span class="math inline">\(q\cdot y\ge0\)</span>. Deduce that <span class="math inline">\(\mathcal{M}:=\{x\in\mathbb{Z}_{\ge0}^m:q\cdot x\ge0\}\)</span> consists of sums from a finite set <span class="math inline">\(G\subset\mathcal{M}\setminus\{0\}\)</span>, allowing the empty sum.</p>
+</div>
+<div id="pr:balance" class="problem" data-tex-kind="problem" data-tex-number="79.5.3" data-progress-ids="[&quot;E4CP&quot;,&quot;20261222T070000--two-tensors-in-the-wrong-order__workbook.tex#pr:balance&quot;]"><a class="stable-tag" href="tag/E4CP.html" title="Stable tag: cite as Tag E4CP">Tag E4CP</a>
+<p><strong>Problem 79.5.3</strong>. For <span class="math inline">\(q=(2,-3)\)</span> verify the choice <span class="math inline">\(G:=\{(1,0),(2,1),(3,2)\}\)</span>. Why do the two vectors in Problem <a href="#pr:cone" data-reference-type="ref" data-reference="pr:cone">79.5.1</a> alone not suffice?</p>
+</div>
+<div id="pr:partition" class="problem" data-tex-kind="problem" data-tex-number="79.5.4" data-progress-ids="[&quot;E4CQ&quot;,&quot;20261222T070000--two-tensors-in-the-wrong-order__workbook.tex#pr:partition&quot;]"><a class="stable-tag" href="tag/E4CQ.html" title="Stable tag: cite as Tag E4CQ">Tag E4CQ</a>
+<p><strong>Problem 79.5.4</strong>. Take a nonempty sequence from our list with nonnegative total weight. Partition it into groups with multiplicity vectors in <span class="math inline">\(G\)</span>. Show that each has length at most <span class="math inline">\(\max_{g\in G} L(g)\)</span> even if all negative weights come first.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:batches">Problem 79.5.7</a></div><!-- used-in:end -->
+</div>
+<p>For a copy bound independent of the exponent, strict comparison needs <a href="#eq:S" data-reference-type="eqref" data-reference="eq:S">(S)</a> at <em>all</em> spectral points (Theorem <a href="20261220T050000--strict-spectral-comparison__workbook.html#thm:strict" data-reference-type="ref" data-reference="sc-thm:strict">59.5.1</a>, <span class="citation" data-cites="Euclidean">[<a href="#ref-Euclidean">Euclidean</a>, Lemma 2.2]</span>).</p>
+<div id="thm:strict" class="theorem" data-tex-kind="theorem" data-tex-number="79.5.1"><a class="stable-tag" href="tag/E4CR.html" title="Stable tag: cite as Tag E4CR">Tag E4CR</a>
+<p><strong>Theorem 79.5.1</strong> (Strict comparison). <em>Let <span class="math inline">\(U,V\)</span> be nonzero <span class="math inline">\(B\)</span>-tensors over <span class="math inline">\(F&#39;\)</span>. If <span class="math inline">\(\chi(U)&lt;\chi(V)\)</span> at every spectral point on <span class="math inline">\(B\)</span> over <span class="math inline">\(F&#39;\)</span>, then for some integer <span class="math inline">\(C\ge1\)</span> and every integer <span class="math inline">\(k\ge1\)</span>, <span class="math inline">\(U^k\le\bigoplus_B(V^k,\dots,V^k)\)</span> with <span class="math inline">\(C\)</span> summands.</em></p>
+</div>
+<div id="pr:powers" class="problem" data-tex-kind="problem" data-tex-number="79.5.5" data-progress-ids="[&quot;E4CS&quot;,&quot;20261222T070000--two-tensors-in-the-wrong-order__workbook.tex#pr:powers&quot;]"><a class="stable-tag" href="tag/E4CS.html" title="Stable tag: cite as Tag E4CS">Tag E4CS</a>
+<p><strong>Problem 79.5.5</strong>. Write <span class="math inline">\(U_g:=\bigotimes_{i=1}^m U_i^{g_i}\)</span>, omitting zero exponents. Use <a href="#eq:S" data-reference-type="eqref" data-reference="eq:S">(S)</a> to obtain a single integer <span class="math inline">\(C\ge1\)</span> such that for every <span class="math inline">\(g\in G\)</span> and <span class="math inline">\(k\ge1\)</span>, <span class="math inline">\(U_g^k\)</span> is a restriction of <span class="math inline">\(C\)</span> direct copies on <span class="math inline">\(B\)</span> of <span class="math inline">\(Y_0^{jkL(g)}\)</span>, even if <span class="math inline">\(U_g=0\)</span>.</p>
+</div>
+<div id="pr:expand" class="problem" data-tex-kind="problem" data-tex-number="79.5.6" data-progress-ids="[&quot;E4CT&quot;,&quot;20261222T070000--two-tensors-in-the-wrong-order__workbook.tex#pr:expand&quot;]"><a class="stable-tag" href="tag/E4CT.html" title="Stable tag: cite as Tag E4CT">Tag E4CT</a>
+<p><strong>Problem 79.5.6</strong>. Show that a restriction of a direct sum of <span class="math inline">\(C\)</span> copies of <span class="math inline">\(V\)</span> on <span class="math inline">\(B\)</span> is an ordinary sum of <span class="math inline">\(C\)</span> restrictions of <span class="math inline">\(V\)</span> in the output format.</p>
+</div>
+<div id="pr:batches" class="problem" data-tex-kind="problem" data-tex-number="79.5.7" data-progress-ids="[&quot;E4CU&quot;,&quot;20261222T070000--two-tensors-in-the-wrong-order__workbook.tex#pr:batches&quot;]"><a class="stable-tag" href="tag/E4CU.html" title="Stable tag: cite as Tag E4CU">Tag E4CU</a>
+<p><strong>Problem 79.5.7</strong>. Given <span class="math inline">\(\epsilon&gt;0\)</span>, take an integer <span class="math inline">\(h\ge1\)</span> with <span class="math inline">\(\log C\le h\epsilon\)</span>. Batch the groups of Problem <a href="#pr:partition" data-reference-type="ref" data-reference="pr:partition">79.5.4</a> by multiplicity vector, <span class="math inline">\(h\)</span> at a time with at most one remainder per vector. For total length <span class="math inline">\(n\)</span> show that expanding once per batch gives at most <span class="math inline">\(C^{\lvert G\rvert}e^{\epsilon n}\)</span> terms. Each length-<span class="math inline">\(l\)</span> occurrence occupies <span class="math inline">\(l\)</span> successive positions of <span class="math inline">\(j\)</span> copies each. Regroup powers as in Section <a href="#sec:tile" data-reference-type="ref" data-reference="sec:tile">79.1</a> and permute at each point to restore this order. Show that finitely many matrices suffice for all sequences with one block per batch.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:clear">Problem 79.5.8</a></div><!-- used-in:end -->
+</div>
+<div id="pr:clear" class="problem" data-tex-kind="problem" data-tex-number="79.5.8" data-progress-ids="[&quot;E4CV&quot;,&quot;20261222T070000--two-tensors-in-the-wrong-order__workbook.tex#pr:clear&quot;]"><a class="stable-tag" href="tag/E4CV.html" title="Stable tag: cite as Tag E4CV">Tag E4CV</a>
+<p><strong>Problem 79.5.8</strong>. Clear the matrices of Problem <a href="#pr:batches" data-reference-type="ref" data-reference="pr:batches">79.5.7</a> by an integer <span class="math inline">\(d\ge1\)</span>. For <span class="math inline">\(k\)</span> blocks check that the compensating scalar <span class="math inline">\(d^{-k\lvert B\rvert}\)</span> has denominator dividing <span class="math inline">\((d^{\lvert B\rvert})^n\)</span> and modulus at most one at infinity.</p>
+</div>
+<p>Problems <a href="#pr:cone" data-reference-type="ref" data-reference="pr:cone">79.5.1</a>–<a href="#pr:clear" data-reference-type="ref" data-reference="pr:clear">79.5.8</a> give the following corollary <span class="citation" data-cites="Arithmetic">[<a href="#ref-Arithmetic">Arithmetic</a>, Corollary A.9]</span>.</p>
+<div id="cor:simulation" class="corollary" data-tex-kind="corollary" data-tex-number="79.5.2">
+<p><strong>Corollary 79.5.2</strong> (Simulation on blocks). <em>Assume <a href="#eq:S" data-reference-type="eqref" data-reference="eq:S">(S)</a>. Fix <span class="math inline">\(j\)</span>, <span class="math inline">\(v\in\Omega\)</span>, <span class="math inline">\(\epsilon&gt;0\)</span> and a finite list of closures at <span class="math inline">\(v\)</span> in the respective formats of <span class="math inline">\(D_0^{jl}\)</span> for lengths <span class="math inline">\(l\)</span>. There are integers <span class="math inline">\(C_{\epsilon},M,b_1\ge1\)</span> and a finite list of integral matrices such that for every sequence of these closures of total length <span class="math inline">\(n&gt;0\)</span> and nonnegative total weight the product is an ordinary sum of at most <span class="math inline">\(C_{\epsilon}e^{\epsilon n}\)</span> terms from <span class="math inline">\(Y_0^{jn}\)</span>. Each term groups whole chunks into blocks of length at most <span class="math inline">\(M\)</span>. On a block of length <span class="math inline">\(l\)</span> apply one listed matrix per point to <span class="math inline">\(Y_0^{jl}\)</span> into the format of <span class="math inline">\(D_0^{jl}\)</span>. Restore position order at each point and multiply the product by <span class="math inline">\(z\in F&#39;\)</span> with <span class="math inline">\(b_1^n z\in\mathcal{O}\)</span> and <span class="math inline">\(\lvert z\rvert_w\le e^{Mn}\)</span> for <span class="math inline">\(w\mid\infty\)</span>.</em></p>
+</div>
+<h1 id="sec:contradiction">§79.6. The contradiction <a class="stable-tag" href="tag/E4CW.html" title="Stable tag: cite as Tag E4CW">Tag E4CW</a></h1>
+<p>The comparison in <a href="#eq:R" data-reference-type="eqref" data-reference="eq:R">(R)</a> supplies terms as in Definition <a href="#def:blocked" data-reference-type="ref" data-reference="def:blocked">79.2.1</a>. To control them at infinity, Theorem <a href="20261222T080000--lifting-matrix-entries-to-a-larger-field__workbook.html#thm:lift" data-reference-type="ref" data-reference="f8-thm:lift">80.4.1</a> approximates the matrix entries and scalars over a finite extension <span class="math inline">\(F&#39;&#39;/F&#39;\)</span>, obtaining a sum of maps <span class="math inline">\(\Phi\)</span>. The field trace of a scalar is the trace of multiplication by it over <span class="math inline">\(F&#39;\)</span>. For <span class="math inline">\(v\in\Omega\)</span>, Theorem <a href="20261222T090000--the-trace-and-the-two-errors__workbook.html#thm:trace" data-reference-type="ref" data-reference="f9-thm:trace">81.1.1</a> compares the entrywise unnormalized traces of <span class="math inline">\(\Phi(R_j^n)\)</span> and <span class="math inline">\(\Phi(\mathcal{C}_{v,n})\)</span>, then simulates the latter trace after expansion over <span class="math inline">\(F&#39;\)</span>, proving the following <span class="citation" data-cites="Arithmetic">[<a href="#ref-Arithmetic">Arithmetic</a>, §A6]</span>.</p>
+<div id="thm:trace" class="theorem" data-tex-kind="theorem" data-tex-number="79.6.1"><a class="stable-tag" href="tag/E4CX.html" title="Stable tag: cite as Tag E4CX">Tag E4CX</a>
+<p><strong>Theorem 79.6.1</strong> (Trace comparison). <em>Let <span class="math inline">\(D_0,Y_0\)</span> be nonzero integral arrays on <span class="math inline">\(B\subset\mathbb{R}^2\)</span>, <span class="math inline">\(2\le\lvert B\rvert&lt;\infty\)</span>. Suppose for every sufficiently large <span class="math inline">\(j\)</span> there are finitely many hidden points, <span class="math inline">\(R_j\ne0\)</span> integral at finite places outside <span class="math inline">\(\Omega\)</span>, and lists as in Definition <a href="#def:chunks" data-reference-type="ref" data-reference="def:chunks">79.4.1</a> satisfying <a href="#eq:R" data-reference-type="eqref" data-reference="eq:R">(R)</a>, <a href="#eq:F" data-reference-type="eqref" data-reference="eq:F">(F)</a> and the conclusion of Corollary <a href="#cor:simulation" data-reference-type="ref" data-reference="cor:simulation">79.5.2</a> for every <span class="math inline">\(v\in\Omega\)</span>, every indicated finite list and every <span class="math inline">\(\epsilon&gt;0\)</span>. Then <span class="math inline">\(D_0\preceq Y_0\)</span>.</em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:contradiction">Problem 79.6.1</a>, <a href="#pr:back-tile-exclusion">Problem 79.7.1</a>; <a href="20261222T080000--lifting-matrix-entries-to-a-larger-field__workbook.html">Chapter 80</a>; <a href="20261222T090000--the-trace-and-the-two-errors__workbook.html">Chapter 81</a></div><!-- used-in:end -->
+</div>
+<div id="pr:contradiction" class="problem" data-tex-kind="problem" data-tex-number="79.6.1" data-progress-ids="[&quot;E4CY&quot;,&quot;20261222T070000--two-tensors-in-the-wrong-order__workbook.tex#pr:contradiction&quot;]"><a class="stable-tag" href="tag/E4CY.html" title="Stable tag: cite as Tag E4CY">Tag E4CY</a>
+<p><strong>Problem 79.6.1</strong>. Apply Theorem <a href="#thm:trace" data-reference-type="ref" data-reference="thm:trace">79.6.1</a> to the data of Theorem <a href="#thm:retained" data-reference-type="ref" data-reference="thm:retained">79.4.1</a>. Deduce <span class="math inline">\(\mathcal{H}(D_0)\le\mathcal{H}(Y_0)\)</span> and explain why this excludes tile data for every <span class="math inline">\(\Omega\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261222T090000--the-trace-and-the-two-errors__workbook.html">Chapter 81</a></div><!-- used-in:end -->
+</div>
+<p>Theorem <a href="#thm:plane" data-reference-type="ref" data-reference="thm:plane">79.3.1</a> and Problem <a href="#pr:contradiction" data-reference-type="ref" data-reference="pr:contradiction">79.6.1</a> prove the following input to Chapter <a href="20261222T060000--reduction-to-a-tile__workbook.html#chap" data-reference-type="ref" data-reference="f6-chap">78</a> <span class="citation" data-cites="Arithmetic">[<a href="#ref-Arithmetic">Arithmetic</a>, §§A2–A6, proof of Lemma A.6]</span>.</p>
+<div id="thm:exclude" class="theorem" data-tex-kind="theorem" data-tex-number="79.6.2"><a class="stable-tag" href="tag/E4CZ.html" title="Stable tag: cite as Tag E4CZ">Tag E4CZ</a>
+<p><strong>Theorem 79.6.2</strong> (Exclusion of tile data). <em>For every totally imaginary number field <span class="math inline">\(F&#39;\subset\overline{\mathbb{Q}}\)</span> there exists a geometric tensor functional <span class="math inline">\(\mathcal{H}\)</span> over <span class="math inline">\(F&#39;\)</span> for which no tile data exist for any finite set <span class="math inline">\(\Omega\)</span> of finite places containing all places over <span class="math inline">\(2\)</span>.</em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261222T060000--reduction-to-a-tile__workbook.html">Chapter 78</a></div><!-- used-in:end -->
+</div>
+<div class="leanremark">
+<p><em>In the Lean formalization 1</em>. In <span class="citation" data-cites="OL">[<a href="#ref-OL">OL</a>]</span>, <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/Transcendence/Schanuel/TensorHeight/FiniteGeneration.lean#L29"><code>fg_cut</code></a> proves the finite generation in Problem <a href="#pr:monoid" data-reference-type="ref" data-reference="pr:monoid">79.5.2</a> for any additive integer weight on a finitely generated commutative monoid by adding a coordinate for the excess weight.</p>
+</div>
+<h1 id="sec:back">§79.7. Looking back <a class="stable-tag" href="tag/E4D2.html" title="Stable tag: cite as Tag E4D2">Tag E4D2</a></h1>
+<p>Recall simulation on blocks (Corollary <a href="#cor:simulation" data-reference-type="ref" data-reference="cor:simulation">79.5.2</a>) and exclusion of tile data (Theorem <a href="#thm:exclude" data-reference-type="ref" data-reference="thm:exclude">79.6.2</a>). Attempt these problems without consulting the chapter.</p>
+<div id="pr:back-tile-exclusion" class="problem" data-tex-kind="problem" data-tex-number="79.7.1" data-progress-ids="[&quot;E4D3&quot;,&quot;20261222T070000--two-tensors-in-the-wrong-order__workbook.tex#pr:back-tile-exclusion&quot;]" data-progress-review=""><a class="stable-tag" href="tag/E4D3.html" title="Stable tag: cite as Tag E4D3">Tag E4D3</a>
+<p><strong>Problem 79.7.1</strong>. <em>Reconstruct.</em> Outline the exclusion of tile data from a homogeneous minimal modular plane, the comparison on the retained points and the trace comparison (Theorems <a href="#thm:plane" data-reference-type="ref" data-reference="thm:plane">79.3.1</a>, <a href="#thm:retained" data-reference-type="ref" data-reference="thm:retained">79.4.1</a> and <a href="#thm:trace" data-reference-type="ref" data-reference="thm:trace">79.6.1</a>). For each finite list and each rate <span class="math inline">\(\epsilon&gt;0\)</span>, how do we bound the block lengths independently of the sequence length?</p>
+</div>
+<div id="pr:back-chunk-signs" class="problem" data-tex-kind="problem" data-tex-number="79.7.2" data-progress-ids="[&quot;E4D4&quot;,&quot;20261222T070000--two-tensors-in-the-wrong-order__workbook.tex#pr:back-chunk-signs&quot;]" data-progress-review=""><a class="stable-tag" href="tag/E4D4.html" title="Stable tag: cite as Tag E4D4">Tag E4D4</a>
+<p><strong>Problem 79.7.2</strong>. <em>Why this way?</em> Why must simulation allow negative individual weights even for total weight zero? Give an example with five chunks of length one.</p>
+</div>
+<h1 class="unnumbered" id="hints" data-workbook-navigation>Hints</h1>
+<h2 class="unnumbered" id="secgroups">§<a href="#sec:groups" data-reference-type="ref" data-reference="sec:groups">79.5</a></h2>
+<dl>
+<dt><a href="#pr:cone" data-reference-type="ref" data-reference="pr:cone">79.5.1</a></dt>
+<dd>
+<p>Match positive and negative contributions to <span class="math inline">\(q\cdot x\)</span>.</p>
+</dd>
+<dt><a href="#pr:balance" data-reference-type="ref" data-reference="pr:balance">79.5.3</a></dt>
+<dd>
+<p>Parity of the second coordinate.</p>
+</dd>
+<dt><a href="#pr:partition" data-reference-type="ref" data-reference="pr:partition">79.5.4</a></dt>
+<dd>
+<p>Decompose the count vector, then assign occurrences of each index to the prescribed groups.</p>
+</dd>
+<dt><a href="#pr:powers" data-reference-type="ref" data-reference="pr:powers">79.5.5</a></dt>
+<dd>
+<p>Apply strict comparison to each nonzero product and take a maximum. A zero map handles the other products.</p>
+</dd>
+<dt><a href="#pr:expand" data-reference-type="ref" data-reference="pr:expand">79.5.6</a></dt>
+<dd>
+<p>Restrict each matrix to its column blocks.</p>
+</dd>
+<dt><a href="#pr:batches" data-reference-type="ref" data-reference="pr:batches">79.5.7</a></dt>
+<dd>
+<p>Count full batches by total length.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secback">§<a href="#sec:back" data-reference-type="ref" data-reference="sec:back">79.7</a></h2>
+<dl>
+<dt><a href="#pr:back-tile-exclusion" data-reference-type="ref" data-reference="pr:back-tile-exclusion">79.7.1</a></dt>
+<dd>
+<p>Group by multiplicity vectors, batch each type, then use modularity.</p>
+</dd>
+<dt><a href="#pr:back-chunk-signs" data-reference-type="ref" data-reference="pr:back-chunk-signs">79.7.2</a></dt>
+<dd>
+<p>Compare one part with singletons, then use distinct basis vectors.</p>
+</dd>
+</dl>
+<h1 class="unnumbered" id="references" data-workbook-navigation>References</h1>
+<div class="thebibliography">
+<div class="bib-entry" id="ref-Arithmetic">
+<p><span class="bib-label">[Arithmetic]</span> OpenAI, <em>Adelic comparison for tensors and Hodge filtrations</em>, preprint, 11 December 2026, <a href="https://github.com/openai/math" class="uri">https://github.com/openai/math</a>, commit <code>0a7d702</code>.</p>
+</div>
+<div class="bib-entry" id="ref-Euclidean">
+<p><span class="bib-label">[Euclidean]</span> OpenAI, <em>Euclidean geometry in the asymptotic spectrum of tensors</em>, preprint, 24 November 2026, <a href="https://github.com/openai/math" class="uri">https://github.com/openai/math</a>, commit <code>0a7d702</code>.</p>
+</div>
+<div class="bib-entry" id="ref-OL">
+<p><span class="bib-label">[OL]</span> OpenAI, Lean formalization accompanying [ERH], <a href="https://github.com/openai/math/tree/0a7d702/lean" class="uri">https://github.com/openai/math/tree/0a7d702/lean</a>.</p>
+</div>
+</div>
+<script>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+document.querySelectorAll(".proof > p:first-child > .toggle-proof").forEach(function(caption) {
+  function flip(e) {
+    if (e.target.closest("a")) return;  // a link in the caption is only a link
+    if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault();
+    const folded = caption.closest(".proof").classList.toggle("folded");
+    caption.setAttribute("aria-expanded", String(!folded));
+  }
+  caption.addEventListener("click", flip);
+  caption.addEventListener("keydown", flip);
+});
+</script>
+<script>
+const toggleAll = document.querySelector("#toggle-all-proofs");
+if (toggleAll) toggleAll.addEventListener("click", function(e) {
+  e.preventDefault();
+  const captions = document.querySelectorAll(".proof > p:first-child > .toggle-proof");
+  const fold = [...captions].some(function(c) { return !c.closest(".proof").classList.contains("folded"); });
+  captions.forEach(function(c) {
+    c.closest(".proof").classList.toggle("folded", fold);
+    c.setAttribute("aria-expanded", String(!fold));
+  });
+});
+</script>
+
+</body>
+</html>

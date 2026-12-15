@@ -1,0 +1,510 @@
+\newcommand{\leansrc}[3]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1\#L#2}{#3}}
+\newcommand{\leanfile}[2]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\en}{\mathcal{E}}
+\newcommand{\var}{\mathcal{V}}
+\title{Sparse graphs on the lane ports}
+
+\paragraph{Prerequisites.}
+Assume square exclusion, the existence of a modular line and
+nonexistence of a modular plane (Definitions~\ref{g1-def:space}
+and~\ref{g1-def:exclusion}).  Throughout, \((X,d)\) ranges over nonempty
+complete geodesic modular spectral spaces.  We need only their
+metrics.  We use linear algebra over \(\F_2\) and finite
+probability.  Write \(\lg:=\log_2\) and \(\phi_u:=\phi(u)\)
+for a map \(\phi\).
+
+\section{The comparison on lane ports}\label{sec:goal}
+
+When the degree \(D'_0\) is a power of two, restoration replaces
+each base \(v\) by the bases \((v,\pi)\), where the lane port
+\(\pi\) consists of the first \(\lg D'_0\) lane bits
+(Definition~\ref{b32-def:port}).  Joining every pair of lane ports
+would again give high degree.
+
+\begin{definition}\label{def:regular}
+  A \emph{regular undirected multigraph} on a finite nonempty vertex set
+  is given by nonnegative integers \(c_{uv}\) counting arcs from
+  \(u\) to \(v\), with \(c_{uv}=c_{vu}\) and all row sums equal to
+  the same positive integer, its \emph{degree}.  Each edge between
+  distinct vertices gives one arc each way.  Each loop at \(u\)
+  counts once in \(c_{uu}\).
+\end{definition}
+
+\begin{example}\label{eg:arcs}
+  On two vertices with three edges between them and one loop
+  at each, the rows are \((1,3),(3,1)\) and the degree is four.
+\end{example}
+
+For arbitrarily large \(D'_0\), can we choose a graph so that
+for every assignment of points of \(X\) to the lane ports the mean
+squared distance over all ordered pairs is at most a constant
+times the mean over arcs, with both the constant and the degree
+independent of \(D'_0\)?
+
+We prove the comparison needed in Problem~\ref{b32-pr:metric} following
+\cite[\S\S11.1.2--11.1.3]{Euclidean} with the change of spaces
+in \cite[\S10.3, Restoring the degree]{Tensor}.
+
+\begin{lemma}[Graphs on lane ports]\label{lem:ports}
+  Under square exclusion there exist a power of two \(d_H\ge1\)
+  and a constant \(\Gamma_H>0\) with the following property.
+  For arbitrarily large powers of two \(D'_0\) there is a connected
+  loopless undirected multigraph of degree \(d_H\) on \(D'_0\) lane ports
+  such that for every map \(\phi\) of the lane ports into any \(X\),
+  \begin{equation}\label{eq:ports}
+    \frac{1}{(D'_0)^2}\sum_{\pi,\pi'}d(\phi_{\pi},\phi_{\pi'})^2
+    \le \frac{\Gamma_H}{D'_0d_H}
+    \sum_{(\pi,\pi')\ \mathrm{arc}}d(\phi_{\pi},\phi_{\pi'})^2 .
+  \end{equation}
+  Count all ordered pairs on the left and both orientations of
+  every edge with multiplicity on the right.
+\end{lemma}
+
+First we use four-dimensional subspaces over the binary field
+to enlarge a matrix while keeping few nonzero entries per row.
+Rounding its entries gives a graph to substitute for each vertex.
+We join the copies using walks on the old graph, then remove loops
+after the last substitution.
+
+Recall from Definition~\ref{b34-def:bound} that an averaging matrix
+\(G'\) is symmetric with nonnegative entries and row sums one.
+For a map \(\phi\) from its vertices to \(X\), \(\en_{G'}(\phi)\)
+is the mean squared distance for one step from a uniform vertex,
+and \(\var(\phi)\) the mean for two independent uniform vertices.
+
+\begin{definition}\label{def:graph}
+  A \emph{bound} \(\gamma\) for \(G'\) is a Poincar\'e bound
+  (Definition~\ref{b34-def:bound}) valid in every \(X\) above,
+  so \(\var(\phi)\le\gamma\en_{G'}(\phi)\) for every such map \(\phi\).
+  The \emph{normalized adjacency matrix} of a graph of degree
+  \(b'\) has entries \(G'_{uv}:=c_{uv}/b'\).  A bound for the
+  graph is a bound for this matrix.  Here \(\en_{G'}\) is the
+  mean squared distance over arcs counted with multiplicity.
+\end{definition}
+
+\begin{example}\label{eg:degree}
+  In Example~\ref{eg:arcs} the first row of the normalized
+  adjacency matrix is \((1/4,3/4)\).  At \(0,2\) on the modular line,
+  \(\en_{G'}=3\) and \(\var=2\).  In fact the graph
+  has bound \(2/3\), since the two means are respectively
+  \(3/4\) and \(1/2\) times the squared distance.
+\end{example}
+
+\section{From four-planes to matrices}\label{sec:planes}
+
+We will iterate the following step to keep the degree small
+inside each group of vertices.  For each power of two \(N\ge2\),
+how can we pass from an averaging matrix of order \(N\) with
+bound \(\gamma\ge1\) to one of order \(N^4\), increasing the
+maximum number of nonzero entries in a row by at most a constant
+factor and keeping the coefficient of \(\gamma\) in the new
+bound below four?
+
+Recall the four-planes \(\mathcal{G}\) in \(\F_2^8\) and their
+ordered pairs \(\mathcal{P}_1,\mathcal{P}_4\) meeting in dimension
+three and zero, respectively (Definition~\ref{b33-def:means}).
+Theorem~\ref{b33-thm:gap} gives the following modular version of
+\cite[Lemma~11.3]{Euclidean} used in \cite[\S10.3]{Tensor}.
+
+\begin{lemma}\label{lem:gap}
+  Under square exclusion there is an \(\eta_*>0\) such that for
+  every \(X\) and every map \(\psi:\mathcal{G}\to X\),
+  \[
+    \underset{(U,U')\in\mathcal{P}_4}{\operatorname{avg}}
+    d(\psi_U,\psi_{U'})^2
+    \le(4-\eta_*)
+    \underset{(U,U')\in\mathcal{P}_1}{\operatorname{avg}}
+    d(\psi_U,\psi_{U'})^2 .
+  \]
+  Both averages are uniform over ordered pairs.
+\end{lemma}
+
+For a power of two \(N\ge2\), label the old vertices by
+\(E':=\F_2^{\lg N}\) and the new ones by \(\Omega:=(E')^4\).
+Choose an ordered basis in each \(U\in\mathcal{G}\) once for all.
+Let \(T\) be uniform among the linear maps \(\F_2^8\to E'\).
+Write \(a_U\in\Omega\) for the list of images of the basis of \(U\).
+For \((U,U')\in\mathcal{P}_1\), each list on either side specifies
+a linear map from the corresponding four-plane to \(E'\) by
+the chosen basis.  A \emph{fiber} on that side consists of the
+lists inducing a prescribed linear map on \(U\cap U'\).
+
+\begin{example}\label{eg:fibers}
+  Take \(N=2\) and the standard basis \(\mathsf{c}_1,\ldots,\mathsf{c}_8\).
+  Use bases \((\mathsf{c}_1,\mathsf{c}_2,\mathsf{c}_3,\mathsf{c}_4)\)
+  and \((\mathsf{c}_5,\mathsf{c}_1,\mathsf{c}_2,\mathsf{c}_3)\)
+  for \(U,U'\), so \((U,U')\in\mathcal{P}_1\).  Given \(101\)
+  as the images of the three common vectors in order, the two
+  fibers are \(\{1010,1011\}\) and \(\{0101,1101\}\).
+  Moving the last bit to the front pairs these two sets.
+\end{example}
+
+\begin{problem}\label{pr:complement}
+  For \((U,U')\in\mathcal{P}_4\) prove that \(a_U,a_{U'}\) are
+  independent and uniform.  For any \(\phi:\Omega\to X\), apply
+  Lemma~\ref{lem:gap} to \(\psi_U:=\phi_{a_U}\) and deduce
+  \[
+    \var(\phi)\le(4-\eta_*)
+    \underset{(U,U')\in\mathcal{P}_1}{\operatorname{avg}}
+    \E\,d(\phi_{a_U},\phi_{a_{U'}})^2 .
+  \]
+\end{problem}
+% End problem: E5KB
+
+\begin{problem}\label{pr:fibers}
+  For \((U,U')\in\mathcal{P}_1\), show that on each side the fibers
+  partition \(\Omega\) into \(N^3\) equally likely sets of size \(N\).
+  Prove that conditional on \(T|_{U\cap U'}\) the two lists are
+  independent and uniform in their respective fibers.
+\end{problem}
+% End problem: E5KC
+
+To use a bound on \(N\) vertices we transport the second list
+back into the first list's fiber.  For each \((U,U')\in\mathcal{P}_1\)
+and each restriction, choose a bijection from the \(U\)-fiber
+to the \(U'\)-fiber and another from the \(U\)-fiber to \(E'\).
+Make both choices independently of \(T\) and the test map
+\(\phi:\Omega\to X\).  For each such pair of four-planes the
+bijections between fibers give a permutation \(\tau\) of \(\Omega\).
+Write \(P_{\tau}\) for the matrix of the step from \(a\) to \(\tau(a)\) or
+\(\tau^{-1}(a)\) with equal probabilities.
+
+\begin{example}\label{eg:paired}
+  Use the cyclic shift in Example~\ref{eg:fibers} for all \(2^3=8\)
+  restrictions.  If \(a_U=1010\) and \(a_{U'}=1101\), then
+  \(\tau^{-1}(a_{U'})=1011\).  This lies with \(1010\) in
+  the fiber for \(101\), and row \(1011\) of \(P_{\tau}\) gives
+  probability \(1/2\) each to \(1101\) and \(0111\).
+\end{example}
+
+Let \(G'\) be an averaging matrix on \(E'\) of bound \(\gamma\ge1\).
+On each \(U\)-fiber place a copy of \(G'\) using the chosen bijection
+with \(E'\).  Write \(G'_{UU'}\) for the resulting matrix on
+\(\Omega\), with zero entries between fibers.
+
+\begin{problem}\label{pr:paired}
+  For every \(\phi:\Omega\to X\), every \((U,U')\in\mathcal{P}_1\)
+  and every \(\varepsilon>0\), prove the inequality
+  \[
+    \E\,d(\phi_{a_U},\phi_{a_{U'}})^2
+    \le(1+\varepsilon)\gamma\en_{G'_{UU'}}(\phi)
+    +(1+1/\varepsilon)\en_{P_{\tau}}(\phi).
+  \]
+  Here the expectation is over \(T\).
+  Why does the step from a uniform \(a\in\Omega\) to \(\tau(a)\) alone
+  have the same mean squared length as the step of \(P_{\tau}\)?
+\end{problem}
+% End problem: E5KD
+
+\begin{problem}\label{pr:mixture}
+  Fix \(\varepsilon>0\).  Average
+  \((1+\varepsilon)\gamma G'_{UU'}+(1+1/\varepsilon)P_{\tau}\)
+  uniformly over \(\mathcal{P}_1\), using the permutation for each
+  ordered pair, then normalize to row sum one.
+  Prove that the resulting averaging matrix has bound
+  \[
+    (4-\eta_*)\big((1+\varepsilon)\gamma+1+1/\varepsilon\big).
+  \]
+  If each old row has at most \(s'\) nonzero entries, show that
+  each new one has at most \(a_{\mathrm{adj}}(s'+2)\), where
+  \(a_{\mathrm{adj}}:=\lvert\mathcal{P}_1\rvert\).
+\end{problem}
+% End problem: E5KE
+
+\section{A graph for one group of vertices}\label{sec:round}
+
+We will replace each vertex by a separate copy of one graph
+on \(Q'\) vertices.  How large can we make \(Q'\) while controlling
+the degree and the bound inside a group?  How long can we make
+the walks while ensuring that a common denominator for the
+averaged transition probabilities divides \(Q'\)?
+
+By Example~\ref{b33-eg:means} on the modular line,
+\(4-\eta_*\ge30/16\).  Choose \(\varepsilon>0\) so small that
+\[
+  1<\alpha':=(4-\eta_*)(1+\varepsilon)<4,\qquad
+  \kappa':=(4-\eta_*)(1+1/\varepsilon).
+\]
+Start at the uniform matrix of order \(D'\), a power of two
+at least two.  Every entry is \(1/D'\), so its one-step mean equals
+\(\var\) and it has bound \(1\).
+
+\begin{problem}\label{pr:iterate}
+  After \(\ell\ge0\) applications of Problem~\ref{pr:mixture}
+  show that the order, a bound and an upper bound on the number of
+  nonzero entries per row are respectively
+  \[
+    Q':=(D')^{4^{\ell}},\qquad C'(\alpha')^{\ell},\qquad C_{\ell} D',
+    \qquad
+    C':=1+\frac{\kappa'}{\alpha'-1},\quad
+    C_{\ell}:=(2a_{\mathrm{adj}})^{\ell} .
+  \]
+  In particular \(C'\) is independent of both \(D'\) and \(\ell\).
+\end{problem}
+% End problem: E5KG
+
+Rounding up costs at most one extra arc per positive entry.
+We first halve the entries to leave room for these arcs while
+retaining at least half the mean squared distance per step.
+
+\begin{problem}\label{pr:round}
+  For the resulting matrix \(G'\) choose a power of two
+  \(2C_{\ell} D'\le d_{\mathrm{in}}\le4C_{\ell} D'\).  Show that the arc counts
+  \(\lceil d_{\mathrm{in}}G'_{uv}/2\rceil\) can be increased on the diagonal
+  to give degree \(d_{\mathrm{in}}\).  Prove that the graph has bound
+  \(\beta:=2C'(\alpha')^{\ell}\).
+  For the rounding rule alone take the matrix of
+  Example~\ref{eg:degree} and \(d_{\mathrm{in}}=4\).  Check that the first
+  row of counts becomes \((2,2)\).
+\end{problem}
+% End problem: E5KH
+
+\Needspace{10\baselineskip}
+Write \(b':=2d_{\mathrm{in}}\) for the degree we will preserve under replacement.
+To reduce the coefficient of the old bound \(\gamma\) we use an
+average of powers.  By Lemma~\ref{g2-lem:geometry} with
+Problem~\ref{g1-pr:scale}, each \(X\) is a complete
+\(\operatorname{CAT}(0)\) space.  We can therefore apply
+Theorem~\ref{b34-thm:powers} \cite[\S11.1.3]{Euclidean}.
+
+\begin{lemma}\label{lem:powers}
+  For any averaging matrix \(G'\) and even integer \(t'\ge2\),
+  take \(A'=(I+G')/2\) and \(S'\) the mean of the first \(t'\)
+  positive powers of \(A'\) as in \eqref{b34-eq:powers}.
+  Both \(A'\) and \(S'\) are averaging matrices.  A step of \(S'\)
+  chooses a length uniformly from \(1,\ldots,t'\) and
+  takes a walk of that length, using the row of \(A'\) at the
+  current vertex for each successive step.  If \(G'\) has bound
+  \(\gamma\ge1\), then \(S'\) has bound \(\max(12,48\gamma/t')\).
+\end{lemma}
+
+To offset the factor \(\beta\) from Problem~\ref{pr:round} we need
+\(t'\) large compared with \(\beta\).  But large denominators may prevent
+us from realizing row \(u\) of \(S'\) by sending
+exactly \(Q'S'_{uv}\) vertices of copy \(u\) to each copy \(v\).
+
+\begin{problem}\label{pr:denom}
+  Take \(\ell\ge2\) and \(t':=4^{\ell}/4\).  Show that for every
+  sufficiently large power of two \(D'\) depending on \(\ell\),
+  \[
+    t'(2b')^{t'}\mid Q',\qquad
+    \frac{\beta}{t'}=8C'(\alpha'/4)^{\ell} .
+  \]
+  Deduce that \(Q'S'\) has integer entries whenever \(G'\)
+  is the normalized adjacency matrix of a graph of degree \(b'\).
+\end{problem}
+% End problem: E5KK
+
+\section{The replacement product}\label{sec:product}
+
+To use the walk bound after replacing each vertex by a group of
+vertices, we reserve half the outgoing arcs at each vertex for the
+comparison within its group.  Starting at a uniform vertex of copy \(u\),
+how can we arrange that a uniformly chosen arc from the other
+half ends in group \(v\) with probability \(S'_{uv}\), keeping
+total degree \(b'\)?
+
+\Needspace{11\baselineskip}
+\begin{definition}\label{def:product}
+  For any positive integers \(d_{\mathrm{in}},Q'\), take an old graph of degree
+  \(b'=2d_{\mathrm{in}}\), an internal graph of degree \(d_{\mathrm{in}}\) on \(Q'\) vertices,
+  an averaging matrix \(S'\) on the old vertices and an involution
+  \(\sigma'\) (a permutation equal to its inverse) on the pairs
+  \((u,a)\) of an old vertex and an internal vertex.  Require \(Q'S'\) to
+  have integer entries and \(\sigma'\) to satisfy
+  \[
+    \big\lvert\{a:\sigma'(u,a)=(v,a')\text{ for some }a'\}\big\rvert
+    =Q'S'_{uv}\quad\text{for all }u,v .
+  \]
+  The \emph{balanced replacement product} on these pairs
+  \cite[\S11.1.3]{Euclidean} has one
+  copy of the internal graph at each old vertex \(u\).
+  Besides the internal arcs, take \(d_{\mathrm{in}}\) arcs from each \((u,a)\)
+  to \(\sigma'(u,a)\), counting each as a loop at a fixed point.
+\end{definition}
+
+\begin{example}\label{eg:product}
+  For the product alone take \(Q'=2,\ d_{\mathrm{in}}=1,\ t'=2\).
+  Join two old vertices by two edges and the two vertices of each
+  copy by one edge.  Use the old normalized adjacency matrix
+  for \(G'\) in Lemma~\ref{lem:powers}.  Its step exchanges
+  the vertices, so \(A'\) is the uniform two-by-two
+  matrix.  Since \((A')^2=A'=S'\), one vertex per copy must go
+  to the other copy.  On the modular line place
+  the two copies at \((0,2)\) and \((4,6)\), interchange the
+  vertices at \(2,4\) and fix those at \(0,6\).  The four internal
+  arcs have mean squared length \(4\), the four arcs of the
+  involution have mean \(2\), and all eight together have mean \(3\).
+\end{example}
+
+\begin{problem}\label{pr:pair}
+  Construct the involution \(\sigma'\) in Definition~\ref{def:product},
+  allowing odd diagonal entries of \(Q'S'\).  Show that the product
+  is undirected of degree \(b'\) and that a uniform vertex in copy
+  \(u\) goes under \(\sigma'\) to copy \(v\) with probability \(S'_{uv}\).
+\end{problem}
+% End problem: E5KN
+
+Choose the parameters as in Problem~\ref{pr:denom} and the internal
+graph as in Problem~\ref{pr:round}.  Use Lemma~\ref{lem:powers}
+for \(S'\) with \(G'\) the old graph's normalized adjacency matrix.
+For a map \(\phi\) of the product into \(X\), write
+\(\phi_{u,a}:=\phi((u,a))\).  By Lemma~\ref{b34-lem:variance}
+the list \((\phi_{u,a})_a\) has a unique barycenter \(\psi_u\)
+minimizing mean squared distance with weight \(1/Q'\) per vertex.
+Averaging uniformly over all product vertices, write
+\[
+  V_0:=\underset{u,a}{\operatorname{avg}}\,d(\phi_{u,a},\psi_u)^2 .
+\]
+Write \(E_{\mathrm{in}}\) and \(E_{\mathrm{match}}\) for the mean
+squared lengths of the internal arcs and the arcs of \(\sigma'\),
+respectively, averaging uniformly over all outgoing arcs of each
+kind with multiplicity.
+
+\begin{problem}\label{pr:centers}
+  Show that \(V_0\le\beta E_{\mathrm{in}}\) and prove
+  \[
+    \en_{S'}(\psi)\le3(2V_0+E_{\mathrm{match}}),\qquad
+    \var(\phi)\le3(2V_0+\var(\psi)).
+  \]
+  Check the means \(V_0=1,\ \en_{S'}(\psi)=8,\ \var(\phi)=10\)
+  for the smaller product in Example~\ref{eg:product}.
+\end{problem}
+% End problem: E5KP
+
+\begin{problem}\label{pr:bound}
+  If the old graph has bound \(\gamma\ge1\), show that a bound
+  for the new graph is
+  \[
+    12\beta\big(1+3\max(12,48\gamma/t')\big)
+    \le444\beta+1728(\beta/t')\gamma .
+  \]
+  Here a crude bound suffices.  Which coefficient in the affine
+  majorant on the right must be less than one for iteration to
+  give a common bound?
+\end{problem}
+% End problem: E5KQ
+
+\section{Keeping the degree fixed}\label{sec:finish}
+
+To prove Lemma~\ref{lem:ports}, can we keep a common bound for
+arbitrarily many replacements and then remove every loop?
+
+\begin{problem}\label{pr:uniform}
+  Choose \(\ell\) and then \(D'\) so that
+  \(1728\beta/t'<1/2\) and Problem~\ref{pr:denom} applies.
+  Starting with a single vertex with \(b'\) loops, show that
+  \(n_{\mathrm{prod}}\) replacements give a graph on
+  \((Q')^{n_{\mathrm{prod}}}\) vertices of degree \(b'\) and bound
+  \(\gamma_*:=888\beta\) for every integer \(n_{\mathrm{prod}}\ge0\).
+\end{problem}
+% End problem: E5KS
+
+We remove the loops only once, as in
+\cite[after Definition~11.1]{Euclidean}.  Take two copies, retaining
+the edges between distinct vertices in each.  For each old loop put
+one edge between the corresponding vertices of the copies.
+Add \(b'\) more parallel edges between each such pair, including
+pairs at vertices that had no loops.
+
+\begin{problem}\label{pr:twins}
+  Show that the degree becomes \(2b'\) and the bound can be taken
+  to be \(6\gamma_*\).
+\end{problem}
+% End problem: E5KT
+
+\begin{problem}\label{pr:connected}
+  Use the modular line to show that any graph with a finite
+  bound is connected.  Conclude Lemma~\ref{lem:ports} with
+  \(D'_0=2(Q')^{n_{\mathrm{prod}}}\).
+\end{problem}
+% End problem: E5KU
+
+\begin{leanremark}
+  In \cite{OL},
+  \leansrc{OAI/NumberTheory/Transcendence/Tensor/Diagonal/Map.lean}{25}{\nolinkurl{Dart}}
+  pairs a vertex with one of four argument places, and
+  \leansrc{OAI/NumberTheory/Transcendence/Tensor/Diagonal/Map.lean}{31}{\nolinkurl{Map}}
+  specifies an involution on these pairs.  There a fixed point
+  means an unpaired argument place.  In Definition~\ref{def:product} it
+  contributes \(d_{\mathrm{in}}\) loops.
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall the graphs on lane ports (Lemma~\ref{lem:ports}) and the balanced
+replacement product (Definition~\ref{def:product}).
+Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-port-growth}
+  \emph{Reconstruct.}  Given the comparison on four-dimensional
+  subspaces (Lemma~\ref{lem:gap}) and the estimate for averages
+  of powers (Lemma~\ref{lem:powers}), outline the proof of
+  Lemma~\ref{lem:ports}.  How does the number of vertices per group
+  let the arcs of the involution realize row \(u\) of \(S'\)
+  from a uniform vertex of copy \(u\) without increasing the degree?
+\end{problem}
+% End problem: E5KW
+
+\begin{problem}\label{pr:back-port-gap}
+  \emph{Why this way?}  If the factor in Lemma~\ref{lem:gap}
+  were \(4\), why would even taking \(\varepsilon\) arbitrarily
+  small in the comparison through a paired vertex fail to bring
+  the slope of the affine majorant in Problem~\ref{pr:bound} below one?
+\end{problem}
+% End problem: E5KX
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:planes}}
+\begin{description}
+\item[\ref{pr:complement}] Images of a basis and linearity of expectation.
+\item[\ref{pr:fibers}] Extend a basis of the intersection in both directions.
+\item[\ref{pr:paired}] Compare through \(\phi_{\tau^{-1}(a_{U'})}\).
+  Use weighted Cauchy--Schwarz and the unconditional law of the second list.
+\item[\ref{pr:mixture}] Linearity in the matrix and a union of supports.
+\end{description}
+
+\subsection*{\S\ref{sec:round}}
+\begin{description}
+\item[\ref{pr:iterate}] A geometric sum and induction on row sizes.
+\item[\ref{pr:round}] Count the positive entries in each row.
+\item[\ref{pr:denom}] Compare powers of two using \(2b'\le16C_{\ell} D'\).
+\end{description}
+
+\subsection*{\S\ref{sec:product}}
+\begin{description}
+\item[\ref{pr:pair}] Partition by destination.
+\item[\ref{pr:centers}] Try a uniform vertex in the same copy for
+  the minimum.  Compare barycenters through a uniform vertex and
+  its partner, then independent uniform vertices through their
+  barycenters.  Use Cauchy--Schwarz along each path.
+\item[\ref{pr:bound}] Equal numbers of internal and involution arcs.
+\end{description}
+
+\subsection*{\S\ref{sec:finish}}
+\begin{description}
+\item[\ref{pr:uniform}] An invariant upper bound for an affine recurrence.
+\item[\ref{pr:twins}] For independent uniform vertices
+  \((u,\delta_1),(v,\delta_2)\), choose \(\delta_0\in\{0,1\}\)
+  independently and uniformly.  Compare through
+  \((u,\delta_0),(v,\delta_0)\).
+  Average the two means over arcs.
+\item[\ref{pr:connected}] Test a component by its indicator.
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-port-growth}] Pair the fibers, round the counts,
+  then compare through the two barycenters and iterate.
+\item[\ref{pr:back-port-gap}] Compare the growth of the internal bound
+  with the walk length, then divide one by the other.
+\end{description}
+
+\begin{thebibliography}{Euclidean}
+\bibitem[Euclidean]{Euclidean} OpenAI, \emph{Euclidean geometry in the asymptotic spectrum of tensors}, preprint, 24~November 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[OL]{OL} OpenAI, Lean formalization accompanying \emph{The extended Riemann hypothesis for Dedekind zeta functions}, \url{https://github.com/openai/math/tree/0a7d702/lean}.
+\bibitem[Tensor]{Tensor} OpenAI, \emph{Arithmetic tensor geometry}, preprint, 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\end{thebibliography}

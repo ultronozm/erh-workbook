@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net 'sha256-3skhaJz2nqgbShWRwsWS+ltl9pDpI350gpNfjknxuuI=' 'sha256-gQ3dwY3Sva6mUAsb8wGs8YnWmjfZRFnhJGWbdB3dg+M=' 'sha256-hFs3ciTnoRhaXieigu5TJqf2A/1NI3dDuWGI5RFBl+0=' 'sha256-kP9DDJY0YzN2VDZMxY/2eXFMzPAiy/STzAKQZ7MwIgI='; connect-src 'self' https://api.anthropic.com https://api.openai.com; style-src 'self' 'unsafe-inline'; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src https://giscus.app">
+<meta name="color-scheme" content="light dark">
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Recovering an exact output</title>
+  <link rel="stylesheet" href="tex.css">
+<style>
+      .my-links-container {
+        position: absolute;
+        top: 0;
+        right: 0;
+        padding-right: 20px;
+        padding-top: 10px;
+      }
+      .my-link {
+        margin-left: 10px;
+      }
+      .my-links-container-2 { /* new CSS class for the second row */
+        position: absolute;
+        top: 40px; /* adjust this value based on the height of your links */
+        right: 0;
+        padding-right: 20px;
+      }
+      .my-link-2 {
+        margin-left: 10px;
+      }
+
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <script>window.MathJax = {tex: {macros: {"leansrc":["\\href{https://github.com/openai/math/blob/0a7d702/lean/#1\\#L#2}{#3}",3],"leanfile":["\\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}",2],"Q":"\\mathbb{Q}","Z":"\\mathbb{Z}","C":"\\mathbb{C}","F":"\\mathbb{F}","OK":"\\mathcal{O}_K","GHZ":"\\mathrm{GHZ}"}}};</script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml-full.js" integrity="sha384-NR8saakDju74wZ6sprPPhEoWbaP3iVtXVJH12mRSiaIgxMdi33mOQj8bnF2WxzY3" crossorigin="anonymous"></script>
+<meta name="tex-site:source" content="20261217T030000--recovering-an-exact-output__workbook.tex">
+<style>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+.proof .toggle-proof { cursor: pointer; }
+.proof.folded > :not(:first-child),
+.proof.folded > p:first-child > .proof-rest { display: none; }
+.proof.folded .toggle-proof::after { content: " (...)"; }
+</style>
+<script src="leanremark.js" defer></script>
+<meta name="workbook-chapter" content="14">
+<meta name="tex-site:chapter" content="14">
+<script type="application/json" id="tex-site-config">{"site":{"id":"erh-workbook","title":"ERH via exercises"},"modules":{"chapters":{"book":{"output":"erh-via-exercises.pdf","frontLinks":[],"siteUrl":"https://ultronozm.github.io/erh-workbook/","linkPrefix":" · "}},"comments":{"transport":"iframe","repo":"ultronozm/erh-workbook","repoId":"R_kgDOWSNxAA","category":"Announcements","categoryId":"DIC_kwDOWSNxAM4DNeLF","mapping":"pathname","strict":"0","reactionsEnabled":"1","emitMetadata":"0","inputPosition":"bottom","theme":"preferred_color_scheme","lang":"en"},"exercises":{"documents":["*__workbook.tex"],"environments":["problem"],"readingCards":{"exclude":["*--overview__workbook.tex"]},"hints":{"exclude":["*--overview__workbook.tex"]},"feedback":{"providers":["anthropic","openai"],"preamble":"ERH via exercises teaches OpenAI's proof of the extended Riemann hypothesis for Dedekind zeta functions. The reader is working through the exercises.","instruction":"Act as a referee for this solution, reading as a research mathematician reads a colleague's proof. Standard facts, and results that the reader cites by name or by formula, may be used without proof; do not ask for routine details that a competent reader supplies at once. First say in one line whether the argument is correct, correct with a gap, or wrong. If there is a genuine error, or a gap that is not routine to fill, identify the first one: quote the step, say what is missing, and, if it helps, give a one-line hint. Do not write out the proof or the computation. Mention minor points only if they are actual mistakes, at most two, one line each. Do not restate the solution, do not praise, do not pad; the review is at most about 120 words. If the solution is correct, say so in one line and stop. Write mathematics in standard LaTeX, expanding the sheet's own macros (for example \\mathbb{Q} for \\Q)."},"indexLinks":"chapters","reviewLabels":["pr:back-*"],"reviewName":"Looking back","shared":{"repo":"ultronozm/erh-workbook","repoId":"R_kgDOWSNxAA","category":"Solutions","categoryId":"DIC_kwDOWSNxAM4DNeca"}},"reference-previews":{"documents":["*__workbook.tex"]},"stable-tags":{"registry":"tags.tsv","firstTag":"E222","environments":["problem","theorem","proposition","lemma","definition"],"introductionFile":"tags-introduction.html.inc","listModules":["reference-previews"],"stylesheet":"site-theme.css"}}}</script>
+<link rel="stylesheet" href="tex-site/comments/comments.css">
+<script src="tex-site/comments/comments.js" defer></script>
+<link rel="stylesheet" href="tex-site/exercises/exercises.css">
+<script src="tex-site/exercises/exercises.js" defer></script>
+<link rel="stylesheet" href="tex-site/reference-previews/reference-preview.css">
+<script src="tex-site/reference-previews/reference-preview.js" defer></script>
+<link rel="stylesheet" href="tex-site/stable-tags/stable-tags.css">
+<link rel="alternate" type="text/plain" href="20261217T030000--recovering-an-exact-output__workbook.txt">
+<link rel="stylesheet" href="tex-site/search/backlinks.css" data-tex-site-backlinks>
+<link rel="stylesheet" href="site-theme.css">
+</head>
+<body>
+    <div class="my-links-container">
+2026-12-15 00:21:45
+      <a href="20261217T030000--recovering-an-exact-output__workbook.tex" class="my-link">tex</a>
+      <a href="20261217T030000--recovering-an-exact-output__workbook.pdf" class="my-link">pdf</a>
+      <a href="https://github.com/ultronozm/erh-workbook/commits/main/20261217T030000--recovering-an-exact-output__workbook.tex" class="my-link">history</a>
+
+      <a href="." class="my-link">home</a>
+    </div>
+<header id="title-block-header">
+<h1 class="title" data-workbook-navigation>Recovering an exact output <a class="stable-tag" href="tag/E2GW.html" title="Stable tag: cite as Tag E2GW">Tag E2GW</a></h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#sec:boxes" id="toc-sec:boxes">§14.1. Two primes and two boxes</a></li>
+<li><a href="#sec:independent" id="toc-sec:independent">§14.2. The cost of an independent label</a></li>
+<li><a href="#sec:joint" id="toc-sec:joint">§14.3. One interpolation index</a></li>
+<li><a href="#sec:finish" id="toc-sec:finish">§14.4. Reduction at the digit prime</a></li>
+<li><a href="#sec:back" id="toc-sec:back">§14.5. Looking back</a></li>
+<li><a href="#hints" id="toc-hints">Hints</a>
+<ul>
+<li><a href="#secboxes" id="toc-secboxes">§14.1</a></li>
+<li><a href="#secback" id="toc-secback">§14.5</a></li>
+</ul></li>
+</ul>
+</nav>
+<p><span id="chap" data-label="chap"></span></p>
+<h4 id="prerequisites." data-workbook-navigation>Prerequisites.</h4>
+<p>We use Chapters <a href="20261215T010000--frobenius-classes-and-regular-data__workbook.html#chap" data-reference-type="ref" data-reference="fr-chap">1</a>–<a href="20261215T030000--the-excess-per-output__workbook.html#chap" data-reference-type="ref" data-reference="ex-chap">4</a>, Definition <a href="20261217T010000--one-comparison-pair__workbook.html#def:pair" data-reference-type="ref" data-reference="a1-def:pair">12.4.1</a> and Chapters <a href="20261218T010000--finite-sectors-and-powers__workbook.html#chap" data-reference-type="ref" data-reference="b1-chap">26</a> and <a href="20261218T020000--from-a-band-of-powers-to-a-copy__workbook.html#chap" data-reference-type="ref" data-reference="b2-chap">27</a> (definitions and statements). In estimates as <span class="math inline">\(m\to\infty\)</span> the field <span class="math inline">\(K\)</span> and bounds <span class="math inline">\(C,C&#39;&gt;0\)</span> are fixed. In limits as <span class="math inline">\(t\to\infty\)</span> all other data, including <span class="math inline">\(m\)</span>, are fixed.</p>
+<p>Recall the unmarked Bose systems of weight one over a field <span class="math inline">\(k\)</span> (Definitions <a href="20261218T010000--finite-sectors-and-powers__workbook.html#def:bose" data-reference-type="ref" data-reference="b1-def:bose">26.2.1</a> and <a href="20261218T010000--finite-sectors-and-powers__workbook.html#def:pressure" data-reference-type="ref" data-reference="b1-def:pressure">26.1.1</a>, <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, §7.1, (7.1)]</span>). A pair <span class="math inline">\((x,b)\)</span> represents <span class="math inline">\(x\cdot P+b\)</span> for <span class="math inline">\(P\in\mathbb{R}^2\)</span>. Write <span class="math inline">\(O:=(0,0)\)</span>, <span class="math inline">\(D:=(1,0)\)</span> and <span class="math inline">\(s:=D\cdot P\)</span>. At scale <span class="math inline">\(t&gt;0\)</span> a displayed profile <span class="math inline">\(f(s)\)</span> represents <span class="math inline">\(f(ts)/t\)</span> <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, §§7.4 and 11.1]</span>. Start with a centered label tensor on <span class="math inline">\(E\)</span> with labeling <span class="math inline">\(\Phi\)</span> (Definition <a href="20261215T030000--the-excess-per-output__workbook.html#def:label" data-reference-type="ref" data-reference="ex-def:label">4.1.1</a>). For rows <span class="math inline">\(Y:=(Y_i)_i\)</span> at <span class="math inline">\((x_i,c_i)\)</span> and taps of <span class="math inline">\(u_j:E\to k[Y]\)</span> at <span class="math inline">\((y_j,b_j)\)</span>, recall the entry at nonnegative integer degrees <span class="math inline">\(\mathbf{e},\mathbf{h}\)</span> <span class="math display">\[\mathcal{A}(\Phi(\omega),\mathbf{e},\mathbf{h})
+  =[Y^{\mathbf{e}}]\prod_j u_j(\omega,Y)^{h_j},
+  \qquad Y^{\mathbf{e}}:=\prod_i Y_i^{e_i}.\]</span> Other ordinary tuples give zero. The sector <span class="math inline">\(T_{N,\mathbf{d}}\)</span> keeps all words of length <span class="math inline">\(N\ge1\)</span> on each leg, subject on each degree leg to its prescribed total in <span class="math inline">\(\mathbf{d}\)</span>. Its entries are products of the <span class="math inline">\(N\)</span> corresponding entries. The score vector <span class="math inline">\(\rho\)</span> assigns <span class="math inline">\(-c_i/t\)</span> per row degree and <span class="math inline">\(b_j/t\)</span> per tap degree. For a geometric tensor functional <span class="math inline">\(Q\)</span> over <span class="math inline">\(k\)</span>, Problem <a href="20261218T010000--finite-sectors-and-powers__workbook.html#pr:repeat" data-reference-type="ref" data-reference="b1-pr:repeat">26.1.2</a> gives <span class="math display">\[R_Q(\mathcal{A})=\sup_{N,\mathbf{d}}
+  \frac{Q(T_{N,\mathbf{d}})+\rho\cdot\mathbf{d}}{N}.\]</span> We suppress <span class="math inline">\(t\)</span> in the pressure <span class="math inline">\(R_Q\)</span>.</p>
+<p>Recall from Definitions <a href="20261218T010000--finite-sectors-and-powers__workbook.html#def:tapped" data-reference-type="ref" data-reference="b1-def:tapped">26.3.1</a> and <a href="20261218T020000--from-a-band-of-powers-to-a-copy__workbook.html#def:read" data-reference-type="ref" data-reference="b2-def:read">27.1.1</a> that a read of <span class="math inline">\(u\)</span> on <span class="math inline">\(G\)</span> uses polynomial identities <span class="math inline">\(u=\sum_i u_{ri}\)</span> at each label, with <span class="math inline">\(G\le\max_r\min_i F_{ri}\)</span>. Each <span class="math inline">\(u_{ri}\)</span> is read by taps on <span class="math inline">\(F_{ri}\)</span>, the maximum of the affine functions of the chosen taps of <span class="math inline">\(u_{ri}\)</span>. The lists are finite and nonempty and may use taps obtainable by Lemma <a href="20261218T010000--finite-sectors-and-powers__workbook.html#lem:taps" data-reference-type="ref" data-reference="b1-lem:taps">26.3.1</a>.</p>
+<p>In a mask on <span class="math inline">\(u:E\to k\)</span> the profile is the minimum of the convex piecewise affine clauses (Definition <a href="20261218T020000--from-a-band-of-powers-to-a-copy__workbook.html#def:mask" data-reference-type="ref" data-reference="b2-def:mask">27.2.1</a>). One clause is strictly lowest at zero and the others are affine near zero. For a sensor (Definition <a href="20261218T020000--from-a-band-of-powers-to-a-copy__workbook.html#def:sensor" data-reference-type="ref" data-reference="b2-def:sensor">27.2.3</a>) the two clauses <span class="math inline">\(f^+,f^-\)</span> have positive and negative slopes, respectively. We have <span class="math inline">\(f^+(0)&lt;0&lt;f^-(0)\)</span> and <span class="math inline">\(W_*:=\min(f^+,f^-)\)</span> has positive maximum. Normalized pressure <span class="math inline">\(\widehat{R}_Q\)</span> subtracts from <span class="math inline">\(R_Q\)</span> the sum of the pressures of the dummies, each mask applied alone to zero over the unit tensor (Definitions <a href="20261218T020000--from-a-band-of-powers-to-a-copy__workbook.html#def:mask" data-reference-type="ref" data-reference="b2-def:mask">27.2.1</a> and <a href="20261217T020000--sensors-and-the-two-estimates__workbook.html#def:normalized" data-reference-type="ref" data-reference="a2-def:normalized">13.4.2</a>).</p>
+<p>A bar denotes the limit along one ultrafilter on the positive integers <span class="math inline">\(t\)</span> containing every cofinite set. We use it for all lists (Definition <a href="20261217T020000--sensors-and-the-two-estimates__workbook.html#def:bar" data-reference-type="ref" data-reference="a2-def:bar">13.4.3</a>, <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, §11]</span>). For bounded real sequences <span class="math inline">\(a,b\)</span>, Problem <a href="20261217T020000--sensors-and-the-two-estimates__workbook.html#pr:differences" data-reference-type="ref" data-reference="a2-pr:differences">13.4.5</a> gives <span class="math display">\[\overline{a-b}=\bar{a}-\bar{b},\quad
+  a_t\le b_t\text{ eventually}\ \Longrightarrow\ \bar{a}\le\bar{b},\quad
+  a_t\to L\ \Longrightarrow\ \bar{a}=L.\]</span></p>
+<h1 id="sec:boxes">§14.1. Two primes and two boxes <a class="stable-tag" href="tag/E2GX.html" title="Stable tag: cite as Tag E2GX">Tag E2GX</a></h1>
+<p>We prove the recovery estimate of Theorem <a href="20261217T020000--sensors-and-the-two-estimates__workbook.html#thm:recovery" data-reference-type="ref" data-reference="a2-thm:recovery">13.5.2</a> for the arithmetic bound (Theorem <a href="20261215T060000--the-proof-from-four-statements__workbook.html#thm:pair" data-reference-type="ref" data-reference="pf-thm:pair">7.1.3</a>(b)).</p>
+<p>Let <span class="math inline">\(K/\mathbb{Q}\)</span> be finite Galois of degree <span class="math inline">\(d\)</span>, <span class="math inline">\(g\in\operatorname{Gal}(K/\mathbb{Q})\)</span>, and <span class="math inline">\(q\)</span> a prime splitting completely in <span class="math inline">\(K\)</span> with a principal prime <span class="math inline">\((\alpha)\)</span> above it (Definition <a href="20261215T010000--frobenius-classes-and-regular-data__workbook.html#def:digit-prime" data-reference-type="ref" data-reference="fr-def:digit-prime">1.2.2</a>). Let <span class="math inline">\(m\)</span> be a sufficiently large integer in terms of <span class="math inline">\(K,C,C&#39;\)</span> and <span class="math inline">\(\ell\)</span> a prime with <span class="math inline">\(\log\ell\ge m^2\)</span> admitting a prime <span class="math inline">\(\mathfrak{p}\)</span> of residue degree one in <span class="math inline">\(K\)</span>. Write <span class="math inline">\(\pi,\pi&#39;\)</span> for reduction at <span class="math inline">\((\alpha),\mathfrak{p}\)</span>, identifying the residue fields with <span class="math inline">\(\mathbb{F}_q,\mathbb{F}_{\ell}\)</span>, respectively, via reduction of integers.</p>
+<p>Take a comparison pair <span class="math inline">\(H,J\)</span> as in Definition <a href="20261217T010000--one-comparison-pair__workbook.html#def:pair" data-reference-type="ref" data-reference="a1-def:pair">12.4.1</a>. Thus <span class="math inline">\(H\)</span> is the restriction of <span class="math inline">\(H_{\infty}\)</span> of Theorem <a href="20261220T010000--reduction-at-a-finite-place__workbook.html#thm:adelic" data-reference-type="ref" data-reference="rf-thm:adelic">55.2.1</a> to <span class="math inline">\(K\subset\overline{\mathbb{Q}}\)</span>, and <span class="math inline">\(J\)</span> is an associated residue functional at <span class="math inline">\((\alpha)\)</span> (Problem <a href="20261220T010000--reduction-at-a-finite-place__workbook.html#pr:pair" data-reference-type="ref" data-reference="rf-pr:pair">55.4.7</a>). For the same <span class="math inline">\(H_{\infty}\)</span> take any <span class="math inline">\(\beta&gt;0\)</span> and a functional at <span class="math inline">\((\mathfrak{p},\beta)\)</span> satisfying <a href="20261220T010000--reduction-at-a-finite-place__workbook.html#eq:upper" data-reference-type="eqref" data-reference="rf-eq:upper">(55.2.1)</a>. Lemma <a href="20261220T010000--reduction-at-a-finite-place__workbook.html#lem:reduction" data-reference-type="ref" data-reference="rf-lem:reduction">55.4.1</a> gives a geometric tensor functional <span class="math inline">\(J&#39;\)</span> over <span class="math inline">\(\mathbb{F}_{\ell}\)</span> <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Theorem 4.2 and (4.5)]</span>. For every placed tensor <span class="math inline">\(U\)</span> over <span class="math inline">\(\mathcal{O}_K\)</span> we have, reducing coefficients only, <span class="math display">\[J(\pi U)\le H(U_K),\qquad J&#39;(\pi&#39; U)\le H(U_K).\]</span></p>
+<p>Take a centered label tensor <span class="math inline">\(T\)</span> on a finite nonempty set <span class="math inline">\(E\)</span> with labeling <span class="math inline">\(\Phi\)</span>, low signals <span class="math inline">\(x_i:E\to\mathcal{O}_K\)</span> for <span class="math inline">\(i\)</span> in a finite set <span class="math inline">\(I\)</span> and outputs <span class="math inline">\(y_j:E\to\mathcal{O}_K\)</span> for <span class="math inline">\(1\le j\le n\)</span>, <span class="math inline">\(n\ge1\)</span> (Definitions <a href="20261215T030000--the-excess-per-output__workbook.html#def:label" data-reference-type="ref" data-reference="ex-def:label">4.1.1</a> and <a href="20261215T030000--the-excess-per-output__workbook.html#def:copydata" data-reference-type="ref" data-reference="ex-def:copydata">4.2.1</a>). Write <span class="math inline">\(V:=D/100\)</span> and <span class="math inline">\(V_i:=v_iD\)</span>, <span class="math inline">\(v_i&gt;0\)</span>. A point <span class="math inline">\(x\)</span> <em>holds</em> a function on <span class="math inline">\(E\)</span> if it factors through <span class="math inline">\(\Phi_x:E\to B_x\)</span>, constant at padded points. Since <span class="math inline">\(\Phi_O\)</span> is injective, <span class="math inline">\(O\)</span> holds every function (Definition <a href="20261215T030000--the-excess-per-output__workbook.html#def:label-holding" data-reference-type="ref" data-reference="ex-def:label-holding">4.1.2</a>). The polytopes <span class="math inline">\(U_i\ni O\)</span> holding <span class="math inline">\(x_i\)</span> play no role here. Brackets append basis vectors at the indicated points. The <em>alphabet</em> of a copy is its basis index set, by default the image of the signal. Simultaneous copies at a point use the product of their alphabets (Definitions <a href="20261215T030000--the-excess-per-output__workbook.html#def:label-copying" data-reference-type="ref" data-reference="ex-def:label-copying">4.1.3</a> and <a href="20261215T030000--the-excess-per-output__workbook.html#def:Tplus" data-reference-type="ref" data-reference="ex-def:Tplus">4.2.2</a>). In <span class="math inline">\(T^+:=T[\pi x_i\mathbin{\text{@}}V_i]_{i\in I}[y_j\mathbin{\text{@}}V]_{1\le j\le n}\)</span> these alphabets are <span class="math inline">\(\mathbb{F}_q\)</span> and <span class="math inline">\(y_j(E)\)</span>, respectively. We assume <span id="eq:height" class="math display">\[\begin{equation}
+\label{eq:height}\tag{14.1.1}
+  w_j:=g\circ y_j,\qquad
+  \lvert\sigma(w_j(\omega))\rvert\le e^{Cm}
+  \quad(\sigma:K\hookrightarrow\mathbb{C},\ \omega\in E,\ 1\le j\le n).
+\end{equation}\]</span></p>
+<p><span id="pr:height" data-label="pr:height"></span> For the families in Problem <a href="20261217T020000--sensors-and-the-two-estimates__workbook.html#pr:apply" data-reference-type="ref" data-reference="a2-pr:apply">13.5.1</a>, <a href="#eq:height" data-reference-type="eqref" data-reference="eq:height">(14.1.1)</a> holds eventually for any <span class="math inline">\(C&gt;(\log q)/d\)</span>.</p>
+<p><span id="def:cover" data-label="def:cover"></span> Recall from Definition <a href="20261217T020000--sensors-and-the-two-estimates__workbook.html#def:cover" data-reference-type="ref" data-reference="a2-def:cover">13.2.2</a> that a cover of a signal <span class="math inline">\(u\)</span> at depth <span class="math inline">\(v&gt;0\)</span> modulo <span class="math inline">\(p^{\mathbb{Z}}\)</span>, for a prime <span class="math inline">\(p\)</span>, uses a nonempty sublist on <span class="math inline">\(u\)</span> whose profiles have maximum at least <span class="math inline">\(vs\)</span> on a compact <span class="math inline">\(Y_*\subset(0,\infty)\)</span> with <span class="math inline">\(\bigcup_{a\in\mathbb{Z}}p^aY_*=(0,\infty)\)</span>. Let <span class="math inline">\(\mathcal{L}\)</span> be a finite list of sensors on maps <span class="math inline">\(E\to\mathcal{O}_K\)</span> giving <span id="eq:covers" class="math display">\[\begin{equation}
+\label{eq:covers}\tag{14.1.2}
+  \begin{aligned}
+    &amp;\text{a cover of each }x_i\text{ at depth }v_i\text{ modulo }q^{\mathbb{Z}},\\
+    &amp;\text{a cover of each }w_j\text{ at depth }1/100\text{ modulo }\ell^{\mathbb{Z}}
+      \text{ with slope bound }C&#39;.
+  \end{aligned}
+\end{equation}\]</span> Write <span class="math inline">\(\widehat{R}_H(T,\mathcal{L})\)</span> for the normalized pressure over <span class="math inline">\(T_K\)</span>, using <span class="math inline">\(\mathcal{O}_K\hookrightarrow K\)</span>, and <span class="math inline">\(J(T^+):=J(T^+_{\mathbb{F}_q})\)</span>. Our goal is <span id="eq:goal" class="math display">\[\begin{equation}
+\label{eq:goal}\tag{14.1.3}
+  J(T^+)\le\overline{\widehat{R}_H}(T,\mathcal{L})+O_{K,C,C&#39;}(nm^{-2}).
+\end{equation}\]</span> If an output takes both values <span class="math inline">\(0,\alpha\)</span>, its final copy has distinct basis vectors for them even over <span class="math inline">\(\mathbb{F}_q\)</span>, although <span class="math inline">\(\pi(0)=\pi(\alpha)\)</span> (Problem <a href="20261215T030000--the-excess-per-output__workbook.html#pr:label-exact-indices" data-reference-type="ref" data-reference="ex-pr:label-exact-indices">4.2.1</a>). How can we append that copy over <span class="math inline">\(K\)</span> before reducing the coefficients?</p>
+<p>For a geometric tensor functional <span class="math inline">\(Q\)</span> over a field <span class="math inline">\(k\)</span> and finite nonempty sets <span class="math inline">\(S\subset\mathbb{R}^2\)</span> and <span class="math inline">\(B\)</span>, recall the <em>shared label</em> and its value (Definition <a href="20261215T015000--tensors-over-a-set__workbook.html#def:directsum" data-reference-type="ref" data-reference="ts-def:directsum">2.1.6</a>, Problem <a href="20261215T020000--geometric-tensor-functionals__workbook.html#pr:ghz-value" data-reference-type="ref" data-reference="gt-pr:ghz-value">3.1.1</a>, <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, §4.2]</span>). <span class="math display">\[\mathrm{GHZ}_S(B):=\sum_{b\in B}\bigotimes_{x\in S}e_b
+  \in\bigotimes_{x\in S}k^B,\qquad
+  Q(\mathrm{GHZ}_S(B))=W(S)\log\lvert B\rvert.\]</span> The width <span class="math inline">\(W(S)\)</span> is the integral of <span class="math inline">\(\max_{x\in S}x\cdot P\)</span> against half arc length on the unit circle. It depends only on the convex hull and equals its length for a segment (Definition <a href="20261215T015000--tensors-over-a-set__workbook.html#def:width" data-reference-type="ref" data-reference="ts-def:width">2.2.1</a>, Problems <a href="20261215T015000--tensors-over-a-set__workbook.html#pr:width-hull" data-reference-type="ref" data-reference="ts-pr:width-hull">2.2.1</a> and <a href="20261215T015000--tensors-over-a-set__workbook.html#pr:width-segment" data-reference-type="ref" data-reference="ts-pr:width-segment">2.2.2</a>). An <em>independent label</em> <span class="math inline">\(z\in B\)</span> ranges with <span class="math inline">\(\omega\)</span> over <span class="math inline">\(E\times B\)</span>. Its tensor <span class="math inline">\(\mathrm{GHZ}_{\{O\}}(B)\)</span> has value zero. Copying <span class="math inline">\(z\)</span> to <span class="math inline">\(V\)</span> gives, up to regrouping, <span class="math inline">\(\mathrm{GHZ}_{\{O,V\}}(B)\)</span> of value <span class="math inline">\(\lvert V\rvert\log\lvert B\rvert\)</span>. For <span class="math inline">\(w_j\)</span> we lack such a formula. We will recover <span class="math inline">\(w_j\)</span> from <span class="math inline">\(z+aw_j\)</span> by interpolation in <span class="math inline">\(a\)</span>, with <span class="math inline">\(z\)</span> in a box in <span class="math inline">\(\mathcal{O}_K\)</span>. How large a box can we distinguish by reduction at the auxiliary place <span class="math inline">\(\mathfrak{p}\)</span>?</p>
+<p>Choose an integral basis <span class="math inline">\(b_1,\ldots,b_d\)</span> depending only on <span class="math inline">\(K\)</span> (Fact <a href="20261215T010000--frobenius-classes-and-regular-data__workbook.html#fact:norm" data-reference-type="ref" data-reference="fr-fact:norm">1.5.1</a>). Write <span class="math inline">\(\|z\|_{\rm coord}\)</span> for the largest absolute coordinate of <span class="math inline">\(z\in\mathcal{O}_K\)</span> in this basis. Choose <span class="math inline">\(1\le j\le n\)</span> and write <span class="math inline">\(w:=w_j\)</span>, <span class="math inline">\(M_*:=\lvert w(E)\rvert\)</span>. To divide the cost of interpolation among <span class="math inline">\(B_*:=m^3\)</span> copies we use a common scalar <span class="math inline">\(a\)</span> from <span class="math inline">\(A_*:=\{1,\ldots,B_*M_*+1\}\)</span>. We will interpolate a polynomial of degree at most <span class="math inline">\(B_*(M_*-1)\)</span>. These nodes allow coefficient extraction through the convenient upper bound <span class="math inline">\(B_*M_*\)</span>.</p>
+<p>Recall that <span class="math inline">\(\det(u_i^b)_{0\le i,b&lt;r}=\prod_{i&lt;j}(u_j-u_i)\)</span> for <span class="math inline">\(r\ge1\)</span> field elements by the polynomial identity of Problem <a href="20261214T010000--one-determinant-for-all-primes__workbook.html#pr:vandermonde" data-reference-type="ref" data-reference="wu-pr:vandermonde">W1.1.2</a>.</p>
+<p>By normality, composing one embedding <span class="math inline">\(K\hookrightarrow\mathbb{C}\)</span> with each automorphism gives all embeddings <span class="math inline">\(\sigma\)</span>, hence <span class="math inline">\(d\)</span> in all.</p>
+<div id="pr:coordinates" class="problem" data-tex-kind="problem" data-tex-number="14.1.1" data-progress-ids="[&quot;E2GY&quot;,&quot;20261217T030000--recovering-an-exact-output__workbook.tex#pr:coordinates&quot;]"><a class="stable-tag" href="tag/E2GY.html" title="Stable tag: cite as Tag E2GY">Tag E2GY</a>
+<p><strong>Problem 14.1.1</strong>. Find <span class="math inline">\(\gamma\in\mathcal{O}_K\)</span> with distinct images under these embeddings and use <span class="math inline">\(1,\gamma,\ldots,\gamma^{d-1}\)</span> to prove that <span class="math inline">\((\sigma(b_h))_{\sigma,1\le h\le d}\)</span> is invertible. Deduce that for some <span class="math inline">\(C_2&gt;0\)</span> depending only on <span class="math inline">\(K,C\)</span>, <span class="math display">\[\max_{\omega\in E}\|w(\omega)\|_{\rm coord}\le e^{C_2m},
+    \qquad \lvert A_*\rvert\le e^{C_2m}.\]</span></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261219T060000--splitting-an-integer-by-direction__workbook.html">Chapter 39</a>; <a href="20261219T150000--raising-the-multiplicity-of-a-high-digit__workbook.html">Chapter 48</a></div><!-- used-in:end -->
+</div>
+<p>Choose <span class="math inline">\(C_1&gt;2C_2+1\)</span> depending only on <span class="math inline">\(K,C\)</span>. Write <span class="math inline">\(Z(r):=\{z\in\mathcal{O}_K:\|z\|_{\rm coord}\le r\}\)</span> for <span class="math inline">\(r\ge0\)</span>, <span class="math inline">\(Z:=Z(e^{C_1m})\)</span> and <span class="math inline">\(Z&#39;:=Z(e^{C_1m}(1+e^{-m}))\)</span>.</p>
+<div id="pr:translate" class="problem" data-tex-kind="problem" data-tex-number="14.1.2" data-progress-ids="[&quot;E2GZ&quot;,&quot;20261217T030000--recovering-an-exact-output__workbook.tex#pr:translate&quot;]"><a class="stable-tag" href="tag/E2GZ.html" title="Stable tag: cite as Tag E2GZ">Tag E2GZ</a>
+<p><strong>Problem 14.1.2</strong>. Show that <span class="math inline">\(z+aw(\omega)\in Z&#39;\)</span> for every <span class="math inline">\(z\in Z\)</span>, <span class="math inline">\(a\in A_*\)</span> and <span class="math inline">\(\omega\in E\)</span>.</p>
+</div>
+<p>By Fact <a href="20261215T010000--frobenius-classes-and-regular-data__workbook.html#fact:norm" data-reference-type="ref" data-reference="fr-fact:norm">1.5.1</a>, the index of the principal ideal of <span class="math inline">\(0\ne u\in\mathcal{O}_K\)</span> is <span class="math inline">\(\prod_{\sigma}\lvert\sigma(u)\rvert\)</span>.</p>
+<div id="pr:inject" class="problem" data-tex-kind="problem" data-tex-number="14.1.3" data-progress-ids="[&quot;E2H2&quot;,&quot;20261217T030000--recovering-an-exact-output__workbook.tex#pr:inject&quot;]"><a class="stable-tag" href="tag/E2H2.html" title="Stable tag: cite as Tag E2H2">Tag E2H2</a>
+<p><strong>Problem 14.1.3</strong>. For distinct <span class="math inline">\(z_1,z_2\in Z\)</span> bound this product for <span class="math inline">\(u=z_1-z_2\)</span> by <span class="math inline">\((C_K e^{C_1m})^d&lt;\ell\)</span>, with <span class="math inline">\(C_K\)</span> depending only on <span class="math inline">\(K\)</span>. Deduce that <span class="math inline">\(\pi&#39;\)</span> is injective on <span class="math inline">\(Z\)</span>.</p>
+</div>
+<h1 id="sec:independent">§14.2. The cost of an independent label <a class="stable-tag" href="tag/E2H3.html" title="Stable tag: cite as Tag E2H3">Tag E2H3</a></h1>
+<p>To offset the cost of <span class="math inline">\(\mathrm{GHZ}_{\{O,V\}}(Z&#39;)\)</span>, we will recover along with <span class="math inline">\(w\)</span> a system of sensors on an independent <span class="math inline">\(z\in Z\)</span>. What lower bound can we give for its normalized pressure?</p>
+<p>Recall (G3) and (G5) for placed tensors <span class="math inline">\(U,U&#39;\)</span> over <span class="math inline">\(k\)</span> (Definitions <a href="20261215T020000--geometric-tensor-functionals__workbook.html#def:gtf" data-reference-type="ref" data-reference="gt-def:gtf">3.1.1</a> and <a href="20261215T015000--tensors-over-a-set__workbook.html#def:restriction" data-reference-type="ref" data-reference="ts-def:restriction">2.1.2</a>, <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, §4.2]</span>). <span class="math display">\[Q(U\otimes U&#39;)=Q(U)+Q(U&#39;),\qquad
+  Q(U&#39;)\le Q(U)\quad\text{if \(U&#39;\) is a restriction of \(U\)}.\]</span> Thus <span class="math inline">\(R_Q=Q\)</span> on ordinary tensors.</p>
+<p>By Problem <a href="20261218T020000--from-a-band-of-powers-to-a-copy__workbook.html#pr:sensor" data-reference-type="ref" data-reference="b2-pr:sensor">27.2.1</a>, a sensor on <span class="math inline">\(u\)</span> has a row <span class="math inline">\(Y\)</span> at the piece <span class="math inline">\(f^-_0\)</span> of <span class="math inline">\(f^-\)</span> near zero (Definition <a href="20261217T020000--sensors-and-the-two-estimates__workbook.html#def:sensor" data-reference-type="ref" data-reference="a2-def:sensor">13.2.1</a>), taps of <span class="math inline">\(u+Y\)</span> on the pieces of <span class="math inline">\(f^+\)</span> and taps of <span class="math inline">\(Y\)</span> on the remaining pieces of <span class="math inline">\(f^-\)</span>.</p>
+<div id="def:mask" class="definition" data-tex-kind="definition" data-tex-number="14.2.1"><a class="stable-tag" href="tag/E2H4.html" title="Stable tag: cite as Tag E2H4">Tag E2H4</a>
+<p><strong>Definition 14.2.1</strong> (Capping a sensor). To <em>cap</em> the sensor add the clause <span class="math inline">\(s/100\)</span>, a new row <span class="math inline">\(U\)</span> there, and replace <span class="math inline">\(u+Y\)</span> by <span class="math inline">\(u+Y+U\)</span>. The profile becomes <span class="math inline">\(\min(W_*,s/100)\)</span>.</p>
+</div>
+<p>We apply the cover condition to the capped profiles as well.</p>
+<div id="eg:cap" class="example" data-tex-kind="example" data-tex-number="14.2.1">
+<p><strong>Example 14.2.1</strong>. For <span class="math inline">\(f^+(s):=2s-1\)</span>, <span class="math inline">\(f^-(s):=3-s\)</span> the capped array contributes <span class="math inline">\([Y^e U^r](u+Y+U)^h\)</span>, with rows at <span class="math inline">\(-D,V\)</span> and tap at <span class="math inline">\(2D\)</span>. The capped profile equals <span class="math inline">\(s/100\)</span> throughout <span class="math inline">\([1,2]\)</span>.</p>
+</div>
+<p>Thus Example <a href="#eg:cap" data-reference-type="ref" data-reference="eg:cap">14.2.1</a> gives a cover modulo <span class="math inline">\(2^{\mathbb{Z}}\)</span> at depth <span class="math inline">\(1/100\)</span>. For each <span class="math inline">\(w_j\)</span> choose a sublist of <span class="math inline">\(\mathcal{L}\)</span> on <span class="math inline">\(w_j\)</span> and a compact set witnessing <a href="#eq:covers" data-reference-type="eqref" data-reference="eq:covers">(14.1.2)</a>. Each original piece <span class="math inline">\(as+b\)</span> of a selected sensor, including <span class="math inline">\(f^-_0\)</span>, must satisfy <span class="math inline">\(\lvert a\rvert\le C&#39;\)</span>.</p>
+<div id="def:cat" class="definition" data-tex-kind="definition" data-tex-number="14.2.2"><a class="stable-tag" href="tag/E2H5.html" title="Stable tag: cite as Tag E2H5">Tag E2H5</a>
+<p><strong>Definition 14.2.2</strong> (Catalyst). For <span class="math inline">\(w=w_j\)</span> the <em>catalyst</em> <span class="math inline">\(\mathcal{C}\)</span> has ordinary tensor <span class="math inline">\(\sum_{z\in Z}e_z\in K^Z\)</span> at <span class="math inline">\(O\)</span> and the selected sensors for <span class="math inline">\(w\)</span>, capped and applied to <span class="math inline">\(z\mapsto z\)</span>. Write <span class="math inline">\(C_{\rm cat}:=R_H(\mathcal{C})\)</span> and <span class="math inline">\(C_{\rm dum}\)</span> for the sum of its dummy pressures.</p>
+</div>
+<p>We will subtract its normalized pressure <span class="math inline">\(\widehat{R}_H(\mathcal{C})=C_{\rm cat}-C_{\rm dum}\)</span>.</p>
+<div id="eg:cat" class="example" data-tex-kind="example" data-tex-number="14.2.2">
+<p><strong>Example 14.2.2</strong>. For <span class="math inline">\(K=\mathbb{Q}\)</span>, <span class="math inline">\(C&#39;=1\)</span> and a single selected sensor with <span class="math inline">\(f^+(s):=s-1/2\)</span>, <span class="math inline">\(f^-(s):=2\ell-s\)</span>, use <span class="math inline">\(Y_*:=[1,\ell]\)</span>. The catalyst has ordinary index <span class="math inline">\(z\)</span> at <span class="math inline">\(O\)</span>, rows at <span class="math inline">\(-D,V\)</span> and tap of <span class="math inline">\(z+Y+U\)</span> at <span class="math inline">\(D\)</span>.</p>
+</div>
+<div id="pr:cap" class="problem" data-tex-kind="problem" data-tex-number="14.2.1" data-progress-ids="[&quot;E2H6&quot;,&quot;20261217T030000--recovering-an-exact-output__workbook.tex#pr:cap&quot;]"><a class="stable-tag" href="tag/E2H6.html" title="Stable tag: cite as Tag E2H6">Tag E2H6</a>
+<p><strong>Problem 14.2.1</strong>. Check that in each cap the clause <span class="math inline">\(f^+\)</span> is strictly lowest at zero and both other clauses are affine near zero. Show that after reduction at <span class="math inline">\(\mathfrak{p}\)</span> the caps cover <span class="math inline">\(\pi&#39; z\)</span> at depth <span class="math inline">\(1/100\)</span> modulo <span class="math inline">\(\ell^{\mathbb{Z}}\)</span>.</p>
+</div>
+<p>In the mask convention of Definition <a href="20261218T020000--from-a-band-of-powers-to-a-copy__workbook.html#def:mask" data-reference-type="ref" data-reference="b2-def:mask">27.2.1</a>, substitute <span class="math inline">\(Z_1=-Y,Z_2=-U\)</span> in <span class="math inline">\(u-Z_1-Z_2\)</span> to obtain <span class="math inline">\(u+Y+U\)</span>. Row degrees <span class="math inline">\(e,r\)</span> contribute the sign <span class="math inline">\((-1)^{e+r}\)</span>, and each tap of <span class="math inline">\(Z_1\)</span> contributes <span class="math inline">\((-1)^h\)</span> in degree <span class="math inline">\(h\)</span>. There is no separate tap of <span class="math inline">\(Z_2\)</span>. These signs act by invertible diagonal maps on separate legs, also on words. For an uncapped sensor omit the second row.</p>
+<p>By Lemma <a href="20261218T010000--finite-sectors-and-powers__workbook.html#lem:taps" data-reference-type="ref" data-reference="b1-lem:taps">26.3.1</a> the origin supplies a tap of <span class="math inline">\(u:E\to k\)</span> at <span class="math inline">\((O,0)\)</span>, and each row supplies a tap at its own pair. For each selected mask on <span class="math inline">\(u\)</span>, take the minimum of the clauses for the summands in <span class="math inline">\(u=(u+Y+U)-Y-U\)</span> (omit <span class="math inline">\(U\)</span> without a cap). The maximum over these decompositions gives a read of <span class="math inline">\(u\)</span> on the maximum of the selected profiles <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Lemma 7.4 and Definition 7.11]</span>. Proposition <a href="20261218T020000--from-a-band-of-powers-to-a-copy__workbook.html#prop:bounded" data-reference-type="ref" data-reference="b2-prop:bounded">27.2.3</a> and Theorem <a href="20261218T020000--from-a-band-of-powers-to-a-copy__workbook.html#thm:band" data-reference-type="ref" data-reference="b2-thm:band">27.5.2</a> give the following bounds for sensors, capped or uncapped <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Lemma 7.7, Theorems 7.8, 7.12 and Lemma 7.14]</span>.</p>
+<div id="lem:band" class="lemma" data-tex-kind="lemma" data-tex-number="14.2.1"><a class="stable-tag" href="tag/E2H7.html" title="Stable tag: cite as Tag E2H7">Tag E2H7</a>
+<p><strong>Lemma 14.2.1</strong>. <em>Let <span class="math inline">\(\mathcal{A}\)</span> be a centered label tensor over a field <span class="math inline">\(k\)</span> with finitely many such masks on <span class="math inline">\(k\)</span>-valued label functions, and <span class="math inline">\(Q\)</span> a geometric tensor functional over <span class="math inline">\(k\)</span>. At each <span class="math inline">\(t&gt;0\)</span> all pressures are finite, dummy pressures are independent of <span class="math inline">\(k,Q\)</span>, and deleting any masks cannot increase normalized pressure. For fixed data <span class="math inline">\(\widehat{R}_Q\)</span> is bounded as <span class="math inline">\(t\to\infty\)</span>. Suppose <span class="math inline">\(k=\mathbb{F}_p\)</span> for a prime <span class="math inline">\(p\)</span>, <span class="math inline">\(u:E\to k\)</span> is held at <span class="math inline">\(O\)</span> and the masks cover <span class="math inline">\(u\)</span> at depth <span class="math inline">\(v&gt;0\)</span> modulo <span class="math inline">\(p^{\mathbb{Z}}\)</span>. Append an ordinary copy indexed by the image of <span class="math inline">\(u\)</span> or all of <span class="math inline">\(k\)</span>, retaining every degree leg. Then <span class="math display">\[0\le R_Q(\mathcal{A}[u\mathbin{\text{@}}vD])-R_Q(\mathcal{A})=O(1/t).\]</span></em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:reduce">Problem 14.2.2</a></div><!-- used-in:end -->
+</div>
+<div id="pr:reduce" class="problem" data-tex-kind="problem" data-tex-number="14.2.2" data-progress-ids="[&quot;E2H8&quot;,&quot;20261217T030000--recovering-an-exact-output__workbook.tex#pr:reduce&quot;]"><a class="stable-tag" href="tag/E2H8.html" title="Stable tag: cite as Tag E2H8">Tag E2H8</a>
+<p><strong>Problem 14.2.2</strong>. In a system as in Lemma <a href="#lem:band" data-reference-type="ref" data-reference="lem:band">14.2.1</a> over <span class="math inline">\(K\)</span> with integral signals, show that reducing the mask inputs at either prime reduces each sector coefficientwise, keeping the ordinary indices. Deduce <span class="math display">\[\widehat{R}_J(\pi\mathcal{A})\le\widehat{R}_H(\mathcal{A}),\qquad
+    \widehat{R}_{J&#39;}(\pi&#39;\mathcal{A})\le\widehat{R}_H(\mathcal{A}).\]</span></p>
+</div>
+<div id="pr:lower" class="problem" data-tex-kind="problem" data-tex-number="14.2.3" data-progress-ids="[&quot;E2H9&quot;,&quot;20261217T030000--recovering-an-exact-output__workbook.tex#pr:lower&quot;]"><a class="stable-tag" href="tag/E2H9.html" title="Stable tag: cite as Tag E2H9">Tag E2H9</a>
+<p><strong>Problem 14.2.3</strong>. In <span class="math inline">\(\pi&#39;\mathcal{C}\)</span> append <span class="math inline">\(\pi&#39; z\)</span> at <span class="math inline">\(V\)</span> with alphabet <span class="math inline">\(\pi&#39;(Z)\)</span>, then delete the masks. Show that the remaining tensor <span class="math inline">\(U\)</span> satisfies <span class="math inline">\(U\cong\mathrm{GHZ}_{\{O,V\}}(Z)\)</span> and deduce the following quantitative form of <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, (12.5)]</span>. <span id="eq:lower" class="math display">\[\begin{equation}
+\label{eq:lower}\tag{14.2.1}
+    C_{\rm cat}-C_{\rm dum}\ge\lvert V\rvert\log\lvert Z\rvert-O(1/t).
+\end{equation}\]</span></p>
+</div>
+<h1 id="sec:joint">§14.3. One interpolation index <a class="stable-tag" href="tag/E2HA.html" title="Stable tag: cite as Tag E2HA">Tag E2HA</a></h1>
+<p>We share one index <span class="math inline">\(a\)</span> across all <span class="math inline">\(B_*\)</span> copies so that its cost is divided by <span class="math inline">\(B_*\)</span>. Can we recover both the output and the catalyst in every factor?</p>
+<p>Over <span class="math inline">\(K\)</span> write <span class="math inline">\(\mathcal{A}\)</span> for the system on <span class="math inline">\(T\)</span> with sensors <span class="math inline">\(\mathcal{L}\)</span> and copies of <span class="math inline">\(y_1,\ldots,y_{j-1}\)</span> at <span class="math inline">\(V\)</span>, and <span class="math inline">\(\mathcal{A}&#39;:=\mathcal{A}[y_j\mathbin{\text{@}}V]\)</span>. Write <span class="math inline">\(R,R&#39;\)</span> for their <span class="math inline">\(H\)</span>-pressures. Let <span class="math inline">\(S\)</span> consist of <span class="math inline">\(O,V\)</span> and the points of all rows and taps of the selected sensors for <span class="math inline">\(w\)</span>. Start with <span class="math display">\[\mathcal{D}:=\mathrm{GHZ}_S(A_*)\otimes
+  \left(\mathcal{A}\otimes\mathrm{GHZ}_{\{O,V\}}(Z&#39;)\right)^{\otimes B_*}.\]</span> In factor <span class="math inline">\(h\)</span>, <span class="math inline">\(1\le h\le B_*\)</span>, write <span class="math inline">\(\omega_h,z&#39;_h\)</span> for the two labels and <span class="math inline">\(\widetilde{w}_h:=w(\omega_h)\)</span>. Products multiply entries on pairs of index tuples and keep degree legs separate. At each point with finite ordinary alphabets <span class="math inline">\(B_i\)</span> we use the regrouping <span class="math inline">\(\bigotimes_i K^{B_i}\longrightarrow K^{\prod_i B_i}\)</span>, <span class="math inline">\(\bigotimes_i e_{b_i}\mapsto e_{(b_i)_i}\)</span> (Definition <a href="20261215T015000--tensors-over-a-set__workbook.html#def:tensor-product" data-reference-type="ref" data-reference="ts-def:tensor-product">2.1.3</a>).</p>
+<p>For nonzero arrays <span class="math inline">\(\mathcal{U},\mathcal{V}\)</span> as above over the same field, with separate legs and a common geometric functional <span class="math inline">\(Q\)</span>, the product rule of Problem <a href="20261218T010000--finite-sectors-and-powers__workbook.html#pr:product" data-reference-type="ref" data-reference="b1-pr:product">26.1.3</a> gives <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, §7.1]</span> <span class="math display">\[R_Q(\mathcal{U}\otimes\mathcal{V})=R_Q(\mathcal{U})+R_Q(\mathcal{V}).\]</span></p>
+<div id="pr:width" class="problem" data-tex-kind="problem" data-tex-number="14.3.1" data-progress-ids="[&quot;E2HB&quot;,&quot;20261217T030000--recovering-an-exact-output__workbook.tex#pr:width&quot;]"><a class="stable-tag" href="tag/E2HB.html" title="Stable tag: cite as Tag E2HB">Tag E2HB</a>
+<p><strong>Problem 14.3.1</strong>. Show that <span class="math display">\[R_H(\mathcal{D})=B_*(R+\lvert V\rvert\log\lvert Z&#39;\rvert)
+    +W(S)\log\lvert A_*\rvert.\]</span> Prove <span class="math inline">\(W(S)\le 2C&#39;+1/100\)</span> and hence <span class="math inline">\(W(S)\log\lvert A_*\rvert=O_{K,C,C&#39;}(m)\)</span>, independently of the number of pieces in the selected sensors.</p>
+</div>
+<p>In each factor <span class="math inline">\(h\)</span> add the masks of <span class="math inline">\(\mathcal{C}\)</span> on <span class="math inline">\(z&#39;_h-a\widetilde{w}_h\)</span> with fresh rows. Write <span class="math inline">\(\mathcal{D}_1\)</span> for the result. To compute its pressure we use the following rules of Lemma <a href="20261218T010000--finite-sectors-and-powers__workbook.html#lem:taps" data-reference-type="ref" data-reference="b1-lem:taps">26.3.1</a> and the mask inequality (Theorems <a href="20261218T020000--from-a-band-of-powers-to-a-copy__workbook.html#thm:mask" data-reference-type="ref" data-reference="b2-thm:mask">27.2.2</a> and <a href="20261218T050000--the-cost-of-another-decomposition__workbook.html#thm:mask" data-reference-type="ref" data-reference="b5-thm:mask">30.4.1</a>) <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, Lemma 7.4, Definition 7.11 and Theorem 7.12]</span>.</p>
+<div id="lem:read" class="lemma" data-tex-kind="lemma" data-tex-number="14.3.1"><a class="stable-tag" href="tag/E2HC.html" title="Stable tag: cite as Tag E2HC">Tag E2HC</a>
+<p><strong>Lemma 14.3.1</strong>. <em>Let a system of rows and taps over a centered label tensor on <span class="math inline">\(E\)</span> have finite pressure at scale <span class="math inline">\(t&gt;0\)</span> for a geometric functional <span class="math inline">\(Q\)</span> over a field <span class="math inline">\(k\)</span>. A row variable can be tapped at its own pair. Let <span class="math inline">\(x\in\mathbb{R}^2\)</span>, <span class="math inline">\(b\in\mathbb{R}\)</span>, <span class="math inline">\(c:E\to k\)</span> and <span class="math inline">\(f(\omega,Y)\in k[Y]\)</span> for each <span class="math inline">\(\omega\in E\)</span>. If <span class="math inline">\(x\)</span> holds <span class="math inline">\(c\)</span>, tap <span class="math inline">\(c\)</span> at <span class="math inline">\((x,0)\)</span> and, given a tap of <span class="math inline">\(f\)</span> at <span class="math inline">\((x,b)\)</span>, tap <span class="math inline">\(cf\)</span> there. These rules preserve pressure and may be iterated finitely while their premises persist.</em></p>
+<p><em>Suppose <span class="math inline">\(u:E\to k\)</span> has a read on <span class="math inline">\(G\)</span> as in Definition <a href="20261218T020000--from-a-band-of-powers-to-a-copy__workbook.html#def:read" data-reference-type="ref" data-reference="b2-def:read">27.1.1</a>. Write <span class="math inline">\(R_0,R_1\)</span> for the pressures before and after adding a mask on <span class="math inline">\(u\)</span> of profile <span class="math inline">\(F\)</span> with fresh rows and dummy pressure <span class="math inline">\(R_{\rm d}\)</span>. Taps supplied to certify a read need not be retained in either system. Comparing profiles pointwise, we have <span class="math display">\[F\le G,\quad F(0)&lt;G(0)
+    \quad\Longrightarrow\quad R_1=R_0+R_{\rm d}.\]</span></em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:back-shared">Problem 14.5.1</a></div><!-- used-in:end -->
+</div>
+<div id="pr:three" class="problem" data-tex-kind="problem" data-tex-number="14.3.2" data-progress-ids="[&quot;E2HD&quot;,&quot;20261217T030000--recovering-an-exact-output__workbook.tex#pr:three&quot;]"><a class="stable-tag" href="tag/E2HD.html" title="Stable tag: cite as Tag E2HD">Tag E2HD</a>
+<p><strong>Problem 14.3.2</strong>. For the row <span class="math inline">\(Y\)</span> of each selected sensor in factor <span class="math inline">\(h\)</span>, use <span class="math display">\[z&#39;_h-a\widetilde{w}_h=-a(\widetilde{w}_h+Y)+aY+z&#39;_h\]</span> to obtain tap reads on <span class="math inline">\(f^+,f^-,s/100\)</span>, respectively. Include the one-term decomposition of <span class="math inline">\(z&#39;_h-a\widetilde{w}_h\)</span> at <span class="math inline">\(O\)</span> to check the strict inequality at zero. Deduce <span class="math inline">\(R_H(\mathcal{D}_1)=R_H(\mathcal{D})+B_* C_{\rm dum}\)</span>.</p>
+</div>
+<div id="pr:center" class="problem" data-tex-kind="problem" data-tex-number="14.3.3" data-progress-ids="[&quot;E2HE&quot;,&quot;20261217T030000--recovering-an-exact-output__workbook.tex#pr:center&quot;]"><a class="stable-tag" href="tag/E2HE.html" title="Stable tag: cite as Tag E2HE">Tag E2HE</a>
+<p><strong>Problem 14.3.3</strong>. Give a local map at <span class="math inline">\(O\)</span> keeping just the terms with <span class="math inline">\(z_h:=z&#39;_h-a\widetilde{w}_h\in Z\)</span> for every <span class="math inline">\(h\)</span>, replacing <span class="math inline">\(z&#39;_h\)</span> by <span class="math inline">\(z_h\)</span> and dropping <span class="math inline">\(a\)</span>. At each point of <span class="math inline">\(S\setminus\{O,V\}\)</span>, send each <span class="math inline">\(e_a\)</span> to <span class="math inline">\(1\)</span> on the shared leg. Show that for every tuple <span class="math inline">\((\omega_h,z_h)_h\in(E\times Z)^{B_*}\)</span> the only remaining dependence on <span class="math inline">\(a\)</span>, summed over all <span class="math inline">\(A_*\)</span>, is at <span class="math inline">\(V\)</span> in <span class="math display">\[\sum_{a\in A_*}e_a\otimes\bigotimes_{h=1}^{B_*}e_{z_h+a\widetilde{w}_h}.\]</span></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:coefficient">Problem 14.3.5</a></div><!-- used-in:end -->
+</div>
+<div id="pr:weights" class="problem" data-tex-kind="problem" data-tex-number="14.3.4" data-progress-ids="[&quot;E2HF&quot;,&quot;20261217T030000--recovering-an-exact-output__workbook.tex#pr:weights&quot;]"><a class="stable-tag" href="tag/E2HF.html" title="Stable tag: cite as Tag E2HF">Tag E2HF</a>
+<p><strong>Problem 14.3.4</strong>. For each vector <span class="math inline">\(\boldsymbol{\lambda}\)</span> of <span class="math inline">\(B_*\)</span> integers <span class="math inline">\(0\le\lambda_h&lt;M_*\)</span>, show that there are unique <span class="math inline">\(c_a(\boldsymbol{\lambda})\in K\)</span> such that <span class="math display">\[\sum_{a\in A_*}c_a(\boldsymbol{\lambda})a^b
+    =\mathbf{1}_{\{b=\sum_h\lambda_h\}}\qquad(0\le b\le B_*M_*).\]</span></p>
+</div>
+<div id="pr:coefficient" class="problem" data-tex-kind="problem" data-tex-number="14.3.5" data-progress-ids="[&quot;E2HG&quot;,&quot;20261217T030000--recovering-an-exact-output__workbook.tex#pr:coefficient&quot;]"><a class="stable-tag" href="tag/E2HG.html" title="Stable tag: cite as Tag E2HG">Tag E2HG</a>
+<p><strong>Problem 14.3.5</strong>. At <span class="math inline">\(V\)</span> use the matrix with entry <span class="math inline">\(c_a(\boldsymbol{\lambda})\prod_h(z&#39;_h)^{\lambda_h}\)</span> in row <span class="math inline">\(\boldsymbol{\lambda}\)</span>, column <span class="math inline">\((a,(z&#39;_h)_h)\)</span>. Show that its output on the displayed sum in Problem <a href="#pr:center" data-reference-type="ref" data-reference="pr:center">14.3.3</a> has coordinates <span class="math inline">\(\prod_h \widetilde{w}_h^{\lambda_h}\)</span>. For a check take <span class="math inline">\(M_*\ge2\)</span> and <span class="math inline">\(\lambda_1=\lambda_2=1\)</span>, all other exponents zero. Applied to the values of <span class="math inline">\((2+3a)(5+7a)\)</span> the weights give <span class="math inline">\(21\)</span>.</p>
+</div>
+<div id="pr:labels" class="problem" data-tex-kind="problem" data-tex-number="14.3.6" data-progress-ids="[&quot;E2HH&quot;,&quot;20261217T030000--recovering-an-exact-output__workbook.tex#pr:labels&quot;]"><a class="stable-tag" href="tag/E2HH.html" title="Stable tag: cite as Tag E2HH">Tag E2HH</a>
+<p><strong>Problem 14.3.6</strong>. At <span class="math inline">\(V\)</span> invert the transposed Vandermonde matrix on <span class="math inline">\(w(E)\)</span> in each factor and permute the alphabet to <span class="math inline">\(y_j(E)\)</span>. Show that the resulting system is isomorphic by regrouping to <span class="math inline">\((\mathcal{A}&#39;\otimes\mathcal{C})^{\otimes B_*}\)</span>. In particular the label tuples range over all of <span class="math inline">\(E^{B_*}\times Z^{B_*}\)</span>.</p>
+</div>
+<div id="pr:sectors" class="problem" data-tex-kind="problem" data-tex-number="14.3.7" data-progress-ids="[&quot;E2HJ&quot;,&quot;20261217T030000--recovering-an-exact-output__workbook.tex#pr:sectors&quot;]"><a class="stable-tag" href="tag/E2HJ.html" title="Stable tag: cite as Tag E2HJ">Tag E2HJ</a>
+<p><strong>Problem 14.3.7</strong>. Show that the maps on ordinary legs leave every degree word unchanged, so for each <span class="math inline">\(N,\mathbf{d}\)</span> the sector of <span class="math inline">\((\mathcal{A}&#39;\otimes\mathcal{C})^{\otimes B_*}\)</span> is a restriction of the corresponding sector of <span class="math inline">\(\mathcal{D}_1\)</span> with identical score. Deduce by (G5) of Definition <a href="20261215T020000--geometric-tensor-functionals__workbook.html#def:gtf" data-reference-type="ref" data-reference="gt-def:gtf">3.1.1</a> that <span class="math display">\[B_*(R&#39;+C_{\rm cat})\le
+    B_*(R+\lvert V\rvert\log\lvert Z&#39;\rvert+C_{\rm dum})
+    +W(S)\log\lvert A_*\rvert .\]</span></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:cancel">Problem 14.4.1</a></div><!-- used-in:end -->
+</div>
+<h1 id="sec:finish">§14.4. Reduction at the digit prime <a class="stable-tag" href="tag/E2HK.html" title="Stable tag: cite as Tag E2HK">Tag E2HK</a></h1>
+<p>To prove <a href="#eq:goal" data-reference-type="eqref" data-reference="eq:goal">(14.1.3)</a>, how much remains after subtracting the catalyst pressure and then adjoining the low residues?</p>
+<div id="pr:cancel" class="problem" data-tex-kind="problem" data-tex-number="14.4.1" data-progress-ids="[&quot;E2HL&quot;,&quot;20261217T030000--recovering-an-exact-output__workbook.tex#pr:cancel&quot;]"><a class="stable-tag" href="tag/E2HL.html" title="Stable tag: cite as Tag E2HL">Tag E2HL</a>
+<p><strong>Problem 14.4.1</strong>. Use <span class="math inline">\(\lvert Z(r)\rvert=(2\lfloor r\rfloor+1)^d\)</span> for <span class="math inline">\(r&gt;0\)</span> to show that <span class="math inline">\(\log(\lvert Z&#39;\rvert/\lvert Z\rvert)=O_K(e^{-m})\)</span>. Deduce from <a href="#eq:lower" data-reference-type="eqref" data-reference="eq:lower">(14.2.1)</a> and Problem <a href="#pr:sectors" data-reference-type="ref" data-reference="pr:sectors">14.3.7</a> that <span class="math display">\[0\le R&#39;-R\le
+    \lvert V\rvert\log\frac{\lvert Z&#39;\rvert}{\lvert Z\rvert}
+    +\frac{W(S)\log\lvert A_*\rvert}{B_*}+O(1/t).\]</span> Why is <span class="math inline">\(R&#39;-R\)</span> bounded as <span class="math inline">\(t\to\infty\)</span>? Conclude that <span class="math inline">\(\overline{R&#39;-R}=O_{K,C,C&#39;}(m^{-2})\)</span>.</p>
+</div>
+<div id="pr:finish" class="problem" data-tex-kind="problem" data-tex-number="14.4.2" data-progress-ids="[&quot;E2HM&quot;,&quot;20261217T030000--recovering-an-exact-output__workbook.tex#pr:finish&quot;]"><a class="stable-tag" href="tag/E2HM.html" title="Stable tag: cite as Tag E2HM">Tag E2HM</a>
+<p><strong>Problem 14.4.2</strong>. Sum the bounds for the <span class="math inline">\(n\)</span> increments and reduce at <span class="math inline">\((\alpha)\)</span> the coefficients of the system with all final copies at <span class="math inline">\(V\)</span>. Show that adjoining all <span class="math inline">\(\pi x_i\)</span> at <span class="math inline">\(V_i\)</span> now costs <span class="math inline">\(O(1/t)\)</span> in pressure. Delete the sensors and verify that the remaining tensor <span class="math inline">\(U\)</span> satisfies <span class="math inline">\(U\cong T^+_{\mathbb{F}_q}\)</span>, including the specified alphabets. Deduce <a href="#eq:goal" data-reference-type="eqref" data-reference="eq:goal">(14.1.3)</a>.</p>
+</div>
+<p>Problems <a href="#pr:coordinates" data-reference-type="ref" data-reference="pr:coordinates">14.1.1</a>–<a href="#pr:finish" data-reference-type="ref" data-reference="pr:finish">14.4.2</a> give the recovery estimate of Theorem <a href="20261217T020000--sensors-and-the-two-estimates__workbook.html#thm:recovery" data-reference-type="ref" data-reference="a2-thm:recovery">13.5.2</a> by the argument of <span class="citation" data-cites="ERH">[<a href="#ref-ERH">ERH</a>, §12.3]</span>.</p>
+<div id="thm:recovery" class="theorem" data-tex-kind="theorem" data-tex-number="14.4.1"><a class="stable-tag" href="tag/E2HN.html" title="Stable tag: cite as Tag E2HN">Tag E2HN</a>
+<p><strong>Theorem 14.4.1</strong> (Recovery). <em>For <span class="math inline">\(K,q,(\alpha),g,H,J\)</span> as in Section <a href="#sec:boxes" data-reference-type="ref" data-reference="sec:boxes">14.1</a> and <span class="math inline">\(C,C&#39;&gt;0\)</span>, let <span class="math inline">\(m\)</span> be a sufficiently large integer in terms of <span class="math inline">\(K,C,C&#39;\)</span>. For every prime <span class="math inline">\(\ell\)</span> with <span class="math inline">\(\log\ell\ge m^2\)</span> and a prime of residue degree one above it in <span class="math inline">\(K\)</span>, all copy data of Definition <a href="20261215T030000--the-excess-per-output__workbook.html#def:copydata" data-reference-type="ref" data-reference="ex-def:copydata">4.2.1</a> satisfying <a href="#eq:height" data-reference-type="eqref" data-reference="eq:height">(14.1.1)</a> and all finite sensor lists <span class="math inline">\(\mathcal{L}\)</span> satisfying <a href="#eq:covers" data-reference-type="eqref" data-reference="eq:covers">(14.1.2)</a>, <span class="math display">\[J(T^+)\le\overline{\widehat{R}_H}(T,\mathcal{L})
+    +O_{K,C,C&#39;}(nm^{-2}).\]</span></em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261217T020000--sensors-and-the-two-estimates__workbook.html">Chapter 13</a>; <a href="20261217T040000--low-sensors__workbook.html">Chapter 15</a>; <a href="20261217T060000--three-ranges-of-primes__workbook.html">Chapter 17</a></div><!-- used-in:end -->
+</div>
+<div class="leanremark">
+<p><em>In the Lean formalization 1</em>. In <span class="citation" data-cites="OL">[<a href="#ref-OL">OL</a>]</span>, <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Activation/Extraction/Interpolate.lean#L29"><code>exists_decoder</code></a> combines the two interpolations by evaluating at zero from the nodes <span class="math inline">\(1/a\)</span>. The inequality <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Activation/Extraction/Amplify.lean#L222"><code>amplify</code></a> counts the shared index once. Given the mask and sensor laws, <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Activation/Extraction/Final.lean#L120"><code>law</code></a> proves <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/Activation/Extraction/Statement.lean#L28"><code>Law</code></a>. Under its two reduction comparisons and its height, cover and prime hypotheses, the error is at most <span class="math inline">\(n\epsilon\)</span> for every <span class="math inline">\(\epsilon&gt;0\)</span> and all sufficiently large <span class="math inline">\(m\)</span> in terms of <span class="math inline">\(K,C,C&#39;,\epsilon\)</span>. Here the barred limit uses an ultrafilter on real scales tending to infinity.</p>
+</div>
+<h1 id="sec:back">§14.5. Looking back <a class="stable-tag" href="tag/E2HP.html" title="Stable tag: cite as Tag E2HP">Tag E2HP</a></h1>
+<p>Recall the catalyst (Definition <a href="#def:cat" data-reference-type="ref" data-reference="def:cat">14.2.2</a>), its lower bound <a href="#eq:lower" data-reference-type="eqref" data-reference="eq:lower">(14.2.1)</a> and the recovery estimate (Theorem <a href="#thm:recovery" data-reference-type="ref" data-reference="thm:recovery">14.4.1</a>). Attempt these problems without consulting the chapter.</p>
+<div id="pr:back-shared" class="problem" data-tex-kind="problem" data-tex-number="14.5.1" data-progress-ids="[&quot;E2HQ&quot;,&quot;20261217T030000--recovering-an-exact-output__workbook.tex#pr:back-shared&quot;]" data-progress-review=""><a class="stable-tag" href="tag/E2HQ.html" title="Stable tag: cite as Tag E2HQ">Tag E2HQ</a>
+<p><strong>Problem 14.5.1</strong>. <em>Reconstruct.</em> Given the catalyst bound <a href="#eq:lower" data-reference-type="eqref" data-reference="eq:lower">(14.2.1)</a> and the rule for adding a mask at its dummy pressure (Lemma <a href="#lem:read" data-reference-type="ref" data-reference="lem:read">14.3.1</a>), outline the recovery of an exact output at limiting cost <span class="math inline">\(O(m^{-2})\)</span>. Where do the two Vandermonde matrices act?</p>
+</div>
+<div id="pr:back-separate" class="problem" data-tex-kind="problem" data-tex-number="14.5.2" data-progress-ids="[&quot;E2HR&quot;,&quot;20261217T030000--recovering-an-exact-output__workbook.tex#pr:back-separate&quot;]" data-progress-review=""><a class="stable-tag" href="tag/E2HR.html" title="Stable tag: cite as Tag E2HR">Tag E2HR</a>
+<p><strong>Problem 14.5.2</strong>. <em>Vary it.</em> Use a separate interpolation index from <span class="math inline">\(A_*\)</span> in each of the <span class="math inline">\(B_*\)</span> factors. Show that the resulting upper bound allows <span class="math inline">\(O(m)\)</span> per output. Which term loses the divisor <span class="math inline">\(B_*\)</span>?</p>
+</div>
+<h1 class="unnumbered" id="hints" data-workbook-navigation>Hints</h1>
+<h2 class="unnumbered" id="secboxes">§<a href="#sec:boxes" data-reference-type="ref" data-reference="sec:boxes">14.1</a></h2>
+<dl>
+<dt><a href="#pr:coordinates" data-reference-type="ref" data-reference="pr:coordinates">14.1.1</a></dt>
+<dd>
+<p>Avoid the roots of finitely many nonzero polynomials.</p>
+</dd>
+<dt><a href="#pr:inject" data-reference-type="ref" data-reference="pr:inject">14.1.3</a></dt>
+<dd>
+<p>Compare the two ideal indices under inclusion.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secback">§<a href="#sec:back" data-reference-type="ref" data-reference="sec:back">14.5</a></h2>
+<dl>
+<dt><a href="#pr:back-shared" data-reference-type="ref" data-reference="pr:back-shared">14.5.1</a></dt>
+<dd>
+<p>Translate the independent labels, interpolate the product, then subtract the catalyst pressures.</p>
+</dd>
+<dt><a href="#pr:back-separate" data-reference-type="ref" data-reference="pr:back-separate">14.5.2</a></dt>
+<dd>
+<p>Count the shared labels, then divide by the number of copies.</p>
+</dd>
+</dl>
+<h1 class="unnumbered" id="references" data-workbook-navigation>References</h1>
+<div class="thebibliography">
+<div class="bib-entry" id="ref-ERH">
+<p><span class="bib-label">[ERH]</span> OpenAI, <em>The extended Riemann hypothesis for Dedekind zeta functions</em>, preprint, 11 December 2026, <a href="https://github.com/openai/math" class="uri">https://github.com/openai/math</a>, commit <code>0a7d702</code>.</p>
+</div>
+<div class="bib-entry" id="ref-OL">
+<p><span class="bib-label">[OL]</span> OpenAI, Lean formalization accompanying [ERH], <a href="https://github.com/openai/math/tree/0a7d702/lean" class="uri">https://github.com/openai/math/tree/0a7d702/lean</a>.</p>
+</div>
+</div>
+<script>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+document.querySelectorAll(".proof > p:first-child > .toggle-proof").forEach(function(caption) {
+  function flip(e) {
+    if (e.target.closest("a")) return;  // a link in the caption is only a link
+    if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault();
+    const folded = caption.closest(".proof").classList.toggle("folded");
+    caption.setAttribute("aria-expanded", String(!folded));
+  }
+  caption.addEventListener("click", flip);
+  caption.addEventListener("keydown", flip);
+});
+</script>
+<script>
+const toggleAll = document.querySelector("#toggle-all-proofs");
+if (toggleAll) toggleAll.addEventListener("click", function(e) {
+  e.preventDefault();
+  const captions = document.querySelectorAll(".proof > p:first-child > .toggle-proof");
+  const fold = [...captions].some(function(c) { return !c.closest(".proof").classList.contains("folded"); });
+  captions.forEach(function(c) {
+    c.closest(".proof").classList.toggle("folded", fold);
+    c.setAttribute("aria-expanded", String(!fold));
+  });
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,617 @@
+\newcommand{\leansrc}[3]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1\#L#2}{#3}}
+\newcommand{\leanfile}[2]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}}
+\title{Restoring the degree}
+
+\paragraph{Prerequisites.}
+Networks with slots and the decrease of energy on six sites
+(Chapters~\ref{b30-chap} and~\ref{b31-chap}).  Assume square exclusion,
+the existence of a modular line and nonexistence of a modular plane
+(Definitions~\ref{g1-def:space} and~\ref{g1-def:exclusion}).
+Write \(\lg:=\log_2\).  Constants in \(O(\cdot)\) may depend only
+on the substitution graphs, relative masses and comparison constants
+of Lemma~\ref{b38-lem:sub}, the degrees, rounding tolerance
+\(\delta_0\) and numbers of steps and repetitions.  In particular
+they are independent of widths, lane counts, scale and accuracy rates.
+
+To halve a bound on total load repeatedly, we must undo the degree
+increase in Chapter~\ref{b31-chap}.  Restoring the initial degree
+\(d_0\) costs a leading energy factor \(d_0+2J'_{\mathrm{f}}\)
+with substitution coefficient \(J'_{\mathrm{f}}\) independent of
+the degree reached.  How many decreases make the product of leading
+coefficients at most \(1/4\)?  We must choose their number before
+their output degrees and control rounding and correction errors
+\cite[\S10.3, (10.4), \S10.5]{Tensor}.
+
+\section{One string per slot}\label{sec:ports}
+
+We first replace the wires on each base arc by one string per
+slot and remaining lane.  Which equalities among copies of a
+base does this require?
+
+Take a network with slots (Definition~\ref{b30-def:network}),
+with mass \(p'\), energy \(Y^2\) and loads at scale \(m_0\)
+(Definitions~\ref{b30-def:energy} and~\ref{b30-def:load}).
+Partition it into graph blocks, each a union of components with
+all lanes as in Definition~\ref{b03-def:block}.  No wire crosses
+between blocks.  Compute energies and choose table placements over
+all blocks together.  In the total load bound
+\(n_{\mathrm{pos}}m_0+2Y\) of Problem~\ref{b30-pr:width}, reducing
+the first term at unchanged scale requires fewer positions.
+
+\begin{definition}\label{def:port}
+  Write \(D'_0\) for the degree \(d'\) before restoration.
+  Assume \(D'_0\ge2\) and at least \(\lg D'_0\) lane bits.
+  A \emph{lane port} \(\pi\) is the prefix of that length.
+  Write \(\iota=(\pi,\iota_*)\) and \(c_e=(c_{e,\mathrm{p}},c_{e,*})\).
+  The new base of \(v_{\iota}\) is \((v,\pi)\), its lane \(\iota_*\).
+  The labels \(\pi_{\mathrm{out}}(e),\pi_{\mathrm{in}}(e)\)
+  encode the outgoing and incoming slot numbers minus one in
+  \(\lg D'_0\) binary digits.
+\end{definition}
+
+\begin{example}\label{eg:prefix}
+  For \(D'_0=4\), lane \(101\) gives base \((v,10)\) and lane \(1\).
+  Slot three has label \(10\).
+\end{example}
+
+\begin{definition}\label{def:external}
+  For \(e:v\to v'\) and remaining source lane \(\iota_*\) the
+  \emph{external wire} runs from
+  \[
+    ((v,\pi_{\mathrm{out}}(e)),\iota_*)\quad\text{to}\quad
+    ((v',\pi_{\mathrm{in}}(e)),\iota_*\oplus c_{e,*}).
+  \]
+  Its \emph{segment} indexed by \(\pi\) is the old string on \(e\)
+  from lane \((\pi,\iota_*)\), with old target lane port
+  \(\pi\oplus c_{e,\mathrm{p}}\).  Both ends concatenate the
+  segments in increasing order of \(\pi\).
+\end{definition}
+
+\needspace{11\baselineskip}
+\begin{example}\label{eg:ports}
+  Take \(D'_0=4\) and \(e:v\to v'\) with outgoing label \(01\),
+  incoming label \(10\) and displacement \((01,1)\).
+  The external wire from lane port \(01\) at remaining lane \(0\) to
+  lane port \(10\) at remaining lane \(1\) can have these segments.
+  \[
+    \begin{array}{c|cccc}
+      \text{old source lane port}&00&01&10&11\\
+      \text{old target lane port}&01&00&11&10\\ \hline
+      \text{width}&1&2&3&0\\
+      \text{segment}&1&01&110&\text{empty}
+    \end{array}
+  \]
+  Thus the string \(101110\) has third segment \(110\) at both ends.
+\end{example}
+
+As in \cite[\S10.3]{Tensor} take the restored degree \(d_0\) a
+power of two at least four.  This allows one slot per argument
+place in the initial padding of Problem~\ref{b41-pr:pad}.  Give every new wire mass
+\(p_{\mathrm{f}}:=1/(n_{\mathrm{pos}}d_0)=D'_0p'/d_0\)
+\cite[\S13.4]{Euclidean}.
+
+\begin{problem}\label{pr:external}
+  Show that the number of positions is unchanged and that every
+  position has one incoming and one outgoing external wire.
+  Bound the total external energy by \(d_0Y^2\).
+  In Example~\ref{eg:ports} check \(36/p_{\mathrm{f}}\le d_0\cdot14/p'\).
+\end{problem}
+% End problem: E5GK
+
+Keep each old table at its lane port and give every old wire separate
+end variables.  The lane ports index copies of a base, whereas the
+ports of Definition~\ref{b04-def:message} index message arguments.
+
+\begin{definition}\label{def:tie}
+  A \emph{tie} equates an old end variable to its external segment.
+  Its ordered pair consists of the old lane port and the label of
+  that end's slot.  Its width is the segment width.  A tie is
+  \emph{local} if the pair has equal entries.  At each old base
+  and remaining lane the two \emph{tie lists} give the nonlocal
+  ties in lexicographic order of their pairs, separately for outgoing
+  and incoming wires, including ties of width zero.
+\end{definition}
+
+\begin{example}\label{eg:ties}
+  Segment three in Example~\ref{eg:ports} gives outgoing pair
+  \((10,01)\) and incoming pair \((11,10)\), both of width three.
+  Segment two gives a local test at \(01\) and incoming pair \((00,10)\).
+\end{example}
+
+\begin{problem}\label{pr:identity}
+  For prescribed old end variables show that summing the product
+  of the tie indicators over one external string gives the product
+  of the old equality indicators on that wire's segments.  Include
+  the case of an empty external string.
+\end{problem}
+% End problem: E5GM
+
+\begin{problem}\label{pr:pairs}
+  Show that each list contains every ordered pair of distinct lane ports
+  exactly once.  At mass \(p'\) per tie bound the total energy of
+  all lists by \(2Y^2\).  Check that the segments in
+  Example~\ref{eg:ports} contribute \(24/p'\) to this total.
+\end{problem}
+% End problem: E5GN
+
+\section{Replacing the ties}\label{sec:ties}
+
+To choose the number of decreases in advance, can we keep both
+degree and leading coefficient independent of \(D'_0\)?
+By Problem~\ref{pr:pairs} each lane port meets \(4(D'_0-1)\) ends
+from two lists, two roles and \(D'_0-1\) neighbors.
+Lemma~\ref{b35-lem:ports} gives the following comparison
+\cite[\S10.3, Restoring the degree]{Tensor}.
+\begin{lemma}[Graphs on lane ports]\label{lem:ports}
+  Under square exclusion there exist a power of two \(d_H\ge1\)
+  and a constant \(\Gamma_H>0\) with the following property.
+  For arbitrarily large powers of two \(D'_0\) there is a connected
+  loopless undirected multigraph of degree \(d_H\) on \(D'_0\) lane ports.
+  For any map of the lane ports into a complete geodesic modular spectral
+  space the distances \(d_{\pi\pi'}\) between images satisfy, counting
+  both orientations of every edge with multiplicity,
+  \begin{equation}\label{eq:ports}
+    \frac{1}{(D'_0)^2}\sum_{\pi,\pi'}d_{\pi\pi'}^2
+    \le\frac{\Gamma_H}{D'_0d_H}
+    \sum_{(\pi,\pi')\ \mathrm{arc}}d_{\pi\pi'}^2 .
+  \end{equation}
+\end{lemma}
+
+\begin{problem}\label{pr:cycle}
+  For the four-cycle in binary order prove \eqref{eq:ports} with
+  \(d_H=2,\ \Gamma_H=3/2\) in any metric space, with equality
+  for shortest path distances on the cycle with unit edge lengths.
+\end{problem}
+% End problem: E5GR
+
+To use \eqref{eq:ports} we need all wire distances at once.
+For a modular spectral point \(\chi\) on a finite set \(\Sigma\)
+of at least two sites (Definition~\ref{g1-def:dyadic}),
+Theorem~\ref{g2-thm:extension} at scale one gives a map \(x\) into
+a complete geodesic modular spectral space \(X\) with
+\(d_e:=\lg\chi(D_{vv'})=d_X(x(v),x(v'))\) for every binary wire
+\(e=vv'\) on distinct sites.
+
+We use \eqref{b38-eq:identity} and \eqref{b38-eq:cost} from
+Lemma~\ref{b38-lem:sub} \cite[\S10.2]{Tensor}.
+\begin{lemma}[Wire substitution, recalled]\label{lem:sub}
+  For an occurrence as in Definition~\ref{b38-def:occurrence}
+  with relative masses \(p_e,q_e\), suppose \(0<J_0<J'\) and
+  at every modular spectral point
+  \begin{equation}\label{eq:metric}
+    \sum_{\mathrm{dem}}p_e d_e^2\le J_0\sum_{\mathrm{sup}}q_e d_e^2 .
+  \end{equation}
+  For positive integer rates \(c_H,c_L\) and sufficiently large
+  multiples \(m_0\) of the divisor \(\mathfrak{b}\) in Lemma~\ref{b38-lem:sub},
+  the product of demand indicators has a weighted expansion over
+  histograms (Definition~\ref{b20-def:histogram}) into contractions
+  with one table per site and one string of width \(w_e\) per supply.
+  Write \(f_{\mathrm{corr}}\) for the scaled correction count of
+  Definition~\ref{b38-def:hist}.  For \(E_{\mathrm{dem}}:=
+  \sum_{\mathrm{dem}}b_e^2/p_e\) each summand satisfies
+  \begin{equation}\label{eq:cost}
+    f_{\mathrm{corr}}\le m_0+\sqrt{E_{\mathrm{dem}}},\qquad
+    \sum_{\mathrm{sup}}w_e^2/q_e\le J'E_{\mathrm{dem}}+
+    O(m_0^2+f_{\mathrm{corr}}^2).
+  \end{equation}
+\end{lemma}
+
+For restoration take any connected loopless undirected multigraph
+of order \(D'_0\) and degree \(d_H\) satisfying \eqref{eq:ports}.
+Require \(d_0\ge d_H+1\) to leave one slot for the external wire.
+At each old base and remaining lane take one occurrence with both
+lists of ties as demands of mass \(p'\) and each oriented graph arc
+as a supply of mass \(p_{\mathrm{f}}\).
+
+\begin{problem}\label{pr:metric}
+  Divide both masses by \(p'\).  For \(p_e:=1,\ q_e:=D'_0/d_0\)
+  verify \eqref{eq:metric} with \(J_0:=2\Gamma_H d_0/d_H\).
+  Check \(J_0=6\) for Problem~\ref{pr:cycle} at \(d_0=4\).
+\end{problem}
+% End problem: E5GT
+
+Apply Lemma~\ref{lem:sub} with rational \(J'=J'_{\mathrm{f}}>J_0\)
+and rates and scale as there.
+
+\begin{definition}\label{def:restore}
+  For each tuple of histograms the \emph{restored network} has
+  bases \((v,\pi)\), lanes \(\iota_*\) and the following arcs and tables.
+  \begin{enumerate}
+  \item[(i)] Number incoming and outgoing arcs separately, external
+    first, then the \(d_H\) supplies in a prescribed order, then
+    \(d_0-1-d_H\) empty arcs.  From each lane port direct the
+    empty arcs to its cyclic successor in binary order.
+    Supplies and empty arcs keep \(v,\iota_*\) unchanged.
+    Use the same numbering in every remaining lane.
+  \item[(ii)] For each nonlocal tie use a fresh demand end \(a\)
+    at the lane port given by the slot label.  Its partner is
+    the old end.  For the corresponding segment \(\zeta\) insert
+    \(\mathbf{1}_{a=\zeta}\) at the fresh end.
+  \item[(iii)] At each position multiply the old table, the site
+    table from the substitution, the local tie indicators and the
+    indicators in item (ii).  Sum over old and fresh ends there,
+    keeping the external and supply strings and prescribed arguments.
+  \end{enumerate}
+\end{definition}
+
+\begin{example}\label{eg:restore}
+  For the four-cycle at \(d_0=4\) each direction has one external,
+  two supply and one empty arc.  For the incoming pair \((11,10)\)
+  of Example~\ref{eg:ties}, the test at \(10\) requires \(a=110\)
+  for the displayed string.
+\end{example}
+
+\begin{problem}\label{pr:restore}
+  Verify Definition~\ref{b30-def:network} at degree \(d_0\), including
+  absence of base loops and translation of remaining lanes.
+  Show that summing contractions with the product of occurrence
+  weights recovers the old contraction at every prescribed setting.
+\end{problem}
+% End problem: E5GV
+
+\begin{problem}\label{pr:cost}
+  Count \(n_{\mathrm{pos}}/D'_0\) occurrences.  Convert
+  \eqref{eq:cost} back to actual masses to prove for every summand
+  \begin{equation}\label{eq:restore}
+    Y_{\mathrm{new}}^2\le
+    (d_0+2J'_{\mathrm{f}})Y^2+
+    O\Big(n_{\mathrm{pos}}^2m_0^2+
+    n_{\mathrm{pos}}\sum f_{\mathrm{corr}}^2\Big),
+  \end{equation}
+  summing over these occurrences.  Which constant in this estimate
+  may still depend on \(D'_0\) if \(d_H,\Gamma_H,d_0,J'_{\mathrm{f}}\)
+  are chosen independently of it?
+\end{problem}
+% End problem: E5GW
+
+\section{Returning to the initial degree}\label{sec:iteration}
+
+To iterate at degree \(d_0\), how many decreases make the leading
+coefficient at most \(1/4\) after \eqref{eq:restore}?
+As in Definition~\ref{b39-def:coset}, reserve the same suffix coordinates
+in every lane.  Only the preceding high bits may be consumed.
+By Theorem~\ref{b31-thm:step} we have the following
+\cite[\S10.3, (10.3)]{Tensor}.
+
+\begin{lemma}[One decrease, recalled]\label{lem:shrink}
+  Choose rational \(31/16<J'_{\mathrm{s}}<2\) and \(0<\delta_0<1\)
+  with \(\rho:=J'_{\mathrm{s}}/(2(1-\delta_0))<1\).
+  At degree \(d'\ge2\) assume at least \(2d'+1+\lg d'+a(d')\)
+  high bits for \eqref{b31-eq:prefix}, with \(a(d')\) as in
+  \eqref{b31-eq:offset}.
+  Choose any sufficiently large power of two \(d''\).
+  For positive integer rates and sufficiently large multiples
+  \(m_0\) of the divisor in Lemma~\ref{b31-lem:sub} the exact
+  expansion at degree \(d''\) consumes this prefix and divides
+  the position count by \(K'=2^{2d'+1}d'\).  Each summand satisfies
+  \[
+    Y_{\mathrm{new}}^2\le\rho Y^2+
+    O\Big(n_{\mathrm{pos}}^2m_0^2+
+    n_{\mathrm{pos}}\sum f_{\mathrm{corr}}^2\Big).
+  \]
+\end{lemma}
+
+\begin{definition}\label{def:block}
+  A \emph{compression block} consists of the following data.
+  \begin{enumerate}
+  \item[(i)] An integer \(N_{\mathrm{sh}}\ge1\), powers of two
+    \(d_0<d_1<\cdots<d_{N_{\mathrm{sh}}}=D'_0\) and parameters
+    \(J'_{\mathrm{s}},\delta_0\) allowing the successive decreases
+    of Lemma~\ref{lem:shrink}.
+  \item[(ii)] A connected loopless undirected multigraph of degree
+    \(d_H\) on the \(D'_0\) lane ports, a constant \(\Gamma_H\)
+    satisfying \eqref{eq:ports} and rational
+    \(J'_{\mathrm{f}}>2\Gamma_Hd_0/d_H\).
+    Require \(d_0\ge\max(4,d_H+1)\).
+  \item[(iii)] Rules for orders, colorings and offsets in the decreases,
+    depending only on the current base graph with slots and displacements.
+    Use the first admissible color and offset in the specified orders.
+  \end{enumerate}
+  Apply the decreases, then Definition~\ref{def:restore}, at common
+  rates and scale.  For each step choose the finite list of
+  expansions in Lemma~\ref{b38-lem:sub} once, selecting from it
+  by the demand widths as in item (i) of that lemma.
+\end{definition}
+
+\begin{example}\label{eg:block}
+  For \(d_0=4,\ N_{\mathrm{sh}}=1\) take any sufficiently large
+  power of two \(D'_0\).  To illustrate the layout alone, without
+  the target coefficient \(1/4\), a crude bound suffices.
+  The cycle satisfies \eqref{eq:ports} with
+  \(d_H=2,\ \Gamma_H=(D'_0)^2\) by Cauchy--Schwarz along paths of
+  length less than \(D'_0\).  The decrease uses \(9+2+8=19\)
+  high bits, eight joining the base name.  Restoration uses
+  \(\lg D'_0\) more, all joining the base name.  The block divides
+  the position count by \(2^{11}=2048\).
+\end{example}
+
+\begin{definition}\label{def:history}
+  A \emph{substitution history} for one or more blocks specifies
+  at each step one histogram (Definition~\ref{b20-def:histogram})
+  per occurrence, admissible for the current network.  Its weight
+  is the product of the factors \(2^{\Delta_{\kappa}}\) in
+  \eqref{b38-eq:identity}.
+\end{definition}
+
+At each decrease the histograms determine the minimizing row
+of \eqref{b31-eq:rows}, with row one on ties (Theorem~\ref{b31-thm:step}).
+Thus the choice of placement adds no multiplicity.
+
+\begin{example}\label{eg:history}
+  On the block of Example~\ref{eg:block} with every input width
+  zero, both steps have only empty histograms.  The unique
+  substitution history has weight one.
+\end{example}
+
+\begin{problem}\label{pr:choose}
+  Show that Lemma~\ref{lem:ports} allows \(d_0,J'_{\mathrm{f}},\rho\)
+  to be chosen independently of \(D'_0\).  Choose \(N_{\mathrm{sh}}\)
+  with \((d_0+2J'_{\mathrm{f}})\rho^{N_{\mathrm{sh}}}\le1/4\).
+  Prove that the degrees can then be chosen successively, ending
+  at a graph order of that lemma, and that one divisibility
+  condition on \(m_0\) suffices.
+\end{problem}
+% End problem: E5H3
+
+\begin{problem}\label{pr:positions}
+  In each graph block show that every decrease divides the position
+  count by its \(K'\) and restoration preserves it, giving a divisor
+  \(\prod K'>2\) per compression block.
+\end{problem}
+% End problem: E5H4
+
+\begin{problem}\label{pr:iterate}
+  Repeat the block of Problem~\ref{pr:choose} \(N_{\mathrm{bl}}\) times
+  for an integer \(N_{\mathrm{bl}}\ge1\) with enough high bits and a common
+  scale sufficiently large and divisible for the chosen rates.
+  For one block and for all repetitions respectively prove
+  \[
+    \begin{aligned}
+      Y_{\mathrm{new}}^2&\le Y^2/4+
+                          O\Big(n_{\mathrm{pos}}^2m_0^2+
+                          n_{\mathrm{pos}}\sum f_{\mathrm{corr}}^2\Big),\\
+      Y'&\le2^{-N_{\mathrm{bl}}}Y+
+          O\Big(n_{\mathrm{pos}}m_0+
+          \sqrt{n_{\mathrm{pos}}\sum f_{\mathrm{corr}}^2}\Big),
+    \end{aligned}
+  \]
+  using the initial position count, final \(Y'\) and all
+  occurrences in the respective steps.  Show that the weighted
+  sum over substitution histories still gives the initial contraction.
+\end{problem}
+% End problem: E5H5
+
+\section{Which loads can contribute?}\label{sec:lists}
+
+One large weighted correction count can dominate the sum of squares.
+To bound the sum of squared excesses above a threshold, we trace
+each count back to a list of initial loads
+\cite[\S10.3, after (10.4), \S10.5]{Tensor}.
+Problem~\ref{b41-pr:squares} uses this bound to control
+\(\sum f_{\mathrm{corr}}^2\) under caps on \(\sum f_H,\sum f_L\),
+where \(f_H,f_L\) are the high and low correction counts multiplied
+by \(m_0\) (Definition~\ref{b38-def:hist}).
+
+For a decrease use the lists of Problem~\ref{b31-pr:contributors},
+including the whole wire bundle even for an empty piece.
+For restoration, at each occurrence list both ends of each old
+wire furnishing a nonlocal tie, source first with slot numbers,
+in outgoing then incoming tie list order.  At each new position
+list the position of its old table, the occurrence list there and
+both ends of each old wire on its two external wires, outgoing
+first in segment order.  Keep repetitions.
+
+\begin{example}\label{eg:list}
+  For the incoming pair \((11,10)\) in Example~\ref{eg:ties}, the
+  occurrence at \(v'\) and remaining lane \(1\) lists
+  \((v,10,0),(v',11,1)\), separating lane port and lane.  For the same
+  pair at \(v'\) and lane \(0\) the entries are \((v,10,1),(v',11,0)\).
+  Both times the slots are outgoing \(2\) and incoming \(3\).
+\end{example}
+
+\begin{problem}\label{pr:lists}
+  For restoration show that the occurrence list has
+  \(4D'_0(D'_0-1)\) entries and an old wire supplies at most
+  two ties.  Deduce bounds depending only on \(D'_0\) for the
+  lengths of both kinds of lists and the total uses of each old
+  position.  Show that translating \(\iota_*\) translates every
+  entry by the same string without changing the order.
+\end{problem}
+% End problem: E5H7
+
+Problem~\ref{pr:lists} and Theorem~\ref{b31-thm:step} give the
+following description.
+\begin{proposition}\label{def:lists}
+  For either step and each candidate placement there are nonempty
+  ordered lists of old positions supplying each occurrence and each
+  new position, with these properties.
+  \begin{enumerate}
+  \item[(i)] Given earlier placements, the lists are independent of
+    widths and histograms.
+  \item[(ii)] Each entry has a prescribed base and consumed prefix.
+    Its remaining lane is the list's lane translated by a constant,
+    so the reserved suffix changes by the suffix of that displacement.
+  \item[(iii)] Each list has length \(O(1)\).
+  \item[(iv)] Each old position occurs \(O(1)\) times in all lists together.
+  \end{enumerate}
+\end{proposition}
+
+\begin{problem}\label{pr:one-step}
+  Use \eqref{eq:cost} and Lemma~\ref{b31-lem:sub} to bound each
+  demand and supply width and each \(f_{\mathrm{corr}}\) by a
+  constant times the sum of old loads on the occurrence list.
+  Deduce the corresponding bound for each new load on its position list.
+\end{problem}
+% End problem: E5H9
+
+\begin{problem}\label{pr:compose}
+  In Proposition~\ref{def:lists} repeatedly replace each entry
+  by its own list until all entries are initial positions.
+  Prove the bounds of Problem~\ref{pr:one-step} with initial loads
+  and \(O(1)\) length and reuse per substitution history over
+  \(N_{\mathrm{bl}}\) blocks, including all intermediate steps.
+\end{problem}
+% End problem: E5HA
+
+Recall the largest base mean \(M_1\), root mean square \(M_2\)
+and maximum \(\ell_{\max}\) of the loads (Definition~\ref{b30-def:load}).
+Primes on these quantities and \(Y\) denote outputs.
+Summing over the decreases of one block
+with their respective input degrees \(d'\), write
+\[
+  a_{\mathrm{bl}}:=N_{\mathrm{bl}}\Big(\lg D'_0+
+  \sum_{\mathrm{decreases}}(2d'+1+\lg d'+a(d'))\Big).
+\]
+
+\begin{problem}\label{pr:moments}
+  With the placements held constant, vary the final
+  lane at one final base.  Show that each entry of its composed
+  list runs once through the lanes at one initial base with
+  \(a_{\mathrm{bl}}\) prescribed bits, translating the remaining
+  bits by a constant.  Bound the mean load of
+  that entry by \(2^{a_{\mathrm{bl}}}M_1\).  Deduce
+  \(M'_1=O(M_1)\) and show also
+  \(M'_2=O(M_2)\), \(\ell'_{\max}=O(\ell_{\max})\).
+\end{problem}
+% End problem: E5HB
+
+In Problem~\ref{b41-pr:threshold} the threshold \(U'\) is at least
+the scale contribution \(m_0\) to every load.
+
+\begin{problem}\label{pr:tail}
+  For \(t\in\mathbb{R}\) write \(t_+:=\max(t,0)\).  Prove that
+  there is a constant \(C_{\mathrm{tail}}>0\), depending only on
+  the block and \(N_{\mathrm{bl}}\), such that for every substitution
+  history and every real threshold \(U'\ge m_0\),
+  \[
+    \sum(f_{\mathrm{corr}}-C_{\mathrm{tail}}U')_+^2
+    =O\Big(\sum_{v,\iota}(\ell(v_{\iota})-U')_+^2\Big)
+  \]
+  with the sum at left over all occurrences and at right over
+  initial positions.
+\end{problem}
+% End problem: E5HC
+
+\needspace{14\baselineskip}
+Problems~\ref{pr:choose}--\ref{pr:tail} give the estimates for
+halving a bound on total load \cite[(10.4), \S10.5]{Tensor}.
+\begin{theorem}\label{thm:energy}
+  Under square exclusion there exist a power of two \(d_0\ge4\),
+  a compression block restoring degree \(d_0\) and dividing the
+  position count by a constant greater than two, and a positive
+  integer \(\mathfrak{b}_{\mathrm{bl}}\).
+  For each positive integer \(N_{\mathrm{bl}}\) there are constants
+  \(A_{\mathrm{bl}}\ge1\) and \(a_{\mathrm{bl}}\) as above, depending
+  only on the block and \(N_{\mathrm{bl}}\), with the following property.
+  Choose positive integer rates \(c_H,c_L\), then any sufficiently
+  large multiple \(m_0\) of \(\mathfrak{b}_{\mathrm{bl}}\) for these rates.
+  For every network with slots of degree \(d_0\) and at least
+  \(a_{\mathrm{bl}}\) high bits the following hold.
+  \begin{enumerate}
+  \item[(i)] The weighted sum over substitution histories of
+    \(N_{\mathrm{bl}}\) repetitions gives the input contraction
+    at every prescribed setting.  The repetitions consume
+    \(a_{\mathrm{bl}}\) high bits and restore degree \(d_0\).
+    No step increases the position count in any graph block.
+  \item[(ii)] In each step, given earlier placements, the lists for
+    each candidate placement are independent of widths and histograms
+    and commute with translations of remaining lanes.  Degrees and
+    counts per position of tables, substitutions, string operations
+    and local sums are \(O(1)\).
+  \item[(iii)] Both the one-step lists and their compositions have
+    length and total uses per position \(O(1)\) per history.
+    Each new load, demand width, supply width and \(f_{\mathrm{corr}}\)
+    is bounded by \(A_{\mathrm{bl}}\) times the sum of the old loads
+    on its list, and likewise for the composed list of initial loads.
+  \item[(iv)] Every substitution history satisfies
+    \[
+      \begin{aligned}
+        Y'&\le2^{-N_{\mathrm{bl}}}Y+A_{\mathrm{bl}}
+            \Big(n_{\mathrm{pos}}m_0+\sqrt{n_{\mathrm{pos}}\sum f_{\mathrm{corr}}^2}\Big),\\
+        M'_1&\le A_{\mathrm{bl}}M_1,\qquad
+              M'_2\le A_{\mathrm{bl}}M_2,\qquad
+              \ell'_{\max}\le A_{\mathrm{bl}}\ell_{\max},\\
+        \sum(f_{\mathrm{corr}}-A_{\mathrm{bl}}U')_+^2
+          &\le A_{\mathrm{bl}}\sum_{v,\iota}(\ell(v_{\iota})-U')_+^2
+            \qquad(U'\ge m_0).
+      \end{aligned}
+    \]
+    Both sums involving \(f_{\mathrm{corr}}\) include all occurrences.
+  \end{enumerate}
+\end{theorem}
+
+\begin{leanremark}
+  In \cite{OL},
+  \leansrc{OAI/NumberTheory/Transcendence/Tensor/Diagonal/GrammarSpec.lean}{113}{\nolinkurl{HasCompression}}
+  asks for compression of signed sums on finite graphs with
+  numbered terminals.  The field
+  \leansrc{OAI/NumberTheory/Transcendence/Tensor/Diagonal/GrammarSpec.lean}{95}{\nolinkurl{Grammar.Compression.bounds}}
+  limits the number of records counted with multiplicity in
+  configurations satisfying the linear cost constraints.
+\end{leanremark}
+
+\needspace{11\baselineskip}
+\section{Looking back}\label{sec:back}
+
+Recall the compression block (Definition~\ref{def:block}) and the
+energy and load bounds (Theorem~\ref{thm:energy}).
+Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-port-order}
+  \emph{Why this way?}  Take two one-bit segments with lane port
+  displacement \(1\).  If each end orders the segments by its
+  own old lane ports, which pairs of old ends are equated?  Give
+  values for which the new test succeeds and both old tests fail.
+\end{problem}
+% End problem: E5HF
+
+\begin{problem}\label{pr:back-restoration}
+  \emph{Reconstruct.}  Given the decrease on six sites
+  (Lemma~\ref{lem:shrink}), the graphs comparing squared distances
+  (Lemma~\ref{lem:ports}) and wire substitution (Lemma~\ref{lem:sub}),
+  outline how to obtain a leading energy factor at most \(1/4\)
+  at unchanged degree.  Explain where the lane port count cancels.
+\end{problem}
+% End problem: E5HG
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:ports}}
+\begin{description}
+\item[\ref{pr:identity}] Count the possible common strings.
+\item[\ref{pr:pairs}] Fix the slot first.
+\end{description}
+
+\subsection*{\S\ref{sec:ties}}
+\begin{description}
+\item[\ref{pr:cycle}] Average the two paths to an opposite vertex.
+\item[\ref{pr:cost}] Convert relative supply energy to actual energy.
+\end{description}
+
+\subsection*{\S\ref{sec:iteration}}
+\begin{description}
+\item[\ref{pr:iterate}] Compose before taking square roots.
+\end{description}
+
+\subsection*{\S\ref{sec:lists}}
+\begin{description}
+\item[\ref{pr:lists}] Count incidences.  Count the copies of one occurrence list.
+\item[\ref{pr:one-step}] Use positivity of each relative mass.
+\item[\ref{pr:compose}] Multiply the bounds for successive steps.
+\item[\ref{pr:moments}] Use nonnegativity on a subset and Cauchy--Schwarz on a list.
+\item[\ref{pr:tail}] Separate each load at the threshold before summing.
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-port-order}] Write the two lists in lane port order,
+  then follow the displacement.
+\item[\ref{pr:back-restoration}] Cauchy--Schwarz for concatenation,
+  then the comparison of ordered pairs with arcs.
+\end{description}
+
+\begin{thebibliography}{Euclidean}
+\bibitem[Euclidean]{Euclidean} OpenAI, \emph{Euclidean geometry in the asymptotic spectrum of tensors}, preprint, 24~November 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[OL]{OL} OpenAI, Lean formalization accompanying \emph{The extended Riemann hypothesis for Dedekind zeta functions}, \url{https://github.com/openai/math/tree/0a7d702/lean}.
+\bibitem[Tensor]{Tensor} OpenAI, \emph{Arithmetic tensor geometry}, preprint, 11~December 2026 edition, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\end{thebibliography}

@@ -1,0 +1,555 @@
+\newcommand{\leansrc}[3]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1\#L#2}{#3}}
+\newcommand{\leanfile}[2]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}}
+\newcommand{\Z}{\mathbb{Z}}
+\title{Substitution at a prescribed exponent}
+
+\paragraph{Prerequisites.}
+Integer contractions and dyadic sums (Definitions~\ref{b01-def:network} and~\ref{b01-def:dyadic}),
+motifs and wire templates (Definitions~\ref{b36-def:motif} and~\ref{b36-def:template}).
+
+In routing a permutation and in reducing the number of internal
+wires, we replace disjoint groups of bit equalities simultaneously
+in a dyadic sum \cite[\S\S13.2 and 10.5]{Tensor}.
+A wire template expresses each group as a sum of ordinary terms
+and two kinds of corrections.  To bound the number of bits for
+choosing corrections within their lists, we discard products
+that exceed either of two limits.
+Under the hypotheses and retention rule of the substitution
+lemma below, we prove for a prescribed integer \(z\ge1\) that
+\[
+  (A-A_{\mathrm{keep}})(\xi)\in 2^z\Z+[-2^{-z},2^{-z}]
+  \qquad\text{for every external assignment }\xi .
+\]
+Here \(A\) is the original sum and \(A_{\mathrm{keep}}\) the sum
+of the terms retained.  This is agreement to precision \(z\)
+(Definition~\ref{b01-def:precision}).  For a positive integer \(N_1\), the
+error requirement on the matrix \(Z\) in Theorem~\ref{g1-thm:short} is
+\[
+  (I_{2^{N_1}}-Z)_{ij}\in
+  2^{20N_1}\Z+[-2^{-18N_1},2^{-18N_1}]\qquad\text{for all }i,j .
+\]
+This implies agreement to precision \(18N_1\).
+
+\section{Substitution in a dyadic sum}\label{sec:sub}
+
+To estimate the error at the external positions we first describe
+how the remaining tables multiply the entries of the replacement.
+Recall from Definition~\ref{b01-def:dyadic} that
+\[
+  A(\xi)=\sum_{\theta\in\Theta}2^{j(\theta)}A_{\theta}(\xi)
+\]
+is a finite sum over distinct bit strings \(\theta\).  Each
+descriptor \(\theta\) specifies an integer exponent \(j(\theta)\)
+and a network whose pins are labeled bijectively by a common
+finite ordered set of external positions.  The assignment \(\xi\)
+supplies the pin bits.  Each \(A_{\theta}(\xi)\) sums a product
+of integer table entries over one bit per internal edge, shared
+by its two ends.
+
+\begin{definition}\label{def:cut}
+  A \emph{block} is a set of internal edges.  For each descriptor
+  \(\theta\) select a finite family of pairwise disjoint blocks
+  indexed by \(\beta\in\mathcal{I}_{\theta}\).
+  To \emph{cut} a selected edge is to give its two ends independent
+  bits.  Write \(u\) for the list of all these bits and \(\eta\)
+  for an assignment on the other internal edges.  The \emph{integer
+    path weight} \(C_{\theta}(\xi,\eta,u)\) is the product of the
+  table entries at this assignment.  Write
+  \[
+    C_{\mathrm{abs}}(\xi):=\sum_{\theta\in\Theta}\sum_{\eta,u}
+    \lvert C_{\theta}(\xi,\eta,u)\rvert .
+  \]
+\end{definition}
+
+\begin{example}\label{eg:cut}
+  Join the tables \((1,-1)\) and \((2,2)\) by one edge, with
+  one descriptor of exponent \(-3\) and no external positions.
+  The contraction is \(2-2=0\).  With the first bit at the first
+  table, cutting the edge gives the weights \(2,2,-2,-2\)
+  in order \(00,01,10,11\).
+  Thus \(C_{\mathrm{abs}}=8\).  Multiply each weight by the
+  corresponding entry of the array with a single \(1\) at \(01\)
+  and zeros elsewhere.  Summing and restoring \(2^{-3}\) gives
+  \(2/8=1/4\).
+\end{example}
+
+A binary wire has entry one for equal end bits and zero otherwise
+(Section~\ref{g1-sec:plane}).
+A motif is a demand with alternatives as in Definition~\ref{b36-def:motif}.
+
+Fix a nonempty finite list of motifs.  For each block \(\beta\)
+choose a motif from the list with demand \(U_{\beta}\) and a
+positive integer \(m_{\beta}\).  Match the block's edges bijectively to
+the wire occurrences in \(U_{\beta}^{m_{\beta}}\), specifying
+which end goes to which end.  Regroup the end bits \(u_{\beta}\)
+of the block by site in the rational product bases of
+Section~\ref{b36-sec:target}.  Write \(T_{\beta}\) for the resulting
+array of \(U_{\beta}^{m_{\beta}}\).  Its entry
+\(T_{\beta}(u_{\beta})\) is the product of the equality indicators.
+We suppress \(\theta\) in the block data.
+
+A replacement can contribute even when \(T_{\beta}(u_{\beta})=0\),
+as in Example~\ref{eg:cut}.  This is why \(C_{\mathrm{abs}}(\xi)\)
+counts all end bits independently.
+
+We use the following consequence of
+Lemma~\ref{b36-lem:templates} \cite[Lemma~5.10]{Tensor}.  Take the
+ordinary list length parameter \(\epsilon=1\) and the largest
+constant \(M_0\) on the list of motifs.  At the chosen rates
+take the largest threshold for the power.  The unscaled arrays
+are integral since the restriction maps and local vectors have
+entries \(0,\pm1\).
+
+\begin{lemma}[Wire templates, recalled]\label{lem:templates}
+  For a fixed nonempty finite list of motifs there is a common
+  integer \(M_0\ge1\) with the following property.  For any
+  positive integers \(c_L,c_H\) and all sufficiently large
+  integers \(m_{\beta}\), each demand \(U_{\beta}\) from the list
+  admits three finite lists of summands with sums
+  \(A'_{\beta},G_{\beta},L_{\beta}\)
+  in the array space of \(T_{\beta}\).  Entrywise,
+  \begin{equation}\label{eq:local}
+    T_{\beta}=A'_{\beta}+G_{\beta}+L_{\beta},\qquad
+    \lvert L_{\beta}\rvert\le 2^{-c_Lm_{\beta}} .
+  \end{equation}
+  Each list occurrence specifies an integer exponent
+  \(j_{\beta}\) and an integer array of the shape of
+  \(T_{\beta}\).  The summand is \(2^{j_{\beta}}\) times
+  this array.
+  The three lists contain \emph{ordinary terms}, \emph{high
+    corrections} and \emph{low corrections}, respectively, with
+  the following bounds on the integer exponent.
+  \[
+    \begin{array}{c|c|c}
+      \text{summand}&\text{sum}&j_{\beta}/m_{\beta}\\ \hline
+      \text{ordinary term}&A'_{\beta}&[-c_L-M_0,c_H)\\
+      \text{high correction}&G_{\beta}&[c_H,c_H+M_0]\\
+      \text{low correction}&L_{\beta}&[-c_L-M_0,-c_L]
+    \end{array}
+  \]
+  Each correction list has length at most \(2^{M_0m_{\beta}}\).
+\end{lemma}
+
+\begin{example}\label{eg:lists}
+  Take a single wire as demand and as sole alternative, so the
+  spectral inequality holds with equality.  Take \(m_{\beta}=2\).
+  In the word bases at both sites, ordered
+  \(00,01,10,11\), the equality array is \(I_4\)
+  (Problem~\ref{g1-pr:words}).  Write \(E_{00}\) for the
+  matrix with a single \(1\) at \((00,00)\) and zeros elsewhere.
+  For \(M_0=1,\ c_L=18,\ c_H=72\) take the lists
+  \[
+    A'_{\beta}:=I_4-2^{143}(2E_{00})-2^{-36}E_{00},\qquad
+    G_{\beta}:=2^{144}E_{00},\qquad L_{\beta}:=2^{-36}E_{00}.
+  \]
+  The ordinary exponents \(0,143,-36\) lie in \([-38,144)\).
+  In the second term we have left a factor \(2\) inside the
+  integer array to keep the exponent below \(144\).  At entry
+  \((00,00)\) the ordinary and high lists together sum to
+  \(1-2^{-36}\).  Adding the low correction restores \(1\).
+  The remaining entries are unchanged.
+\end{example}
+
+Give each motif a fixed positive real weight.  Write \(q'_{\beta}\)
+for the weight at block \(\beta\) and \(q_{\min},q_{\max}\)
+for the least and greatest weights on the list.
+A \emph{term of the expansion} chooses one list entry per block,
+counting repetitions separately.  For
+\(\mathcal{D}\subseteq\mathcal{I}_{\theta}\) define its
+\emph{weighted power} by
+\[
+  R(\mathcal{D}):=\sum_{\beta\in\mathcal{D}}q'_{\beta}m_{\beta}.
+\]
+With weights one, \(R\) counts copies.  In routing the weight
+counts bits per demanded pair of sites in one copy
+\cite[\S13.2]{Tensor}.
+
+\begin{example}\label{eg:weight}
+  Take two blocks of power \(2\), each demanding one pair of
+  sites, with one and three binary wires per copy, respectively.
+  Each demand is its own sole alternative.  With weights \(1,3\)
+  the total is \(2+6=8\).  A limit of \(4\) permits a correction
+  only in the first block despite the equal powers.
+\end{example}
+
+For either kind of correction, suppose its set of blocks
+\(\mathcal{D}\) is given.  By Lemma~\ref{lem:templates} the
+indices within these lists require at most
+\[
+  M_0\sum_{\beta\in\mathcal{D}}m_{\beta}
+  \le \frac{M_0}{q_{\min}}R(\mathcal{D})
+  \qquad\text{bits}.
+\]
+For \(\delta>0\) and \(U_*\ge1\), limiting \(R\) to \(\delta U_*\)
+for each kind gives at most \(2M_0\delta U_*/q_{\min}\) bits in
+all.  We can choose this limit before choosing either rate.
+
+In the next three sections we prove the following form of
+\cite[Lemma~9.2]{Tensor}, using only the listed arithmetic
+properties of the summands.
+\begin{lemma}[Substitution]\label{lem:substitution}
+  Fix the list and weights above, a common integer \(M_0\ge1\)
+  and real \(B_c,\delta>0\).
+  Choose positive integers \(c_L\), then \(c_H\), satisfying
+  \begin{equation}\label{eq:rates}
+    c_L\delta/q_{\max}\ge5B_c+1,\qquad
+    c_H\delta/q_{\max}\ge(c_L+M_0)B_c+3B_c+2 .
+  \end{equation}
+  Let \(U_*\ge1\) be real and \(1\le z\le B_cU_*\) integral.
+  In a dyadic sum supply each selected block with three finite
+  lists of scaled integer arrays satisfying \eqref{eq:local}
+  and the exponent intervals in Lemma~\ref{lem:templates} at
+  these rates.  Suppose
+  \begin{equation}\label{eq:budget}
+    \sum_{\beta\in\mathcal{I}_{\theta}}m_{\beta}\le B_cU_*
+    \quad(\theta\in\Theta),\qquad
+    C_{\mathrm{abs}}(\xi)\le2^{B_cU_*}\quad(\text{all }\xi).
+  \end{equation}
+  Form \(A_{\mathrm{keep}}\) by the following operations.
+  \begin{enumerate}
+  \item[(i)] Keep only descriptors with
+    \begin{equation}\label{eq:window}
+      -z-(B_c+2)U_*\le j(\theta)<z .
+    \end{equation}
+  \item[(ii)] For each choice of a summand per block write
+    \(j':=j(\theta)+\sum_{\beta}j_{\beta}\).  Multiply
+    \(2^{j(\theta)}C_{\theta}(\xi,\eta,u)\) by the product of
+    the chosen entries at \(u_{\beta}\).  Sum over \(\eta,u\),
+    descriptors in the window and all choices whose sets
+    \(\mathcal{D},\mathcal{H}\) of blocks using low and high
+    corrections, respectively, satisfy
+    \[
+      R(\mathcal{D})\le\delta U_*,\qquad R(\mathcal{H})\le\delta U_* .
+    \]
+  \end{enumerate}
+  Then \(A\) and \(A_{\mathrm{keep}}\) agree to precision \(z\).
+  Each retained exponent satisfies
+  \[
+    \lvert j'\rvert\le(2B_c+2+B_cK_{\mathrm{exp}})U_*,
+    \qquad K_{\mathrm{exp}}:=M_0+\max(c_L,c_H).
+  \]
+
+  For precision alone the following entrywise bounds in each
+  block suffice in place of the exponent intervals, with \(F\)
+  ranging over the scaled ordinary and low summands.
+  \begin{equation}\label{eq:entries}
+    G_{\beta}\in 2^{c_Hm_{\beta}}\Z,\qquad
+    F\in 2^{-(c_L+M_0)m_{\beta}}\Z .
+  \end{equation}
+  The exponent bound then holds for any \(K_{\mathrm{exp}}\ge0\)
+  with \(\lvert j_{\beta}\rvert\le K_{\mathrm{exp}}m_{\beta}\)
+  throughout the lists.
+\end{lemma}
+
+\begin{example}\label{eg:run}
+  Use Example~\ref{eg:lists} on three distinct pairs of sites.
+  Number the blocks \(1,2,3\) with respective weights \(1,2,3\).
+  At each wire end place the table \((1,0)\), forcing zero.
+  Use this network for three descriptors with exponents
+  \(-21,-2,2\).  Each contraction is \(1\) and \(C_{\mathrm{abs}}=3\).
+  Take \(U_*=6,\ B_c=\delta=1,\ z=2\).  The total power is
+  \(6\) and \(3\le2^6\).  In \eqref{eq:rates} we have \(18/3=6\)
+  and \(72/3=24\), giving equality in both bounds.
+  The window \([-20,2)\) leaves only \(-2\).  The correction
+  weights are \(2,4,6\), with limit \(6\) in each class.
+  Low, low, high in that order gives totals \(6,6\), so we
+  keep the contribution \(2^{-2-36-36+144}=2^{70}\).
+  Low, high, low gives \(8,4\), so we discard the same number.
+\end{example}
+
+How can discarding \(2^{70}\) be part of a small error?
+First discard the descriptors outside the window.  Within it,
+remove the terms exceeding the low cutoff, with ordinary and
+high terms still summed together at all other blocks.  Only
+then separate them to test the high cutoff.
+
+\section{The old exponent}\label{sec:window}
+
+Throughout the proof assume the hypotheses of
+Lemma~\ref{lem:substitution}.  For the low cutoff we need an
+upper bound on \(2^{j(\theta)}\), for the high cutoff a lower
+bound on \(j(\theta)\).
+Which descriptors can we discard before making either estimate?
+
+\begin{problem}\label{pr:restore}
+  Show that
+  \begin{equation}\label{eq:restore}
+    A(\xi)=\sum_{\theta\in\Theta}2^{j(\theta)}
+    \sum_{\eta,u} C_{\theta}(\xi,\eta,u)
+    \prod_{\beta\in\mathcal{I}_{\theta}}T_{\beta}(u_{\beta}).
+  \end{equation}
+  Deduce \(\sum_{\theta}\lvert A_{\theta}(\xi)\rvert
+  \le C_{\mathrm{abs}}(\xi)\).  Explain why the two bits on a cut edge
+  must still be summed independently after substitution, using
+  the entry \(01\) of Example~\ref{eg:cut}.
+\end{problem}
+% End problem: E5MM
+
+\begin{problem}\label{pr:window}
+  In \eqref{eq:restore} show that the part with \(j(\theta)\ge z\)
+  lies in \(2^z\Z\).  Bound the part with
+  \(j(\theta)<-z-(B_c+2)U_*\) in absolute value by
+  \(2^{-z-2U_*}\le2^{-z-1}\).
+\end{problem}
+% End problem: E5MN
+
+\begin{problem}\label{pr:outside}
+  For a bound allowing a different replacement at each descriptor,
+  restrict \eqref{eq:restore} to the window and replace the
+  product by arbitrary numbers \(D_{\theta}(u)\) of absolute
+  value at most \(\rho\), where \(\rho\ge0\).  Bound the resulting
+  entry in absolute value by \(2^{B_cU_*+z}\rho\).
+  Why is there no further factor \(\lvert\Theta\rvert\)?
+\end{problem}
+% End problem: E5MP
+
+\section{Removing excessive low corrections}\label{sec:low}
+
+To apply Problem~\ref{pr:outside}, how small is the sum discarded
+by the low cutoff for each descriptor in the window and each
+assignment of cut bits?  The product estimate in
+Corollary~\ref{b36-cor:product} treats equal weights
+\cite[Corollary~5.11]{Tensor}.  A cutoff on weighted power can
+separate terms of equal power, as in Example~\ref{eg:run}.
+We therefore keep track of the exact set of low corrections.
+
+For each such \(\theta,u\) suppress the arguments \(u_{\beta}\)
+of the entries in \eqref{eq:local}.
+
+\begin{problem}\label{pr:group}
+  For \(\mathcal{D}\subseteq\mathcal{I}_{\theta}\) show that
+  the sum of all products with low corrections
+  precisely on \(\mathcal{D}\), before testing the high cutoff, is
+  \begin{equation}\label{eq:group}
+    \prod_{\beta\in\mathcal{D}}L_{\beta}
+    \prod_{\beta\notin\mathcal{D}}(T_{\beta}-L_{\beta}).
+  \end{equation}
+  In Example~\ref{eg:run}, at the all-zero assignment and
+  \(\mathcal{D}=\{1,3\}\), show that after restoring \(2^{-2}\)
+  the group containing \(2^{70}\) (low, high, low) sums to
+  \(2^{-74}(1-2^{-36})\).
+\end{problem}
+% End problem: E5MR
+
+\begin{problem}\label{pr:low}
+  If \(R(\mathcal{D})>\delta U_*\), show that
+  \(\sum_{\beta\in\mathcal{D}}m_{\beta}>
+  \delta U_*/q_{\max}\).  Deduce that the sum of
+  \eqref{eq:group} over all such sets has absolute value at most
+  \[
+    2^{2B_cU_*-c_L\delta U_*/q_{\max}} .
+  \]
+  Account separately for the number of sets and for the factors
+  outside \(\mathcal{D}\).
+\end{problem}
+% End problem: E5MS
+
+\begin{problem}\label{pr:low-total}
+  Apply Problem~\ref{pr:outside} to the sum in Problem~\ref{pr:low}.
+  Use the first inequality of \eqref{eq:rates} to bound the total
+  low contribution discarded inside the window by \(2^{-z-1}\)
+  in absolute value at each \(\xi\).
+\end{problem}
+% End problem: E5MT
+
+\section{Expanding the remaining products}\label{sec:high}
+
+The high cutoff must give divisibility even at the bottom of
+\eqref{eq:window}.  How many powers of two can be lost to
+denominators before and after restoring the old scalar?
+
+In each group with \(R(\mathcal{D})\le\delta U_*\)
+expand \(T_{\beta}-L_{\beta}\) as
+\(A'_{\beta}+G_{\beta}\), then expand every list, including
+the lists for \(L_{\beta}\).  First assume the exponent intervals
+in Lemma~\ref{lem:templates}.  A crude denominator bound suffices.
+
+\begin{problem}\label{pr:denominators}
+  For each resulting term with \(R(\mathcal{H})>\delta U_*\)
+  show that
+  \[
+    \sum_{\beta}j_{\beta}\ge
+    \left\lceil c_H\delta U_*/q_{\max}
+      -(c_L+M_0)B_cU_*\right\rceil .
+  \]
+  Which two kinds of summand can contribute negative exponents?
+\end{problem}
+% End problem: E5MV
+
+\begin{problem}\label{pr:high}
+  Use the second inequality of \eqref{eq:rates} to prove that
+  every expanded term passing the low cutoff with
+  \(R(\mathcal{H})>\delta U_*\) satisfies
+  \(j'\ge2B_cU_*-z\ge z\).
+  Deduce that the contribution discarded at this step lies in
+  \(2^z\Z\) at each \(\xi\), regardless of the number of terms.
+  Now assume \eqref{eq:entries} in place of the exponent intervals.
+  For each descriptor in the window, group the terms passing
+  the low cutoff by \(\mathcal{H}\) and all choices outside it.
+  Show that the sum of products in each group before restoring
+  \(2^{j(\theta)}\) belongs entrywise to
+  \[
+    2^{\,c_H\sum_{\beta\in\mathcal{H}}m_{\beta}
+      -(c_L+M_0)\sum_{\beta\notin\mathcal{H}}m_{\beta}}\Z .
+  \]
+  Deduce the same divisibility by \(2^z\) for the discarded
+  contribution after restoring the scalar.
+\end{problem}
+% End problem: E5MW
+
+For \(j(\theta)=-k<0\), the discarded group in Problem~\ref{pr:high}
+must lie in \(2^{z+k}\Z\) before multiplication by \(2^{-k}\)
+to give a multiple of \(2^z\) afterwards.
+
+\begin{problem}\label{pr:finish}
+  Combine the discarded contributions to prove agreement to
+  precision \(z\) in both cases of Lemma~\ref{lem:substitution}.
+  Assuming \(\lvert j_{\beta}\rvert\le K_{\mathrm{exp}}m_{\beta}\)
+  at every occurrence, show that every retained term satisfies
+  \[
+    \lvert j'\rvert\le(2B_c+2+B_cK_{\mathrm{exp}})U_* .
+  \]
+  Check that the exponent intervals allow
+  \(K_{\mathrm{exp}}=M_0+\max(c_L,c_H)\).
+\end{problem}
+% End problem: E5MX
+
+\begin{problem}\label{pr:run}
+  In Example~\ref{eg:run} write \(\lambda:=2^{-36}\) and
+  \(\gamma:=2^{144}\).  Show that the entire difference is
+  \[
+    A-A_{\mathrm{keep}}=
+    2^{-21}+\frac{2\lambda^2-\lambda^3}{4}
+    +4+\frac{2\gamma^2-\gamma^3}{4}.
+  \]
+  Check directly that the first two terms total less than
+  \(1/4\) and the last two sum to a multiple of \(4\).
+\end{problem}
+% End problem: E5MY
+
+\section{Successive substitutions}\label{sec:repeat}
+
+Compression repeats the operation on the same external positions
+\cite[\S10.5, p.~47]{Tensor}.
+How do we pass an integer table to the next step using only
+entries \(0,\pm1\), and what errors accumulate
+\cite[\S9.2, p.~38]{Tensor}?
+
+To write \(A_{\mathrm{keep}}\) as a dyadic sum, insert for each
+retained choice one integer table per block, using the chosen
+unscaled array.  Pair each argument place with the corresponding
+freed end, leaving the other edges and pins unchanged.  Take
+\(2^{j'}\) outside the contraction.  Encode the old descriptor
+and the chosen list names and positions injectively as a bit
+string of common length.
+
+\begin{problem}\label{pr:digits}
+  Let \(A_v\) be an integer table with entries of magnitude below
+  \(2^{n_{\mathrm{dig},v}}\), where \(n_{\mathrm{dig},v}\) is a positive
+  integer.  For each integer \(t\ge0\) write \(A_{v,t}\) for the
+  table replacing each entry by its sign times the coefficient of
+  \(2^t\) in the binary expansion of its magnitude.
+  \begin{enumerate}
+  \item[(i)] Prove
+    \[
+      A_v=\sum_{0\le t<n_{\mathrm{dig},v}}2^t A_{v,t}.
+    \]
+    For the row \((5,-3)\) with \(n_{\mathrm{dig},v}=3\)
+    check that the three rows in order
+    are \((1,-1),(0,-1),(1,0)\).
+  \item[(ii)] Show that expanding all tables in one retained
+    contraction uses one choice \(t_v\) per table and gives the
+    next input exponent \(j'+\sum_v t_v\).  Append an injective
+    binary encoding of \((t_v)_v\) to the descriptor.  Why must distinct
+    tuples be counted with their multiplicities even if they
+    give identical tables and the same exponent?
+  \end{enumerate}
+\end{problem}
+% End problem: E5N2
+
+\begin{problem}\label{pr:repeat}
+  Let \(z\ge1\) be an integer.  Perform at most \(2^z\)
+  successive substitutions, each satisfying the hypotheses
+  of Lemma~\ref{lem:substitution} at precision \(2z\) for the
+  full current sum, allowing exact expansions between steps.
+  Prove agreement of the first and last sums to precision \(z\).
+  Why are the earlier errors never multiplied by later scalars?
+\end{problem}
+% End problem: E5N3
+
+\begin{leanremark}
+  In \cite{OL},
+  \leansrc{OAI/NumberTheory/Transcendence/Tensor/Diagonal/Near.lean}{19}{\nolinkurl{Near}}
+  compares two real numbers modulo \(2\) up to an absolute error.
+  For two successive comparisons,
+  \leansrc{OAI/NumberTheory/Transcendence/Tensor/Diagonal/Near.lean}{70}{\nolinkurl{Near.trans}}
+  adds the absolute error bounds as in Problem~\ref{pr:repeat}.
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall cutting the selected edges (Definition~\ref{def:cut}) and
+the substitution rule (Lemma~\ref{lem:substitution}).
+Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-order}
+  \emph{Reconstruct.}  Given the three lists
+  (Lemma~\ref{lem:templates}), outline the proof of the substitution
+  rule.  You may look up its statement.  Which end of the exponent
+  window enters each estimate, and why can \(c_L\) be chosen first?
+\end{problem}
+% End problem: E5N5
+
+\begin{problem}\label{pr:back-cut}
+  \emph{Vary it.}  Join the rows \((1,0)\) and \((0,2^z)\) by a
+  single edge with exponent zero, where \(z\ge1\) is integral.
+  Take the first bit at the first row.
+  Show that the sum of absolute weights before cutting is zero.
+  If the equality array changes only by adding \(2^{-z}\) at
+  \(01\), show that the contraction changes by \(1\).
+  Which sum in the substitution rule counts the factor \(2^z\)?
+\end{problem}
+% End problem: E5N6
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:window}}
+\begin{description}
+\item[\ref{pr:restore}] Sum first over pairs satisfying equality.
+\item[\ref{pr:window}] Integrality above, the absolute sum below.
+\item[\ref{pr:outside}] The triangle inequality in the full sum.
+\end{description}
+
+\subsection*{\S\ref{sec:low}}
+\begin{description}
+\item[\ref{pr:group}] Distributivity at the complementary blocks.
+\item[\ref{pr:low}] Bound the cardinality of \(\mathcal{I}_{\theta}\).
+\item[\ref{pr:low-total}] Compare \(2z+1\) with \((2B_c+1)U_*\).
+\end{description}
+
+\subsection*{\S\ref{sec:high}}
+\begin{description}
+\item[\ref{pr:denominators}] Separate \(\mathcal{H}\) from its complement.
+\item[\ref{pr:high}] Use the lower endpoint of the window.
+\item[\ref{pr:finish}] Add the errors by class and bound the exponents individually.
+\item[\ref{pr:run}] List the forbidden pairs and their intersection.
+\end{description}
+
+\subsection*{\S\ref{sec:repeat}}
+\begin{description}
+\item[\ref{pr:digits}] Binary expansion and multilinearity.
+\item[\ref{pr:repeat}] Telescope at a single external assignment.
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-order}] Truncate the old scalars, group by low corrections,
+  then count powers of two.
+\item[\ref{pr:back-cut}] Compare the two diagonal products, then test the
+  off-diagonal entry.
+\end{description}
+
+\begin{thebibliography}{99}
+\bibitem[OL]{OL} OpenAI, Lean formalization accompanying \emph{The extended Riemann hypothesis for Dedekind zeta functions}, \url{https://github.com/openai/math/tree/0a7d702/lean}.
+\bibitem[Tensor]{Tensor} OpenAI, \emph{Arithmetic tensor geometry}, preprint, 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\end{thebibliography}

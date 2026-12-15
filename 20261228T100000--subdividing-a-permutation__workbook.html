@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net 'sha256-3skhaJz2nqgbShWRwsWS+ltl9pDpI350gpNfjknxuuI=' 'sha256-gQ3dwY3Sva6mUAsb8wGs8YnWmjfZRFnhJGWbdB3dg+M=' 'sha256-kP9DDJY0YzN2VDZMxY/2eXFMzPAiy/STzAKQZ7MwIgI=' 'sha256-zwqJ+w21btfhwtvUGNWRf5djVUZoNRboHUTiYEWw/RI='; connect-src 'self' https://api.anthropic.com https://api.openai.com; style-src 'self' 'unsafe-inline'; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src https://giscus.app">
+<meta name="color-scheme" content="light dark">
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Subdividing a permutation</title>
+  <link rel="stylesheet" href="tex.css">
+<style>
+      .my-links-container {
+        position: absolute;
+        top: 0;
+        right: 0;
+        padding-right: 20px;
+        padding-top: 10px;
+      }
+      .my-link {
+        margin-left: 10px;
+      }
+      .my-links-container-2 { /* new CSS class for the second row */
+        position: absolute;
+        top: 40px; /* adjust this value based on the height of your links */
+        right: 0;
+        padding-right: 20px;
+      }
+      .my-link-2 {
+        margin-left: 10px;
+      }
+
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <script>window.MathJax = {tex: {macros: {"leansrc":["\\href{https://github.com/openai/math/blob/0a7d702/lean/#1\\#L#2}{#3}",3],"leanfile":["\\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}",2]}}};</script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml-full.js" integrity="sha384-NR8saakDju74wZ6sprPPhEoWbaP3iVtXVJH12mRSiaIgxMdi33mOQj8bnF2WxzY3" crossorigin="anonymous"></script>
+<meta name="tex-site:source" content="20261228T100000--subdividing-a-permutation__workbook.tex">
+<style>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+.proof .toggle-proof { cursor: pointer; }
+.proof.folded > :not(:first-child),
+.proof.folded > p:first-child > .proof-rest { display: none; }
+.proof.folded .toggle-proof::after { content: " (...)"; }
+</style>
+<script src="leanremark.js" defer></script>
+<meta name="workbook-chapter" content="118">
+<meta name="tex-site:chapter" content="118">
+<script type="application/json" id="tex-site-config">{"site":{"id":"erh-workbook","title":"ERH via exercises"},"modules":{"chapters":{"book":{"output":"erh-via-exercises.pdf","frontLinks":[],"siteUrl":"https://ultronozm.github.io/erh-workbook/","linkPrefix":" · "}},"comments":{"transport":"iframe","repo":"ultronozm/erh-workbook","repoId":"R_kgDOWSNxAA","category":"Announcements","categoryId":"DIC_kwDOWSNxAM4DNeLF","mapping":"pathname","strict":"0","reactionsEnabled":"1","emitMetadata":"0","inputPosition":"bottom","theme":"preferred_color_scheme","lang":"en"},"exercises":{"documents":["*__workbook.tex"],"environments":["problem"],"readingCards":{"exclude":["*--overview__workbook.tex"]},"hints":{"exclude":["*--overview__workbook.tex"]},"feedback":{"providers":["anthropic","openai"],"preamble":"ERH via exercises teaches OpenAI's proof of the extended Riemann hypothesis for Dedekind zeta functions. The reader is working through the exercises.","instruction":"Act as a referee for this solution, reading as a research mathematician reads a colleague's proof. Standard facts, and results that the reader cites by name or by formula, may be used without proof; do not ask for routine details that a competent reader supplies at once. First say in one line whether the argument is correct, correct with a gap, or wrong. If there is a genuine error, or a gap that is not routine to fill, identify the first one: quote the step, say what is missing, and, if it helps, give a one-line hint. Do not write out the proof or the computation. Mention minor points only if they are actual mistakes, at most two, one line each. Do not restate the solution, do not praise, do not pad; the review is at most about 120 words. If the solution is correct, say so in one line and stop. Write mathematics in standard LaTeX, expanding the sheet's own macros (for example \\mathbb{Q} for \\Q)."},"indexLinks":"chapters","reviewLabels":["pr:back-*"],"reviewName":"Looking back","shared":{"repo":"ultronozm/erh-workbook","repoId":"R_kgDOWSNxAA","category":"Solutions","categoryId":"DIC_kwDOWSNxAM4DNeca"}},"reference-previews":{"documents":["*__workbook.tex"]},"stable-tags":{"registry":"tags.tsv","firstTag":"E222","environments":["problem","theorem","proposition","lemma","definition"],"introductionFile":"tags-introduction.html.inc","listModules":["reference-previews"],"stylesheet":"site-theme.css"}}}</script>
+<link rel="stylesheet" href="tex-site/comments/comments.css">
+<script src="tex-site/comments/comments.js" defer></script>
+<link rel="stylesheet" href="tex-site/exercises/exercises.css">
+<script src="tex-site/exercises/exercises.js" defer></script>
+<link rel="stylesheet" href="tex-site/reference-previews/reference-preview.css">
+<script src="tex-site/reference-previews/reference-preview.js" defer></script>
+<link rel="stylesheet" href="tex-site/stable-tags/stable-tags.css">
+<link rel="alternate" type="text/plain" href="20261228T100000--subdividing-a-permutation__workbook.txt">
+<link rel="stylesheet" href="site-theme.css">
+<link rel="stylesheet" href="tex-site/search/backlinks.css" data-tex-site-backlinks>
+</head>
+<body>
+    <div class="my-links-container">
+2026-12-15 10:29:06
+      <a href="20261228T100000--subdividing-a-permutation__workbook.tex" class="my-link">tex</a>
+      <a href="20261228T100000--subdividing-a-permutation__workbook.pdf" class="my-link">pdf</a>
+      <a href="https://github.com/ultronozm/erh-workbook/commits/main/20261228T100000--subdividing-a-permutation__workbook.tex" class="my-link">history</a>
+
+      <a href="." class="my-link">home</a>
+    </div>
+<header id="title-block-header">
+<h1 class="title" data-workbook-navigation>Subdividing a permutation <a class="stable-tag" href="tag/E5E3.html" title="Stable tag: cite as Tag E5E3">Tag E5E3</a></h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#sec:split" id="toc-sec:split">§118.1. From one permutation to smaller matchings</a></li>
+<li><a href="#sec:stages" id="toc-sec:stages">§118.2. The number of stages</a></li>
+<li><a href="#sec:time" id="toc-sec:time">§118.3. Choosing short lists of colors</a></li>
+<li><a href="#sec:scans" id="toc-sec:scans">§118.4. Testing a list and counting the failures</a></li>
+<li><a href="#sec:back" id="toc-sec:back">§118.5. Looking back</a></li>
+<li><a href="#hints" id="toc-hints">Hints</a>
+<ul>
+<li><a href="#secback" id="toc-secback">§118.5</a></li>
+</ul></li>
+</ul>
+</nav>
+<p><span id="chap" data-label="chap"></span></p>
+<h4 id="prerequisites." data-workbook-navigation>Prerequisites.</h4>
+<p>The integer <span class="math inline">\(g\)</span> tends to infinity with the integer <span class="math inline">\(d_1\ge2\)</span> fixed. All implied constants may depend on <span class="math inline">\(d_1\)</span>. We use elementary finite probability and the deterministic machine and advice of Definitions <a href="20261225T020000--one-trace-per-accepting-path__workbook.html#def:machine" data-reference-type="ref" data-reference="b02-def:machine">92.1.1</a> and <a href="20261225T030000--lanes-bundles-and-elementary-factors__workbook.html#def:advice" data-reference-type="ref" data-reference="b03-def:advice">93.3.2</a>. Take the word length <span class="math inline">\(w\)</span> to be a sufficiently large integer multiple of <span class="math inline">\(g\)</span>.</p>
+<h1 id="sec:split">§118.1. From one permutation to smaller matchings <a class="stable-tag" href="tag/E5E4.html" title="Stable tag: cite as Tag E5E4">Tag E5E4</a></h1>
+<p>Lemma <a href="20261228T010000--columns-links-and-distance-tests__workbook.html#lem:layout" data-reference-type="ref" data-reference="b19-lem:layout">109.1.1</a> supplies routes for the distance tests. In Definition <a href="20261228T010000--columns-links-and-distance-tests__workbook.html#def:layout" data-reference-type="ref" data-reference="b19-def:layout">109.1.1</a> take external lists of <span class="math inline">\(n=2^g\)</span> positions each. Tiles route a partial matching by carrying each matched input to its prescribed output along boundary matches and one tile per stage, with distinct inputs and distinct outputs in each stage. Number lists and positions from zero.</p>
+<p>An index in an external list takes <span class="math inline">\(g\)</span> bits. Within a prescribed group we want to specify a move using <span class="math inline">\(g/d_1+O(1)\)</span> bits for each endpoint’s local index in its list. Can we prescribe the layout before receiving the permutation and then choose all the moves in <span class="math inline">\(O(n)\)</span> steps?</p>
+<p>Write <span class="math inline">\(\tau:=1/d_1\)</span>. We prove the subdivision of <span class="citation" data-cites="Euclidean">[<a href="#ref-Euclidean">Euclidean</a>, Lemma 9.4]</span> for a single permutation. Chapter <a href="20261228T010000--columns-links-and-distance-tests__workbook.html#chap" data-reference-type="ref" data-reference="b19-chap">109</a> uses it when <span class="math inline">\(d_1\)</span> is a power of two <span class="citation" data-cites="Tensor">[<a href="#ref-Tensor">Tensor</a>, §12, Columns and links for a permutation]</span>.</p>
+<div id="lem:layout" class="lemma" data-tex-kind="lemma" data-tex-number="118.1.1"><a class="stable-tag" href="tag/E5E5.html" title="Stable tag: cite as Tag E5E5">Tag E5E5</a>
+<p><strong>Lemma 118.1.1</strong> (Subdivision). <em>For all sufficiently large <span class="math inline">\(g\)</span> there is a layout between two external lists of length <span class="math inline">\(n\)</span>, independent of the permutation, with <span class="math display">\[N:=18(d_1-1)+1\]</span> stages, <span class="math inline">\(2^{\tau g+O(1)}\)</span> positions per side per group and <span class="math inline">\(O(n)\)</span> positions per side per stage. Given the values of any permutation <span class="math inline">\(\pi\)</span> of <span class="math inline">\(0,\ldots,n-1\)</span>, one value per word in output order <span class="math inline">\(\pi(0),\ldots,\pi(n-1)\)</span>, one can compute <span class="math inline">\(n\)</span> tiles per stage with distinct inputs and distinct outputs. Following boundary matches and one tile per stage takes input <span class="math inline">\(\pi(j)\)</span> to output <span class="math inline">\(j\)</span> for every <span class="math inline">\(j\)</span>. The computation is deterministic and takes <span class="math inline">\(O(n)\)</span> steps, <span class="math inline">\(O(n)\)</span> words of advice and <span class="math inline">\(O(n)\)</span> words of working storage.</em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:nest">Problem 118.2.3</a>, <a href="#pr:finish">Problem 118.4.4</a>; <a href="20261228T010000--columns-links-and-distance-tests__workbook.html">Chapter 109</a></div><!-- used-in:end -->
+</div>
+<p>One group would suffice if we could use <span class="math inline">\(g\)</span> bits per local index. To get down to <span class="math inline">\(\tau g+O(1)\)</span> bits, we assign colors to the pairs <span class="math inline">\(\pi(j)\to j\)</span>. One split separates the colors by an entering move and an exiting move for each pair. Between these moves we route the matching for each color independently. Repeating this procedure gives the stages. The difficulty is to choose colors in constant time on average for every permutation.</p>
+<p>After the first split some positions may go unused, so we allow partial matchings, even the empty one. We reserve extra positions so that the two ends of each pair can always agree on a color.</p>
+<div id="def:split" class="definition" data-tex-kind="definition" data-tex-number="118.1.1"><a class="stable-tag" href="tag/E5E6.html" title="Stable tag: cite as Tag E5E6">Tag E5E6</a>
+<p><strong>Definition 118.1.1</strong>. Take two lists of the same length <span class="math inline">\(\ell\ge1\)</span> and a partial matching between them. Let <span class="math inline">\(D_1\ge4\)</span> be a power of two and <span class="math inline">\(\ell_{\mathrm{b}}\)</span> a positive multiple of <span class="math inline">\(D_1\)</span>. Divide each list into consecutive blocks of <span class="math inline">\(\ell_{\mathrm{b}}\)</span> positions, padding the last with unused positions if necessary. Number the blocks separately on each side, starting at zero. For each color <span class="math inline">\(0,\ldots,D_1-1\)</span> reserve <span class="math display">\[\mu:=4\ell_{\mathrm{b}}/D_1\]</span> new positions in each block. A <em>split</em> assigns to each matched pair a color and two numbers <span class="math display">\[(c,\lambda_{\mathrm{in}},\lambda_{\mathrm{out}})
+    \in\{0,\ldots,D_1-1\}\times\{0,\ldots,\mu-1\}^2\]</span> such that the pairs <span class="math inline">\((c,\lambda_{\mathrm{in}})\)</span> are distinct within each input block and the pairs <span class="math inline">\((c,\lambda_{\mathrm{out}})\)</span> are distinct within each output block. During construction a color is <em>forbidden</em> in a block if it has already been used <span class="math inline">\(\mu\)</span> times there and <em>free</em> otherwise.</p>
+</div>
+<div id="eg:split" class="example" data-tex-kind="example" data-tex-number="118.1.1">
+<p><strong>Example 118.1.1</strong>. Take <span class="math inline">\(\ell=13\)</span>, <span class="math inline">\(D_1=\ell_{\mathrm{b}}=8\)</span>, so <span class="math inline">\(\mu=4\)</span>. Each block reserves <span class="math inline">\(8\cdot4=32\)</span> positions. Take the pairs <span class="math display">\[0\to0,\quad 1\to1,\quad 2\to2,\quad 3\to3,\quad
+    4\to4,\quad 8\to5 .\]</span> Choose the least color still free in both blocks and the least unused number for that color in each block. The first four pairs exhaust color zero in block zero on both sides. The fifth uses <span class="math inline">\((1,0)\)</span> at both ends. For <span class="math inline">\(8\to5\)</span> the output block still forbids zero. We use <span class="math inline">\((1,0)\)</span> in input block one and <span class="math inline">\((1,1)\)</span> in output block zero.</p>
+</div>
+<div id="pr:greedy" class="problem" data-tex-kind="problem" data-tex-number="118.1.1" data-progress-ids="[&quot;E5E7&quot;,&quot;20261228T100000--subdividing-a-permutation__workbook.tex#pr:greedy&quot;]"><a class="stable-tag" href="tag/E5E7.html" title="Stable tag: cite as Tag E5E7">Tag E5E7</a>
+<p><strong>Problem 118.1.1</strong>. Process the pairs in any order, each time choosing a color free in both blocks. Show that each endpoint block forbids at most <span class="math inline">\(D_1/4\)</span> colors, so at least <span class="math inline">\(D_1/2\)</span> choices remain. Show how to assign the numbers using just the count of previous uses of each color in each block.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:finish">Problem 118.4.4</a></div><!-- used-in:end -->
+</div>
+<p>The two numbers at a pair may differ. We still have to connect the positions they specify. For each color form one list on each side of all positions reserved for that color, in order of block and then of number within the block.</p>
+<div id="pr:middle" class="problem" data-tex-kind="problem" data-tex-number="118.1.2" data-progress-ids="[&quot;E5E8&quot;,&quot;20261228T100000--subdividing-a-permutation__workbook.tex#pr:middle&quot;]"><a class="stable-tag" href="tag/E5E8.html" title="Stable tag: cite as Tag E5E8">Tag E5E8</a>
+<p><strong>Problem 118.1.2</strong>. For an end of color <span class="math inline">\(c\)</span> in block <span class="math inline">\(\alpha\)</span>, write <span class="math inline">\(\lambda\)</span> for its number <span class="math inline">\(\lambda_{\mathrm{in}}\)</span> or <span class="math inline">\(\lambda_{\mathrm{out}}\)</span>. Take position <span class="math inline">\(\mu\alpha+\lambda\)</span> of the list for <span class="math inline">\(c\)</span>. Show that the pairs induce a partial matching for each color, between lists of length <span id="eq:length" class="math display">\[\begin{equation}
+\label{eq:length}\tag{118.1.1}
+    \ell&#39;:=\mu\lceil\ell/\ell_{\mathrm{b}}\rceil .
+\end{equation}\]</span> In Example <a href="#eg:split" data-reference-type="ref" data-reference="eg:split">118.1.1</a> check that <span class="math inline">\(8\to5\)</span> induces <span class="math inline">\(4\to1\)</span> on lists of length eight for color one.</p>
+</div>
+<p>Use one stage to enter the lists for the colors and one to exit. Use one group per input block on entry and one per output block on exit, with <span class="math inline">\(4\ell_{\mathrm{b}}\)</span> positions per side in each group. For a pair at positions <span class="math inline">\(u_{\mathrm{in}}\)</span> and <span class="math inline">\(u_{\mathrm{out}}\)</span> within their respective blocks, the tiles are <span class="math display">\[u_{\mathrm{in}}\longrightarrow\mu c+\lambda_{\mathrm{in}},\qquad
+  \mu c+\lambda_{\mathrm{out}}\longrightarrow u_{\mathrm{out}} .\]</span> Thus positions in an old block correspond to the first <span class="math inline">\(\ell_{\mathrm{b}}\)</span> inputs or the first <span class="math inline">\(\ell_{\mathrm{b}}\)</span> outputs of a group, including any padding.</p>
+<div id="eg:tiles" class="example" data-tex-kind="example" data-tex-number="118.1.2">
+<p><strong>Example 118.1.2</strong>. For <span class="math inline">\(8\to5\)</span> in Example <a href="#eg:split" data-reference-type="ref" data-reference="eg:split">118.1.1</a> the moves are <span class="math display">\[\begin{array}{c|c|c}
+      \text{enter in block one}&amp;\text{move within color one}
+      &amp;\text{exit in block zero}\\ \hline
+      0\to 4 &amp;4\to1 &amp;5\to5
+    \end{array}\]</span> Input eight is the first position of block one. At the other end, position one in the list for color one corresponds to position <span class="math inline">\(4\cdot1+1=5\)</span> in the exiting group.</p>
+</div>
+<div id="pr:boundary" class="problem" data-tex-kind="problem" data-tex-number="118.1.3" data-progress-ids="[&quot;E5E9&quot;,&quot;20261228T100000--subdividing-a-permutation__workbook.tex#pr:boundary&quot;]"><a class="stable-tag" href="tag/E5E9.html" title="Stable tag: cite as Tag E5E9">Tag E5E9</a>
+<p><strong>Problem 118.1.3</strong>. Show that the rule <span class="math display">\[(\text{block }\alpha,\ \mu c+\lambda)
+    \longleftrightarrow (\text{color }c,\ \mu\alpha+\lambda)\]</span> is a bijection on the full sets of reserved positions on each side. Use it and the inclusion of the old positions in their padded groups to give boundary matchings independent of the split. Show that routing the induced matchings between these two stages, in disjoint groups for different colors, routes the original pairs with distinct positions at every boundary.</p>
+</div>
+<h1 id="sec:stages">§118.2. The number of stages <a class="stable-tag" href="tag/E5EA.html" title="Stable tag: cite as Tag E5EA">Tag E5EA</a></h1>
+<p>To meet the bound on local indices in Lemma <a href="#lem:layout" data-reference-type="ref" data-reference="lem:layout">118.1.1</a>, how many splits suffice to leave lists of length <span class="math inline">\(\Theta(\ell_{\mathrm{b}})\)</span>? From now on take <span class="math display">\[D_1:=2^{\lfloor g/(9d_1)\rfloor},\qquad
+  \ell_{\mathrm{b}}:=D_1^9,\qquad \mu=4D_1^8,\qquad
+  N_{\mathrm{sp}}:=9(d_1-1)\]</span> with <span class="math inline">\(g\)</span> sufficiently large. By <a href="#eq:length" data-reference-type="eqref" data-reference="eq:length">(118.1.1)</a> a split without padding reduces <span class="math inline">\(\lg\ell\)</span> by <span class="math inline">\(\lg D_1-2\)</span>. This suggests <span class="math inline">\(N_{\mathrm{sp}}\)</span> splits, since <span class="math display">\[N_{\mathrm{sp}}\cdot\frac{g}{9d_1}=g-\tau g,\qquad
+  \lg\ell_{\mathrm{b}}=9\lfloor g/(9d_1)\rfloor=\tau g+O(1).\]</span> We will bound the work of choosing colors in each block by <span class="math inline">\(O(D_1^9)\)</span>, linear in its length.</p>
+<p>Start with one list pair of length <span class="math inline">\(\ell_0:=n\)</span>. At depths <span class="math inline">\(0\le k&lt;N_{\mathrm{sp}}\)</span> split every list pair, even one with no matches. Write <span class="math inline">\(\ell_{k}\)</span> for the common length after <span class="math inline">\(k\)</span> splits.</p>
+<div id="pr:length" class="problem" data-tex-kind="problem" data-tex-number="118.2.1" data-progress-ids="[&quot;E5EB&quot;,&quot;20261228T100000--subdividing-a-permutation__workbook.tex#pr:length&quot;]"><a class="stable-tag" href="tag/E5EB.html" title="Stable tag: cite as Tag E5EB">Tag E5EB</a>
+<p><strong>Problem 118.2.1</strong>. Show that a split at length <span class="math inline">\(\ell\ge\ell_{\mathrm{b}}\)</span> gives <span class="math inline">\(4\ell/D_1\le\ell&#39;\le8\ell/D_1\)</span>. In fact, for <span class="math inline">\(0\le k\le N_{\mathrm{sp}}\)</span> prove <span class="math display">\[\ell_{k}=(4/D_1)^{k} n,\qquad D_1^{9d_1-k}\mid\ell_{k} .\]</span> Deduce <span class="math inline">\(\ell_{N_{\mathrm{sp}}}=2^{\tau g+O(1)}\)</span> and bound <span class="math inline">\(\ell_{N_{\mathrm{sp}}}/(4\ell_{\mathrm{b}})\)</span> above and away from zero in terms of <span class="math inline">\(d_1\)</span> alone. For <span class="math inline">\(d_1=2\)</span> and <span class="math inline">\(g=54\)</span> check <span class="math inline">\(D_1=8\)</span> and <span class="math inline">\(\ell_{N_{\mathrm{sp}}}=2^{45}\)</span>.</p>
+</div>
+<div id="pr:total" class="problem" data-tex-kind="problem" data-tex-number="118.2.2" data-progress-ids="[&quot;E5EC&quot;,&quot;20261228T100000--subdividing-a-permutation__workbook.tex#pr:total&quot;]"><a class="stable-tag" href="tag/E5EC.html" title="Stable tag: cite as Tag E5EC">Tag E5EC</a>
+<p><strong>Problem 118.2.2</strong>. For <span class="math inline">\(0\le k\le N_{\mathrm{sp}}\)</span>, prove that there are <span class="math inline">\(D_1^{k}\)</span> list pairs at depth <span class="math inline">\(k\)</span> and that their lengths sum to <span class="math inline">\(4^{k} n\)</span> per side. For <span class="math inline">\(k&lt;N_{\mathrm{sp}}\)</span> show that the entering groups of the next split have <span class="math inline">\(4^{k+1}n\)</span> positions per side, as do the exiting groups. Bound the sum of the block lengths over both sides and all splits by <span class="math inline">\(O(n)\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261228T010000--columns-links-and-distance-tests__workbook.html">Chapter 109</a></div><!-- used-in:end -->
+</div>
+<div id="pr:nest" class="problem" data-tex-kind="problem" data-tex-number="118.2.3" data-progress-ids="[&quot;E5ED&quot;,&quot;20261228T100000--subdividing-a-permutation__workbook.tex#pr:nest&quot;]"><a class="stable-tag" href="tag/E5ED.html" title="Stable tag: cite as Tag E5ED">Tag E5ED</a>
+<p><strong>Problem 118.2.3</strong>. Perform all entering moves of each depth in one stage. After <span class="math inline">\(N_{\mathrm{sp}}\)</span> splits take one central stage with one group for each remaining list pair, using its matching as tiles. Show that the exiting stages in reverse order of depth complete the routes in exactly <span class="math inline">\(N\)</span> stages, with all the properties of Lemma <a href="#lem:layout" data-reference-type="ref" data-reference="lem:layout">118.1.1</a> except for the computation bounds. Check that <span class="math inline">\(d_1=2\)</span> gives nineteen stages.</p>
+</div>
+<h1 id="sec:time">§118.3. Choosing short lists of colors <a class="stable-tag" href="tag/E5EE.html" title="Stable tag: cite as Tag E5EE">Tag E5EE</a></h1>
+<p>For the color searches to cost <span class="math inline">\(O(n)\)</span> in all, it suffices to spend <span class="math inline">\(O(D_1)\)</span> steps at <span class="math inline">\(O(n/D_1)\)</span> pairs and <span class="math inline">\(O(1)\)</span> at each other pair. Following <span class="citation" data-cites="Euclidean">[<a href="#ref-Euclidean">Euclidean</a>, proof of Lemma 9.4]</span>, we first test a short list at each pair. We choose the lists once as advice. Only the proof of their existence uses randomness.</p>
+<p>A <em>trial list</em> is an ordered list of colors, with repetitions allowed. A set <span class="math inline">\(\mathcal{F}\)</span> of colors <em>covers</em> a list if it contains every entry and <em>half covers</em> it if it contains at least half the entries, counting repetitions. The test looks for a listed color free in both blocks. It fails exactly when the union of their current forbidden sets covers the list. On failure we <em>scan</em> the colors in increasing order until we find one free in both blocks.</p>
+<div id="eg:half" class="example" data-tex-kind="example" data-tex-number="118.3.1">
+<p><strong>Example 118.3.1</strong>. With colors <span class="math inline">\(0,\ldots,15\)</span> try the list <span class="math inline">\((2,5,2,7,5,1)\)</span>. The set <span class="math inline">\(\{2,5\}\)</span> half covers it, accounting for four entries. The set <span class="math inline">\(\{1,7\}\)</span> accounts for two. Together they cover it, although twelve colors are still free.</p>
+</div>
+<p>On failure at least one of the two forbidden sets half covers the list. To count scans one block at a time, can we choose <span class="math inline">\(D_1^4\)</span> indexed trial lists of length <span class="math inline">\(8g\)</span> so that every set of at most <span class="math inline">\(D_1/4\)</span> colors half covers the lists at fewer than <span class="math inline">\(D_1\)</span> indices? Count indices separately even when their lists agree.</p>
+<p>We use Problem <a href="20261228T090000--sparse-matching-in-linear-time__workbook.html#pr:hits" data-reference-type="ref" data-reference="b27-pr:hits">117.5.1</a>. For <span class="math inline">\(\ell\ge1\)</span> independent events of probabilities at most <span class="math inline">\(1/4\)</span>, the number <span class="math inline">\(N_{\mathrm{hit}}\)</span> of events that occur satisfies <span class="math display">\[\Pr(N_{\mathrm{hit}}\ge\ell/2)\le(\sqrt{3}/2)^{\ell}.\]</span></p>
+<div id="pr:tail" class="problem" data-tex-kind="problem" data-tex-number="118.3.1" data-progress-ids="[&quot;E5EF&quot;,&quot;20261228T100000--subdividing-a-permutation__workbook.tex#pr:tail&quot;]"><a class="stable-tag" href="tag/E5EF.html" title="Stable tag: cite as Tag E5EF">Tag E5EF</a>
+<p><strong>Problem 118.3.1</strong>. Draw a list of <span class="math inline">\(8g\)</span> independent uniform colors. For any given <span class="math inline">\(\mathcal{F}\)</span> of size at most <span class="math inline">\(D_1/4\)</span>, write <span class="math inline">\(X_{\mathrm{c}}\)</span> for the number of list entries in <span class="math inline">\(\mathcal{F}\)</span>. Show that <span class="math display">\[\Pr(X_{\mathrm{c}}\ge4g)\le(3/4)^{4g}&lt;2^{-g}.\]</span></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261228T090000--sparse-matching-in-linear-time__workbook.html">Chapter 117</a></div><!-- used-in:end -->
+</div>
+<div id="pr:advice" class="problem" data-tex-kind="problem" data-tex-number="118.3.2" data-progress-ids="[&quot;E5EG&quot;,&quot;20261228T100000--subdividing-a-permutation__workbook.tex#pr:advice&quot;]"><a class="stable-tag" href="tag/E5EG.html" title="Stable tag: cite as Tag E5EG">Tag E5EG</a>
+<p><strong>Problem 118.3.2</strong>. Draw <span class="math inline">\(D_1^4\)</span> such lists independently. Show that the probability that some set of at most <span class="math inline">\(D_1/4\)</span> colors half covers at least <span class="math inline">\(D_1\)</span> of the indexed lists is at most <span class="math display">\[2^{D_1}\binom{D_1^4}{D_1}2^{-gD_1}&lt;1.\]</span> Deduce that one family works for all permutations. Why would a bound for one forbidden set chosen before drawing the lists be insufficient?</p>
+</div>
+<h1 id="sec:scans">§118.4. Testing a list and counting the failures <a class="stable-tag" href="tag/E5EH.html" title="Stable tag: cite as Tag E5EH">Tag E5EH</a></h1>
+<p>To finish the time bound in Lemma <a href="#lem:layout" data-reference-type="ref" data-reference="lem:layout">118.1.1</a>, we must maintain the forbidden sets and bound the number of failed tests. Can we test <span class="math inline">\(8g\)</span> entries in <span class="math inline">\(O(1)\)</span> steps and pay for all updates and scans in <span class="math inline">\(O(n)\)</span> steps? Choose the lists of Problem <a href="#pr:advice" data-reference-type="ref" data-reference="pr:advice">118.3.2</a>, indexed by ordered pairs of residues modulo <span class="math inline">\(D_1^2\)</span>.</p>
+<div id="def:mask" class="definition" data-tex-kind="definition" data-tex-number="118.4.1"><a class="stable-tag" href="tag/E5EJ.html" title="Stable tag: cite as Tag E5EJ">Tag E5EJ</a>
+<p><strong>Definition 118.4.1</strong>. The <em>mask</em> of a block for a list is the string of bits in list order with a one exactly at the entries whose colors are currently forbidden in the block.</p>
+</div>
+<div id="eg:mask" class="example" data-tex-kind="example" data-tex-number="118.4.1">
+<p><strong>Example 118.4.1</strong>. On the six entries of Example <a href="#eg:half" data-reference-type="ref" data-reference="eg:half">118.3.1</a>, the masks for <span class="math inline">\(\{2,5\}\)</span> and <span class="math inline">\(\{1,7\}\)</span> are <span class="math inline">\(111010\)</span> and <span class="math inline">\(000101\)</span>. Their bitwise union is <span class="math inline">\(111111\)</span>. With just <span class="math inline">\(\{1\}\)</span> at the second end it becomes <span class="math inline">\(111011\)</span>, whose first zero, at index three, gives color seven.</p>
+</div>
+<div id="pr:update" class="problem" data-tex-kind="problem" data-tex-number="118.4.1" data-progress-ids="[&quot;E5EK&quot;,&quot;20261228T100000--subdividing-a-permutation__workbook.tex#pr:update&quot;]"><a class="stable-tag" href="tag/E5EK.html" title="Stable tag: cite as Tag E5EK">Tag E5EK</a>
+<p><strong>Problem 118.4.1</strong>. For every color store in the advice all its occurrences (list index and bit position). Show that initializing all counts and masks for one block and setting the bits whenever a color first becomes forbidden there takes in total <span class="math inline">\(O(D_1^4g)=O(D_1^9)\)</span> steps per block, apart from the count increments themselves.</p>
+</div>
+<p>Even a single half-covered list could occur in many failed tests if we always tried it. To limit repetitions at either end of a pair, use the positions within the two blocks to select the list with index <span id="eq:index" class="math display">\[\begin{equation}
+\label{eq:index}\tag{118.4.1}
+  (u_{\mathrm{in}}\bmod D_1^2,\ u_{\mathrm{out}}\bmod D_1^2).
+\end{equation}\]</span> Take the color at the first zero of the bitwise union of the two current masks. If no zero occurs, the test fails and we scan.</p>
+<div id="eg:residue" class="example" data-tex-kind="example" data-tex-number="118.4.2">
+<p><strong>Example 118.4.2</strong>. Take <span class="math inline">\(d_1=2\)</span>, <span class="math inline">\(g=54\)</span>, so <span class="math inline">\(D_1^2=64\)</span>. Positions <span class="math inline">\(130\)</span> and <span class="math inline">\(197\)</span> give the index <span class="math inline">\((2,5)\)</span>. At the input block only positions <span class="math inline">\(2,66,130,\ldots\)</span> can try this list. At the output block the corresponding positions are <span class="math inline">\(5,69,133,197,\ldots\)</span>. In a block of <span class="math inline">\(8^9=2^{27}\)</span> positions, either progression has <span class="math inline">\(2^{21}\)</span> terms.</p>
+</div>
+<div id="pr:lookup" class="problem" data-tex-kind="problem" data-tex-number="118.4.2" data-progress-ids="[&quot;E5EL&quot;,&quot;20261228T100000--subdividing-a-permutation__workbook.tex#pr:lookup&quot;]"><a class="stable-tag" href="tag/E5EL.html" title="Stable tag: cite as Tag E5EL">Tag E5EL</a>
+<p><strong>Problem 118.4.2</strong>. Give a table of <span class="math inline">\(O(2^{g/2})\)</span> words, shared by all blocks, to find the first zero of the union or report that none exists in <span class="math inline">\(O(1)\)</span> steps. Use pieces of <span class="math inline">\(\lfloor g/2\rfloor\)</span> bits. Explain how to treat the last piece and how to recover the indicated color in constant time.</p>
+</div>
+<p>Only the proof needs to assign each failed test to a block.</p>
+<div id="pr:charge" class="problem" data-tex-kind="problem" data-tex-number="118.4.3" data-progress-ids="[&quot;E5EM&quot;,&quot;20261228T100000--subdividing-a-permutation__workbook.tex#pr:charge&quot;]"><a class="stable-tag" href="tag/E5EM.html" title="Stable tag: cite as Tag E5EM">Tag E5EM</a>
+<p><strong>Problem 118.4.3</strong>. For each failed test choose an endpoint block whose forbidden colors half cover the list and charge the scan to that block at the tested index. Prove that fewer than <span class="math inline">\(D_1\)</span> list indices receive charges at any one block throughout the split. Show that a given index in <a href="#eq:index" data-reference-type="eqref" data-reference="eq:index">(118.4.1)</a> is tried at most <span class="math inline">\(D_1^7\)</span> times there, even when the opposite blocks vary. Deduce a bound of <span class="math inline">\(O(D_1\cdot D_1^7\cdot D_1)=O(D_1^9)\)</span> steps for all scans charged to the block.</p>
+</div>
+<p>To avoid sorting the pairs by color, keep one entry per external output <span class="math inline">\(j\)</span>, giving the two current positions and the list pair to which they belong. Process the entries in increasing order of <span class="math inline">\(j\)</span> at every depth. The layout and the addresses of the arrays for its blocks can be included in the advice. Store each array in consecutive cells, so an entry at index <span class="math inline">\(j\)</span> in an array of words starting at address <span class="math inline">\(a\)</span> is in cell <span class="math inline">\(a+j\)</span>.</p>
+<div id="pr:finish" class="problem" data-tex-kind="problem" data-tex-number="118.4.4" data-progress-ids="[&quot;E5EN&quot;,&quot;20261228T100000--subdividing-a-permutation__workbook.tex#pr:finish&quot;]"><a class="stable-tag" href="tag/E5EN.html" title="Stable tag: cite as Tag E5EN">Tag E5EN</a>
+<p><strong>Problem 118.4.4</strong>. Given the color, use the counters of Problem <a href="#pr:greedy" data-reference-type="ref" data-reference="pr:greedy">118.1.1</a> to assign both numbers, update one entry and write both tiles in <span class="math inline">\(O(1)\)</span> steps apart from mask updates. Explain how to address the arrays without multiplication. Prove the three computation bounds of Lemma <a href="#lem:layout" data-reference-type="ref" data-reference="lem:layout">118.1.1</a> by summing over blocks and including initialization and the final writes of the central tiles.</p>
+</div>
+<div class="leanremark">
+<p><em>In the Lean formalization 1</em>. For the processor blocks in the diagonal construction of <span class="citation" data-cites="OL">[<a href="#ref-OL">OL</a>]</span>, numbered by <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/Transcendence/Tensor/Diagonal/HostNetwork.lean#L61"><code>site</code></a>, <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/Transcendence/Tensor/Diagonal/HostNetwork.lean#L84"><code>slot_val</code></a> gives the index as the block number times the power-of-two block length plus the offset, and <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/Transcendence/Tensor/Diagonal/HostNetwork.lean#L92"><code>flatten_slot</code></a> recovers the entry there. The same index formula occurs in Problem <a href="#pr:middle" data-reference-type="ref" data-reference="pr:middle">118.1.2</a> with block length <span class="math inline">\(\mu=4D_1^8\)</span>. The subdivision and its time bound here follow <span class="citation" data-cites="Euclidean">[<a href="#ref-Euclidean">Euclidean</a>, Lemma 9.4]</span>.</p>
+</div>
+<h1 id="sec:back">§118.5. Looking back <a class="stable-tag" href="tag/E5EP.html" title="Stable tag: cite as Tag E5EP">Tag E5EP</a></h1>
+<p>Recall the split (Definition <a href="#def:split" data-reference-type="ref" data-reference="def:split">118.1.1</a>) and the subdivision of a permutation (Lemma <a href="#lem:layout" data-reference-type="ref" data-reference="lem:layout">118.1.1</a>). Attempt these problems without consulting the chapter.</p>
+<div id="pr:back-subdivide" class="problem" data-tex-kind="problem" data-tex-number="118.5.1" data-progress-ids="[&quot;E5EQ&quot;,&quot;20261228T100000--subdividing-a-permutation__workbook.tex#pr:back-subdivide&quot;]" data-progress-review=""><a class="stable-tag" href="tag/E5EQ.html" title="Stable tag: cite as Tag E5EQ">Tag E5EQ</a>
+<p><strong>Problem 118.5.1</strong>. <em>Reconstruct.</em> Given a permutation of <span class="math inline">\(2^g\)</span> positions and a fixed integer <span class="math inline">\(d_1\ge2\)</span>, outline how to route it in <span class="math inline">\(18(d_1-1)+1\)</span> stages with <span class="math inline">\(g/d_1+O(1)\)</span> bits per local index. Explain which choices precede the permutation and how to keep the total number of positions linear in <span class="math inline">\(2^g\)</span>. You may look up the definition of a split.</p>
+</div>
+<div id="pr:back-residues" class="problem" data-tex-kind="problem" data-tex-number="118.5.2" data-progress-ids="[&quot;E5ER&quot;,&quot;20261228T100000--subdividing-a-permutation__workbook.tex#pr:back-residues&quot;]" data-progress-review=""><a class="stable-tag" href="tag/E5ER.html" title="Stable tag: cite as Tag E5ER">Tag E5ER</a>
+<p><strong>Problem 118.5.2</strong>. <em>Vary it.</em> In blocks of <span class="math inline">\(D_1^9\)</span> positions, index the trial lists by the two residues modulo <span class="math inline">\(D_1\)</span> instead of <span class="math inline">\(D_1^2\)</span>. Suppose still that any set of at most <span class="math inline">\(D_1/4\)</span> colors half covers fewer than <span class="math inline">\(D_1\)</span> indexed lists. Why does counting scans by the final forbidden set now give a bound of <span class="math inline">\(O(D_1^{10})\)</span> steps per block? For modulus <span class="math inline">\(D_1^3\)</span>, can we still choose <span class="math inline">\(D_1^6\)</span> indexed lists with this property and bound the scans and mask maintenance by <span class="math inline">\(O(D_1^9)\)</span> steps per block?</p>
+</div>
+<h1 class="unnumbered" id="hints" data-workbook-navigation>Hints</h1>
+<dl>
+<dt><a href="#pr:greedy" data-reference-type="ref" data-reference="pr:greedy">118.1.1</a></dt>
+<dd>
+<p>Count ends of pairs already processed.</p>
+</dd>
+<dt><a href="#pr:middle" data-reference-type="ref" data-reference="pr:middle">118.1.2</a></dt>
+<dd>
+<p>Quotient and remainder modulo <span class="math inline">\(\mu\)</span>.</p>
+</dd>
+<dt><a href="#pr:boundary" data-reference-type="ref" data-reference="pr:boundary">118.1.3</a></dt>
+<dd>
+<p>Unique quotient and remainder, then composition of injections.</p>
+</dd>
+<dt><a href="#pr:length" data-reference-type="ref" data-reference="pr:length">118.2.1</a></dt>
+<dd>
+<p>Start with <span class="math inline">\(D_1^{9d_1}\mid 2^g\)</span>.</p>
+</dd>
+<dt><a href="#pr:total" data-reference-type="ref" data-reference="pr:total">118.2.2</a></dt>
+<dd>
+<p>Sum by depth.</p>
+</dd>
+<dt><a href="#pr:nest" data-reference-type="ref" data-reference="pr:nest">118.2.3</a></dt>
+<dd>
+<p>Work outward from the central matching.</p>
+</dd>
+<dt><a href="#pr:tail" data-reference-type="ref" data-reference="pr:tail">118.3.1</a></dt>
+<dd>
+<p>The probability of a hit in one draw.</p>
+</dd>
+<dt><a href="#pr:advice" data-reference-type="ref" data-reference="pr:advice">118.3.2</a></dt>
+<dd>
+<p>The union bound and <span class="math inline">\(\lg D_1\le g/18\)</span>.</p>
+</dd>
+<dt><a href="#pr:update" data-reference-type="ref" data-reference="pr:update">118.4.1</a></dt>
+<dd>
+<p>Count changes at a single bit.</p>
+</dd>
+<dt><a href="#pr:lookup" data-reference-type="ref" data-reference="pr:lookup">118.4.2</a></dt>
+<dd>
+<p>Padding and direct indexing.</p>
+</dd>
+<dt><a href="#pr:charge" data-reference-type="ref" data-reference="pr:charge">118.4.3</a></dt>
+<dd>
+<p>Monotonicity and the size of one residue class.</p>
+</dd>
+<dt><a href="#pr:finish" data-reference-type="ref" data-reference="pr:finish">118.4.4</a></dt>
+<dd>
+<p>Base addresses and binary shifts.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secback">§<a href="#sec:back" data-reference-type="ref" data-reference="sec:back">118.5</a></h2>
+<dl>
+<dt><a href="#pr:back-subdivide" data-reference-type="ref" data-reference="pr:back-subdivide">118.5.1</a></dt>
+<dd>
+<p>Reserve positions by color, follow one pair through the middle lists, then count lengths at successive depths.</p>
+</dd>
+<dt><a href="#pr:back-residues" data-reference-type="ref" data-reference="pr:back-residues">118.5.2</a></dt>
+<dd>
+<p>Compare residue class sizes, revisit the union bound, then count mask bits.</p>
+</dd>
+</dl>
+<h1 class="unnumbered" id="references" data-workbook-navigation>References</h1>
+<div class="thebibliography">
+<div class="bib-entry" id="ref-Euclidean">
+<p><span class="bib-label">[Euclidean]</span> OpenAI, <em>Euclidean geometry in the asymptotic spectrum of tensors</em>, preprint, 24 November 2026, <a href="https://github.com/openai/math" class="uri">https://github.com/openai/math</a>, commit <code>0a7d702</code>.</p>
+</div>
+<div class="bib-entry" id="ref-OL">
+<p><span class="bib-label">[OL]</span> OpenAI, Lean formalization accompanying <em>The extended Riemann hypothesis for Dedekind zeta functions</em>, <a href="https://github.com/openai/math/tree/0a7d702/lean" class="uri">https://github.com/openai/math/tree/0a7d702/lean</a>.</p>
+</div>
+<div class="bib-entry" id="ref-Tensor">
+<p><span class="bib-label">[Tensor]</span> OpenAI, <em>Arithmetic tensor geometry</em>, preprint, repository edition of 11 December 2026, <a href="https://github.com/openai/math" class="uri">https://github.com/openai/math</a>, commit <code>0a7d702</code>.</p>
+</div>
+</div>
+<script>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+document.querySelectorAll(".proof > p:first-child > .toggle-proof").forEach(function(caption) {
+  function flip(e) {
+    if (e.target.closest("a")) return;  // a link in the caption is only a link
+    if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault();
+    const folded = caption.closest(".proof").classList.toggle("folded");
+    caption.setAttribute("aria-expanded", String(!folded));
+  }
+  caption.addEventListener("click", flip);
+  caption.addEventListener("keydown", flip);
+});
+</script>
+<script>
+const toggleAll = document.querySelector("#toggle-all-proofs");
+if (toggleAll) toggleAll.addEventListener("click", function(e) {
+  e.preventDefault();
+  const captions = document.querySelectorAll(".proof > p:first-child > .toggle-proof");
+  const fold = [...captions].some(function(c) { return !c.closest(".proof").classList.contains("folded"); });
+  captions.forEach(function(c) {
+    c.closest(".proof").classList.toggle("folded", fold);
+    c.setAttribute("aria-expanded", String(!fold));
+  });
+});
+</script>
+
+</body>
+</html>

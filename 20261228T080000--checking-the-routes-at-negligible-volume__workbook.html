@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net 'sha256-1V0LEVumev2giD1Zw93oRXZrVaP/aqruqi0srR3GTek=' 'sha256-3skhaJz2nqgbShWRwsWS+ltl9pDpI350gpNfjknxuuI=' 'sha256-gQ3dwY3Sva6mUAsb8wGs8YnWmjfZRFnhJGWbdB3dg+M=' 'sha256-kP9DDJY0YzN2VDZMxY/2eXFMzPAiy/STzAKQZ7MwIgI='; connect-src 'self' https://api.anthropic.com https://api.openai.com; style-src 'self' 'unsafe-inline'; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src https://giscus.app">
+<meta name="color-scheme" content="light dark">
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Checking the routes at negligible volume</title>
+  <link rel="stylesheet" href="tex.css">
+<style>
+      .my-links-container {
+        position: absolute;
+        top: 0;
+        right: 0;
+        padding-right: 20px;
+        padding-top: 10px;
+      }
+      .my-link {
+        margin-left: 10px;
+      }
+      .my-links-container-2 { /* new CSS class for the second row */
+        position: absolute;
+        top: 40px; /* adjust this value based on the height of your links */
+        right: 0;
+        padding-right: 20px;
+      }
+      .my-link-2 {
+        margin-left: 10px;
+      }
+
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <script>window.MathJax = {tex: {macros: {"leansrc":["\\href{https://github.com/openai/math/blob/0a7d702/lean/#1\\#L#2}{#3}",3],"leanfile":["\\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}",2],"Tag":"\\operatorname{Tag}"}}};</script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml-full.js" integrity="sha384-NR8saakDju74wZ6sprPPhEoWbaP3iVtXVJH12mRSiaIgxMdi33mOQj8bnF2WxzY3" crossorigin="anonymous"></script>
+<meta name="tex-site:source" content="20261228T080000--checking-the-routes-at-negligible-volume__workbook.tex">
+<style>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+.proof .toggle-proof { cursor: pointer; }
+.proof.folded > :not(:first-child),
+.proof.folded > p:first-child > .proof-rest { display: none; }
+.proof.folded .toggle-proof::after { content: " (...)"; }
+</style>
+<script src="leanremark.js" defer></script>
+<meta name="workbook-chapter" content="116">
+<meta name="tex-site:chapter" content="116">
+<script type="application/json" id="tex-site-config">{"site":{"id":"erh-workbook","title":"ERH via exercises"},"modules":{"chapters":{"book":{"output":"erh-via-exercises.pdf","frontLinks":[],"siteUrl":"https://ultronozm.github.io/erh-workbook/","linkPrefix":" · "}},"comments":{"transport":"iframe","repo":"ultronozm/erh-workbook","repoId":"R_kgDOWSNxAA","category":"Announcements","categoryId":"DIC_kwDOWSNxAM4DNeLF","mapping":"pathname","strict":"0","reactionsEnabled":"1","emitMetadata":"0","inputPosition":"bottom","theme":"preferred_color_scheme","lang":"en"},"exercises":{"documents":["*__workbook.tex"],"environments":["problem"],"readingCards":{"exclude":["*--overview__workbook.tex"]},"hints":{"exclude":["*--overview__workbook.tex"]},"feedback":{"providers":["anthropic","openai"],"preamble":"ERH via exercises teaches OpenAI's proof of the extended Riemann hypothesis for Dedekind zeta functions. The reader is working through the exercises.","instruction":"Act as a referee for this solution, reading as a research mathematician reads a colleague's proof. Standard facts, and results that the reader cites by name or by formula, may be used without proof; do not ask for routine details that a competent reader supplies at once. First say in one line whether the argument is correct, correct with a gap, or wrong. If there is a genuine error, or a gap that is not routine to fill, identify the first one: quote the step, say what is missing, and, if it helps, give a one-line hint. Do not write out the proof or the computation. Mention minor points only if they are actual mistakes, at most two, one line each. Do not restate the solution, do not praise, do not pad; the review is at most about 120 words. If the solution is correct, say so in one line and stop. Write mathematics in standard LaTeX, expanding the sheet's own macros (for example \\mathbb{Q} for \\Q)."},"indexLinks":"chapters","reviewLabels":["pr:back-*"],"reviewName":"Looking back","shared":{"repo":"ultronozm/erh-workbook","repoId":"R_kgDOWSNxAA","category":"Solutions","categoryId":"DIC_kwDOWSNxAM4DNeca"}},"reference-previews":{"documents":["*__workbook.tex"]},"stable-tags":{"registry":"tags.tsv","firstTag":"E222","environments":["problem","theorem","proposition","lemma","definition"],"introductionFile":"tags-introduction.html.inc","listModules":["reference-previews"],"stylesheet":"site-theme.css"}}}</script>
+<link rel="stylesheet" href="tex-site/comments/comments.css">
+<script src="tex-site/comments/comments.js" defer></script>
+<link rel="stylesheet" href="tex-site/exercises/exercises.css">
+<script src="tex-site/exercises/exercises.js" defer></script>
+<link rel="stylesheet" href="tex-site/reference-previews/reference-preview.css">
+<script src="tex-site/reference-previews/reference-preview.js" defer></script>
+<link rel="stylesheet" href="tex-site/stable-tags/stable-tags.css">
+<link rel="alternate" type="text/plain" href="20261228T080000--checking-the-routes-at-negligible-volume__workbook.txt">
+<link rel="stylesheet" href="tex-site/search/backlinks.css" data-tex-site-backlinks>
+<link rel="stylesheet" href="site-theme.css">
+</head>
+<body>
+    <div class="my-links-container">
+2026-12-15 10:29:06
+      <a href="20261228T080000--checking-the-routes-at-negligible-volume__workbook.tex" class="my-link">tex</a>
+      <a href="20261228T080000--checking-the-routes-at-negligible-volume__workbook.pdf" class="my-link">pdf</a>
+      <a href="https://github.com/ultronozm/erh-workbook/commits/main/20261228T080000--checking-the-routes-at-negligible-volume__workbook.tex" class="my-link">history</a>
+
+      <a href="." class="my-link">home</a>
+    </div>
+<header id="title-block-header">
+<h1 class="title" data-workbook-navigation>Checking the routes at negligible volume <a class="stable-tag" href="tag/E5CH.html" title="Stable tag: cite as Tag E5CH">Tag E5CH</a></h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#sec:records" id="toc-sec:records">§116.1. One record per row</a></li>
+<li><a href="#sec:pack" id="toc-sec:pack">§116.2. Several records in one string</a></li>
+<li><a href="#sec:gaps" id="toc-sec:gaps">§116.3. Inserting the gaps</a></li>
+<li><a href="#sec:volume" id="toc-sec:volume">§116.4. The cost of verification</a></li>
+<li><a href="#sec:cut" id="toc-sec:cut">§116.5. After cutting the calls</a></li>
+<li><a href="#sec:back" id="toc-sec:back">§116.6. Looking back</a></li>
+<li><a href="#hints" id="toc-hints">Hints</a>
+<ul>
+<li><a href="#secback" id="toc-secback">§116.6</a></li>
+</ul></li>
+</ul>
+</nav>
+<p><span id="chap" data-label="chap"></span></p>
+<h4 id="prerequisites." data-workbook-navigation>Prerequisites.</h4>
+<p>Networks, traces and tagged calls (Definitions <a href="20261225T010000--signed-sums-over-internal-bits__workbook.html#def:network" data-reference-type="ref" data-reference="b01-def:network">91.1.1</a>, <a href="20261225T020000--one-trace-per-accepting-path__workbook.html#def:trace" data-reference-type="ref" data-reference="b02-def:trace">92.2.1</a> and <a href="20261227T010000--one-accelerated-network-for-all-settings__workbook.html#def:tag" data-reference-type="ref" data-reference="b11-def:tag">101.2.2</a>). Let <span class="math inline">\(h\)</span> grow through powers of two. Fix <span class="math inline">\(0&lt;\kappa,\tau&lt;1\)</span>. Constants may depend on these and the routing parameters. Thresholds for <span class="math inline">\(h\)</span> and bounds subscripted <span class="math inline">\(c\)</span> may also depend on the fixed positive integer precision rate <span class="math inline">\(c\)</span>. Number positions from zero.</p>
+<h1 id="sec:records">§116.1. One record per row <a class="stable-tag" href="tag/E5CJ.html" title="Stable tag: cite as Tag E5CJ">Tag E5CJ</a></h1>
+<p>Under square exclusion (Definition <a href="20261223T010000--a-plane-or-a-short-approximation-to-the-identity__workbook.html#def:exclusion" data-reference-type="ref" data-reference="g1-def:exclusion">88.2.1</a>), Lemma <a href="20261227T080000--one-layer-of-routing__workbook.html#lem:layer" data-reference-type="ref" data-reference="b18-lem:layer">108.1.1</a> replaces tagged permutations by shorter calls. A deterministic program checks permutations and substitution counts and computes tags and flags without reading the data strings. Can we verify this at negligible size and volume per parent <span class="citation" data-cites="Tensor">[<a href="#ref-Tensor">Tensor</a>, §13.3]</span>?</p>
+<p>Take <span class="math inline">\((\lg h)^2\le g\le h\)</span>, <span class="math inline">\(n=2^g\)</span> and <span class="math inline">\(R=R(g)=n\beta(g)\)</span> as in <a href="20261228T010000--columns-links-and-distance-tests__workbook.html#eq:parameters" data-reference-type="eqref" data-reference="b19-eq:parameters">(109.1.1)</a>. A parent is a nonswitchable <span class="math inline">\(\operatorname{Tag}(g,\beta(g))\)</span> testing that the tags permute the positions and each output equals the input at its tag (Definitions <a href="20261227T010000--one-accelerated-network-for-all-settings__workbook.html#def:tag" data-reference-type="ref" data-reference="b11-def:tag">101.2.2</a> and <a href="20261227T020000--returning-the-saving-to-the-original-rails__workbook.html#def:cell" data-reference-type="ref" data-reference="b12-def:cell">102.3.2</a>). Physical volume sums the input data bits of all calls. Cutting deletes their tests and keeps their bits, one per edge (Definition <a href="20261227T020000--returning-the-saving-to-the-original-rails__workbook.html#def:volumes" data-reference-type="ref" data-reference="b12-def:volumes">102.2.1</a>).</p>
+<p>As in Definition <a href="20261225T010000--signed-sums-over-internal-bits__workbook.html#def:network" data-reference-type="ref" data-reference="b01-def:network">91.1.1</a>, size counts tables and argument places. A path assigns the internal bits with nonzero product of the tables, here calls and trivalent tables with entries <span class="math inline">\(0,\pm1\)</span>. Count also any pins left free.</p>
+<p>To check memory we sort accesses a few bits at a time, moving several records in one string. How can a scan check consecutive accesses when sorting leaves gaps?</p>
+<p>Prescribe the machine format of Definition <a href="20261225T020000--one-trace-per-accepting-path__workbook.html#def:machine" data-reference-type="ref" data-reference="b02-def:machine">92.1.1</a> with word length <span class="math inline">\(w\ge12\)</span>, instruction count, step bound <span class="math inline">\(L_{\mathrm{step}}\)</span> and ordered data and output addresses. Assume <span class="math inline">\(1\le L_{\mathrm{ram}}&lt;2^w\)</span> in <a href="20261225T020000--one-trace-per-accepting-path__workbook.html#eq:length" data-reference-type="eqref" data-reference="b02-eq:length">(92.1.1)</a>, counting advice as data and output requests with multiplicity.</p>
+<div id="thm:verify" class="theorem" data-tex-kind="theorem" data-tex-number="116.1.1"><a class="stable-tag" href="tag/E5CK.html" title="Stable tag: cite as Tag E5CK">Tag E5CK</a>
+<p><strong>Theorem 116.1.1</strong>. <em>There is an exponent <span class="math inline">\(0&lt;d&#39;&lt;1/10\)</span> independent of <span class="math inline">\(c\)</span> with the following property. Fix the constants and logarithmic exponent in <span class="math inline">\(w=O(g)\)</span>, <span class="math inline">\(L_{\mathrm{ram}}=O_c(n\operatorname{polylog}g)\)</span>. For all sufficiently large <span class="math inline">\(h\)</span> and every integer <span class="math inline">\(\widetilde{g}\)</span> with <span id="eq:height" class="math display">\[\begin{equation}
+\label{eq:height}\tag{116.1.1}
+    (\tau/2)g^{1-d&#39;}\le\widetilde{g}\le(2/\tau)g^{1-d&#39;}
+\end{equation}\]</span> one network per such format checks acceptance for all programs containing neither guesses nor sign emissions and all data and requested values at the pins. It uses only trivalent tables and nonswitchable <span class="math inline">\(\operatorname{Tag}(\widetilde{g},\beta(\widetilde{g}))\)</span> calls, with size and physical volume both <span class="math inline">\(o(R)\)</span>. Each accepted input has exactly one path, of product <span class="math inline">\(+1\)</span>, and each rejected input has none.</em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:volume">Problem 116.4.3</a>, <a href="#lem:data">Lemma 116.5.1</a>, <a href="#pr:totals">Problem 116.5.1</a>, <a href="#pr:back-radix">Problem 116.6.1</a>; <a href="20261228T010000--columns-links-and-distance-tests__workbook.html">Chapter 109</a>; <a href="20261228T070000--packing-the-links-into-calls__workbook.html">Chapter 115</a></div><!-- used-in:end -->
+</div>
+<p>Theorem <a href="20261227T050000--tagged-permutation-calls-and-longer-sorts__workbook.html#thm:verify" data-reference-type="ref" data-reference="b15-thm:verify">105.4.2</a> checks traces with calls of height <span class="math inline">\(g_0\sim h\)</span> from <a href="20261227T050000--tagged-permutation-calls-and-longer-sorts__workbook.html#eq:length" data-reference-type="eqref" data-reference="b15-eq:length">(105.4.1)</a>. Here the calls must have volume <span class="math inline">\(o(R)\)</span>, which is why we pack several records into one string.</p>
+<p>By Lemma <a href="20261227T050000--tagged-permutation-calls-and-longer-sorts__workbook.html#lem:trace" data-reference-type="ref" data-reference="b15-lem:trace">105.4.1</a>, the <span class="math inline">\(L_{\mathrm{ram}}+2L_{\mathrm{step}}\)</span> rows of a trace admit time-order checks of initialization, processor transitions, acceptance and final reads in <span class="math inline">\(O(w\lg w)\)</span> gates per row <span class="citation" data-cites="Tensor">[<a href="#ref-Tensor">Tensor</a>, §9.1, pp. 35–36]</span>. For memory, sort records <span class="math inline">\((a_{\mathrm{acc}},a,t,u_-,u_+)\)</span> by <span class="math inline">\((1-a_{\mathrm{acc}},a,t)\)</span>, with access bit, address, time (quotient and remainder modulo three), old and new words. At each address the first access must have old word zero and each later one the preceding new word. This gives one trace per accepting run. By Theorem <a href="20261225T010000--signed-sums-over-internal-bits__workbook.html#thm:circuit" data-reference-type="ref" data-reference="b01-thm:circuit">91.2.1</a> the trivalent size is linear in inputs and gates with one positive path per accepted choice. Comparison, selection and addition cost linear size in the bit length (Problem <a href="20261225T020000--one-trace-per-accepting-path__workbook.html#pr:word" data-reference-type="ref" data-reference="b02-pr:word">92.2.2</a>).</p>
+<div id="def:entry" class="definition" data-tex-kind="definition" data-tex-number="116.1.1"><a class="stable-tag" href="tag/E5CL.html" title="Stable tag: cite as Tag E5CL">Tag E5CL</a>
+<p><strong>Definition 116.1.1</strong>. An <em>entry</em> consists of a presence bit and a record field of prescribed length. A <em>real entry</em> has bit one and a trace record, even without access. A <em>dummy</em> has all bits zero.</p>
+</div>
+<div id="eg:scan" class="example" data-tex-kind="example" data-tex-number="116.1.1">
+<p><strong>Example 116.1.1</strong>. Display <span class="math inline">\((a,t,u_-,u_+)\)</span> for accesses and a dash for a dummy. <span class="math display">\[(30,25,0,5),\quad -,\quad (30,31,5,5),\quad -,\quad (31,34,0,7).\]</span> Suppose the access at time <span class="math inline">\(31\)</span> is a read. It must give <span class="math inline">\(5\)</span> despite the gap. At time <span class="math inline">\(34\)</span> we reach a new address, so the old word must be zero.</p>
+</div>
+<div id="pr:scan" class="problem" data-tex-kind="problem" data-tex-number="116.1.1" data-progress-ids="[&quot;E5CM&quot;,&quot;20261228T080000--checking-the-routes-at-negligible-volume__workbook.tex#pr:scan&quot;]"><a class="stable-tag" href="tag/E5CM.html" title="Stable tag: cite as Tag E5CM">Tag E5CM</a>
+<p><strong>Problem 116.1.1</strong>. Pad the trace list with just enough dummies to reach at least <span class="math inline">\(n\)</span> entries. Show that the keys and records have <span class="math inline">\(O(g)\)</span> bits. If after sorting there are <span class="math inline">\(O_c(n\operatorname{polylog}g)\)</span> entries, implement the final scan in <span class="math inline">\(O(g)\)</span> gates per entry even with gaps. Deduce that the tests outside sorting have size <span class="math inline">\(O_c(ng\operatorname{polylog}g)=o(R)\)</span>.</p>
+</div>
+<h1 id="sec:pack">§116.2. Several records in one string <a class="stable-tag" href="tag/E5CN.html" title="Stable tag: cite as Tag E5CN">Tag E5CN</a></h1>
+<p>Write <span class="math inline">\(N:=2^{\widetilde{g}}\)</span> for the number of strings in a call. For <span class="math inline">\(N\)</span> entries, one call checks the permutation and trivalent tables check strict increase of (output key, source position). How many records per string suffice to absorb the overhead of longer sorts in Theorem <a href="#thm:verify" data-reference-type="ref" data-reference="thm:verify">116.1.1</a>? Stable sorting preserves input order at ties (Definition <a href="20261227T050000--tagged-permutation-calls-and-longer-sorts__workbook.html#def:stable" data-reference-type="ref" data-reference="b15-def:stable">105.1.1</a>). We use Problem <a href="20261227T050000--tagged-permutation-calls-and-longer-sorts__workbook.html#pr:cost" data-reference-type="ref" data-reference="b15-pr:cost">105.1.2</a> for one field and Theorem <a href="20261227T050000--tagged-permutation-calls-and-longer-sorts__workbook.html#thm:lift" data-reference-type="ref" data-reference="b15-thm:lift">105.3.1</a> <span class="citation" data-cites="Tensor">[<a href="#ref-Tensor">Tensor</a>, Lemma 10.3 and §13.3]</span>.</p>
+<div id="lem:lift" class="lemma" data-tex-kind="lemma" data-tex-number="116.2.1"><a class="stable-tag" href="tag/E5CP.html" title="Stable tag: cite as Tag E5CP">Tag E5CP</a>
+<p><strong>Lemma 116.2.1</strong>. <em>For <span class="math inline">\(N\ge16\)</span> and positive integral width <span class="math inline">\(\beta\)</span>, take keys in a prescribed nonempty ordered list of distinct bit positions, most significant first. One <span class="math inline">\(\operatorname{Tag}(\widetilde{g},\beta)\)</span> and trivalent tables give a stable sort of size <span class="math inline">\(O(N(\beta+\widetilde{g}))\)</span> with one positive extension per input, including the output list.</em></p>
+<p><em>For <span class="math inline">\(N&#39;\ge N\)</span>, a stable sort of <span class="math inline">\(N&#39;\)</span> entries uses sorts of length <span class="math inline">\(N\)</span>, prescribed permutations and padding, with <span class="math inline">\(O(\lg N&#39;)\)</span> extra bits per entry. Break ties by current position and order padding last by insertion depth and position, setting unused bits to zero. Sorts and permutations together use at most <span class="math inline">\(C N&#39;(1+\lg(N&#39;)/\widetilde{g})^{C_0}\)</span> input positions for absolute <span class="math inline">\(C,C_0\ge1\)</span>.</em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:fit">Problem 116.2.1</a>, <a href="#pr:back-radix">Problem 116.6.1</a></div><!-- used-in:end -->
+</div>
+<p>For a list of <span class="math inline">\(n\)</span> records, the factor with exponent <span class="math inline">\(C_0\)</span> grows like <span class="math inline">\(g^{d&#39;C_0}\)</span>. We pay it only on a shorter list by grouping the records. Choose <span class="math inline">\(0&lt;d&#39;&lt;1/10\)</span> so small that <span id="eq:fit" class="math display">\[\begin{equation}
+\label{eq:fit}\tag{116.2.1}
+  1+d&#39;(C_0+2)&lt;(1+\kappa)(1-d&#39;).
+\end{equation}\]</span> Write <span class="math inline">\(B_{\mathrm{pack}}:=2^{\lfloor d&#39;(C_0+2)\lg g\rfloor}\)</span> for the number of entries per group.</p>
+<div id="pr:fit" class="problem" data-tex-kind="problem" data-tex-number="116.2.1" data-progress-ids="[&quot;E5CQ&quot;,&quot;20261228T080000--checking-the-routes-at-negligible-volume__workbook.tex#pr:fit&quot;]"><a class="stable-tag" href="tag/E5CQ.html" title="Stable tag: cite as Tag E5CQ">Tag E5CQ</a>
+<p><strong>Problem 116.2.1</strong>. Show that such a choice is possible independently of <span class="math inline">\(c\)</span>. For any list length <span class="math inline">\(n\le L&#39;\ll_c n\operatorname{polylog}g\)</span> prove <span class="math display">\[(1+\lg(L&#39;)/\widetilde{g})^{C_0}=O(B_{\mathrm{pack}}),\qquad
+    B_{\mathrm{pack}}g=o(\beta(\widetilde{g})).\]</span> Thus <span class="math inline">\(B_{\mathrm{pack}}\)</span> records and <span class="math inline">\(O(g)\)</span> extra bits for Lemma <a href="#lem:lift" data-reference-type="ref" data-reference="lem:lift">116.2.1</a> fit in one string.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:positions">Problem 116.4.2</a></div><!-- used-in:end -->
+</div>
+<h1 id="sec:gaps">§116.3. Inserting the gaps <a class="stable-tag" href="tag/E5CR.html" title="Stable tag: cite as Tag E5CR">Tag E5CR</a></h1>
+<p>To move a group as one entry we need a common key. How can we form groups while counting each trace once? Split each binary trace key (first field most significant) from the right into digits of <span class="math inline">\(\lfloor\widetilde{g}/3\rfloor\)</span> bits, padding on the left with zeros.</p>
+<div id="def:pass" class="definition" data-tex-kind="definition" data-tex-number="116.3.1"><a class="stable-tag" href="tag/E5CS.html" title="Stable tag: cite as Tag E5CS">Tag E5CS</a>
+<p><strong>Definition 116.3.1</strong>. A <em>radix pass</em> on one digit is a stable sort of the real records by that digit, ignoring dummies in reading the result. A <em>pack</em> consists of <span class="math inline">\(B_{\mathrm{pack}}\)</span> consecutive entries starting at a multiple of <span class="math inline">\(B_{\mathrm{pack}}\)</span>, with all real records in it of the same digit. It is <em>empty</em> if it has no real entries. Its key is a bit indicating emptiness followed by the common digit, or zero in the digit field for an empty pack.</p>
+</div>
+<div id="eg:blocks" class="example" data-tex-kind="example" data-tex-number="116.3.1">
+<p><strong>Example 116.3.1</strong>. To preview just the ordering rule, take <span class="math inline">\(\widetilde{g}=4\)</span>, one-bit digits and packs of two. Group the entries into two segments of eight, displaying records by key. Within segments sort stably by low bit, dummies last. Insert dummies to complete pairs and append empty pairs to reach twelve entries per segment. <span class="math display">\[\begin{array}{c|c}
+      \text{before}&amp;\text{after grouping into packs}\\ \hline
+      5,2,4,3,6,7,-,-&amp;(2,4)(6,-)(5,3)(7,-)(-,-)(-,-)\\
+      1,0,9,-,-,-,-,-&amp;(0,-)(1,9)(-,-)(-,-)(-,-)(-,-)
+    \end{array}\]</span> Sorting the packs stably gives the real list <span class="math inline">\(2,4,6,0,5,3,7,1,9\)</span>. The <span class="math inline">\(0\)</span> follows <span class="math inline">\(6\)</span> because its segment came second.</p>
+</div>
+<p>Write <span class="math inline">\(D_{\mathrm{dig}}:=2^{\lfloor\widetilde{g}/3\rfloor}\)</span> for the number of possible digits. Pad the list at the end to a multiple of <span class="math inline">\(N/2\)</span> and use consecutive segments of <span class="math inline">\(N/2\)</span> entries. Within each segment sort stably by the complement of the presence bit followed by the current digit, putting dummies last. For this sort append <span class="math inline">\(N/2\)</span> further dummies and discard the last <span class="math inline">\(N/2\)</span> outputs. Use zeros in all unused bits of call strings.</p>
+<div id="pr:round" class="problem" data-tex-kind="problem" data-tex-number="116.3.1" data-progress-ids="[&quot;E5CT&quot;,&quot;20261228T080000--checking-the-routes-at-negligible-volume__workbook.tex#pr:round&quot;]"><a class="stable-tag" href="tag/E5CT.html" title="Stable tag: cite as Tag E5CT">Tag E5CT</a>
+<p><strong>Problem 116.3.1</strong>. After sorting, pad each maximal run of real entries of one digit with trailing dummies to the next multiple of <span class="math inline">\(B_{\mathrm{pack}}\)</span> (possibly unchanged). Round the old dummy suffix separately if nonempty. For large <span class="math inline">\(h\)</span> prove that <span class="math display">\[N_+:=N/2+D_{\mathrm{dig}}B_{\mathrm{pack}}&lt;N\]</span> suffices, filling to this length with dummies. Give a scan computing the new position of each old entry, including each old dummy, in <span class="math inline">\(O(\widetilde{g})\)</span> gates per entry.</p>
+</div>
+<p>A tag specifies a source, whereas the scan gives a destination. To use the scan directly, place the old list on the <em>output</em> side of the call.</p>
+<div id="eg:reverse" class="example" data-tex-kind="example" data-tex-number="116.3.2">
+<p><strong>Example 116.3.2</strong>. In the first segment of Example <a href="#eg:blocks" data-reference-type="ref" data-reference="eg:blocks">116.3.1</a> the first eight outputs <span class="math inline">\(2,4,6,5,3,7,-,-\)</span> have tags <span class="math inline">\(0,1,2,4,5,6,8,9\)</span>. The last eight outputs are dummies. Requiring their tags to increase gives <span class="math inline">\(3,7,10,11,12,13,14,15\)</span>. The first twelve inputs are now exactly the first row of packs.</p>
+</div>
+<div id="pr:reverse" class="problem" data-tex-kind="problem" data-tex-number="116.3.2" data-progress-ids="[&quot;E5CU&quot;,&quot;20261228T080000--checking-the-routes-at-negligible-volume__workbook.tex#pr:reverse&quot;]"><a class="stable-tag" href="tag/E5CU.html" title="Stable tag: cite as Tag E5CU">Tag E5CU</a>
+<p><strong>Problem 116.3.2</strong>. Use one more call per segment. The local sort and scan prescribe its first <span class="math inline">\(N/2\)</span> outputs and their tags. Require dummy outputs and strictly increasing tags within the remaining suffix. Prove that exactly one choice of remaining tags and input list passes, giving the required packs in the first <span class="math inline">\(N_+\)</span> inputs. Bound the comparison cost by <span class="math inline">\(O(N\widetilde{g})\)</span>.</p>
+</div>
+<p>Concatenate enlarged segments in order. Compute each nonempty pack’s digit from its first real entry. Use Lemma <a href="#lem:lift" data-reference-type="ref" data-reference="lem:lift">116.2.1</a> to sort packs by the keys of Definition <a href="#def:pass" data-reference-type="ref" data-reference="def:pass">116.3.1</a>. Throughout the reduction break ties by pack position in the current concatenation. If necessary append empty packs to reach <span class="math inline">\(N\)</span> and drop as many at the end after sorting. Unpack in order, retaining dummies.</p>
+<div id="pr:stable" class="problem" data-tex-kind="problem" data-tex-number="116.3.3" data-progress-ids="[&quot;E5CV&quot;,&quot;20261228T080000--checking-the-routes-at-negligible-volume__workbook.tex#pr:stable&quot;]"><a class="stable-tag" href="tag/E5CV.html" title="Stable tag: cite as Tag E5CV">Tag E5CV</a>
+<p><strong>Problem 116.3.3</strong>. Prove that real records of equal digit retain their order within a pack, across packs of one segment and across segments. Deduce that this is a radix pass. Why do the input entries force all intermediate lists, even for empty packs?</p>
+</div>
+<div id="pr:digits" class="problem" data-tex-kind="problem" data-tex-number="116.3.4" data-progress-ids="[&quot;E5CW&quot;,&quot;20261228T080000--checking-the-routes-at-negligible-volume__workbook.tex#pr:digits&quot;]"><a class="stable-tag" href="tag/E5CW.html" title="Stable tag: cite as Tag E5CW">Tag E5CW</a>
+<p><strong>Problem 116.3.4</strong>. Process the digits from least to most significant. Prove that after each pass the real list is stably sorted by the suffix of the key processed so far. For the keys of Example <a href="#eg:blocks" data-reference-type="ref" data-reference="eg:blocks">116.3.1</a> check that after two passes the real list is <span class="math inline">\(4,0,5,1,9,2,6,3,7\)</span>. Show that <span class="math inline">\(0\)</span> and <span class="math inline">\(5\)</span> would reverse order if we sorted individual records on the second pass by second bit and then by original record position.</p>
+</div>
+<h1 id="sec:volume">§116.4. The cost of verification <a class="stable-tag" href="tag/E5CX.html" title="Stable tag: cite as Tag E5CX">Tag E5CX</a></h1>
+<p>To finish Theorem <a href="#thm:verify" data-reference-type="ref" data-reference="thm:verify">116.1.1</a> we must allow for the entries each pass adds to separate different digits. The keys have <span class="math inline">\(O(g)\)</span> bits, so there are <span class="math inline">\(O(g/\widetilde{g})\)</span> passes. Is the physical volume of all their calls still <span class="math inline">\(o(R)\)</span>?</p>
+<div id="eg:length" class="example" data-tex-kind="example" data-tex-number="116.4.1">
+<p><strong>Example 116.4.1</strong>. In Example <a href="#eg:blocks" data-reference-type="ref" data-reference="eg:blocks">116.3.1</a>, <span class="math inline">\(N=16\)</span> and <span class="math inline">\(N_+=12\)</span>. The first pass takes <span class="math inline">\(16\)</span> entries to <span class="math inline">\(24\)</span>, increasing the segment count from two to three. The next gives <span class="math inline">\(36\)</span> entries.</p>
+</div>
+<p>Starting from the padded trace of Problem <a href="#pr:scan" data-reference-type="ref" data-reference="pr:scan">116.1.1</a>, write <span class="math inline">\(L&#39;\)</span> for the number of entries at the start of the current pass.</p>
+<div id="pr:length" class="problem" data-tex-kind="problem" data-tex-number="116.4.1" data-progress-ids="[&quot;E5CY&quot;,&quot;20261228T080000--checking-the-routes-at-negligible-volume__workbook.tex#pr:length&quot;]"><a class="stable-tag" href="tag/E5CY.html" title="Stable tag: cite as Tag E5CY">Tag E5CY</a>
+<p><strong>Problem 116.4.1</strong>. Show that the next length is <span class="math display">\[N_+\lceil 2L&#39;/N\rceil
+    \le (1+2B_{\mathrm{pack}}2^{-2\widetilde{g}/3})L&#39;+N .\]</span> Prove that throughout, even after the last pass, the length is <span class="math inline">\(O_c(n\operatorname{polylog}g)\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:positions">Problem 116.4.2</a></div><!-- used-in:end -->
+</div>
+<div id="pr:positions" class="problem" data-tex-kind="problem" data-tex-number="116.4.2" data-progress-ids="[&quot;E5CZ&quot;,&quot;20261228T080000--checking-the-routes-at-negligible-volume__workbook.tex#pr:positions&quot;]"><a class="stable-tag" href="tag/E5CZ.html" title="Stable tag: cite as Tag E5CZ">Tag E5CZ</a>
+<p><strong>Problem 116.4.2</strong>. Prove <span class="math inline">\(L&#39;/B_{\mathrm{pack}}&gt;N\)</span> for large <span class="math inline">\(h\)</span>. Count all positions in calls and prescribed permutations of one pass, including the two calls per segment. Use Problem <a href="#pr:length" data-reference-type="ref" data-reference="pr:length">116.4.1</a> and then Problem <a href="#pr:fit" data-reference-type="ref" data-reference="pr:fit">116.2.1</a> to prove <span class="math display">\[O\left(L&#39;+\frac{L&#39;}{B_{\mathrm{pack}}}
+      (1+\lg(L&#39;)/\widetilde{g})^{C_0}\right)=O(L&#39;).\]</span> Show that the trivalent size per pass is <span class="math inline">\(O(L&#39;\beta(\widetilde{g}))\)</span>, including the formation of pack keys, padding, copying and all comparisons.</p>
+</div>
+<div id="pr:volume" class="problem" data-tex-kind="problem" data-tex-number="116.4.3" data-progress-ids="[&quot;E5D2&quot;,&quot;20261228T080000--checking-the-routes-at-negligible-volume__workbook.tex#pr:volume&quot;]"><a class="stable-tag" href="tag/E5D2.html" title="Stable tag: cite as Tag E5D2">Tag E5D2</a>
+<p><strong>Problem 116.4.3</strong>. Bound the sorting network’s size and physical volume by <span class="math display">\[O_c\left(n\operatorname{polylog}g\,
+      \beta(\widetilde{g})g/\widetilde{g}\right)
+    =O_c(Rg^{-d&#39;\kappa}\operatorname{polylog}g)=o(R).\]</span> Combine this with the trace tests to prove Theorem <a href="#thm:verify" data-reference-type="ref" data-reference="thm:verify">116.1.1</a>. Why can the same network serve all inputs of the given format?</p>
+</div>
+<h1 id="sec:cut">§116.5. After cutting the calls <a class="stable-tag" href="tag/E5D3.html" title="Stable tag: cite as Tag E5D3">Tag E5D3</a></h1>
+<p>When later layers replace the shorter calls of Chapter <a href="20261227T080000--one-layer-of-routing__workbook.html#chap" data-reference-type="ref" data-reference="b18-chap">108</a>, the number of paths outside them bounds amplification of the absolute error <span class="citation" data-cites="Tensor">[<a href="#ref-Tensor">Tensor</a>, §14, Propagation of numerical errors]</span>. Can we bound the logarithm of this count per input data bit independently of <span class="math inline">\(c\)</span>, even if false traces pass?</p>
+<p>Assume square exclusion and take <span class="math inline">\(\tau=2^{-W_0}\)</span> as in <a href="20261228T010000--columns-links-and-distance-tests__workbook.html#eq:parameters" data-reference-type="eqref" data-reference="b19-eq:parameters">(109.1.1)</a>. Each of <span class="math inline">\(r_c\)</span> cells has <span class="math inline">\(m_c\)</span> parents. A valid history gives a permutation and histograms of term counts by round (Definitions <a href="20261228T040000--paying-for-probes__workbook.html#def:history" data-reference-type="ref" data-reference="b22-def:history">112.4.1</a> and <a href="20261228T020000--replacing-wires-on-a-ball__workbook.html#def:histogram" data-reference-type="ref" data-reference="b20-def:histogram">110.4.1</a>). The settings of Definition <a href="20261228T070000--packing-the-links-into-calls__workbook.html#def:settings" data-reference-type="ref" data-reference="b25-def:settings">115.5.1</a> include tags, flags and contributions to the cell record of Definition <a href="20261227T080000--one-layer-of-routing__workbook.html#def:record" data-reference-type="ref" data-reference="b18-def:record">108.4.1</a>, which totals exponent increments and corrected widths by round, three costs and the enabled count.</p>
+<p>For a list <span class="math inline">\(\rho\)</span> of histories in cell <span class="math inline">\(i\)</span>, <span class="math inline">\(T_i(\rho)\)</span> in Problem <a href="20261227T080000--one-layer-of-routing__workbook.html#pr:product" data-reference-type="ref" data-reference="b18-pr:product">108.4.3</a> is the product of <a href="20261228T070000--packing-the-links-into-calls__workbook.html#eq:sum" data-reference-type="eqref" data-reference="b25-eq:sum">(115.1.1)</a> over the parents on disjoint arguments, including tag tests and omitting powers of two <span class="citation" data-cites="Tensor">[<a href="#ref-Tensor">Tensor</a>, §13.2, Separating the cells after truncation]</span>. The switchable calls moving the strings are the <em>data calls</em>. We use Theorem <a href="20261228T070000--packing-the-links-into-calls__workbook.html#thm:packing" data-reference-type="ref" data-reference="b25-thm:packing">115.1.1</a> <span class="citation" data-cites="Tensor">[<a href="#ref-Tensor">Tensor</a>, §13.3, Packing the links into calls]</span>.</p>
+<div id="lem:data" class="lemma" data-tex-kind="lemma" data-tex-number="116.5.1"><a class="stable-tag" href="tag/E5D4.html" title="Stable tag: cite as Tag E5D4">Tag E5D4</a>
+<p><strong>Lemma 116.5.1</strong> (Data and control). <em>Take <span class="math inline">\(c_L,c_H\)</span> in terms of <span class="math inline">\(c\)</span> as in Problem <a href="20261227T080000--one-layer-of-routing__workbook.html#pr:errors" data-reference-type="ref" data-reference="b18-pr:errors">108.3.3</a>, large <span class="math inline">\(h\)</span> and <span class="math inline">\(r_c,m_c\ge1\)</span> with <span class="math inline">\(U:=r_cm_cR\le2^{2h}\)</span>. For some integer <span class="math inline">\(g_{\mathrm{off}}\ge0\)</span> independent of <span class="math inline">\(c\)</span>, one network serves all cells.</em></p>
+<ol>
+<li><p><em>(i) A deterministic program of the format in Theorem <a href="#thm:verify" data-reference-type="ref" data-reference="thm:verify">116.1.1</a> checks histories and computes settings per parent with <span class="math inline">\(L_{\mathrm{ram}}=O_c(n\operatorname{polylog}g)\)</span>. The prescribed fields take <span class="math inline">\(o(R)\)</span> bits per parent.</em></p></li>
+<li><p><em>(ii) At these settings the cell network gives <span class="math inline">\(T_i(\rho)\)</span> on a record match and zero otherwise. Its size is <span class="math inline">\(O_c(m_cR\operatorname{polylog}h)\)</span>. Its data calls have height <span class="math inline">\(g&#39;=\lfloor\tau g\rfloor-g_{\mathrm{off}}\)</span>, width <span class="math inline">\(\beta(g&#39;)\)</span> and physical volume <span class="math inline">\(O(m_cR)\)</span>.</em></p></li>
+<li><p><em>(iii) With these calls cut, at arbitrary settings the flag count is still checked. Each assignment to <span class="math inline">\(O(m_cR)\)</span> specified bits, including external bits and call arguments, has at most one nonzero extension. This bit bound and the physical bound are independent of <span class="math inline">\(c\)</span>.</em></p></li>
+</ol>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:totals">Problem 116.5.1</a>, <a href="#pr:paths">Problem 116.5.2</a>, <a href="#thm:cell">Theorem 116.5.2</a></div><!-- used-in:end -->
+</div>
+<div id="pr:totals" class="problem" data-tex-kind="problem" data-tex-number="116.5.1" data-progress-ids="[&quot;E5D5&quot;,&quot;20261228T080000--checking-the-routes-at-negligible-volume__workbook.tex#pr:totals&quot;]"><a class="stable-tag" href="tag/E5D5.html" title="Stable tag: cite as Tag E5D5">Tag E5D5</a>
+<p><strong>Problem 116.5.1</strong>. Sum over histories and settings. Apply Theorem <a href="#thm:verify" data-reference-type="ref" data-reference="thm:verify">116.1.1</a> to Lemma <a href="#lem:data" data-reference-type="ref" data-reference="lem:data">116.5.1</a>(i) per parent, prescribing program and advice and testing all output words. With the record as sole extra setting, prove that the array is <span class="math inline">\(D_i=\sum_{\rho}T_i(\rho)\)</span> over valid lists giving this record, even for an empty sum. Why is each list counted once even at identical settings? Bound the added size and physical volume by <span class="math inline">\(o(m_cR)\)</span> per cell, including wiring for histories and settings.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#thm:cell">Theorem 116.5.2</a></div><!-- used-in:end -->
+</div>
+<div id="pr:paths" class="problem" data-tex-kind="problem" data-tex-number="116.5.2" data-progress-ids="[&quot;E5D6&quot;,&quot;20261228T080000--checking-the-routes-at-negligible-volume__workbook.tex#pr:paths&quot;]"><a class="stable-tag" href="tag/E5D6.html" title="Stable tag: cite as Tag E5D6">Tag E5D6</a>
+<p><strong>Problem 116.5.2</strong>. Keep the record prescribed, cut all calls and free the external bits. Bound the removed calls’ total argument count by <span class="math inline">\(O(m_cR)\)</span>. Allow all histories, settings and verification bits, including false traces. Use Lemma <a href="#lem:data" data-reference-type="ref" data-reference="lem:data">116.5.1</a>(iii) to bound the path count by <span class="math inline">\(2^{B_0m_cR}\)</span> with <span class="math inline">\(B_0\)</span> independent of <span class="math inline">\(c\)</span> and the recorded flag count still enforced. Why would counting all data gates fail?</p>
+</div>
+<p>For descriptor <span class="math inline">\(\theta&#39;\)</span> this gives <span class="math inline">\(D_i(\theta&#39;)\)</span> of Problem <a href="20261227T080000--one-layer-of-routing__workbook.html#pr:product" data-reference-type="ref" data-reference="b18-pr:product">108.4.3</a>. If histories realize the records with <span class="math inline">\(K_{\tau}\le12U\)</span>, Theorem <a href="20261228T070000--packing-the-links-into-calls__workbook.html#thm:packing" data-reference-type="ref" data-reference="b25-thm:packing">115.1.1</a> gives enabled volume at most <span class="math inline">\(25U\)</span>, below the <span class="math inline">\(100U\)</span> cap of Problem <a href="20261227T080000--one-layer-of-routing__workbook.html#pr:retain" data-reference-type="ref" data-reference="b18-pr:retain">108.5.4</a>. Problems <a href="#pr:totals" data-reference-type="ref" data-reference="pr:totals">116.5.1</a> and <a href="#pr:paths" data-reference-type="ref" data-reference="pr:paths">116.5.2</a> give the following bounds without a cost restriction <span class="citation" data-cites="Tensor">[<a href="#ref-Tensor">Tensor</a>, Lemma 13.1(2)]</span>.</p>
+<div id="thm:cell" class="theorem" data-tex-kind="theorem" data-tex-number="116.5.2"><a class="stable-tag" href="tag/E5D7.html" title="Stable tag: cite as Tag E5D7">Tag E5D7</a>
+<p><strong>Theorem 116.5.2</strong>. <em>Under the hypotheses of Lemma <a href="#lem:data" data-reference-type="ref" data-reference="lem:data">116.5.1</a> and <a href="#eq:height" data-reference-type="eqref" data-reference="eq:height">(116.1.1)</a> with <span class="math inline">\(d&#39;\)</span> as in <a href="#eq:fit" data-reference-type="eqref" data-reference="eq:fit">(116.2.1)</a>, one network with the cell record as its only additional setting realizes <span class="math inline">\(D_i\)</span> of Problem <a href="#pr:totals" data-reference-type="ref" data-reference="pr:totals">116.5.1</a>. It retains the size and data volume bounds of Lemma <a href="#lem:data" data-reference-type="ref" data-reference="lem:data">116.5.1</a>, adding nonswitchable <span class="math inline">\(\operatorname{Tag}(\widetilde{g},\beta(\widetilde{g}))\)</span> calls of physical volume <span class="math inline">\(o(m_cR)\)</span>. With the record prescribed, all calls cut and external bits free, the recorded flag count is still enforced and the path count is at most <span class="math inline">\(2^{B_0m_cR}\)</span> with <span class="math inline">\(B_0\)</span> independent of <span class="math inline">\(c\)</span>.</em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261227T080000--one-layer-of-routing__workbook.html">Chapter 108</a>; <a href="20261228T010000--columns-links-and-distance-tests__workbook.html">Chapter 109</a></div><!-- used-in:end -->
+</div>
+<div class="leanremark">
+<p><em>In the Lean formalization 1</em>. In the comparison sorter of <span class="citation" data-cites="OL">[<a href="#ref-OL">OL</a>]</span> each processor holds <span class="math inline">\(2^b\)</span> ordered positions. Processors check their initial entries, each comparison with the prescribed partner and that their final entries equal their inputs. <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/Transcendence/Tensor/Diagonal/HostNetwork.lean#L298"><code>checkSorted_iff</code></a> gives success exactly when the inputs concatenated in site order are nondecreasing and the trace is the sorter’s own. Here Problem <a href="#pr:reverse" data-reference-type="ref" data-reference="pr:reverse">116.3.2</a> also has to force the tags at dummy outputs.</p>
+</div>
+<h1 id="sec:back">§116.6. Looking back <a class="stable-tag" href="tag/E5D8.html" title="Stable tag: cite as Tag E5D8">Tag E5D8</a></h1>
+<p>Recall the verification and cell bounds (Theorems <a href="#thm:verify" data-reference-type="ref" data-reference="thm:verify">116.1.1</a> and <a href="#thm:cell" data-reference-type="ref" data-reference="thm:cell">116.5.2</a>). Attempt these problems without consulting the chapter.</p>
+<div id="pr:back-radix" class="problem" data-tex-kind="problem" data-tex-number="116.6.1" data-progress-ids="[&quot;E5D9&quot;,&quot;20261228T080000--checking-the-routes-at-negligible-volume__workbook.tex#pr:back-radix&quot;]" data-progress-review=""><a class="stable-tag" href="tag/E5D9.html" title="Stable tag: cite as Tag E5D9">Tag E5D9</a>
+<p><strong>Problem 116.6.1</strong>. <em>Reconstruct.</em> Outline the proof of Theorem <a href="#thm:verify" data-reference-type="ref" data-reference="thm:verify">116.1.1</a> from the trace tests (Lemma <a href="20261227T050000--tagged-permutation-calls-and-longer-sorts__workbook.html#lem:trace" data-reference-type="ref" data-reference="b15-lem:trace">105.4.1</a>) and the reduction to short sorts (Lemma <a href="#lem:lift" data-reference-type="ref" data-reference="lem:lift">116.2.1</a>). Where does packing save a power of the address length, and what gives the final saving in volume?</p>
+</div>
+<div id="pr:back-gaps" class="problem" data-tex-kind="problem" data-tex-number="116.6.2" data-progress-ids="[&quot;E5DA&quot;,&quot;20261228T080000--checking-the-routes-at-negligible-volume__workbook.tex#pr:back-gaps&quot;]" data-progress-review=""><a class="stable-tag" href="tag/E5DA.html" title="Stable tag: cite as Tag E5DA">Tag E5DA</a>
+<p><strong>Problem 116.6.2</strong>. <em>Why this way?</em> In the reverse call of Example <a href="#eg:reverse" data-reference-type="ref" data-reference="eg:reverse">116.3.2</a> take <span class="math inline">\(N=16\)</span> with the first eight outputs prescribed and their tags <span class="math inline">\(0,1,2,4,5,6,8,9\)</span>. Keep the last eight outputs dummy but omit the order test on their tags. Show that the same list of packs now contributes <span class="math inline">\(40320\)</span> times in place of once. Show that requiring the entire tag list to increase would instead give zero.</p>
+</div>
+<h1 class="unnumbered" id="hints" data-workbook-navigation>Hints</h1>
+<dl>
+<dt><a href="#pr:scan" data-reference-type="ref" data-reference="pr:scan">116.1.1</a></dt>
+<dd>
+<p>The preceding access and a bit for its existence.</p>
+</dd>
+<dt><a href="#pr:fit" data-reference-type="ref" data-reference="pr:fit">116.2.1</a></dt>
+<dd>
+<p>Compare powers of <span class="math inline">\(g\)</span>.</p>
+</dd>
+<dt><a href="#pr:round" data-reference-type="ref" data-reference="pr:round">116.3.1</a></dt>
+<dd>
+<p>Count the intervals, then use divisibility. Round the next position by its low bits.</p>
+</dd>
+<dt><a href="#pr:reverse" data-reference-type="ref" data-reference="pr:reverse">116.3.2</a></dt>
+<dd>
+<p>The complement of the prescribed tags.</p>
+</dd>
+<dt><a href="#pr:stable" data-reference-type="ref" data-reference="pr:stable">116.3.3</a></dt>
+<dd>
+<p>The order of segments before sorting packs.</p>
+</dd>
+<dt><a href="#pr:digits" data-reference-type="ref" data-reference="pr:digits">116.3.4</a></dt>
+<dd>
+<p>Lexicographic order of a digit and a suffix.</p>
+</dd>
+<dt><a href="#pr:length" data-reference-type="ref" data-reference="pr:length">116.4.1</a></dt>
+<dd>
+<p>A finite geometric sum and <span class="math inline">\(N/n\)</span>.</p>
+</dd>
+<dt><a href="#pr:positions" data-reference-type="ref" data-reference="pr:positions">116.4.2</a></dt>
+<dd>
+<p>Count packs after rounding.</p>
+</dd>
+<dt><a href="#pr:volume" data-reference-type="ref" data-reference="pr:volume">116.4.3</a></dt>
+<dd>
+<p>The ratio of width to height.</p>
+</dd>
+<dt><a href="#pr:totals" data-reference-type="ref" data-reference="pr:totals">116.5.1</a></dt>
+<dd>
+<p>Deterministic replay for each history.</p>
+</dd>
+<dt><a href="#pr:paths" data-reference-type="ref" data-reference="pr:paths">116.5.2</a></dt>
+<dd>
+<p>Count independent choices before deterministic evaluation.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secback">§<a href="#sec:back" data-reference-type="ref" data-reference="sec:back">116.6</a></h2>
+<dl>
+<dt><a href="#pr:back-radix" data-reference-type="ref" data-reference="pr:back-radix">116.6.1</a></dt>
+<dd>
+<p>Sort within segments, separate the digits, then compare the number of packs with the cost of the longer sort.</p>
+</dd>
+<dt><a href="#pr:back-gaps" data-reference-type="ref" data-reference="pr:back-gaps">116.6.2</a></dt>
+<dd>
+<p>Count bijections on the complement, then inspect the join between the two tag lists.</p>
+</dd>
+</dl>
+<h1 class="unnumbered" id="references" data-workbook-navigation>References</h1>
+<div class="thebibliography">
+<div class="bib-entry" id="ref-Euclidean">
+<p><span class="bib-label">[Euclidean]</span> OpenAI, <em>Euclidean geometry in the asymptotic spectrum of tensors</em>, preprint, 24 November 2026, <a href="https://github.com/openai/math" class="uri">https://github.com/openai/math</a>, commit <code>0a7d702</code>.</p>
+</div>
+<div class="bib-entry" id="ref-OL">
+<p><span class="bib-label">[OL]</span> OpenAI, Lean formalization accompanying <em>The extended Riemann hypothesis for Dedekind zeta functions</em>, <a href="https://github.com/openai/math/tree/0a7d702/lean" class="uri">https://github.com/openai/math/tree/0a7d702/lean</a>.</p>
+</div>
+<div class="bib-entry" id="ref-Tensor">
+<p><span class="bib-label">[Tensor]</span> OpenAI, <em>Arithmetic tensor geometry</em>, preprint, repository edition of 11 December 2026, <a href="https://github.com/openai/math" class="uri">https://github.com/openai/math</a>, commit <code>0a7d702</code>.</p>
+</div>
+</div>
+<script>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+document.querySelectorAll(".proof > p:first-child > .toggle-proof").forEach(function(caption) {
+  function flip(e) {
+    if (e.target.closest("a")) return;  // a link in the caption is only a link
+    if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault();
+    const folded = caption.closest(".proof").classList.toggle("folded");
+    caption.setAttribute("aria-expanded", String(!folded));
+  }
+  caption.addEventListener("click", flip);
+  caption.addEventListener("keydown", flip);
+});
+</script>
+<script>
+const toggleAll = document.querySelector("#toggle-all-proofs");
+if (toggleAll) toggleAll.addEventListener("click", function(e) {
+  e.preventDefault();
+  const captions = document.querySelectorAll(".proof > p:first-child > .toggle-proof");
+  const fold = [...captions].some(function(c) { return !c.closest(".proof").classList.contains("folded"); });
+  captions.forEach(function(c) {
+    c.closest(".proof").classList.toggle("folded", fold);
+    c.setAttribute("aria-expanded", String(!fold));
+  });
+});
+</script>
+
+</body>
+</html>

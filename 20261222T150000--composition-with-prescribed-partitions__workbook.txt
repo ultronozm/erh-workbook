@@ -1,0 +1,584 @@
+\newcommand{\leansrc}[3]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1\#L#2}{#3}}
+\newcommand{\leanfile}[2]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Oc}{\mathcal{O}}
+\title{Composition with prescribed partitions}
+
+\paragraph{Prerequisites.}
+Tensors over a set (Chapter~\ref{ts-chap}), the semiring of tensors
+(Chapter~\ref{sc-chap}), integral bases and norms (Fact~\ref{fr-fact:norm})
+and elementary linear algebra, including singular values.  As \(n\to\infty\)
+the field, tensors and parameters \(c,\epsilon,b\) are fixed.
+
+\section{The comparison to be composed}\label{sec:test}
+
+To compare tensor powers, Chapter~\ref{f14-chap} needs a transitive
+relation preserved by tensor product and direct sum.  We approximate
+one \(n\)-th power by a sum of images of another.  In each term we
+partition the \(n\) positions into blocks.  On each block one map per
+point acts jointly on its positions.  Does composition work if, for
+every prescribed partition into parts of size at most \(b\), we require
+each part to lie in one block, with block sizes bounded independently
+of \(n\) and the partition?  We prove that this suffices
+\cite[Lemma~A.3]{Arithmetic}.
+
+Let \(F'\) be a totally imaginary number field.  Write \(\Oc:=\Oc_{F'}\)
+for its ring of integers.  Let \(B\) be finite with \(\lvert B\rvert\ge2\).
+Work with \(B\)-tensors over \(F'\), padding missing points by
+\(1\in F'\) (Definition~\ref{ts-def:xtensor}).
+A \emph{format} on \(B\) is a family of nonzero finite-dimensional
+spaces with chosen bases, one per point.  An \emph{array} is a family
+of coefficients indexed by the product of these bases.
+An \emph{ordinary sum} adds arrays of one format entrywise.
+Write \(\lvert\cdot\rvert_v\) for the ordinary modulus at \(v\mid\infty\)
+and \(\|T\|\) for the maximum modulus of any entry of an array \(T\)
+over all such \(v\), also for a scalar.
+An array is \emph{integral} if its entries lie in \(\Oc\).
+
+Write \(U\le V\) if one linear map per point takes \(V\) to \(U\)
+(Definition~\ref{ts-def:restriction}).  Recall Problem~\ref{sc-pr:semiring}
+\cite[\S A2, Exact spectral geometry]{Arithmetic}.
+
+\begin{lemma}\label{lem:semiring}
+  Over any field, for finite \(B\) with \(\lvert B\rvert\ge2\), classes
+  of \(B\)-tensors under \emph{mutual restriction} (\(\le\) both ways)
+  form a commutative semiring with zero and unit.  Its operations, tensor
+  product regrouped by point and full direct sum \(\oplus_B\) with separate
+  summands at every point, are monotone for \(\le\)
+  (Definitions~\ref{ts-def:tensor-product}
+  and~\ref{ts-def:directsum}).
+\end{lemma}
+
+Write \(U^n:=U^{\otimes n}\) in product bases for integers \(n\ge1\),
+and \(U^0\) for the unit.
+Clearing denominators at one point gives integral representatives.
+
+\begin{recalleddefinition}[Recalled from Definition~\ref{f7-def:blocked}]
+  For tensors on a finite set \(B\) of at least two points over \(F'\),
+  choose integral representatives \(U,V\) up to mutual restriction.
+  Write \(U\preceq V\) if the
+  following \emph{test} succeeds for every integer accuracy \(c\ge1\),
+  real rate \(\epsilon>0\) and integer bound \(b\ge1\)
+  \cite[Definition~A.2]{Arithmetic}.
+  There must be integers \(M,n_0\ge1\) and a finite list of integral
+  matrices such that for every \(n\ge n_0\) and every partition of
+  \(\{1,\ldots,n\}\) into sets of size at most \(b\), called
+  \emph{seeds}, there are arrays \(P_n,G_n,L_n\) over \(F'\) in the
+  format of \(U^n\) satisfying, for every entry \(i\),
+  \begin{equation}\tag{D}\label{eq:test}
+    U^n=P_n+G_n+L_n,\qquad
+    (G_n)_i\in2^{cn}\Oc,\qquad \lvert(L_n)_i\rvert_v\le2^{-cn}\quad(v\mid\infty).
+  \end{equation}
+  Here \(P_n\) is an ordinary sum of at most \(e^{\epsilon n}\) terms.
+  Each term has its own partition into \emph{blocks}, each a union
+  of seeds of total size at most \(M\).  On each block of length
+  \(l\) apply one listed matrix per point to \(V^l\) into the format
+  of \(U^l\), in increasing position order.  Take the tensor product
+  over blocks, permute factors back to position order at each point
+  and multiply by a scalar \(z\in F'\) with \(2^{Mn}z\in\Oc\) and
+  \(\lvert z\rvert_v\le e^{Mn}\) for all \(v\mid\infty\).
+\end{recalleddefinition}
+
+\begin{example}\label{eg:compose}
+  For the partition condition alone take \(n=6,b=2,M=3\).
+  Seeds \(\{1,4\},\{2\},\{3\},\{5,6\}\) admit blocks
+  \(\{1,2,4\},\{3,5,6\}\).  With these triples as seeds, \(b=3,M=6\),
+  the two block partitions keep them separate or join them.
+\end{example}
+
+\begin{problem}\label{pr:cycle}
+  Why do arbitrary pair partitions give no block bound in a composition?
+  For even \(n\ge4\) read indices modulo \(n\).  Show that the only
+  partition coarser than both pair partitions below has one block.
+  Here \emph{coarser} means that each part is a union of old parts.
+  \[
+    \{2j-1,2j\},\qquad \{2j,2j+1\}
+    \qquad(1\le j\le n/2).
+  \]
+\end{problem}
+% End problem: E4KS
+
+\section{Rounding and composition}\label{sec:compose}
+
+For transitivity we must substitute a comparison for \(V^n\) into
+each summand of \(P_n\) in \eqref{eq:test}.  Why allow only powers of two as
+denominators, and how can we then include every restriction over \(F'\)?
+
+For simultaneous approximation use one embedding per complex conjugate
+pair.  Write \(F'_{\infty}:=\prod_{v\mid\infty}F'_v\) for the product
+of the archimedean completions.  Embed \(F'\)-arrays diagonally.
+For arrays over \(F'_{\infty}\) use coordinatewise scalar multiplication
+and \(\|W\|:=\max_{i,v\mid\infty}|W_{i,v}|\), also for scalars.
+
+\begin{fact}\label{fact:lattice}
+  Under the diagonal embedding \(F'\to F'_{\infty}\), any integral basis
+  of \(\Oc\) gives a real basis of \(F'_{\infty}\)
+  \cite[Proposition~4.26]{Milne}.
+\end{fact}
+
+The next problem proves the rounding estimate used in
+Chapters~\ref{f9-chap} and~\ref{f14-chap}
+\cite[\S A2, after Definition~A.2]{Arithmetic}.
+
+\begin{lemma}\label{lem:round}
+  Let \(C,h>0\), \(n\ge1\), \(1\le N\le e^{Cn}\) with \(n,N\)
+  integers.  Let \(T_j\) be integral arrays of one format and
+  \(z_j\in F'_{\infty}\) with \(\|T_j\|,\|z_j\|\le e^{Cn}\)
+  for \(1\le j\le N\).  For an integer \(M\ge1\) depending only
+  on \(F',C,h\) there exist \(\tilde{z}_j\in F'\) with
+  \[
+    2^{Mn}\tilde{z}_j\in\Oc,\qquad \|\tilde{z}_j\|\le e^{Mn},\qquad
+    \Bigl\|\sum_{j=1}^N(z_j-\tilde{z}_j)T_j\Bigr\|\le2^{-hn}.
+  \]
+\end{lemma}
+
+\begin{problem}\label{pr:round}
+  Let \(C,h>0\).  For \(a,n\ge1\) integral, approximate each
+  \(z\in F'_{\infty}\) by an element of \(2^{-an}\Oc\) within
+  \(K_0 2^{-an}\) for some \(K_0\) depending only on \(F'\).
+  Choose \(a\) so that \(K_0 e^{2Cn}2^{-an}\le2^{-hn}\) for all
+  \(n\ge1\).  Deduce Lemma~\ref{lem:round} by the triangle inequality.
+\end{problem}
+% End problem: E4KV
+
+\begin{problem}\label{pr:clear}
+  In Definition~\ref{f7-def:blocked} allow a fixed finite list of matrices over
+  \(F'\) and drop the denominator condition on \(z\in F'\), retaining
+  \(\|z\|\le e^{Mn}\).  Require
+  \(\|L_n\|\le2^{-(c+1)n}\).  Clear the matrix denominators into the
+  scalars.  Show that the new scalars and the products of the cleared
+  block images (before scalar multiplication) have norm at most
+  \(e^{Cn}\) for some fixed \(C\).  Recover the full test at
+  \(c,\epsilon,b\), allowing larger \(M\), without changing \(G_n\) or
+  increasing the term count.  Deduce \(U\le V\Rightarrow U\preceq V\)
+  using one term with the seeds as blocks.
+\end{problem}
+% End problem: E4KW
+
+Suppose \(U\preceq V\preceq Z\).  For given \(c,\epsilon,b\) choose
+the \emph{outer test} for \(U,V\) at \(c+1,\epsilon/2,b\).
+Write its terms as \(A_j(V^n)\), including the scalar in the
+linear operator \(A_j\) on arrays.  For an empty sum make no
+substitutions and take the maximum over the empty index set to be zero.
+
+\begin{problem}\label{pr:cost}
+  Find an integer \(C\ge1\) independent of \(n\) and the seeds
+  such that \(2^{Cn}A_j\) has integral entries for every \(j\) and
+  \[
+    \Bigl\|\sum_j A_j(E_j)\Bigr\|\le2^{Cn}\max_j\|E_j\|
+  \]
+  for arbitrary arrays \(E_j\) in the format of \(V^n\).
+  Why would the first assertion fail for the scalar \(1/3\)
+  times the identity?
+\end{problem}
+% End problem: E4KX
+
+\begin{problem}\label{pr:trans}
+  For each \(j\) use the blocks of \(A_j\) as seeds of an
+  \emph{inner test} for \(V,Z\) at \(c+C+2,\epsilon/2\) with
+  seed bound the outer \(M\).
+  \begin{enumerate}
+  \item[(i)] Show that the composed terms use a finite list of
+    integral matrices on bounded blocks respecting the original seeds.
+    Check the scalar and term bounds.
+  \item[(ii)] Bound both resulting errors and deduce \(U\preceq Z\).
+    Conclude that \(\preceq\) is independent of integral representatives.
+  \end{enumerate}
+\end{problem}
+% End problem: E4KY
+
+\begin{problem}\label{pr:product}
+  Show that \(U\preceq V\) implies
+  \(U\otimes Z\preceq V\otimes Z\) for integral \(Z\), starting
+  at accuracy \(c'\) with \(2^{c'-c}\ge\max(1,\|Z\|)\).
+  Use the regrouping at each point
+  \((X\otimes Y)^{\otimes n}\to X^{\otimes n}\otimes Y^{\otimes n}\)
+  with \(X\) the local space of \(U\) or \(V\) and \(Y\) that of \(Z\).
+  Show also that padding and pushforward along any map \(B\to C\)
+  of finite sets preserve the test (Definition~\ref{ts-def:pushforward}).
+  If \(C\) is a singleton, pad both tensors at one new point with
+  \(1\in F'\) before comparing them.
+\end{problem}
+% End problem: E4KZ
+
+\section{One comparison for many words}\label{sec:sum}
+
+Let \(U,V,Z\) be integral with \(U\preceq V\).  To prove
+\(U\oplus_B Z\preceq V\oplus_B Z\), fix \(c,\epsilon,b\) and take any
+seed partition at length \(n\).  We have at most \(e^{\epsilon n}\)
+terms for the \(2^n\) choices of summands in \((V\oplus_B Z)^n\)
+and \((U\oplus_B Z)^n\).  For \(0<\epsilon<\log 2\) a term per choice
+would exceed the bound.  Which choices can use the same maps?
+
+Recall from Fact~\ref{fr-fact:norm} that for \(0\ne u\in\Oc\),
+\(\lvert N_{F'/\Q}(u)\rvert
+=\prod_{\sigma:F'\hookrightarrow\mathbb{C}}\lvert\sigma(u)\rvert
+\in\Z_{\ge1}\).
+
+\begin{problem}\label{pr:zero}
+  If \(V=0\), show that for each \(u:=U_i\) the entry
+  \((L_n)_{(i,\ldots,i)}\) in the test for \(U\preceq0\) is an
+  algebraic integer of modulus less than \(1\) at every infinite
+  place.  Deduce \(u=0\) by considering the divisibility of
+  \(N_{F'/\Q}(u)^n\) as \(c\) varies.  Conclude by mutual restriction
+  that \(U\oplus_B Z\preceq V\oplus_B Z\) in this case.
+\end{problem}
+% End problem: E4L3
+
+Henceforth in this section take \(V\ne0\).
+At a point with spaces \(X,Y\) for the two summands, use the
+distributivity isomorphism
+\[
+  (X\oplus Y)^{\otimes n}\longrightarrow
+  \bigoplus_{w\in\{1,2\}^n}\bigotimes_{i=1}^n X_{w_i},
+  \qquad X_1:=X,\quad X_2:=Y .
+\]
+The \emph{word} \(w\) labels the local summand on the right.
+By the definition of \(\oplus_B\), the input and target powers have
+zero entries unless all points have the same word.
+
+\begin{definition}\label{def:pattern}
+  Partition the positions into ordered groups \(S_1,\ldots,S_m\),
+  each a union of seeds.  The \emph{pattern} of \(w\) is the tuple
+  \((k_1,\ldots,k_m)\), where
+  \(k_j:=\lvert\{i\in S_j:w_i=1\}\rvert\).
+  Write \(k:=\sum_j k_j\).
+\end{definition}
+
+\begin{example}\label{eg:pattern}
+  For groups \(\{1,2,3\},\{4,5,6\}\) the words \(121\,212\)
+  and \(211\,122\) have pattern \((2,1)\).  There are nine such words.
+  The first two occurrences of \(1\) occupy positions \(1,3\)
+  in one word and \(2,3\) in the other.
+\end{example}
+
+\begin{problem}\label{pr:count}
+  For an integer \(d_0\ge b\) and \(n\ge d_0\), form groups of sizes
+  in \([d_0,3d_0]\) from any given seeds.  Bound the number of
+  patterns by \((3d_0+1)^{n/d_0}\).
+\end{problem}
+% End problem: E4L5
+
+Fix an integer \(d_0\ge b\) with \(\log(3d_0+1)/d_0<\epsilon/3\)
+and use the groups of Problem~\ref{pr:count} for \(n\ge d_0\).
+For a given pattern, number the occurrences of \(1\) group by group,
+in increasing position order within each group.  Thus group \(S_j\)
+supplies an interval of \(k_j\) indices in \(\{1,\ldots,k\}\),
+independent of the word.
+
+\begin{problem}\label{pr:many}
+  Fix \(0<\theta<1\).  For \(k\ge\theta n\) apply \(U\preceq V\)
+  at length \(k\), rate \(\epsilon/3\), seed bound \(3d_0\), with
+  the nonempty intervals as seeds and integer accuracy \(c'\) satisfying
+  \(c'\theta\ge c+1+\log_2\max(1,\|Z\|)\).
+  Show that tensoring the equality with
+  \(Z^{n-k}\) gives errors in \(2^{cn}\Oc\) entrywise and of norm
+  at most \(2^{-(c+1)n}\), respectively, for every such pattern
+  once \(n\ge n_0/\theta\), where \(n_0\) is the threshold of this test.
+\end{problem}
+% End problem: E4L6
+
+\begin{problem}\label{pr:simultaneous}
+  Enlarge each block of a term \(T\) at length \(k\) to the union
+  of the groups supplying its intervals.  Keep each group with
+  \(k_j=0\) as a separate block.  On each resulting block, at each
+  point, kill a local word if its count of ones differs from \(k_j\)
+  in any group \(S_j\) of the block.  On a separate group with \(k_j=0\)
+  use the identity on the all-two summand.  On every other surviving
+  summand apply the corresponding matrix of \(T\) to the factors
+  labeled \(1\) in the specified order, preserve those labeled \(2\)
+  and restore position order.
+  \begin{enumerate}
+  \item[(i)] Show that with the original scalar the output on
+    \((V\oplus_B Z)^n\) is \(T\otimes Z^{n-k}\) permuted into each
+    word of this pattern and zero elsewhere, including at entries
+    with different words at different points.
+  \item[(ii)] Prove that the block sizes remain bounded and only
+    finitely many matrices are needed.  Explain why the two error
+    bounds hold without a factor counting words.
+  \end{enumerate}
+\end{problem}
+% End problem: E4L7
+
+\begin{problem}\label{pr:few}
+  Extract a nonzero entry of \(V\) to express \(U\) as an ordinary
+  sum of \(r\ge1\) restrictions of \(V\) over \(F'\).
+  Fix \(0<\theta<1\) with \(\theta\log r<\epsilon/3\) and use one
+  \(c'\) and threshold from Problem~\ref{pr:many} for all \(k\ge\theta n\).
+  For each pattern with \(k<\theta n\), including \(k=0\), construct at
+  most \(r^k\) terms with one block per group whose sum before rounding
+  agrees with \((U\oplus_B Z)^n\) on this pattern and vanishes elsewhere.
+  Sum over all patterns, check the term bound and apply
+  Problem~\ref{pr:clear} to deduce compatibility with \(\oplus_B\).
+\end{problem}
+% End problem: E4L8
+
+Problems~\ref{pr:clear}--\ref{pr:few} give the first part of
+\cite[Lemma~A.3]{Arithmetic}.
+
+\begin{theorem}\label{thm:order}
+  On \(B\)-tensors over \(F'\) modulo mutual restriction,
+  \(\preceq\) extends restriction and is a \emph{semiring preorder},
+  meaning it is reflexive and transitive and is preserved by tensoring
+  or taking a full direct sum with any tensor.  Padding and pushforward
+  preserve comparison, with padding at one new point for singleton targets.
+\end{theorem}
+
+\section{Returning to rational matrices}\label{sec:rational}
+
+Chapter~\ref{f14-chap} needs a comparison over \(\Q\) whenever integer
+arrays satisfy blocked comparison over \(F'\).  How can one remove the
+field extension without expanding every block separately?
+
+\begin{recalleddefinition}[Recalled from Definition~\ref{f13-def:dyadic}]
+  A rational number is \emph{dyadic} if it belongs to \(\Z[1/2]\).
+  Its \emph{height} is at most \(h\) if its absolute value and
+  reduced denominator are at most \(2^h\).
+  For dyadic \(B\)-arrays \(U,V\) write \(U\preceq_{\mathrm{M}}V\)
+  if for every integer \(c\ge1\) and \(\epsilon>0\) there is a
+  \(C>0\) such that for every sufficiently large \(n\) there are
+  rational arrays \(P_n,G_n,L_n\) in the spaces of \(U^n\) satisfying
+  \[
+    U^n=P_n+G_n+L_n,\qquad (G_n)_i\in2^{cn}\Z,\qquad \lvert(L_n)_i\rvert\le2^{-cn}
+  \]
+  at every entry \(i\).  Here \(P_n\) is a restriction of at most
+  \(2^{\epsilon n}\) direct copies of \(V^n\) by dyadic matrices
+  with entries of height at most \(Cn\) \cite[Definition~5.1]{Tensor}.
+\end{recalleddefinition}
+
+Write \(I_r\) for the identity matrix of size \(r\).
+
+\begin{example}\label{eg:dyadic}
+  On two points take \(U:=I_2\) and \(V:=\operatorname{diag}(2,2)\).
+  On one side use
+  \(2^{-n}I_{2^n}\) and on the other the identity.  One copy
+  suffices, with height at most \(n\) and both errors zero.
+\end{example}
+
+Recall that a \emph{spectral point} on \(B\) over a field \(k\) is a
+function on all \(B\)-tensors over \(k\) with values in \(\mathbb{R}_{\ge0}\)
+preserving zero, unit, product and full direct sum and monotone for
+restriction (Definition~\ref{cl-def:spectrum}).  Chapter~\ref{f14-chap}
+uses the comparison below to extend each spectral point \(\psi\) over
+\(\Q\) monotone for \(\preceq_{\mathrm{M}}\) on integer arrays to a
+spectral point \(\chi\) monotone for \(\preceq\) over \(F'\), with
+\(\chi(T_{F'})=\psi(T)\) for every rational \(B\)-tensor \(T\).
+Here \(T_{F'}\) denotes base change by inclusion of entries
+(Definition~\ref{ts-def:base-change}).  To choose integer representatives,
+scale each rational tensor at one point by a common denominator of its
+entries.  This is invertible over either field.
+
+Suppose \(U\preceq V\) over \(F'\) for integer arrays.  Given
+\(c,\epsilon\) in Definition~\ref{f13-def:dyadic}, use Definition~\ref{f7-def:blocked}
+with \(b=1\), accuracy \(c+1\) and rate \(0<\epsilon'<\epsilon\log 2\).
+Write \(D':=[F':\Q]\).
+
+\begin{problem}\label{pr:projection}
+  Show that \(1\) extends to an integral basis
+  \(a_1,\ldots,a_{D'}\) of \(\Oc\) with \(a_1=1\).
+  Use Fact~\ref{fact:lattice} to bound each coordinate of \(z\in F'\)
+  by a constant times \(\|z\|\) in absolute value.
+  Write \(\pi\colon F'\to\Q\) for the first coordinate.
+  Show that applying \(\pi\) entrywise fixes \(U^n\) and gives
+  both rational error bounds for large \(n\).
+\end{problem}
+% End problem: E4LB
+
+\begin{example}\label{eg:pi}
+  For the first coordinate \(\pi\) in the integral basis \(1,i\)
+  of \(\Q(i)\) (Example~\ref{fr-eg:frob-gauss}),
+  \(\pi((2+i)(1+3i))=-1\), whereas \(\pi(2+i)\pi(1+3i)=2\).
+\end{example}
+
+\begin{problem}\label{pr:expand}
+  Use the basis and \(\pi\) for \(F'\) from Problem~\ref{pr:projection}.
+  In each term take the tensor product of all block maps at each point,
+  restoring position order, and absorb the scalar at one point.
+  \begin{enumerate}
+  \item[(i)] Expand the matrix at \(x\in B\) as
+    \(\sum_{j=1}^{D'} a_j A_{x,j}\).  Show that the \(A_{x,j}\) are dyadic
+    with entries of height at most \(Cn\) for one \(C\) valid for all
+    terms and \(n\).
+  \item[(ii)] For \(j\colon B\to\{1,\ldots,D'\}\) absorb the integer
+    \(\pi(\prod_{x\in B}a_{j(x)})\) into
+    one point map to express the projection as a sum of at most
+    \((D')^{\lvert B\rvert}\) restrictions of \(V^n\) per term, allowing
+    larger \(C\).  Combine the sums into a single restriction of a full
+    direct sum of at most \(2^{\epsilon n}\) copies for large \(n\).
+  \end{enumerate}
+\end{problem}
+% End problem: E4LC
+
+Problems~\ref{pr:projection} and~\ref{pr:expand} give the implication
+in \cite[Lemma~A.3]{Arithmetic} for integral representatives.
+
+\begin{theorem}\label{thm:projection}
+  For arrays \(U,V\) on \(B\) with entries in \(\Z\),
+  \(U\preceq V\) over \(F'\) implies \(U\preceq_{\mathrm{M}}V\).
+\end{theorem}
+
+\section{Rank across a cut}\label{sec:rank}
+
+Chapter~\ref{f14-chap} needs the ordinary order on nonnegative integers,
+represented by full direct sums of units.  Can \(r\preceq s\) hold
+for integers \(r>s\ge0\)?
+
+A \emph{cut} is a partition \(B=B_1\sqcup B_2\) into nonempty parts.
+The \emph{flattening} is the matrix with the indices on \(B_1\) as
+rows and those on \(B_2\) as columns.
+
+\begin{example}\label{eg:cut}
+  On two points the full direct sum of two units has matrix \(I_2\)
+  in the summand bases (Definition~\ref{ts-def:directsum}).
+\end{example}
+
+Recall Problem~\ref{cl-pr:rank} \cite[\S2.1]{Euclidean}.
+
+\begin{lemma}\label{lem:cut}
+  Over any field \(k\), for each fixed cut of a finite set \(B\),
+  the rank over \(k\) of the flattening is a spectral point on \(B\).
+\end{lemma}
+
+Over \(F'\) a spectral point \(\chi\) is \emph{modular} if
+\(U\preceq V\Rightarrow\chi(U)\le\chi(V)\) for all \(B\)-tensors
+\(U,V\) (Definition~\ref{f7-def:modular}).  For positive ranks, merging and
+projection reduce this implication for a fixed cut to rational
+comparison of two identity matrices.
+
+For the next two problems suppose \(I_r\preceq_{\mathrm{M}}I_s\) with
+\(r>s\ge1\).  Choose \(\epsilon>0\) with \(2^{\epsilon}s<r\) and an
+integer \(c>1+\log_2 r\).  For each sufficiently large \(n\) take
+\(P_n,G_n,L_n\) from Definition~\ref{f13-def:dyadic} with a common \(C\).
+Write \(R:=r^n\), \(t:=(2^{\epsilon}s)^n\).
+
+\begin{problem}\label{pr:odd}
+  Order row and column words lexicographically.
+  Show that the integer matrix \(A:=I_R-G_n=P_n+L_n\)
+  has odd determinant.  Prove \(\operatorname{rank}P_n\le t\)
+  and \(\lvert(P_n)_{ij}\rvert\le t2^{2Cn}\) for all \(i,j\).
+\end{problem}
+% End problem: E4LG
+
+\begin{problem}\label{pr:small}
+  Show that the Euclidean operator norm of \(L_n\) is at most
+  \(R2^{-cn}\).  Deduce that at most \(t\) singular values of \(A\)
+  exceed this bound, and that every singular value is at most
+  \(2^{O(n)}\).  Show that \(\lvert\det A\rvert\to0\), a contradiction.
+\end{problem}
+% End problem: E4LH
+
+\begin{problem}\label{pr:cut}
+  Given \(U\preceq V\), merge the points on each side of a cut.
+  Reduce both matrices over \(F'\) to identities of their respective
+  ranks by mutual restriction, treating rank zero separately.
+  Apply Theorem~\ref{thm:projection} to prove rank monotonicity.
+  Deduce the ordinary order on sums of units.
+\end{problem}
+% End problem: E4LJ
+
+Problems~\ref{pr:odd}--\ref{pr:cut} adapt the determinant argument of
+\cite[Lemma~5.2]{Tensor}.
+
+\begin{theorem}\label{thm:rank}
+  On \(B\) over \(F'\) every flattening rank across a cut is a
+  modular point.  For \(r,s\in\Z_{\ge0}\), writing each integer for the
+  class of that many units in full direct sum, with empty sum zero,
+  \(r\preceq s\) if and only if \(r\le s\).
+\end{theorem}
+
+\begin{leanremark}
+  Over a number field \(K\),
+  \leansrc{OAI/NumberTheory/Transcendence/Schanuel/TensorPrice/Basic.lean}{63}{\nolinkurl{AsymptoticOrder}}
+  in \cite{OL} compares sets of tensors by a related dual test,
+  \leansrc{OAI/NumberTheory/Transcendence/Schanuel/TensorPrice/Basic.lean}{30}{\nolinkurl{Tests}}.
+  Here arrays are taken up to local reindexing, with all zero arrays
+  identified.  Given a target \(t\colon X\to K\) in a prescribed format
+  with finite index set \(X\), an allowed set \(A\) of classes and
+  \(c,b\in\mathbb{R}\), choose \(W\subseteq K^X\) of size at most \(2^b\)
+  representing classes in \(A\) in that format.  For every
+  \(f\colon X\to\Oc_K\) with \(\lvert\sigma(f(x))\rvert\le2^c\) for all
+  \(x\) and embeddings \(\sigma\colon K\hookrightarrow\mathbb{C}\), require
+  \[
+    \Bigl(\forall w\in W,\ \sum_{x\in X} f(x)w(x)=0\Bigr)
+    \ \Longrightarrow\ \sum_{x\in X} f(x)t(x)=0.
+  \]
+  For each real \(c\) and \(\epsilon>0\),
+  \leansrc{OAI/NumberTheory/Transcendence/Schanuel/TensorPrice/Basic.lean}{56}{\nolinkurl{AsymptoticSpan}}
+  requires a finite list of restrictions of products of source tensors,
+  marked by their lengths (numbers of factors).  Products of listed
+  elements of positive lengths totaling \(n\) form \(A\) for the test
+  at \(cn,\epsilon n\) on every representative of the \(n\)-th target
+  power for all large \(n\).
+  The order also quantifies over maps to nonempty finite point sets,
+  powers, auxiliary factors and restrictions.
+  The transitivity theorem
+  \leansrc{OAI/NumberTheory/Transcendence/Schanuel/TensorPrice/Composition.lean}{373}{\nolinkurl{AsymptoticOrder.trans}}
+  for three sets assumes that the third contains a nonzero tensor.
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall rounding (Lemma~\ref{lem:round}), the semiring preorder,
+rational comparison and rank monotonicity
+(Theorems~\ref{thm:order}, \ref{thm:projection} and~\ref{thm:rank}).
+Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-patterns}
+  \emph{Reconstruct.}  Outline the proof that adjoining a full direct
+  summand preserves blocked comparison.  Explain how to count patterns
+  instead of words and where to use rounding (Lemma~\ref{lem:round}).
+  You may look up Definition~\ref{f7-def:blocked}.
+\end{problem}
+% End problem: E4LM
+
+\begin{problem}\label{pr:back-inner}
+  \emph{Vary it.}  Suppose the inner accuracy in a composition had
+  to be chosen before the outer maps and scalars.  Which two losses
+  would the choice then have to cover without a known bound?
+\end{problem}
+% End problem: E4LN
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:compose}}
+\begin{description}
+\item[\ref{pr:round}] Nearest integers in real basis coordinates.
+\item[\ref{pr:cost}] Maximum absolute row sums.
+\item[\ref{pr:trans}] Products of local maps and position permutations.
+\end{description}
+
+\subsection*{\S\ref{sec:sum}}
+\begin{description}
+\item[\ref{pr:count}] Greedy grouping with a final remainder.
+\item[\ref{pr:simultaneous}] Block diagonal matrices in the word decomposition.
+\item[\ref{pr:few}] Expand \(U\) in the product basis.
+\end{description}
+
+\subsection*{\S\ref{sec:rational}}
+\begin{description}
+\item[\ref{pr:projection}] The Euclidean algorithm on the coordinates of \(1\).
+\item[\ref{pr:expand}] Multilinearity over the rational basis.
+\end{description}
+
+\subsection*{\S\ref{sec:rank}}
+\begin{description}
+\item[\ref{pr:small}] Rank--nullity on the right singular subspace
+  above the threshold.
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-patterns}] Group seeds, order positions within groups,
+  then distinguish large and small values of \(k\), the total number of ones.
+\item[\ref{pr:back-inner}] Follow divisibility through the scalar, then
+  absolute size through the entire sum.
+\end{description}
+
+\begin{thebibliography}{Arithmetic}
+\bibitem[Arithmetic]{Arithmetic} OpenAI, \emph{Adelic comparison for tensors and Hodge filtrations}, preprint, repository edition of 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[Euclidean]{Euclidean} OpenAI, \emph{Euclidean geometry in the asymptotic spectrum of tensors}, preprint, 24~November 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[Milne]{Milne} J.~S. Milne, \emph{Algebraic Number Theory}, version 3.08, 2020, \url{https://www.jmilne.org/math/CourseNotes/ANT.pdf}.
+\bibitem[OL]{OL} OpenAI, Lean formalization accompanying \emph{The extended Riemann hypothesis for Dedekind zeta functions}, \url{https://github.com/openai/math/tree/0a7d702/lean}.
+\bibitem[Tensor]{Tensor} OpenAI, \emph{Arithmetic tensor geometry}, preprint, repository edition of 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\end{thebibliography}

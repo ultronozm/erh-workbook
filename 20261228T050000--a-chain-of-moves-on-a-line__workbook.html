@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net 'sha256-3skhaJz2nqgbShWRwsWS+ltl9pDpI350gpNfjknxuuI=' 'sha256-T1+MUo7nUUBLf0qkRk4T/FYzAwQfYeBrtxu5wK+BM4o=' 'sha256-gQ3dwY3Sva6mUAsb8wGs8YnWmjfZRFnhJGWbdB3dg+M=' 'sha256-kP9DDJY0YzN2VDZMxY/2eXFMzPAiy/STzAKQZ7MwIgI='; connect-src 'self' https://api.anthropic.com https://api.openai.com; style-src 'self' 'unsafe-inline'; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src https://giscus.app">
+<meta name="color-scheme" content="light dark">
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>A chain of moves on a line</title>
+  <link rel="stylesheet" href="tex.css">
+<style>
+      .my-links-container {
+        position: absolute;
+        top: 0;
+        right: 0;
+        padding-right: 20px;
+        padding-top: 10px;
+      }
+      .my-link {
+        margin-left: 10px;
+      }
+      .my-links-container-2 { /* new CSS class for the second row */
+        position: absolute;
+        top: 40px; /* adjust this value based on the height of your links */
+        right: 0;
+        padding-right: 20px;
+      }
+      .my-link-2 {
+        margin-left: 10px;
+      }
+
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <script>window.MathJax = {tex: {macros: {"leansrc":["\\href{https://github.com/openai/math/blob/0a7d702/lean/#1\\#L#2}{#3}",3],"leanfile":["\\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}",2],"Q":"\\mathbb{Q}","R":"\\mathbb{R}","U":"\\mathfrak{U}"}}};</script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml-full.js" integrity="sha384-NR8saakDju74wZ6sprPPhEoWbaP3iVtXVJH12mRSiaIgxMdi33mOQj8bnF2WxzY3" crossorigin="anonymous"></script>
+<meta name="tex-site:source" content="20261228T050000--a-chain-of-moves-on-a-line__workbook.tex">
+<style>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+.proof .toggle-proof { cursor: pointer; }
+.proof.folded > :not(:first-child),
+.proof.folded > p:first-child > .proof-rest { display: none; }
+.proof.folded .toggle-proof::after { content: " (...)"; }
+</style>
+<script src="leanremark.js" defer></script>
+<meta name="workbook-chapter" content="113">
+<meta name="tex-site:chapter" content="113">
+<script type="application/json" id="tex-site-config">{"site":{"id":"erh-workbook","title":"ERH via exercises"},"modules":{"chapters":{"book":{"output":"erh-via-exercises.pdf","frontLinks":[],"siteUrl":"https://ultronozm.github.io/erh-workbook/","linkPrefix":" · "}},"comments":{"transport":"iframe","repo":"ultronozm/erh-workbook","repoId":"R_kgDOWSNxAA","category":"Announcements","categoryId":"DIC_kwDOWSNxAM4DNeLF","mapping":"pathname","strict":"0","reactionsEnabled":"1","emitMetadata":"0","inputPosition":"bottom","theme":"preferred_color_scheme","lang":"en"},"exercises":{"documents":["*__workbook.tex"],"environments":["problem"],"readingCards":{"exclude":["*--overview__workbook.tex"]},"hints":{"exclude":["*--overview__workbook.tex"]},"feedback":{"providers":["anthropic","openai"],"preamble":"ERH via exercises teaches OpenAI's proof of the extended Riemann hypothesis for Dedekind zeta functions. The reader is working through the exercises.","instruction":"Act as a referee for this solution, reading as a research mathematician reads a colleague's proof. Standard facts, and results that the reader cites by name or by formula, may be used without proof; do not ask for routine details that a competent reader supplies at once. First say in one line whether the argument is correct, correct with a gap, or wrong. If there is a genuine error, or a gap that is not routine to fill, identify the first one: quote the step, say what is missing, and, if it helps, give a one-line hint. Do not write out the proof or the computation. Mention minor points only if they are actual mistakes, at most two, one line each. Do not restate the solution, do not praise, do not pad; the review is at most about 120 words. If the solution is correct, say so in one line and stop. Write mathematics in standard LaTeX, expanding the sheet's own macros (for example \\mathbb{Q} for \\Q)."},"indexLinks":"chapters","reviewLabels":["pr:back-*"],"reviewName":"Looking back","shared":{"repo":"ultronozm/erh-workbook","repoId":"R_kgDOWSNxAA","category":"Solutions","categoryId":"DIC_kwDOWSNxAM4DNeca"}},"reference-previews":{"documents":["*__workbook.tex"]},"stable-tags":{"registry":"tags.tsv","firstTag":"E222","environments":["problem","theorem","proposition","lemma","definition"],"introductionFile":"tags-introduction.html.inc","listModules":["reference-previews"],"stylesheet":"site-theme.css"}}}</script>
+<link rel="stylesheet" href="tex-site/comments/comments.css">
+<script src="tex-site/comments/comments.js" defer></script>
+<link rel="stylesheet" href="tex-site/exercises/exercises.css">
+<script src="tex-site/exercises/exercises.js" defer></script>
+<link rel="stylesheet" href="tex-site/reference-previews/reference-preview.css">
+<script src="tex-site/reference-previews/reference-preview.js" defer></script>
+<link rel="stylesheet" href="tex-site/stable-tags/stable-tags.css">
+<link rel="alternate" type="text/plain" href="20261228T050000--a-chain-of-moves-on-a-line__workbook.txt">
+<link rel="stylesheet" href="tex-site/search/backlinks.css" data-tex-site-backlinks>
+<link rel="stylesheet" href="site-theme.css">
+</head>
+<body>
+    <div class="my-links-container">
+2026-12-15 10:29:06
+      <a href="20261228T050000--a-chain-of-moves-on-a-line__workbook.tex" class="my-link">tex</a>
+      <a href="20261228T050000--a-chain-of-moves-on-a-line__workbook.pdf" class="my-link">pdf</a>
+      <a href="https://github.com/ultronozm/erh-workbook/commits/main/20261228T050000--a-chain-of-moves-on-a-line__workbook.tex" class="my-link">history</a>
+
+      <a href="." class="my-link">home</a>
+    </div>
+<header id="title-block-header">
+<h1 class="title" data-workbook-navigation>A chain of moves on a line <a class="stable-tag" href="tag/E59Z.html" title="Stable tag: cite as Tag E59Z">Tag E59Z</a></h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#sec:coordinates" id="toc-sec:coordinates">§113.1. Coordinates for the centers</a></li>
+<li><a href="#sec:limit" id="toc-sec:limit">§113.2. From columns to lines</a></li>
+<li><a href="#sec:parallel" id="toc-sec:parallel">§113.3. Two lines at bounded distance</a></li>
+<li><a href="#sec:ends" id="toc-sec:ends">§113.4. Recovering the proposed distances</a></li>
+<li><a href="#sec:back" id="toc-sec:back">§113.5. Looking back</a></li>
+<li><a href="#hints" id="toc-hints">Hints</a>
+<ul>
+<li><a href="#seccoordinates" id="toc-seccoordinates">§113.1</a></li>
+<li><a href="#seclimit" id="toc-seclimit">§113.2</a></li>
+<li><a href="#secparallel" id="toc-secparallel">§113.3</a></li>
+<li><a href="#secends" id="toc-secends">§113.4</a></li>
+<li><a href="#secback" id="toc-secback">§113.5</a></li>
+</ul></li>
+</ul>
+</nav>
+<p><span id="chap" data-label="chap"></span></p>
+<h4 id="prerequisites." data-workbook-navigation>Prerequisites.</h4>
+<p>Spectral and modular spectral spaces over <span class="math inline">\(\mathbb{Q}\)</span>, segments and pointed ultralimits (Definitions <a href="20261221T010000--spectral-spaces-and-their-limits__workbook.html#def:space" data-reference-type="ref" data-reference="e1-def:space">64.1.1</a>, <a href="20261223T010000--a-plane-or-a-short-approximation-to-the-identity__workbook.html#def:space" data-reference-type="ref" data-reference="g1-def:space">88.1.2</a>, <a href="20261221T050000--geodesic-extension__workbook.html#def:segment" data-reference-type="ref" data-reference="e5-def:segment">68.1.1</a> and <a href="20261221T010000--spectral-spaces-and-their-limits__workbook.html#def:ultralimit" data-reference-type="ref" data-reference="e1-def:ultralimit">64.3.2</a>). Assume throughout that a modular line exists and no modular plane exists over <span class="math inline">\(\mathbb{Q}\)</span> (square exclusion, Definition <a href="20261223T010000--a-plane-or-a-short-approximation-to-the-identity__workbook.html#def:exclusion" data-reference-type="ref" data-reference="g1-def:exclusion">88.2.1</a>). Keep <span class="math inline">\(N,H_0\)</span> fixed. We first let the column half-length <span class="math inline">\(M_{\mathrm{r}}\)</span> grow, then fix it and let the test errors tend to zero.</p>
+<p>To compare the sum of the moves along a chain of tiles with the length of a probe, Chapter <a href="20261228T060000--the-decrease-forced-by-the-probes__workbook.html#chap" data-reference-type="ref" data-reference="b24-chap">114</a> needs the centers to lie, up to a small error, on one oriented line. The two signed demands of each tile must measure the positive and negative parts of its move. We prove this in Lemma <a href="#lem:coordinates" data-reference-type="ref" data-reference="lem:coordinates">113.1.1</a>. Long columns joined by a tile give lines at bounded distance in a geodesic modular spectral space. Square exclusion forces two such lines to differ by a shift (Problems <a href="#pr:constant" data-reference-type="ref" data-reference="pr:constant">113.3.1</a>–<a href="#pr:square" data-reference-type="ref" data-reference="pr:square">113.3.4</a>).</p>
+<h1 id="sec:coordinates">§113.1. Coordinates for the centers <a class="stable-tag" href="tag/E5A2.html" title="Stable tag: cite as Tag E5A2">Tag E5A2</a></h1>
+<p>To specify the distances to recover, take a layout with <span class="math inline">\(N\)</span> stages and its core of three-site columns (Definitions <a href="20261228T010000--columns-links-and-distance-tests__workbook.html#def:layout" data-reference-type="ref" data-reference="b19-def:layout">109.1.1</a> and <a href="20261228T010000--columns-links-and-distance-tests__workbook.html#def:links" data-reference-type="ref" data-reference="b19-def:links">109.2.1</a>). We use data paths of <span class="math inline">\(N\)</span> tiles and chains of at most <span class="math inline">\(H_0\)</span> tiles connected by joins (Definitions <a href="20261228T010000--columns-links-and-distance-tests__workbook.html#def:demands" data-reference-type="ref" data-reference="b19-def:demands">109.3.1</a> and <a href="20261228T010000--columns-links-and-distance-tests__workbook.html#def:ball" data-reference-type="ref" data-reference="b19-def:ball">109.3.2</a>). The ball about the first center contains all their columns by Problem <a href="20261228T010000--columns-links-and-distance-tests__workbook.html#pr:radius" data-reference-type="ref" data-reference="b19-pr:radius">109.3.2</a>. On such a ball <span class="math inline">\(B\)</span>, <span class="math inline">\(\Delta_B(\mathsf{x})\)</span> is the least error in fitting the proposals <span class="math inline">\(0\le\mathsf{x}\le a\)</span>, column lengths and link bounds, including any tested probes (Definition <a href="20261228T010000--columns-links-and-distance-tests__workbook.html#def:test" data-reference-type="ref" data-reference="b19-def:test">109.4.1</a>).</p>
+<div id="def:positive" class="definition" data-tex-kind="definition" data-tex-number="113.1.1"><a class="stable-tag" href="tag/E5A3.html" title="Stable tag: cite as Tag E5A3">Tag E5A3</a>
+<p><strong>Definition 113.1.1</strong>. For a signed demand <span class="math inline">\(i\)</span> from a tile’s input center to the output end labeled <span class="math inline">\(\alpha M_{\mathrm{r}}\)</span>, <span class="math inline">\(\alpha\in\{1,-1\}\)</span>, write <span class="math display">\[\mathsf{v}_i(\mathsf{x}):=(\mathsf{x}_i-M_{\mathrm{r}})_+,
+    \qquad (r)_+:=\max(r,0).\]</span> Abbreviate this positive part to <span class="math inline">\(\mathsf{v}_i\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261228T030000--a-potential-for-the-outstanding-demands__workbook.html">Chapter 111</a>; <a href="20261228T060000--the-decrease-forced-by-the-probes__workbook.html">Chapter 114</a></div><!-- used-in:end -->
+</div>
+<div id="eg:two" class="example" data-tex-kind="example" data-tex-number="113.1.1">
+<p><strong>Example 113.1.1</strong>. Take <span class="math inline">\(M_{\mathrm{r}}=5\)</span> and a chain of two tiles with center coordinates <span class="math inline">\(0,3/4,3/4,3/2\)</span> in order. Place each end at its labeled offset from its center. On each tile the proposed distances given by these coordinates are <span class="math inline">\(23/4,17/4\)</span> in positive, negative order. Subtracting <span class="math inline">\(5\)</span> and taking positive parts gives <span class="math inline">\(3/4,0\)</span>. The joined centers coincide. The two moves add to <span class="math inline">\(3/2\)</span>, so these coordinates violate the endpoint probe bound by <span class="math inline">\(1/2\)</span>.</p>
+</div>
+<p>To force a change in the proposals we want to add the increments along a chain to test the endpoint probe. Can we assign one real coordinate per center on a path or chain so that joined centers coincide and the two <span class="math inline">\(\mathsf{v}_i\)</span> on each tile approximate the positive and negative parts of the increment from input to output?</p>
+<p>We prove a one-dimensional version of the coordinate step in the proof of <span class="citation" data-cites="Tensor">[<a href="#ref-Tensor">Tensor</a>, Theorem 12.1, p. 56]</span>, allowing any positive tolerance and chains of one to <span class="math inline">\(H_0\)</span> tiles. For the construction see <span class="citation" data-cites="Euclidean">[<a href="#ref-Euclidean">Euclidean</a>, Lemma 9.5, pp. 42–44]</span>.</p>
+<div id="lem:coordinates" class="lemma" data-tex-kind="lemma" data-tex-number="113.1.1"><a class="stable-tag" href="tag/E5A4.html" title="Stable tag: cite as Tag E5A4">Tag E5A4</a>
+<p><strong>Lemma 113.1.1</strong>. <em>Assume square exclusion. For any positive integers <span class="math inline">\(N,H_0\)</span> and any <span class="math inline">\(\varepsilon&gt;0\)</span>, for every sufficiently large integer <span class="math inline">\(M_{\mathrm{r}}\)</span> there is a threshold <span class="math inline">\(\delta_0&gt;0\)</span> with the following property. Take any data path of <span class="math inline">\(N\)</span> tiles or chain of <span class="math inline">\(1\le\ell\le H_0\)</span> tiles in a ball <span class="math inline">\(B\)</span> containing its columns, with <span class="math inline">\(\Delta_B(\mathsf{x})\le\delta_0\)</span>. There are real coordinates <span class="math inline">\(\zeta_{\mathsf{c}}\)</span> for its centers such that the following conditions hold.</em></p>
+<ol>
+<li><p><em>(i) Across each boundary match or join used, the coordinates agree.</em></p></li>
+<li><p><em>(ii) The absolute difference of the first and last coordinates differs from the data proposal by at most <span class="math inline">\(\varepsilon\)</span> on a data path. On a chain it is at most <span class="math inline">\(1+\varepsilon\)</span> if a tested probe joins the two centers.</em></p></li>
+<li><p><em>(iii) For every signed demand <span class="math inline">\(i\)</span> of sign <span class="math inline">\(\alpha\in\{1,-1\}\)</span> on a tile <span class="math inline">\(\mathsf{c}\to\mathsf{c}&#39;\)</span> in the path or chain, <span class="math display">\[\left|\mathsf{v}_i-
+        \big(\alpha(\zeta_{\mathsf{c}&#39;}-\zeta_{\mathsf{c}})\big)_+
+      \right|\le\varepsilon .\]</span></em></p></li>
+</ol>
+<p><em>The threshold is independent of <span class="math inline">\(g\)</span>, the permutation and the probes. The coordinates may depend on the path or chain.</em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:telescope">Problem 113.1.1</a>, <a href="#pr:centers">Problem 113.4.1</a>, <a href="#pr:exact">Problem 113.4.3</a>, <a href="#pr:small">Problem 113.4.4</a>, <a href="#pr:transfer">Problem 113.4.5</a>, <a href="#pr:back-chain-line">Problem 113.5.1</a> <details><summary>and 2 more</summary><div><a href="#pr:back-transverse">Problem 113.5.2</a>; <a href="20261228T060000--the-decrease-forced-by-the-probes__workbook.html">Chapter 114</a></div></details></div><!-- used-in:end -->
+</div>
+<div id="pr:telescope" class="problem" data-tex-kind="problem" data-tex-number="113.1.1" data-progress-ids="[&quot;E5A5&quot;,&quot;20261228T050000--a-chain-of-moves-on-a-line__workbook.tex#pr:telescope&quot;]"><a class="stable-tag" href="tag/E5A5.html" title="Stable tag: cite as Tag E5A5">Tag E5A5</a>
+<p><strong>Problem 113.1.1</strong>. Given coordinates as in Lemma <a href="#lem:coordinates" data-reference-type="ref" data-reference="lem:coordinates">113.1.1</a> on a chain with a tested endpoint probe, suppose one sign <span class="math inline">\(\alpha\)</span> gives <span class="math inline">\(\mathsf{v}_i\ge\theta_0\)</span> on all <span class="math inline">\(\ell\)</span> tiles for some <span class="math inline">\(\theta_0&gt;\varepsilon\)</span>. Prove <span class="math inline">\(\ell(\theta_0-\varepsilon)\le1+\varepsilon\)</span>. For the proposals in Example <a href="#eg:two" data-reference-type="ref" data-reference="eg:two">113.1.1</a> take <span class="math inline">\(\alpha=1\)</span> and <span class="math inline">\(\theta_0=3/4\)</span>. Show that no such coordinates exist for <span class="math inline">\(\varepsilon&lt;1/6\)</span>.</p>
+</div>
+<p>Chapter <a href="20261228T040000--paying-for-probes__workbook.html#chap" data-reference-type="ref" data-reference="b22-chap">112</a> needs the change forced by probes to pay for padding the strings carried on them. How large a change suffices? Theorem <a href="20261228T060000--the-decrease-forced-by-the-probes__workbook.html#thm:probe" data-reference-type="ref" data-reference="b24-thm:probe">114.1.1</a> gives the estimate, using these coordinates with <span class="math inline">\(\varepsilon=T_0/100\)</span> for <span class="math inline">\(T_0\)</span> as in <a href="20261228T010000--columns-links-and-distance-tests__workbook.html#eq:parameters" data-reference-type="eqref" data-reference="b19-eq:parameters">(109.1.1)</a>.</p>
+<h1 id="sec:limit">§113.2. From columns to lines <a class="stable-tag" href="tag/E5A6.html" title="Stable tag: cite as Tag E5A6">Tag E5A6</a></h1>
+<p>To prove Lemma <a href="#lem:coordinates" data-reference-type="ref" data-reference="lem:coordinates">113.1.1</a> fix positive integers <span class="math inline">\(N,H_0\)</span> and a tolerance <span class="math inline">\(\varepsilon&gt;0\)</span>. With zero error along one path or chain, do fixed parameters give lines at uniformly bounded distance as <span class="math inline">\(M_{\mathrm{r}}\to\infty\)</span>, so we can compare orientations?</p>
+<p>In a geodesic space <span class="math inline">\((X,d)\)</span> every pair <span class="math inline">\(u,v\)</span> admits a segment <span class="math inline">\(\gamma\colon[0,1]\to X\)</span> from <span class="math inline">\(u\)</span> to <span class="math inline">\(v\)</span> with <span class="math inline">\(d(\gamma(s),\gamma(t))=|s-t|d(u,v)\)</span> (Definition <a href="20261221T050000--geodesic-extension__workbook.html#def:segment" data-reference-type="ref" data-reference="e5-def:segment">68.1.1</a>).</p>
+<div id="def:exact" class="definition" data-tex-kind="definition" data-tex-number="113.2.1"><a class="stable-tag" href="tag/E5A7.html" title="Stable tag: cite as Tag E5A7">Tag E5A7</a>
+<p><strong>Definition 113.2.1</strong>. An <em>exact configuration</em> for a path or chain with proposals consists of a geodesic modular spectral space over <span class="math inline">\(\mathbb{Q}\)</span> and a map of its column sites into the space, allowing coincidences, subject only to the following conditions.</p>
+<ol>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(i)</span> In each column the center is within <span class="math inline">\(M_{\mathrm{r}}\)</span> of each end and the ends are <span class="math inline">\(2M_{\mathrm{r}}\)</span> apart. The three links across each tile, boundary match or join traversed satisfy their bounds. Both signed distances on each tile equal their proposals.</p></li>
+<li class="tex-labeled-item"><p><span class="tex-item-label">(ii)</span> The distance between the first and last centers equals the data proposal on a data path and is at most one on a chain with a tested endpoint probe.</p></li>
+</ol>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:small">Problem 113.4.4</a></div><!-- used-in:end -->
+</div>
+<div id="eg:exact" class="example" data-tex-kind="example" data-tex-number="113.2.1">
+<p><strong>Example 113.2.1</strong>. On the modular line halve the center coordinates in Example <a href="#eg:two" data-reference-type="ref" data-reference="eg:two">113.1.1</a>, keeping offsets <span class="math inline">\(\pm5\)</span>. Corresponding sites across either tile are <span class="math inline">\(3/8\)</span> apart. Signed proposals <span class="math inline">\(43/8,37/8\)</span> give an exact configuration even with the probe, since the endpoint centers are <span class="math inline">\(3/4\)</span> apart.</p>
+</div>
+<p>Replacing bit values <span class="math inline">\(b\)</span> by <span class="math inline">\((\log 2)b\)</span> and forgetting modularity gives a spectral space with the same metric (Problem <a href="20261223T010000--a-plane-or-a-short-approximation-to-the-identity__workbook.html#pr:scale" data-reference-type="ref" data-reference="g1-pr:scale">88.1.2</a>). In a geodesic spectral space <span class="math inline">\((X,d)\)</span> the point <span class="math inline">\([u,v]_{t}\)</span> at distances <span class="math inline">\(t d(u,v),(1-t)d(u,v)\)</span> from <span class="math inline">\(u,v\)</span> is unique for <span class="math inline">\(0\le t\le1\)</span>. For any <span class="math inline">\(u,v,u&#39;,v&#39;\)</span> we have (Lemma <a href="20261223T020000--inserting-a-point-without-losing-modularity__workbook.html#lem:geometry" data-reference-type="ref" data-reference="g2-lem:geometry">89.3.3</a>, <span class="citation" data-cites="Euclidean">[<a href="#ref-Euclidean">Euclidean</a>, Corollary 3.4, (3.4), p. 15]</span>) <span id="eq:convex" class="math display">\[\begin{equation}
+\label{eq:convex}\tag{113.2.1}
+  d([u,v]_{t},[u&#39;,v&#39;]_{t})
+  \le (1-t)d(u,u&#39;)+t d(v,v&#39;).
+\end{equation}\]</span></p>
+<div id="pr:segment" class="problem" data-tex-kind="problem" data-tex-number="113.2.1" data-progress-ids="[&quot;E5A8&quot;,&quot;20261228T050000--a-chain-of-moves-on-a-line__workbook.tex#pr:segment&quot;]"><a class="stable-tag" href="tag/E5A8.html" title="Stable tag: cite as Tag E5A8">Tag E5A8</a>
+<p><strong>Problem 113.2.1</strong>. In an exact configuration show that each column lies on an isometric image of <span class="math inline">\([-M_{\mathrm{r}},M_{\mathrm{r}}]\)</span>, with sites at their labeled parameters. Between successive columns prove that the distance at equal parameters is at most one across a tile and zero across a boundary match or join.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:geodesic">Problem 113.2.2</a></div><!-- used-in:end -->
+</div>
+<p>To retain the modular structure in the limit we use Lemma <a href="20261221T010000--spectral-spaces-and-their-limits__workbook.html#lem:filter" data-reference-type="ref" data-reference="e1-lem:filter">64.3.1</a>, Problems <a href="20261221T010000--spectral-spaces-and-their-limits__workbook.html#pr:tails" data-reference-type="ref" data-reference="e1-pr:tails">64.3.1</a> and <a href="20261221T010000--spectral-spaces-and-their-limits__workbook.html#pr:continuous" data-reference-type="ref" data-reference="e1-pr:continuous">64.3.2</a>, Lemma <a href="20261223T020000--inserting-a-point-without-losing-modularity__workbook.html#lem:limits" data-reference-type="ref" data-reference="g2-lem:limits">89.3.2</a> and Problems <a href="20261223T020000--inserting-a-point-without-losing-modularity__workbook.html#pr:limits" data-reference-type="ref" data-reference="g2-pr:limits">89.3.2</a> and <a href="20261221T050000--geodesic-extension__workbook.html#pr:ultra" data-reference-type="ref" data-reference="e5-pr:ultra">68.5.1</a> <span class="citation" data-cites="Tensor">[<a href="#ref-Tensor">Tensor</a>, Proposition 3.3 and §5.2, pp. 9, 14]</span>.</p>
+<div id="lem:limit" class="lemma" data-tex-kind="lemma" data-tex-number="113.2.1"><a class="stable-tag" href="tag/E5A9.html" title="Stable tag: cite as Tag E5A9">Tag E5A9</a>
+<p><strong>Lemma 113.2.1</strong> (Recalled). <em>There is an ultrafilter <span class="math inline">\(\mathfrak{U}\)</span> on the positive integers containing every tail. It is closed under finite intersections. Bounded real sequences have limits along <span class="math inline">\(\mathfrak{U}\)</span>. Each neighborhood of the limit contains the terms on a set in <span class="math inline">\(\mathfrak{U}\)</span>. Limits preserve weak inequalities on such sets. For tuples of finitely many bounded sequences, limits commute with any real function defined on the tuples and their limit and continuous at that limit. For modular spectral spaces <span class="math inline">\((X_{j},d_{j})\)</span> over <span class="math inline">\(\mathbb{Q}\)</span> with origins <span class="math inline">\(o_{j}\)</span>, take sequences <span class="math inline">\(u\)</span> with <span class="math inline">\(\sup_{j}d_{j}(u_{j},o_{j})&lt;\infty\)</span>, identifying two at limiting distance zero. Their classes form a modular spectral space with <span class="math inline">\(d([u],[v])=\lim_{\mathfrak{U}}d_{j}(u_{j},v_{j})\)</span>. It is geodesic if each <span class="math inline">\(X_{j}\)</span> is.</em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:small">Problem 113.4.4</a>, <a href="#pr:back-chain-line">Problem 113.5.1</a></div><!-- used-in:end -->
+</div>
+<p>Take a sequence of exact configurations with <span class="math inline">\(M_{\mathrm{r}}\to\infty\)</span>. There are at most <span class="math inline">\(1+2H_0\)</span> traversal types, counting data paths as one and chains by length and presence of a tested endpoint probe. Reindex a subsequence of one type by the positive integers. Order the columns by traversal and take the first center as origin.</p>
+<div id="pr:geodesic" class="problem" data-tex-kind="problem" data-tex-number="113.2.2" data-progress-ids="[&quot;E5AA&quot;,&quot;20261228T050000--a-chain-of-moves-on-a-line__workbook.tex#pr:geodesic&quot;]"><a class="stable-tag" href="tag/E5AA.html" title="Stable tag: cite as Tag E5AA">Tag E5AA</a>
+<p><strong>Problem 113.2.2</strong>. Show that each center lies within <span class="math inline">\(\max(N,H_0)\)</span> of the origin, so the distance to the origin at parameter <span class="math inline">\(t\)</span> in Problem <a href="#pr:segment" data-reference-type="ref" data-reference="pr:segment">113.2.1</a> differs from <span class="math inline">\(|t|\)</span> by at most <span class="math inline">\(\max(N,H_0)\)</span>. Deduce that the ends recede to infinity.</p>
+</div>
+<div id="def:line" class="definition" data-tex-kind="definition" data-tex-number="113.2.2"><a class="stable-tag" href="tag/E5AB.html" title="Stable tag: cite as Tag E5AB">Tag E5AB</a>
+<p><strong>Definition 113.2.2</strong>. A <em>line</em> in a metric space <span class="math inline">\((X,d)\)</span> is a map <span class="math inline">\(\lambda\colon\mathbb{R}\to X\)</span> with <span class="math inline">\(d(\lambda(t),\lambda(t&#39;))=|t-t&#39;|\)</span> for all <span class="math inline">\(t,t&#39;\in\mathbb{R}\)</span>.</p>
+</div>
+<div id="eg:oriented" class="example" data-tex-kind="example" data-tex-number="113.2.2">
+<p><strong>Example 113.2.2</strong>. In <span class="math inline">\(\mathbb{R}\)</span> the lines <span class="math inline">\(t\mapsto 1+t\)</span> and <span class="math inline">\(t\mapsto 1-t\)</span> have the same image, but at parameter <span class="math inline">\(3\)</span> their points are <span class="math inline">\(4\)</span> and <span class="math inline">\(-2\)</span>. In each column increasing parameter runs from the negative end to the positive end.</p>
+</div>
+<div id="pr:lines" class="problem" data-tex-kind="problem" data-tex-number="113.2.3" data-progress-ids="[&quot;E5AC&quot;,&quot;20261228T050000--a-chain-of-moves-on-a-line__workbook.tex#pr:lines&quot;]"><a class="stable-tag" href="tag/E5AC.html" title="Stable tag: cite as Tag E5AC">Tag E5AC</a>
+<p><strong>Problem 113.2.3</strong>. For each column <span class="math inline">\(\mathsf{c}\)</span>, show that its points at each constant parameter <span class="math inline">\(t\in\mathbb{R}\)</span> give a line <span class="math inline">\(\lambda_{\mathsf{c}}\)</span> in the pointed ultralimit <span class="math inline">\(X\)</span>. Use the origin at indices where the parameter is out of range. Prove for any two columns that <span class="math display">\[\sup_{t\in\mathbb{R}}d(\lambda_{\mathsf{c}}(t),
+    \lambda_{\mathsf{c}&#39;}(t))\le\max(N,H_0).\]</span></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:centers">Problem 113.4.1</a></div><!-- used-in:end -->
+</div>
+<h1 id="sec:parallel">§113.3. Two lines at bounded distance <a class="stable-tag" href="tag/E5AD.html" title="Stable tag: cite as Tag E5AD">Tag E5AD</a></h1>
+<p>To add signed displacements we need a common oriented line. Can the lines in Problem <a href="#pr:lines" data-reference-type="ref" data-reference="pr:lines">113.2.3</a> have different images? We give a direct argument in dimension one.</p>
+<p>Let <span class="math inline">\(\lambda,\mu\)</span> be lines in a geodesic modular spectral space <span class="math inline">\(X\)</span> over <span class="math inline">\(\mathbb{Q}\)</span> with <span class="math inline">\(\sup_{t}d(\lambda(t),\mu(t))&lt;\infty\)</span>. For a shift <span class="math inline">\(\sigma&#39;\in\mathbb{R}\)</span> write <span class="math inline">\(\Phi(\sigma&#39;):=d(\lambda(0),\mu(\sigma&#39;))^2\)</span>.</p>
+<div id="eg:shift" class="example" data-tex-kind="example" data-tex-number="113.3.1">
+<p><strong>Example 113.3.1</strong>. In <span class="math inline">\(\mathbb{R}\)</span> take <span class="math inline">\(\lambda(t):=t\)</span> and <span class="math inline">\(\mu(t):=t+3/4\)</span>. Then <span class="math inline">\(\Phi(\sigma&#39;)=(\sigma&#39;+3/4)^2\)</span>. The minimum is zero, at <span class="math inline">\(-3/4\)</span>, although the distance at equal parameters is <span class="math inline">\(3/4\)</span>.</p>
+</div>
+<div id="pr:constant" class="problem" data-tex-kind="problem" data-tex-number="113.3.1" data-progress-ids="[&quot;E5AE&quot;,&quot;20261228T050000--a-chain-of-moves-on-a-line__workbook.tex#pr:constant&quot;]"><a class="stable-tag" href="tag/E5AE.html" title="Stable tag: cite as Tag E5AE">Tag E5AE</a>
+<p><strong>Problem 113.3.1</strong>. For each <span class="math inline">\(\sigma&#39;\)</span> use <a href="#eq:convex" data-reference-type="eqref" data-reference="eq:convex">(113.2.1)</a> to show that <span class="math inline">\(t\mapsto d(\lambda(t),\mu(t+\sigma&#39;))\)</span> is convex and bounded above on <span class="math inline">\(\mathbb{R}\)</span>. Deduce that its square is identically <span class="math inline">\(\Phi(\sigma&#39;)\)</span>.</p>
+</div>
+<p>Recall the midpoint and quadrilateral inequalities (Lemma <a href="20261223T020000--inserting-a-point-without-losing-modularity__workbook.html#lem:geometry" data-reference-type="ref" data-reference="g2-lem:geometry">89.3.3</a> and Problem <a href="20261223T020000--inserting-a-point-without-losing-modularity__workbook.html#pr:quad" data-reference-type="ref" data-reference="g2-pr:quad">89.4.1</a>, <span class="citation" data-cites="Euclidean">[<a href="#ref-Euclidean">Euclidean</a>, (4.3), (4.5), pp. 21–22]</span>). In a geodesic spectral space, for any four points <span class="math inline">\(u,v,u&#39;,v&#39;\)</span>, <span class="math display">\[\begin{align*}
+  d(u&#39;,[u,v]_{1/2})^2
+  &amp;\le\tfrac12(d(u&#39;,u)^2+d(u&#39;,v)^2)-\tfrac14d(u,v)^2,\\
+  d(u,u&#39;)^2+d(v,v&#39;)^2
+  &amp;\le d(u,v)^2+d(v,u&#39;)^2+d(u&#39;,v&#39;)^2+d(v&#39;,u)^2 .
+\end{align*}\]</span></p>
+<div id="pr:lower" class="problem" data-tex-kind="problem" data-tex-number="113.3.2" data-progress-ids="[&quot;E5AF&quot;,&quot;20261228T050000--a-chain-of-moves-on-a-line__workbook.tex#pr:lower&quot;]"><a class="stable-tag" href="tag/E5AF.html" title="Stable tag: cite as Tag E5AF">Tag E5AF</a>
+<p><strong>Problem 113.3.2</strong>. Prove that for every <span class="math inline">\(\sigma&#39;,t\in\mathbb{R}\)</span>, <span class="math display">\[\Phi(\sigma&#39;+t)+\Phi(\sigma&#39;-t)
+    \ge 2\Phi(\sigma&#39;)+2t^2 .\]</span></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:upper">Problem 113.3.3</a></div><!-- used-in:end -->
+</div>
+<div id="pr:upper" class="problem" data-tex-kind="problem" data-tex-number="113.3.3" data-progress-ids="[&quot;E5AG&quot;,&quot;20261228T050000--a-chain-of-moves-on-a-line__workbook.tex#pr:upper&quot;]"><a class="stable-tag" href="tag/E5AG.html" title="Stable tag: cite as Tag E5AG">Tag E5AG</a>
+<p><strong>Problem 113.3.3</strong>. Take the four points in cyclic order <span class="math inline">\(\lambda(0),\lambda(t),\mu(\sigma&#39;+t),\mu(\sigma&#39;)\)</span>. Prove the reverse of the inequality in Problem <a href="#pr:lower" data-reference-type="ref" data-reference="pr:lower">113.3.2</a>. Deduce that <span class="math inline">\(\Phi(\sigma&#39;)-(\sigma&#39;)^2\)</span> is affine in <span class="math inline">\(\sigma&#39;\)</span>, so <span class="math display">\[\Phi(\sigma&#39;)=(\sigma&#39;-\sigma_0)^2+C_{\perp}
+    \quad\text{for some }\sigma_0\in\mathbb{R},\ C_{\perp}\ge0 .\]</span></p>
+</div>
+<p>To exclude a square of side <span class="math inline">\(a_{\square}&gt;0\)</span> in <span class="math inline">\(X\)</span>, apply Theorem <a href="20261223T010000--a-plane-or-a-short-approximation-to-the-identity__workbook.html#thm:square" data-reference-type="ref" data-reference="g1-thm:square">88.2.1</a> at scale <span class="math inline">\(1/a_{\square}\)</span> <span class="citation" data-cites="Tensor">[<a href="#ref-Tensor">Tensor</a>, Proposition 5.7, pp. 15–16]</span>. For every <span class="math inline">\(x\colon\{0,1\}^2\to X\)</span>, <span class="math display">\[\max_{u,v\in\{0,1\}^2}
+  \left|d(x_u,x_v)/a_{\square}-\|u-v\|_2\right|&gt;0 .\]</span></p>
+<div id="pr:square" class="problem" data-tex-kind="problem" data-tex-number="113.3.4" data-progress-ids="[&quot;E5AH&quot;,&quot;20261228T050000--a-chain-of-moves-on-a-line__workbook.tex#pr:square&quot;]"><a class="stable-tag" href="tag/E5AH.html" title="Stable tag: cite as Tag E5AH">Tag E5AH</a>
+<p><strong>Problem 113.3.4</strong>. If <span class="math inline">\(C_{\perp}&gt;0\)</span>, exhibit such a square of side <span class="math inline">\(\sqrt{C_{\perp}}\)</span> on the two lines. Conclude that <span class="math inline">\(\mu(t)=\lambda(t-\sigma_0)\)</span> for every <span class="math inline">\(t\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="20261228T010000--columns-links-and-distance-tests__workbook.html">Chapter 109</a></div><!-- used-in:end -->
+</div>
+<h1 id="sec:ends">§113.4. Recovering the proposed distances <a class="stable-tag" href="tag/E5AJ.html" title="Stable tag: cite as Tag E5AJ">Tag E5AJ</a></h1>
+<p>The ends recede to infinity and each signed proposal satisfies <span class="math inline">\(\mathsf{x}_i\ge M_{\mathrm{r}}-1\)</span> by the triangle inequality. For Lemma <a href="#lem:coordinates" data-reference-type="ref" data-reference="lem:coordinates">113.1.1</a>(iii), how can we recover the limit of <span class="math inline">\(\mathsf{x}_i-M_{\mathrm{r}}\)</span> from points at fixed parameters?</p>
+<div id="pr:centers" class="problem" data-tex-kind="problem" data-tex-number="113.4.1" data-progress-ids="[&quot;E5AK&quot;,&quot;20261228T050000--a-chain-of-moves-on-a-line__workbook.tex#pr:centers&quot;]"><a class="stable-tag" href="tag/E5AK.html" title="Stable tag: cite as Tag E5AK">Tag E5AK</a>
+<p><strong>Problem 113.4.1</strong>. In Problem <a href="#pr:lines" data-reference-type="ref" data-reference="pr:lines">113.2.3</a> write <span class="math inline">\(\lambda\)</span> for the first line. Obtain numbers <span class="math inline">\(\zeta_{\mathsf{c}}\)</span> with <span class="math inline">\(\lambda_{\mathsf{c}}(t)=\lambda(t+\zeta_{\mathsf{c}})\)</span> for all <span class="math inline">\(t\)</span>. Show that Lemma <a href="#lem:coordinates" data-reference-type="ref" data-reference="lem:coordinates">113.1.1</a>(i) holds and that <span class="math inline">\(|\zeta_{\mathsf{c}&#39;}-\zeta_{\mathsf{c}}|\le1\)</span> on every tile <span class="math inline">\(\mathsf{c}\to\mathsf{c}&#39;\)</span>. On a data path show that the absolute difference of endpoint coordinates is the limit along <span class="math inline">\(\mathfrak{U}\)</span> of the data proposals. On a chain with a tested endpoint probe show that it is at most one.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:exact">Problem 113.4.3</a></div><!-- used-in:end -->
+</div>
+<p>Discard a finite prefix so that <span class="math inline">\(M_{\mathrm{r}}\ge2\)</span>. For a tile <span class="math inline">\(\mathsf{c}\to\mathsf{c}&#39;\)</span> and sign <span class="math inline">\(\alpha\in\{1,-1\}\)</span> in each configuration write <span class="math inline">\(u\)</span> for the center of <span class="math inline">\(\mathsf{c}\)</span> and <span class="math inline">\(v_{t}\)</span> for the point of the output segment at <span class="math inline">\(\alpha t\)</span>, <span class="math inline">\(|t|\le M_{\mathrm{r}}\)</span>. Suppress the sequence index.</p>
+<div id="eg:two-bounds" class="example" data-tex-kind="example" data-tex-number="113.4.1">
+<p><strong>Example 113.4.1</strong>. On the first tile of Example <a href="#eg:exact" data-reference-type="ref" data-reference="eg:exact">113.2.1</a> take <span class="math inline">\(\alpha=-1\)</span>. Then <span class="math inline">\(u=0\)</span>, <span class="math inline">\(v_2=-13/8\)</span>, <span class="math inline">\(v_{-2}=19/8\)</span> and <span class="math inline">\(d(u,v_5)-5=37/8-5=-3/8\)</span>. We can recover this last number from either <span class="math inline">\(13/8-2\)</span> or <span class="math inline">\(2-19/8\)</span>.</p>
+</div>
+<div id="pr:trap" class="problem" data-tex-kind="problem" data-tex-number="113.4.2" data-progress-ids="[&quot;E5AL&quot;,&quot;20261228T050000--a-chain-of-moves-on-a-line__workbook.tex#pr:trap&quot;]"><a class="stable-tag" href="tag/E5AL.html" title="Stable tag: cite as Tag E5AL">Tag E5AL</a>
+<p><strong>Problem 113.4.2</strong>. Prove <span class="math display">\[2-d(u,v_{-2})\le
+    d(u,v_{M_{\mathrm{r}}})-M_{\mathrm{r}}
+    \le d(u,v_2)-2 .\]</span> Show that both bounds tend along <span class="math inline">\(\mathfrak{U}\)</span> to <span class="math inline">\(\alpha(\zeta_{\mathsf{c}&#39;}-\zeta_{\mathsf{c}})\)</span>. Where does the length bound on the center link enter?</p>
+</div>
+<div id="pr:exact" class="problem" data-tex-kind="problem" data-tex-number="113.4.3" data-progress-ids="[&quot;E5AM&quot;,&quot;20261228T050000--a-chain-of-moves-on-a-line__workbook.tex#pr:exact&quot;]"><a class="stable-tag" href="tag/E5AM.html" title="Stable tag: cite as Tag E5AM">Tag E5AM</a>
+<p><strong>Problem 113.4.3</strong>. Show that on a single set of indices in <span class="math inline">\(\mathfrak{U}\)</span> the coordinates from Problem <a href="#pr:centers" data-reference-type="ref" data-reference="pr:centers">113.4.1</a> satisfy conclusions (i)–(iii) of Lemma <a href="#lem:coordinates" data-reference-type="ref" data-reference="lem:coordinates">113.1.1</a> with tolerance <span class="math inline">\(\varepsilon/2\)</span>. Deduce by contradiction that every exact configuration admits such coordinates once <span class="math inline">\(M_{\mathrm{r}}\)</span> is sufficiently large in terms of <span class="math inline">\(N,H_0,\varepsilon\)</span>.</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:transfer">Problem 113.4.5</a></div><!-- used-in:end -->
+</div>
+<p>We now keep such an <span class="math inline">\(M_{\mathrm{r}}\)</span> fixed. We use Lemma <a href="20261223T020000--inserting-a-point-without-losing-modularity__workbook.html#lem:quotient" data-reference-type="ref" data-reference="g2-lem:quotient">89.3.1</a>, Problem <a href="20261223T020000--inserting-a-point-without-losing-modularity__workbook.html#pr:quotient" data-reference-type="ref" data-reference="g2-pr:quotient">89.3.1</a> and Theorem <a href="20261223T020000--inserting-a-point-without-losing-modularity__workbook.html#thm:extension" data-reference-type="ref" data-reference="g2-thm:extension">89.3.4</a> <span class="citation" data-cites="Tensor">[<a href="#ref-Tensor">Tensor</a>, §5.2, p. 14, and Proposition 5.7, pp. 15–16]</span>.</p>
+<div id="lem:extend" class="lemma" data-tex-kind="lemma" data-tex-number="113.4.1"><a class="stable-tag" href="tag/E5AN.html" title="Stable tag: cite as Tag E5AN">Tag E5AN</a>
+<p><strong>Lemma 113.4.1</strong> (Recalled). <em>For any modular spectral point <span class="math inline">\(\chi\)</span> over <span class="math inline">\(\mathbb{Q}\)</span> on a finite set <span class="math inline">\(B\)</span> of at least two sites and any scale <span class="math inline">\(\rho_{\mathrm{sc}}&gt;0\)</span>, the metric quotient identifying sites at distance zero embeds isometrically in a geodesic modular spectral space over <span class="math inline">\(\mathbb{Q}\)</span>. The composite map from <span class="math inline">\(B\)</span> realizes distances <span class="math inline">\(\rho_{\mathrm{sc}}\lg\chi(D_{uv})\)</span> for distinct sites <span class="math inline">\(u,v\)</span>.</em></p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:small">Problem 113.4.4</a>, <a href="#pr:back-chain-line">Problem 113.5.1</a></div><!-- used-in:end -->
+</div>
+<div id="pr:small" class="problem" data-tex-kind="problem" data-tex-number="113.4.4" data-progress-ids="[&quot;E5AP&quot;,&quot;20261228T050000--a-chain-of-moves-on-a-line__workbook.tex#pr:small&quot;]"><a class="stable-tag" href="tag/E5AP.html" title="Stable tag: cite as Tag E5AP">Tag E5AP</a>
+<p><strong>Problem 113.4.4</strong>. If no positive threshold works in Lemma <a href="#lem:coordinates" data-reference-type="ref" data-reference="lem:coordinates">113.1.1</a>, take counterexamples with discrepancies tending to zero. Choose distances with errors tending to zero. Reindex a subsequence of one traversal type. Use Lemmas <a href="#lem:extend" data-reference-type="ref" data-reference="lem:extend">113.4.1</a> and <a href="#lem:limit" data-reference-type="ref" data-reference="lem:limit">113.2.1</a> to obtain an exact configuration, taking limits only of the sites and proposals in Definition <a href="#def:exact" data-reference-type="ref" data-reference="def:exact">113.2.1</a>. Why can one omit scale zero after finitely many indices? Why are the ends now included?</p>
+<!-- used-in:start --><div class="used-in">Used in: <a href="#pr:transfer">Problem 113.4.5</a></div><!-- used-in:end -->
+</div>
+<div id="pr:transfer" class="problem" data-tex-kind="problem" data-tex-number="113.4.5" data-progress-ids="[&quot;E5AQ&quot;,&quot;20261228T050000--a-chain-of-moves-on-a-line__workbook.tex#pr:transfer&quot;]"><a class="stable-tag" href="tag/E5AQ.html" title="Stable tag: cite as Tag E5AQ">Tag E5AQ</a>
+<p><strong>Problem 113.4.5</strong>. For the sequence in Problem <a href="#pr:small" data-reference-type="ref" data-reference="pr:small">113.4.4</a>, transfer the coordinates from Problem <a href="#pr:exact" data-reference-type="ref" data-reference="pr:exact">113.4.3</a> to a set of indices in <span class="math inline">\(\mathfrak{U}\)</span>, keeping the coordinates across joins and boundary matches equal. Deduce Lemma <a href="#lem:coordinates" data-reference-type="ref" data-reference="lem:coordinates">113.1.1</a>.</p>
+</div>
+<div class="leanremark">
+<p><em>In the Lean formalization 1</em>. In <span class="citation" data-cites="OL">[<a href="#ref-OL">OL</a>]</span>, <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/TensorRate/Space.lean#L53"><code>NearCenter</code></a> requires a bound on the distance to the chosen origins on a set in the ultrafilter. Changing representatives elsewhere to the origins gives the bound in Lemma <a href="#lem:limit" data-reference-type="ref" data-reference="lem:limit">113.2.1</a>. A <em>rate</em> assigns real values to placed tensors, restricting on each finite set of sites to zero or a positive multiple of a spectral point’s base-two logarithm (with value zero at zero in Lean). For a <em>modular</em> rate the point must be monotone for the asymptotic order on singleton sets of objects. Take an ultrafilter and pointed metric spaces with rates over one field assigning each binary wire its metric distance. By <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/TensorRate/Space.lean#L76"><code>SpatialStability.ultralimit</code></a> the pointed ultralimit admits a rate inducing its metric, modular if all input rates are modular. Under <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/TensorRate/Modular.lean#L41"><code>ModularLaws</code></a> this follows from <a href="https://github.com/openai/math/blob/0a7d702/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/TensorRate/Convexity.lean#L126"><code>spatialStability</code></a>.</p>
+</div>
+<h1 id="sec:back">§113.5. Looking back <a class="stable-tag" href="tag/E5AR.html" title="Stable tag: cite as Tag E5AR">Tag E5AR</a></h1>
+<p>Recall Lemma <a href="#lem:coordinates" data-reference-type="ref" data-reference="lem:coordinates">113.1.1</a> on coordinates for the centers. Attempt these problems without consulting the chapter.</p>
+<div id="pr:back-chain-line" class="problem" data-tex-kind="problem" data-tex-number="113.5.1" data-progress-ids="[&quot;E5AS&quot;,&quot;20261228T050000--a-chain-of-moves-on-a-line__workbook.tex#pr:back-chain-line&quot;]" data-progress-review=""><a class="stable-tag" href="tag/E5AS.html" title="Stable tag: cite as Tag E5AS">Tag E5AS</a>
+<p><strong>Problem 113.5.1</strong>. <em>Reconstruct.</em> Outline the proof of Lemma <a href="#lem:coordinates" data-reference-type="ref" data-reference="lem:coordinates">113.1.1</a> from geodesic extension (Lemma <a href="#lem:extend" data-reference-type="ref" data-reference="lem:extend">113.4.1</a>), modular ultralimits (Lemma <a href="#lem:limit" data-reference-type="ref" data-reference="lem:limit">113.2.1</a>) and exclusion of a square of positive side length (Theorem <a href="20261223T010000--a-plane-or-a-short-approximation-to-the-identity__workbook.html#thm:square" data-reference-type="ref" data-reference="g1-thm:square">88.2.1</a>). Explain the order of the two limits.</p>
+</div>
+<div id="pr:back-transverse" class="problem" data-tex-kind="problem" data-tex-number="113.5.2" data-progress-ids="[&quot;E5AT&quot;,&quot;20261228T050000--a-chain-of-moves-on-a-line__workbook.tex#pr:back-transverse&quot;]" data-progress-review=""><a class="stable-tag" href="tag/E5AT.html" title="Stable tag: cite as Tag E5AT">Tag E5AT</a>
+<p><strong>Problem 113.5.2</strong>. <em>Vary it.</em> In the discrepancy replace scaled modular tests by maps of the tested sites into <span class="math inline">\(\mathbb{R}^2\)</span>, allowing coincidences. Keep the same error formula and real-coordinate conclusion. Omit joins and probes. Use a data path of one tile with centers <span class="math inline">\((0,0),(0,1)\)</span>, duplicating the columns at the external positions. Place ends at horizontal offsets <span class="math inline">\(\pm M_{\mathrm{r}}\)</span> from their centers and propose the actual distances. Show that both <span class="math inline">\(\mathsf{v}_i\)</span> tend to zero as <span class="math inline">\(M_{\mathrm{r}}\to\infty\)</span> although the data distance is one. Why does Lemma <a href="#lem:coordinates" data-reference-type="ref" data-reference="lem:coordinates">113.1.1</a> fail for <span class="math inline">\(\varepsilon=1/4\)</span> and large <span class="math inline">\(M_{\mathrm{r}}\)</span>?</p>
+</div>
+<h1 class="unnumbered" id="hints" data-workbook-navigation>Hints</h1>
+<h2 class="unnumbered" id="seccoordinates">§<a href="#sec:coordinates" data-reference-type="ref" data-reference="sec:coordinates">113.1</a></h2>
+<dl>
+<dt><a href="#pr:telescope" data-reference-type="ref" data-reference="pr:telescope">113.1.1</a></dt>
+<dd>
+<p>Positivity and telescoping.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="seclimit">§<a href="#sec:limit" data-reference-type="ref" data-reference="sec:limit">113.2</a></h2>
+<dl>
+<dt><a href="#pr:segment" data-reference-type="ref" data-reference="pr:segment">113.2.1</a></dt>
+<dd>
+<p>Triangle equality and convexity at a common fraction.</p>
+</dd>
+<dt><a href="#pr:geodesic" data-reference-type="ref" data-reference="pr:geodesic">113.2.2</a></dt>
+<dd>
+<p>Count tile links, then compare with the center.</p>
+</dd>
+<dt><a href="#pr:lines" data-reference-type="ref" data-reference="pr:lines">113.2.3</a></dt>
+<dd>
+<p>Sum at equal parameters before passing to the limit.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secparallel">§<a href="#sec:parallel" data-reference-type="ref" data-reference="sec:parallel">113.3</a></h2>
+<dl>
+<dt><a href="#pr:constant" data-reference-type="ref" data-reference="pr:constant">113.3.1</a></dt>
+<dd>
+<p>Convexity on the whole real axis.</p>
+</dd>
+<dt><a href="#pr:lower" data-reference-type="ref" data-reference="pr:lower">113.3.2</a></dt>
+<dd>
+<p>The midpoint on the second line.</p>
+</dd>
+<dt><a href="#pr:upper" data-reference-type="ref" data-reference="pr:upper">113.3.3</a></dt>
+<dd>
+<p>Diagonals, then dyadic interpolation and continuity.</p>
+</dd>
+<dt><a href="#pr:square" data-reference-type="ref" data-reference="pr:square">113.3.4</a></dt>
+<dd>
+<p>The minimizing shift.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secends">§<a href="#sec:ends" data-reference-type="ref" data-reference="sec:ends">113.4</a></h2>
+<dl>
+<dt><a href="#pr:centers" data-reference-type="ref" data-reference="pr:centers">113.4.1</a></dt>
+<dd>
+<p>Compare every line to the first.</p>
+</dd>
+<dt><a href="#pr:trap" data-reference-type="ref" data-reference="pr:trap">113.4.2</a></dt>
+<dd>
+<p>Two triangle inequalities in the finite segment.</p>
+</dd>
+<dt><a href="#pr:exact" data-reference-type="ref" data-reference="pr:exact">113.4.3</a></dt>
+<dd>
+<p>Continuity of the positive part and finite intersections.</p>
+</dd>
+<dt><a href="#pr:small" data-reference-type="ref" data-reference="pr:small">113.4.4</a></dt>
+<dd>
+<p>Base the limit at the first center.</p>
+</dd>
+<dt><a href="#pr:transfer" data-reference-type="ref" data-reference="pr:transfer">113.4.5</a></dt>
+<dd>
+<p>Use the spare half of <span class="math inline">\(\varepsilon\)</span>.</p>
+</dd>
+</dl>
+<h2 class="unnumbered" id="secback">§<a href="#sec:back" data-reference-type="ref" data-reference="sec:back">113.5</a></h2>
+<dl>
+<dt><a href="#pr:back-chain-line" data-reference-type="ref" data-reference="pr:back-chain-line">113.5.1</a></dt>
+<dd>
+<p>Take a pointed limit of longer columns, compare shifted lines, bound the distant measurements on both sides, then fix the column length.</p>
+</dd>
+<dt><a href="#pr:back-transverse" data-reference-type="ref" data-reference="pr:back-transverse">113.5.2</a></dt>
+<dd>
+<p>Compute the hypotenuse, rationalize the difference, then compare the larger positive part with the data distance.</p>
+</dd>
+</dl>
+<h1 class="unnumbered" id="references" data-workbook-navigation>References</h1>
+<div class="thebibliography">
+<div class="bib-entry" id="ref-Euclidean">
+<p><span class="bib-label">[Euclidean]</span> OpenAI, <em>Euclidean geometry in the asymptotic spectrum of tensors</em>, preprint, 24 November 2026, <a href="https://github.com/openai/math" class="uri">https://github.com/openai/math</a>, commit <code>0a7d702</code>.</p>
+</div>
+<div class="bib-entry" id="ref-OL">
+<p><span class="bib-label">[OL]</span> OpenAI, Lean formalization accompanying <em>The extended Riemann hypothesis for Dedekind zeta functions</em>, <a href="https://github.com/openai/math/tree/0a7d702/lean" class="uri">https://github.com/openai/math/tree/0a7d702/lean</a>.</p>
+</div>
+<div class="bib-entry" id="ref-Tensor">
+<p><span class="bib-label">[Tensor]</span> OpenAI, <em>Arithmetic tensor geometry</em>, preprint, repository edition of 11 December 2026, <a href="https://github.com/openai/math" class="uri">https://github.com/openai/math</a>, commit <code>0a7d702</code>.</p>
+</div>
+</div>
+<script>
+/*! tex-site | MIT License | https://github.com/ultronozm/tex-site */
+document.querySelectorAll(".proof > p:first-child > .toggle-proof").forEach(function(caption) {
+  function flip(e) {
+    if (e.target.closest("a")) return;  // a link in the caption is only a link
+    if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault();
+    const folded = caption.closest(".proof").classList.toggle("folded");
+    caption.setAttribute("aria-expanded", String(!folded));
+  }
+  caption.addEventListener("click", flip);
+  caption.addEventListener("keydown", flip);
+});
+</script>
+<script>
+const toggleAll = document.querySelector("#toggle-all-proofs");
+if (toggleAll) toggleAll.addEventListener("click", function(e) {
+  e.preventDefault();
+  const captions = document.querySelectorAll(".proof > p:first-child > .toggle-proof");
+  const fold = [...captions].some(function(c) { return !c.closest(".proof").classList.contains("folded"); });
+  captions.forEach(function(c) {
+    c.closest(".proof").classList.toggle("folded", fold);
+    c.setAttribute("aria-expanded", String(!fold));
+  });
+});
+</script>
+
+</body>
+</html>

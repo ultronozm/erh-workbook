@@ -1,0 +1,498 @@
+\newcommand{\leansrc}[3]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1\#L#2}{#3}}
+\newcommand{\leanfile}[2]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\soft}{\operatorname{soft}}
+\newcommand{\diag}{\operatorname{diag}}
+\title{One functional for all number fields}
+
+\paragraph{Prerequisites.}
+Placed tensors and geometric tensor functionals
+(Chapters~\ref{ts-chap} and~\ref{gt-chap}), placed arrays and tensor
+functionals at a finite place (Chapter~\ref{rf-chap}), places of number
+fields \cite[Chs.~7--8]{Milne} and the product topology
+\cite[\S19]{Mu}.
+
+\section{The adelic comparison}\label{sec:target}
+
+Part~III chooses a nonzero placed array over a number field using
+a score that depends on its geometric value.  It then adjoins
+a root of \(X^{p-1}+p\) for each of finitely many primes \(p\)
+to bound the values of that array under the finite-place functionals
+in the adelic comparison (Section~\ref{a1-sec:adelic},
+\cite[\S\S4.3, 9.2 and proof of Theorem~11.2]{ERH}).
+Can one geometric functional serve in the comparison over every
+enlarged field while preserving the chosen array's geometric value?
+
+\paragraph{Notation for Part~IX.}
+Recall the conventions of Section~\ref{rf-sec:adelic}.  For a number
+field \(F\subset\overline{\Q}\) and a place \(v\) above \(v_0\) of
+\(\Q\), write \(F_v\) for the completion and
+\(n_v:=[F_v:\Q_{v_0}]/[F:\Q]\).  Use the absolute value
+extending the usual one on \(\Q_{v_0}\), with one embedding per
+infinite place and the ordinary modulus there.  For a placed
+array \(T\) over \(F\) with entries \(T_j\) write
+\[
+  F_v(T):=
+  \begin{cases}
+    \max_j\lvert T_j\rvert_v,&v\text{ finite},\\
+    (\sum_j\lvert T_j\rvert_v^2)^{1/2},&v\mid\infty,
+  \end{cases}
+  \qquad
+  \mathcal{A}_F(T):=\sum_{v\mid\infty}n_v\log F_v(T).
+\]
+For a field denoted by \(F'\), we write \(F'_v(T)\) and
+\(\mathcal{A}_{F'}(T)\), with \(n_v\) computed over \(F'\).
+In a field extension we use the same letter for the array obtained
+by including each entry, keeping the indices and positions.
+For \(F\subseteq k\subseteq\overline{\Q}\), a geometric functional
+\(\mathcal{H}\) over \(k\) and a placed tensor \(U\) over \(F\), write
+\((\mathcal{H}|_F)(U):=\mathcal{H}(U_k)\).
+Base change preserves nonvanishing and restrictions and commutes
+up to isomorphism with padding, products, direct sums and pushforwards,
+so \(\mathcal{H}|_F\) is geometric.  For \(F\subseteq E\subseteq k\)
+the canonical base change isomorphism gives \((U_E)_k\cong U_k\)
+(Definition~\ref{ts-def:base-change}, Problem~\ref{ts-pr:base-change}).
+
+To specify the input for adelic comparison we recall the
+rules for the two functionals
+(Definitions~\ref{gt-def:gtf} and~\ref{rf-def:local}).
+
+Over a field \(k\), take a finite leg set \(I\), positive integers
+\(r_i\) and a placement \(x\colon I\to\R^2\).  Write \(x_i:=x(i)\)
+and \(B_i:=\{1,\dots,r_i\}\).  For \(t\colon\prod_{i\in I}B_i\to k\),
+the placed array \(T(t;x):=x_*t\) has support \(x(I)\).
+It is the image of \(\sum_j t(j)\bigotimes_{i\in I}e_{j_i}\)
+in the standard bases under the canonical regrouping
+(Definition~\ref{rf-def:array})
+\[
+  \bigotimes_{i\in I}k^{r_i}\longrightarrow
+  \bigotimes_{z\in x(I)}\Bigl(\bigotimes_{i:x_i=z} k^{r_i}\Bigr).
+\]
+The empty leg set gives a scalar.  Pad by units at missing points.
+The \emph{format} specifies the spaces with their bases at each
+point after padding to the indicated set, by default the support.
+An \emph{ordinary sum} adds arrays of the same format
+entrywise.  A restriction applies one linear map per grouped space.
+Products \(UV\) and powers \(U^n:=U^{\otimes n}\) use the product
+basis at each point, with \(U^0\) the unit.  A direct sum on a
+finite nonempty \(S\subset\R^2\) containing all supports gives
+separate blocks at every point of \(S\)
+(Definitions~\ref{ts-def:restriction}, \ref{ts-def:tensor-product}
+and~\ref{ts-def:directsum}).
+
+Both functionals are real off zero and \(-\infty\) at zero.
+They respect padding, reordering legs with their points, regrouping
+in product bases at a point and permuting basis indices separately
+at each point.  They add on products.  For \(n\ge1\) summands with
+values \(c_1,\dots,c_n\in\R\cup\{-\infty\}\), the direct sum on
+any such \(S\) has value \(\soft_{W(S)}(c_1,\dots,c_n)\), with
+the same \(S\) even if some blocks are zero.  For \(w\ge0\), with
+\(\mu\) half arc length on the unit circle and the conventions of
+Definition~\ref{ts-def:width} (\(\log 0:=-\infty\), \(\exp(-\infty):=0\)),
+recall
+\[
+  W(S):=\int\max_{z\in S}z\cdot P\,d\mu(P),\quad
+  \soft_w(c_1,\dots,c_n):=
+  \begin{cases}
+    w\log\sum_j\exp(c_j/w),&w>0,\\
+    \max_j c_j,&w=0.
+  \end{cases}
+\]
+\begin{itemize}
+\item A geometric functional \(\mathcal{H}\) on placed tensors over
+  \(k\) is invariant under isomorphism.  No restriction over \(k\)
+  increases it, and replacing every \(x_i\) by \(ax_i\) multiplies
+  it by \(a\) for every real \(a>0\).
+\item For a finite place \(v\) of \(F\) and \(\beta>0\), a functional
+  \(\mathcal{P}\) at \((v,\beta)\) acts on placed arrays over \(F\).
+  No restriction by matrices over \(R_v:=\{c\in F:\lvert c\rvert_v\le1\}\)
+  increases it, and
+  \(\mathcal{P}(cT)=\mathcal{P}(T)+\beta\log\lvert c\rvert_v\)
+  for \(c\in F^{\times}\).  There is no dilation requirement.
+\end{itemize}
+
+We prove Theorem~\ref{rf-thm:adelic}
+\cite[Theorem~4.2, (4.3)--(4.4)]{ERH}.
+
+\begin{theorem}[Adelic comparison]\label{thm:adelic}
+  There exists a geometric tensor functional \(H_{\infty}\) over
+  \(\overline{\Q}\) with the following property.  For every number
+  field \(F\subset\overline{\Q}\), every \(\beta>0\) and every finite
+  place \(v\) of \(F\), there exists a tensor functional
+  \(\mathcal{P}\) over \(F\) at \((v,\beta)\) such that for every
+  nonzero placed array \(T\) over \(F\)
+  \begin{equation}\label{eq:upper}
+    \mathcal{P}(T)\le H_{\infty}(T)+\beta\log F_v(T).
+  \end{equation}
+  Fix \(F,\beta\).  For each finite \(v\) write
+  \(B_v(T):=\sup_{\mathcal{P}}\mathcal{P}(T)\) over all functionals
+  at \((v,\beta)\) satisfying \eqref{eq:upper} on every nonzero
+  placed array over \(F\).  For every such \(T\) the finite-place
+  sum converges and
+  \begin{equation}\label{eq:adelic}
+    0\le\sum_{v\ \mathrm{finite}}n_v\bigl(B_v(T)-H_{\infty}(T)\bigr)
+    +\beta\sum_{v\mid\infty} n_v\log F_v(T).
+  \end{equation}
+\end{theorem}
+
+In fact the sum over finite places converges absolutely
+(Problem~\ref{pr:tail}).
+
+\begin{example}\label{eg:diagonal}
+  Over \(\Q\) at a prime \(p\), take \(\beta>0\) and an integer \(j\ge1\).
+  With rows at \(O:=(0,0)\) and columns at \(D:=(1,0)\), the matrix
+  \(\diag(1,p^j)\) in the block bases is the direct sum on
+  \(\{O,D\}\) of the scalars \(1,p^j\).  Both have geometric value
+  zero and their values at \((p,\beta)\) are \(0,-\beta j\log p\),
+  respectively (Problems~\ref{gt-pr:one-point} and~\ref{rf-pr:collapse}).
+  Since \(W(\{O,D\})=1\) (Problem~\ref{ts-pr:width-segment}), the
+  direct sum rule (Definitions~\ref{gt-def:gtf} and~\ref{rf-def:local})
+  gives \(\log 2\) for every geometric functional and
+  \(\log(1+p^{-\beta j})\) for every functional at \((p,\beta)\).
+  Thus the local value can be strictly smaller even with a unit entry.
+\end{example}
+
+We first treat finitely many places over subfields of one number
+field.  Compactness gives a common \(H_{\infty}\), and taking
+suprema lets us sum over all finite places.
+
+\section{One tensor and finitely many places}\label{sec:finite}
+
+To specify the finite comparison we must include the places
+where the entries of the test array need denominators.
+For a nonzero placed array \(T\) over \(F\), a \emph{denominator place}
+of \(T\) is a finite place \(v\) of \(F\) with \(F_v(T)>1\).
+Choose a positive integer \(d\) making all entries of \(dT\)
+algebraic integers.  For \(v\mid p\) with \(p\nmid d\) we have
+\(F_v(T)\le\lvert d\rvert_v^{-1}=1\), and only finitely many places
+lie above each prime dividing \(d\) \cite[Proposition~8.2]{Milne}.
+
+\begin{definition}\label{def:test}
+  A \emph{test} \(\tau:=(F,\beta,T,\Omega)\) consists of a number
+  field \(F\subset\overline{\Q}\), a real \(\beta>0\), a nonzero
+  placed array \(T\) over \(F\) and a finite set \(\Omega\) of finite
+  places of \(F\) containing all denominator places of \(T\).
+  For a geometric functional \(\mathcal{H}\) over \(k\) with
+  \(F\subseteq k\subseteq\overline{\Q}\), \emph{witnesses} for
+  \(\tau\) are functionals
+  \(\mathcal{P}_v\) over \(F\) at \((v,\beta)\), one per \(v\in\Omega\),
+  such that the following conditions hold.
+  \begin{enumerate}
+  \item[(i)] For every \(v\in\Omega\) and every nonzero placed array
+    \(U\) over \(F\),
+    \(\mathcal{P}_v(U)\le\mathcal{H}(U)+\beta\log F_v(U)\).
+  \item[(ii)] At \(T\) we have
+    \begin{equation}\tag{*}\label{eq:finite}
+      0\le\sum_{v\in\Omega}n_v\bigl(\mathcal{P}_v(T)-\mathcal{H}(T)\bigr)
+      +\beta\mathcal{A}_F(T).
+    \end{equation}
+  \end{enumerate}
+\end{definition}
+
+\begin{example}\label{eg:test}
+  Take \(\tau:=(\Q,1,\diag(1,2),\{2\})\) at the points of
+  Example~\ref{eg:diagonal}.  This is a test since
+  \(F_v(\diag(1,2))=1\) at every finite place.  For any geometric
+  functional and any functional at \((2,1)\), the right side of
+  \eqref{eq:finite} is
+  \(\log(3/2)-\log 2+\tfrac{1}{2}\log 5=\log(3\sqrt{5}/4)>0\).
+\end{example}
+
+A number field is \emph{totally imaginary} if it has no embedding
+in \(\R\).  In \cite[proof of Theorem~4.2, p.~30]{ERH},
+inequality \eqref{eq:finite} is deduced from
+\cite[Theorem~A.1(1)--(3)]{Arithmetic}.  The following input
+is Theorem~\ref{f2-thm:finite}.
+
+\begin{theorem}[Comparison over one field]\label{thm:finite}
+  For every totally imaginary number field
+  \(F'\subset\overline{\Q}\) there exists a geometric tensor functional
+  \(\mathcal{H}\) over \(F'\) for which every test
+  \((F',\beta,T,\Omega)\) has witnesses.
+\end{theorem}
+
+\section{Restriction to a subfield}\label{sec:descent}
+
+To solve a finite list of tests with one geometric functional,
+take a totally imaginary number field containing all their fields.
+Does the restriction of \(\mathcal{H}\) from Theorem~\ref{thm:finite}
+to each subfield admit witnesses for every test there, even if
+the subfield has real places?
+
+Recall Problem~\ref{a1-pr:weights}.  For any extension \(F'/F\) of
+number fields and place \(v\) of \(F\), taking dimensions in
+\cite[Proposition~8.2, (24)]{Milne} gives
+\[
+  \sum_{w\mid v}[F'_w:F_v]=[F':F],\qquad
+  \sum_{w\mid v}n_w=n_v.
+\]
+
+\begin{problem}\label{pr:norms}
+  For every nonzero placed array \(T\) over \(F\), show that
+  \(F'_w(T)=F_v(T)\) for \(w\mid v\), including when a real place
+  becomes complex.  Deduce \(\mathcal{A}_{F'}(T)=\mathcal{A}_F(T)\).
+  For \(i\in\overline{\Q}\) with \(i^2=-1\), check that \(\Q(i)\)
+  has one infinite place of weight \(1\).
+\end{problem}
+% End problem: E47H
+
+Take \(F'\) and \(\mathcal{H}\) as in Theorem~\ref{thm:finite},
+\(F\subseteq F'\) a number field and \(\tau=(F,\beta,T,\Omega)\)
+a test.  Write \(\Omega'\) for all places of \(F'\) above \(\Omega\).
+
+\begin{problem}\label{pr:restrict}
+  Show that \((F',\beta,T,\Omega')\) is a test.  Choose witnesses
+  \(\mathcal{P}'_w\) for it.  For each \(v\in\Omega\) and \(w\mid v\)
+  show that the restriction of \(\mathcal{P}'_w\) to arrays over
+  \(F\) satisfies all the rules at \((v,\beta)\) and condition (i)
+  of Definition~\ref{def:test} for \(\mathcal{H}|_F\).
+\end{problem}
+% End problem: E47J
+
+\begin{problem}\label{pr:choose}
+  Show that for each \(v\in\Omega\) one of these restrictions
+  \(\mathcal{P}_v\) satisfies
+  \[
+    \mathcal{P}_v(T)\ge\sum_{w\mid v}\frac{n_w}{n_v}\mathcal{P}'_w(T).
+  \]
+  Deduce \eqref{eq:finite} for \(\tau\), including when
+  \(\Omega=\varnothing\).
+\end{problem}
+% End problem: E47K
+
+\section{Compactness}\label{sec:compact}
+
+To obtain one \(H_{\infty}\) for all fields, can we satisfy
+the inequalities for every test simultaneously?
+
+Number legs and basis vectors consecutively, also in tests, so
+the arrays form a set.  Use one family of prospective geometric
+values and a separate family of local values for each test
+\(\tau=(F,\beta,T,\Omega)\) and each \(v\in\Omega\).
+Prescribe \(-\infty\) at zero and use real coordinates
+\[
+  h(U)\quad(0\ne U\text{ over }\overline{\Q}),\qquad
+  q_{\tau,v}(U)\quad(0\ne U\text{ over }F).
+\]
+
+\begin{problem}\label{pr:bases}
+  Show that the geometric rules on arrays give a geometric functional
+  on placed tensors by choosing arbitrary bases.  Show that renumbering
+  the legs and the vectors of each given basis preserves both functional
+  values and both norms.  Deduce that numbered tests suffice for
+  arbitrary finite index sets.
+\end{problem}
+% End problem: E47M
+
+To bound the coordinates, recall that for \(L\) of either kind,
+a nonzero array \(t\) over its field and placements \(x,y\) of
+its legs, we have (Problems~\ref{gt-pr:movement} and~\ref{rf-pr:movement},
+\cite[(4.1)]{ERH})
+\[
+  \lvert L(T(t;x))-L(T(t;y))\rvert
+  \le\sum_{i\in I}\lvert x_i-y_i\rvert\log r_i .
+\]
+For a nonzero placed array \(U\), write \(U_0\) for the array with
+the same entries and bases and every leg at \(O\), allowing the
+empty leg set.  For any geometric functional \(H\) over a field
+\(k\), and any functional \(P\) at \((v,\beta)\) for a finite
+place \(v\) of a number field \(F\) and \(\beta>0\), recall
+(Problems~\ref{gt-pr:one-point} and~\ref{rf-pr:collapse},
+\cite[\S4.2, p.~28, after (4.2)]{ERH})
+\[
+  H(U)\ge0,\quad H(U_0)=0\quad(U\text{ over }k),\qquad
+  P(U_0)=\beta\log F_v(U)\quad(U\text{ over }F).
+\]
+
+\begin{problem}\label{pr:intervals}
+  For nonzero \(U:=T(t;x)\) write
+  \(b(U):=\sum_{i\in I}\lvert x_i\rvert\log r_i\).
+  For any \(H\) and \(P\) as above prove the bounds on their
+  respective domains
+  \[
+    H(U)\in[0,b(U)],\qquad
+    P(U)\in\beta\log F_v(U)+[-b(U),b(U)].
+  \]
+\end{problem}
+% End problem: E47N
+
+Restrict each coordinate to its interval and take the product
+with the product topology.  Impose the geometric rules on \(h\)
+and the local rules on each \(q_{\tau,v}\), one condition per
+instance with specified arrays, matrices and parameters.
+In Definition~\ref{def:test} use \(h\) and \(q_{\tau,v}\) for
+\(\mathcal{H}\) and \(\mathcal{P}_v\).  Impose one condition per
+\((\tau,v,U)\) in (i) and one per \(\tau\) in (ii).
+
+\begin{problem}\label{pr:closed}
+  Show that each condition defines a closed set and involves only
+  finitely many coordinates.  Include direct sums with zero blocks,
+  width zero and restrictions with zero output.
+\end{problem}
+% End problem: E47P
+
+\begin{problem}\label{pr:field}
+  For any finite list of conditions show that some number field
+  \(F'\subset\overline{\Q}\) contains \(i\), all test fields on
+  the list and the entries of all arrays and matrices on the list.
+  Why does \(i\in F'\) suffice for \(F'\) to be totally imaginary?
+  On the two factors of \(1\otimes1\) at \(O,D\) take multiplication
+  by \(\sqrt{2},1/\sqrt{2}\), respectively.  Check that these maps
+  have irrational matrix entries but the input and output arrays
+  have rational entries.
+\end{problem}
+% End problem: E47Q
+
+\begin{problem}\label{pr:list}
+  Show that every finite list of conditions has a simultaneous
+  solution in the product.  Account for the unused coordinates.
+\end{problem}
+% End problem: E47R
+
+\begin{fact}[Tychonoff]\label{fact:compact}
+  In any product of nonempty compact real intervals, a family
+  of closed sets has nonempty intersection if every finite
+  subfamily does (Fact~\ref{sc-fact:choice},
+  \cite[Theorems~37.3 and~26.9]{Mu}).
+\end{fact}
+
+\begin{problem}\label{pr:all}
+  Deduce that there exists one geometric functional \(H_{\infty}\)
+  over \(\overline{\Q}\) such that every test has witnesses.
+\end{problem}
+% End problem: E47S
+
+\section{The sum over finite places}\label{sec:sum}
+
+To finish Theorem~\ref{thm:adelic} we must compare tests with
+different \(\Omega\).  How does taking suprema give a nonincreasing
+family of partial sums?
+
+Throughout this section use \(H_{\infty}\) from Problem~\ref{pr:all}
+to form \(B_v\) for each \(F,\beta,v\) in Theorem~\ref{thm:adelic}.
+
+\begin{problem}\label{pr:sup}
+  For every such \(F,\beta,v\), use the test \((F,\beta,1,\{v\})\)
+  to prove nonemptiness of the class in the supremum.  For every
+  nonzero \(T\) over \(F\) prove that \(B_v(T)\) is finite and
+  \(B_v(T)-H_{\infty}(T)\le\beta\log F_v(T)\).
+\end{problem}
+% End problem: E47U
+
+\begin{problem}\label{pr:tail}
+  For every test \((F,\beta,T,\Omega)\), prove
+  \[
+    0\le\sum_{v\in\Omega}n_v\bigl(B_v(T)-H_{\infty}(T)\bigr)
+    +\beta\mathcal{A}_F(T).
+  \]
+  With \(F,\beta,T\) unchanged, show that the right side is
+  nonincreasing as \(\Omega\) grows.  Deduce absolute convergence
+  and \eqref{eq:adelic}.
+\end{problem}
+% End problem: E47V
+
+\begin{problem}\label{pr:denominator}
+  Over \(\Q\) take any real \(\beta>0\) and \(T:=1/p\) for a prime
+  \(p\).  Show that the sum over finite places in \eqref{eq:adelic}
+  contributes \(+\beta\log p\)
+  and the term at infinity \(-\beta\log p\).  What would go wrong
+  in \eqref{eq:finite} if one allowed \(\Omega=\varnothing\) here?
+\end{problem}
+% End problem: E47W
+
+\begin{leanremark}
+  For a geometric functional \(H\) over a field \(A\) and an embedding
+  \(\iota\colon K\to A\) of a number field, \cite{OL} defines
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Price/ProductFormula.lean}{74}{\nolinkurl{ColdPrice.ProductFormulaAt}}
+  by requiring samples satisfying \eqref{eq:finite} for every nonzero
+  placed array \(T\) over \(K\) with entries integral over \(\mathbb{Z}\),
+  every finite set \(\Omega\) of finite places of \(K\) and every
+  \(\beta>0\).  The functionals act on the array with entries
+  \(\iota(T_j)\).  At each \(v\in\Omega\) one needs a
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Price/ProductFormula.lean}{66}{\nolinkurl{ColdPrice.Sample}}
+  consisting of a nonarchimedean absolute value \(a\) on \(A\) with
+  \(a(\iota c)=\lvert c\rvert_v^{\beta}\) for \(c\in K\) and a local
+  functional over \(A\) for \(a\), bounded above by \(H\) on every
+  array whose entries have \(a\)-value at most \(1\).
+  Of the samples chosen over \(w\mid v\), the proof of
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Price/Descent.lean}{89}{\nolinkurl{ProductFormulaAt.from_subfield}}
+  retains one with largest value on the embedded test array.
+
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Price/Global.lean}{13}{\nolinkurl{Price.localProductFormula}}
+  gives such an \(H\) for the identity embedding of each number
+  field in \(\mathbb{C}\) containing \(i\).  Order these fields
+  by inclusion.  Then
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Price/Descent.lean}{306}{\nolinkurl{LocalProductFormula.global}}
+  takes pointwise limits of the functionals and absolute values
+  along an ultrafilter containing every tail
+  (Problem~\ref{e1-pr:tails} and Lemma~\ref{e1-lem:filter}).  Thus
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Price/Global.lean}{20}{\nolinkurl{ColdPrice.exists_pf}}
+  gives, for any field \(A\) of characteristic zero algebraic over
+  \(\Q\), one \(H\) over \(A\) satisfying this finite comparison
+  for every embedding of a number field into \(A\).
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall Theorems~\ref{thm:adelic} and~\ref{thm:finite}.
+Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-all-fields}
+  \emph{Reconstruct.}  Outline the proof of adelic comparison
+  from comparison over totally imaginary fields (Theorem~\ref{thm:finite}).
+  You may look up the definitions of the functionals and tests and use movement
+  (Problems~\ref{gt-pr:movement} and~\ref{rf-pr:movement})
+  and compactness of products (Fact~\ref{fact:compact}).
+\end{problem}
+% End problem: E47Y
+
+\begin{problem}\label{pr:back-test-index}
+  \emph{Why this way?}  If each test had independent geometric
+  coordinates, what order of quantifiers would compactness give?
+  After adjoining roots, must the new test give the array the
+  geometric value used to choose it?
+\end{problem}
+% End problem: E47Z
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:descent}}
+\begin{description}
+\item[\ref{pr:norms}] Restriction of absolute values and the weight identity.
+\item[\ref{pr:restrict}] The intersection \(R_w\cap F\).
+\item[\ref{pr:choose}] A maximum on each finite set of places above \(v\).
+\end{description}
+
+\subsection*{\S\ref{sec:compact}}
+\begin{description}
+\item[\ref{pr:bases}] Inverse changes of basis.
+\item[\ref{pr:intervals}] The constant placement at \(O\).
+\item[\ref{pr:closed}] Continuity in the nonzero coordinates.
+\item[\ref{pr:field}] The compositum of finitely many finite extensions.
+\item[\ref{pr:list}] Restriction to subfields.
+\item[\ref{pr:all}] The finite intersection property.
+\end{description}
+
+\subsection*{\S\ref{sec:sum}}
+\begin{description}
+\item[\ref{pr:sup}] The upper bound on every array.
+\item[\ref{pr:tail}] The sign outside the denominator places.
+\item[\ref{pr:denominator}] The scalar rule.
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-all-fields}] Group places over each subfield,
+  solve finite lists, then compare the tails after taking suprema.
+\item[\ref{pr:back-test-index}] Compare two tests on the same array,
+  then enlarge the coefficient field.
+\end{description}
+
+\begin{thebibliography}{ERH}
+\bibitem[Arithmetic]{Arithmetic} OpenAI, \emph{Adelic comparison for tensors and Hodge filtrations}, preprint, 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[ERH]{ERH} OpenAI, \emph{The extended Riemann hypothesis for Dedekind zeta functions}, preprint, 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[Milne]{Milne} J.~S. Milne, \emph{Algebraic Number Theory}, version 3.08, 2020, \url{https://www.jmilne.org/math/CourseNotes/ANT.pdf}.
+\bibitem[Mu]{Mu} J.~R.~Munkres, \emph{Topology}, 2nd ed., Prentice Hall, 2000.
+\bibitem[OL]{OL} OpenAI, Lean formalization accompanying [ERH], \url{https://github.com/openai/math/tree/0a7d702/lean}.
+\end{thebibliography}
