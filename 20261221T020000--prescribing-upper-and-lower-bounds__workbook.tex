@@ -1,1 +1,537 @@
-% placeholder: drafted next
+\documentclass[reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+\externaldocument[ts-]{20261215T015000--tensors-over-a-set__workbook}
+\externaldocument[b7-]{20261218T070000--translating-the-list-and-pricing-one-row__workbook}
+\externaldocument[cl-]{20261220T030000--copying-a-common-label__workbook}
+\externaldocument[cf-]{20261220T040000--changing-the-field__workbook}
+\externaldocument[sc-]{20261220T050000--strict-spectral-comparison__workbook}
+
+\newcounter{chap}
+\input{chapters}\chapnumber{20261221T020000}
+\renewcommand{\thesection}{\thechap.\arabic{section}}
+\numberwithin{equation}{section}
+
+\theoremstyle{definition}
+\newtheorem{problem}{Problem}[section]
+\newtheorem{definition}{Definition}[section]
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{fact}{Fact}[section]
+\theoremstyle{definition}
+\newtheorem{example}{Example}[section]
+\theoremstyle{remark}
+\newtheorem*{leanremark}{In the Lean formalization}
+\newcommand{\leansrc}[3]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1\#L#2}{#3}}
+\newcommand{\leanfile}[2]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\GHZ}{\mathrm{GHZ}}
+\setlength{\emergencystretch}{2em}
+
+\title{Prescribing upper and lower bounds}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\refstepcounter{chap}\label{chap}
+
+\paragraph{Prerequisites.}
+Tensors over a set (Chapter~\ref{ts-chap}), spectral points and their
+normalization on subsets (Chapters~\ref{cl-chap} and~\ref{cf-chap}),
+strict spectral comparison (Chapter~\ref{sc-chap}), compactness in
+the product topology \cite[\S\S19, 26--27, 37]{Mu} and integration
+against finite measures \cite[Ch.~1]{RCA}.
+
+\section{A test on products}\label{sec:test}
+
+Over a finite field Part~V adds a new point \(o\) to a finite set \(B_0\) of at
+least two points \cite[\S16.2, proof of Claim~16.5]{ERH}.
+We prescribe \(w_0\log\psi_0(X)\) for every nonzero \(B_0\)-tensor \(X\),
+with \(w_0>0\) and a single spectral point \(\psi_0\) on \(B_0\)
+(Definition~\ref{cl-def:spectrum}), and two upper bounds involving \(o\).
+Which product comparisons ensure that a finite nonnegative Borel measure
+\(\nu\) on the spectrum of \(B_0\cup\{o\}\) meets these prescriptions by
+integrating log evaluations?  Why, for \(\nu\)-almost every spectral point,
+are its log evaluations on all such \(X\) padded to \(B_0\cup\{o\}\)
+a common nonnegative multiple of the prescribed values?
+
+Let \(k\) be a field and \(B\) a finite set with \(\lvert B\rvert\ge2\).
+A \emph{\(B\)-tensor over \(k\)} consists of a \emph{support} \(S\subseteq B\),
+nonzero finite-dimensional \(k\)-spaces \(V_x\) for \(x\in S\) and an element
+of \(\bigotimes_{x\in S}V_x\).  Write \(0\) for any zero element.
+The \emph{unit} is \(1\in k\) on empty support.
+To \emph{pad} a tensor, adjoin \(1\in k\) at each missing point.
+We call \(V\) a \emph{restriction} of \(U\), written \(V\le U\), if
+one linear map per point takes \(U\) to \(V\) after padding to \(B\)
+(Definitions~\ref{ts-def:xtensor} and~\ref{ts-def:restriction}).
+
+For the \emph{tensor product} \(U\otimes V\), pad to the union \(F\) of
+the supports.  With \(V_x,W_x\) the resulting spaces, regroup by point
+\[
+  \Bigl(\bigotimes_{x\in F} V_x\Bigr)\otimes\Bigl(\bigotimes_{x\in F} W_x\Bigr)
+  \longrightarrow\bigotimes_{x\in F}(V_x\otimes W_x).
+\]
+Write \(U^j:=U^{\otimes j}\) for integers \(j\ge1\).
+For the \emph{direct sum} \(U\oplus_S V\), pad to a nonempty \(S\subseteq B\)
+containing \(F\) and add the images under the tensor products of the
+block inclusions.  For integers \(C\ge1\) write \(C U\)
+for the sum of \(C\) copies of \(U\) on \(B\)
+(Definitions~\ref{ts-def:tensor-product} and~\ref{ts-def:directsum}).
+
+Recall Definition~\ref{cl-def:spectrum} \cite[\S2.1]{Euclidean}.  A \emph{spectral point}
+on \(B\) over \(k\) is a function \(\chi\) from \(B\)-tensors to
+\(\R_{\ge0}\) satisfying, for all \(U,V\),
+\[
+  \begin{gathered}
+    \chi(0)=0,\quad\chi(1)=1,\quad V\le U\ \Longrightarrow\ \chi(V)\le\chi(U),\\
+    \chi(U\otimes V)=\chi(U)\chi(V),\qquad
+    \chi(U\oplus_B V)=\chi(U)+\chi(V).
+  \end{gathered}
+\]
+The \emph{spectrum} \(\Omega:=X_B(k)\) is the set of these points
+with the topology of pointwise convergence, one coordinate per array
+in \(\bigotimes_{x\in B}k^{n_x}\) for all integers \(n_x\ge1\), after
+padding to \(B\) and choosing bases.  For \(\varnothing\ne A\subsetneq B\),
+write \(M_A(X)\) for the matrix of the padded array with row indices
+on \(A\) and column indices on \(B\setminus A\).
+By Problems~\ref{cl-pr:rank}--\ref{cl-pr:compact},
+\[
+  \chi_A:=\bigl(X\mapsto\operatorname{rank}_k M_A(X)\bigr)\in\Omega,\quad
+  \Omega\ \text{is compact},\quad
+  \chi(X)\ge1\quad(X\ne0,\ \chi\in\Omega).
+\]
+Thus \(\Omega\) is nonempty, and it is Hausdorff as a subspace of
+a product of real lines.  Isomorphic
+tensors give the same values by mutual restriction.  For \(X\ne0\)
+write \(f_X(\chi):=\log\chi(X)\), continuous and nonnegative on \(\Omega\).
+
+\begin{definition}\label{def:bounds}
+  A \emph{prescription} consists of a nonzero \(B\)-tensor \(X\),
+  a real \(b\) and a direction, \emph{upper}, \emph{lower} or \emph{exact}.
+  For a finite nonnegative Borel measure \(\nu\) on \(\Omega\) write
+  \(I_{\nu}(X):=\int_{\Omega} f_X\,d\nu\).
+  The measure \emph{meets} the prescription if \(I_{\nu}(X)\le b\),
+  \(I_{\nu}(X)\ge b\) or \(I_{\nu}(X)=b\), respectively.
+  Split each exact prescription into one upper and one lower prescription.
+  An \emph{upper product} \((U,u)\) is obtained by multiplying the tensors
+  and adding the bounds in a finite list of upper prescriptions, allowing repetitions.
+  Likewise define a \emph{lower product} \((V,v)\).  The empty list gives \((1,0)\).
+\end{definition}
+
+\begin{example}\label{eg:three}
+  Take \(B:=\{1,2,3\}\).  For \(i=1,2\) write \(\chi_i:=\chi_{\{i\}}\).
+  Write \(X_i\) for the identity matrix of size two at \(i,3\),
+  padded at the remaining point.  Its matrix rank is two if the partition
+  separates \(i\) from \(3\) and one otherwise.  Thus
+  \[
+    \begin{array}{c|cc}
+      &X_1&X_2\\ \hline
+      \chi_1&2&1\\
+      \chi_2&1&2
+    \end{array}
+    \qquad
+    I_{\nu}(X_1)=I_{\nu}(X_2)=\tfrac{1}{2}\log 2
+  \]
+  for the probability \(\nu\) assigning mass \(1/2\) to each point
+  \(\chi_i\).  With these exact prescriptions an upper product is
+  \((X_1^2\otimes X_2,\tfrac{3}{2}\log 2)\).
+\end{example}
+
+Take a countable family of prescriptions.  Use only its entries in
+lists and products, allowing repetitions.  Suppose a finite list
+of upper entries \((A_i,a_i)\), \(1\le i\le r\), satisfies
+\begin{equation}\label{eq:positive}
+  g(\chi):=\sum_{i=1}^r f_{A_i}(\chi)>0\qquad(\chi\in\Omega).
+\end{equation}
+We prove sufficiency in \cite[Lemma~16.3, p.~101]{ERH} and show that the
+\emph{product test} is necessary.  It requires that for every upper
+product \((U,u)\) and lower product \((V,v)\),
+\begin{equation}\label{eq:test}
+  \bigl(\exists\,C\in\mathbb{Z}_{\ge1}\quad
+  \forall\,j\in\mathbb{Z}_{\ge1}\quad V^j\le C U^j\bigr)
+  \quad\Longrightarrow\quad v\le u .
+\end{equation}
+
+\begin{problem}\label{pr:necessary}
+  Suppose \(\nu\) meets all the prescriptions.  For products as in
+  \eqref{eq:test} and an integer \(C\ge1\) giving the indicated restrictions, show that
+  \(jv\le ju+\nu(\Omega)\log C\) for every \(j\ge1\).
+  Deduce \eqref{eq:test} without using \eqref{eq:positive}.
+\end{problem}
+
+\section{Reduction to finitely many bounds}\label{sec:compact}
+
+For sufficiency we will separate the bounds from a closed convex cone
+in finite dimensions.  Why do finite lists containing that of \eqref{eq:positive} suffice?
+
+\begin{problem}\label{pr:mass}
+  Show that \(\eta:=\min_{\Omega}g>0\) and that
+  \(\eta\,\nu(\Omega)\le\sum_{i=1}^r a_i\)
+  if \(\nu\) meets the upper bounds in \eqref{eq:positive}.
+\end{problem}
+
+The \emph{binary shared label} on nonempty \(A\subseteq B\) has support \(A\)
+and element \(\GHZ_A(2):=\sum_{i=1}^2\bigotimes_{x\in A} e_i\)
+in the standard basis \(e_1,e_2\) of each \(k^2\).
+The local maps \(k\oplus k\to k^2\) taking the two units to \(e_1,e_2\)
+give \(1\oplus_A1\cong\GHZ_A(2)\) (Definition~\ref{ts-def:directsum}).
+
+\begin{problem}\label{pr:wire}
+  In Example~\ref{eg:three} take the two upper prescriptions.  Show that
+  \(\GHZ_B(2)\le X_1\otimes X_2\).  Deduce \(\eta=\log 2\)
+  and \(\nu(\Omega)\le1\) for any measure meeting both bounds.
+\end{problem}
+
+Compactness of the tuples of integrals will give one measure for the
+whole family by the finite intersection property.
+Write \(C(Y)\) for the real continuous functions on a compact Hausdorff
+space \(Y\), with \(\|h\|_{\infty}:=\max_Y|h|\) for \(Y\ne\varnothing\).
+
+\begin{fact}\label{fact:compact}
+  \begin{enumerate}
+  \item[(i)] Any product of compact real intervals
+    is compact in the product topology (Tychonoff,
+    Fact~\ref{cl-fact:product}, \cite[Theorem~37.3]{Mu}).
+  \item[(ii)] For compact Hausdorff \(Y\), every real linear
+    \(L\colon C(Y)\to\R\) with \(L(h)\ge0\) for \(h\ge0\) has the form
+    \(L(h)=\int_Y h\,d\nu\) for all \(h\in C(Y)\)
+    with a finite nonnegative Borel measure \(\nu\).  Apply Riesz representation
+    (Fact~\ref{b7-fact:riesz}, \cite[Theorem~2.14]{RCA}) to
+    \(h+it\mapsto L(h)+iL(t)\), \(h,t\in C(Y)\), and restrict the
+    measure to the Borel sets.
+  \end{enumerate}
+\end{fact}
+
+\begin{problem}\label{pr:compact}
+  Let \(M\ge0\).  As \(\nu\) ranges over finite nonnegative Borel
+  measures on \(\Omega\) of mass at most \(M\), show that the tuples
+  \[
+    \left(\int_{\Omega} h\,d\nu\right)_{h\in C(\Omega)}
+    \in\prod_{h\in C(\Omega)}[-M\|h\|_{\infty},M\|h\|_{\infty}]
+  \]
+  form a closed, hence compact, set.
+\end{problem}
+
+\begin{problem}\label{pr:finite}
+  Suppose every finite list containing the list in \eqref{eq:positive}
+  admits a measure meeting its bounds.  Prove that one measure meets
+  all the prescriptions, even for an arbitrary set of prescriptions.
+\end{problem}
+
+\section{Separation and strict comparison}\label{sec:separate}
+
+For sufficiency, how does a finite list containing that of \eqref{eq:positive}
+and admitting no measure give products violating \eqref{eq:test}?
+
+Number the entries \((T_i,c_i)\), \(1\le i\le n\), of a finite list,
+placing the \(r\) upper entries of \eqref{eq:positive} first with their
+multiplicities.  Write \(\epsilon_i:=1\) for upper bounds and
+\(\epsilon_i:=-1\) for lower bounds.  Define \(z(\chi),b\in\R^n\) by
+\[
+  z_i(\chi):=\epsilon_i f_{T_i}(\chi),\qquad b_i:=\epsilon_i c_i .
+\]
+Then \(\nu\) meets the list if and only if
+\(\int_{\Omega} z\,d\nu\le b\) coordinatewise.
+
+\begin{problem}\label{pr:cone}
+  Keeping \(T_i,\epsilon_i\) unchanged, vary the real bounds \(c_i\).
+  Show that the vectors \(b\) for which a measure meets the list form
+  the closed convex cone
+  \[
+    \mathcal{C}:=\left\{\int_{\Omega} z\,d\nu+u:
+      \nu\ \text{a finite nonnegative Borel measure on }\Omega,\,
+      u\in\R_{\ge0}^n\right\}.
+  \]
+\end{problem}
+
+\begin{problem}\label{pr:separate}
+  Suppose \(b\notin\mathcal{C}\).  Show that there is a nearest point
+  \(y\in\mathcal{C}\) to \(b\) for Euclidean distance.  Prove that
+  \(d:=y-b\) satisfies \(d\cdot y=0\) and
+  \[
+    d\cdot b<0,\qquad d\cdot x\ge0\quad(x\in\mathcal{C}).
+  \]
+  Deduce \(d_i\ge0\) for every \(i\) and \(d\cdot z(\chi)\ge0\)
+  for every \(\chi\).
+\end{problem}
+
+For strict spectral comparison (Theorem~\ref{sc-thm:strict}) we need
+strict inequality at every \(\chi\).  We use \eqref{eq:positive} again
+to obtain it while keeping the value at \(b\) negative.  Continue to assume
+\(b\notin\mathcal{C}\), with \(d\) as in Problem~\ref{pr:separate}.
+
+\begin{problem}\label{pr:strict}
+  Write \(h\) for the vector with ones in the first \(r\) positions
+  and zeros elsewhere.  For all sufficiently small \(t>0\), show
+  that \(d':=d+th\) satisfies
+  \[
+    d'\cdot b<0,\qquad \min_{\chi\in\Omega}d'\cdot z(\chi)>0 .
+  \]
+\end{problem}
+
+\begin{problem}\label{pr:integer}
+  Prove that some \(m\in\mathbb{Z}_{\ge0}^n\) satisfies both strict
+  inequalities of Problem~\ref{pr:strict} in place of \(d'\).
+  Using multiplicities \(m_i\), form an upper product \((U,u)\)
+  and a lower product \((V,v)\) with
+  \[
+    u<v,\qquad \chi(U)>\chi(V)\quad(\chi\in\Omega).
+  \]
+\end{problem}
+
+By Theorem~\ref{sc-thm:strict} \cite[Lemma~2.2]{Euclidean}, for
+nonzero \(B\)-tensors \(U,V\) over any field \(k\), with \(B\) finite
+and \(\lvert B\rvert\ge2\),
+\[
+  \bigl(\forall\,\chi\in X_B(k),\ \chi(V)<\chi(U)\bigr)
+  \ \Longrightarrow\
+  \exists\,C\in\mathbb{Z}_{\ge1}\quad
+  \forall\,j\in\mathbb{Z}_{\ge1}\quad V^j\le C U^j .
+\]
+
+\begin{problem}\label{pr:sufficient}
+  Assuming \eqref{eq:test}, rule out \(b\notin\mathcal{C}\) for
+  every finite list containing that of \eqref{eq:positive}.
+  Deduce that one measure meets all the prescriptions.
+\end{problem}
+
+Problems~\ref{pr:necessary}, \ref{pr:finite} and~\ref{pr:sufficient}
+give the following criterion.
+
+\begin{theorem}[Simultaneous bounds]\label{thm:fit}
+  Let \(k\) be a field and \(B\) a finite set with \(\lvert B\rvert\ge2\).
+  Suppose a countable family of prescriptions contains a finite list of
+  upper bounds satisfying \eqref{eq:positive}.  The family passes the product
+  test~\eqref{eq:test} if and only if some finite nonnegative Borel measure
+  on \(X_B(k)\) meets all its prescriptions.
+\end{theorem}
+
+\section{Exact prescriptions on a subset}\label{sec:exact}
+
+Part~V rescales the logarithm of one spectral point to recover the old
+values.  When does almost every point give one factor for all nonzero old tensors?
+
+Recall Definition~\ref{cl-def:functional}.  For finite \(S\) with
+\(\lvert S\rvert\ge2\), a point \(\psi\in X_S(k)\) and a real \(a\ge0\)
+give a \emph{spectral functional} \(Q\) of \emph{scale} \(a\) on
+\(S\)-tensors over \(k\) with values in \(\R\cup\{-\infty\}\).
+Write
+\[
+  Q(0):=-\infty,\qquad Q(X):=a\log\psi(X)\quad(X\ne0).
+\]
+Its \emph{width} on \(\varnothing\ne A\subseteq S\) is
+\(Q(\GHZ_A(2))/\log 2\).
+The width on \(S\) is \(a\) since \(\psi(1\oplus_S1)=2\)
+(Problem~\ref{cl-pr:diagonal}).
+
+Let \(B_0\subseteq B\) have at least two points.  Write \(\iota X\)
+for a \(B_0\)-tensor \(X\) padded to \(B\) and
+\(w_{\chi}:=f_{\iota\GHZ_{B_0}(2)}(\chi)/\log 2\) for \(\chi\in\Omega\).
+By Theorem~\ref{cf-thm:subset} \cite[\S2.2]{Euclidean}, if \(w_{\chi}>0\),
+then \(\psi_{\chi}(X):=\chi(\iota X)^{1/w_{\chi}}\) on all \(B_0\)-tensors
+defines a point of \(X_{B_0}(k)\).  For every \(\chi\in\Omega\) and
+every nonzero \(B_0\)-tensor \(X\),
+\[
+  f_{\iota X}(\chi)=
+  \begin{cases}
+    w_{\chi}\log\psi_{\chi}(X),& w_{\chi}>0,\\
+    0,& w_{\chi}=0 .
+  \end{cases}
+\]
+
+\begin{example}\label{eg:zero}
+  Take \(\nu\) from Example~\ref{eg:three} and \(B_0:=\{1,3\}\).  Then
+  \(w_{\chi_1}=1\) and \(w_{\chi_2}=0\).
+  Thus \(I_{\nu}(\iota X)\) is half the logarithm of the matrix
+  rank of \(X\) after padding to \(B_0\), for every nonzero \(B_0\)-tensor \(X\).
+\end{example}
+
+Let \(\nu\) be any finite nonnegative Borel measure on \(\Omega\).
+Let \(J_0\) be a spectral functional of scale \(w_0>0\) on \(B_0\)
+over \(k\), and assume
+\begin{equation}\label{eq:old}
+  I_{\nu}(\iota X)=J_0(X)\qquad
+  \text{for every nonzero \(B_0\)-tensor \(X\)}.
+\end{equation}
+If \(f_{\iota X}(\chi)\) is proportional to \(J_0(X)\) for all nonzero
+\(B_0\)-tensors \(X\), the binary shared label determines the factor
+\(\lambda_{\chi}:=w_{\chi}/w_0\).  When adding \(o\), Part~V selects
+such a \(\chi\) with \(\lambda_{\chi}>0\)
+so that \(T\mapsto\log\chi(T)/\lambda_{\chi}\) on nonzero \(B\)-tensors
+also meets the two extra upper bounds \cite[\S16.2, proof of Claim~16.5]{ERH}.
+
+\begin{problem}\label{pr:weight}
+  Prove
+  \(\int_{\Omega}\lambda_{\chi}\,d\nu(\chi)=1\) and
+  \(f_{\iota X}(\chi)=\lambda_{\chi}J_0(X)\) for all nonzero \(X\)
+  on \(B_0\) wherever \(\lambda_{\chi}=0\).
+\end{problem}
+
+On \(\Omega_+:=\{\chi\in\Omega:w_{\chi}>0\}\) define the probability
+\(\mu(E):=\int_E\lambda_{\chi}\,d\nu(\chi)\) for Borel \(E\subseteq\Omega_+\)
+(Problem~\ref{pr:weight}).  For every nonzero \(B_0\)-tensor \(T\) write
+\(Y_T(\chi):=f_{\iota T}(\chi)/w_{\chi}\) on \(\Omega_+\)
+and \(c_T:=J_0(T)/w_0\).
+In the next three problems fix a nonzero \(B_0\)-tensor \(X\).
+
+\begin{problem}\label{pr:mean}
+  Show that \(\int_{\Omega_+}Y_X\,d\mu=c_X\).
+\end{problem}
+
+To prove that \(Y_X\) is constant almost surely, we need a second
+identity for it.  We take a direct sum with the unit on \(B_0\)
+so that \eqref{eq:old} still applies.
+
+\begin{problem}\label{pr:transform}
+  Write \(\phi(t):=\log(1+e^t)\) for \(t\in\R\).  For \(Z:=X\oplus_{B_0}1\)
+  show that \(Y_Z=\phi(Y_X)\) on \(\Omega_+\) and \(c_Z=\phi(c_X)\).
+  Deduce \(\int_{\Omega_+}\phi(Y_X)\,d\mu=\phi(c_X)\).
+\end{problem}
+
+\begin{problem}\label{pr:tangent}
+  Prove \(\phi(t)>\phi(c)+\phi'(c)(t-c)\) for distinct real \(t,c\).
+  Deduce \(Y_X=c_X\) almost everywhere for \(\mu\), and then
+  \(f_{\iota X}(\chi)=\lambda_{\chi}J_0(X)\) almost everywhere for
+  \(\nu\) on \(\Omega\).
+\end{problem}
+
+\begin{problem}\label{pr:all}
+  Suppose \(k\) is countable.  Show that the nonzero \(B_0\)-tensors
+  have only countably many isomorphism classes, so it suffices to
+  prescribe the old values on representatives.  Deduce that there
+  is a set of full \(\nu\)-measure on which
+  \(f_{\iota X}(\chi)=\lambda_{\chi}J_0(X)\) for all such \(X\).
+\end{problem}
+
+Problems~\ref{pr:weight}--\ref{pr:all} extend the argument for
+\cite[Equation~(16.2), p.~101]{ERH} from finite to countable fields.
+
+\begin{theorem}[Proportionality]\label{thm:proportional}
+  Let \(k\) be a countable field, \(B\) finite, \(B_0\subseteq B\)
+  with \(\lvert B_0\rvert\ge2\), and \(\nu\) a finite nonnegative
+  Borel measure on \(X_B(k)\).  Suppose \eqref{eq:old} holds for a
+  spectral functional \(J_0\) of scale \(w_0>0\) on \(B_0\).  Then
+  \[
+    \lambda_{\chi}:=\frac{\log\chi(\iota\GHZ_{B_0}(2))}{w_0\log 2},
+    \qquad \int\lambda_{\chi}\,d\nu(\chi)=1 ,
+  \]
+  and for \(\nu\)-almost every \(\chi\), simultaneously for all
+  nonzero \(B_0\)-tensors \(X\),
+  \[
+    \log\chi(\iota X)=\lambda_{\chi}J_0(X).
+  \]
+\end{theorem}
+
+When Part~V joins two sets along a common subset
+\cite[Lemma~16.8, p.~105]{ERH}, it needs one factor for both sets.
+
+\begin{problem}\label{pr:overlap}
+  Assume the hypotheses of Theorem~\ref{thm:proportional} for \(B_i,J_i\)
+  in place of \(B_0,J_0\), \(i=1,2\), with the same \(\nu\).
+  Write \(\lambda_{i,\chi}\) for the factors and suppose \(A:=B_1\cap B_2\ne\varnothing\).
+  With \(\iota_i\) denoting padding from \(A\) to \(B_i\), assume
+  \(J_1(\iota_1\GHZ_A(2))=J_2(\iota_2\GHZ_A(2))>0\).
+  Prove \(\lambda_{1,\chi}=\lambda_{2,\chi}\) \(\nu\)-almost everywhere.
+\end{problem}
+
+\begin{leanremark}
+  In \cite{OL},
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Reflection/Mirror/FitTheorem.lean}{306}{\nolinkurl{fit_prices}}
+  is a separate selection theorem over any field other than a number
+  field, on an arbitrary set of sites.  The systems \(L,U\) of lower
+  and upper bounds on nonzero tensor objects each contain \((1,0)\),
+  are closed under products
+  with addition of bounds and satisfy
+  \(L(X,r),\,U(Y,u),\,X\le Y\Rightarrow r\le u\).
+  Take \(L(A,R)\) with \(R>0\) and \(U(T,M)\).
+  Suppose there is a site \(o\) such that for every \(x\), including \(o\),
+  the binary identity with legs at \(x,o\) represents \(T\), or both sites lie in
+  the image of one map from a nonempty set with a prescribed log price.
+  Both systems specify that price on every mapped nonzero tensor,
+  and some tensor of price \(R\) maps to \(A\).
+  The theorem gives a real log price \(q\) in bits, with \(q(0)=0\),
+  \(q(A)=R\) and \(q(T)\le M\), preserving every such mapped price.
+  In the comparisons above, \(r=u\) implies \(q(X)=q(Y)\).
+  The applications
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Reflection/Mirror/FitAddProof.lean}{20}{\nolinkurl{add_point}}
+  and
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Reflection/Mirror/FitUnfoldProof.lean}{24}{\nolinkurl{unfold_pages}}
+  concern adding one point and joining two copies of the plane.
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall Theorems~\ref{thm:fit} and~\ref{thm:proportional} on simultaneous
+bounds and proportionality.
+Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-two-strict}
+  \emph{Reconstruct.}  For finitely many prescriptions in Theorem~\ref{thm:fit},
+  suppose the signed bound vector lies outside the closed cone of
+  attainable vectors.  Outline how to contradict the product condition
+  using strict spectral comparison (Theorem~\ref{sc-thm:strict}).
+  Where is strictness needed for the bounds, and where for the
+  spectral values?  Which strict inequality forces
+  proportionality in Theorem~\ref{thm:proportional}?
+\end{problem}
+
+\begin{problem}\label{pr:back-two-wires}
+  \emph{Why this way?}  You may look up Example~\ref{eg:three}.
+  Take its probability and two ranks over \(\mathbb{F}_2\), with
+  \(B_0:=\{1,2\}\).  Show that both ranks give the same values
+  on every \(B_0\)-tensor padded to \(B\), yet neither unit point mass meets both
+  upper bounds on \(X_1,X_2\).  Why is every single upper bound met
+  by this probability also met by at least one of the two point masses?
+\end{problem}
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:test}}
+\begin{description}
+\item[\ref{pr:necessary}] Multiplicativity and additivity on \(B\).
+\end{description}
+
+\subsection*{\S\ref{sec:compact}}
+\begin{description}
+\item[\ref{pr:wire}] At \(3\) keep only equal indices.
+\item[\ref{pr:compact}] Linearity, positivity and the bound at \(1\) as
+  closed conditions.  Riesz representation.
+\item[\ref{pr:finite}] The finite intersection property.
+\end{description}
+
+\subsection*{\S\ref{sec:separate}}
+\begin{description}
+\item[\ref{pr:cone}] Bound masses by the first \(r\) coordinates.
+  Use \(p\mapsto(p_{z_1},\ldots,p_{z_n})\) on integral tuples and
+  sequential compactness in \(\R^n\).
+\item[\ref{pr:separate}] Differentiate squared distance along a segment.
+\item[\ref{pr:integer}] Uniform boundedness of the coordinates on \(\Omega\).
+\end{description}
+
+\subsection*{\S\ref{sec:exact}}
+\begin{description}
+\item[\ref{pr:transform}] Additivity of a spectral point on \(B_0\).
+\item[\ref{pr:tangent}] Integrate the difference from the tangent line.
+\item[\ref{pr:overlap}] The binary shared label on the intersection.
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-two-strict}] Separate, perturb and clear denominators.
+  For proportionality compare a function with its tangent.
+\item[\ref{pr:back-two-wires}] The two matrix flattenings on the old set,
+  then minimum versus mean.
+\end{description}
+
+\begin{thebibliography}{Euclidean}
+\bibitem[ERH]{ERH} OpenAI, \emph{The extended Riemann hypothesis for Dedekind zeta functions}, preprint, 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[Euclidean]{Euclidean} OpenAI, \emph{Euclidean geometry in the asymptotic spectrum of tensors}, preprint, 24~November 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[Mu]{Mu} J.~R.~Munkres, \emph{Topology}, 2nd ed., Prentice Hall, 2000.
+\bibitem[OL]{OL} OpenAI, Lean formalization accompanying [ERH], \url{https://github.com/openai/math/tree/0a7d702/lean}.
+\bibitem[RCA]{RCA} W.~Rudin, \emph{Real and Complex Analysis}, third edition, McGraw--Hill, 1987.
+\end{thebibliography}
+\end{document}

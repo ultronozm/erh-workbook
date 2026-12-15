@@ -1,1 +1,541 @@
-% placeholder: drafted next
+\documentclass[reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+\externaldocument[fr-]{20261215T010000--frobenius-classes-and-regular-data__workbook}
+\externaldocument[ts-]{20261215T015000--tensors-over-a-set__workbook}
+\externaldocument[rf-]{20261220T010000--reduction-at-a-finite-place__workbook}
+\externaldocument[f7-]{20261222T070000--two-tensors-in-the-wrong-order__workbook}
+
+\newcounter{chap}
+\input{chapters}\chapnumber{20261222T080000}
+\renewcommand{\thesection}{\thechap.\arabic{section}}
+\numberwithin{equation}{section}
+
+\theoremstyle{definition}
+\newtheorem{problem}{Problem}[section]
+\newtheorem{definition}{Definition}[section]
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{fact}{Fact}[section]
+\theoremstyle{definition}
+\newtheorem{example}{Example}[section]
+\theoremstyle{remark}
+\newtheorem*{leanremark}{In the Lean formalization}
+\newcommand{\leansrc}[3]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1\#L#2}{#3}}
+\newcommand{\leanfile}[2]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}}
+
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Oc}{\mathcal{O}}
+\newcommand{\E}{\mathbb{E}}
+\setlength{\emergencystretch}{2em}
+
+\title{Lifting matrix entries to a larger field}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\refstepcounter{chap}\label{chap}
+
+\paragraph{Prerequisites.}
+Tensor products and restrictions (Chapter~\ref{ts-chap}), blocked
+comparison (Chapter~\ref{f7-chap}), number fields
+\cite[Chs.~2, 4--6]{Milne} and finite probability.
+Write \(\Oc_L\) for the ring of integers of a number field \(L\).
+A \emph{format} specifies a finite point set \(S\) and nonempty
+finite basis index sets \(B_x\) at \(x\in S\).  An \emph{array} \(U\) over
+\(L\) is a function \(\prod_{x\in S} B_x\to L\) with legs \(L^{B_x}\)
+(Definition~\ref{rf-def:array}).  Write \(E_L(U):=L^{\prod_{x\in S} B_x}\)
+for the space of arrays of this format and \(\dim U\) for the number
+of entries.  An array is \emph{integral} if all entries lie in \(\Oc_L\).
+
+\section{One contribution to the trace}\label{sec:target}
+
+We need a trace approximating one output of blocked comparison.
+Let \(F'\) be a totally imaginary number field.  For \(v\mid\infty\)
+use one embedding \(v\colon F'\hookrightarrow\C\) per conjugate pair
+and complex modulus.  For a finite extension \(F''/F'\) of
+degree \(d'\), write \(w\mid v\) for
+\(w\in W_v:=\{w\colon F''\hookrightarrow\C:w|_{F'}=v\}\).
+Choose a \emph{distinguished extension} \(w_v\in W_v\) of each \(v\).
+For arrays \(P'\) over \(F''\), \cite[Corollary~2.20]{Milne} gives
+\[
+  \lvert W_v\rvert=d',\qquad
+  v(\operatorname{Tr}_{F''/F'}P')=\sum_{w\mid v}w(P')\quad\text{entrywise}.
+\]
+
+Write \(F'_v(U):=\lVert v(U)\rVert_2:=(\sum_i\lvert v(U_i)\rvert^2)^{1/2}\)
+for arrays over \(F'\).  Products over \(L\), including powers
+\(U^n:=U^{\otimes n}\), use the regrouping by point
+(Definition~\ref{ts-def:tensor-product})
+\[
+  \bigotimes_k\Bigl(\bigotimes_x V_{k,x}\Bigr)
+  \longrightarrow \bigotimes_x\Bigl(\bigotimes_k V_{k,x}\Bigr)
+\]
+for leg spaces \(V_{k,x}\) over \(L\).  For \(L\supseteq F'\)
+we keep the indices under the product basis isomorphism
+\(E_{F'}(U)\otimes_{F'}L\longrightarrow E_L(U)\).
+
+Let \(D_0\) be a nonzero integral array over \(F'\) on at least two
+points.  For integers \(c,j\ge1\) and \(0<\epsilon<1\), write
+\(h:=(c+4)j\), \(\tau:=\epsilon/100\).  Assume
+\(j^2\ge100\max\{h,\log\dim(D_0^j),1\}\), as holds for large \(j\)
+with \(c,\epsilon,D_0\) fixed since \(\dim(D_0^j)=(\dim D_0)^j\).
+Let \(R_j\ne0\) be an array over \(F'\) on the same and possibly
+additional points.  Pad \(D_0\) at extra points by singleton indices
+with entry \(1\in F'\).  Write \(s\) for the total number of points.
+Choose an integer \(b\ge1\).  As the number \(n\) of copies of
+\(R_j\) grows, keep \(j,R_j,b\) and all preceding choices fixed.
+
+\begin{definition}[Terms on a partition]\label{def:term}
+  A \emph{seed partition} is a partition of \(\{1,\dots,n\}\)
+  into sets of size at most \(b\), called \emph{seeds}.
+  For a given seed partition, a \emph{term} over \(L\supseteq F'\)
+  consists of a scalar \(z\in L\), a partition \(\mathcal{I}\) of
+  the positions and matrices \(M_{I,x}\) over \(L\) for each part \(I\) and point
+  \(x\), subject to the following conditions.
+  Each part is a union of seeds.  For \(l_I:=\lvert I\rvert\),
+  \(M_{I,x}\) maps the leg at \(x\) of \(R_j^{l_I}\) to that of
+  \(D_0^{jl_I}\).  The term acts by \(z\bigotimes_{I\in\mathcal{I}}
+  (\bigotimes_x M_{I,x})\).
+  Use increasing position order within parts and restore the
+  original order by permuting the factors at each point.
+\end{definition}
+
+\begin{example}\label{eg:parts}
+  For \(b=2\) and seeds \(\{1,4\},\{2\},\{3\}\), the parts
+  \(\{1,4\},\{2,3\}\) give two matrices per point, each acting
+  on two copies of its leg.
+\end{example}
+
+\begin{definition}[Blocked comparison, Chapter~\ref{f7-chap}]\label{def:test}
+  For arrays \(X,Y\) over \(F'\) on at least two points after
+  padding, take integral representatives \(U,V\) up to mutual
+  restriction on that point set.  Write \(X\preceq Y\) if the
+  following \emph{test} succeeds \cite[Definition~A.2]{Arithmetic}.
+  For all integers \(a,b\ge1\) and rates \(\eta>0\) there must be
+  integers \(K,n_0\ge1\) and a finite list of integral matrices
+  such that for every \(n\ge n_0\) and seed partition with bound
+  \(b\) there exist \(P,G,L_0\in E_{F'}(U^n)\) satisfying
+  \begin{equation*}\tag{D}\label{eq:D}
+    U^n=P+G+L_0,\quad G_i\in2^{an}\Oc_{F'},\quad
+    \lvert v((L_0)_i)\rvert\le2^{-an}\quad(i,\ v\mid\infty).
+  \end{equation*}
+  Here \(P\) is the sum of at most \(e^{\eta n}\) terms evaluated
+  on \(V^n\) (Definition~\ref{def:term} with \(U,V\) replacing \(D_0^j,R_j\)).
+  The parts of each term are called \emph{blocks} and have size at
+  most \(K\).  Each term uses listed matrices and \(z\in F'\) with
+  \(2^{Kn}z\in\Oc_{F'}\) and \(\lvert v(z)\rvert\le e^{Kn}\)
+  at all \(v\mid\infty\).
+\end{definition}
+
+\begin{example}\label{eg:scale}
+  For integral \(U\) and \(V:=2U\), identities on the seeds and \(z:=2^{-n}\)
+  give \(P=U^n\), \(G=L_0=0\) and \(K=b\).
+\end{example}
+
+Of the hypotheses for the trace comparison in Chapter~\ref{f7-chap}
+we use only
+\begin{equation*}\tag{R}\label{eq:R}
+  D_0^j\preceq R_j,\qquad F'_v(R_j)\le e^{-10j^2}\quad(v\mid\infty).
+\end{equation*}
+Use representatives \(D_0^j,mR_j\) with \(m\ge1\) a common integer
+denominator.  For large \(n\) and each seed partition, can we choose
+\(P\) in \eqref{eq:D} at \(a=2h,\eta=\tau\) and a sum of terms with
+integral matrices and scalars over some \(F''\) whose output \(P'\)
+on \(R_j^n\) satisfies, for every entry \(i\) and \(v\mid\infty\),
+\begin{equation}\label{eq:goal}
+  \lvert w_v(P'_i)-v(P_i)\rvert\le 2^{-2hn},\qquad
+  \lvert w(P'_i)\rvert\le e^{-3j^2n}\quad(w\in W_v\setminus\{w_v\})?
+\end{equation}
+At the other extensions \cite[\S A6]{Arithmetic} bounds the change
+in output when \(R_j^n\) is replaced by an array \(\mathcal{C}_v\).
+Here \eqref{eq:R} makes the whole input small at infinity, so we
+take \(\mathcal{C}_v=0\) there.
+Tracing an integral matrix lets us change inputs without increasing
+the largest entry error at finite places.
+
+The matrices giving \(P\) may be large.  We group blocks into long
+parts to round entries to algebraic integers.  An upper bound on
+length leaves only finitely many products and permutations of
+listed matrices.
+
+\begin{problem}\label{pr:blocks}
+  Apply \eqref{eq:D} at \(a=2h,\eta=\tau\).  Since
+  \((mR_j)^n=m^nR_j^n\), rewrite \(P\) on \(R_j^n\) by multiplying
+  each scalar by \(m^n\).  For integers \(d_0>K\)
+  and \(n\ge\max(n_0,d_0)\), group whole blocks into parts of
+  lengths in \([d_0,3d_0]\) using a finite list of integral matrices
+  depending on \(d_0\).
+\end{problem}
+
+\begin{problem}\label{pr:sizes}
+  Find \(C\ge1\) independent of \(d_0,n\) and the seeds such that
+  at every \(v\mid\infty\) the new scalars have size at most \(e^{Cn}\)
+  and \(M_{I,x}\) and \(M_I:=\bigotimes_x M_{I,x}\) have row count,
+  column count and entry sizes at most \(e^{Cl_I}\).
+\end{problem}
+
+\begin{problem}\label{pr:operator}
+  For parts of total length \(k\), show that the tensor product of
+  their \(v(M_I)\) has Euclidean operator norm
+  \(\lVert\cdot\rVert_{\mathrm{op}}\) at most \(e^{C'k}\), with \(C':=2C\).
+  Include the empty product acting on scalars.
+\end{problem}
+
+\section{One random algebraic integer}\label{sec:entry}
+
+To estimate a sum over input indices by a sum of squares we want
+independent entries of mean zero at \(w\in W_v\setminus\{w_v\}\).
+For \(B',\sigma>0\) and large integers \(l\), what degree suffices
+for error \(\le e^{-B'l}\) at \(w_v\) and size \(\le e^{\sigma l}\)
+at the other extensions?
+
+\begin{definition}\label{def:lift}
+  Given \(B',\sigma>0\) and an integer \(l\ge1\), a \emph{lift}
+  of complex targets \((t_v)_{v\mid\infty}\) at length \(l\)
+  is a random \(\gamma\in\Oc_{F''}\) of finite support satisfying
+  at every \(v\mid\infty\)
+  \[
+    \lvert w_v(\gamma)-t_v\rvert\le e^{-B'l},\qquad
+    \E w(\gamma)=0,\quad \lvert w(\gamma)\rvert\le e^{\sigma l}
+    \quad(w\mid v,\ w\ne w_v).
+  \]
+  The bounds hold for every outcome.
+\end{definition}
+
+\begin{example}\label{eg:quadratic}
+  Take \(F'=\Q(i)\) with its inclusion in \(\C\) and
+  \(F''=\Q(i,\sqrt{2})\).  Distinguish the extension sending
+  \(\sqrt{2}\) to the positive root.  For \(l=1\), \(B'=\log 2\)
+  and \(\sigma=\log 4\), lift \(t=1\) by choosing
+  \(1\) with probability \(\sqrt{2}/(1+\sqrt{2})\) and \(\sqrt{2}\)
+  otherwise.  The error is at most \(\sqrt{2}-1<1/2\).
+  At the other extension the values \(1,-\sqrt{2}\) have mean zero.
+\end{example}
+
+To make an integral basis small enough for rounding, we want the
+logarithms of the tolerances to have positive mean over one embedding
+per conjugate pair.  We can raise the degree after choosing \(B',\sigma\).
+For a prime \(p\) and a primitive \(p\)th root \(\zeta_p\),
+\cite[Proposition~6.2(a)]{Milne} gives
+\[
+  [\Q(\zeta_p):\Q]=p-1.
+\]
+
+\begin{problem}\label{pr:degree}
+  Show that \(F'(\zeta_p)\) has degree over \(F'\) at least
+  \((p-1)/[F':\Q]\).  Thus we can arrange \((d'-1)\sigma>B'\).
+\end{problem}
+
+Take such an extension and choose the \(w_v\).  As \(F'\) is totally
+imaginary, \(\mathcal{W}:=\bigcup_{v\mid\infty}W_v\) contains one
+embedding per conjugate pair for \(F''\).  Before rounding we can
+choose any target in the real vector space \(\C^{\mathcal{W}}\).
+
+\begin{fact}\label{fact:lattices}
+  For every totally imaginary number field \(L\) and set \(A\)
+  of one embedding per conjugate pair, the following are full
+  lattices, that is, integer spans of real bases
+  \cite[Proposition~4.26 and Theorem~5.9]{Milne}.
+  \[
+    \begin{aligned}
+      \{(w(y))_{w\in A}:y\in\Oc_L\}&\subset\C^A,\\
+      \{(\log\lvert w(u)\rvert)_{w\in A}:u\in\Oc_L^{\times}\}
+                                   &\subset\{r\in\R^A:\textstyle\sum_w r_w=0\}.
+    \end{aligned}
+  \]
+\end{fact}
+The second assertion is Fact~\ref{fr-fact:units} with conjugate
+coordinates counted once.
+
+\begin{problem}\label{pr:unit}
+  Write \(r_{w_v}:=-B'\), \(r_w:=\sigma\) elsewhere in
+  \(\mathcal{W}\).  Check that their mean is \(m':=((d'-1)\sigma-B')/d'>0\).
+  Find \(A_0\) and units \(u_l\in\Oc_{F''}^{\times}\) with
+  \[
+    \bigl\lvert\log\lvert w(u_l)\rvert-l(r_w-m')\bigr\rvert
+    \le A_0\qquad(l\ge1,\ w\in\mathcal{W}).
+  \]
+\end{problem}
+
+\begin{problem}\label{pr:basis}
+  For an integral basis \(b_1,\dots,b_N\) of \(F''\),
+  \(N:=[F'':\Q]\), show that the \(u_l b_i\) form an integral
+  basis and that for some \(A_1\) independent of \(l\),
+  \[
+    \sum_{i=1}^N\lvert w(u_l b_i)\rvert
+    \le A_1 e^{-m'l}e^{r_w l}\qquad(w\in\mathcal{W}).
+  \]
+\end{problem}
+
+\begin{problem}\label{pr:round}
+  Write \(a_{w_v}:=t_v\) and \(a_w:=0\) elsewhere.
+  Use the first lattice of Fact~\ref{fact:lattices} to express
+  \((a_w)_{w\in\mathcal{W}}=\sum_{i=1}^N y_i(w(u_l b_i))_{w\in\mathcal{W}}\)
+  with \(y_i\in\R\).
+  Round each \(y_i\) independently to \(Y_i\), taking
+  \(\lfloor y_i\rfloor+1\) with probability \(y_i-\lfloor y_i\rfloor\)
+  and \(\lfloor y_i\rfloor\) otherwise.  Show that
+  \(\gamma:=\sum_i Y_i u_l b_i\) is a lift for all large \(l\)
+  independently of the targets.  For each such \(l\) and \(H>0\),
+  prove that \(\gamma\) ranges over a finite set for
+  \(\max_v\lvert t_v\rvert\le H\).
+\end{problem}
+
+Problems~\ref{pr:unit}--\ref{pr:round} give the following
+\cite[\S A6, pp.~18--19]{Arithmetic}.
+
+\begin{lemma}\label{lem:lift}
+  If \((d'-1)\sigma>B'\), then for all large \(l\) every target tuple
+  admits a lift.  At each such length a single finite set of
+  outcomes suffices for bounded targets.
+\end{lemma}
+
+\section{The distinguished embeddings}\label{sec:distinguished}
+
+The first bound in \eqref{eq:goal} requires exponentially small
+error in \(n\), but the error bound \(e^{-B'd_0}\) on one entry at
+length \(d_0\) is independent of \(n\).  Which subsets of parts
+suffice in an expansion in these errors?
+
+Choose \(0<\theta<1\) and \(\sigma>0\) so small that
+\begin{equation}\label{eq:budget}
+  C'\theta+(s+1)\sigma<j^2.
+\end{equation}
+The two summands allow for original matrices on at most
+\(\theta n\) positions and for lifted matrices and scalar, respectively.
+Write \(A:=(s+2)(C+2)\).  Choose
+\(B'>0\) with \(B'\theta>A+C+3+2h\log 2\), then \(F''\)
+with \((d'-1)\sigma>B'\), then \(d_0>K\) large
+enough for Lemma~\ref{lem:lift} at all \(l\ge d_0\) and for
+\(\log 3\le\tau d_0\).
+
+In each term of Problem~\ref{pr:blocks} lift \(z\) at length \(n\)
+and each entry of \(M_{I,x}\) at length \(l_I\) using their images
+under \(v\) as targets.  Take \(H=e^{Cl_I}\) for the matrices.
+Draw \(\widehat{z}\) and the entries of \(\widehat{M}_{I,x}\)
+independently for all original occurrences, even of equal entries.
+Over \(F''\) write \(\widehat{M}_I:=\bigotimes_x\widehat{M}_{I,x}\)
+and \(\Delta_I:=M_I-\widehat{M}_I\).
+
+\begin{problem}\label{pr:telescoping}
+  At \(w_v\), for \(l=l_I\), show that
+  \[
+    \lVert w_v(\widehat{M}_I)\rVert_{\mathrm{op}}\le e^{Al},\qquad
+    \lVert w_v(\Delta_I)\rVert_{\mathrm{op}}\le e^{(A-B')l}.
+  \]
+  Prove both estimates also for the Frobenius norm
+  \((\sum_{a,b}\lvert M_{ab}\rvert^2)^{1/2}\) of a matrix \(M\).
+\end{problem}
+
+Replace \(z\) by \(\widehat{z}\) and expand
+\(\bigotimes_I(\widehat{M}_I+\Delta_I)\).
+Retain sets \(\mathcal{J}\) of parts carrying \(\Delta_I\)
+with \(\sum_{I\in\mathcal{J}}l_I\le\theta n\).
+Expand each retained \(\Delta_I=M_I-\widehat{M}_I\) using the same
+lift.  Index summands by the original term, \(\mathcal{J}\) and
+the subset \(\mathcal{H}\subseteq\mathcal{J}\) carrying \(M_I\).
+Each uses \(\widehat{M}_I\) elsewhere and scalar
+\((-1)^{\lvert\mathcal{J}\rvert-\lvert\mathcal{H}\rvert}\widehat{z}\).
+Write \(\Phi\) for their sum and \(P':=\Phi(R_j^n)\).
+
+\begin{example}\label{eg:two}
+  Take two parts of equal length labeled \(1,2\) and \(\theta=1/2\).
+  Before scalar multiplication the five retained summands combine to
+  \[
+    M_1\otimes\widehat{M}_2+\widehat{M}_1\otimes M_2
+    -\widehat{M}_1\otimes\widehat{M}_2.
+  \]
+  The omitted map is \(\Delta_1\otimes\Delta_2\).
+\end{example}
+
+\begin{problem}\label{pr:count}
+  Show that each original term gives at most \(3^{n/d_0}\le e^{\tau n}\)
+  summands before collection, with \(\sum_{I\in\mathcal{H}}l_I\le\theta n\).
+  Check that all matrices and scalars are integral,
+  the matrices come from a finite list independent of \(n\) and
+  the seeds, and the scalars have size at most \(e^{(C+1+\sigma)n}\)
+  at every embedding.
+\end{problem}
+
+\begin{problem}\label{pr:tail}
+  Since sums of squares factor in product bases,
+  \(F'_v(R_j^n)=F'_v(R_j)^n\le e^{-10j^2n}\).
+  At \(w_v\), bound the Euclidean norm of the error from changing
+  the scalars alone by \(e^{(C'+\tau-B')n}\).  Bound the norm of the sum of the
+  omitted terms with changed scalars by
+  \(e^{(A+C+1+\tau+\log 2-B'\theta)n}\).
+  Deduce the first bound of \eqref{eq:goal} for all large \(n\)
+  with our choice of \(B'\).
+\end{problem}
+
+\section{The remaining embeddings}\label{sec:remaining}
+
+For the second bound in \eqref{eq:goal} take \(w\in W_v\setminus\{w_v\}\).
+Lifted entries on \(I\) have size at most \(e^{\sigma l_I}\).
+After summing over the columns of the original matrices, how can
+we avoid a factor counting the columns of the lifted ones?
+
+\begin{example}\label{eg:signs}
+  If \(X,Y\) are independent uniform signs, then
+  \(\E\lvert 3X+4Y\rvert^2=25\).  Using the same sign twice
+  gives \(49\).
+\end{example}
+
+Before drawing the lifts, choose an original term, a retained set
+\(\mathcal{J}\), a subset \(\mathcal{H}\subseteq\mathcal{J}\)
+and an output row \(i\).
+To \emph{contract} a part means to sum over its input indices
+against the row specified by \(i\).
+
+\begin{problem}\label{pr:contract}
+  Contract the parts in \(\mathcal{H}\) in \(w(R_j^n)\),
+  omitting the scalar.  Show that the array \(T\) on the remaining
+  indices is deterministic with
+  \[
+    \lVert T\rVert_2\le e^{(-10j^2+C'\theta)n}.
+  \]
+\end{problem}
+
+\begin{problem}\label{pr:diagonal}
+  For each remaining input index \(u\) write \(X_u\) for the product
+  of the corresponding lifted matrix entries at \(w\), one per point
+  on each remaining part.  Show that
+  \[
+    \E(X_u\overline{X_{u'}})=0\quad(u\ne u'),\qquad
+    \E\Bigl\lvert\sum_u T_u X_u\Bigr\rvert^2
+    \le e^{2s\sigma n}\lVert T\rVert_2^2 .
+  \]
+  For this summand's contribution to \(w(P'_i)\), prove the root mean square bound
+  \[
+    Z:=(-1)^{\lvert\mathcal{J}\rvert-\lvert\mathcal{H}\rvert}
+    w(\widehat{z})\sum_u T_u X_u,\quad
+    \bigl(\E\lvert Z\rvert^2\bigr)^{1/2}
+    \le e^{(-10j^2+C'\theta+(s+1)\sigma)n}.
+  \]
+\end{problem}
+
+\begin{problem}\label{pr:choice}
+  Use \eqref{eq:budget} to bound the root mean square of \(w(P'_i)\) by
+  \(e^{-8j^2n}\), even though expanded terms can share lifts.
+  Deduce that the probability of any failure of the second bound
+  in \eqref{eq:goal} is at most
+  \[
+    \lvert\mathcal{W}\rvert e^{j^2n/100} e^{-10j^2n}.
+  \]
+  Conclude that for each sufficiently large \(n\) and each seed
+  partition one choice works for all entries and embeddings
+  in \(\mathcal{W}\).
+\end{problem}
+
+Problems~\ref{pr:blocks}--\ref{pr:choice} prove the following
+specialization of \cite[\S A6]{Arithmetic}, using the bound in
+\eqref{eq:R} on the entire input at infinity.
+
+\begin{theorem}[Lifting the matrices]\label{thm:lift}
+  Under the hypotheses of Section~\ref{sec:target} there are a
+  finite extension \(F''/F'\), distinguished extensions \(w_v\)
+  and a constant \(K_1\) such that for every sufficiently large
+  integer \(d_0\), for all sufficiently large \(n\) and every seed
+  partition, there are arrays \(P,G,L_0\) over \(F'\) and \(P'\)
+  over \(F''\) in the format of \(D_0^{jn}\) satisfying
+  \eqref{eq:goal} and
+  \[
+    D_0^{jn}=P+G+L_0,\qquad G_i\in2^{2hn}\Oc_{F'},\qquad
+    \lvert v((L_0)_i)\rvert\le2^{-2hn}\quad(i,\ v\mid\infty).
+  \]
+  We have \(P'=\Phi(R_j^n)\) for an \(F''\)-linear map
+  \(\Phi\colon E_{F''}(R_j^n)\to E_{F''}(D_0^{jn})\).
+  It is a sum of at most \(e^{2\tau n}\) terms
+  (Definition~\ref{def:term}) on parts of lengths in
+  \([d_0,3d_0]\), with matrices
+  from a finite list over \(\Oc_{F''}\) and scalars in \(\Oc_{F''}\)
+  of size at most \(e^{K_1 n}\) at every embedding.  The list may
+  depend on \(d_0\), never on \(n\) or the seeds.  The threshold
+  for \(n\) is independent of the seeds.
+\end{theorem}
+
+\begin{leanremark}
+  In \cite{OL},
+  \leansrc{OAI/NumberTheory/Transcendence/Schanuel/TensorHeight/Local.lean}{23}{\nolinkurl{LocalIndex}}
+  indexes all complex embeddings and one dyadic condition.
+  At an embedding,
+  \leansrc{OAI/NumberTheory/Transcendence/Schanuel/TensorHeight/Local.lean}{171}{\nolinkurl{LocalBound}}
+  with parameter \(a\in\R\) bounds the sum of squared absolute
+  values by \((2^a)^2\), hence the Euclidean norm by \(2^a\).
+  Problem~\ref{pr:contract} uses this norm.  The random lifts
+  follow \cite[\S A6]{Arithmetic}.
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall the lift of one entry (Lemma~\ref{lem:lift}) and the two
+estimates for the output (Theorem~\ref{thm:lift}).
+Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-lift-order}
+  \emph{Reconstruct.}  Given the comparison and small norm
+  in \eqref{eq:R} and the two lattices
+  (Fact~\ref{fact:lattices}), outline the proof of
+  Theorem~\ref{thm:lift}.  Explain the order of choice of the
+  fraction of positions, the precision, the field and the part lengths.
+\end{problem}
+
+\begin{problem}\label{pr:back-lift-independence}
+  \emph{Why this way?}  At which step could reusing a lift for
+  equal entries in different columns cost a factor \(\sqrt{r}\)
+  in root mean square for a row of length \(r\)?  Give an example
+  with a deterministic input of norm one and a nonconstant
+  centered entry as in Example~\ref{eg:quadratic}.
+\end{problem}
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:target}}
+\begin{description}
+\item[\ref{pr:blocks}] Greedy grouping and the overshoot bound.
+\item[\ref{pr:sizes}] Products of entries in the original finite list.
+\item[\ref{pr:operator}] Cauchy--Schwarz on each row.
+\end{description}
+
+\subsection*{\S\ref{sec:entry}}
+\begin{description}
+\item[\ref{pr:degree}] The tower law.
+\item[\ref{pr:unit}] A fundamental parallelepiped.
+\item[\ref{pr:round}] Linearity of expectation and discreteness of a lattice.
+\end{description}
+
+\subsection*{\S\ref{sec:distinguished}}
+\begin{description}
+\item[\ref{pr:telescoping}] Telescope a product of \(s\) entries.
+\item[\ref{pr:count}] Count the nested subsets before cancellation.
+\item[\ref{pr:tail}] Count subsets before expanding the differences back.
+\end{description}
+
+\subsection*{\S\ref{sec:remaining}}
+\begin{description}
+\item[\ref{pr:contract}] Problem~\ref{pr:operator} on each slice.
+\item[\ref{pr:diagonal}] One differing column.
+\item[\ref{pr:choice}] The triangle inequality in \(L^2\), then Markov's inequality.
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-lift-order}] Bound the original maps, balance
+  the tolerances, truncate the expansion, then take second moments.
+\item[\ref{pr:back-lift-independence}] Use a constant input vector,
+  then compare independent draws with one common draw.
+\end{description}
+
+\begin{thebibliography}{Arithmetic}
+\bibitem[Arithmetic]{Arithmetic} OpenAI, \emph{Adelic comparison for tensors and Hodge filtrations}, preprint, 11~December 2026 edition, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[Milne]{Milne} J.~S. Milne, \emph{Algebraic Number Theory}, version 3.08, 2020, \url{https://www.jmilne.org/math/CourseNotes/ANT.pdf}.
+\bibitem[OL]{OL} OpenAI, Lean formalization accompanying \emph{The extended Riemann hypothesis for Dedekind zeta functions}, \url{https://github.com/openai/math/tree/0a7d702/lean}.
+\end{thebibliography}
+\end{document}

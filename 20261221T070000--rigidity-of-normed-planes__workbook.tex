@@ -1,1 +1,491 @@
-% placeholder: drafted next
+\documentclass[reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+\externaldocument[ts-]{20261215T015000--tensors-over-a-set__workbook}
+\externaldocument[cl-]{20261220T030000--copying-a-common-label__workbook}
+\externaldocument[e6-]{20261221T060000--sectors-and-the-squared-distance-inequality__workbook}
+\externaldocument[e8-]{20261221T080000--factoring-two-crossed-wires__workbook}
+
+\newcounter{chap}
+\input{chapters}\chapnumber{20261221T070000}
+\renewcommand{\thesection}{\thechap.\arabic{section}}
+\numberwithin{equation}{section}
+
+\theoremstyle{definition}
+\newtheorem{problem}{Problem}[section]
+\newtheorem{definition}{Definition}[section]
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\theoremstyle{definition}
+\newtheorem{example}{Example}[section]
+\theoremstyle{remark}
+\newtheorem*{leanremark}{In the Lean formalization}
+\newcommand{\leansrc}[3]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1\#L#2}{#3}}
+\newcommand{\leanfile}[2]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\GHZ}{\mathrm{GHZ}}
+\setlength{\emergencystretch}{2em}
+
+\title{Rigidity of normed planes}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\refstepcounter{chap}\label{chap}
+
+\paragraph{Prerequisites.}
+Tensors over a set (Chapter~\ref{ts-chap}), spectral points
+(Chapter~\ref{cl-chap}), finite-dimensional linear algebra and
+elementary real analysis.  As \(N\) tends to infinity through
+positive integers, the field \(k\), the weights \(t,u>0\), the
+real shift \(\sigma\) and, once chosen, the positions and their
+realization are fixed.  Write
+\(\log_2 r:=\log r/\log 2\) for \(r>0\) and \(\log_2 0:=-\infty\).
+
+\section{Distances from wires}\label{sec:finite}
+
+Chapter~\ref{e6-chap} needs to show that the square of a norm
+giving distances on a triangle or quadrant is a quadratic form.
+Let \(V\) be a real plane with norm \(\|\cdot\|\).
+
+Let \(B\) be finite with at least two points.  Recall
+Definitions~\ref{ts-def:xtensor}--\ref{ts-def:tensor-product}
+and~\ref{ts-def:directsum}.  Pad missing points with \(1\in k\),
+group products by point and take direct sums in separate blocks
+at every point of \(B\).  Write \(P\le Q\) if \(P\) is obtained
+from \(Q\) by restriction, applying a linear map at each point.
+A \emph{wire} between distinct \(a,b\in B\) is the identity
+matrix \(\GHZ_{\{a,b\}}(r)=\sum_{j=1}^r e_j\otimes e_j\) in the
+standard bases of two copies of \(k^r\), for an integer \(r\ge1\).
+Its \emph{dimension} is \(r\).  For \(a,b\in V\) its \emph{length}
+here is \(\|a-b\|\).  A \emph{binary wire} has dimension two.
+
+Recall from Definition~\ref{cl-def:spectrum} \cite[\S2.1]{Euclidean}
+that a \emph{spectral point} on \(B\) over \(k\) is a nonnegative
+real-valued function \(\chi\) on \(B\)-tensors over \(k\) satisfying
+the following conditions for all such tensors \(P,Q\).
+\[
+  \begin{gathered}
+    \chi(0)=0,\quad\chi(1)=1,\quad
+    P\le Q\ \Longrightarrow\ \chi(P)\le\chi(Q),\\
+    \chi(P\otimes Q)=\chi(P)\chi(Q),\qquad
+    \chi(P\oplus_B Q)=\chi(P)+\chi(Q).
+  \end{gathered}
+\]
+Isomorphic tensors have equal values since each restricts to the other.
+
+\begin{definition}\label{def:realization}
+  Let \(B\subset V\) be finite with
+  \(\lvert B\rvert\ge2\).  A \emph{realization} of \(B\) over \(k\)
+  consists of a spectral point \(\chi\) on \(B\) over \(k\) and a
+  \emph{scale} \(s>0\) such that
+  \[
+    \log_2\chi(\GHZ_{\{a,b\}}(2))=s\|a-b\|
+    \qquad(a,b\in B,\ a\ne b).
+  \]
+\end{definition}
+
+\begin{example}\label{eg:rank}
+  On two points at distance \(3\), write each tensor \(T\) as a
+  matrix after padding to both points.  By Problem~\ref{cl-pr:rank}
+  \cite[\S2.1]{Euclidean} a spectral point is given by
+  \[
+    \chi(T):=\operatorname{rank}_k(T).
+  \]
+  The binary wire has rank \(2\), so the scale is \(1/3\).
+\end{example}
+
+Let \(U\subset V\) be nonempty and open.  Suppose that every finite
+subset of \(U\) of size at least two has a realization over the same
+field \(k\).  We prove that the norm comes from an inner product
+\cite[Lemma~4.2]{Euclidean}.  No compatibility between realizations
+of different sets is required.  To test the norm
+we will need two pairs of opposite unit vectors and some auxiliary
+points.  Must they lie in \(U\)?
+
+\begin{problem}\label{pr:shrink}
+  Show that every finite \(B\subset V\) of size at least two has a
+  realization.  If \(v+\lambda B\subset U\) with \(v\in V\),
+  \(\lambda>0\), and the scale there is \(s'\), obtain scale
+  \(\lambda s'\) on \(B\).
+\end{problem}
+
+\section{Two factorizations}\label{sec:cuts}
+
+To constrain the norm we write a product of two wires as an
+ordinary sum of two arrays.
+Recall that an \emph{array} gives the coefficients of a tensor in a
+product of chosen bases (Definition~\ref{cl-def:spectrum}).
+Let \((\chi,s)\) be a realization of \(B\).  If \(T=P+Q\) in
+common spaces after grouping the legs by point in \(B\), what
+lower bound does \(\chi(T)\) give for \(\max\{\chi(P),\chi(Q)\}\)?
+
+By Problems~\ref{cl-pr:diagonal} and~\ref{cl-pr:fold} we have
+\begin{equation}\label{eq:rules}
+  \log_2\chi(\GHZ_{\{a,b\}}(r))=s\|a-b\|\log_2 r,\qquad
+  \chi(P+Q)\le\chi(P)+\chi(Q)
+\end{equation}
+for distinct \(a,b\in B\), integers \(r\ge1\) and arrays \(P,Q\)
+in the same spaces on \(B\).  For the wire formula see
+\cite[\S2.2]{Euclidean}.  For the inequality the local maps
+\((v,w)\mapsto v+w\) take \(P\oplus_B Q\) to \(P+Q\).
+
+\begin{definition}\label{def:factor}
+  Take four distinct legs \(A_{\ell}\), \(1\le\ell\le4\), called
+  \emph{terminals}, with spaces \(V_{\ell}:=k^{d_{\ell}}\)
+  for positive integers \(d_{\ell}\).  A \emph{placement} of the
+  terminals is a map \(\pi\colon\{A_1,A_2,A_3,A_4\}\to V\).
+  We use the canonical regrouping by point
+  (Definition~\ref{ts-def:pushforward})
+  \[
+    \bigotimes_{\ell=1}^4 V_{\ell}\longrightarrow
+    \bigotimes_{b\in\operatorname{im}\pi}
+    \Bigl(\bigotimes_{\ell:\pi(A_{\ell})=b}V_{\ell}\Bigr).
+  \]
+  A \emph{cut} \(A_1 A_2\mid A_3 A_4\) specifies the row legs
+  \(A_1,A_2\) and column legs \(A_3,A_4\).  In this order let
+  \(i,j,m,n\) index the four standard bases, respectively.
+  For a positive integer \(r\), a \emph{factorization} of an array
+  \(T\) on this cut with \emph{inner dimension} \(r\) consists of
+  arrays \(L,R\) of shapes \((d_1,d_2,r)\) and \((r,d_3,d_4)\)
+  such that for all \(i,j,m,n\)
+  \begin{equation}\label{eq:factor}
+    T_{ijmn}=\sum_{h=1}^r L_{ijh}R_{hmn}.
+  \end{equation}
+  The entries of \(T,L,R\) lie in \(k\), or in \(\mathbb{Z}\)
+  for an \emph{integral factorization}.
+\end{definition}
+
+\begin{example}\label{eg:four}
+  The array with entry \(1\) for \(i=j=m=n\) and \(0\) otherwise,
+  with all indices in \(\{1,2\}\), has such a factorization with
+  \(r=2\).  Take \(L_{ijh}:=\mathbf{1}_{i=j=h}\) and
+  \(R_{hmn}:=\mathbf{1}_{h=m=n}\), where \(\mathbf{1}\) denotes
+  the indicator of the subscripted condition.
+\end{example}
+
+\begin{problem}\label{pr:maps}
+  Place the terminals in \(V\).  Choose one auxiliary point, called
+  a \emph{center}, for each side of the cut.  Take the centers in
+  \(V\), distinct from each other and from all terminal positions.
+  Join each terminal by a wire of its dimension to the center
+  on its side of the cut, and join the
+  centers by an \(r\)-dimensional wire.  Exhibit linear maps to
+  \(k\) at the centers making \(T\) in \eqref{eq:factor} a
+  restriction of the product of the five wires.  Allow several
+  terminals at one point.  At a terminal position with grouped
+  space \(W\), remove padding by the unit isomorphism
+  \(W\otimes k\to W\), \(w\otimes c\mapsto cw\).
+\end{problem}
+
+The following theorem, proved in Chapter~\ref{e8-chap}, lets us trade
+inner dimensions between cuts \cite[Theorem~4.1]{Euclidean}.
+
+\begin{theorem}[Shifted crossing]\label{thm:crossing}
+  Let \(t,u>0\) be real, write \(S:=t^2+u^2\) and take
+  \(-S<\sigma<S\).  There are positive integers \(d_X,d_Y,r_+,r_-\)
+  depending on a positive integer \(N\to\infty\) such that
+  \[
+    \frac{\log_2 d_X}{N}\to t,\qquad
+    \frac{\log_2 d_Y}{N}\to u,\qquad
+    \limsup_{N\to\infty}\frac{\log_2 r_{\pm}}{N}\le\sqrt{S\pm\sigma}.
+  \]
+  On four distinct legs \(X_+,X_-,Y_+,Y_-\) the product of wires
+  of dimensions \(d_X,d_Y\) on the two pairs is an ordinary sum
+  of arrays in the same spaces,
+  \[
+    T_{ijmn}:=\mathbf{1}_{i=j}\mathbf{1}_{m=n}
+    =(T_+)_{ijmn}+(T_-)_{ijmn}
+    \quad(1\le i,j\le d_X,\ 1\le m,n\le d_Y).
+  \]
+  For each sign \(\eta\in\{+,-\}\), \(T_{\eta}\) factors with
+  inner dimension \(r_{\eta}\) on \(X_+Y_{\eta}\mid X_-Y_{-\eta}\).
+  The row indices are \((i,m)\) for \(+\) and \((i,n)\) for \(-\).
+  The arrays and factorizations can be chosen over the integers
+  and then mapped to \(k\).
+\end{theorem}
+
+Fix \(t,u,\sigma\) as in Theorem~\ref{thm:crossing}.
+Take unit vectors \(x,y,z_+,z_-\in V\) and \(0<\epsilon<1\).
+Place the terminals in the order of the theorem at \(x,-x,y,-y\).
+For \(T_{\eta}\) take centers \(\epsilon z_{\eta},-\epsilon z_{\eta}\)
+on the row and column sides, respectively.  Read signs as \(1,-1\)
+in formulas.  By Problem~\ref{pr:shrink} choose one realization
+\((\chi,s)\) of
+\[
+  B:=\{\pm x,\pm y,\pm\epsilon z_+,\pm\epsilon z_-\}.
+\]
+Each original wire has length two.  Write
+\(q_N(P):=\log_2\chi(P)/(2Ns)\), where before applying \(\chi\)
+we regroup the legs of \(P\) by point as in Definition~\ref{def:factor}
+and pad to \(B\).
+
+\begin{problem}\label{pr:target}
+  Prove \(q_N(T)=(\log_2 d_X+\log_2 d_Y)/N\to t+u\).
+  Explain why the formula still holds when \(y=\pm x\).
+\end{problem}
+
+\begin{problem}\label{pr:five}
+  For any norm define the \emph{cost} for \(0\le\epsilon<1\) by
+  \[
+    C_{\eta}(\epsilon):=t\|x-\epsilon z_{\eta}\|
+    +u\|\eta y-\epsilon z_{\eta}\|+\epsilon\sqrt{S+\eta\sigma}.
+  \]
+  For \(0<\epsilon<1\) apply Problem~\ref{pr:maps} to each cut
+  to prove \(\limsup_{N\to\infty}q_N(T_{\eta})\le C_{\eta}(\epsilon)\).
+  Which wire gives the last term of \(C_{\eta}(\epsilon)\)?
+  Cover the case \(T_{\eta}=0\).
+\end{problem}
+
+\begin{problem}\label{pr:sum}
+  Show that \(q_N(T)\le\max_{\eta}q_N(T_{\eta})+1/(2Ns)\).
+  Deduce
+  \begin{equation}\label{eq:cost}
+    t+u\le\max\{C_+(\epsilon),C_-(\epsilon)\}.
+  \end{equation}
+  Why is it useful to choose the realization before varying \(N\)?
+\end{problem}
+
+\section{Moving the centers}\label{sec:motion}
+
+To get a quadratic inequality from \eqref{eq:cost}, compare
+\(C_+(\epsilon),C_-(\epsilon)\) with their common value \(t+u\)
+at \(\epsilon=0\).  When the norm is differentiable at \(x,y\),
+what are the minima of the two right derivatives at zero as the
+unit vectors \(z_+,z_-\) vary independently?
+
+On any real plane with basis \(e_1,e_2\), the estimate
+\(\|\sum_i h_i e_i\|\le\sum_i |h_i|\|e_i\|\) gives continuity
+of the norm in coordinates.  Its minimum on the Euclidean unit
+circle is positive, so closed norm balls are compact.
+
+\begin{definition}\label{def:smooth}
+  Write \(V^*\) for the space of real linear forms on \(V\).
+  The \emph{dual norm} of \(f\in V^*\) is
+  \(\|f\|_*:=\max_{\|v\|\le1}\lvert f(v)\rvert\).
+  A unit vector \(x\) is \emph{smooth} if the norm is differentiable
+  there, with \emph{derivative} \(f\in V^*\), that is,
+  \[
+    \|x+h\|=1+f(h)+o(\|h\|)\qquad(h\to0).
+  \]
+\end{definition}
+
+\begin{example}\label{eg:hexagon}
+  Without assuming a realization, consider on \(\R^2\) the norm
+  \(\|(a,b)\|:=\max\{\lvert a\rvert,\lvert b\rvert,
+  \lvert a-b\rvert\}\).  At \(x:=(1,1/2)\) and \(y:=(1/2,1)\)
+  the derivatives are \(f(a,b):=a\) and \(g(a,b):=b\), since a
+  single term dominates near each point.  On the unit ball,
+  \(\lvert a+b\rvert\le\lvert a\rvert+\lvert b\rvert\le2\)
+  and \(\lvert a-b\rvert\le1\).  Thus
+  \(\|f+g\|_*=2\) and \(\|f-g\|_*=1\), attained at \((1,1)\)
+  and \((1/2,-1/2)\), respectively.
+\end{example}
+
+Let \(x,y\) be smooth unit vectors with derivatives \(f,g\).
+Write \(A_{\eta}:=\|tf+\eta ug\|_*\).
+
+\begin{problem}\label{pr:normal}
+  Show that \(f(x)=1\), \(\|f\|_*=1\) and the derivative at
+  \(-x\) is \(-f\).  Deduce \(A_{\eta}^2\le(t+u)^2\le2S\).
+\end{problem}
+
+\begin{problem}\label{pr:rates}
+  Prove that the right derivative of \(C_{\eta}\) at zero is
+  \[
+    -(tf+\eta ug)(z_{\eta})+\sqrt{S+\eta\sigma}.
+  \]
+  Show that its minimum over unit vectors \(z_{\eta}\) is
+  \(-A_{\eta}+\sqrt{S+\eta\sigma}\).
+\end{problem}
+
+\begin{problem}\label{pr:shift}
+  Suppose \(A_+^2+A_-^2>2S\).  Prove that we can choose
+  \[
+    -S<\sigma<S,\qquad S-A_-^2<\sigma<A_+^2-S,
+  \]
+  so that both minima are negative.  In Example~\ref{eg:hexagon}
+  with \(t=u=1\), check that the interval for \(\sigma\) is \((1,2)\).
+\end{problem}
+
+\begin{problem}\label{pr:dual}
+  Choose the two directions and then a common \(0<\epsilon<1\) to
+  contradict \eqref{eq:cost} under the hypothesis of
+  Problem~\ref{pr:shift}.  The realization may depend on these
+  choices.  Deduce that for all derivatives \(f,g\)
+  at smooth unit vectors and all \(t,u>0\),
+  \begin{equation}\label{eq:dual}
+    \|tf+ug\|_*^2+\|tf-ug\|_*^2\le2(t^2+u^2).
+  \end{equation}
+\end{problem}
+
+\section{From derivatives to the dual ball}\label{sec:ball}
+
+To apply \eqref{eq:dual} to normalized linear forms, we first extend
+it by convexity to all pairs in the \emph{dual unit ball}
+\(B_*:=\{f\in V^*:\|f\|_*\le1\}\).  Write \(\mathcal{D}\) for
+the set of derivatives at smooth unit vectors and \(K\) for its
+closed convex hull.  Is \(K=B_*\)?
+
+\begin{problem}\label{pr:slopes}
+  For a convex function \(\phi\colon\R\to\R\) prove that the left
+  and right derivatives exist and satisfy
+  \[
+    \phi'_-(a)\le\phi'_+(a)\le\phi'_-(b)\qquad(a<b).
+  \]
+  Deduce that \(\phi\) is differentiable outside a countable set.
+\end{problem}
+
+\begin{problem}\label{pr:chart}
+  Choose coordinates on \(V\) and write \(\phi(v):=\|(1,v)\|\).
+  Using \(\|(a,b)\|=\lvert a\rvert\phi(b/a)\) for \(a\ne0\),
+  show that smooth unit vectors are dense in the unit sphere.
+  Include the directions with \(a=0\).
+\end{problem}
+
+\begin{problem}\label{pr:support}
+  For every unit vector \(v\), take smooth unit vectors \(v_j\to v\)
+  with derivatives \(f_j\).  Prove \(f_j(v)\ge1-\|v_j-v\|\).
+  Deduce \(K\subseteq B_*\) and
+  \[
+    \max_{f\in K} f(w)=\|w\|\qquad(w\in V).
+  \]
+\end{problem}
+
+\begin{problem}\label{pr:hull}
+  If \(a\in B_*\setminus K\), use a nearest point of \(K\) to \(a\)
+  in an auxiliary Euclidean norm on \(V^*\) to find \(w\in V\)
+  with \(a(w)>\max_{f\in K}f(w)\).  Deduce \(K=B_*\).
+\end{problem}
+
+\begin{problem}\label{pr:extend}
+  For \(t,u>0\) prove that the left side of \eqref{eq:dual} is
+  continuous and convex in \((f,g)\).  Extend \eqref{eq:dual} from
+  \(\mathcal{D}\times\mathcal{D}\) to \(B_*\times B_*\).
+\end{problem}
+
+\section{The parallelogram law}\label{sec:law}
+
+To recover an inner product on \(V\), we first construct one on
+\(V^*\).  Suppose that in every parallelogram in \(V^*\) the sum
+of the squared diagonal lengths is at most twice the sum of the
+squared lengths of two adjacent sides.  Why must equality hold?
+
+\begin{problem}\label{pr:law}
+  By normalizing \(a,b\in V^*\) separately, prove the inequality
+  \(\le\) in the \emph{parallelogram law}
+  \[
+    \|a+b\|_*^2+\|a-b\|_*^2=2(\|a\|_*^2+\|b\|_*^2).
+  \]
+  Include zero arguments.  Apply the inequality to \(a+b,a-b\)
+  to obtain equality.
+\end{problem}
+
+\begin{problem}\label{pr:polarize}
+  For \(a,b\in V^*\) write
+  \[
+    [a,b]:=\tfrac{1}{4}(\|a+b\|_*^2-\|a-b\|_*^2).
+  \]
+  Prove \([a+c,b]+[a-c,b]=2[a,b]\) for all \(c\in V^*\).
+  Deduce additivity and then real linearity in the first variable.
+  Show that this is an inner product inducing the dual norm.
+\end{problem}
+
+\begin{problem}\label{pr:coordinates}
+  For an orthonormal basis \(a,b\) of \(V^*\) in this inner product,
+  maximize \(f(v)\) over \(f\in B_*\) to show that
+  \(\|v\|^2=a(v)^2+b(v)^2\) for every \(v\in V\).
+\end{problem}
+
+Problems~\ref{pr:shrink}--\ref{pr:coordinates} prove the result
+used in Chapter~\ref{e6-chap}.
+
+\begin{theorem}[Norm rigidity]\label{thm:rigidity}
+  Let \(V\) be a real normed plane and \(U\subset V\) a nonempty
+  open set.  Suppose that for one field \(k\) every finite subset
+  of \(U\) of size at least two has a realization over \(k\)
+  (Definition~\ref{def:realization}).  Then the norm on \(V\)
+  comes from an inner product.
+\end{theorem}
+
+\begin{leanremark}
+  The hypothesis
+  \leansrc{OAI/NumberTheory/Transcendence/Shared/SpectralBooks/Rigidity.lean}{43}{\nolinkurl{ShiftedCrossingCost}}
+  in \cite{OL} allows arbitrary vectors in place of
+  \(\epsilon z_+,\epsilon z_-\) in \eqref{eq:cost}, using their
+  respective norms as coefficients of the square roots.  From it
+  \leansrc{OAI/NumberTheory/Transcendence/Shared/SpectralBooks/Rigidity.lean}{80}{\nolinkurl{ShiftedCrossingCost.smooth_dual}}
+  derives \eqref{eq:dual} and
+  \leansrc{OAI/NumberTheory/Transcendence/Shared/SpectralBooks/Rigidity.lean}{332}{\nolinkurl{ShiftedCrossingCost.innerProductSpace}}
+  obtains an inner product in every finite dimension.
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall shifted crossing (Theorem~\ref{thm:crossing}) and norm rigidity
+(Theorem~\ref{thm:rigidity}).  Attempt these problems without consulting
+the chapter.
+
+\begin{problem}\label{pr:back-rigidity}
+  \emph{Reconstruct.}  Outline the proof of norm rigidity from
+  shifted crossing (Theorem~\ref{thm:crossing}) and the rules for
+  wires and ordinary sums \eqref{eq:rules}.  Where does the square
+  in the parallelogram law enter?
+\end{problem}
+
+\begin{problem}\label{pr:back-shift}
+  \emph{Why this way?}  Take the norm and \(x,y\) of
+  Example~\ref{eg:hexagon} with \(t=u=1\).  Let \(-2<\sigma<2\)
+  and let \(z_+,z_-\) range over unit vectors.  You may look up
+  the cost formula in Problem~\ref{pr:five}.  Show that neither
+  \(\sigma=0\) nor the constraint \(z_+=z_-\) permits both right
+  derivatives of \(C_+,C_-\) at zero to be negative.  Give a choice
+  without these constraints for which both are negative.
+\end{problem}
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:cuts}}
+\begin{description}
+\item[\ref{pr:maps}] Tensor product bases at the centers.
+\item[\ref{pr:five}] Reflection through the origin.
+\end{description}
+
+\subsection*{\S\ref{sec:motion}}
+\begin{description}
+\item[\ref{pr:normal}] Radial derivative and reverse triangle inequality.
+\item[\ref{pr:rates}] Chain rule and symmetry of the unit ball.
+\end{description}
+
+\subsection*{\S\ref{sec:ball}}
+\begin{description}
+\item[\ref{pr:slopes}] Secant slopes, then disjoint open intervals.
+\item[\ref{pr:chart}] Homogeneity and interchange of coordinates.
+\item[\ref{pr:hull}] Squared distance along segments and the double dual.
+\item[\ref{pr:extend}] Take convex combinations in each variable in turn.
+\end{description}
+
+\subsection*{\S\ref{sec:law}}
+\begin{description}
+\item[\ref{pr:polarize}] Midpoint identity, doubling and continuity.
+\item[\ref{pr:coordinates}] Cauchy--Schwarz with equality.
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-rigidity}] Compare the five wires with the two,
+  move the centers, then pass from derivatives to the dual ball
+  and polarize.
+\item[\ref{pr:back-shift}] Minimize separately at zero shift,
+  then add the two derivatives for a common direction.
+\end{description}
+
+\begin{thebibliography}{Euclidean}
+\bibitem[Euclidean]{Euclidean} OpenAI, \emph{Euclidean geometry in the asymptotic spectrum of tensors}, preprint, 24~November 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[OL]{OL} OpenAI, Lean formalization accompanying [ERH], \url{https://github.com/openai/math/tree/0a7d702/lean}.
+\end{thebibliography}
+\end{document}

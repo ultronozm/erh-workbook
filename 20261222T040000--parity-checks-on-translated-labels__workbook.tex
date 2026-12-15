@@ -1,1 +1,509 @@
-% placeholder: drafted next
+\documentclass[reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+\externaldocument[ts-]{20261215T015000--tensors-over-a-set__workbook}
+\externaldocument[gt-]{20261215T020000--geometric-tensor-functionals__workbook}
+\externaldocument[a1-]{20261217T010000--one-comparison-pair__workbook}
+\externaldocument[rf-]{20261220T010000--reduction-at-a-finite-place__workbook}
+\externaldocument[f2-]{20261222T020000--forcing-the-value-of-every-shared-label__workbook}
+\externaldocument[f5-]{20261222T050000--a-lower-bound-from-the-ranks-of-cuts__workbook}
+
+\newcounter{chap}
+\input{chapters}\chapnumber{20261222T040000}
+\renewcommand{\thesection}{\thechap.\arabic{section}}
+\numberwithin{equation}{section}
+
+\theoremstyle{definition}
+\newtheorem{problem}{Problem}[section]
+\newtheorem{definition}{Definition}[section]
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{example}{Example}[section]
+\theoremstyle{remark}
+\newtheorem*{leanremark}{In the Lean formalization}
+\newcommand{\leansrc}[3]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1\#L#2}{#3}}
+\newcommand{\leanfile}[2]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}}
+
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\GHZ}{\mathrm{GHZ}}
+\newcommand{\HH}{\mathcal{H}}
+\newcommand{\Arch}{\mathcal{A}_{F'}}
+\newcommand{\code}{\mathcal{C}}
+\setlength{\emergencystretch}{2em}
+
+\title{Parity checks on translated labels}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\refstepcounter{chap}\label{chap}
+
+\paragraph{Prerequisites.}
+Placed tensors and geometric tensor functionals
+(Chapters~\ref{ts-chap} and~\ref{gt-chap}), arrays and their norms
+(Chapter~\ref{rf-chap}).  As the positive integer \(R\) tends to
+infinity, the number field \(F'\) and the finite nonempty set
+\(S\subset\R^2\) are fixed.
+
+Chapter~\ref{f2-chap} adjoins shared binary labels to force the
+direct sum rule at finite places (Definition~\ref{rf-def:local}).
+As in that application, let \(F'\subset\overline{\Q}\) be a totally
+imaginary number field.  The counting argument works over any number field.
+
+Write \(\F_2:=\Z/2\) and \(V:=(F')^{\F_2}\), with standard basis
+\(e_0,e_1\).  Write \(\tau_y\) for translation of all legs by
+\(y\in\R^2\).  For the shared binary label
+(Definition~\ref{ts-def:directsum}) we use the basis isomorphism
+\((F')^{\{1,2\}}\to V,\ e_j\mapsto e_{j-1}\) at each point.
+This map and its inverse just permute the entries.
+In these bases we have
+(Definition~\ref{ts-def:width}, Problem~\ref{gt-pr:ghz-value})
+\[
+  \GHZ_S(2)=\sum_{u\in\F_2}\bigotimes_{x\in S}e_u
+  \in\bigotimes_{x\in S}V,\qquad
+  \HH(\GHZ_S(2))=W(S)\log 2
+\]
+for every geometric tensor functional \(\HH\) over \(F'\)
+(Definition~\ref{gt-def:gtf}).
+Here \(h_S(z):=\max_{x\in S}z\cdot x\) and
+\(W(S):=\int h_S\,d\mu\), with \(\mu\) half arc length on the unit circle.
+
+For a place \(v\) of \(F'\) over \(v_0\) of \(\Q\), write \(F'_v\)
+for the completion and \(\lvert\cdot\rvert_v\) for the absolute value
+extending the usual one on \(\Q_{v_0}\), with one embedding per
+infinite place.  Recall
+(Section~\ref{rf-sec:adelic}, Problem~\ref{a1-pr:weights})
+\[
+  n_v:=\frac{[F'_v:\Q_{v_0}]}{[F':\Q]},\qquad
+  \sum_{v\mid\infty}n_v=1.
+\]
+For a nonzero array \(U\) over \(F'\) with entries \(U_j\), recall
+the norms of Sections~\ref{rf-sec:local} and~\ref{rf-sec:adelic}
+and write \(\Arch(U)\) for the weighted log norm at infinity,
+\[
+  F'_v(U):=\begin{cases}
+    \max_j\lvert U_j\rvert_v,&v\text{ finite},\\
+    (\sum_j\lvert U_j\rvert_v^2)^{1/2},&v\mid\infty,
+  \end{cases}
+  \qquad \Arch(U):=\sum_{v\mid\infty} n_v\log F'_v(U).
+\]
+
+For every nonzero array \(T\) over \(F'\) and \(v\mid\infty\),
+the two nonzero entries of the label give, in product bases,
+\[
+  F'_v(T\otimes\GHZ_S(2))^2=2F'_v(T)^2.
+\]
+Thus each label adds \(\tfrac12\log 2\) to \(\Arch(T)\).
+
+For placed arrays \(T,U\) over \(F'\), pad both by units to the union
+of their supports (Definitions~\ref{ts-def:restriction}
+and~\ref{rf-def:array}).  We call \(U\) an \emph{integral restriction}
+of \(T\) if there are local matrices \(g_y\) over the ring of integers
+\(\mathcal{O}_{F'}\) in the grouped product bases such that
+\((\bigotimes_y g_y)T=U\) on the padded spaces.
+Can we choose \(M:=R^{\lvert S\rvert}\) translations
+\(y_j\in\R^2\), possibly repeated, and a nonzero integral restriction
+\(U_R\) of \(\bigotimes_{j=1}^M\tau_{y_j}\GHZ_S(2)\) such that
+\[
+  \HH(U_R)=M W(S)\log 2\quad\text{for every }\HH,
+  \qquad \Arch(U_R)=o(M)?
+\]
+We follow the unsigned construction in
+\cite[\S A8, proof of Lemma~A.11]{Arithmetic}.  Only the
+Euclidean norm is needed at infinity
+\cite[proof of Theorem~4.2, p.~30]{ERH}.  Solving a system of
+equations modulo two will count the nonzero entries of \(U_R\).
+Comparing the two orders of solution, by decreasing and by increasing
+projected height, will give the lower bound for \(\HH(U_R)\).
+
+\section{The local maps}\label{sec:checks}
+
+To make the log norm per translated label tend to zero, we bound
+the number of remaining binary legs and then the multiplicity of
+each string of bits.  Can we leave just \(o(M)\) legs by imposing
+equations modulo two on legs that meet at a point?
+
+Write \(n:=\lvert S\rvert\) and \(\delta_x\) for the coordinate vector
+at \(x\) in \(\Z^S\).  Take one copy of \(\GHZ_S(2)\) for each
+\(w\) in the box
+\[
+  \Lambda:=\{0,\ldots,R-1\}^S,\qquad
+  \pi(w):=\sum_{x\in S}w_x x\quad(w\in\Z^S).
+\]
+Translate copy \(w\) by \(\pi(w)\).  The leg indexed by \(x\) lies at
+\(\pi(w)+x=\pi(w+\delta_x)\).  Thus we can group legs first by lattice
+site \(a:=w+\delta_x\), even when several sites project to one point.
+
+\begin{definition}[Parity checks]\label{def:checks}
+  Write \(B:=\bigcup_{x\in S}(\Lambda+\delta_x)\).
+  For \(a\in B\) and \(x\in S\), the \emph{slot of kind \(x\)} at
+  \(a\) is the leg indexed by \((a,x)\) at \(\pi(a)\), with space
+  \(V\) and basis indexed by \(\F_2\).
+  The slot is \emph{internal} if
+  \(a-\delta_x\in\Lambda\), in which case it is the leg of copy
+  \(a-\delta_x\) indexed by \(x\).  Otherwise it is \emph{external}
+  and is a new leg.  Write \(L_a,I_a\) for the
+  sets of internal and external slots at \(a\), respectively,
+  and \(I:=\bigcup_{a\in B} I_a\).
+
+  The \emph{parity check} at \(a\) is the linear map with matrix
+  in the product bases given by
+  \[
+    P_a\colon\bigotimes_{i\in L_a}V\longrightarrow
+    \bigotimes_{i\in I_a}V,\qquad
+    (P_a)_{c,u}:=\mathbf{1}_{\{\sum_{i\in L_a}u_i+\sum_{i\in I_a}c_i=0\}},
+  \]
+  for \(u\in\F_2^{L_a}\), \(c\in\F_2^{I_a}\).  The sum is in \(\F_2\)
+  and the entry in \(F'\).  An empty product of spaces means \(F'\).
+\end{definition}
+
+\begin{example}\label{eg:check}
+  Let \(u,v\in\F_2\).  With two internal slots and one external slot
+  the check sends
+  \(e_u\otimes e_v\) to \(e_{u+v}\), in particular
+  \(e_1\otimes e_1\) to \(e_0\).  With two internal slots and no
+  external slot it sends \(e_u\otimes e_v\) to \(\mathbf{1}_{\{u=v\}}\).
+\end{example}
+
+Use the canonical regrouping at each point \(y\in\pi(B)\)
+(Definitions~\ref{ts-def:tensor-product} and~\ref{ts-def:pushforward})
+\[
+  \bigotimes_{(w,x):\,\pi(w)+x=y} V
+  \longrightarrow
+  \bigotimes_{a\in B:\,\pi(a)=y}\Bigl(\bigotimes_{i\in L_a}V\Bigr),
+  \qquad (w,x)\longmapsto(w+\delta_x,x)
+\]
+on factor indices in \(\Lambda\times S\).  Apply the tensor product of
+the \(P_a\) there, retaining all external slots as separate indices.
+Remove unit factors by the unit isomorphism
+\(F'\otimes E\to E,\ a\otimes e\mapsto ae\), where \(E\) is the
+remaining grouped space, possibly \(F'\).  Write \(U_R\) for the
+resulting placed array, a scalar with empty support if no slots remain.
+
+\begin{problem}\label{pr:entry}
+  Show that the restriction is integral and that the coefficient of
+  \(c\in\F_2^I\) in \(U_R\) counts the assignments
+  \((t_w)_{w\in\Lambda}\in\F_2^{\Lambda}\) satisfying
+  \begin{equation}\label{eq:checks}
+    \sum_{(a,x)\in L_a}t_{a-\delta_x}+\sum_{i\in I_a}c_i=0
+    \qquad(a\in B).
+  \end{equation}
+  Deduce that for \(n=1\) the output is the scalar \(1\).
+\end{problem}
+
+\begin{problem}\label{pr:square}
+  Take \(S=\{O,D\}\), \(O:=(0,0)\), \(D:=(1,0)\), and \(R=2\).
+  In coordinate order \(O,D\), show that site \((1,1)\) equates
+  \(t_{(0,1)}\) and \(t_{(1,0)}\), and six other checks each have one
+  internal slot.  Show that the possible external strings consist of three
+  independent pairs of equal bits, giving eight entries equal to one.
+\end{problem}
+
+\begin{problem}\label{pr:boundary}
+  For distinct \(x,y\in S\), show that
+  \(\lvert(\Lambda+\delta_y)\setminus(\Lambda+\delta_x)\rvert
+  =R^n-(R-1)^2R^{n-2}\).
+  Deduce that \(\lvert I\rvert\le 2n(n-1)R^{n-1}\).
+\end{problem}
+
+\section{Solving the checks in order}\label{sec:sweep}
+
+To compute the norm we need the multiplicity of each external
+string in Problem~\ref{pr:entry}.  Which external bits can we
+prescribe freely so as to obtain each solution exactly once?
+
+For \(n\ge2\), choose \(x\in S\).  At \(a=\delta_x\) every slot of
+kind \(y\ne x\) is external, so \(I\ne\varnothing\).
+Write \(\code\subseteq\F_2^I\)
+for the set of strings \(c\) admitting a solution of \eqref{eq:checks}.
+
+\begin{definition}[Order of solution]\label{def:sweep}
+  A vector \(z\in\R^2\) \emph{separates} \(S\) if the numbers
+  \(z\cdot x\), \(x\in S\), are distinct.  For such \(z\) write \(x_+\) and \(x_-\)
+  for the maximizer and minimizer in \(S\), respectively.  The \emph{height}
+  of \(a\) and of all its slots is \(z\cdot\pi(a)\).  The \emph{sweep}
+  for \(z\) processes sites in decreasing order of height, breaking
+  ties arbitrarily.  In each equation
+  the \emph{output} is the bit in slot \((a,x_+)\), and the
+  \emph{inputs} are the bits in all other slots.  Write \(J_z\subseteq I\)
+  for the external input slots.
+\end{definition}
+
+\begin{example}\label{eg:sweep}
+  In Problem~\ref{pr:square} take \(z=D\).  The height of \((i,j)\)
+  is \(j\).  The external inputs are the slots of kind \(O\) at
+  \((0,1),(0,2),(1,2)\).  At \((1,1)\) the input is \(t_{(0,1)}\)
+  and the output is \(t_{(1,0)}\).
+\end{example}
+
+The designation of inputs and outputs concerns solving the equations.
+The map \(P_a\) always goes from internal to external slots.
+In the next problems take any \(z\) separating \(S\).
+Almost everywhere refers to planar Lebesgue measure.
+
+\begin{problem}\label{pr:higher}
+  Show that almost every \(z\in\R^2\) separates \(S\).  For such \(z\)
+  show that each \(t_w\) occurs as output exactly once, at
+  \(w+\delta_{x_+}\).  Whenever it occurs as an input at another
+  site, the latter site has strictly smaller height.
+\end{problem}
+
+\begin{problem}\label{pr:unique}
+  Show that every assignment to \(J_z\) extends uniquely to a
+  solution \((t,c)\) of \eqref{eq:checks}.  Explain why sites of
+  equal height can be processed in any order.
+\end{problem}
+
+\begin{problem}\label{pr:indicator}
+  Show that \(\code\) is a subspace, that \(U_R\) has coefficient
+  \(\mathbf{1}_{\code}(c)\) at \(c\), and that
+  \[
+    b:=\dim_{\F_2}\code=\lvert J_z\rvert=\lvert J_{-z}\rvert.
+  \]
+\end{problem}
+
+\begin{problem}\label{pr:norm}
+  Deduce that \(U_R\ne0\), that \(F'_v(U_R)=1\) at finite places
+  and \(F'_v(U_R)=2^{b/2}\) at infinity, and that
+  \(\Arch(U_R)=o(M)\).
+\end{problem}
+
+\section{The rank across a line}\label{sec:rank}
+
+For a lower bound on \(\HH(U_R)\) we will separate the external
+legs by a line and take a matrix rank.  Is the base-two logarithm
+of the rank at least the number of translated labels cut by the line?
+
+\begin{definition}[Cut rank]\label{def:rank}
+  For any finite nonempty set \(I\), a \emph{binary linear code}
+  is a subspace \(\code\subseteq\F_2^I\).  For a placement
+  \(x\colon I\to\R^2\), with \(x_i:=x(i)\) possibly repeated, the
+  \emph{code tensor} is given by the regrouping of
+  Definition~\ref{rf-def:array},
+  \[
+    a_{\code}:=\sum_{c\in\code}\bigotimes_{i\in I}e_{c_i}
+    \in\bigotimes_{i\in I}V,\qquad T_{\code}(x):=x_*a_{\code}.
+  \]
+  For \(A\subseteq I\) write \(A^c:=I\setminus A\) and \(\pi_A\) for
+  coordinate projection onto \(\F_2^A\).  The \emph{cut rank}
+  \(r(A)\) is the rank over \(F'\) of \(a_{\code}\) before regrouping,
+  viewed as a matrix with entry \(\mathbf{1}_{\code}(b,d)\) in row
+  \(b\in\F_2^A\) and column \(d\in\F_2^{A^c}\).  Here \((b,d)\) is
+  the element of \(\F_2^I\) with restrictions \(b,d\).
+\end{definition}
+
+\begin{example}\label{eg:repetition}
+  For \(I=\{1,2,3\}\), \(\code=\{000,111\}\) and \(A=\{1\}\) the two rows in
+  lexicographic column order are \((1,0,0,0)\) and \((0,0,0,1)\).
+  Thus \(r(A)=2\), even if two positions coincide.
+\end{example}
+
+Write \(Z\) for a standard planar Gaussian, of density
+\((2\pi)^{-1}\exp(-\lvert z\rvert^2/2)\), and \(\mathbb{E}\) for
+expectation over \(Z\).  Chapter~\ref{f5-chap} proves the lower-bound
+direction of \cite[Theorem~A.1, (A.1), p.~92]{Tensor} for binary codes
+in the plane, multiplying both sides by \(\log 2\).
+The width normalization is that of
+\cite[proof of Theorem~4.2, p.~29]{ERH}.
+
+\begin{lemma}\label{lem:cuts}
+  Let \(\code\) and \(x\) be as in Definition~\ref{def:rank}.
+  For \(s\in\R\) and \(z\in\R^2\)
+  write \(A_s(z):=\{i\in I:z\cdot x_i>s\}\).  For every geometric
+  tensor functional \(\HH\) over \(F'\),
+  \[
+    r(A)=\frac{\lvert\pi_A\code\rvert\,\lvert\pi_{A^c}\code\rvert}
+    {\lvert\code\rvert}\quad(A\subseteq I),\qquad
+    \HH(T_{\code}(x))\ge
+    \sqrt{\pi/2}\,\mathbb{E}\int_{\R}\log r(A_s(Z))\,d s .
+  \]
+  For every finite nonempty \(S\subset\R^2\),
+  \[
+    W(S)=\sqrt{\pi/2}\,\mathbb{E}\bigl(h_S(Z)+h_S(-Z)\bigr).
+  \]
+\end{lemma}
+
+For every geometric tensor functional \(\HH\) over \(F'\), placed
+tensors \(T,U\) over \(F'\), a restriction \(T'\) of \(T\) and
+\(y\in\R^2\), recall (Definition~\ref{gt-def:gtf}, (G1)--(G3), (G5),
+and Problem~\ref{ts-pr:width-hull})
+\[
+  \begin{gathered}
+    T\cong U\ \Longrightarrow\ \HH(T)=\HH(U),\qquad \HH(1)=0,\\
+    \HH(T\otimes U)=\HH(T)+\HH(U),\qquad
+    \HH(T')\le\HH(T),\qquad W(S+y)=W(S).
+  \end{gathered}
+\]
+
+For \(n\ge2\) return to the external slots, with \(x_i:=\pi(a)\)
+for \(i=(a,y)\).
+By Problem~\ref{pr:indicator}, \(U_R\cong T_{\code}(x)\).
+Take \(z\) separating \(S\) and \(s\in\R\).  In both sweeps, for
+\(z\) and \(-z\), a site \(a\in B\) and its slots are \emph{high}
+if \(z\cdot\pi(a)>s\) and \emph{low} otherwise.  The leg \((w,y)\)
+has the height of \(w+\delta_y\).  Write \(A:=A_s(z)\) and
+\[
+  N_+:=\lvert A\cap J_z\rvert,\qquad
+  N_-:=\lvert A\cap J_{-z}\rvert .
+\]
+
+\begin{problem}\label{pr:projection}
+  Use the two sweeps to show that
+  \(\dim_{\F_2}\pi_A\code\ge N_+\) and
+  \(\dim_{\F_2}\pi_{A^c}\code\ge b-N_-\).
+\end{problem}
+
+\begin{problem}\label{pr:difference}
+  Use the rank identity in Lemma~\ref{lem:cuts} to show that
+  \[
+    \log_2 r(A)=\dim_{\F_2}\pi_A\code+\dim_{\F_2}\pi_{A^c}\code-b
+    \ge N_+-N_- .
+  \]
+\end{problem}
+
+\begin{problem}\label{pr:subtract}
+  Write \(K_+,K_-\) for the numbers of high internal input slots
+  in the sweeps for \(z,-z\), respectively.  Show that
+  \(N_+-N_-=K_--K_+\).  For copy \(w\), show that its contribution
+  to \(K_--K_+\) is
+  \[
+    \mathbf{1}_{\{z\cdot(\pi(w)+x_+)>s\}}
+    -\mathbf{1}_{\{z\cdot(\pi(w)+x_-)>s\}} .
+  \]
+\end{problem}
+
+Write \(m_s(z)\) for the number of copies with at least one high
+and one low leg.
+
+\begin{problem}\label{pr:crossing}
+  Prove \(N_+-N_-=m_s(z)\), even when several sites project to one
+  point.  In Example~\ref{eg:sweep} take \(s=1/2\) and check
+  \(N_+=3\), \(N_-=1\), \(m_s(z)=2\) and \(r(A)=4\).
+\end{problem}
+
+\begin{problem}\label{pr:integrate}
+  Prove that for each separating \(z\)
+  \[
+    \int_{\R}m_s(z)\,d s=M\bigl(h_S(z)+h_S(-z)\bigr).
+  \]
+  Deduce from Lemma~\ref{lem:cuts} that \(\HH(U_R)\ge M W(S)\log 2\).
+\end{problem}
+
+\begin{problem}\label{pr:upper}
+  Use \(\tau_y\GHZ_S(2)\cong\GHZ_{S+y}(2)\) to prove
+  \(\HH(U_R)\le M W(S)\log 2\).  Verify
+  \(\HH(U_R)=0\) and \(\Arch(U_R)=0\) for \(n=1\).
+\end{problem}
+
+Problems~\ref{pr:entry}--\ref{pr:upper} give the following result.
+
+\begin{theorem}\label{thm:parity}
+  For every finite nonempty \(S\subset\R^2\) and integer \(R\ge1\),
+  the checks of Definition~\ref{def:checks} give a nonzero integral
+  restriction \(U_R\) of
+  \(\bigotimes_{w\in\Lambda}\tau_{\pi(w)}\GHZ_S(2)\).
+  With \(M:=R^{\lvert S\rvert}\), for every geometric tensor functional
+  \(\HH\) over \(F'\),
+  \[
+    \HH(U_R)=M W(S)\log 2,\qquad \Arch(U_R)=o(M)
+    \quad(R\to\infty,\ S\text{ fixed}).
+  \]
+\end{theorem}
+
+\begin{leanremark}
+  In \cite{OL}, take a geometric functional \(\HH\) over \(F'\) satisfying
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Price/Height/Spec.lean}{25}{\nolinkurl{ColdPrice.height}},
+  a finite set \(\Omega\) of finite places of \(F'\) and \(\beta>0\).
+  For each nonzero placed test array \(T\) over \(\mathcal{O}_{F'}\),
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Price/Envelope/Wire.lean}{210}{\nolinkurl{exists_wire_tight}}
+  combines concatenation of wires (shared labels on two legs) with
+  compactness to select local functionals \(p_v\), \(v\in\Omega\),
+  agreeing with \(\HH\) on every wire and satisfying
+  \[
+    0\le\sum_{v\in\Omega}n_v\bigl(p_v(T)-\HH(T)\bigr)+\beta\Arch(T).
+  \]
+  For \(v\in\Omega\),
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Price/Envelope/Relay.lean}{132}{\nolinkurl{le_shared}}
+  uses planar geometry, agreement on wires and two upper bounds.
+  For each nonzero placed array \(U\) over \(F'\) one needs
+  \(p_v(U)\le\HH(U)+\beta\log F'_v(U)\) and the hypothesis
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Price/Height/Spec.lean}{37}{\nolinkurl{ColdPrice.tpUpper}},
+  which converts an asymptotic wire cost bound \(q\) in bits over
+  \(\mathbb{C}\) into \(\HH(U)\le q\log 2\).
+  The conclusion for every finite nonempty \(S\subset\R^2\) and
+  finite nonempty alphabet \(I\) is
+  \[
+    W(S)\log\lvert I\rvert\le p_v(\GHZ_S(I)).
+  \]
+  Neither result asserts Theorem~\ref{thm:parity}.
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall the parity checks (Definition~\ref{def:checks}) and the
+preservation of geometric value (Theorem~\ref{thm:parity}).
+Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-parity}
+  \emph{Reconstruct.}  Outline why the checks preserve the full
+  geometric value.  You may look up the checks and the bound in
+  terms of cut ranks (Lemma~\ref{lem:cuts}).
+\end{problem}
+
+\begin{problem}\label{pr:back-sites}
+  \emph{Extreme case.}  Take \(S=\{O,D\}\), \(O:=(0,0)\), \(D:=(1,0)\).
+  In coordinate order \(O,D\), all sites \((i,j)\) with the same \(j\)
+  project to \(jD\).  Before imposing the checks, which slots carry
+  the same copy variable?  For \(R=2\) and the sweep for \(D\), which
+  external inputs at \(2D\) can be assigned independently?
+  Show that replacing the checks at \(2D\)
+  by the sum of their equations destroys uniqueness of extension
+  from \(J_D\).
+\end{problem}
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:checks}}
+\begin{description}
+\item[\ref{pr:entry}] Expand the product in the standard bases.
+\item[\ref{pr:square}] List the two translates of the box.
+\item[\ref{pr:boundary}] Intersect two translates, then use a union bound.
+\end{description}
+
+\subsection*{\S\ref{sec:sweep}}
+\begin{description}
+\item[\ref{pr:unique}] Induct down the ordered list of sites.
+\item[\ref{pr:indicator}] Project the solution space onto the external inputs.
+\item[\ref{pr:norm}] Count the strings and use the boundary estimate.
+\end{description}
+
+\subsection*{\S\ref{sec:rank}}
+\begin{description}
+\item[\ref{pr:projection}] Project further onto the freely prescribed slots.
+\item[\ref{pr:subtract}] Count all inputs per high site, then count outputs per copy.
+\item[\ref{pr:integrate}] Measure the interval for one copy, then average.
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-parity}] Solve from both ends, count the omitted inputs
+  and integrate the resulting rank bound.
+\item[\ref{pr:back-sites}] Keep the lattice indices, vary the two
+  outputs at \(2D\) together, then propagate the changes to lower sites.
+\end{description}
+
+\begin{thebibliography}{Arithmetic}
+\bibitem[Arithmetic]{Arithmetic} OpenAI, \emph{Adelic comparison for tensors and Hodge filtrations}, preprint, 11~December 2026 edition, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[ERH]{ERH} OpenAI, \emph{The extended Riemann hypothesis for Dedekind zeta functions}, preprint, 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[OL]{OL} OpenAI, Lean formalization accompanying [ERH], \url{https://github.com/openai/math/tree/0a7d702/lean}.
+\bibitem[Tensor]{Tensor} OpenAI, \emph{Arithmetic tensor geometry}, preprint, 11~December 2026 edition, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\end{thebibliography}
+\end{document}

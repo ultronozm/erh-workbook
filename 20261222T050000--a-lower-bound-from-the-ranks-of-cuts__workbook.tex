@@ -1,1 +1,541 @@
-% placeholder: drafted next
+\documentclass[reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+\externaldocument[ts-]{20261215T015000--tensors-over-a-set__workbook}
+\externaldocument[gt-]{20261215T020000--geometric-tensor-functionals__workbook}
+\externaldocument[ml-]{20261220T020000--moving-all-the-legs-together__workbook}
+\externaldocument[cl-]{20261220T030000--copying-a-common-label__workbook}
+\externaldocument[f4-]{20261222T040000--parity-checks-on-translated-labels__workbook}
+
+\newcounter{chap}
+\input{chapters}\chapnumber{20261222T050000}
+\renewcommand{\thesection}{\thechap.\arabic{section}}
+\numberwithin{equation}{section}
+
+\theoremstyle{definition}
+\newtheorem{problem}{Problem}[section]
+\newtheorem{definition}{Definition}[section]
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{fact}{Fact}[section]
+\theoremstyle{definition}
+\newtheorem{example}{Example}[section]
+\theoremstyle{remark}
+\newtheorem*{leanremark}{In the Lean formalization}
+\newcommand{\leansrc}[3]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1\#L#2}{#3}}
+\newcommand{\leanfile}[2]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\GHZ}{\mathrm{GHZ}}
+\newcommand{\at}{\mathbin{\text{@}}}
+\setlength{\emergencystretch}{2em}
+
+\title{A lower bound from the ranks of cuts}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\refstepcounter{chap}\label{chap}
+
+\paragraph{Prerequisites.}
+Placed tensors and width (Chapter~\ref{ts-chap}), geometric tensor
+functionals (Chapter~\ref{gt-chap}), addition of placements
+(Chapter~\ref{ml-chap}) and copying a common label
+(Chapter~\ref{cl-chap}).  We use elementary linear algebra, polar
+coordinates and dominated convergence \cite[Theorem~1.34 and \S1.35(2)]{RCA}.
+In the limit as \(t\to\infty\) only \(t\) varies.
+
+\section{The cut bound}\label{sec:cut}
+
+Let \(k\) be a field and \(\mathcal{H}\) a geometric tensor functional
+over \(k\) (Definition~\ref{gt-def:gtf}).
+A \emph{shared bit} is a shared label with alphabet \(\F_2:=\mathbb{Z}/2\)
+(Definition~\ref{ts-def:directsum}).  Consider the parity checks of
+Chapter~\ref{f4-chap} on a product of translates of a bit shared on
+at least two points.  As shown there, each external bit string extends
+to at most one solution of the checks.  Its coefficient in the output is
+\(1\) if it extends and \(0\) otherwise.
+To prove that these checks preserve \(\mathcal{H}\), we need a lower
+bound for the value of the output \cite[\S A8, proof of Lemma~A.11]{Arithmetic}.
+What bound do matrix ranks across lines give?
+
+For a finite leg set \(I\), nonzero
+finite-dimensional \(k\)-spaces \(V_i\), a tensor
+\(a\in\bigotimes_{i\in I}V_i\) and a placement \(x\colon I\to\R^2\), write
+\(x_i:=x(i)\) and \(T(a;x):=x_*a\).  This uses the regrouping
+\(\bigotimes_i v_i\mapsto\bigotimes_{y\in x(I)}
+(\bigotimes_{i:x_i=y}v_i)\)
+for \(v_i\in V_i\) (Definitions~\ref{ts-def:pushforward} and~\ref{ts-def:placed}).
+For finite nonempty \(B\) write \((e_b)_{b\in B}\) for the standard basis of \(k^B\).
+
+We recall code tensors and cut ranks from Chapter~\ref{f4-chap} over arbitrary \(k\).
+
+\begin{definition}[Code tensor and cut rank]\label{def:code}
+  Let \(I\) be finite and nonempty.
+  A \emph{binary linear code} is a subspace \(\mathcal{C}\subseteq\F_2^I\).  Its elements are
+  \emph{words}.  For \(x=(x_i)_{i\in I}\in(\R^2)^I\), allowing
+  repetitions, the \emph{code tensor} is
+  \[
+    T_{\mathcal{C}}(x):=T(a_{\mathcal{C}};x),\qquad
+    a_{\mathcal{C}}:=\sum_{c\in\mathcal{C}}\bigotimes_{i\in I}e_{c_i}
+    \in\bigotimes_{i\in I}k^{\F_2}.
+  \]
+  For \(A\subseteq I\) write \(A^c:=I\setminus A\) and \(\pi_A\)
+  for projection onto \(\F_2^A\).  The \emph{cut} \(A\mid A^c\) is
+  taken on the legs before regrouping.  The \emph{cut rank} \(r(A)\)
+  is the rank over \(k\) of the matrix with entry
+  \(\mathbf{1}_{\mathcal{C}}(b,d)\) in row \(b\in\F_2^A\) and column
+  \(d\in\F_2^{A^c}\), where \((b,d)\) is the tuple with restrictions \(b,d\).
+\end{definition}
+
+\begin{example}\label{eg:parity}
+  Take \(I=\{1,2,3\}\) and
+  \(\mathcal{C}=\{(b,d,b+d):b,d\in\F_2\}\).
+  For \(A=\{1\}\) the matrix in lexicographic order is
+  \(\left(\begin{smallmatrix}1&0&0&1\\0&1&1&0\end{smallmatrix}\right)\).
+  Thus \(r(A)=2\) in every characteristic, even if \(x_1=x_2\).
+\end{example}
+
+Take \(I,\mathcal{C},x\) as in Definition~\ref{def:code} throughout.
+Let \(Z\) be a standard Gaussian vector in \(\R^2\), of density
+\((2\pi)^{-1}\exp(-\lvert z\rvert^2/2)\).  Write \(\E\) for
+expectation and \(A_s(z):=\{i\in I:z\cdot x_i>s\}\) for
+\(z\in\R^2\), \(s\in\R\).  We prove the lower-bound direction of
+the equality in \cite[Theorem~A.1, (A.1)]{Tensor} for binary linear
+codes in the plane.  Its functional in bits is
+\(\mathcal{H}/\log 2\) \cite[\S4.2]{ERH}, so our goal is
+\begin{equation}\label{eq:goal}
+  \mathcal{H}(T_{\mathcal{C}}(x))\ge
+  \sqrt{\pi/2}\,\E\int_{\R}\log r(A_s(Z))\,d s .
+\end{equation}
+Since \(r(\varnothing)=r(I)=1\), only thresholds in
+\([\min_i z\cdot x_i,\max_i z\cdot x_i)\) can contribute for a given
+\(z\).  The interval has length at most \(2\lvert z\rvert\max_i\lvert x_i\rvert\).
+
+\begin{problem}\label{pr:rank}
+  For \(A\subseteq I\) show that in each nonzero row the columns
+  with entry \(1\) form a coset of
+  \(\pi_{A^c}\ker(\pi_A|_{\mathcal{C}})\).  Count the resulting
+  disjoint blocks of ones to prove
+  \[
+    r(A)=\frac{\lvert\pi_A\mathcal{C}\rvert\,
+      \lvert\pi_{A^c}\mathcal{C}\rvert}{\lvert\mathcal{C}\rvert}.
+  \]
+\end{problem}
+
+To compare the right side of \eqref{eq:goal} with the value of a
+shared bit, recall Definition~\ref{ts-def:width}.  For nonempty
+compact \(S\subset\R^2\) and half arc length \(\mu\) on the unit circle,
+\[
+  h_S(z):=\max_{y\in S}z\cdot y,\qquad
+  W(S):=\int_{\lvert P\rvert=1}h_S(P)\,d\mu(P).
+\]
+
+Write \(O:=(0,0)\) and \(D:=(1,0)\).
+
+\begin{problem}\label{pr:gaussian}
+  Prove \(\E\lvert Z\rvert=\sqrt{\pi/2}\) and, as in
+  \cite[proof of Theorem~4.2]{ERH},
+  \[
+    W(S)=\sqrt{2\pi}\,\E h_S(Z)
+    =\sqrt{\pi/2}\,\E\bigl(h_S(Z)+h_S(-Z)\bigr).
+  \]
+  Recover \(W(\{O,D\})=1\) (Problem~\ref{ts-pr:width-segment})
+  from the Gaussian formula.
+\end{problem}
+
+For finite nonempty \(S\subset\R^2\) and finite nonempty \(B\),
+the shared label satisfies
+(Definition~\ref{ts-def:directsum}, Problem~\ref{gt-pr:ghz-value},
+\cite[\S4.2]{ERH})
+\[
+  \GHZ_S(B):=\sum_{b\in B}\bigotimes_{y\in S}e_b
+  \in\bigotimes_{y\in S} k^B,\qquad
+  \mathcal{H}(\GHZ_S(B))=W(S)\log\lvert B\rvert .
+\]
+Indeed, a bijection \(\sigma\colon B\to\{1,\ldots,\lvert B\rvert\}\)
+gives the basis isomorphism \(k^B\to k^{\lvert B\rvert}\),
+\(e_b\mapsto e_{\sigma(b)}\), at every point, so (G2) applies.
+A restriction applies one linear map per point after padding missing
+points by units (Definitions~\ref{ts-def:xtensor} and~\ref{ts-def:restriction}).
+By Definition~\ref{gt-def:gtf} \cite[\S4.2]{ERH}, for any placed
+tensors \(U,U'\) over \(k\),
+\[
+  U'\text{ a restriction of }U\quad\Longrightarrow\quad
+  \mathcal{H}(U')\le\mathcal{H}(U).
+\]
+
+\begin{problem}\label{pr:repetition}
+  The \emph{repetition code} is \(\mathcal{C}:=\{(b)_{i\in I}:b\in\F_2\}\).
+  Show that both sides of \eqref{eq:goal} equal \(W(x(I))\log 2\),
+  even when several legs have the same position.
+\end{problem}
+
+\section{Which bits determine a word?}\label{sec:digits}
+
+Of the two projections in Problem~\ref{pr:rank} we treat one first,
+then reverse direction.  To relate its size to \(\mathcal{H}\), we
+append basis vectors for selected bits at several points
+(Definition~\ref{cl-def:context}) to obtain a shared label indexed by
+\(\mathcal{C}\).  For \(z\in\R^2\), which coordinates \(c_i\), taken in
+decreasing order of \(z\cdot x_i\) with ties resolved once, give a
+bijection from \(\mathcal{C}\) to the product of their images?
+
+\begin{definition}[Digits in projection order]\label{def:digits}
+  For \(A\subseteq I\) write \(f(A):=\log\lvert\pi_A\mathcal{C}\rvert\).
+  For \(z\in\R^2\) order \(I\) by decreasing
+  \(u_i(z):=z\cdot x_i\), breaking ties by one chosen total order.
+  For each \(i\in I\) write \(A_i^-(z)\) for its set of predecessors and
+  \(a_i(z):=f(A_i^-(z)\cup\{i\})-f(A_i^-(z))\).
+  The \emph{digit} of \(c\in\mathcal{C}\) at \(i\) is \(c_i\) if
+  \(a_i(z)>0\), and \(0\) otherwise.  The \emph{alphabet} \(B_i(z)\)
+  is the image of this digit map on \(\mathcal{C}\).
+\end{definition}
+
+\begin{example}\label{eg:digits}
+  In Example~\ref{eg:parity} take \(x=(2D,D,O)\).
+  For \(z=D\) the digits in order are \(b,d,0\), with alphabet
+  sizes \(2,2,1\).  For \(z=-D\) they are \(b+d,d,0\).
+\end{example}
+
+\begin{problem}\label{pr:free}
+  For every \(z\in\R^2\) and \(i\in I\) show that either every tuple in
+  \(\pi_{A_i^-(z)}\mathcal{C}\) determines \(c_i\), or every such tuple
+  allows both bits.
+  Prove \(\log\lvert B_i(z)\rvert=a_i(z)\) and that taking the
+  digits gives a bijection
+  \(\mathcal{C}\to\prod_{i\in I} B_i(z)\).
+  Show also that \(\sum_{i\in A_s(z)}a_i(z)=f(A_s(z))\) for every \(s\in\R\).
+\end{problem}
+
+\begin{problem}\label{pr:four}
+  For comparison with larger alphabets
+  \cite[example after Lemma~A.4]{Tensor}, take the pairs
+  \((c\bmod 2,c)\) for \(c\in\mathbb{Z}/4\).
+  In this order give functions of the individual symbols
+  of respective image sizes \(2,2\) whose values together parametrize
+  the pairs bijectively.  Do the same in reverse order with sizes
+  \(4,1\).  Why can we not obtain sizes \(2,2\) using only
+  the identity or a constant at each coordinate?
+\end{problem}
+
+We subdivide the plane of directions by lines into regions on each
+of which the order is constant.  To recover the word at a separate
+point for each region we use the vertices of a polygon
+as in \cite[proof of Proposition~A.5]{Tensor}.
+
+\begin{definition}[Chambers and polygon]\label{def:polygon}
+  Take the distinct lines \(z\cdot(x_i-x_j)=0\) for \(x_i\ne x_j\)
+  and add any missing coordinate axes so the normals span the plane.
+  A \emph{chamber} is a connected
+  component of their complement.  A \emph{zonotope} is a sum of
+  finitely many segments.  The sum consists of all sums of one
+  point from each segment.
+  Choose one nonzero normal \(n\) per line and write
+  \(Z_0:=L\sum_n[-n,n]\) for \(L>0\).
+  A \emph{vertex} of \(Z_0\) is a point of \(Z_0\) in no open segment
+  between distinct points of \(Z_0\).  Write \(V\) for the set of vertices.
+\end{definition}
+
+\begin{example}\label{eg:square}
+  In Example~\ref{eg:digits} the lines are the axes.  With the
+  coordinate unit vectors as normals and \(L=3\) we get
+  \(Z_0=[-3,3]^2\).  For \(z\) in the open first quadrant the unique maximizer
+  of \(z\cdot y\) over \(y\in Z_0\) is \((3,3)\).
+\end{example}
+
+\begin{problem}\label{pr:chambers}
+  Show that the order is constant in each chamber and that
+  \(z\cdot y\) on \(y\in Z_0\) has a unique maximizer for
+  \(z\) in the chamber.  Prove that the maximizer is a vertex,
+  the same throughout the chamber and different for different chambers.
+\end{problem}
+
+\begin{problem}\label{pr:vertices}
+  Show that \(Z_0\) is the convex hull of the sums of endpoints
+  of the segments \([-Ln,Ln]\).  Prove that every vertex occurs
+  as a maximizer in some chamber and that one can choose \(L\)
+  so that
+  \[
+    h_V(z)=h_{Z_0}(z)>\max_i\lvert u_i(z)\rvert
+    \qquad(z\ne0).
+  \]
+\end{problem}
+
+\section{Recovering the word at every vertex}\label{sec:gather}
+
+To deduce \eqref{eq:goal} we construct a shared label indexed by
+\(\mathcal{C}\).  Choose \(L\) as in
+Problem~\ref{pr:vertices} and let \(t>0\).  Write \(\Gamma_v\)
+for the chamber with maximizer \(v\in V\), and \(a_i^v,B_i^v\)
+for the constant values of \(a_i(z),B_i(z)\) there.
+
+First place each symbol \(c_i\) at every point of
+\(x_i+tV:=\{x_i+tv:v\in V\}\).  This lets us use the width of
+the whole set when we copy a digit.  Write
+\[
+  a:=\sum_{c\in\mathcal{C}}\bigotimes_{(i,v)\in I\times V}e_{c_i}
+  \in\bigotimes_{(i,v)\in I\times V}k^{\F_2},\qquad
+  U_t:=T(a;y+w),
+\]
+where \(y_{i,v}:=x_i\) and \(w_{i,v}:=tv\).
+To gather the digits as in \cite[proof of Proposition~A.5]{Tensor},
+we need only the upper bound on \(\mathcal{H}(U_t)\) from addition
+of placements, in place of the equality in \cite[Corollary~A.3]{Tensor}.
+For any nonzero tensor \(b\) over \(k\) on finitely many legs
+and any two placements \(y,w\) of those legs, dilation and joint
+convexity give (Theorem~\ref{ml-thm:joint}, Problem~\ref{ml-pr:add},
+\cite[\S4.2 and Lemma~4.4]{ERH})
+\[
+  \mathcal{H}(T(b;y+w))
+  =2\mathcal{H}(T(b;(y+w)/2))
+  \le\mathcal{H}(T(b;y))+\mathcal{H}(T(b;w)).
+\]
+
+\begin{problem}\label{pr:start}
+  Give restrictions in both directions between \(T(a;y)\) and
+  \(T_{\mathcal{C}}(x)\), and between \(T(a;w)\) and
+  \(\GHZ_{tV}(\mathcal{C})\).  Deduce
+  \[
+    \mathcal{H}(U_t)\le
+    \mathcal{H}(T_{\mathcal{C}}(x))+tW(Z_0)f(I).
+  \]
+\end{problem}
+
+Recall the copy bound (Definition~\ref{cl-def:context} and
+Theorem~\ref{cl-thm:copy}, \cite[Lemma~6.1]{ERH}) in the case we need.
+Let \(Y\) be a finite nonempty set in the plane, \(E\) a finite
+nonempty set, and \(\Phi_b\colon E\to C_b\) maps to finite sets
+for \(b\in Y\).  Suppose
+\[
+  U:=\sum_{\omega\in E}\bigotimes_{b\in Y}e_{\Phi_b(\omega)}
+  \ne0\qquad\text{in }\bigotimes_{b\in Y}k^{C_b}.
+\]
+For a map \(g\colon E\to B\) to a finite set and \(S\subseteq Y\),
+write \(U[g\at S]\) for the result of appending \(e_{g(\omega)}\)
+at each point of \(S\) in term \(\omega\), using the basis isomorphism
+\(k^{C_b}\otimes k^B\to k^{C_b\times B}\),
+\(e_j\otimes e_h\mapsto e_{(j,h)}\).
+If \(g\) factors through \(\Phi_b\) for every \(b\) in a nonempty
+\(S_0\subseteq Y\), then for every \(S_0\subseteq S'\subseteq Y\)
+\[
+  0\le\mathcal{H}(U[g\at S'])-\mathcal{H}(U)
+  \le (W(S')-W(S_0))\log\lvert B\rvert .
+\]
+
+For \(U_t\) take \(E:=\mathcal{C}\) and
+\(Y:=\bigcup_{i\in I}(x_i+tV)\cup(t+1)V\).
+In term \(c\) write \(\Phi_b(c)\) for the tuple of basis indices at
+\(b\in Y\).  For the local alphabets \(B_j\) use the product basis isomorphism
+\(\bigotimes_j k^{B_j}\to k^{\prod_j B_j}\),
+\(\bigotimes_j e_{h_j}\mapsto e_{(h_j)_j}\).
+For the empty tuple use \(k\to k^{\{*\}}\), \(1\mapsto e_*\),
+with \(\Phi_b(c)=*\).
+
+For each \((i,v)\in I\times V\), append to \(U_t\) at \((t+1)v\)
+a factor \(k^{B_i^v}\) with basis index the digit at \(i\) for
+\(\Gamma_v\) in the term for \(c\).  Retain all previous factors.
+Write \(U'_t\) for the result after all these additions, and write
+\[
+  D_{i,v}(t):=W\bigl((x_i+tV)\cup\{(t+1)v\}\bigr)-W(x_i+tV).
+\]
+How does the copy bound control \(\mathcal{H}(U'_t)-\mathcal{H}(U_t)\)?
+
+\begin{problem}\label{pr:append}
+  Show that at every step the tensor is nonzero and the digit
+  to be appended is a function of the basis index at each point
+  of \(x_i+tV\).  Apply the copy bound and discard surplus copies
+  to prove
+  \[
+    \mathcal{H}(U'_t)\le\mathcal{H}(U_t)+\sum_{v\in V}\sum_{i\in I}
+    a_i^v D_{i,v}(t).
+  \]
+\end{problem}
+
+\begin{problem}\label{pr:recover}
+  Construct a restriction of \(U'_t\) to
+  \(\GHZ_{(t+1)V}(\mathcal{C})\).  Deduce
+  \begin{equation}\label{eq:gather}
+    (t+1)W(Z_0)f(I)\le
+    \mathcal{H}(T_{\mathcal{C}}(x))+tW(Z_0)f(I)
+    +\sum_{v\in V}\sum_{i\in I}a_i^v D_{i,v}(t).
+  \end{equation}
+\end{problem}
+
+\section{From widths to cut ranks}\label{sec:limit}
+
+To express \eqref{eq:gather} in terms of cuts, we need the digits in
+projection order for each direction.  Why does the difference of support
+functions in \(D_{i,v}(t)\) tend to zero for almost every \(z\notin\Gamma_v\)
+as \(t\to\infty\)?  Why does its Gaussian integral there tend to zero?
+
+Write \([b]_+:=\max(b,0)\) for \(b\in\R\).
+
+\begin{problem}\label{pr:support}
+  Show that \(D_{i,v}(t)=\sqrt{2\pi}\,\E d_{i,v,t}(Z)\), where
+  \[
+    d_{i,v,t}(z):=
+    [t(z\cdot v-h_{Z_0}(z))+z\cdot v-u_i(z)]_+ .
+  \]
+  In Example~\ref{eg:square} take \(v=(3,3)\), \(i=1\).
+  Check that \(d_{i,v,t}(z)\) equals \(4\) at \(z=(1,1)\)
+  and \([2-6t]_+\) at \(z=(-1,1)\).
+\end{problem}
+
+Dominated convergence lets us pass to the limit inside the expectation
+along any sequence \(t\to\infty\).  To deduce the following fact from
+\cite[Theorem~1.34 and \S1.35(2)]{RCA}, set the functions and their
+limit to zero on the measurable null set where convergence fails.
+
+\begin{fact}\label{fact:dominated}
+  For measurable real functions \(g_n,g\) on a probability space,
+  if \(g_n\to g\) almost everywhere and \(\lvert g_n\rvert\le G\)
+  for all \(n\) with \(G\) integrable, then
+  \(\E g_n\to\E g\).
+\end{fact}
+
+\begin{problem}\label{pr:limit}
+  Bound \(d_{i,v,t}(z)\) by \(\lvert z\rvert\,\lvert v-x_i\rvert\)
+  and show that
+  \[
+    \lim_{t\to\infty} D_{i,v}(t)=
+    \sqrt{2\pi}\,\E\bigl[\mathbf{1}_{\Gamma_v}(Z)
+    (h_{Z_0}(Z)-u_i(Z))\bigr].
+  \]
+\end{problem}
+
+\begin{problem}\label{pr:cancel}
+  Subtract \(tW(Z_0)f(I)\) in \eqref{eq:gather} and let \(t\to\infty\).
+  Use \(\sum_i a_i^v=f(I)\) to cancel the remaining width term and deduce
+  \[
+    \mathcal{H}(T_{\mathcal{C}}(x))\ge\sqrt{2\pi}\,\E R(Z),
+    \qquad R(z):=\sum_{i\in I}a_i(z)u_i(z).
+  \]
+\end{problem}
+
+\begin{problem}\label{pr:threshold}
+  For each \(z\) write \(u_-:=\min_i u_i(z)\) and
+  \(u_+:=\max_i u_i(z)\).  Prove
+  \[
+    R(z)=u_- f(I)+\int_{u_-}^{u_+} f(A_s(z))\,d s,
+  \]
+  including when some projections agree.
+\end{problem}
+
+\begin{problem}\label{pr:reverse}
+  For each \(z\) prove \(A_{-s}(-z)=A_s(z)^c\) for all but finitely many \(s\).
+  Deduce
+  \[
+    R(z)+R(-z)=\int_{\R}\log r(A_s(z))\,d s
+  \]
+  and prove \eqref{eq:goal} by Gaussian symmetry.
+\end{problem}
+
+Problems~\ref{pr:rank} and~\ref{pr:cancel}--\ref{pr:reverse} give
+the part of \cite[Theorem~A.1]{Tensor} used in Chapter~\ref{f4-chap}.
+
+\begin{theorem}[Ranks of cuts]\label{thm:cut}
+  Let \(\mathcal{H}\) be any geometric tensor functional over a
+  field \(k\).  For every finite nonempty \(I\), binary linear code
+  \(\mathcal{C}\subseteq\F_2^I\), placement \(x\in(\R^2)^I\)
+  and \(A\subseteq I\), with \(Z\) standard Gaussian in the
+  plane and \(A_s(z):=\{i\in I:z\cdot x_i>s\}\) for
+  \(z\in\R^2\), \(s\in\R\),
+  \[
+    \begin{aligned}
+      r(A)&=\frac{\lvert\pi_A\mathcal{C}\rvert\,
+            \lvert\pi_{A^c}\mathcal{C}\rvert}{\lvert\mathcal{C}\rvert},\\
+      \mathcal{H}(T_{\mathcal{C}}(x))&\ge
+                                       \sqrt{\pi/2}\,\E\int_{\R}\log r(A_s(Z))\,d s .
+    \end{aligned}
+  \]
+\end{theorem}
+
+\begin{leanremark}
+  In \cite{OL},
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Price/Joint/Convex.lean}{21}{\nolinkurl{convexOn_real}}
+  gives joint convexity and
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Marginal/LocalCost.lean}{23}{\nolinkurl{Price.cost_reveal}}
+  gives the upper bound for copies.  Here all term coefficients are
+  \(1\) and each \(\Phi_b\) for \(b\in S_0\) determines \(g\) on all of
+  \(E\).  Discarding the copies gives the lower bound.
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall the lower bound from the ranks of cuts (Theorem~\ref{thm:cut}).
+Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-gather}
+  \emph{Reconstruct.}  Outline the proof of the lower bound from
+  addition of placements (Problem~\ref{ml-pr:add}) and the copy bound
+  (Theorem~\ref{cl-thm:copy}).  For each \(i\), why is the limiting
+  integrand of \(D_{i,v}(t)\) positive for exactly one \(v\) in
+  almost every direction?
+  Where does the factor \(1/2\) in \(\sqrt{2\pi}/2\) enter?
+\end{problem}
+
+\begin{problem}\label{pr:back-copy-sign}
+  \emph{Why this way?}  Why does an upper bound for the value of
+  the tensor with copies at \(x_i+tV\) suffice for a lower bound
+  on the original value?  Would a lower bound for the former
+  serve in the same argument?
+\end{problem}
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:cut}}
+\begin{description}
+\item[\ref{pr:rank}] Fibers of the projection.
+\item[\ref{pr:gaussian}] Polar coordinates and integration by parts.
+\item[\ref{pr:repetition}] Local duplication and the range of the projections.
+\end{description}
+
+\subsection*{\S\ref{sec:digits}}
+\begin{description}
+\item[\ref{pr:free}] Fibers of a linear map.
+\item[\ref{pr:four}] Binary expansion.
+\item[\ref{pr:chambers}] The signs of the scalar products with the normals.
+\item[\ref{pr:vertices}] A nearest point in the convex hull of the other
+  endpoint sums.  The rectangle from the two axes.
+\end{description}
+
+\subsection*{\S\ref{sec:gather}}
+\begin{description}
+\item[\ref{pr:start}] Basis duplication and coordinate projection onto the span
+  of the codeword basis vectors.
+\item[\ref{pr:append}] The union of the source set and the destination.
+\item[\ref{pr:recover}] The inverse digit bijection and the all-ones
+  functional on each old factor.
+\end{description}
+
+\subsection*{\S\ref{sec:limit}}
+\begin{description}
+\item[\ref{pr:support}] The support function of a union.
+\item[\ref{pr:limit}] The unique maximizer off the lines.
+\item[\ref{pr:cancel}] Partition the Gaussian integral by chambers.
+\item[\ref{pr:threshold}] Integrate indicators of intervals.
+\item[\ref{pr:reverse}] Change the sign of the threshold.
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-gather}] Choose digits by projection order, gather
+  them at the enlarged polygon and pair opposite directions.
+\item[\ref{pr:back-copy-sign}] Start with the shared label, then
+  follow the inequalities back to the original tensor.
+\end{description}
+
+\begin{thebibliography}{Arithmetic}
+\bibitem[Arithmetic]{Arithmetic} OpenAI, \emph{Adelic comparison for tensors and Hodge filtrations}, preprint, 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[ERH]{ERH} OpenAI, \emph{The extended Riemann hypothesis for Dedekind zeta functions}, preprint, 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[OL]{OL} OpenAI, Lean formalization accompanying [ERH], \url{https://github.com/openai/math/tree/0a7d702/lean}.
+\bibitem[RCA]{RCA} W.~Rudin, \emph{Real and Complex Analysis}, third edition, McGraw--Hill, 1987.
+\bibitem[Tensor]{Tensor} OpenAI, \emph{Arithmetic tensor geometry}, preprint, 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\end{thebibliography}
+\end{document}

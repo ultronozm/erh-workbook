@@ -1,1 +1,524 @@
-% placeholder: drafted next
+\documentclass[reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+\externaldocument[fr-]{20261215T010000--frobenius-classes-and-regular-data__workbook}
+\externaldocument[ts-]{20261215T015000--tensors-over-a-set__workbook}
+\externaldocument[gt-]{20261215T020000--geometric-tensor-functionals__workbook}
+\externaldocument[rf-]{20261220T010000--reduction-at-a-finite-place__workbook}
+\externaldocument[ml-]{20261220T020000--moving-all-the-legs-together__workbook}
+\externaldocument[f2-]{20261222T020000--forcing-the-value-of-every-shared-label__workbook}
+\externaldocument[f7-]{20261222T070000--two-tensors-in-the-wrong-order__workbook}
+
+\newcounter{chap}
+\input{chapters}\chapnumber{20261222T060000}
+\renewcommand{\thesection}{\thechap.\arabic{section}}
+\numberwithin{equation}{section}
+
+\theoremstyle{definition}
+\newtheorem{problem}{Problem}[section]
+\newtheorem{definition}{Definition}[section]
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{fact}{Fact}[section]
+\theoremstyle{definition}
+\newtheorem{example}{Example}[section]
+\theoremstyle{remark}
+\newtheorem*{leanremark}{In the Lean formalization}
+\newcommand{\leansrc}[3]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1\#L#2}{#3}}
+\newcommand{\leanfile}[2]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}}
+
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\HH}{\mathcal{H}}
+\newcommand{\Arch}{\mathcal{A}_{F'}}
+\newcommand{\diag}{\operatorname{diag}}
+\setlength{\emergencystretch}{2em}
+
+\title{Reduction to a tile}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\refstepcounter{chap}\label{chap}
+
+\paragraph{Prerequisites.}
+Placed tensors and geometric tensor functionals
+(Chapters~\ref{ts-chap} and~\ref{gt-chap}), arrays and translation
+invariance (Chapters~\ref{rf-chap} and~\ref{ml-chap}), ideals, units
+and places of number fields \cite[Chs.~3--5, 7--8]{Milne}.
+
+\section{The height estimate}\label{sec:height}
+
+For adelic comparison (Theorem~\ref{rf-thm:adelic}),
+Chapter~\ref{f2-chap} needs a lower bound on the weighted sum
+of log norms after subtraction.
+
+Let \(F'\subset\overline{\Q}\) be a totally imaginary number field.
+We use placed arrays over \(F'\) (Definition~\ref{rf-def:array}),
+grouping the legs at each point of \(\R^2\) in the product basis.
+The \emph{format} specifies the finite support, spaces and bases.
+Ordinary sums use one format.  Write \(T^n:=T^{\otimes n}\) for \(n\ge1\),
+using the regrouping by point for spaces \(V_x\) on a support \(S\)
+(Definition~\ref{ts-def:tensor-product})
+\[
+  \Bigl(\bigotimes_{x\in S}V_x\Bigr)^{\otimes n}
+  \longrightarrow \bigotimes_{x\in S}V_x^{\otimes n}.
+\]
+For \(v\) above a place \(v_0\) of \(\Q\), write \(F'_v\) for the
+completion and \(n_v:=[F'_v:\Q_{v_0}]/[F':\Q]\).  Write
+\(\lvert\cdot\rvert_v\) for the extension of the usual absolute
+value on \(\Q_{v_0}\), taking one embedding per complex conjugate
+pair at infinity.  For an array \(U\) with entries \(U_i\) write
+(Sections~\ref{rf-sec:local} and~\ref{rf-sec:adelic})
+\[
+  F'_v(U):=\begin{cases}
+    \max_i\lvert U_i\rvert_v,&v\text{ finite},\\
+    (\sum_i\lvert U_i\rvert_v^2)^{1/2},&v\mid\infty,
+  \end{cases}
+  \qquad
+  \Arch(U):=\sum_{v\mid\infty}n_v\log F'_v(U).
+\]
+Write \(\log 0:=-\infty\).  In product bases each norm is multiplicative,
+since both maxima of moduli and sums of squared moduli factor.
+An array \(U\) is \emph{integral at} a finite \(v\) if \(F'_v(U)\le1\).
+Throughout, \(\Omega\) ranges over
+finite sets of finite places of \(F'\) containing all places over \(2\).
+The argument in \cite[\S A6]{Arithmetic} needs bounds at every place
+over \(2\) to prove divisibility by powers of \(2\).
+
+Let \(\HH\) be a geometric tensor functional over \(F'\)
+(Definition~\ref{gt-def:gtf}).  For placed tensors \(U,V\) over \(F'\)
+recall (G1)--(G3) \cite[\S4.2]{ERH}.
+\[
+  \begin{gathered}
+    \HH(0)=-\infty,\qquad \HH(U)\in\R\quad(U\ne0),\\
+    U\cong V\ \Longrightarrow\ \HH(U)=\HH(V),\qquad
+    \HH(U\otimes V)=\HH(U)+\HH(V).
+  \end{gathered}
+\]
+Let \(T\) be a nonzero placed array over \(F'\) integral at every
+finite place outside \(\Omega\).  Fix \(\gamma>0\).  At each
+\(v\in\Omega\) we may subtract from \(T^n\) an independently chosen
+\(Z_v\) with \(\HH(Z_v)\le n(\HH(T)-\gamma)\).
+Can fixed rates \(a_v\) with weighted sum less than \(-\Arch(T)\)
+give \(n^{-1}\log F'_v(T^n-Z_v)\le a_v\) simultaneously at all
+\(v\in\Omega\) for arbitrarily large \(n\)?
+
+We seek one \(\HH\) satisfying the following estimate for every
+nonzero placed array \(T\) over \(F'\).  In \cite[\S A3, Lemma~A.6]{Arithmetic}
+we take \(E_v:=T^n\), \(Z_v:=0\) and \(a_v:=\log F'_v(T)\) at infinity,
+so multiplicativity gives \(\log F'_v(E_v)=na_v\).
+
+\begin{definition}[Height estimate]\label{def:height}
+  The \emph{height estimate} for \(\HH\) is the following assertion.
+  Let \(\Omega\) be as above and let \(T\) be a nonzero placed array
+  over \(F'\) integral at every finite place outside \(\Omega\).
+  Suppose \(\gamma>0\) and \(a_v\in\R\) for \(v\in\Omega\) satisfy
+  \[
+    \sum_{v\in\Omega}n_v a_v+\Arch(T)<0.
+  \]
+  Then for all sufficiently large integers \(n\) there are no simultaneous
+  decompositions over \(F'\) in the format of \(T^n\) satisfying
+  \begin{equation}\tag{H}\label{eq:height}
+    T^n=E_v+Z_v,\quad
+    \HH(Z_v)\le n(\HH(T)-\gamma),\quad
+    \log F'_v(E_v)\le n a_v\qquad(v\in\Omega).
+  \end{equation}
+\end{definition}
+
+\begin{example}\label{eg:diagonal}
+  Place \(T:=\diag(1,2)\) at \((0,0)\) and \((1,0)\).
+  For \(n=1\) and \(v\mid2\) take \(Z_v:=\diag(1,0)\) and \(E_v:=T-Z_v\).
+  By Theorem~\ref{gt-thm:two-points} (see also \cite[\S4.2]{ERH}),
+  \[
+    \HH(M)=\log\operatorname{rank} M
+    \qquad(M\ne0\text{ a matrix at these two points}).
+  \]
+  Thus \(\HH(T)-\HH(Z_v)=\log 2\) and
+  \(\log F'_v(E_v)-\log F'_v(T)=-\log 2\) for \(v\mid2\).
+  At infinity \(\log F'_v(T)=\tfrac{1}{2}\log 5\).
+  For \(\Omega:=\{v:v\mid2\}\) and \(a_v:=-\log 2\) the weighted
+  sum is \(\tfrac{1}{2}\log(5/4)>0\), since the weights above each
+  place of \(\Q\) sum to one.
+\end{example}
+
+\begin{fact}[Product formula]\label{fact:product}
+  For every number field \(F'\) and \(c\in(F')^{\times}\),
+  \[
+    \sum_v n_v\log\lvert c\rvert_v=0.
+  \]
+  Indeed the normalized absolute values of
+  \cite[Theorem~7.15 and Lemma~8.6]{Milne} are
+  \(\lvert c\rvert_v^{[F'_v:\Q_{v_0}]}\).  Take logarithms and
+  divide by \([F':\Q]\).
+\end{fact}
+
+\begin{problem}\label{pr:entry}
+  Let \(T\ne0\) be integral at every finite place outside \(\Omega\).
+  Show that
+  \(\sum_{v\in\Omega}n_v\log F'_v(T)+\Arch(T)\ge0\).
+  Deduce the height estimate for every \(\HH\) if all \(Z_v\)
+  must vanish.
+\end{problem}
+
+\section{Two bounds for products}\label{sec:tile}
+
+We shall produce tile data from any failure of the height estimate.
+To exclude such data, Chapter~\ref{f7-chap} uses two bounds on
+products arising when we expand powers of an ordinary sum.
+Which terms have small norm, and which have small geometric value?
+
+Write \(O:=(0,0)\).  In all weighted sums below omit terms of
+weight zero.  A positive multiple of \(-\infty\) gives \(-\infty\)
+for the sum.
+
+\begin{definition}[Tile data]\label{def:tile}
+  For \(\HH,\Omega\), \emph{tile data} consist of a finite
+  \(S\subset\Z^2\) containing \(O\), a tree on \(S\) of total
+  Euclidean length \(\ell\), a rational \(0<\rho<1\), a nonzero
+  array \(T_*\) with support \(S\) and arrays
+  \(E_v,Z_v\) over \(F'\) in its format for \(v\in\Omega\),
+  such that the following conditions hold.
+  \begin{enumerate}
+  \item[(i)] \(T_*\) is integral at every finite place outside
+    \(\Omega\), and \(\log F'_v(T_*)\le-100\) for every \(v\mid\infty\).
+  \item[(ii)] Write \(W_*:=1+4\ell\).  At every \(v\in\Omega\),
+    \(T_*=E_v+Z_v\) and the following bounds hold for real \(t\)
+    in the indicated intervals.
+    \begin{equation}\tag{T}\label{eq:tile}
+      \begin{aligned}
+        (1-t)\log F'_v(E_v)+t\log F'_v(Z_v)&\le-100
+        &&(0\le t\le\rho),\\
+        (1-t)\HH(E_v)+t\HH(Z_v)&\le\HH(T_*)-100W_*
+        &&(\rho\le t\le1).
+      \end{aligned}
+    \end{equation}
+  \end{enumerate}
+  We call \(T_*\) the \emph{tile}.
+\end{definition}
+
+\begin{example}[Checking the constants and fractions]\label{eg:split}
+  For \(S=\{O,(1,0)\}\) we have \(\ell=1\) and \(W_*=5\).
+  For \(\rho=1/3\), two \(Z_v\)'s among six factors give the
+  common endpoint \(t=1/3\) in \eqref{eq:tile}.
+\end{example}
+
+For an integer \(j\ge1\), the argument in \cite[\S\S A3--A5]{Arithmetic}
+places a copy of \(T_*\) at \(x+S/j\) for each \(x\in j^{-1}\Z^2\)
+with \(x+S/j\subseteq[0,1]^2\).  At each copy the terms of the
+\(b\)-th power of \(E_v+Z_v\) are grouped by the number of \(Z_v\)
+factors.  The tree length controls the cost of summation.  Each
+group has at most \(2^b\) terms, and the argument bounds the value
+of their sum by their maximum value plus \(bW_*\log 2/j\)
+\cite[Lemmas~A.7(ii) and~A.8]{Arithmetic}.
+We first bound a single term.
+
+\begin{problem}\label{pr:words}
+  Given tile data, \(v\in\Omega\) and an integer \(b\ge1\), let \(U\)
+  be an ordered tensor product of \(b\) factors, each \(E_v\) or
+  \(Z_v\).  Write \(i\) for the number of \(Z_v\) factors.  Show that
+  \[
+    i\le\rho b\ \Longrightarrow\ \log F'_v(U)\le-100b,\qquad
+    i\ge\rho b\ \Longrightarrow\ \HH(U)\le b(\HH(T_*)-100W_*).
+  \]
+  Substituting \(b=6\), \(i=2\), \(\rho=1/3\), \(\ell=1\)
+  (Example~\ref{eg:split}) into the right sides gives \(-600\)
+  and \(6\HH(T_*)-3000\), respectively.
+\end{problem}
+
+The following input is proved in Chapter~\ref{f7-chap}
+\cite[\S\S A2--A6, proof of Lemma~A.6]{Arithmetic}.
+
+\begin{theorem}[Exclusion of tile data]\label{thm:exclude}
+  For every totally imaginary number field \(F'\subset\overline{\Q}\)
+  there exists a geometric tensor functional \(\HH\) over \(F'\)
+  for which no tile data exist for any finite set \(\Omega\)
+  of finite places containing all places over \(2\).
+\end{theorem}
+
+\section{Integral positions}\label{sec:positions}
+
+One set of integral positions for all powers lets us keep \(W_*\)
+independent of the exponent.  How accurately must we approximate
+the points?
+
+Suppose \(\HH\) fails the height estimate.  Fix \(T,\Omega,\gamma,(a_v)\)
+as in Definition~\ref{def:height} and let \(n\) range over an
+unbounded set of positive integers admitting \eqref{eq:height}.
+Adjoining or deleting unit legs with basis \(\{1\}\) preserves
+\eqref{eq:height} (Definition~\ref{ts-def:xtensor} and
+Problem~\ref{ts-pr:remove-factor}).  Indeed, at each added point
+the unit isomorphism
+\[
+  (F')^{\otimes n}\longrightarrow F',\qquad
+  c_1\otimes\cdots\otimes c_n\longmapsto\prod_{i=1}^n c_i
+\]
+takes the unique product basis vector to \(1\).  Applying it to
+all terms preserves their entries and identifies the power of
+the padded array with the padding of the power.  If the support
+is empty, pad to \(\{O\}\).
+
+For a nonzero array \(U\) with finite leg set \(I\), leg dimensions
+\(r_i\) and placements \(x,y\colon I\to\R^2\), write \(\HH(U;x)\)
+for its value at \(x\).  Recall Problem~\ref{gt-pr:movement},
+Theorem~\ref{ml-thm:joint} and (G6) of Definition~\ref{gt-def:gtf}
+\cite[\S4.2, (4.1) and the paragraph after (4.2)]{ERH}.
+For every \(z\in\R^2\) and \(a>0\),
+\[
+  \begin{gathered}
+    \lvert\HH(U;x)-\HH(U;y)\rvert
+    \le\sum_{i\in I}\lvert x_i-y_i\rvert\log r_i,\\
+    \HH(U;(x_i+z)_i)=\HH(U;x),\qquad
+    \HH(U;ax)=a\HH(U;x).
+  \end{gathered}
+\]
+
+\begin{problem}\label{pr:move}
+  Index the distinct points of \(T\) by \(i\), with grouped spaces
+  \(V_i\) of dimensions \(r_i:=\dim V_i\).  For \(\eta>0\)
+  move each point once by at most \(\eta\) to a rational point,
+  keeping distinct points distinct.  Show that the value of any
+  nonzero array in the format of \(T^n\) changes by at most
+  \(n\eta\sum_i\log r_i\), independently of its entries, and that
+  no local norm changes.
+\end{problem}
+
+\begin{problem}\label{pr:gap}
+  Choose \(\eta\) independently of \(n\) so that after the move
+  \(\HH(Z_v)\le n(\HH(T)-\gamma/2)\) with both values at the new
+  points.  Clear position denominators by a dilation of integer
+  factor \(d\ge1\) and translate one point to \(O\).  Show that
+  \eqref{eq:height} now holds with gap \(\gamma':=d\gamma/2\).
+\end{problem}
+
+\section{One scalar for all places}\label{sec:units}
+
+To obtain the norm bound in \eqref{eq:tile} we scale each power
+admitting \eqref{eq:height} at the new positions \(S\) with gap
+\(\gamma'\).  Keep the letters \(T,E_v,Z_v\), with \(E_v,Z_v\)
+depending on \(n\).  Can we choose \(\zeta>0\) and, for each
+sufficiently large such \(n\), one \(u_n\in(F')^{\times}\) making
+the norms of \(u_n E_v\) at \(v\in\Omega\) and of \(u_nT^n\) at
+infinity at most \(e^{-\zeta n}\) while preserving integrality
+of \(u_nT^n\) at finite places outside \(\Omega\)?
+
+Write \(\Sigma:=\Omega\cup\{v:v\mid\infty\}\).  A \emph{\(\Sigma\)-unit}
+is a \(u\in(F')^{\times}\) with \(\lvert u\rvert_v=1\) outside \(\Sigma\).
+By Fact~\ref{fact:product} its logarithm vector belongs to the hyperplane
+\[
+  L(u):=(\log\lvert u\rvert_v)_{v\in\Sigma}\in
+  V:=\Bigl\{y\in\R^{\Sigma}:\sum_{v\in\Sigma}n_v y_v=0\Bigr\}.
+\]
+
+\begin{example}\label{eg:two}
+  The \(\Sigma\)-unit \(2\) has log sizes \(-\log 2\) over \(2\),
+  \(\log 2\) at infinity and zero elsewhere.  For a \(\Sigma\)-unit
+  \(u\) and \(k\in\Z\), we have \(L(2^k u)=L(u)+kL(2)\), so each
+  coordinate over \(2\) changes by \(-k\log 2\).
+\end{example}
+
+To vary finite coordinates separately and then adjust the infinite
+ones we use two classical results.
+
+\begin{fact}\label{fact:units}
+  For any number field \(F'\) with ring of integers
+  \(\mathcal{O}:=\mathcal{O}_{F'}\), the ideal class group is finite
+  \cite[Theorem~4.4]{Milne}.  By Dirichlet's unit theorem
+  (Fact~\ref{fr-fact:units}, \cite[Theorem~5.9]{Milne}),
+  \[
+    L(\mathcal{O}^{\times})\text{ is a full lattice in }
+    V_{\infty}:=\{y\in V:y_v=0\text{ for }v\in\Omega\}.
+  \]
+  To pass from Fact~\ref{fr-fact:units} to this form, keep each real
+  coordinate and one per complex conjugate pair, then append zeros on
+  \(\Omega\).  Milne counts each complex coordinate twice in the
+  hyperplane equation.
+\end{fact}
+
+\begin{problem}\label{pr:primes}
+  For each \(v\in\Omega\) find a \(\Sigma\)-unit \(\pi_v\) with
+  \(\lvert\pi_v\rvert_v<1\) and \(\lvert\pi_v\rvert_w=1\)
+  at all other finite \(w\).  Choose a real basis of \(V_{\infty}\)
+  whose integer span is \(L(\mathcal{O}^{\times})\)
+  (Fact~\ref{fact:units}).  Show that adjoining the \(L(\pi_v)\)
+  gives a basis of \(V\).
+\end{problem}
+
+\begin{problem}\label{pr:round}
+  Show that there exists \(B>0\) depending only on \(F',\Sigma\)
+  such that for every \(y\in V\) some \(\Sigma\)-unit \(u\) satisfies
+  \(\bigl\lvert\log\lvert u\rvert_v-y_v\bigr\rvert\le B\) for all \(v\in\Sigma\).
+\end{problem}
+
+At infinity write \(a_v:=\log F'_v(T)\), so that
+\(\log F'_v(T^n)=na_v\).  We aim to replace the bounds
+\(na_v\) by their weighted mean, up to the rounding error \(B\).
+
+\begin{problem}\label{pr:center}
+  Write
+  \[
+    \zeta:=-\frac{\sum_{v\in\Sigma}n_v a_v}{2\sum_{v\in\Sigma}n_v}.
+  \]
+  Show that \(\zeta>0\) and \(y:=(-n(a_v+2\zeta))_{v\in\Sigma}\in V\).
+  Choose \(u_n\) as in Problem~\ref{pr:round} for this \(y\).
+  For \(T_n:=u_nT^n\) and \(E_{v,n}:=u_n E_v\), prove for
+  \(n\ge B/\zeta\) that
+  \[
+    \log F'_v(E_{v,n})\le-\zeta n\quad(v\in\Omega),\qquad
+    \log F'_v(T_n)\le-\zeta n\quad(v\mid\infty).
+  \]
+  Check integrality of \(T_n\) at finite places outside \(\Omega\).
+\end{problem}
+
+\begin{problem}\label{pr:other}
+  For \(Z_{v,n}:=u_n Z_v\) show that for \(n\ge B/\zeta\)
+  \[
+    \log F'_v(Z_{v,n})\le Cn\quad(v\in\Omega),\qquad
+    C:=\max\{1,\max_{v\in\Omega}(\log F'_v(T)-a_v)\}.
+  \]
+  In particular \(C\) is independent of the decompositions.
+\end{problem}
+
+\section{Choosing the fraction}\label{sec:fraction}
+
+To prove \eqref{eq:tile}, can we choose \(\rho\) small enough for
+the norm bound and then \(n\) large enough for the geometric bound?
+
+\begin{problem}\label{pr:fraction}
+  Choose a rational \(0<\rho<1\) with
+  \((C+\zeta)\rho\le\zeta/2\).  Show that for \(n\ge B/\zeta\)
+  and every \(v\in\Omega\),
+  \[
+    (1-t)\log F'_v(E_{v,n})+t\log F'_v(Z_{v,n})\le-\zeta n/2
+    \qquad(0\le t\le\rho).
+  \]
+  Check \((C+\zeta)\rho\le\zeta/2\) for \(\zeta=1\), \(C=3\), \(\rho=1/8\).
+\end{problem}
+
+To bound the value of \(E_{v,n}=T_n-Z_{v,n}\), recall the width
+\(W(S):=\int\max_{x\in S}x\cdot P\,d\mu(P)\), with \(\mu\) half
+arc length on the unit circle (Definition~\ref{ts-def:width}).
+For arrays \(U,U'\) in one format on \(S\) and \(c\in(F')^{\times}\),
+scalar invariance and folding give
+(Problems~\ref{gt-pr:scale-entries} and~\ref{gt-pr:folding},
+\cite[\S4.2, p.~28, paragraph after (4.1) and equation (4.2)]{ERH})
+\[
+  \HH(cU)=\HH(U),\qquad
+  \HH(U+U')\le\max\{\HH(U),\HH(U')\}+W(S)\log 2.
+\]
+
+\begin{problem}\label{pr:fold}
+  For every \(v\in\Omega\) show that
+  \[
+    \HH(Z_{v,n})\le\HH(T_n)-n\gamma',\qquad
+    \HH(E_{v,n})\le\HH(T_n)+W(S)\log 2.
+  \]
+  Deduce that for \(\rho\le t\le1\),
+  \[
+    (1-t)\HH(E_{v,n})+t\HH(Z_{v,n})
+    \le\HH(T_n)+W(S)\log 2-\rho n\gamma'.
+  \]
+\end{problem}
+
+\begin{problem}\label{pr:tile}
+  Choose any tree on \(S\) and form \(W_*\) as in
+  Definition~\ref{def:tile}.  Show that one exponent \(n\) with
+  \[
+    n\zeta\ge\max\{B,200\},\qquad
+    \rho n\gamma'\ge100W_*+W(S)\log 2
+  \]
+  yields tile data with \(T_*:=T_n\).  Explain why such an exponent
+  exists even when \eqref{eq:height} holds only along a subsequence.
+\end{problem}
+
+\begin{samepage}
+  Problems~\ref{pr:move}--\ref{pr:tile} and Theorem~\ref{thm:exclude}
+  give the estimate used in Chapter~\ref{f2-chap}.
+
+  \begin{theorem}[Height estimate]\label{thm:height}
+    For every totally imaginary number field \(F'\subset\overline{\Q}\)
+    there exists a geometric tensor functional \(\HH\) over \(F'\)
+    satisfying Definition~\ref{def:height}.
+  \end{theorem}
+\end{samepage}
+
+\begin{leanremark}
+  In \cite{OL},
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Price/Height/Spec.lean}{25}{\nolinkurl{ColdPrice.height}}
+  defines the following property of a given functional over a number
+  field.  For every nonzero \(T\) with algebraic integer entries and
+  any finite set of finite places, it requires the weighted sum
+  including infinity to be nonnegative whenever \eqref{eq:height}
+  holds for arbitrarily large common powers with fixed rates and
+  a fixed positive gap per factor.  The theorem
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Price/Height/Obstruction.lean}{231}{\nolinkurl{archOnly_height}}
+  deduces this property from
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Price/Height/ArchOnly.lean}{17}{\nolinkurl{ArchOnly}}.
+  At one sufficiently large power its proof replaces the \(Z_v\)
+  by a single linear combination \(\sum_v d_v Z_v\).
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall the tile data (Definition~\ref{def:tile}) and the height
+estimate (Theorem~\ref{thm:height}).  Write
+\(\Sigma:=\Omega\cup\{v:v\mid\infty\}\).
+Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-tile}
+  \emph{Reconstruct.}  Suppose a geometric tensor functional \(\HH\)
+  fails Definition~\ref{def:height}.  Outline how to obtain tile
+  data for the same \(\HH\).  You may look up
+  Definitions~\ref{def:height} and~\ref{def:tile} and assume the
+  approximation by \(\Sigma\)-units (Problem~\ref{pr:round}).
+  Which choices do you make before choosing the power?
+\end{problem}
+
+\begin{problem}\label{pr:back-strict-height}
+  \emph{Vary it.}  In Definition~\ref{def:height} allow the weighted
+  sum to be zero.  Show that \(T=1\) gives a counterexample for
+  every \(\HH\) and every \(\gamma>0\).  In your counterexample,
+  why can no \(\Sigma\)-unit make the norms of the \(E_v\)
+  at \(v\in\Omega\) and of \(T^n\)
+  at infinity all less than one?
+\end{problem}
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:height}}
+\begin{description}
+\item[\ref{pr:entry}] The product formula for one nonzero entry.
+\end{description}
+
+\subsection*{\S\ref{sec:positions}}
+\begin{description}
+\item[\ref{pr:move}] The grouped dimensions in the power.
+\item[\ref{pr:gap}] Apply the movement bound twice.
+\end{description}
+
+\subsection*{\S\ref{sec:units}}
+\begin{description}
+\item[\ref{pr:primes}] The order of a prime ideal class.
+\item[\ref{pr:round}] Nearest integers in basis coordinates.
+\item[\ref{pr:other}] The ultrametric inequality for the difference.
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-tile}] Move the points, balance the norms,
+  then compare the two bounds as the fraction varies.
+\item[\ref{pr:back-strict-height}] Take zero subtractions,
+  then apply the product formula to the scalar.
+\end{description}
+
+\begin{thebibliography}{ERH}
+\bibitem[Arithmetic]{Arithmetic} OpenAI, \emph{Adelic comparison for tensors and Hodge filtrations}, preprint, 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[ERH]{ERH} OpenAI, \emph{The extended Riemann hypothesis for Dedekind zeta functions}, preprint, 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[Milne]{Milne} J.~S. Milne, \emph{Algebraic Number Theory}, version 3.08, 2020, \url{https://www.jmilne.org/math/CourseNotes/ANT.pdf}.
+\bibitem[OL]{OL} OpenAI, Lean formalization accompanying [ERH], \url{https://github.com/openai/math/tree/0a7d702/lean}.
+\end{thebibliography}
+\end{document}

@@ -1,1 +1,625 @@
-% placeholder: drafted next
+\documentclass[reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+\externaldocument[ts-]{20261215T015000--tensors-over-a-set__workbook}
+\externaldocument[gt-]{20261215T020000--geometric-tensor-functionals__workbook}
+\externaldocument[ml-]{20261220T020000--moving-all-the-legs-together__workbook}
+\externaldocument[cl-]{20261220T030000--copying-a-common-label__workbook}
+\externaldocument[a7-]{20261217T070000--how-often-does-a-power-occur__workbook}
+\externaldocument[e1-]{20261221T010000--spectral-spaces-and-their-limits__workbook}
+\externaldocument[e5-]{20261221T050000--geodesic-extension__workbook}
+\externaldocument[e6-]{20261221T060000--sectors-and-the-squared-distance-inequality__workbook}
+\externaldocument[f7-]{20261222T070000--two-tensors-in-the-wrong-order__workbook}
+
+\externaldocument[f11-]{20261222T110000--two-estimates-on-a-square__workbook}
+\newcounter{chap}
+\input{chapters}\chapnumber{20261222T120000}
+\renewcommand{\thesection}{\thechap.\arabic{section}}
+\numberwithin{equation}{section}
+
+\theoremstyle{definition}
+\newtheorem{problem}{Problem}[section]
+\newtheorem{definition}{Definition}[section]
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{fact}{Fact}[section]
+\theoremstyle{definition}
+\newtheorem{example}{Example}[section]
+\theoremstyle{remark}
+\newtheorem*{leanremark}{In the Lean formalization}
+\newcommand{\leansrc}[3]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1\#L#2}{#3}}
+\newcommand{\leanfile}[2]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}}
+
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\HH}{\mathcal{H}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\CAT}{\operatorname{CAT}}
+\setlength{\emergencystretch}{2em}
+
+\title{Values at distance \(1/j\)}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\refstepcounter{chap}\label{chap}
+
+\paragraph{Prerequisites.}
+Placed tensors and geometric tensor functionals (Chapters~\ref{ts-chap}
+and~\ref{gt-chap}), spectral spaces and their limits
+(Chapter~\ref{e1-chap}) and integration on squares.  Throughout,
+\(F'\) is a totally imaginary number field.  Along any sequence of
+positive integers \(j\to\infty\), errors may depend on the sequences
+of spaces, maps and meshes.  The field, reference plane, array,
+offsets, domain, sampling square and smoothing kernel are fixed.
+
+For the square estimates in Chapter~\ref{f11-chap}
+\cite[Lemma~A.7]{Arithmetic} we map a square into spectral spaces.
+How can we recover distances at scale \(1/j\) from the images
+when the distance error at fixed points is only \(o(1)\)?
+
+\section{Short increments}\label{sec:short}
+
+To control the interpolation of each leg of a placed tensor we
+first compare two positions \(x,x+v/j\) in a square.  For a fixed
+\(v\in\Q^2\), does \(j\) times the distance between their images
+tend to \(|v|\) in mean absolute error over \(x\)?
+
+For legs \(i=1,\ldots,n\) of positive integer dimensions \(r_i\),
+let \(t\in\bigotimes_i(F')^{r_i}\) be a nonzero array, regarded
+as a tensor with support \(\{1,\ldots,n\}\).  For a set \(X\),
+a functional \(p\) on \(X\)-tensors and positions \(y=(y_i)_i\) in \(X\),
+write \(p(t;y):=p(y_*t)\).
+The pushforward uses the regrouping by point
+(Definitions~\ref{ts-def:pushforward} and~\ref{ts-def:placed})
+\[
+  \bigotimes_i(F')^{r_i}\longrightarrow
+  \bigotimes_{z\in\{y_i\}}\Bigl(\bigotimes_{i:y_i=z}(F')^{r_i}\Bigr).
+\]
+We apply maps to lists componentwise.
+
+Recall from Chapter~\ref{e1-chap} that in a spectral space
+\((X,d,p)\) over \(F'\), \(p\) takes \(X\)-tensors to
+\(\R\cup\{-\infty\}\), respects isomorphisms and padding, is
+\(-\infty\) at zero and vanishes on nonzero tensors supported on
+at most one point.  For each finite \(B\subseteq X\) of size at
+least two there are a \emph{scale} \(c_B>0\) and a \emph{spectral
+  point} \(\chi_B\) on \(B\)-tensors over \(F'\) with values in
+\(\R_{\ge0}\) such that for all such \(V,W\)
+(Definition~\ref{cl-def:spectrum}),
+\[
+  \begin{gathered}
+    p(V)=c_B\log\chi_B(V),\qquad \chi_B(0)=0,\quad\chi_B(1)=1,\\
+    \chi_B(V\otimes W)=\chi_B(V)\chi_B(W),\qquad
+    \chi_B(V\oplus_B W)=\chi_B(V)+\chi_B(W),\\
+    V\le W\quad\Longrightarrow\quad\chi_B(V)\le\chi_B(W).
+  \end{gathered}
+\]
+Here \(\log 0:=-\infty\).  Pad missing points by units.
+Then \(V\le W\) means that local linear maps take \(W\) to \(V\),
+and \(\oplus_B\) uses separate blocks at every point of \(B\)
+(Definitions~\ref{ts-def:xtensor}, \ref{ts-def:restriction}
+and~\ref{ts-def:directsum}).
+
+We multiply prices in \cite[\S2.2]{Euclidean} by \(\log 2\),
+keeping the metric.  The \emph{binary wire} is
+\(I_2:=e_1\otimes e_1+e_2\otimes e_2\) in \((F')^2\otimes(F')^2\)
+in the standard bases.  For every \(a,b\in X\) and all placements
+\(y,z\) of \(t\), Chapter~\ref{e1-chap} gives
+\begin{equation}\label{eq:move}
+  p(I_2;a,b)=d(a,b)\log 2,\qquad
+  |p(t;y)-p(t;z)|\le\sum_i d(y_i,z_i)\log r_i .
+\end{equation}
+
+Take a geometric tensor functional \(\HH\) over \(F'\)
+(Definition~\ref{gt-def:gtf}, \cite[\S4.2]{ERH}).
+It makes the Euclidean plane spectral (Problem~\ref{cl-pr:plane}).
+By translation invariance (Theorem~\ref{ml-thm:joint}) and homogeneity,
+\begin{equation}\label{eq:scale}
+  \HH(t;(b+\delta u_i)_i)=\delta\HH(t;u)
+  \qquad(b\in\R^2,\ \delta>0,\ u_i\in\R^2).
+\end{equation}
+Let \((X_j,d_j,p_j)\) be complete geodesic spectral spaces over \(F'\)
+as in Chapter~\ref{e5-chap}.
+
+\begin{definition}[Chapter~\ref{f11-chap}]\label{def:fixed}
+  Maps \(g_j:U\to X_j\) on an open square \(U\subset\R^2\) have
+  \emph{convergence on fixed configurations} if for every \(t\)
+  and every list \(y\) in \(U\) of the corresponding length,
+  \[
+    p_j(t;g_j(y))\longrightarrow\HH(t;y).
+  \]
+\end{definition}
+
+\begin{example}\label{eg:scale}
+  On \(U:=(-1,1)^2\) in the plane with \(\HH\) take \(g_j(y):=(1+j^{-1/2})y\).
+  By \eqref{eq:scale} these maps have convergence on fixed configurations.
+  At \(j=100\) the distance error for a unit segment is \(1/10\).
+  For a segment of length \(1/100\) it is \(1/1000\).
+\end{example}
+
+Assume the maps \(g_j:U\to X_j\) have the convergence of
+Definition~\ref{def:fixed} and Lipschitz bounds \(L_j\ge1\),
+\(L_j\to1\).  Sample \(x\) by normalized area on a closed subsquare
+\(Q\subset U\) of positive area.  Write \(\E\) for this mean and
+\(x+u/j\) for the list with entries \(x+u_i/j\) when \(u\)
+is a list.  For every fixed finite list the images under \(g_j\) are
+defined throughout \(Q\) for all large \(j\).
+
+\begin{definition}\label{def:offset}
+  An \emph{offset test} is a pair \((t,u)\) of a nonzero array
+  with \(n\) legs and a list \(u\in(\Q^2)^n\).  Write
+  \begin{equation}\label{eq:error}
+    b_j(x;t,u):=j p_j(t;g_j(x+u/j))-\HH(t;u).
+  \end{equation}
+\end{definition}
+
+\begin{example}\label{eg:offset}
+  For \(I_2\) with offsets \((0,0),(1,0)\) in Example~\ref{eg:scale},
+  \(b_{100}=(\log 2)/10\) wherever both positions lie in \(U\).
+\end{example}
+
+By \eqref{eq:scale} the change in value for a fixed offset test is
+\[
+  p_j(t;g_j(x+u/j))-\HH(t;x+u/j)=b_j(x;t,u)/j .
+\]
+We show that the mean of its positive part is \(o(1/j)\).
+
+\begin{problem}\label{pr:net}
+  Prove that \(d_j(g_j(y),g_j(z))\to|y-z|\) uniformly for \(y,z\)
+  in any compact subset of \(U\).
+\end{problem}
+
+For \(0\ne v\in\Q^2\) choose \(\delta>0\) so \(Q+\delta v\subset U\).
+Divide \(Q\) into \(m^2\) congruent closed squares for an integer
+\(m\ge1\), assigning shared boundaries arbitrarily for integration.
+Keep \(\delta\) fixed as \(j\to\infty\) at fixed \(m\), then as
+\(m\to\infty\).  On each box \(B\) with center \(b\) measure the
+decrease in distance to the image of \(b+\delta v\).
+For \(z\in U\) and \(x\in B\) write
+\[
+  y:=g_j(b+\delta v),\quad f(z):=d_j(g_j(z),y),\quad
+  D_j(x):=j\big(f(x)-f(x+v/j)\big).
+\]
+Use the same \(y\) for both terms, even when \(x+v/j\) leaves \(B\).
+
+\begin{problem}\label{pr:strips}
+  For each fixed \(B\) show that replacing \(f(z)\) by
+  \(F(z):=|z-b-\delta v|\) in \(\int_B D_j(x)\,d x\)
+  costs \(o(1)\).  Bound the area of the symmetric difference
+  of \(B\) and \(B+v/j\) by \(O(1/j)\).
+\end{problem}
+
+\begin{problem}\label{pr:derivative}
+  For boxes of diameter less than \(\delta|v|/2\), show that
+  the mean of \(D_j\) on \(B\) tends to the mean of
+  \[
+    -v\cdot\nabla F(x)=\frac{v\cdot(b+\delta v-x)}{|b+\delta v-x|}.
+  \]
+  Check the value \(|v|\) at \(b\) and prove uniform convergence
+  of this expression to \(|v|\) over all boxes as \(m\to\infty\).
+\end{problem}
+
+\begin{problem}\label{pr:progress}
+  Prove
+  \[
+    |D_j(x)|\le j d_j(g_j(x),g_j(x+v/j))\le L_j|v|,
+    \qquad
+    \lim_{m\to\infty}\limsup_{j\to\infty}\E\big|D_j-|v|\big|=0 .
+  \]
+  Deduce that \(j d_j(g_j(x),g_j(x+v/j))\) tends to \(|v|\)
+  in mean absolute error as \(j\to\infty\).
+\end{problem}
+
+\begin{problem}\label{pr:pairs}
+  For each pair \(u_i,u_k\in\Q^2\) show that
+  \[
+    j d_j(g_j(x+u_i/j),g_j(x+u_k/j))\longrightarrow |u_i-u_k|
+  \]
+  in mean absolute error, hence in measure.  Account for the change
+  in sampling square when translating by \(u_i/j\).
+\end{problem}
+
+\section{One fraction for all legs}\label{sec:upper}
+
+To bound \eqref{eq:error} from above we want all legs to move
+the same fraction of the way along segments from \(g_j(x)\).
+Can we approximate each \(g_j(x+u_i/j)\) this way with mean
+distance \(o(1/j)\) in the successive limits of Problem~\ref{pr:progress}?
+
+In a geodesic space any \(a,b\) are joined by a segment
+\(s\mapsto[a,b]_s\) with \([a,b]_0=a\), \([a,b]_1=b\) and
+\(d([a,b]_s,[a,b]_{s'})=|s-s'|d(a,b)\) for \(s,s'\in[0,1]\).
+We use the following results proved in Chapters~\ref{e5-chap}
+and~\ref{e6-chap} \cite[Proposition~3.3 and Theorem~4.3]{Euclidean}.
+
+\begin{lemma}\label{lem:convex}
+  In a complete geodesic spectral space \((X,d,p)\) over \(F'\)
+  segments are unique.  For \(a,b,z\in X\), \(0\le s\le1\)
+  and lists \(a_i,b_i\in X\) for a nonzero array \(t\),
+  \[
+    \begin{aligned}
+      d(z,[a,b]_s)^2&\le(1-s)d(z,a)^2+s d(z,b)^2-s(1-s)d(a,b)^2,\\
+      p(t;([a_i,b_i]_s)_i)&\le(1-s)p(t;(a_i)_i)+s p(t;(b_i)_i).
+    \end{aligned}
+  \]
+\end{lemma}
+
+A geodesic metric space satisfying the first inequality of
+Lemma~\ref{lem:convex} on every segment is called \emph{\(\CAT(0)\)}.
+
+Keep the boxes and allow \(v=0\) with target \(g_j(b)\).
+Since \(s_j\delta v=v/j\) for \(s_j:=1/(j\delta)\),
+take \(j\delta\ge1\) and write
+\(z_j(v):=[g_j(x),g_j(b+\delta v)]_{s_j}\) on the box centered at \(b\).
+
+\begin{problem}\label{pr:squared}
+  For \(v\ne0\) prove
+  \[
+    j^2 d_j(g_j(x+v/j),z_j(v))^2
+    \le (1-s_j)L_j^2|v|^2-2f(x)D_j(x)/\delta
+    +s_jD_j(x)^2+f(x)^2/\delta^2 .
+  \]
+\end{problem}
+
+\begin{problem}\label{pr:loss}
+  For \(v\ne0\) prove
+  \[
+    \lim_{m\to\infty}\limsup_{j\to\infty}\max_B\sup_{x\in B}
+    \big|f(x)/\delta-|v|\big|=0 .
+  \]
+  Deduce
+  \[
+    \lim_{m\to\infty}\limsup_{j\to\infty}
+    \E\big[j d_j(g_j(x+v/j),z_j(v))\big]=0 .
+  \]
+  Include \(v=0\) by bounding the scaled distance by \(L_j|x-b|/\delta\).
+\end{problem}
+
+\begin{problem}\label{pr:upper}
+  Choose one \(\delta\) for the entire list \(u\).  Show that
+  \[
+    j p_j(t;(z_j(u_i))_i)
+    \le \delta^{-1} p_j(t;(g_j(b+\delta u_i))_i)
+    \longrightarrow \HH(t;u)
+  \]
+  on each fixed box.  With \(a_+:=\max(a,0)\), deduce
+  \(\E[(b_j(x;t,u))_+]\to0\).
+\end{problem}
+
+\section{Where minimality enters}\label{sec:minimal}
+
+For the lower bound in item (i) of the square theorem in
+Chapter~\ref{f11-chap} we need \(\E[(-b_j)_+]\to0\).
+If this fails, can we construct a functional
+dominated by \(\HH\) on the whole plane with one strict inequality?
+
+For each finite set \(B\) of size at least two prescribe a relation
+\(\preceq_B\) on \(B\)-tensors over \(F'\).  Require for every
+bijection \(\phi:B\to C\) and all \(B\)-tensors \(V,V'\) that
+\[
+  V\preceq_B V'\quad\Longleftrightarrow\quad
+  \phi_*V\preceq_C\phi_*V'.
+\]
+Use the same family of relations for the targets, the reference
+plane and all competing planes.  In the application we take the
+blocked comparison defined in Chapter~\ref{f7-chap}
+\cite[Definition~A.2]{Arithmetic}.
+
+\begin{definition}\label{def:minimal}
+  A spectral space is \emph{modular} if on every finite subset
+  \(B\) of size at least two,
+  \[
+    V\preceq_B V'\quad\Longrightarrow\quad p(V)\le p(V').
+  \]
+  A \emph{modular plane} is a modular spectral space on the Euclidean
+  plane.  We call \(\HH\) \emph{minimal} if it gives a modular plane
+  and for every modular plane over \(F'\) with functional \(p\),
+  \[
+    p(T)\le\HH(T)\text{ for every placed tensor }T
+    \quad\Longrightarrow\quad p=\HH .
+  \]
+\end{definition}
+
+\begin{example}\label{eg:two}
+  Place the legs of \(I_2\) at two points distance \(3\) apart.
+  Every spectral plane gives \(3\log 2\) by \eqref{eq:move}, so
+  domination cannot be strict on this placement.
+\end{example}
+
+For the next four problems assume the \(X_j\) are modular and \(\HH\)
+is minimal as in \cite[Lemma~A.5]{Arithmetic}.  We show that the
+mean absolute change is \(o(1/j)\) for every fixed offset test.
+Minimality must cover competitors without a dilation law.
+For \(a\in\Q_{>0}\) we cannot assume that replacing \(u\) by
+\(a u\) multiplies a subsequential limit of the scaled values by \(a\).
+
+\begin{problem}\label{pr:deficit}
+  Show that
+  \(0\le j p_j(t;g_j(x+u/j))\le L_j\sum_i|u_i|\log r_i\).
+  If \(\E|b_j|\) fails to tend to zero for one offset test, prove that
+  for some \(\eta>0\) along a subsequence
+  \(\Pr(b_j\le-\eta)\ge\eta\).
+\end{problem}
+
+For the next three problems suppose that \(\E|b_j|\) fails to tend
+to zero for an offset test \((t_*,u_*)\).  Keep \(\eta\) and the
+subsequence from Problem~\ref{pr:deficit} for this test.
+
+\begin{problem}\label{pr:select}
+  Enumerate all offset tests, including \(I_2\) with every pair
+  of rational offsets.  Select a further subsequence \(j_k\) and
+  points \(x_k\in Q\) with \(b_{j_k}(x_k;t_*,u_*)\le-\eta\).
+  At \(j_k\) the first \(k\) tests must be defined throughout \(Q\).
+  For each such test at \(x_k\), require \((b_{j_k})_+\le1/k\)
+  and absolute error at most \(1/k\) for each pair in
+  Problem~\ref{pr:pairs}.
+\end{problem}
+
+\begin{problem}\label{pr:diagonal}
+  Pass to a diagonal subsequence on which
+  \(j_k p_{j_k}(t;g_{j_k}(x_k+u/j_k))\) converges for each offset
+  test, discarding its undefined initial terms.  Show that the
+  limits give a modular spectral space on \(\Q^2\) with Euclidean
+  distances, dominated by \(\HH\) with strict inequality on
+  \((t_*,u_*)\).  On each finite \(B\subset\Q^2\) of size at
+  least two check eventual injectivity of \(v\mapsto g_{j_k}(x_k+v/j_k)\).
+  Recover the limiting scale from \(1\oplus_B 1\) and show that
+  it is at least \(\operatorname{diam} B\).
+\end{problem}
+
+For real offsets use Chapter~\ref{e1-chap} \cite[\S2.3]{Euclidean}.
+\begin{lemma}\label{lem:completion}
+  Every spectral space over a field extends uniquely to its
+  metric completion.  For every nonzero array its value at a
+  limiting placement is the limit along any converging placements
+  from the original space.
+\end{lemma}
+
+\begin{problem}\label{pr:extend}
+  Extend the functional to \(\R^2\).  Prove modularity and domination
+  there by approximating each finite set by rational points.
+  Deduce a contradiction.
+\end{problem}
+
+Problems~\ref{pr:pairs}, \ref{pr:upper} and
+\ref{pr:deficit}--\ref{pr:extend} prove the first limit statement
+of \cite[\S A4, paragraph on spectral values at the scale of a tile]{Arithmetic}.
+\begin{theorem}\label{thm:values}
+  Suppose the maps \(g_j:U\to X_j\) have the convergence of
+  Definition~\ref{def:fixed} and Lipschitz constants at most \(1+o(1)\).
+  For \(x\) uniform on any closed subsquare \(Q\subset U\)
+  of positive area and every fixed offset test \((t,u)\), the
+  distances between \(g_j(x+u_i/j)\) multiplied by \(j\)
+  converge in measure to the distances between the offsets and
+  \(\E[(b_j)_+]\to0\).  If the spaces are modular and \(\HH\)
+  is minimal, then \(\E|b_j|\to0\).
+\end{theorem}
+
+\section{Smoothing a placement}\label{sec:smooth}
+
+To meet the hypotheses of Theorem~\ref{thm:values} we average
+images of points in a disk.  How can we obtain a Lipschitz bound
+of \(1+o(1)\) even at arbitrarily small separations?
+
+A \emph{coupling} of two probabilities is a joint probability with
+those marginals.  Recall from Chapter~\ref{f11-chap} the following
+results of Sturm \cite[Propositions~4.3--4.4 and Theorem~6.3]{Sturm}.
+
+\begin{fact}\label{fact:sturm}
+  In a complete \(\CAT(0)\) space \((X,d)\) every finitely supported
+  probability \(\nu\) has a unique \emph{barycenter} \(b(\nu)\),
+  the minimizer of \(M_{\nu}(z):=\int d(z,y)^2\,d\nu(y)\).
+  For \(z\in X\) and for any coupling \(\pi\) of two such
+  probabilities \(\nu,\nu'\),
+  \[
+    d(z,b(\nu))^2\le M_{\nu}(z)-M_{\nu}(b(\nu)),\qquad
+    d(b(\nu),b(\nu'))\le\int d(y,y')\,d\pi(y,y').
+  \]
+\end{fact}
+
+\begin{example}\label{eg:mean}
+  Equal masses at \((0,0)\) and \((1,1)\) in the plane have
+  barycenter \((1/2,1/2)\) and minimum mean square \(1/2\).
+\end{example}
+
+Recall the meshes and anchors of Chapter~\ref{f11-chap}.
+Write \(S:=[0,1]^2\).  Take positive integers \(k_j\to\infty\),
+meshes \(B_j:=S\cap 2^{-k_j}\mathbb{Z}^2\) and maps
+\(A_j:B_j\to X_j\) satisfying
+\[
+  \max_{y,z\in B_j}\big|d_j(A_j(y),A_j(z))-|y-z|\big|\to0,
+  \qquad p_j(t;A_j(y))\to\HH(t;y)
+\]
+for every \(t\) and fixed list \(y\) of dyadic points in \(S\),
+one per leg of \(t\).  The second limit starts once all entries
+of \(y\) belong to \(B_j\).
+The \emph{anchor} of \(x\in S\) is its nearest mesh point in
+Euclidean distance, breaking ties lexicographically.  Write
+\(a_j(x)\) for its image under \(A_j\).
+Let \(f_j:S\to X_j\) be measurable with finite image and
+\(\int_S d_j(f_j(y),a_j(y))\,d y=o(1)\).
+
+Take a smooth nonnegative probability density \(K_0\) on \(\R^2\),
+nonincreasing as a function of radius and supported in
+\(|v|\le\sigma_0\) with \(0<\sigma_0<1/2\).
+Write \(U:=(\sigma_0,1-\sigma_0)^2\).
+For \(x\in U\) let \(\nu_x\) have density \(K_0(y-x)\) on \(S\).
+For a measurable map \(f\) with finite image write \(f_*\nu_x\)
+for the distribution of \(f(y)\) under \(\nu_x\).  For \(x\in U\)
+we construct the maps by taking barycenters
+\[
+  g_j(x):=b((f_j)_*\nu_x),\qquad c_j(x):=b((a_j)_*\nu_x).
+\]
+
+\begin{problem}\label{pr:atoms}
+  Show that \(d_j(a_j(y),a_j(z))=|y-z|+o(1)\) uniformly for \(y,z\in S\).
+  Given \(\epsilon>0\), replace the random offset \(v\) of density
+  \(K_0\) by a finitely valued offset \(v'\) in the same disk,
+  symmetric in law about zero, with \(|v-v'|\le\epsilon\).
+  Show that the barycenter of the law of \(a_j(x+v')\) is within
+  \(\epsilon+o(1)\) of \(c_j(x)\), uniformly for \(x\in U\).
+\end{problem}
+
+For moving centers we use Definition~\ref{a7-def:filter},
+Problem~\ref{a7-pr:bar} and Chapter~\ref{e1-chap}
+\cite[\S2.3]{Euclidean}.
+
+\begin{lemma}\label{lem:ultra}
+  On the sequence index set there exists an ultrafilter
+  \(\mathcal{U}\) containing every tail.  Along any such
+  \(\mathcal{U}\) every bounded real sequence has a unique limit,
+  equal to its ordinary limit when that exists.  For bounded real
+  sequences \(r_j,s_j\),
+  \[
+    \{j:r_j\le s_j\}\in\mathcal{U}\quad\Longrightarrow\quad
+    \lim_{\mathcal{U}}r_j\le\lim_{\mathcal{U}}s_j .
+  \]
+  If \(w_j\) is a bounded sequence in \(\R^n\) with componentwise
+  limit \(w\) along \(\mathcal{U}\), then
+  \(\lim_{\mathcal{U}}F(w_j)=F(w)\) for every real function
+  \(F\) defined at all \(w_j\) and at \(w\) and continuous at \(w\).
+\end{lemma}
+
+For such a \(\mathcal{U}\) and origins \(o_j\in X_j\), the
+\emph{pointed ultralimit} is the metric quotient of
+\((Y,d_{\mathcal{U}})\) identifying sequences at distance zero, where
+\[
+  Y:=\{u\in\textstyle\prod_j X_j:\sup_j d_j(u_j,o_j)<\infty\},
+  \qquad d_{\mathcal{U}}(u,v):=\lim_{\mathcal{U}}d_j(u_j,v_j).
+\]
+
+\begin{problem}\label{pr:center}
+  For \(x_j\in U\) tending to \(x\in S\), take the pointed ultralimit
+  based at \(a_j(x_j)\).  Show that \(y\mapsto[(a_j(y))_j]\)
+  embeds \(S\) isometrically.  For a fixed law of \(v'\) in
+  Problem~\ref{pr:atoms}, show that the sequence of barycenters
+  at \(x_j\) represents the image of \(x\) under this embedding.
+  Verify boundedness and pass the variance inequality of
+  Fact~\ref{fact:sturm} to the limit.
+\end{problem}
+
+\begin{problem}\label{pr:close}
+  Deduce \(\sup_{x\in U}d_j(c_j(x),a_j(x))\to0\).
+  Bound \(d_j(g_j(x),c_j(x))\) by
+  \(\|K_0\|_{\infty}\int_S d_j(f_j(y),a_j(y))\,d y\).
+  Prove convergence on fixed configurations for \(g_j\).
+\end{problem}
+
+\begin{problem}\label{pr:reflect}
+  For \(x,x+h\in U\), \(h\ne0\), couple \(\nu_x,\nu_{x+h}\)
+  identically on the minimum of their densities.  Reflect the
+  remaining mass across the perpendicular bisector of the centers.
+  Prove that this gives the required marginals and that all
+  displacements are nonnegative multiples of \(h\), with mean
+  length \(|h|\).
+\end{problem}
+
+\begin{problem}\label{pr:lipschitz}
+  For \(x,x+h\in U\), \(h\ne0\), bound each remaining density in
+  Problem~\ref{pr:reflect} by \(\|\nabla K_0\|_{\infty}|h|\).
+  Show that after applying \(f_j\) to both coordinates the mean
+  distance is at most \((1+o(1))|h|\), uniformly in the centers.
+  Deduce \(d_j(g_j(x),g_j(x+h))\le(1+o(1))|h|\).
+\end{problem}
+
+Problems~\ref{pr:atoms}--\ref{pr:lipschitz} give the second limit
+statement of \cite[\S A4, paragraph on smoothing the placement]{Arithmetic}.
+\begin{theorem}\label{thm:smooth}
+  For the meshes, maps and kernel of Section~\ref{sec:smooth},
+  \(g_j\) has Lipschitz constant at most \(1+o(1)\) on \(U\),
+  satisfies \(\sup_U d_j(g_j,a_j)=o(1)\) and has convergence
+  on fixed configurations to \(\HH\).
+\end{theorem}
+
+\begin{leanremark}
+  In \cite{OL},
+  \leansrc{OAI/NumberTheory/Transcendence/Schanuel/Cube/Displacement.lean}{100}{\nolinkurl{mean_progress}}
+  estimates the grid mean of a scaled decrease in squared distance
+  to a target, and
+  \leansrc{OAI/NumberTheory/Transcendence/Schanuel/Cube/Displacement.lean}{166}{\nolinkurl{loss_avg}}
+  bounds the mean scaled displacement to points on segments.
+  \leansrc{OAI/NumberTheory/Transcendence/Schanuel/Cube/Displacement.lean}{386}{\nolinkurl{smooth}}
+  takes midpoints of translates to halve dyadic step lengths down
+  to one while preserving the Lipschitz bounds along each axis.
+  Under the geometry and minimality hypotheses in \cite{OL},
+  \leansrc{OAI/NumberTheory/Transcendence/Schanuel/Cube/Plane.lean}{230}{\nolinkurl{Base.certified}}
+  uses compactness to bound the value of a target tensor at any
+  finite placement.  One can adjoin finitely many points of the
+  plane and choose a finite list of tensors and \(0<\eta\le1/4\)
+  so that the following holds for every price on the enlarged set.
+  If all pair distances differ from their Euclidean values by at
+  most \(\eta\) and each listed value is at most its reference
+  value plus \(\eta\), the target value is at least its reference
+  value minus \(1/8\) in Lean's units.
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall the estimates for short increments and smoothing
+(Theorems~\ref{thm:values} and~\ref{thm:smooth}).
+Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-tile-values}
+  \emph{Reconstruct.}  Outline the proof of convergence in mean
+  in Theorem~\ref{thm:values} for modular spaces and minimal \(\HH\).
+  You may look up the definitions and use the movement bound
+  \eqref{eq:move}, the two convexity inequalities
+  (Lemma~\ref{lem:convex}) and completion (Lemma~\ref{lem:completion}).
+\end{problem}
+
+\begin{problem}\label{pr:back-reflection}
+  \emph{Why this way?}  If one couples the two kernels by translation,
+  why does the same estimate using the anchors give only an additive
+  \(o(1)\) error?  Where does reflection supply the extra factor \(|h|\)?
+\end{problem}
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:short}}
+\begin{description}
+\item[\ref{pr:net}] Binary wires and a finite net.
+\item[\ref{pr:progress}] The nonnegative difference \(L_j|v|-D_j\).
+\end{description}
+
+\subsection*{\S\ref{sec:upper}}
+\begin{description}
+\item[\ref{pr:squared}] The squared-distance inequality and the definition of \(D_j\).
+\item[\ref{pr:loss}] Boundedness and Cauchy--Schwarz.
+\end{description}
+
+\subsection*{\S\ref{sec:minimal}}
+\begin{description}
+\item[\ref{pr:deficit}] Restriction to the unit and movement to one point.
+\item[\ref{pr:select}] The union bound.
+\item[\ref{pr:diagonal}] Restriction of \(1\oplus_B 1\) to a binary wire.
+\end{description}
+
+\subsection*{\S\ref{sec:smooth}}
+\begin{description}
+\item[\ref{pr:atoms}] Pair opposite cells of a partition of the disk.
+\item[\ref{pr:center}] Compare squared distances to each opposite pair.
+\item[\ref{pr:close}] Compactness, then dyadic approximation.
+\item[\ref{pr:reflect}] Compare the two Euclidean means.
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-tile-values}] Cancel on overlapping boxes,
+  interpolate all legs together, then take a limit at points of deficit.
+\item[\ref{pr:back-reflection}] Compare the mass moved by each coupling,
+  then bound the densities of the parts that move.
+\end{description}
+
+\begin{thebibliography}{Arithmetic}
+\bibitem[Arithmetic]{Arithmetic} OpenAI, \emph{Adelic comparison for tensors and Hodge filtrations}, preprint, 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[Euclidean]{Euclidean} OpenAI, \emph{Euclidean geometry in the asymptotic spectrum of tensors}, preprint, 24~November 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[ERH]{ERH} OpenAI, \emph{The extended Riemann hypothesis for Dedekind zeta functions}, preprint, 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[OL]{OL} OpenAI, Lean formalization accompanying [ERH], \url{https://github.com/openai/math/tree/0a7d702/lean}.
+\bibitem[St]{Sturm} K.-T.~Sturm, \emph{Probability measures on metric spaces of nonpositive curvature}, \href{https://www.iam.uni-bonn.de/fileadmin/WT/Inhalt/people/Karl-Theodor_Sturm/papers/paper41.pdf}{author's version}.
+\end{thebibliography}
+\end{document}

@@ -1,1 +1,484 @@
-% placeholder: drafted next
+\documentclass[reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+\externaldocument[ml-]{20261220T020000--moving-all-the-legs-together__workbook}
+\externaldocument[e8-]{20261221T080000--factoring-two-crossed-wires__workbook}
+
+\newcounter{chap}
+\input{chapters}\chapnumber{20261221T090000}
+\renewcommand{\thesection}{\thechap.\arabic{section}}
+\numberwithin{equation}{section}
+
+\theoremstyle{definition}
+\newtheorem{problem}{Problem}[section]
+\newtheorem{definition}{Definition}[section]
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\theoremstyle{definition}
+\newtheorem{example}{Example}[section]
+\theoremstyle{remark}
+\newtheorem*{leanremark}{In the Lean formalization}
+\newcommand{\leansrc}[3]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1\#L#2}{#3}}
+\newcommand{\leanfile}[2]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Id}{\mathrm{Id}}
+\setlength{\emergencystretch}{2em}
+
+\title{The integral identity for the two cuts}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\refstepcounter{chap}\label{chap}
+
+\paragraph{Prerequisites.}
+Matrix multiplication, the permutation expansion of a determinant and
+formal power series.  We recall signed insertion and deletion from
+Definition~\ref{ml-def:operators} and states and cuts from
+Chapter~\ref{e8-chap}.
+
+\section{The two factorizations}\label{sec:target}
+
+For \(i,j\) in one finite nonempty set and \(\alpha,\beta\) in another,
+Chapter~\ref{e8-chap} writes \(\mathbf{1}_{i=j}\mathbf{1}_{\alpha=\beta}\)
+as a sum of two arrays and factors each as a matrix.
+Here \(\mathbf{1}_{i=j}\) is \(1\) if \(i=j\) and \(0\) otherwise.
+
+\begin{definition}\label{def:pairing}
+  Recall from Chapter~\ref{e8-chap} that a \emph{state} is a finite
+  subset \(I\) of \(\Z_{\ge0}\).  Write
+  \[
+    h(I):=\sum_{i\in I}(i+1/2),\qquad
+    d(x):=\lvert\{I:h(I)\le x\}\rvert\quad(x\in\mathbb{R})
+  \]
+  for its \emph{energy} and the count up to energy \(x\), respectively.
+  The matrix \(C\) has rows and columns indexed by nonempty states.
+  For \(\lvert I\rvert=\lvert J_*\rvert=m\) write
+  \[
+    C_{I J_*}:=(-1)^{\binom{m}{2}+\sum_{i\in I}i}
+    \det\left[\binom{i+j}{i}\right]_{i\in I,\,j\in J_*}
+  \]
+  in increasing order on both indices.  For unequal sizes write
+  \(C_{I J_*}:=0\).
+\end{definition}
+
+\begin{example}\label{eg:two}
+  For \(I=J_*=\{0,2\}\), \(h(I)=3\) and
+  \(C_{I J_*}=-(1\cdot6-1\cdot1)=-5\).
+\end{example}
+
+For real \(H_*\ge1\), the key step replaces \(\mathbf{1}_{i=j}\)
+by \(C\) restricted to nonempty states of energy at most \(H_*\).
+We group pairs \(I,J_*\) of equal size by their common size and
+their two energies.
+
+Recall that a \emph{cut} lists row indices to the left of a bar and
+column indices to the right.  An \emph{integral factorization} of
+\emph{inner dimension} \(r\in\Z_{\ge0}\) on this cut writes the
+matrix as \(A B\) over \(\Z\) with \(r\) columns in \(A\) and \(r\)
+rows in \(B\).  For \(r=0\) the product is zero.
+
+How can we shift the energy cutoffs in the two bounds on inner dimension
+in opposite directions while keeping the sum of the two arrays unchanged?
+Our target is the following step of
+\cite[\S4.1, proof of Theorem~4.1]{Euclidean}.
+\begin{theorem}\label{thm:cuts}
+  Let \(H_*,E_*\ge1\) be real and \(s\in\Z\).
+  Let \(I,J_*\) range over all pairs of states of prescribed
+  common size \(m\ge1\) and prescribed energies \(u:=h(I)\le H_*\),
+  \(v:=h(J_*)\le H_*\).  Assume such a pair exists.
+  Write \(\ell:=u+v-1\).
+  Let \(\alpha,\beta\) range over all states of energy at most \(E_*\).
+  There are integer arrays \(T_+,T_-\) with
+  \[
+    C_{I J_*}\mathbf{1}_{\alpha=\beta}
+    =T_+(I,J_*,\alpha,\beta)+T_-(I,J_*,\alpha,\beta)
+  \]
+  admitting integral factorizations as follows.
+  \[
+    \begin{array}{c|c|c}
+      &\text{cut}&\text{upper bound on inner dimension}\\ \hline
+      T_+ &(I,\alpha)\mid(J_*,\beta) &(\ell+1)d(E_*+H_*+s)\\
+      T_- &(I,\beta)\mid(J_*,\alpha) &(\ell+1)d(E_*+H_*-s)
+    \end{array}
+  \]
+\end{theorem}
+
+Keep the notation of Theorem~\ref{thm:cuts}.  For families of square
+integer matrices \(A_I,B_{J_*}\) indexed by a common finite set of
+states containing all \(\alpha,\beta\), the array
+\((A_I B_{J_*})_{\alpha\beta}\) factors on the first cut.  On the
+second cut we have
+\[
+  (B_{J_*} A_I)_{\alpha\beta}
+  =\sum_S (A_I)_{S\beta}(B_{J_*})_{\alpha S}.
+\]
+We shall use matrices on all states, but for each choice of parameters
+only finitely many intermediate states \(S\) will contribute.
+In commuting formal variables \(z,w\), we shall obtain the same scalar
+matrix \(C_{I J_*}\mathbf{1}_{\alpha=\beta}\) for \emph{every} \(s\)
+by taking the coefficient of \(z^{-s-1}w^s\) in one identity.
+
+\section{Operators and energy}\label{sec:operators}
+
+To bound the inner dimensions, we need to know which states can
+occur between the two operators in a product.  For a given input
+and exponents of \(z,w\), what energies can these states have?
+
+A \emph{mode} is an index \(r\in\Z_{\ge0}\).  On the free abelian
+group with basis \(e_S\) indexed by states, use insertion \(c_r\)
+and deletion \(a_r\) as in Definition~\ref{ml-def:operators}.
+They add or remove \(r\), respectively, with sign
+\((-1)^{\lvert\{k\in S:k<r\}\rvert}\), giving zero if \(S\) would
+be unchanged.  Write \(\Id\) for the identity operator.
+For \(I=J_*=\{0\}\) and \(s=r\ge0\), we have \(C_{I J_*}=1\)
+and \(\ell=0\).  The relation \(a_r c_r+c_r a_r=\Id\)
+(Problem~\ref{ml-pr:sign} for a finite set of modes)
+suggests attaching \(z^{-r-1}\) to
+deletion and \(w^r\) to insertion to obtain \(\Id\) as the
+coefficient of \(z^{-r-1}w^r\).
+
+\begin{definition}\label{def:fields}
+  Write \([z^b]\) for the coefficient of \(z^b\).  For \(j\ge0\) integral
+  the \emph{divided derivative} acts term by term by
+  \[
+    \partial_z^{(j)}z^b:=\binom{b}{j}z^{b-j},
+    \qquad \binom{b}{j}:=[x^j](1+x)^b\quad(b\in\Z).
+  \]
+  With a cutoff \(N\ge0\) integral, define the \emph{fields}
+  \[
+    \psi(z):=\sum_{r=0}^N(c_r z^r+a_r z^{-r-1}),
+    \qquad \psi_j(z):=\partial_z^{(j)}\psi(z).
+  \]
+  To form the \emph{normal product} \({:}\cdots{:}\) of a list of
+  fields, expand term by term and move all insertions to the left
+  of all deletions, preserving the order within each kind and using
+  only the permutation sign.  The empty product is \(\Id\).
+  For a state \(I\) write
+  \[
+    Y_I(z):={:}\prod_{i\in I}\psi_i(z){:}
+    \quad\text{in increasing order},\qquad
+    Y_I[b]:=[z^b]Y_I(z).
+  \]
+\end{definition}
+
+\begin{example}\label{eg:normal}
+  At \(N=1\), \(\psi_1(z)=c_1-a_0 z^{-2}-2a_1 z^{-3}\).
+  In \(Y_{\{0,1\}}(z)\) the choice \(a_1 z^{-2},c_1\) gives
+  \(-c_1 a_1 z^{-2}\), with no scalar term.
+\end{example}
+
+Divided derivatives will produce the binomial entries in the determinant
+defining \(C\) when we sum over deletions and insertions of equal mode.
+
+\begin{problem}\label{pr:signs}
+  Extend the calculation of Problem~\ref{ml-pr:sign} by proving
+  all three relations for modes \(r,t\).
+  \[
+    c_r c_t+c_t c_r=a_r a_t+a_t a_r=0,\qquad
+    a_r c_t+c_t a_r=\mathbf{1}_{r=t}\Id.
+  \]
+  Deduce that interchanging two fields in a normal product multiplies
+  it by \(-1\), also for fields in different variables.
+\end{problem}
+
+For an operator \(A\), write \(A_{\alpha\beta}\) for the coefficient
+of \(e_{\alpha}\) in \(Ae_{\beta}\).  We say that \(A\)
+\emph{shifts energy by} \(t\in\mathbb{R}\) if \(A_{\alpha\beta}\ne0\) implies
+\(h(\alpha)-h(\beta)=t\) for all states \(\alpha,\beta\).
+How do the exponent \(b\) and the derivative orders in \(I\)
+determine the shift of \(Y_I[b]\)?
+
+\begin{problem}\label{pr:shift}
+  Insertion at \(0\) shifts energy by \(1/2\).
+  Show that each nonzero term of exponent \(b\) in \(\psi_j(z)\)
+  shifts energy by \(b+j+1/2\).
+  Deduce that \(Y_I[b]\) shifts energy by \(b+h(I)\).
+\end{problem}
+
+\begin{problem}\label{pr:normal}
+  In a normal product in \(z,w\), show that each term contributing
+  to a given matrix entry deletes only modes in the input state and
+  inserts only modes in the output state.  Deduce that for a given
+  list of fields the entry is independent of all sufficiently large
+  \(N\) as a Laurent polynomial.
+  For comparison, check that the ordinary product \(\psi(z)\psi(z)\)
+  has entry \((N+1)z^{-1}\) from \(\varnothing\) to \(\varnothing\).
+\end{problem}
+
+\begin{problem}\label{pr:products}
+  For input \(\beta\) and exponents \(b,b'\in\Z\), show that
+  \([z^b w^{b'}]\) in \(Y_I(z)Y_{J_*}(w)\) uses only intermediate
+  states of energy \(h(\beta)+b'+v\), and in \(Y_{J_*}(w)Y_I(z)\)
+  only those of energy \(h(\beta)+b+u\).
+  Deduce that each matrix entry of each coefficient is eventually
+  constant.
+\end{problem}
+
+\section{Matching insertions with deletions}\label{sec:match}
+
+To obtain the factorizations of Theorem~\ref{thm:cuts}, we aim to prove
+\cite[\S4.1, (4.1)]{Euclidean}
+\begin{equation}\label{eq:identity}
+  \begin{aligned}
+    &(z-w)^{\ell}\big(Y_I(z)Y_{J_*}(w)
+      -(-1)^{m^2}Y_{J_*}(w)Y_I(z)\big)\\
+    &\qquad\qquad\qquad=C_{I J_*}\sum_{s\in\Z}z^{-s-1}w^s\,\Id .
+  \end{aligned}
+\end{equation}
+
+Keep the field lists unchanged as \(N\) grows.  Form both products
+at finite cutoff.  Unless a cutoff is specified, take the eventual
+integer coefficient for each pair of states and each pair of integer
+exponents.  Since \(\ell=\sum_{i\in I}i+\sum_{j\in J_*}j+m-1\)
+is a nonnegative integer, multiplication by \((z-w)^{\ell}\) uses only
+finite sums for each coefficient.
+
+To compare the two orders in \eqref{eq:identity}, we expand each
+product as a sum of normal products.  Which signs and scalar factors
+occur?  Start again with cutoff \(N\).
+
+\begin{definition}\label{def:matching}
+  A \emph{matching} is a subset \(M\subseteq I\times J_*\) on
+  which both projections are injective.  It is \emph{complete}
+  if \(\lvert M\rvert=m\).  The pair \((i,j)\) matches
+  \(\psi_i(z)\) on the left with \(\psi_j(w)\) on the right.
+  A field occurring in no pair is \emph{unmatched}.
+  Write \(\epsilon(M)\) for the sign of the permutation taking the
+  concatenated lists to the pairs first, in increasing order of first
+  coordinate and left field first within each pair, then the unmatched
+  fields in their original order.  Write \(U_M\) for the normal
+  product of the unmatched list.
+\end{definition}
+
+\begin{example}\label{eg:match}
+  In Example~\ref{eg:two} the single pair \((0,0)\) gives the order
+  \(1,3,2,4\) of positions, sign \(-1\) and
+  \(U_M={:}\psi_2(z)\psi_2(w){:}\).
+\end{example}
+
+When a deletion from the left product meets an insertion from the
+right, use \(a_r c_t=-c_t a_r+\mathbf{1}_{r=t}\Id\).
+A \emph{contraction} selects the identity term when \(r=t\).
+Keep the original field positions as labels and count branches of
+the expansion before combining or discarding operator words.
+
+\begin{problem}\label{pr:choices}
+  After choosing one term per field and normally ordering each list,
+  move the rightmost deletion of the left list across the insertions
+  of the right list until contracted or past them all.  Repeat with
+  the remaining deletions of the left list, from right to left.
+  Show that each matching of left deletions with right insertions
+  of equal mode occurs once, including the empty matching.
+\end{problem}
+
+\begin{problem}\label{pr:permutation}
+  For a branch with matching \(M\), show that the total permutation
+  sign, including the initial normal orderings, is \(\epsilon(M)\)
+  times the normal ordering sign of its unmatched choices in \(U_M\).
+  Why can one list the pairs in any order?
+\end{problem}
+
+\begin{problem}\label{pr:kernel}
+  For a contracted pair \((i,j)\), show that the sum over common
+  modes of the products of the two scalar coefficients is
+  \[
+    K_{ij,N}(z,w):=\partial_z^{(i)}\partial_w^{(j)}
+    \sum_{r=0}^N z^{-r-1}w^r .
+  \]
+  Deduce the finite identity
+  \[
+    Y_I(z)Y_{J_*}(w)=\sum_M\epsilon(M)
+    \left(\prod_{(i,j)\in M}K_{ij,N}(z,w)\right)U_M .
+  \]
+\end{problem}
+
+For rational functions with denominator a power of \(z-w\), write
+\(\iota_{z,w}\) and \(\iota_{w,z}\) for the expansions obtained by
+substituting
+\[
+  z^{-1}\sum_{r\ge0}(w/z)^r\qquad\text{and}\qquad
+  -w^{-1}\sum_{r\ge0}(z/w)^r
+\]
+respectively for \(1/(z-w)\).  Expand each rational product in both
+ways before subtracting.  Multiplication of the difference by a
+Laurent polynomial uses only finite sums for each coefficient.
+
+\begin{problem}\label{pr:rational}
+  Prove coefficientwise that
+  \[
+    \lim_{N\to\infty}K_{ij,N}=\iota_{z,w}K_{ij},
+    \qquad K_{ij}(z,w):=\frac{(-1)^i\binom{i+j}{i}}{(z-w)^{i+j+1}}.
+  \]
+\end{problem}
+
+\begin{problem}\label{pr:limit}
+  For a monomial of a stabilized matrix entry of \(U_M\), show that
+  prescribing the total \(w\)-power bounds all modes in the contractions, since
+  each contributes \(r-j\ge0\) to that power when nonzero.
+  Prove the corresponding assertion with \(z\) for the reverse order.
+  Deduce that the expansion of Problem~\ref{pr:kernel} passes to
+  the limit term by term in \(M\) in both orders.
+\end{problem}
+
+\section{The surviving pole}\label{sec:pole}
+
+To obtain the determinant in \eqref{eq:identity}, we must cancel
+the contributions with unmatched fields.  For each matching we count
+the pole order at \(z=w\) of the scalar rational product
+\(\prod_{(i,j)\in M}K_{ij}(z,w)\) before expansion, with order zero
+for the empty product.  Why does \((z-w)^{\ell}\) clear the denominator
+for each incomplete matching and leave a simple pole for each complete one?
+
+\begin{problem}\label{pr:reverse}
+  In the reversed order orient each pair from \(J_*\) to \(I\),
+  then express the unmatched normal product in the original order.
+  Show that the resulting permutation sign is
+  \((-1)^{m^2+\lvert M\rvert}\epsilon(M)\).
+  Verify \(K_{ji}(w,z)=-K_{ij}(z,w)\) and deduce that the matching
+  contributes to the difference inside parentheses in
+  \eqref{eq:identity} the expression
+  \[
+    \epsilon(M)
+    \left((\iota_{z,w}-\iota_{w,z})
+      \prod_{(i,j)\in M}K_{ij}(z,w)\right)U_M .
+  \]
+\end{problem}
+
+\begin{problem}\label{pr:partial}
+  If any field is unmatched, show that the pole order
+  \(\sum_{(i,j)\in M}(i+j+1)\) at \(z=w\) is at most \(\ell\).
+  Deduce that the two expansions cancel in the difference of
+  Problem~\ref{pr:reverse} after multiplication by \((z-w)^{\ell}\).
+\end{problem}
+
+\begin{problem}\label{pr:full}
+  For a matching of all fields, write \(\pi\) for the permutation
+  giving the positions of the partners in the second list in order
+  of the first.  Show that the pole order is \(\ell+1\) and
+  \(\epsilon(M)=(-1)^{\binom{m}{2}}\operatorname{sgn}(\pi)\).
+  Deduce that the sum of the signed rational products over these
+  matchings is \(C_{I J_*}/(z-w)^{\ell+1}\).
+\end{problem}
+
+\begin{problem}\label{pr:delta}
+  Show that
+  \[
+    (\iota_{z,w}-\iota_{w,z})\frac{1}{z-w}
+    =\sum_{s\in\Z}z^{-s-1}w^s .
+  \]
+  Conclude \eqref{eq:identity}.  For \(I=J_*=\{0\}\) check directly
+  that the coefficient at \(s=0\) is \(a_0 c_0+c_0 a_0=\Id\).
+\end{problem}
+
+\section{Extracting the two matrices}\label{sec:extract}
+
+To prove Theorem~\ref{thm:cuts}, take \([z^{-s-1}w^s]\) in
+\eqref{eq:identity}.  Which intermediate states suffice on each cut?
+For \(0\le a\le\ell\) integral the term
+\((-1)^a\binom{\ell}{a}z^{\ell-a}w^a\) of the multiplier selects
+\[
+  A_I:=Y_I[-s-1-\ell+a],\qquad B_{J_*}:=Y_{J_*}[s-a].
+\]
+We suppress the dependence of both matrices on \(a\).
+
+\begin{problem}\label{pr:plus}
+  Show that in \((A_I B_{J_*})_{\alpha\beta}\) every contributing
+  intermediate state has energy
+  \(h(\beta)+v+s-a\le E_*+H_*+s\).
+\end{problem}
+
+\begin{problem}\label{pr:minus}
+  Show that in \((B_{J_*} A_I)_{\alpha\beta}\) the corresponding
+  energy is \(h(\beta)-s-v+a\le E_*+H_*-s\).
+\end{problem}
+
+\begin{problem}\label{pr:factor}
+  Prove Theorem~\ref{thm:cuts} with inner index \((a,S)\), restricting
+  the intermediate state \(S\) to the energy bound for each cut.
+  Give one way to distribute the weights \((-1)^a\binom{\ell}{a}\)
+  and the reverse sign \(-(-1)^{m^2}\) between the factors.
+\end{problem}
+
+\begin{leanremark}
+  In \cite{OL} the signed sum over complete matchings is evaluated by
+  \leansrc{OAI/NumberTheory/Transcendence/Shared/SpectralBooks/Extraction.lean}{196}{\nolinkurl{fullContractions_eq_det}}.
+  Lean uses modes \(r<N\), so our cutoff \(N\) corresponds to \(N+1\)
+  there.  For input and output of equal energy,
+  \leansrc{OAI/NumberTheory/Transcendence/Shared/SpectralBooks/Extraction.lean}{358}{\nolinkurl{laurentCrossingIdentity}}
+  sets \(z=1\) at sufficiently large finite cutoff and takes \([w^s]\).
+  Before setting \(z=1\), each monomial in the \((\alpha,\beta)\)
+  entry after multiplication by \((z-w)^{\ell}\) has total degree
+  \(h(\alpha)-h(\beta)-1\).
+  \leansrc{OAI/NumberTheory/Transcendence/Shared/SpectralBooks/Extraction.lean}{506}{\nolinkurl{truncatedIdentity_of_laurent}}
+  uses this homogeneity to recover the \(z\)-exponent \(-s-1\) at
+  equal energies and to show that \([z^{-s-1}w^s]\) vanishes in
+  each order at unequal energies.  Finally,
+  \leansrc{OAI/NumberTheory/Transcendence/Shared/SpectralBooks/Fermion.lean}{631}{\nolinkurl{coefficientIdentity_of_truncated}}
+  replaces the mode cutoff by the bounds
+  \(2h(S)\le\lfloor 2E_*\rfloor+\lfloor 2H_*\rfloor\pm2s\)
+  on intermediate states.
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall the identity \eqref{eq:identity} and the two factorizations
+(Theorem~\ref{thm:cuts}).
+Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-pole}
+  \emph{Reconstruct.}  Starting with the two orders of the normal
+  products, recover the power of \(z-w\), the signed determinant
+  and the two inner index sets.  You may look up the definitions of
+  the fields and normal products.
+\end{problem}
+
+\begin{problem}\label{pr:back-divided}
+  \emph{Why this way?}  Why can one reduce the identity modulo two?
+  Explain the role of divided derivatives and of normal ordering
+  when fields in one list share a variable.  For \(N\ge2\), check
+  that modulo two the coefficient of \(c_2\) in \(\psi_2\) is \(1\)
+  and becomes \(0\) if one uses the ordinary second derivative instead.
+\end{problem}
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:operators}}
+\begin{description}
+\item[\ref{pr:signs}] Count smaller occupied modes.
+\item[\ref{pr:normal}] Read the operators from right to left.
+\item[\ref{pr:products}] Use the energy change of the right factor.
+\end{description}
+
+\subsection*{\S\ref{sec:match}}
+\begin{description}
+\item[\ref{pr:choices}] Induct on the number of left deletions.
+\item[\ref{pr:permutation}] Move each adjacent contracted pair to the front.
+\item[\ref{pr:rational}] Take \([x^i y^j]\) in \(1/(z-w+x-y)\).
+\end{description}
+
+\subsection*{\S\ref{sec:pole}}
+\begin{description}
+\item[\ref{pr:reverse}] Compare permutations with the same final list.
+\item[\ref{pr:partial}] Split each \(i+j+1\) into two energies.
+\item[\ref{pr:full}] Count inversions for the identity permutation of partners.
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-pole}] Compare the pole orders, interleave the lists,
+  then follow the first operator to act in each product.
+\item[\ref{pr:back-divided}] Expand a translated monomial, then compare
+  the possible modes in a normal product and an ordinary product.
+\end{description}
+
+\begin{thebibliography}{Euclidean}
+\bibitem[Euclidean]{Euclidean} OpenAI, \emph{Euclidean geometry in the asymptotic spectrum of tensors}, preprint, 24~November 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[ERH]{ERH} OpenAI, \emph{The extended Riemann hypothesis for Dedekind zeta functions}, preprint, 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[OL]{OL} OpenAI, Lean formalization accompanying [ERH], \url{https://github.com/openai/math/tree/0a7d702/lean}.
+\end{thebibliography}
+\end{document}

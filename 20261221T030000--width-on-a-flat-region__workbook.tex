@@ -1,1 +1,544 @@
-% placeholder: drafted next
+\documentclass[reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+\externaldocument[ts-]{20261215T015000--tensors-over-a-set__workbook}
+\externaldocument[ml-]{20261220T020000--moving-all-the-legs-together__workbook}
+\externaldocument[cl-]{20261220T030000--copying-a-common-label__workbook}
+\externaldocument[e1-]{20261221T010000--spectral-spaces-and-their-limits__workbook}
+
+\newcounter{chap}
+\input{chapters}\chapnumber{20261221T030000}
+\renewcommand{\thesection}{\thechap.\arabic{section}}
+\numberwithin{equation}{section}
+
+\theoremstyle{definition}
+\newtheorem{problem}{Problem}[section]
+\newtheorem{definition}{Definition}[section]
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{example}{Example}[section]
+\theoremstyle{remark}
+\newtheorem*{leanremark}{In the Lean formalization}
+\newcommand{\leansrc}[3]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1\#L#2}{#3}}
+\newcommand{\leanfile}[2]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\GHZ}{\mathrm{GHZ}}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\per}{\operatorname{per}}
+\setlength{\emergencystretch}{2em}
+
+\title{Width on a flat region}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\refstepcounter{chap}\label{chap}
+
+\paragraph{Prerequisites.}
+We use tensors and planar width (Chapter~\ref{ts-chap}), the midpoint
+argument (Chapter~\ref{ml-chap}), spectral points (Chapter~\ref{cl-chap})
+and spectral spaces (Chapter~\ref{e1-chap}).
+
+\section{A shared label in a strip}\label{sec:region}
+
+In Part~V, reflecting one of two half-strips identifies their union
+isometrically with a strip.  Our formula gives the lower bound in the
+proof of \cite[Corollary~16.9]{ERH}.
+
+Let \(k\) be a field.  The \emph{shared label} or \emph{diagonal}
+of integer dimension \(r\ge1\) has finite nonempty support \(A\),
+local spaces \(k^r\) and element (Definition~\ref{ts-def:directsum})
+\[
+  \GHZ_A(r):=\sum_{s=1}^r\bigotimes_{x\in A}e_s
+  \in\bigotimes_{x\in A} k^r .
+\]
+Here \(e_s\) is the \(s\)th standard basis vector.  A \emph{wire}
+is a diagonal on two points.  A label is \emph{binary} if \(r=2\).
+
+On a finite set \(A\) of at least two points a \emph{spectral point}
+over \(k\) is a nonnegative real function \(\chi\) on \(A\)-tensors
+over \(k\) satisfying, for all such \(U,V\) (Definition~\ref{cl-def:spectrum}),
+\[
+  \begin{gathered}
+    \chi(0)=0,\quad\chi(1)=1,\quad U\le V\ \Longrightarrow\ \chi(U)\le\chi(V),\\
+    \chi(U\otimes V)=\chi(U)\chi(V),\qquad
+    \chi(U\oplus_A V)=\chi(U)+\chi(V).
+  \end{gathered}
+\]
+The unit is the scalar \(1\) with empty support.  Pad by \(1\in k\)
+at missing points.  Then \(U\le V\) means local linear maps take
+\(V\) to \(U\).  Products group factors by point and direct sums
+\(\oplus_A\) use separate blocks at every point of \(A\)
+(Definitions~\ref{ts-def:restriction}, \ref{ts-def:tensor-product}
+and~\ref{ts-def:directsum}).
+
+\begin{definition}[Spectral spaces and flat regions]\label{def:region}
+  A \emph{spectral space} over \(k\) (Chapter~\ref{e1-chap},
+  \cite[\S\S2.1--2.2]{Euclidean}) consists of a metric space
+  \((X,\rho)\) and a function \(Q\) on \(X\)-tensors over \(k\)
+  (Definition~\ref{ts-def:xtensor})
+  with values in \(\R\cup\{-\infty\}\).  For finite nonempty
+  \(A\subseteq X\) write \(w(A):=Q(\GHZ_A(2))/\log 2\) for its
+  \emph{width}.  We require the following conditions.
+  \begin{enumerate}
+  \item[(i)] \(Q\) respects isomorphism and padding by units, is real off
+    zero and \(-\infty\) at zero, and vanishes on nonzero tensors
+    supported on at most one point.
+  \item[(ii)] On each finite \(A\subseteq X\) with \(\lvert A\rvert\ge2\),
+    \(w(A)>0\) and some spectral point \(\chi_A\) on \(A\) satisfies
+    \(Q(T)=w(A)\log\chi_A(T)\) for every nonzero \(T\) supported
+    in \(A\), padded to \(A\).
+  \item[(iii)] \(w(\{x,y\})=\rho(x,y)\) for \(x,y\in X\).
+  \end{enumerate}
+  A \emph{flat region} in \(X\) is the image of an isometric
+  embedding \(\iota\colon C\to X\) of a nonempty convex
+  \(C\subseteq\R^2\).
+\end{definition}
+
+For the prices \(H\) in \cite[\S2.2]{Euclidean}, \(Q=(\log 2)H\)
+off zero, so \(w=\delta\).
+
+Let \(I:=[a,b]\) with \(a<0<b\).  For finite nonempty
+\(A,B\subseteq I\times[0,\infty)\) write \(B':=\{(x,-y):(x,y)\in B\}\).
+For an isometric embedding
+\(\iota\colon I\times\R\to X\), do the strip distances determine
+\(Q(\GHZ_{\iota(A\cup B')}(2))\)?  We show that this value is
+half the perimeter of \(\conv(A\cup B')\) times \(\log 2\).
+
+\begin{example}\label{eg:strip}
+  Let \(\iota\) embed the strip \(C:=[0,1]\times\R\) isometrically
+  in \(X\).  Write \(O:=(0,0)\) and \(D:=(1,0)\).
+  For \(S:=\{O,D\}\) we have \(Q(\GHZ_{\iota(S)}(2))=\log 2\).
+  How much does this value increase on adjoining \((0,1)\) to \(S\)?
+\end{example}
+
+For compact nonempty \(S\subseteq\R^2\), recall the \emph{support
+  function} and \emph{planar width} (Definition~\ref{ts-def:width}),
+with \(\mu\) half arc length.  For \(P,z\in\R^2\),
+\[
+  \begin{gathered}
+    h_S(P):=\max_{x\in S}x\cdot P,\qquad
+    W(S):=\int_{|P|=1}h_S(P)\,d\mu(P),\\
+    W(S+z)=W(S)=W(\conv S)=\tfrac{1}{2}\per(\conv S).
+  \end{gathered}
+\]
+The second line follows from Problems~\ref{ts-pr:width-hull}--\ref{ts-pr:width-perimeter}.
+Perimeter counts a segment twice and a point as zero
+(Definition~\ref{ts-def:perimeter}).
+
+With \(X,Q,C,\iota\) as in Definition~\ref{def:region}, our goal is
+\cite[Lemma~16.2]{ERH}
+\begin{equation}\label{eq:goal}
+  v(S):=w(\iota(S))=W(S)
+  \qquad(\varnothing\ne S\subseteq C,\ S\text{ finite}).
+\end{equation}
+
+\begin{definition}\label{def:polygon}
+  A \emph{polygon} is the convex hull of a nonempty finite planar set.
+  A \emph{vertex} is a point of it lying in no open segment between
+  two of its distinct points.
+\end{definition}
+
+\begin{example}\label{eg:polygon}
+  \(W(\conv\{O,D,(0,1)\})=1+1/\sqrt{2}\)
+  (Problem~\ref{ts-pr:width-perimeter}).
+\end{example}
+
+Each polygon is the hull of its vertices (Fact~\ref{cl-fact:polytope}).
+We treat collinear sets first.  Otherwise we use three wires and
+triangulation for the upper bound and shrink about an interior
+point of the hull for the lower bound.
+
+\section{Passing to the convex hull}\label{sec:hull}
+
+To triangulate \(\conv S\) for finite nonempty \(S\subseteq C\)
+we need only its vertices.  Why does discarding the other points
+preserve \(w(\iota(S))\)?
+
+Apply Definition~\ref{def:region} on the union of the supports or
+sets in each assertion, using (i) for at most one point.  The bounds
+follow from Chapter~\ref{e1-chap}, Problems~\ref{cl-pr:diagonal}
+and~\ref{cl-pr:fold} and Corollary~\ref{cl-cor:submod}
+\cite[(6.1), \S16.1.1]{ERH}.
+
+\begin{lemma}[Recalled]\label{lem:bounds}
+  In a spectral space over \(k\), let \(U,V\) be \(X\)-tensors,
+  \(A,B\subseteq X\) finite nonempty, \(r\ge1\) an integer and \(F\)
+  the edge set of a tree on \(A\).  Then
+  \[
+    \begin{gathered}
+      Q(U\otimes V)=Q(U)+Q(V),\qquad U\le V\ \Longrightarrow\ Q(U)\le Q(V),\\
+      Q(\GHZ_A(r))=w(A)\log r,\qquad
+      \operatorname{diam} A\le w(A)\le\sum_{\{x,y\}\in F}\rho(x,y).
+    \end{gathered}
+  \]
+  Width is monotone under inclusion and \emph{submodular} on intersecting sets,
+  \[
+    w(A\cup B)-w(A)\le w(B)-w(L)
+    \qquad(\varnothing\ne L\subseteq A\cap B).
+  \]
+  \emph{Folding} applies \((u,v)\mapsto u+v\) at each point of
+  the direct sum of tensors \(U,V\) in the same spaces on \(A\).
+  It gives
+  \[
+    Q(U+V)\le\max\{Q(U),Q(V)\}+w(A)\log 2.
+  \]
+\end{lemma}
+
+Let \(I\) be a finite nonempty leg set and \(T\) an \(I\)-tensor
+with support \(I\) and leg spaces \(V_a\) over \(k\).
+For a placement \(x\in C^I\) write \(x_a:=x(a)\) and
+\(Q(T;\iota\circ x):=Q((\iota\circ x)_*T)\).
+The pushforward uses the regrouping
+\(\bigotimes_{a\in I}V_a\to\bigotimes_{z\in x(I)}(\bigotimes_{a:x_a=z}V_a)\)
+with the factor for \(z\) at \(\iota(z)\)
+(Definitions~\ref{ts-def:pushforward} and~\ref{ts-def:placed}).
+
+For \(T\ne0\) and \(x,y\in C^I\), the movement bound proved in
+Chapter~\ref{e1-chap} \cite[\S2.2]{Euclidean} gives, since
+\(\rho(\iota(x_a),\iota(y_a))=|x_a-y_a|\),
+\[
+  |Q(T;\iota\circ x)-Q(T;\iota\circ y)|
+  \le\sum_{a\in I}|x_a-y_a|\log\dim V_a .
+\]
+
+\begin{problem}\label{pr:joint}
+  For \(T\ne0\) and \(x,y\in C^I\) adapt the midpoint argument of
+  Theorem~\ref{ml-thm:joint} (Problems~\ref{ml-pr:sign}--\ref{ml-pr:iterate},
+  \cite[Lemma~4.4]{ERH}) to prove
+  \[
+    Q(T;\iota\circ((x+y)/2))
+    \le\tfrac{1}{2}\bigl(Q(T;\iota\circ x)+Q(T;\iota\circ y)\bigr).
+  \]
+  Use \(m_a:=\iota((x_a+y_a)/2)\), so
+  \(\rho(\iota(x_a),m_a)=\rho(m_a,\iota(y_a))=|x_a-y_a|/2\).
+  In the degree choices of Problems~\ref{ml-pr:degree} and~\ref{ml-pr:choice},
+  why does moving one leg of dimension \(r\) through distance \(h\)
+  change \(Q\) by at most \(h\log r\)?  On what common finite set
+  can one fold \(A+B\) of Problem~\ref{ml-pr:split} for every
+  power \(N\ge1\), and at what cost?  Deduce convexity of \(x\mapsto Q(T;\iota\circ x)\)
+  by dyadic approximation and movement.
+\end{problem}
+
+For \(x\in C^I\), the binary diagonal on \(I\) placed by \(\iota\circ x\)
+and the one on \(\iota(x(I))\) are restrictions of each other
+(Problem~\ref{ts-pr:pushforward-sum} with two units).
+
+\begin{problem}\label{pr:lists}
+  Deduce for \(x,y\in C^I\) and \(0\le t\le1\) that
+  \[
+    v(\{(1-t)x_a+ty_a:a\in I\})
+    \le (1-t)v(x(I))+t v(y(I)).
+  \]
+\end{problem}
+
+\begin{problem}\label{pr:hull}
+  For finite nonempty \(S\subseteq C\), show that
+  \(z\mapsto v(S\cup\{z\})\) is constant on \(\conv S\).
+  Deduce that \(v(S)\) depends only on \(\conv S\).
+  In particular, prove \eqref{eq:goal} for collinear \(S\).
+\end{problem}
+
+\section{Three wires}\label{sec:triangle}
+
+For triangulation we need the half-perimeter bound on triangles.
+Lemma~\ref{lem:bounds} gives the sum of any two side lengths.
+Fix distinct \(x,y,z\in X\).  Can the product of wires on the three pairs
+restrict to \(\GHZ_{\{x,y,z\}}(r_n)\) with \(\log r_n/\log n\to2\)
+along a sequence of common dimensions \(n\to\infty\)
+\cite[\S5.1, after Proposition~5.2]{Euclidean}?
+
+Write \([m]:=\{1,\ldots,m\}\) for integers \(m\ge1\).
+Each regrouped space \(k^n\otimes k^n\) has basis indexed by the
+pair of incident wire indices in \([n]^2\).  We use coordinate projections,
+one test per pair, to make surviving triples arithmetic progressions.
+
+For an integer \(j\ge1\) write \(b:=2^j\), \(M:=(2b)^j\).
+Group strings \((d_0,\dots,d_{j-1})\) of digits \(0\le d_i<b\)
+by their squared norm \(\sum_i d_i^2\).  Write \(B\) for the set
+of integers \(1+\sum_i d_i(2b)^i\) from any largest class.
+
+\begin{example}\label{eg:digits}
+  For \(j=2\) the class of squared norm \(5\) gives
+  \(B=\{11,18\}\) in \([64]\).
+\end{example}
+
+\begin{problem}\label{pr:digits}
+  Check maximality in Example~\ref{eg:digits}.  Prove \(B\subseteq[M]\) and
+  \[
+    \lvert B\rvert\ge\frac{b^j}{1+j(b-1)^2},\qquad
+    u,t,s\in B,\quad u+t=2s\quad\Longrightarrow\quad u=t=s.
+  \]
+\end{problem}
+
+Keep \(x,y,z\) fixed.  For each \(j\ge1\) use \(b,M,B\) from
+Problem~\ref{pr:digits} and write \(n:=3M\).  Index the wires on
+\(\{z,x\},\{x,y\},\{y,z\}\) by \(i_1,i_2,i_3\in[n]\), respectively.
+
+\begin{problem}\label{pr:pairs}
+  Retain the following basis pairs, sending all others to zero.
+  \[
+    \begin{array}{c|c|c}
+      x&y&z\\ \hline
+      i_1\le M,\ i_2-i_1\in B&i_3-i_2\in B&i_3-i_1\in\{2s:s\in B\}
+    \end{array}
+  \]
+  Prove that the surviving triples are exactly
+  \((i,i+s,i+2s)\) for \((i,s)\in[M]\times B\), and that each
+  pair in such a triple determines \((i,s)\).
+\end{problem}
+
+\begin{problem}\label{pr:triangle}
+  From the surviving triples of Problem~\ref{pr:pairs} construct
+  a restriction to a diagonal of dimension \(M\lvert B\rvert\)
+  (\(128\) in Example~\ref{eg:digits}).  Prove that
+  \(\log(M\lvert B\rvert)/\log n\to2\) as \(j\to\infty\), and deduce
+  \[
+    2w(\{x,y,z\})\le\rho(x,y)+\rho(y,z)+\rho(z,x).
+  \]
+  (In Example~\ref{eg:strip} the value on the three sites is
+  at most \((1+1/\sqrt{2})\log 2\).)
+\end{problem}
+
+\begin{problem}\label{pr:fan}
+  For finite noncollinear \(S\subseteq C\), take the vertices of
+  \(\conv S\) in cyclic order.  Triangulate by joining the first to
+  the nonadjacent ones.  Show that each such \emph{internal diagonal}
+  counts twice in the triangle perimeters and that submodularity on
+  the finite vertex sets subtracts its length once from the sum of
+  the width bounds.
+  Deduce \(v(S)\le W(S)\).
+\end{problem}
+
+\section{Shrinking about an interior point}\label{sec:limit}
+
+For the lower bound we need translates of finite sets that may not
+fit in \(C\).  For finite noncollinear \(S\subseteq C\) take \(c\)
+interior to \(\conv S\).  How can we obtain a width \(\widetilde{w}\)
+on finite nonempty planar sets with \(\widetilde{w}(S-c)\le v(S)\)?
+
+For the next three problems let \(Y\) range over finite nonempty
+subsets of \(\R^2\).  For \(a\in\R\) and \(z\in\R^2\), write
+\(aY:=\{ay:y\in Y\}\), \(z+Y:=Y+z\) and \(Y-z:=Y+(-z)\).
+
+\begin{problem}\label{pr:limit}
+  Show that \(c+aY\subseteq C\) for all small \(a>0\) and that
+  \(v(c+aY)/a\) is nondecreasing wherever defined for \(a>0\).
+  Prove that the limit exists in \(\R\) and satisfies
+  \[
+    \widetilde{w}(Y):=\lim_{a\downarrow0}\frac{v(c+aY)}{a},
+    \qquad \widetilde{w}(S-c)\le v(S).
+  \]
+\end{problem}
+
+\begin{problem}\label{pr:inherit}
+  Show that \(\widetilde{w}\) inherits monotonicity, submodularity on
+  intersecting sets and the Euclidean diameter and tree bounds
+  (Lemma~\ref{lem:bounds}), convexity on lists indexed by any finite
+  nonempty set (Problem~\ref{pr:lists}) and dependence only on the
+  hull (Problem~\ref{pr:hull}).  Prove \(\widetilde{w}(Y)\le W(Y)\).
+\end{problem}
+
+\begin{problem}\label{pr:translations}
+  Prove that \(\widetilde{w}(tY)=t\widetilde{w}(Y)\) for \(t>0\).
+  For \(z\in\R^2\) show that \(t\mapsto\widetilde{w}(Y+tz)\)
+  is convex and bounded above on \(\R\).  Deduce translation
+  invariance.
+\end{problem}
+
+\section{Adding segments}\label{sec:sums}
+
+To prove \(\widetilde{w}=W\) we extend \(\widetilde{w}\) to polygons,
+starting with sums of segments.
+
+\begin{definition}\label{def:sum}
+  For a polygon \(U=\conv Y\) with \(Y\subseteq\R^2\) finite
+  nonempty, write \(\widetilde{w}(U):=\widetilde{w}(Y)\)
+  (Problem~\ref{pr:inherit}).
+  The \emph{Minkowski sum} of polygons \(U,V\) is
+  \(U+V:=\{x+y:x\in U,\ y\in V\}\).
+\end{definition}
+
+\begin{example}\label{eg:square}
+  For \(O,D\) as in Example~\ref{eg:strip} write \(Z:=[O,D]\).
+  Both the unit square \(Z+[O,(0,1)]\) and \(Z+Z=[O,2D]\)
+  have planar width \(2\).
+\end{example}
+
+Does adding a segment to a polygon increase both widths by its length?
+
+\begin{problem}\label{pr:sums}
+  For nonempty finite \(A,B\subseteq\R^2\), write \(U:=\conv A\)
+  and \(V:=\conv B\).  Prove
+  \[
+    U+V=\conv\{x+y:(x,y)\in A\times B\},\qquad
+    h_{U+V}=h_U+h_V .
+  \]
+  Using the two placements \((x,y)\mapsto x\) and
+  \((x,y)\mapsto y\) on \(A\times B\), show that
+  \[
+    \widetilde{w}(U+V)\le\widetilde{w}(U)+\widetilde{w}(V),
+    \qquad W(U+V)=W(U)+W(V).
+  \]
+\end{problem}
+
+\begin{problem}\label{pr:chain}
+  Let \(A\subseteq\R^2\) be finite nonempty and \(z\in\R^2\).
+  Write \(U:=\conv A\), \(Z:=[O,z]\) and, for integers \(m\ge0\),
+  \(mZ:=\{mz':z'\in Z\}\), \(A_m:=\bigcup_{j=0}^m(A+jz)\).
+  For \(m\ge1\) prove \(\conv A_m=U+mZ\).  Estimate each increase from
+  \(A_{j-1}\) to \(A_j\) by submodularity to obtain
+  \[
+    m|z|\le\widetilde{w}(U+mZ)
+    \le\widetilde{w}(U)+m\bigl(\widetilde{w}(U+Z)-\widetilde{w}(U)\bigr).
+  \]
+  Deduce that \(\widetilde{w}(U+Z)=\widetilde{w}(U)+|z|\).
+\end{problem}
+
+A \emph{center} of a polygon \(U\) is a point \(u\) with \(U=2u-U\).
+A polygon with a center is \emph{centrally symmetric}.
+An \emph{edge} of a polygon with interior is a maximal segment of
+positive length in its boundary.  Its \emph{edge vector} when
+traversed from \(a\) to \(b\) is \(b-a\).
+
+\begin{example}\label{eg:center}
+  The square of Example~\ref{eg:square} has center \((1/2,1/2)\)
+  and edge vector \(D-O=D\) from \(O\) to \(D\).
+\end{example}
+
+To express centrally symmetric polygons as sums of segments we
+follow the maximizers of \(x\cdot P\) as the unit vector \(P\) turns counterclockwise.
+
+\begin{problem}\label{pr:edges}
+  Let \(z_1,\ldots,z_m\) be nonzero pairwise nonparallel vectors
+  in \(\R^2\), \(m\ge2\).  For unit \(P\) show that \(x\cdot P\)
+  has a unique maximizer on \(\sum_{j=1}^m[O,z_j]\) unless \(P\)
+  is perpendicular to some \(z_j\).  In that case show that the
+  maximizers form a translate of \([O,z_j]\).  Deduce that the
+  edge vectors in counterclockwise traversal are
+  \(\pm z_1,\ldots,\pm z_m\) in cyclic order of angle.
+\end{problem}
+
+\begin{problem}\label{pr:symmetric}
+  Let \(U\) be a centrally symmetric polygon with interior.
+  Show that its counterclockwise edge vectors occur in opposite pairs.
+  Why does taking one per pair give at least two vectors, all pairwise
+  nonparallel?  Prove that \(U\) is a translate of the sum of their
+  segments from \(O\).  Deduce \(\widetilde{w}(U)=W(U)\).
+\end{problem}
+
+\begin{problem}\label{pr:difference}
+  For any polygon \(U\) with interior, show that \(U+(-U)\) is
+  centrally symmetric and \(W(U+(-U))=2W(U)\).  Establish
+  \[
+    2W(U)\le\widetilde{w}(U)+\widetilde{w}(-U)\le2W(U)
+  \]
+  and deduce \(\widetilde{w}(U)=W(U)\) without assuming invariance of
+  \(\widetilde{w}\) under reflection through \(O\).
+  For \(S,c\) as in Section~\ref{sec:limit}, apply this to
+  \(\conv(S-c)\) to finish \eqref{eq:goal}.
+  (The increase in Example~\ref{eg:strip} is \((\log 2)/\sqrt{2}\).)
+\end{problem}
+
+Problems~\ref{pr:hull}, \ref{pr:fan}, \ref{pr:limit} and~\ref{pr:difference}
+with Lemma~\ref{lem:bounds} prove \cite[Lemma~16.2]{ERH}, extending
+the planar case of \cite[Theorem~5.3]{Euclidean} to convex regions.
+
+\begin{theorem}[Width on a flat region]\label{thm:flat}
+  Let \(X\) be a spectral space over a field \(k\) with functional
+  \(Q\) and width \(w\).  Let \(C\subseteq\R^2\) be convex and
+  \(\iota\colon C\to X\) an isometric embedding.  For each finite
+  nonempty \(S\subseteq C\) and integer \(r\ge1\),
+  \[
+    w(\iota(S))=W(S)=\tfrac{1}{2}\per(\conv S),\qquad
+    Q(\GHZ_{\iota(S)}(r))=W(S)\log r .
+  \]
+\end{theorem}
+
+\begin{leanremark}
+  In \cite{OL},
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/TensorRate/Triangle.lean}{109}{\nolinkurl{triangleWidthLaw}}
+  gives the upper bound for triples.  The copy bound
+  (Theorem~\ref{cl-thm:copy}) gives submodularity.
+  From these bounds and joint convexity,
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/TensorRate/FlatLaw.lean}{128}{\nolinkurl{flatLaw_of_jointConvexity}}
+  identifies binary width on finite subsets of isometrically embedded
+  convex regions in finite-dimensional Euclidean spaces with normalized
+  Gaussian mean width (half the hull perimeter in the plane).
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall the width formula on a flat region (Theorem~\ref{thm:flat}).
+Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-flat}
+  \emph{Reconstruct.}  Outline the proof of the width formula
+  from the spectral bounds (Lemma~\ref{lem:bounds}) and joint
+  convexity in the region (Problem~\ref{pr:joint}).  Where does
+  the triangle enter, and where does central symmetry enter?
+\end{problem}
+
+\begin{problem}\label{pr:back-strip}
+  \emph{Extreme case.}  Let \(\iota\colon[a,b]\times\R\to X\)
+  embed a strip with \(a<b\) isometrically in a spectral space.
+  If a finite subset \(S\) meets both boundary lines, why does the
+  proof work without extending \(\iota\) across either line, even
+  when \(S\) is collinear?
+\end{problem}
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:hull}}
+\begin{description}
+\item[\ref{pr:joint}] Fold on endpoints and midpoints, then approximate by dyadics.
+\item[\ref{pr:lists}] Apply joint convexity to the binary diagonal on \(I\).
+\item[\ref{pr:hull}] Vary just the last leg.
+\end{description}
+
+\subsection*{\S\ref{sec:triangle}}
+\begin{description}
+\item[\ref{pr:digits}] Count squared norms.  Check carries and
+  use strict convexity of the squared norm.
+\item[\ref{pr:pairs}] Add the successive differences as integers.
+\item[\ref{pr:triangle}] Relabel basis vectors.  Compare logarithms
+  after division by \(j^2\).
+\item[\ref{pr:fan}] Adjoin the triangles in cyclic order.
+\end{description}
+
+\subsection*{\S\ref{sec:limit}}
+\begin{description}
+\item[\ref{pr:limit}] Use a disk about \(c\) and secant slopes from zero.
+\item[\ref{pr:inherit}] Shrink the union of all sets in one inequality.
+\item[\ref{pr:translations}] Change the scale variable.  Translate a tree.
+\end{description}
+
+\subsection*{\S\ref{sec:sums}}
+\begin{description}
+\item[\ref{pr:sums}] Multiply convex weights.  Take midpoints.
+\item[\ref{pr:chain}] At step \(1\le j\le m\) use the common translate \(A+(j-1)z\).
+\item[\ref{pr:edges}] Examine the signs of \(z_j\cdot P\).
+\item[\ref{pr:symmetric}] Compare the lists of successive displacements.
+\item[\ref{pr:difference}] Change \(P\) to \(-P\) in the integral.
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-flat}] Bound triangles by three wires, triangulate,
+  shrink and add segments.
+\item[\ref{pr:back-strip}] Separate the segment case, then locate a disk
+  and shrink each finite configuration.
+\end{description}
+
+\begin{thebibliography}{Euclidean}
+\bibitem[Euclidean]{Euclidean} OpenAI, \emph{Euclidean geometry in the asymptotic spectrum of tensors}, preprint, 24~November 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[ERH]{ERH} OpenAI, \emph{The extended Riemann hypothesis for Dedekind zeta functions}, preprint, 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[OL]{OL} OpenAI, Lean formalization accompanying [ERH], \url{https://github.com/openai/math/tree/0a7d702/lean}.
+\end{thebibliography}
+\end{document}
