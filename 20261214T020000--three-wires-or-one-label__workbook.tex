@@ -1,0 +1,378 @@
+\documentclass[reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+\externaldocument[ts-]{20261215T015000--tensors-over-a-set__workbook}
+\externaldocument[gt-]{20261215T020000--geometric-tensor-functionals__workbook}
+\externaldocument[b1-]{20261218T010000--finite-sectors-and-powers__workbook}
+\externaldocument[cl-]{20261220T030000--copying-a-common-label__workbook}
+
+\newcounter{chap}
+\input{chapters}\chapnumber{20261214T020000}
+\renewcommand{\thesection}{\thechap.\arabic{section}}
+\numberwithin{equation}{section}
+
+\theoremstyle{definition}
+\newtheorem{problem}{Problem}[section]
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}[section]
+\newtheorem{example}{Example}[section]
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\GHZ}{\mathrm{GHZ}}
+\newcommand{\rank}{\operatorname{rank}}
+\setlength{\emergencystretch}{2em}
+
+\title{Three wires or one label}
+\author{}
+\date{December 15, 2026}
+
+\begin{document}
+\maketitle
+\refstepcounter{chap}\label{chap}
+
+\paragraph{Prerequisites.}
+From Chapter~\ref{ts-chap} we use placed tensors, restrictions,
+tensor products, direct sums and shared labels
+(Definitions~\ref{ts-def:xtensor}--\ref{ts-def:tensor-product},
+\ref{ts-def:placed} and~\ref{ts-def:directsum}).
+From Chapter~\ref{gt-chap} we use geometric tensor functionals
+(Definition~\ref{gt-def:gtf}).  Let \(k\) be any field.
+
+As a warm-up for Part~VII, we apply a geometric tensor functional
+to a sum of three restrictions of wires.
+Given a tensor on three points, how can we bound the size of a label
+obtained by local maps and shared by all three points?  We construct a tensor
+for which grouping any two factors gives a matrix of rank \(28\),
+yet for every integer \(N\ge1\) a shared label on all three points
+obtained by local maps from its \(N\)th tensor power has at most
+\(27^N\) values.
+
+\section{Ranks across cuts}\label{sec:cuts}
+
+To bound the number of values we first group the factors into two sets
+and use matrix rank.  Can we combine two such bounds by taking the
+geometric mean of the ranks and still have additivity on direct sums?
+
+Let \(S\subset\R^2\) be finite with \(\lvert S\rvert\ge2\).
+We pad tensors supported in \(S\) to \(S\).
+Recall that for a nonempty \(I\subseteq S\) and an integer \(r\ge1\)
+the shared label before padding is
+\[
+  \GHZ_I(r):=\sum_{i=1}^r\bigotimes_{x\in I}e_i
+  \in\bigotimes_{x\in I}k^r .
+\]
+For \(\lvert I\rvert=2\) this is a wire.
+
+\begin{definition}\label{def:cut}
+  A \emph{cut} \(C\) of \(S\) is a partition of \(S\) into two
+  nonempty sets.  Choose one part \(A\) for the rows and write \(B\)
+  for the other.  For a tensor \(T\) supported in \(S\), choose a
+  basis at each point after padding.  The \emph{flattening} of \(T\)
+  across \(C\) is its coefficient matrix in these bases, with rows indexed
+  by tuples of basis indices on \(A\) and columns by tuples on \(B\).
+  The \emph{cut rank} \(R_C(T)\) is its rank over \(k\).
+\end{definition}
+
+We use the standard bases in coordinate examples.
+
+\begin{example}\label{eg:cut}
+  For \(\GHZ_S(2)\) on three points, with one point alone
+  on the row side and columns in lexicographic order, the matrix is
+  \(\left(\begin{smallmatrix}1&0&0&0\\0&0&0&1\end{smallmatrix}\right)\).
+\end{example}
+
+To bound ordinary sums via direct sums we use the following properties
+of cut rank \cite[\S2.1]{Euclidean}.
+
+\begin{definition}\label{def:spectrum}
+  A \emph{spectral point} on \(S\) over \(k\) is a function \(\chi\)
+  from tensors supported in \(S\) over \(k\) to \(\R_{\ge0}\) satisfying
+  the following conditions for all such \(T,V\).
+  It has \(\chi(0)=0\), \(\chi(1)=1\) and
+  \(\chi(V)\le\chi(T)\) whenever \(V\) is a restriction of \(T\).
+  Moreover,
+  \[
+    \chi(T\otimes V)=\chi(T)\chi(V),\qquad
+    \chi(T\oplus_S V)=\chi(T)+\chi(V).
+  \]
+\end{definition}
+
+\begin{example}\label{eg:two}
+  On two points matrix rank is a spectral point.  For identity
+  matrices of sizes \(2,3\) on the same pair of points, the tensor
+  product has rank \(6\) and the direct sum rank \(5\).
+\end{example}
+
+\begin{problem}\label{pr:blocks}
+  For tensors \(T,V\) supported in \(S\), concatenate their chosen
+  bases at each point.  Show that permuting rows and columns
+  of the flattening of \(T\oplus_S V\) gives the two flattenings
+  in diagonal blocks, possibly with extra zero rows and columns.
+  Show that changing bases or interchanging the parts preserves
+  \(R_C\).  Deduce that \(R_C\) is a spectral point for every cut \(C\).
+\end{problem}
+
+\begin{problem}\label{pr:wire}
+  Show that \(R_C(\GHZ_I(r))\) is \(r\) if \(I\) meets both parts
+  of \(C\), and \(1\) otherwise.  For distinct \(x,y\in S\), deduce
+  that \(\log R_C(\GHZ_{\{x,y\}}(2))/\log 2\) is \(1\) or \(0\)
+  according as \(C\) separates them or not.
+\end{problem}
+
+\begin{problem}\label{pr:square}
+  Take \(S:=\{0,1\}^2\) and the cuts \(C,D\) by the vertical
+  and horizontal midlines, respectively \cite[\S1.1]{Euclidean}.
+  Write \(L(T):=\sqrt{R_C(T)R_D(T)}\).  For the wires \(X,Y\)
+  with two values along the bottom and left edges, respectively,
+  show that
+  \[
+    L(X)=L(Y)=\sqrt{2},\qquad L(X\oplus_S Y)=3\ne2\sqrt{2}.
+  \]
+\end{problem}
+
+\section{Three wires on a triangle}\label{sec:triangle}
+
+On a unit equilateral triangle we compare the product of three
+wires, one with \(n\) values per edge, with a label shared by all
+three vertices.  What lower bound does the perimeter give on the
+size of a label that restricts to the product?  What upper bound
+does it give if the label is a restriction of the \(N\)th tensor
+power of the product?
+
+Recall that the width \(W(I)\) of a nonempty finite planar set is
+half the perimeter of its convex hull, with a segment counted twice
+and a point of perimeter zero (Definitions~\ref{ts-def:width}
+and~\ref{ts-def:perimeter}, Problem~\ref{ts-pr:width-perimeter}).
+We use the following planar consequence of
+\cite[Theorem~1.1 and \S\S2.1--2.2]{Euclidean}, multiplying the values
+by \(\log 2\) to convert binary logarithms.
+
+\begin{theorem}[Euclidean prices]\label{thm:prices}
+  Over every field \(k\) there exists a geometric tensor functional
+  \(p\) on all placed tensors over \(k\) satisfying
+  \textup{(G1)--(G6)} of Definition~\ref{gt-def:gtf}.
+  For every finite \(S\subset\R^2\) with \(\lvert S\rvert\ge2\)
+  there is a spectral point \(\chi_S\) on \(S\) such that
+  \[
+    p(T)=W(S)\log\chi_S(T),\qquad
+    p(\GHZ_I(r))=W(I)\log r
+  \]
+  for all \(T\) supported in \(S\), nonempty \(I\subseteq S\)
+  and integers \(r\ge1\), with \(\log 0:=-\infty\).
+\end{theorem}
+
+Choose such a \(p\).  The \emph{price} of \(T\) is \(p(T)\).
+For each such \(S\), \(W(S)>0\).  Write
+\(\chi_S(T):=\exp(p(T)/W(S))\) for the corresponding spectral point,
+with \(\exp(-\infty):=0\).
+By (G3) and (G5), prices add under tensor products and cannot
+increase under restriction.  The difficulty is to find one \(p\)
+giving the displayed price for every shared label at every placement.
+
+\phantomsection\label{def:rank}%
+The \emph{tensor rank} of a nonzero \(T\) on \(S\), denoted by
+\(\rank T\), is the least number of products \(\bigotimes_{x\in S}v_x\)
+whose sum is \(T\), with \(v_x\) in the space at \(x\).
+
+\begin{example}\label{eg:rank}
+  The defining sum for \(\GHZ_S(2)\) has two terms.  Any single
+  product has cut rank at most one, whereas this label has cut rank two.
+\end{example}
+
+\begin{problem}\label{pr:compare}
+  Let \(T\ne0\) be supported in \(S\) and \(r,N\ge1\) be integers.
+  \begin{enumerate}
+  \item[(i)] Show that \(\rank T\le r\) if and only if \(T\) is a
+    restriction of \(\GHZ_S(r)\).
+  \item[(ii)] For any spectral point \(\chi\) on \(S\), deduce
+    \(\chi(T)\le\rank T\).  If \(\GHZ_S(r)\) is a restriction
+    of \(T^{\otimes N}\), show that \(r\le\chi(T)^N\).
+  \end{enumerate}
+\end{problem}
+
+Let \(x,y,z\) be the vertices of a unit equilateral triangle.
+Use this order for the factors.  For \(S:=\{x,y,z\}\) we have \(W(S)=3/2\).
+
+\begin{definition}\label{def:matrix}
+  For an integer \(n\ge1\) the \emph{matrix multiplication tensor}
+  on \(S\) is
+  \[
+    T_n:=\sum_{i,j,h=1}^n e_{ij}\otimes e_{jh}\otimes e_{hi}
+    \in k^{n^2}\otimes k^{n^2}\otimes k^{n^2},
+  \]
+  with the standard bases indexed by ordered pairs.
+\end{definition}
+
+\begin{problem}\label{pr:entries}
+  For \(n\times n\) matrices \(a,b\) over \(k\), apply
+  \(e_{ij}\mapsto a_{ij}\) at \(x\) and \(e_{jh}\mapsto b_{jh}\)
+  at \(y\) to \(T_n\).  Under the unit map
+  \(k\otimes k\otimes k^{n^2}\to k^{n^2}\), show that the coefficient
+  of \(e_{hi}\) is \((ab)_{ih}\).  For \(n=2\) the coefficient of
+  \(e_{21}\) is \(a_{11}b_{12}+a_{12}b_{22}\).
+\end{problem}
+
+\begin{problem}\label{pr:product}
+  Give the local maps in the isomorphism \cite[\S\S1.1, 1.3]{Matrix}
+  \[
+    T_n\cong\GHZ_{\{x,y\}}(n)\otimes
+    \GHZ_{\{y,z\}}(n)\otimes\GHZ_{\{z,x\}}(n).
+  \]
+  Deduce \(p(T_n)=3\log n\) and \(\chi_S(T_n)=n^2\).
+\end{problem}
+
+\begin{problem}\label{pr:triangle}
+  Use \(\chi_S\) to prove \(\rank T_n\ge n^2\).
+  For integers \(r,N\ge1\), if \(\GHZ_S(r)\) is a restriction
+  of \(T_n^{\otimes N}\), prove \(r\le n^{2N}\).
+  Show that each cut gives both bounds as well.
+  For \(n=N=2\) the upper bound is \(16\).
+\end{problem}
+
+\section{A sum of three images of wires}\label{sec:sum}
+
+Let \(d\ge2\) and \(N\ge1\) be integers.
+To improve on every cut when \(d=28\), we use additivity of
+\(\chi_S\) on direct sums on \(S\).  What upper bound does this give
+on the size of a label shared by all three points and obtained by
+local maps from the \(N\)th tensor power of the sum below?
+
+Following \cite[\S1.2, p.~3]{Tensor}, take \(Y_d:=\GHZ_S(d)\) and in
+the same space \(k^d\otimes k^d\otimes k^d\) write
+\[
+  U_d:=\sum_{j=2}^d
+  (e_1\otimes e_j\otimes e_j+
+  e_j\otimes e_1\otimes e_j+
+  e_j\otimes e_j\otimes e_1).
+\]
+Write \(U_d=U_x+U_y+U_z\), where
+\(U_x:=\sum_{j=2}^d e_1\otimes e_j\otimes e_j\), and define
+\(U_y,U_z\) by placing \(e_1\) at \(y,z\), respectively.
+
+\begin{example}\label{eg:rows}
+  With rows at \(x\), the ones in \(U_3\) occur in columns
+  \((2,2),(3,3)\) in row \(1\), \((1,2),(2,1)\) in row \(2\)
+  and \((1,3),(3,1)\) in row \(3\).
+\end{example}
+
+\begin{problem}\label{pr:rows}
+  Prove \(R_C(U_d)=R_C(Y_d)=d\) for every cut \(C\).
+  Deduce that for every integer \(N\ge1\) the cut ranks of
+  \(U_d^{\otimes N}\) and \(Y_d^{\otimes N}\) all equal \(d^N\).
+\end{problem}
+
+\begin{problem}\label{pr:edge}
+  Show that \(U_x\) and \(\GHZ_{\{y,z\}}(d-1)\) are restrictions
+  of each other.  Deduce that each of \(U_x,U_y,U_z\) has price
+  \(\log(d-1)\).
+\end{problem}
+
+To pass from \(U_x,U_y,U_z\) to \(U_d\), recall the folding bound
+(Problem~\ref{gt-pr:folding}, \cite[eq.~(2.3)]{Euclidean}).
+For \(m\ge1\) tensors \(V_1,\ldots,V_m\) in common spaces on \(S\),
+the local maps adding the \(m\) blocks take the direct sum to the
+ordinary sum.  Hence
+\[
+  \chi_S\Bigl(\sum_{j=1}^m V_j\Bigr)\le\sum_{j=1}^m\chi_S(V_j),
+  \qquad
+  p\Bigl(\sum_{j=1}^m V_j\Bigr)
+  \le\max_j p(V_j)+W(S)\log m .
+\]
+
+\begin{problem}\label{pr:cost}
+  Show that the \(m\) individual terms of \(\GHZ_S(m)\)
+  give equality in both bounds.
+\end{problem}
+
+\begin{problem}\label{pr:gap}
+  Prove that
+  \[
+    p(U_d)\le\log(d-1)+\tfrac{3}{2}\log 3,\qquad
+    p(Y_d)=\tfrac{3}{2}\log d .
+  \]
+  For \(d=28\) show that the upper bound is \(\tfrac{3}{2}\log 27\).
+\end{problem}
+
+By Theorem~\ref{thm:prices}, \(\chi_S(U_d)=\exp(2p(U_d)/3)\).
+Thus Problems~\ref{pr:compare} and~\ref{pr:gap} give the following result.
+
+\begin{theorem}\label{thm:label}
+  For integers \(d\ge2\) and \(N,r\ge1\), if \(\GHZ_S(r)\) is
+  a restriction of \(U_d^{\otimes N}\) over \(k\), then
+  \[
+    r\le\bigl(3(d-1)^{2/3}\bigr)^N .
+  \]
+  In particular \(r\le27^N\) for \(d=28\).
+\end{theorem}
+
+\section{Looking back}\label{sec:back}
+
+In Chapter~\ref{cl-chap}, Problem~\ref{cl-pr:fold} bounds the value
+of an ordinary sum by passing to a direct sum, and
+Problem~\ref{cl-pr:closure} applies this bound to a linear combination
+of tensor powers.  In Chapter~\ref{b1-chap}, Problem~\ref{b1-pr:comparison}
+uses the same argument for a sum of \(M\) restrictions at length \(N\).
+After division by \(N\), the extra term \(W(S)\log M/N\) tends to zero
+because the set of positions \(S\) is fixed and \((\log M)/N\to0\).
+
+Recall the comparison with a shared label (Problem~\ref{pr:compare})
+and Theorem~\ref{thm:label}.  Attempt these problems without consulting
+the chapter.
+
+\begin{problem}\label{pr:back-wire-sum}
+  \emph{Reconstruct.}  You may look up the formula for \(U_d\).
+  From the Euclidean prices of shared labels (Theorem~\ref{thm:prices}),
+  reconstruct the bound on \(r\) in Theorem~\ref{thm:label}.
+  Why does each cut give only \(r\le d^N\)?
+\end{problem}
+
+\begin{problem}\label{pr:back-wire-line}
+  \emph{Vary it.}  Place \(x,y,z\) in that order on a line at
+  successive distances \(1,1\).  For this new \(S:=\{x,y,z\}\),
+  show that adding the values of
+  \(\chi_S\) on \(U_x,U_y,U_z\) now gives the bound
+  \(\chi_S(U_d)\le d-1+2\sqrt{d-1}\).
+  Why does this estimate fail to improve on a cut?
+\end{problem}
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:cuts}}
+\begin{description}
+\item[\ref{pr:blocks}] Use bases adapted to the sums and matrix normal form.
+\item[\ref{pr:wire}] Group the copies of each basis vector on each side.
+\end{description}
+
+\subsection*{\S\ref{sec:triangle}}
+\begin{description}
+\item[\ref{pr:compare}] Use the columns of the local maps and the
+  direct sum of \(r\) units.
+\item[\ref{pr:product}] Name each wire by the index common to its ends.
+\item[\ref{pr:triangle}] Count the edges crossing a cut.
+\end{description}
+
+\subsection*{\S\ref{sec:sum}}
+\begin{description}
+\item[\ref{pr:rows}] Compare the positions of the ones in distinct rows.
+\item[\ref{pr:edge}] Use coordinate inclusions and projections.
+\item[\ref{pr:cost}] Compare each term with the unit by local maps.
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-wire-sum}] Separate the three positions of \(e_1\).
+  Apply folding, then compare the prices of the powers.
+\item[\ref{pr:back-wire-line}] Find the width.  Compare it with each edge length.
+\end{description}
+
+\begin{thebibliography}{Euclidean}
+\bibitem[Euclidean]{Euclidean} OpenAI, \emph{Euclidean geometry in the asymptotic spectrum of tensors}, preprint, 24~November 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[Matrix]{Matrix} OpenAI, \emph{The matrix multiplication exponent is nine fourths}, preprint, 24~November 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[Tensor]{Tensor} OpenAI, \emph{Arithmetic tensor geometry}, preprint, repository edition of 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\end{thebibliography}
+
+\end{document}
