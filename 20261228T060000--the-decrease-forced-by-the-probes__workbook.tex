@@ -1,0 +1,463 @@
+\documentclass[reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{needspace}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+\externaldocument[g1-]{20261223T010000--a-plane-or-a-short-approximation-to-the-identity__workbook}
+\externaldocument[b02-]{20261225T020000--one-trace-per-accepting-path__workbook}
+\externaldocument[b03-]{20261225T030000--lanes-bundles-and-elementary-factors__workbook}
+\externaldocument[b19-]{20261228T010000--columns-links-and-distance-tests__workbook}
+\externaldocument[b21-]{20261228T030000--a-potential-for-the-outstanding-demands__workbook}
+\externaldocument[b22-]{20261228T040000--paying-for-probes__workbook}
+\externaldocument[b23-]{20261228T050000--a-chain-of-moves-on-a-line__workbook}
+
+\newcounter{chap}
+\input{chapters}\chapnumber{20261228T060000}
+\renewcommand{\thesection}{\thechap.\arabic{section}}
+\numberwithin{equation}{section}
+
+\theoremstyle{definition}
+\newtheorem{problem}{Problem}[section]
+\newtheorem{definition}{Definition}[section]
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{example}{Example}[section]
+\theoremstyle{remark}
+\newtheorem*{leanremark}{In the Lean formalization}
+\newcommand{\leansrc}[3]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1\#L#2}{#3}}
+\newcommand{\leanfile}[2]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}}
+
+\newcommand{\X}{\mathsf{x}}
+\newcommand{\Y}{\mathsf{y}}
+\newcommand{\Mr}{M_{\mathrm{r}}}
+\newcommand{\wt}{\mathsf{s}}
+\newcommand{\score}{\mathsf{f}}
+\newcommand{\reading}{\mathsf{v}}
+\setlength{\emergencystretch}{2em}
+
+\title{The decrease forced by the probes}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\refstepcounter{chap}\label{chap}
+
+\paragraph{Prerequisites.}
+Assume square exclusion (Definition~\ref{g1-def:exclusion}),
+that is, a modular line exists and no modular plane exists.
+For the distance tests of Chapter~\ref{b19-chap} we use the
+coordinates of Chapter~\ref{b23-chap} to bound the mean data
+distance and force a decrease.  For a positive integer \(g\) (the
+address length) write \(n=2^g\) as in \eqref{b19-eq:parameters}.  As \(g\) grows, keep the
+parameters \(\kappa,p_0,W_0,\delta_{\mathrm{j}},\Mr,c_0,\wt\) fixed.
+For selecting probes use the deterministic machine and advice
+of Definitions~\ref{b02-def:machine} and~\ref{b03-def:advice}
+with sufficiently long \(O(g)\)-bit words.
+
+The return of Definition~\ref{b22-def:return} holds back half of each routing demand.
+As it restores these halves, the saving in estimated routing cost
+must cover the padding charge for extra links called probes.
+Can we choose probes so that the change they force in the proposed
+distances more than pays this charge?
+Theorem~\ref{thm:probe} gives a positive margin.
+
+Recall from Definition~\ref{b19-def:ball} that a chain consists of
+distinct tiles in one group, with a join from each output except
+the last to the next input.  Along a core-consistent sequence of
+proposals on \(g^{-2}\mathbb{Z}\) with strictly positive lower
+limit of the excess (Definition~\ref{b22-def:excess}), we eventually select
+at least \(cn\) tile-disjoint chains for some fixed \(c>0\).
+On each chain we choose a common sign for which every proposed
+distance \(\X_i\) from a tile's input center to the corresponding
+output end exceeds the center-to-end link length \(\Mr\) by at least
+a fixed positive amount.  A probe requires the endpoints of the
+chain to be within distance one.  For any sequence of new proposals
+consistent with the core and these probes, all but \(o(n)\) selected
+chains contain a tile on which the positive part
+\(\max(\X_i-\Mr,0)\) for the chosen sign falls by at least half.
+
+\section{The margin needed for routing}\label{sec:target}
+
+Use the parameters of \eqref{b19-eq:parameters}, the layout and
+bounded-degree joins of Lemmas~\ref{b19-lem:layout} and~\ref{b19-lem:joins}
+and the core of Definition~\ref{b19-def:links}.  In each group of
+size \(\ell\) per side, the joins meet any two opposite subsets
+of size at least \(\delta_{\mathrm{j}}\ell\).  For each large \(g\)
+fix one advised routing algorithm of Lemma~\ref{b19-lem:layout}
+for all permutations \(\pi\).  Use its route with and without probes.
+
+The demands have path lengths \(a_i\) and proposals \(0\le\X\le a\)
+(Definition~\ref{b19-def:demands}).  Consistency means that the
+sum of discrepancies \(\Delta_{B_v}(\X)\) over roots divided by
+\(n\) tends to zero, testing the core alone for core consistency
+(Definitions~\ref{b19-def:test} and~\ref{b19-def:consistent}).
+For signed pairs use \(\reading_i(\X)=(\X_i-\Mr)_+\)
+(Definition~\ref{b23-def:positive}).  With the inner product
+\(n^{-1}\sum_i\X_i\Y_i\), the penalty of Definition~\ref{b21-def:potential}
+and the divergence of Definition~\ref{b22-def:excess} give
+\[
+  \begin{aligned}
+    \score(\X)&=c_0\|\X\|^2+
+                \frac{W_0^{-4}}{nN}\sum_{i\ \mathrm{signed}}(\reading_i(\X)/T_0)^2,\\
+    \mathcal{D}_{\score}(\Y,\X)&=
+                                 \score(\Y)-\score(\X)-\langle\nabla\score(\X),\Y-\X\rangle .
+  \end{aligned}
+\]
+The excess \(E_{\wt}\) is \(\score\) minus the allowed level
+\(\mathsf{f}_*(\wt)=W_0^{-2}\min(\wt^{-1},\tau^{-8})\), taking
+the maximum with the mean data proposal minus one at weight one.
+
+We prove the probe estimate of \cite[Theorem~12.1 and (12.1)]{Tensor}
+in dimension one.
+\begin{theorem}\label{thm:probe}
+  Assume square exclusion and the layout and parameters above.
+  Choose the integer \(\Mr\) sufficiently large before taking rational
+  \(c_0>0\) with \(c_0\|a\|^2\le W_0^{-4}\).
+  For each fixed rational \(0<\wt\le1\) there is one advised rule
+  selecting a matching of probes
+  from \(\pi\) and any array \(0\le\X\le a\) of proposals on the
+  grid \(g^{-2}\mathbb{Z}\) in \(O(n\operatorname{polylog}g)\) steps.
+  Supply the lists of \(\pi(j)\) and \(g^2\X_i\), one word per
+  entry.  Write \(N_{\mathrm{pr}}\) for the number of selected
+  probes and \(P_{\mathrm{pad}}:=\tau^{p_0}N_{\mathrm{pr}}/n\)
+  for the padding charge of this matching in units of \(R(g)\).
+  Along every core-consistent sequence of such inputs with
+  \(\liminf E_{\wt}(\X)>0\), including along subsequences,
+  every sequence \(0\le\Y\le a\) consistent with the core and
+  the selected probes satisfies
+  \begin{equation}\label{eq:margin}
+    \liminf_{g\to\infty}
+    \left(\frac{\wt}{2}\mathcal{D}_{\score}(\Y,\X)
+      -P_{\mathrm{pad}}\right)>0 .
+  \end{equation}
+\end{theorem}
+
+\needspace{12\baselineskip}
+\section{How many large positive parts?}\label{sec:many}
+
+To find chains for the probes we need a positive proportion of
+tiles with a large \(\reading_i(\X)\) on one of the two signed pairs.
+Does this follow even when only the mean data distance gives
+positive excess?
+Write \(\reading_i:=\reading_i(\X)\).  Along every core-consistent
+sequence of grid proposals with \(\liminf E_{\wt}(\X)>0\), we
+first show that eventually
+\begin{equation}\label{eq:many}
+  \wt\sum_{i\ \mathrm{signed}}(\reading_i/T_0)^2\ge nN .
+\end{equation}
+
+\begin{problem}\label{pr:penalty}
+  For \(\wt<\tau^8\) show that
+  \(\score(\X)\le W_0^{-4}(1+2/T_0^2)<\mathsf{f}_*(\wt)\).
+  For \(\wt\ge\tau^8\) show that failure of \eqref{eq:many} gives
+  \(\wt\score(\X)\le2W_0^{-4}<\wt\mathsf{f}_*(\wt)\).
+\end{problem}
+
+To handle the data pairs we use one real coordinate system per
+path.  Later we use one per chain of \(H_0\) tiles.
+By Problem~\ref{b19-pr:radius} the ball at the first center
+contains all these columns.  We apply Lemma~\ref{b23-lem:coordinates}
+in the following form \cite[proof of Theorem~12.1]{Tensor}.
+\begin{lemma}\label{lem:coordinates}
+  Assume square exclusion and the layout and tests of
+  Section~\ref{sec:target}.  Write \(\varepsilon:=T_0/100\).
+  For every sufficiently large \(\Mr\) there is a threshold
+  \(\delta_0>0\), independent of \(g\), the permutation and the
+  probes, with the following property.
+  Take a data path or such a chain with proposals \(0\le\X\le a\),
+  testing the core alone or with probes.  If the ball at the first
+  center has discrepancy at most \(\delta_0\), there are real
+  coordinates for the centers on this path or chain such that
+  the following conditions hold.
+  \begin{enumerate}
+  \item[(i)] Centers matched across a boundary or connected by a
+    join along the path or chain have equal coordinates.
+    Write \(\zeta\) for the output coordinate minus the input
+    coordinate of a tile.  Its signed pair \(i\) of sign
+    \(\alpha\in\{1,-1\}\) satisfies
+    \(\lvert\reading_i(\X)-(\alpha\zeta)_+\rvert\le\varepsilon\).
+  \item[(ii)] The absolute difference of endpoint coordinates
+    differs from the data proposal by at most \(\varepsilon\) on a
+    data path.  On a chain with a tested endpoint probe it is
+    at most \(1+\varepsilon\).
+  \end{enumerate}
+\end{lemma}
+
+The order of choices matters.  Chapter~\ref{b23-chap} first takes
+longer and longer columns for exact tests, then lets the discrepancy
+tend to zero at a chosen column length.  Here we keep both \(\Mr\)
+and \(\delta_0\) fixed as \(g\) grows.
+
+\begin{problem}\label{pr:path}
+  Under core consistency show that all but \(o(n)\) data paths
+  satisfy the discrepancy hypothesis of Lemma~\ref{lem:coordinates}.
+  On any such path bound the absolute displacement of each tile
+  with signed indices \(i_+,i_-\) by
+  \[
+    \lvert\zeta\rvert\le
+    (\reading_{i_+}^2+\reading_{i_-}^2)^{1/2}+\varepsilon .
+  \]
+\end{problem}
+
+\begin{problem}\label{pr:mean}
+  At \(\wt=1\), along any subsequence where \eqref{eq:many} fails,
+  show under core consistency that
+  \[
+    \frac1n\sum_{i\ \mathrm{data}}\X_i
+    \le\varepsilon+N(T_0+\varepsilon)+o(1)<1
+  \]
+  eventually.  For every weight deduce \eqref{eq:many} eventually
+  along every core-consistent sequence of grid proposals with
+  \(\liminf E_{\wt}(\X)>0\).
+\end{problem}
+
+\needspace{15\baselineskip}
+\section{Selecting the probes}\label{sec:selection}
+
+To prevent cancellation we select at most one sign per tile and
+require the same sign throughout each chain.  We need enough
+chains for \(o(n)\) exceptions to account for a vanishing fraction
+of the padding charge.  How many chains with no tile in common can we form
+using the given joins?  We follow \cite[\S\S9.4--9.5]{Euclidean}.
+
+\begin{definition}\label{def:mark}
+  A sign on a tile is \emph{eligible} at \(\X\) if its signed
+  pair \(i\) satisfies
+  \[
+    \wt(\reading_i/T_0)^2\ge1/4 .
+  \]
+  The \emph{mark} of the tile is the first eligible sign in the
+  order \(+1,-1\).  It selects the corresponding signed pair at
+  \(\X\).  If neither sign is eligible, the tile is unmarked.
+\end{definition}
+
+\begin{example}\label{eg:mark}
+  For the marking rule alone take \(\Mr=5\), \(T_0=1/4\) and
+  \(\wt=1/4\).  Signed proposals \((19/4,21/4)\) in positive,
+  negative order give \((0,1/4)\) after subtracting \(5\) and
+  taking positive parts.  Dividing by \(T_0\) gives \(0,1\).
+  The weighted squares are \(0,1/4\), so the mark is negative.
+\end{example}
+
+\begin{problem}\label{pr:mark}
+  Bound the contribution of the unmarked tiles to the left side
+  of \eqref{eq:many} by \(nN/2\) and that of any one tile by
+  \(2/T_0^2\).  Deduce from \eqref{eq:many} that at least
+  \(T_0^2 nN/4\) tiles are marked.
+\end{problem}
+
+In each group choose chains of \(H_0\) tiles with a common mark,
+using each tile at most once.  Continue until no such chain of
+unused tiles remains.  For each chosen chain install a probe from
+its first input center to its last output center.
+
+\needspace{11\baselineskip}
+\begin{example}\label{eg:scan}
+  To illustrate the stopping rule alone, take chains of three
+  tiles and omit the condition on joins between large subsets.
+  Use one group with input and output lists numbered \(0,\ldots,5\).
+  Take the tiles from each number to itself, all marked negative.
+  Specify joins by their output and input numbers, in order.
+  \[
+    (0,1),\quad (0,2),\quad (2,3),\quad (1,4),\quad (4,5).
+  \]
+  Starting with tiles \(0,1,4\) leaves no further chain.
+  Starting with \(0,2,3\) leaves \(1,4,5\), so we install probes
+  from \(0\) to \(3\) and from \(1\) to \(5\).
+  Both choices satisfy the stopping rule.
+\end{example}
+
+\begin{problem}\label{pr:reach}
+  In one group write \(a_{\mathrm{j}}:=\lceil\delta_{\mathrm{j}}\ell\rceil\).
+  For any \(H_0\) successive disjoint sets of \(2a_{\mathrm{j}}\)
+  unused tiles each, all with the same mark, show that at least
+  \(a_{\mathrm{j}}\) tiles in each set are reachable from the
+  first by following one tile per set with joins between
+  consecutive tiles.  Deduce that when selection stops, fewer than
+  \(2H_0a_{\mathrm{j}}\) unused tiles have a given mark.
+\end{problem}
+
+\begin{problem}\label{pr:count}
+  Prove that the probes form a matching.  Show that at most
+  \(4H_0\delta_{\mathrm{j}} C_{W_0} nN+o(n)\) marked tiles remain
+  unused, accounting for all ceilings.  Deduce from \eqref{eq:many}
+  that eventually
+  \[
+    N_{\mathrm{pr}}\ge\frac{T_0^2 N}{8H_0}\,n .
+  \]
+\end{problem}
+
+\begin{problem}\label{pr:scan}
+  Given the tiles and the numerators \(g^2\X_i\), choose marks and probes
+  deterministically in \(O(n)\) steps.  Allow the lists of joins
+  and a table giving the threshold test for each possible grid
+  entry as advice.
+  Show that \(O(n)\) words suffice for advice and working storage.
+  Why does one scan of all possible starts suffice if we try
+  every continuation before abandoning a start?
+\end{problem}
+
+\needspace{15\baselineskip}
+\section{One decrease per chain}\label{sec:decrease}
+
+We now have to cover the padding charge for every selected probe,
+even on chains where the discrepancy is too large to use
+Lemma~\ref{lem:coordinates}.
+Keep the marks and chains chosen at \(\X\) and write
+\(\reading'_i:=\reading_i(\Y)\).  On a chain with first center \(v\),
+apply Lemma~\ref{lem:coordinates} anew at \(\Y\) when
+\(\Delta_{B_v}(\Y)\le\delta_0\), testing the core and the selected
+probes.  How much does such a chain contribute to \eqref{eq:margin}?
+
+\begin{problem}\label{pr:drop}
+  On such a chain, suppose \(\reading'_i>\reading_i/2\) for
+  every signed pair \(i\) selected at \(\X\).  Show that the
+  displacement between the endpoints in the marked direction
+  would be at least
+  \[
+    H_0(T_0/4-\varepsilon)>1+\varepsilon .
+  \]
+  Deduce that under consistency at \(\Y\) with the core and probes,
+  on all but \(o(n)\) selected chains some signed pair \(i\)
+  selected at \(\X\) satisfies \(\reading'_i\le\reading_i/2\).
+\end{problem}
+
+On a signed pair selected at \(\X\) the new proposal can fall
+below \(\Mr\).  How much of the quadratic change then survives
+in the divergence?
+
+\begin{example}\label{eg:cross}
+  For \(\phi(r):=(r-5)_+^2\), changing \(21/4\) in
+  Example~\ref{eg:mark} to \(19/4\) gives
+  \[
+    0-1/16-(1/2)(-1/2)=3/16
+  \]
+  beyond the linear approximation.  The squared change in the
+  positive part is only \(1/16\).
+\end{example}
+
+\begin{problem}\label{pr:scalar}
+  For \(\phi(r):=(r-\Mr)_+^2\) and real \(r,r'\) show
+  \[
+    \phi(r')-\phi(r)-\phi'(r)(r'-r)
+    \ge\bigl((r'-\Mr)_+-(r-\Mr)_+\bigr)^2 .
+  \]
+  Show that the difference between the two sides equals
+  \(2(r-\Mr)_+(\Mr-r')_+\).
+\end{problem}
+
+\begin{problem}\label{pr:fee}
+  Show that every coordinate contributes nonnegatively to
+  \((\wt/2)\mathcal{D}_{\score}(\Y,\X)\).
+  For a signed pair \(i\) selected at \(\X\) with
+  \(\reading'_i\le\reading_i/2\), show that its contribution is at least
+  \[
+    \frac{\wt W_0^{-4}\reading_i^2}{8nNT_0^2}
+    \ge\frac{W_0^{-4}}{32nN}
+    >\frac{2\tau^{p_0}}{n} .
+  \]
+  Justify the last inequality by taking \(W_0\) sufficiently large
+  before choosing the joins or the column length.
+\end{problem}
+
+\begin{problem}\label{pr:margin}
+  Show that the pairs counted in Problem~\ref{pr:drop}, one per
+  chain outside the exceptions, are distinct.  Subtract the charge
+  for \emph{all} probes and prove Theorem~\ref{thm:probe} with
+  lower limit at least
+  \[
+    \frac{\tau^{p_0}T_0^2N}{8H_0} .
+  \]
+  Why would this bound alone not suffice if \(W_0\) grew with \(g\)?
+\end{problem}
+
+\begin{leanremark}
+  The dimension restriction in Lemma~\ref{lem:coordinates} has
+  an analogue in \cite{OL}.  For \(F\) as in
+  \leansrc{OAI/NumberTheory/Transcendence/Tensor/WireGeometry/Defs.lean}{71}{\nolinkurl{Family}}
+  and a metric space \((X,d)\),
+  \leansrc{OAI/NumberTheory/Transcendence/Tensor/WireGeometry/Realize.lean}{31}{\nolinkurl{Local}}
+  requires \(F.\mathrm{good}((d(p(i),p(j)))_{i,j\in J})\) for
+  every finite nonempty \(J\) and every map \(p:J\to X\).
+  If a finite-dimensional real inner product space satisfies this
+  condition and the Euclidean plane fails it for the same \(F\),
+  \leansrc{OAI/NumberTheory/Transcendence/Tensor/WireGeometry/Comparison.lean}{60}{\nolinkurl{Local.line}}
+  gives a linear isometric embedding into the real line.
+  The approximate coordinates and the selection and count of
+  probes require separate arguments.
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall the probe estimate (Theorem~\ref{thm:probe}) and the
+marking rule (Definition~\ref{def:mark}).
+Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-probe-margin}
+  \emph{Reconstruct.}  Outline the proof of Theorem~\ref{thm:probe}
+  from the coordinates on one path or chain
+  (Lemma~\ref{lem:coordinates}).  You may look up the definitions
+  of the penalty and the excess.  At which array do we need
+  coordinates on paths, and at which on chains?  How many distinct
+  contributions to the divergence suffice per nonexceptional chain?
+\end{problem}
+
+\begin{problem}\label{pr:back-probe-sign}
+  \emph{Vary it.}  Allow different tiles of one chain to have
+  different marks.  Consider only the chain, its consecutive joins
+  and its endpoint probe.  On the real line take \(H_0\) moves
+  alternately by \(1\) and \(-1\), with zero displacement across
+  joins.  Give the signed proposals with ends at offsets \(\pm\Mr\)
+  from their centers.  Check that the two proposals differ by \(2\)
+  on each tile.
+  At \(\wt=1\) show that every tile is marked and the endpoint
+  probe holds without a single change.  Which step fails?
+\end{problem}
+
+\needspace{32\baselineskip}
+\section*{Hints}
+
+\subsection*{\S\ref{sec:many}}
+\begin{description}
+\item[\ref{pr:penalty}] The signed path length bound.
+\item[\ref{pr:path}] Count distinct starting centers, then take the
+  sign of the displacement.
+\item[\ref{pr:mean}] The triangle inequality along each path and
+  Cauchy--Schwarz over the tiles.
+\end{description}
+
+\subsection*{\S\ref{sec:selection}}
+\begin{description}
+\item[\ref{pr:mark}] Subtract the unmarked contribution.
+\item[\ref{pr:reach}] Count the inputs missed by the reachable outputs.
+\item[\ref{pr:count}] The minimum group size tends to infinity.
+\item[\ref{pr:scan}] Enumerate bounded-length paths in a graph
+  of bounded degree.
+\end{description}
+
+\subsection*{\S\ref{sec:decrease}}
+\begin{description}
+\item[\ref{pr:drop}] Telescope signed displacements and count distinct roots.
+\item[\ref{pr:scalar}] Subtract the square before separating signs.
+\item[\ref{pr:fee}] Compare exponential decay with a power of \(W_0\).
+\item[\ref{pr:margin}] Count the exceptional charges separately.
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-probe-margin}] Bound the mean along paths,
+  pack chains of one sign, then charge one change per chain.
+\item[\ref{pr:back-probe-sign}] Offset the ends from each center,
+  compare the two signed distances, then add the moves.
+\end{description}
+
+\begin{thebibliography}{Euclidean}
+\bibitem[Euclidean]{Euclidean} OpenAI, \emph{Euclidean geometry in the asymptotic spectrum of tensors}, preprint, 24~November 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[OL]{OL} OpenAI, Lean formalization accompanying \emph{The extended Riemann hypothesis for Dedekind zeta functions}, \url{https://github.com/openai/math/tree/0a7d702/lean}.
+\bibitem[Tensor]{Tensor} OpenAI, \emph{Arithmetic tensor geometry}, preprint, repository edition of 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\end{thebibliography}
+\end{document}

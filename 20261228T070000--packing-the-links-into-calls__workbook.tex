@@ -1,0 +1,562 @@
+\documentclass[reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{needspace}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+\externaldocument[g1-]{20261223T010000--a-plane-or-a-short-approximation-to-the-identity__workbook}
+\externaldocument[b01-]{20261225T010000--signed-sums-over-internal-bits__workbook}
+\externaldocument[b02-]{20261225T020000--one-trace-per-accepting-path__workbook}
+\externaldocument[b03-]{20261225T030000--lanes-bundles-and-elementary-factors__workbook}
+\externaldocument[b11-]{20261227T010000--one-accelerated-network-for-all-settings__workbook}
+\externaldocument[b12-]{20261227T020000--returning-the-saving-to-the-original-rails__workbook}
+\externaldocument[b18-]{20261227T080000--one-layer-of-routing__workbook}
+\externaldocument[b19-]{20261228T010000--columns-links-and-distance-tests__workbook}
+\externaldocument[b20-]{20261228T020000--replacing-wires-on-a-ball__workbook}
+\externaldocument[b22-]{20261228T040000--paying-for-probes__workbook}
+\externaldocument[b26-]{20261228T080000--checking-the-routes-at-negligible-volume__workbook}
+\externaldocument[b27-]{20261228T090000--sparse-matching-in-linear-time__workbook}
+
+\newcounter{chap}
+\input{chapters}\chapnumber{20261228T070000}
+\renewcommand{\thesection}{\thechap.\arabic{section}}
+\numberwithin{equation}{section}
+
+\theoremstyle{definition}
+\newtheorem{problem}{Problem}[section]
+\newtheorem{definition}{Definition}[section]
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{example}{Example}[section]
+\theoremstyle{remark}
+\newtheorem*{leanremark}{In the Lean formalization}
+\newcommand{\leansrc}[3]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1\#L#2}{#3}}
+\newcommand{\leanfile}[2]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}}
+\setlength{\emergencystretch}{2em}
+
+\title{Packing the links into calls}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\refstepcounter{chap}\label{chap}
+
+\paragraph{Prerequisites.}
+Assume square exclusion (Definition~\ref{g1-def:exclusion}).
+Use trivalent programs (Chapter~\ref{b01-chap}) and deterministic
+computation on \(O(g)\)-bit words (Definitions~\ref{b02-def:machine}
+and~\ref{b03-def:advice}).  Let \(h\) grow through powers of two.
+Fix the parameters of \eqref{b19-eq:parameters} and the constants of
+Theorem~\ref{b22-thm:routes} before the positive integer accuracies
+\(c_L,c_H\).  Block sizes, templates, programs, thresholds for \(g,h\)
+and subscripted bounds may depend on the accuracies.
+
+\section{Packing a route}\label{sec:target}
+
+To use shorter addresses in the next replacement, we must bound
+the enabled volume.  Take \(r_c\) cells of \(m_c\) parents each (Definition~\ref{b12-def:cell}).
+A parent is a nonswitchable call testing that the output tags
+permute \(n=2^g\) strings and each output equals its tagged input.
+A switchable call uses this test at flag one and requires zero
+strings and identity tags at flag zero (Definition~\ref{b11-def:tag}).  Physical volume
+counts all input data bits, enabled volume omits calls at flag
+zero, and cutting removes the call tests but keeps all bits
+(Definition~\ref{b12-def:volumes}).  Write \(R=R(g)=n\beta(g)\)
+and \(U:=r_cm_cR\).  For a fixed integer offset \(g_{\mathrm{off}}\ge0\)
+and large \(g\) write
+\[
+  g':=\lfloor\tau g\rfloor-g_{\mathrm{off}},\quad N':=2^{g'},\quad
+  \beta':=\beta(g').
+\]
+
+A valid history \(\theta\) (Definition~\ref{b22-def:history}) gives
+a permutation \(\pi_{\theta}\) and each link a width \(r_e(\theta)\).
+For data and reserve bits \(\xi\) and external tags \(t_j\), its
+unweighted contribution by Theorem~\ref{b22-thm:routes} is
+\begin{equation}\label{eq:sum}
+  \left(\prod_{j=0}^{n-1}\mathbf{1}_{t_j=\pi_{\theta}(j)}\right)
+  A_{\theta}(\xi).
+\end{equation}
+Each link of scale \(\tau\) joins slots for its endpoints within
+a group of size \(O(2^{\tau g})\) (Problem~\ref{b19-pr:slots}).
+We split its string into \(\beta'\)-bit pieces and test each pair
+of corresponding pieces by a call at height
+\(g'\).  The calls must be installed before the pairs are known.
+Sections~\ref{sec:links} and~\ref{sec:volume} count the calls.
+The remaining problems check how to compute and test the settings.
+
+Problems~\ref{pr:split}--\ref{pr:exact} prove the data part of
+\cite[Lemma~13.1(2), \S\S13.2--13.3]{Tensor}.  A cell record
+prescribes round totals, three costs and an enabled count
+(Definition~\ref{b18-def:record}).
+\begin{theorem}\label{thm:packing}
+  For the routes of Theorem~\ref{b22-thm:routes} there exists an integer
+  \(g_{\mathrm{off}}\ge0\) independent of \(c_L,c_H\) such that,
+  for fixed accuracies, all large \(h\), \((\lg h)^2\le g\le h\)
+  and \(r_c,m_c\ge1\) with \(U\le 2^{2h}\), one network serves
+  all cells, histories and prescribed records.
+  \begin{enumerate}
+  \item[(i)] At the computed settings for valid histories it gives
+    the product of \eqref{eq:sum} over the cell if the record
+    matches and zero otherwise.  Its size including argument places
+    is \(O_{c_L,c_H}(m_cR\operatorname{polylog}h)\).
+  \item[(ii)] Per parameter choice one deterministic program
+    with common advice, without guesses or sign emissions, rejects
+    invalid histories and computes
+    all settings per parent in prescribed positions with unused
+    fields zero.  With prescribed machine format and \(12\le w=O(g)\),
+    the length \(1\le L_{\mathrm{ram}}<2^w\) of \eqref{b02-eq:length}
+    is \(O_{c_L,c_H}(n\operatorname{polylog}g)\), including advice
+    and one request per output word covering the settings.
+    History and settings take \(o(R)\) bits per parent.
+  \item[(iii)] All calls are switchable of height \(g'\) and width
+    \(\beta'\), of physical volume \(O(m_cR)\) per cell.
+    A list with \(T\) transports enables exactly \(\lceil 2T/N'\rceil\)
+    of its calls (Definitions~\ref{def:transport} and~\ref{def:batch}).
+    At computed settings
+    with total cost at scale \(\tau\) at most \(12U\), enabled volume
+    is at most \(25U\) in all.  With calls cut, for arbitrary settings
+    the gates still check the flag sum against the record and reject
+    out-of-range intervals.  Given the local wire ends and code bits
+    of Problem~\ref{pr:site}(i), external bits and all arguments of
+    the cut calls, there is at most one nonzero extension.  These bits
+    total \(O(m_cR)\) independently of the accuracies, as does the
+    physical volume.
+  \end{enumerate}
+\end{theorem}
+
+\section{What has to move?}\label{sec:links}
+
+To budget for partially filled strings, how many bits do the links
+carry after rounding widths up to multiples of \(\beta'\)?
+We recall the route bounds for fixed accuracies and large \(g\)
+\cite[\S12 and \S\S13.1--13.2]{Tensor}.
+\begin{lemma}[Data of a route]\label{lem:route}
+  \begin{enumerate}
+  \item[(i)] External strings and tags are at column centers.
+    There are \(O(\beta(g))\) reserve wires per column.  The \(O(n)\)
+    sites have boundedly many slots for link endpoints.  Scale-zero links have prescribed ends.  Scale-\(\tau\)
+    links match slots within groups by stage, group, layer and
+    installation (Problem~\ref{b19-pr:slots}).
+  \item[(ii)] In boundedly many rounds each site meets boundedly
+    many lists of repeated blocks
+    of width \(b_*=q'm'\), with \(O(\beta(g))\) bits per occurrence
+    per list.  Each block uses \(O(b_*)\) supply and code bits
+    (Definition~\ref{b20-def:block}, Theorem~\ref{b20-thm:replace}
+    and Problem~\ref{b22-pr:reserve}).
+  \item[(iii)] The tags and earlier histograms select the lists in
+    each round.  Each histogram takes \(O_{c_L,c_H}(\lg g)\) bits
+    (Definition~\ref{b22-def:history} and Problem~\ref{b22-pr:intervals}).
+  \item[(iv)] Replay checks validity and reports intervals, widths
+    \(r_e(\theta)=O(\beta(g))\), costs, corrected widths and exponent
+    increments in \(O_{c_L,c_H}(n\operatorname{polylog}g)\) steps
+    with \(O(n\operatorname{polylog}g)\) words of advice
+    (Theorem~\ref{b22-thm:routes}).
+  \end{enumerate}
+\end{lemma}
+
+A \emph{use} is one interval of bits routed on a link, including
+an interval carrying a tree code.  The ends of a link must
+carry equal strings (Definition~\ref{b19-def:links}).
+
+The reason for the budget is the test in Definition~\ref{b18-def:joint}.
+For retained records, total cost \(K\) is at most \(K_{\mathrm{res}}+11U\)
+and cost between layers \(K_{\mathrm{cross}}\) is at least
+\(K_{\mathrm{res}}-U\), where \(K_{\mathrm{res}}\) counts the reserve
+via the centers (\eqref{b18-eq:split}, Problem~\ref{b18-pr:retain}).
+The difference leaves at most \(12U\) for tile links and probes.
+Thus for the enabled bound we assume one valid history per parent with
+\begin{equation}\label{eq:budget}
+  K_{\tau}=\sum_{\text{all parents}}
+  \ \sum_{e\text{ installed at scale }\tau}
+  \bigl(r_e(\theta)+\tau^{p_0}\beta(g)\bigr)\le12U .
+\end{equation}
+
+\needspace{9\baselineskip}
+\begin{definition}\label{def:transport}
+  For a scale-\(\tau\) link from input to output concatenate its
+  uses in the same order at both ends.  Split each string into
+  successive pieces of \(\beta'\) bits, padding a short last piece
+  with zeros.  A \emph{transport} is the equality test on one
+  corresponding pair of pieces.  An empty string needs none.
+\end{definition}
+
+\begin{example}\label{eg:split}
+  For the splitting rule take \(g'=3,\ \kappa=1/2\), so
+  \(\beta'=6\).  Three successive uses \(1011001,\ 01001,\ 1\)
+  give \(101100,\ 101001,\ 100000\).  Padding the uses separately
+  would require four transports.
+\end{example}
+
+\begin{problem}\label{pr:split}
+  For each fixed \(g_{\mathrm{off}}\) show that eventually
+  \(\tfrac{1}{2}\tau^{1+\kappa}\le\beta'/\beta(g)\le\tau^{p_0}\).
+  Bound the padded bit total at scale \(\tau\) by \(12U\) and
+  the copies needed per slot by a constant independent of
+  \(g_{\mathrm{off}},c_L,c_H\).
+\end{problem}
+
+\section{How many calls?}\label{sec:volume}
+
+To avoid wasting positions in a separate call per link, we collect
+whole groups into lists.  How many lists can end in a nonempty batch of fewer than
+\(N'/2\) transports?
+
+To allow either orientation give each slot source and destination
+copies, split as in Problem~\ref{pr:split}.  Keep groups intact so
+both ends stay together \cite[proof of Lemma~10.5, p.~52]{Euclidean}.
+
+\begin{problem}\label{pr:groups}
+  Per parent pack enlarged groups in prescribed order into lists
+  of capacity \(C_{\mathrm{list}}2^{\tau g}\) slots, starting a new
+  list when the next group would not fit.  Choose \(C_{\mathrm{list}}\)
+  so each group occupies at most half the capacity.  Bound the
+  list count by \(C_{\mathrm{num}}n/2^{\tau g}\), choosing both
+  constants before \(g_{\mathrm{off}},c_L,c_H\).
+\end{problem}
+
+\begin{definition}\label{def:batch}
+  Per link \(e\) use the first \(\lceil r_e(\theta)/\beta'\rceil\)
+  split copies at each end, as source or destination, in order along the
+  link.  Number each list's transports from zero in source slot order.
+  A \emph{batch} consists of all transports \(i\) with the same
+  value of \(\lfloor2i/N'\rfloor\).  Each has \(N'/2\) transports
+  except possibly a shorter nonempty last batch.
+  Per list of \(P_{\mathrm{slot}}\) slots install
+  \(\lceil 2P_{\mathrm{slot}}/N'\rceil\) switchable calls of height
+  \(g'\) and width \(\beta'\), numbered from zero.  Enable call
+  \(\lfloor2i/N'\rfloor\) for each transport \(i\) and no others.
+\end{definition}
+
+\begin{example}\label{eg:batch}
+  For \(N'=8,\ \beta'=6\) take a list of four endpoint slots
+  for two links.  Three source and three destination copies per
+  slot give \(24\) slots.  Give one link the strings of
+  Example~\ref{eg:split} and the other twelve bits.  Batches of
+  four and one enable two of six calls.  Physical volume is
+  \(288\), enabled volume \(96\), padded bit count \(30\).
+\end{example}
+
+\begin{problem}\label{pr:physical}
+  Once \(g_{\mathrm{off}}\) is chosen prove that each list has
+  \(O(N')\) slots and boundedly many calls.  Bound physical volume
+  and argument places (including tags and flags) per cell by
+  \(O(m_cR)\) independently of the accuracies.
+\end{problem}
+
+\begin{problem}\label{pr:enabled}
+  Show that full batches cost at most \(24U\) in enabled volume.
+  Bound the cost of the shorter batches by
+  \[
+    r_cm_c C_{\mathrm{num}}\frac{n}{2^{\tau g}}\,
+    2^{\lfloor\tau g\rfloor-g_{\mathrm{off}}}\beta'
+    \le C_{\mathrm{num}}2^{-g_{\mathrm{off}}}\tau^{p_0}U .
+  \]
+  Choose \(g_{\mathrm{off}}\) to obtain \(25U\) in all.
+\end{problem}
+
+\needspace{14\baselineskip}
+\section{Filling the two lists of a call}\label{sec:match}
+
+To use \(O(N'\beta')\) gates per call we choose boundedly many
+neighbors per slot before reading the history.  Can we inject
+each batch's sources into distinct neighboring input positions?
+This is why we stopped each batch at half capacity.
+We use Theorem~\ref{b27-thm:matching}
+\cite[Lemma~10.2, p.~50]{Tensor}, with word length from
+\cite[Lemma~10.2, p.~47]{Euclidean}.
+
+\begin{lemma}[Sparse matching]\label{lem:match}
+  Fix \(C_0\ge1\).  For positive integers \(P_{\mathrm{slot}}\le C_0N'\)
+  there is a bipartite graph from \(P_{\mathrm{slot}}\) slots to
+  \(N'\) positions with degrees \(O_{C_0}(1)\) on both sides.
+  Given the neighbor lists as advice and one mark bit per slot,
+  with at most \(\lfloor N'/2\rfloor\) marks, a deterministic
+  algorithm assigns the marked slots injectively to neighboring
+  positions in \(O_{C_0}(N')\) steps on
+  \(O_{C_0}(\lg(2N'))\)-bit words.  Advice and working storage
+  take \(O_{C_0}(N')\) such words.
+\end{lemma}
+
+By Problem~\ref{pr:physical} take
+\(C_0\ge\max(1,C_{\mathrm{list}}2^{g_{\mathrm{off}}+1})\).
+For each list, call and side choose a graph on all \(P_{\mathrm{slot}}\)
+slots before reading the history.  Mark just the sources or just
+the destinations in the batch, according to the side.  Apply
+Lemma~\ref{lem:match} on each side and tag each assigned output by
+its transport's assigned input.  Pair the unused positions in
+increasing order with zero strings.
+Disabled calls have flag zero, no marks or selected edges,
+identity tags and zero strings.
+
+\begin{example}\label{eg:tags}
+  In the first batch of Example~\ref{eg:batch} suppose the
+  assigned inputs and outputs, in transport order, are
+  \((6,1,7,2)\) and \((3,6,0,4)\).
+  The remaining outputs \(1,2,5,7\) take inputs \(0,3,4,5\),
+  so the full list of tags is \((7,0,3,6,2,4,1,5)\).
+\end{example}
+
+\begin{problem}\label{pr:control}
+  Given the matched slots and link widths, compute the batches,
+  the two injections for each, the tags and all flags in
+  \(O(n)\) advised steps per parent.  Include the
+  disabled calls.  Explain how to avoid sorting by source or
+  searching through output tags for a vacant input.
+\end{problem}
+
+\begin{problem}\label{pr:switches}
+  Given one selection bit per edge, implement both injections for
+  one call by \(O(N'\beta')\) Boolean gates of at most two inputs.
+  With prescribed selections, tags and flag, prove that given
+  strings extend uniquely through gates and call if each transported
+  pair agrees, and never otherwise.  Include occupied zero strings
+  and force unused split copies to zero.
+\end{problem}
+
+\section{The computation at a site}\label{sec:local}
+
+Chapter~\ref{b18-chap} counts assignments after cutting wires to
+bound errors.  Do \(C\beta(g)\) free bits per site suffice with
+\(C\) independent of the accuracies?
+
+By Definition~\ref{b20-def:code}, class and ordinary index fields
+come first, followed by extra indices in correction order.  For
+the histogram of Definition~\ref{b20-def:histogram}, a supply
+occurrence \(e\) receives \(\sum_{\alpha}\mathsf{h}_{\alpha}k_{e,\alpha}\)
+bits in block order (Problem~\ref{b20-pr:totals}).
+
+\begin{example}\label{eg:offset}
+  On one occurrence let \(\mathsf{A},\mathsf{B}\) supply two bits
+  and one bit respectively.  Histogram \((2,1)\) gives length five.
+  The starts are \(0,2,3\) for \(\mathsf{ABA}\) and \(0,1,3\)
+  for \(\mathsf{BAA}\).  The next list starts at five either way.
+\end{example}
+
+\begin{problem}\label{pr:offsets}
+  Show that replay can assign identical intervals at both ends
+  for each list and pair occurrence and concatenate uses per link
+  without visiting individual blocks.  Prove that starts and lengths
+  need \(O(\lg g)\) bits each, and costs, corrected widths and
+  exponent increments per parent \(O(g)\) bits each, with common cost denominator
+  \(2^{W_0p_0}\).
+\end{problem}
+
+To distribute bits inside one interval we use linear-size arithmetic
+and comparisons (Problem~\ref{b02-pr:word}) and bitonic sorting in
+\(O(\lg^2(2D))\) layers for \(D\) entries padded to a power of two
+(Theorem~\ref{b02-thm:bitonic}).  By Theorem~\ref{b01-thm:circuit}
+a circuit gives a trivalent program of size linear in inputs and
+gates, with one extension of the specified sign per accepted choice.
+
+\begin{lemma}\label{lem:scatter}
+  For pieces of prescribed positive capacities totaling \(D>0\),
+  one circuit of \(O(D(1+\lg D)^3)\) gates checks that the prefixes
+  of given lengths, concatenated and padded with zeros, equal a
+  given \(D\)-bit string.  Lengths have \(\lceil\lg(D+1)\rceil\)
+  bits each and must fit the capacities.  Unused bits must vanish.
+  The empty list passes with empty string.
+\end{lemma}
+
+\begin{problem}\label{pr:prefix}
+  Show that prefix sums of lengths give consecutive destination
+  indices starting at zero for the used bits.  Check lengths before
+  truncating sums and mark unused bits by index \(D\).  Prove
+  that \(O(D(1+\lg D))\) gates suffice.
+\end{problem}
+
+\begin{problem}\label{pr:scatter}
+  Sort the indexed bits of Problem~\ref{pr:prefix} with unused
+  bits last to prove Lemma~\ref{lem:scatter}.
+  For capacities \(3,2,3\) and lengths \(2,0,3\) check that
+  \(100,\ 00,\ 011\) give \(10011000\).
+\end{problem}
+
+The verification in Theorem~\ref{b26-thm:verify} checks machine
+outputs at prescribed positions.
+
+\begin{definition}\label{def:settings}
+  The \emph{settings} are the network inputs computed per parent
+  by replay and Problem~\ref{pr:control}.  The bit bounds are per
+  indicated field.  All inactive fields are zero.
+  \[
+    \begin{array}{lll}
+      \text{Field}&\text{Use}&\text{Bits}\\ \hline
+      \text{Recorded address}&\text{output center}&g\\
+      \text{Template and site in it}&\text{local map per round}&O_{c_L,c_H}(1)\\
+      \text{List and slot indices}&\text{link endpoints}&O(g)\\
+      \text{Interval start and length}&\text{wire ends}&O(\lg g)\\
+      \text{Histogram copy}&\text{code check}&O_{c_L,c_H}(\lg g)\\
+      \text{Edge selection}&\text{switch}&1\\
+      \text{Tag, flag}&\text{call output, call}&g',1\\
+      \text{Cost numerators}&\text{cell totals}&O(g)\\
+      \text{Increment and corrected widths}&\text{round totals}&O(g)
+    \end{array}
+  \]
+\end{definition}
+
+\begin{example}\label{eg:settings}
+  Use two tile links in Example~\ref{eg:batch}, so neither has an
+  external output address.  Take
+  \(g=1024,\ W_0=8,\ p_0=9/8,\ g_{\mathrm{off}}=1,\ \kappa=1/2\).
+  Number the list zero and the two pairs of endpoint slots
+  \((0,1),(2,3)\), source first in each.  Use one interval per link
+  starting at zero, of lengths \(13,12\).  Take no substitutions,
+  so all template and histogram fields, increments and corrected
+  widths vanish.  In the first
+  batch select the edges from the first three copies of the first
+  link and the first copy of the second to inputs \(6,1,7,2\)
+  and outputs \(3,6,0,4\), respectively.  All other edge bits of
+  this call vanish.  Its tags are \((7,0,3,6,2,4,1,5)\)
+  (Example~\ref{eg:tags}).  Even for zero data the six flags are
+  \(110000\).  Since \(\beta(g)=32768\), these links contribute
+  \(512(13+12)+2\cdot32768=78336\), \(0\) and \(78336\)
+  to the three cost numerators in record order.  These costs belong
+  to the links, including the transport in the second batch.
+\end{example}
+
+\begin{problem}\label{pr:site}
+  \begin{enumerate}
+  \item[(i)] Just before substitution in any round, cut the selected
+    old wires, leaving their two indices independent.  Show that
+    \(O(\beta(g))\) bits per site suffice throughout for codes,
+    old and new wire indices including both exposed ends, data and
+    reserve.  Reuse the same space across alternative block sizes.
+  \item[(ii)] Apply Lemma~\ref{lem:scatter} first to extra indices,
+    then to supply bits.  Check codes, histograms, starts and
+    padding against the settings and evaluate local entries in
+    \(O_{c_L,c_H}(\beta(g)\operatorname{polylog}g)\) gates per
+    site.  Reject invalid fields and out-of-range intervals.
+    Show that even with incorrect settings the gates add no choices.
+  \end{enumerate}
+\end{problem}
+
+\section{One network for the cell}\label{sec:cell}
+
+Cutting a call removes its table and leaves its arguments in place.
+How do we still enforce the enabled count needed for the next
+replacement?
+
+Supply a cell record (Definition~\ref{b18-def:record}) as a separate
+input.  It prescribes sums of the parent contributions in
+Definition~\ref{def:settings} and the enabled count.  Use canonical
+binary fields with unique zero, unsigned except for increments.
+The tests of Definition~\ref{b18-def:joint} apply across cells.
+
+\begin{problem}\label{pr:count}
+  Copy each flag to its call and sum the actual flags by trivalent
+  tables.  Compare the sum with the recorded count and each other
+  field with the sum of its parent contributions.  Allow for every
+  installed call and give sums \(\lceil\lg(m_c+1)\rceil\) extra bits even
+  on arbitrary parent fields.  Prove \(O(h)\) gates per parent
+  and per call suffice, \(o(m_cR)\) per cell.  Show that the
+  count test survives cutting.
+\end{problem}
+
+\begin{problem}\label{pr:settings}
+  Check histories and compute the settings within the bound of
+  Lemma~\ref{lem:route}(iv).  Include all local copies and output
+  requests.  Show that \(O(g)\) bits per word suffice even for
+  the full machine length and that history and settings together
+  take \(o(R)\) bits per parent.
+\end{problem}
+
+\begin{definition}\label{def:network}
+  The \emph{cell network} takes the settings and record, external
+  data, tags and reserve bits.  For each parent use the site tables
+  of Problem~\ref{pr:site}, compare external tags with recorded
+  addresses and equate scale-zero strings at their prescribed ends.
+  Connect the other ends through the calls of Definition~\ref{def:batch}
+  by the switches of Problem~\ref{pr:switches}.  Impose the sum
+  tests of Problem~\ref{pr:count} across the parents.
+\end{definition}
+
+\begin{example}\label{eg:network}
+  With the flags \(110000\) of Example~\ref{eg:settings} and
+  all other calls in the cell disabled, the count test accepts
+  \(2\) and rejects \(1\), even after cutting every call.
+\end{example}
+
+\begin{problem}\label{pr:exact}
+  At computed settings prove that the cell network gives the cell product of \eqref{eq:sum} for a matching
+  record and zero otherwise.  For a match expand local sums and show
+  that each nonzero assignment extends uniquely with its sign.
+  Deduce the size and uniqueness bounds in Theorem~\ref{thm:packing},
+  distinguishing independent bits from gate outputs.
+\end{problem}
+
+\begin{leanremark}
+  For \(2^{\ell_{\mathrm{sort}}}\) entries in a linear order,
+  \leansrc{OAI/NumberTheory/Transcendence/Tensor/Diagonal/HostNetwork.lean}{254}{\nolinkurl{sorter_depth}}
+  in \cite{OL} bounds the depth by \(\ell_{\mathrm{sort}}^2\).
+  The output is nondecreasing by
+  \leansrc{OAI/NumberTheory/Transcendence/Tensor/Diagonal/HostNetwork.lean}{258}{\nolinkurl{sorter_monotone}},
+  and
+  \leansrc{OAI/NumberTheory/Transcendence/Tensor/Diagonal/HostNetwork.lean}{262}{\nolinkurl{sorter_sum}}
+  preserves sums of functions into any additive commutative
+  monoid.  In Problem~\ref{pr:scatter} order whole records
+  lexicographically with unused ones last.  Their natural-valued
+  indicators give preservation of multiplicities.
+\end{leanremark}
+
+\needspace{17\baselineskip}
+\section{Looking back}\label{sec:back}
+
+Theorem~\ref{thm:packing} implements the links given the settings.
+Chapter~\ref{b26-chap} checks the computation of these settings
+before summing over histories.
+Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-link-volume}
+  \emph{Reconstruct.}  Given the slot and width bounds
+  (Lemma~\ref{lem:route}) and the sparse matching algorithm
+  (Lemma~\ref{lem:match}), outline how a cost bound of \(12U\)
+  at scale \(\tau\) yields enabled volume at most \(25U\).
+  Which constants must be chosen before \(g_{\mathrm{off}}\)?
+\end{problem}
+
+\begin{problem}\label{pr:back-single-links}
+  \emph{Vary it.}  Take \(r_c=m_c=1\) and test the packing rule
+  alone on \(n\) links of scale \(\tau\), each carrying
+  one bit.  Check \eqref{eq:budget}.  If we instead install and
+  enable a separate call per link, show that enabled volume divided
+  by \(U\) tends to infinity for every fixed \(g_{\mathrm{off}}\).
+  Which count in the proof of Theorem~\ref{thm:packing} fails?
+\end{problem}
+
+\section*{Hints}
+
+\begin{description}
+\item[\ref{pr:split}] Divide by \(g^{1+\kappa}\).
+\item[\ref{pr:groups}] Inspect a list just closed.
+\item[\ref{pr:physical}] Compare \(2^{\tau g}\) with \(N'\).
+\item[\ref{pr:enabled}] Charge full batches to their contents.
+\item[\ref{pr:control}] Scan slots in order and mark positions.
+\item[\ref{pr:switches}] Bitwise selection at bounded degree.
+\item[\ref{pr:offsets}] Running sums of widths and a common denominator.
+\item[\ref{pr:prefix}] Add only lengths that fit their capacities.
+\item[\ref{pr:scatter}] Use an end marker for the padding entries.
+\item[\ref{pr:site}] Count repetitions times width, then use finite tables.
+\item[\ref{pr:count}] Binary addition and \(g\ge(\lg h)^2\).
+\item[\ref{pr:settings}] Count words and compare the width with \(g\).
+\item[\ref{pr:exact}] Restrict an assignment to the original bits.
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-link-volume}] Round per link, keep groups intact,
+  charge the last batches separately.
+\item[\ref{pr:back-single-links}] Count the calls, cancel the parent
+  list length, then compare the widths.
+\end{description}
+
+\begin{thebibliography}{Euclidean}
+\bibitem[Euclidean]{Euclidean} OpenAI, \emph{Euclidean geometry in the asymptotic spectrum of tensors}, preprint, 24~November 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[OL]{OL} OpenAI, Lean formalization accompanying \emph{The extended Riemann hypothesis for Dedekind zeta functions}, \url{https://github.com/openai/math/tree/0a7d702/lean}.
+\bibitem[Tensor]{Tensor} OpenAI, \emph{Arithmetic tensor geometry}, preprint, repository edition of 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\end{thebibliography}
+
+\end{document}

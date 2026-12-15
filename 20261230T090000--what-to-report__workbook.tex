@@ -1,0 +1,494 @@
+\documentclass[reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{needspace}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+\externaldocument[g1-]{20261223T010000--a-plane-or-a-short-approximation-to-the-identity__workbook}
+\externaldocument[b03-]{20261225T030000--lanes-bundles-and-elementary-factors__workbook}
+\externaldocument[b04-]{20261225T040000--tasks-messages-and-plans__workbook}
+\externaldocument[b29-]{20261230T010000--the-compression-theorem__workbook}
+\externaldocument[b30-]{20261229T010000--energy-load-and-six-sites__workbook}
+\externaldocument[b31-]{20261229T020000--one-decrease-of-energy__workbook}
+\externaldocument[b32-]{20261229T030000--restoring-the-degree__workbook}
+\externaldocument[b38-]{20261230T040000--from-distances-to-integral-wire-widths__workbook}
+\externaldocument[b39-]{20261230T050000--one-change-of-coordinates-for-all-blocks__workbook}
+\externaldocument[b40-]{20261230T060000--setting-aside-the-exceptional-bases__workbook}
+\externaldocument[b41-]{20261230T070000--halving-the-load__workbook}
+\externaldocument[b42-]{20261230T080000--both-precisions-in-the-full-contraction__workbook}
+\externaldocument[b44-]{20261230T100000--checking-and-evaluating-the-tables__workbook}
+
+\newcounter{chap}
+\input{chapters}\chapnumber{20261230T090000}
+\renewcommand{\thesection}{\thechap.\arabic{section}}
+\numberwithin{equation}{section}
+
+\theoremstyle{definition}
+\newtheorem{problem}{Problem}[section]
+\newtheorem{definition}{Definition}[section]
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{example}{Example}[section]
+\theoremstyle{remark}
+\newtheorem*{leanremark}{In the Lean formalization}
+\newcommand{\leansrc}[3]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1\#L#2}{#3}}
+\newcommand{\leanfile}[2]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}}
+
+\newcommand{\npos}{n_{\mathrm{pos}}}
+\newcommand{\xr}{x_{\mathrm{av}}}
+\newcommand{\hi}{H_{\mathrm{hi}}}
+\setlength{\emergencystretch}{2em}
+
+\title{What to report}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\refstepcounter{chap}\label{chap}
+
+\paragraph{Prerequisites.}
+Graph blocks, reports and compression (Definitions~\ref{b03-def:block}
+and~\ref{b04-def:report}, Theorem~\ref{b29-thm:compression}).
+As \(h\) grows, fix positive integers
+\(\gamma_H,\gamma_P\), the algorithm computing lane tables from base
+records, sizes and lanes, \(c_z>0\) and the round rules of
+Theorem~\ref{b42-thm:rounds}.  In a basic bound \(O(h^C)\), \(C\)
+is independent of \(\gamma_H,\gamma_P\) and the fixed precision
+and capacity requirements (Definition~\ref{b03-def:basic}).
+
+Compression requires planning task inputs before execution
+(Definition~\ref{b04-def:plan}).  Each message supplies one string
+to two ports.  The plan fixes both ports and their common length.
+Which totals suffice?
+
+Both public checks use \(O(h)\)-bit words.  Given sizes, advice,
+an integer \(j\) for the weight \(2^j\) and a report \(\varrho\),
+the common check on acceptance selects lane permutations and
+placements of tables and outputs the new exponent \(j'\) and
+each block's total message length \(W_i\).
+The local check also uses block \(i\)'s description, pin order
+and report \(\varrho_i\) to recover groups, cuts and lists and
+compare block totals and maxima.  We seek costs of \(V^{o(1)}\)
+and \(s_i h^{O(1)}\) bits and steps for \(s_i\) bases after padding.
+Neither check sees pin values or message strings.  Tasks must
+recompute the reported sums and maxima from the loads and
+choices in individual lanes (Lemma~\ref{b44-lem:tasks}).
+
+\section{The numbers at one base}\label{sec:base}
+
+We group lanes to reduce their number.  Which base statistics
+suffice for the local check to compute the block totals for the
+common permutation tests?
+
+Assume square exclusion (Definition~\ref{g1-def:exclusion}).
+Use Section~\ref{b29-sec:target} with \eqref{b29-eq:size},
+\eqref{b29-eq:range} and \(\lvert j\rvert\le V^4\).
+Start with the prepared network (Definition~\ref{b41-def:prepared})
+and the expansion of Theorem~\ref{b42-thm:rounds}.  A retained
+history records histograms and levels passing \eqref{b42-eq:window}
+and \eqref{b42-eq:caps} at every substitution
+(Definition~\ref{b42-def:history}).  Use \(\delta_1\) from
+Theorem~\ref{b41-thm:rounds} and \(B_c\) from Problem~\ref{b42-pr:open}.
+For prescribed message lengths we want just one tuple of reports
+of each retained history's statistics.
+
+Before grouping, let \(R\) be the current lane count per base,
+\(\hi\) the high index count and \(\npos\) the position count.
+Write \(\mu_v\) for the mean load at base \(v\)
+(Definition~\ref{b30-def:load}).  Use \(d_0,D_1,R_0\) of
+Theorem~\ref{b41-thm:rounds}, which gives the load bounds
+\eqref{b39-eq:loads} with \(\xr=X/\npos\).
+In \eqref{b39-eq:size} a large mean nearby can raise
+\(\tilde{\mu}_v\) and reduce \(t_v\).
+
+For each trial permutation \(T\) read \(\ell(v,T(\gamma,\lambda))\)
+in new high and low coordinates.  In Definition~\ref{b39-def:tests}
+a group varies the first \(\lg t_v\) bits and a slice fixes the first
+\(\lg R_0\).  A slice mean above \(\mu_v+\xr\) makes the base
+exceptional.  Write \(S_{\mathcal{G}}\) for the group load sum.
+The ordered lists for moving tables come from
+Propositions~\ref{b40-prop:lists} and~\ref{b42-prop:lists}.
+
+\begin{definition}\label{def:row}
+  The \emph{load report} at \(v\) consists of the integers
+  \[
+    \ell_{1,v}:=\sum_{\iota}\ell(v,\iota),\qquad
+    \ell_{2,v}:=\sum_{\iota}\ell(v,\iota)^2,\qquad
+    \max_{\iota}\ell(v,\iota)
+  \]
+  and, for each proposed permutation in order, the load sums on
+  its \(R_0\) slices and \(U_v:=\sum_{\mathcal{G}}S_{\mathcal{G}}^2\)
+  at \(v\).  Use the loads before cutting any arcs in this round.
+\end{definition}
+
+\needspace{11\baselineskip}
+\begin{example}\label{eg:row}
+  For grouping take two bases, four arcs each way, zero displacements,
+  \(m_0=1,\ \hi=4,\ R=8\).  Give the first arc widths \(9,2\)
+  in lanes \(001,101\) and all other widths zero.  At either base
+  the loads in binary order are \((1,10,\ 1,1,\ 1,3,\ 1,1)\).
+  Thus \(\ell_{1,v}=19,\ \ell_{2,v}=115\) and the maximum is \(10\).
+  Take \(X=40,\ D_1=2,\ R_0=4\).  Then \(\xr=5/2,\ \mu_v=19/8\)
+  and \(t_v=4\).  Start the trial list with the identity, then
+  the shear toggling the low bit when the first high bit is one.
+  For the identity the slice sums are \(11,2,4,2\).
+  The first slice makes the base exceptional since \(11/2>39/8\).
+  The group sums are \(4,15\), giving \(U_v=241\).
+\end{example}
+
+\begin{problem}\label{pr:radius}
+  Given the current graph, \(R,\npos,X\) and the reported
+  \(\ell_{1,v}\), show how to compute
+  every \(t_v\) with boundedly many integer comparisons per base.
+  Use \eqref{b39-eq:loads} to omit distances exceeding
+  \(\lg D_1/\lg(4d_0)\).  Show that a slice of sum \(u\) has mean
+  above \(\mu_v+\xr\) exactly when \(\npos(R_0u-\ell_{1,v})>RX\).
+\end{problem}
+
+\begin{problem}\label{pr:variance}
+  Prove the identity
+  \begin{equation}\label{eq:variance}
+    E_v:=R U_v-t_v \ell_{1,v}^2
+    =R\sum_{\mathcal{G}}(S_{\mathcal{G}}-t_v\mu_v)^2
+  \end{equation}
+  and deduce that \(E_v\) is a nonnegative integer.
+  In Example~\ref{eg:row} verify \(E_v=484\).
+  For the shear check that the slice sums stay the same but
+  \(E_v\) becomes \(196\).
+\end{problem}
+
+\section{One permutation for all blocks}\label{sec:trials}
+
+Before grouping we cut arcs incident to exceptional bases.
+The permutation thus affects the cuts.  Which block totals suffice
+to choose it?
+
+We use Theorem~\ref{b39-thm:coordinates} in the following form
+\cite[\S10.4]{Tensor}.
+
+\begin{lemma}\label{lem:trials}
+  Before grouping in Theorem~\ref{b41-thm:rounds}, with
+  \(t_v\) as in \eqref{b39-eq:size},
+  there is an ordered list of at most
+  \(4R_0^2\hi(\hi-1)\lg R\) binary affine permutations
+  depending only on the sizes and \(R_0\).
+  Each translates low bits for each high index.  Some entry passes
+  \eqref{b39-eq:tests}, with the bound on squared deviations
+  \(8\npos M_2^2=8\sum_v\ell_{2,v}\).
+\end{lemma}
+
+Use the first map passing both tests.  The advice supplies the
+maps in order as binary matrices with translation vectors.
+
+\begin{problem}\label{pr:scan}
+  (i) Bound the list length by \(O(h^{.10}\lg h)\).
+  Given \(t_v\) and indexed access to old loads by lane, obtain the
+  load report in one visit per lane per map, with \((1+\lg h)^{O(1)}\)
+  work per lane per map.  Do not store all the group sums.
+
+  (ii) Show that the integers in the report and in
+  \eqref{eq:variance} fit in \(O(\lg h)\) bits.
+  Why leave the slice comparison of Problem~\ref{pr:radius}
+  to the public check?
+\end{problem}
+
+\needspace{6\baselineskip}
+\begin{problem}\label{pr:trial}
+  Each block announces its base count and sum of \(\ell_{2,v}\)
+  once, its exceptional count and sum of \(E_v\) per map.
+  Show how to select the first map passing \eqref{b39-eq:tests}
+  or reject if none passes.  Give the integer threshold for the
+  sum of \(E_v\) and verify \(14720\) in Example~\ref{eg:row}.
+\end{problem}
+
+\begin{problem}\label{pr:cuts}
+  Show that the local check can list the cut base arcs once each,
+  even when both ends are exceptional.  With the padded cuts of
+  Definition~\ref{b40-def:pad} and Problem~\ref{b41-pr:cuts}, prove
+  that each cut base arc contributes \(R P_{\mathrm{cut}}\) bits to \(W_i\).
+  Why does the exceptional count alone not specify the list in general?
+\end{problem}
+
+\section{Placement and exponent}\label{sec:step}
+
+We compare placements across all blocks before taking digits.
+Which totals suffice to choose one and update the summand's weight?
+
+At each occurrence \(o\) (Definition~\ref{b38-def:occurrence}),
+the histogram determines the supply widths \(w_e\), exponent
+increment \(\Delta_o\) and scaled counts \(f_H(o),f_L(o)\)
+(Definition~\ref{b38-def:hist}, Problem~\ref{b38-pr:totals}).
+For a placement of the tables (Definition~\ref{b31-def:placement})
+each supply has a fixed rational relative mass \(q_e>0\).
+For incoming degree \(d\) omit the
+common mass factor \(1/(\npos d)\).  Compare placements by
+\[
+  \sum_o\sum_{e\text{ joining distinct positions at }o} w_e^2/q_e
+\]
+over all blocks before subdivision.  Take the smaller energy,
+the first on ties (Theorem~\ref{b31-thm:step}(iii)).  Restoration
+has one placement (Definition~\ref{b32-def:restore}).
+
+\begin{problem}\label{pr:energy}
+  Show that one fixed positive integer multiplier makes all
+  energy contributions integral.  For a comparison alone take
+  two blocks with pairs of scaled energies \((3,8),(9,2)\).
+  Show that the second placement wins with \(10\), whereas
+  adding the two separate minima gives \(5\).
+  Explain why the two block preferences alone cannot decide
+  which common placement wins.
+\end{problem}
+
+As in Definition~\ref{b42-def:history}, each resulting table contributes
+one digit level \(t^{\mathrm{dig}}_{v,\iota}\) to the outer exponent.
+
+\begin{example}\label{eg:level}
+  In Example~\ref{b38-eg:three} take three copies.
+  The histogram \((2,0,1)\) on two ordinary terms and one low
+  correction of exponents \(0,-1,-1\) gives at \(m_0=1\)
+  \(\Delta_o=-1,\ f_H(o)=0,\ f_L(o)=1\).
+  If a resulting table has row \((-3,4)\), level one gives the
+  row \((-1,0)\) and contributes \(1\) to the exponent, just once.
+\end{example}
+
+\begin{problem}\label{pr:exponent}
+  After the tests \eqref{b42-eq:window} and \eqref{b42-eq:caps} pass,
+  show that the block sums of increments and levels suffice for
+  the update \eqref{b42-eq:update}.
+  For the tests and update alone take \(X=40,\ \delta_1=1/10\),
+  \(B_c=2,\ z=8,\ j_{\mathrm{in}}=14\).
+  Take two blocks reporting, in order, sums of \(f_H,f_L,\Delta_o\)
+  and levels given by \((3,1,-2,1),(1,3,1,2)\).
+  Check that both cutoffs pass, but the next substitution in
+  this round fails the exponent test.  Use the last
+  \(j_{\mathrm{out}}\) as \(j'\) if all substitutions pass.
+\end{problem}
+
+\section{The two reports}\label{sec:reports}
+
+To write instructions for the tasks we must recover the choices
+in order, even when a choice changes the number of bases.
+We specify how to check the totals without evaluating any table
+\cite[\S10.6, Checking aggregate loads]{Tensor}.
+
+Messages also carry intermediate widths to check.  Here lengths
+are inputs, one per port pair even at one task, with sum \(W_i\)
+in block \(i\).
+
+At entry to each grouping (before cuts) and substitution, and after
+the last substitution, record counts and loads as follows.
+
+\begin{definition}\label{def:reports}
+  The \emph{local report} \(\varrho_i\) lists the following integers
+  by base in block \(i\).
+  \begin{enumerate}
+  \item[(i)] Give \(\ell_{1,v},\ell_{2,v}\) and the maximum load,
+    with the full load report of Definition~\ref{def:row} at grouping.
+  \item[(ii)] At substitution assign each histogram, even for empty
+    demand, to the first old position on its occurrence list.
+    At that base give the scaled energy sum for each placement and
+    the sums of \(f_H(o),f_L(o),\Delta_o\).  At each resulting base
+    give the sum of levels.
+  \item[(iii)] At each source give the total width over lanes for
+    each final active base arc.
+  \end{enumerate}
+\end{definition}
+
+\begin{definition}\label{def:common}
+  The \emph{common report} \(\varrho\) lists the following integers
+  by block and step, with \(W_i\) given once per block.
+  \begin{enumerate}
+  \item[(i)] Give the base and position counts, sums of
+    \(\ell_{1,v},\ell_{2,v}\) and maxima of loads and of \(\ell_{1,v}\).
+  \item[(ii)] At grouping give the exceptional count and
+    \(\sum_v E_v\) for each trial.
+  \item[(iii)] At substitution give the block totals of the sums in
+    Definition~\ref{def:reports}(ii).
+  \end{enumerate}
+\end{definition}
+
+Empty sums are zero.
+Use prescribed orders, with local row counts and final arc
+order given by the reconstructed graph.  Use sufficiently large
+fixed multiples of \(1+\lg h\) bits per base integer and \(h\)
+bits per block integer.  Use binary magnitudes with a sign bit,
+positive sign for zero, zero padding and no trailing bits.
+
+\begin{example}\label{eg:block}
+  For the block of Example~\ref{eg:row} the counts are \(2,16\).
+  The load totals are \(38,230\) and the maxima \(10,19\).
+  For the identity both local rows give \(U_v=241\), so the
+  common pair is \((2,2(8\cdot241-4\cdot19^2))=(2,968)\).
+  The listed shear requires \((2,392)\) even though the identity
+  passes.  For the length calculation alone, a list \(3,0,5\)
+  gives \(W_i=8\).
+\end{example}
+
+\needspace{5\baselineskip}
+Problem~\ref{b42-pr:width}, Proposition~\ref{b42-prop:lists} and
+Theorem~\ref{b42-thm:rounds} give these bounds
+\cite[\S\S10.2--10.3, 10.5--10.6]{Tensor}.
+\begin{lemma}\label{lem:width}
+  In the expansion each position serves boundedly many
+  occurrences.  Each occurrence uses boundedly many
+  demands and supplies of widths \(O(h^{.252})\) and \(O(h^{.252})\)
+  template copies.  Every retained history has \(\lvert j'\rvert\le Sh\).
+\end{lemma}
+
+\begin{problem}\label{pr:bits}
+  Show that each integer reported at a base fits in \(O(\lg h)\)
+  bits, even for the energy and exponent sums.  Deduce that
+  \(O(h)\) bits suffice for each sum across blocks.  Which
+  bound uses the finiteness of the list of templates?
+\end{problem}
+
+\needspace{13\baselineskip}
+\begin{problem}\label{pr:public}
+  (i) Show that sizes, advice, \(j\) and \(\varrho\) suffice to recover
+  the first passing permutations, minimizing placements and \(j'\).
+  For each announced base count \(b_i\) require
+  \(0<b_i\le s_i h^{.002}\), testing the upper bound in integers as
+  \(b_i^{500}\le s_i^{500}h\).  Require position count \(Rb_i\) and
+  maximum load at most \(h^{.252}\) throughout.  Check \eqref{b39-eq:loads}
+  and \eqref{b39-eq:tests} at grouping and \eqref{b42-eq:window}
+  and \eqref{b42-eq:caps} at substitution on the reported data.
+  Prove that \(O(h)\)-bit integers suffice even to test
+  \[
+    \lvert j'\rvert\le Sh,\qquad
+    0\le W_i\le S_i h^C,\qquad
+    \sum_i W_i\le X_*+Sh^{-.01}
+  \]
+  for a prescribed integer \(C\ge0\) with \(h^C\) basic.
+
+  (ii) In both checks bound list lengths from the sizes before
+  allocation.  Check exact counts, field ranges, signs and padding.
+  Reject malformed strings, overflow and time overruns.
+  Prove the bound \(V^{o(1)}\) on common bits and steps,
+  including the space for the lists of maps.
+\end{problem}
+
+\begin{problem}\label{pr:local}
+  (i) Show that the block description with pin order, common data
+  and \(\varrho_i\) determine the groups, cuts and next lists before
+  any task has verified a load.  Check the mean bound before using
+  Problem~\ref{pr:radius}.  Prove that the reconstructed lists allow
+  comparison of counts and all block aggregates with the base
+  entries, even for maps after the first success.
+
+  (ii) Sum the prescribed nonnegative \(O(h)\)-bit message lengths
+  and compare with \(W_i\).  Given a basic number per base per step,
+  bound the local report and checks by \(s_i h^{O(1)}\) bits and
+  steps with basic power.  Why would scanning all \(R_H\) lanes
+  per original base fail to give this bound?
+\end{problem}
+
+\begin{problem}\label{pr:force}
+  Fix rules, advice, blocks, \(j\), a retained history and prescribed
+  lengths within bounds.  Prove that the statistics force every report
+  bit.  If all checks (even of encoding) and tasks ignore one bit
+  for a trial after the first success, show that each accepting
+  choice of the other data occurs twice with the same sign.
+\end{problem}
+
+The preceding problems give the reporting step of
+\cite[Lemma~10.1(3)]{Tensor}.
+\begin{theorem}\label{thm:reports}
+  Under the hypotheses of Theorem~\ref{b42-thm:rounds} the same rules,
+  trial lists and two deterministic checks of the reports in
+  Definitions~\ref{def:reports} and~\ref{def:common} serve all
+  graphs of the given sizes.  Reporting advice has basic size
+  and depends only on parameters, sizes and fixed rules.
+  On acceptance the common check enforces the tests and three
+  output bounds of Problem~\ref{pr:public} on announced data.
+  Sizes, advice, \(j,\varrho\) then determine the first passing
+  permutations, first minimizing placements, \(j'\) and \(W_i\).
+  On acceptance the local
+  check of Problem~\ref{pr:local} recovers groups, cuts and lists,
+  verifies counts against lists and aggregates against base entries,
+  and checks \(W_i\) against the sum of prescribed lengths.
+  Including reports, even on rejection, costs are \(V^{o(1)}\)
+  and \(s_i h^{O(1)}\) bits and steps respectively, with basic
+  power locally.  Given blocks, \(j\) and prescribed lengths within
+  bounds, each retained history determines a unique encoding of
+  its statistics.
+\end{theorem}
+
+\begin{leanremark}
+  For each family of configurations in \cite{OL},
+  \leansrc{OAI/NumberTheory/Transcendence/Tensor/Diagonal/GrammarKnit.lean}{178}{\nolinkurl{bundleValue}}
+  sums the integer cost vectors over bundle indices to give
+  \(a\colon D\to\mathbb{Z}\) on the set \(D\) of cost coordinates.
+  For the prescribed slopes, limits and coordinate \(\tau\),
+  \leansrc{OAI/NumberTheory/Transcendence/Tensor/Diagonal/GrammarKnit.lean}{165}{\nolinkurl{CostGate.Accept}}
+  tests \(a(d)+\operatorname{slope}(d)j\le\operatorname{limit}(d)\)
+  for every \(d\in D\), and
+  \leansrc{OAI/NumberTheory/Transcendence/Tensor/Diagonal/GrammarKnit.lean}{168}{\nolinkurl{CostGate.exponent}}
+  gives \(j+a(\tau)\) for an accepted family's exponent.
+\end{leanremark}
+
+\needspace{11\baselineskip}
+\section{Looking back}\label{sec:back}
+
+Recall the load report (Definition~\ref{def:row}) and the public
+checks (Theorem~\ref{thm:reports}).
+Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-totals}
+  \emph{Reconstruct.}  Outline how to choose the first passing
+  permutation from the two reports.  You may look up the tests
+  \eqref{b39-eq:tests}.  Which computation involves only small
+  integers even though it uses every lane?
+\end{problem}
+
+\begin{problem}\label{pr:back-limits}
+  \emph{Vary it.}  Replace the two correction bounds by the single
+  bound \(\sum_o(f_H(o)+f_L(o))\le2\delta_1 X\).
+  For \(\delta_1 X=4,\ m_0=1\), which splits of the sum \(8\)
+  pass both original tests?  Can the common check enforce those
+  tests from the sum alone?
+\end{problem}
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:base}}
+\begin{description}
+\item[\ref{pr:radius}] Compare with successive powers of two.
+\item[\ref{pr:variance}] Expand about the mean of the group sums.
+\end{description}
+
+\subsection*{\S\ref{sec:trials}}
+\begin{description}
+\item[\ref{pr:scan}] Traverse whole groups in succession.
+\item[\ref{pr:trial}] Clear the common lane denominator.
+\item[\ref{pr:cuts}] Scan outgoing arcs.
+\end{description}
+
+\subsection*{\S\ref{sec:step}}
+\begin{description}
+\item[\ref{pr:energy}] Use the denominators of the reciprocal masses.
+\item[\ref{pr:exponent}] Multiply the scalar factors.
+\end{description}
+
+\subsection*{\S\ref{sec:reports}}
+\begin{description}
+\item[\ref{pr:bits}] Count occurrences per lane and lanes per base.
+\item[\ref{pr:public}] Clear dyadic denominators and raise to integer powers.
+\item[\ref{pr:local}] Scan base lists at low index zero.
+\item[\ref{pr:force}] Induct on the first possible disagreement.
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-totals}] Separate the two tests, clear the means,
+  then add across blocks.
+\item[\ref{pr:back-limits}] Bound each part, then use their sum.
+\end{description}
+
+\begin{thebibliography}{99}
+\bibitem[OL]{OL} OpenAI, Lean formalization accompanying [ERH], \url{https://github.com/openai/math/tree/0a7d702/lean}.
+\bibitem[Tensor]{Tensor} OpenAI, \emph{Arithmetic tensor geometry}, preprint, 11~December 2026 edition, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\end{thebibliography}
+\end{document}

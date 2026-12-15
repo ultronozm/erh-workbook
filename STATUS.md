@@ -2,6 +2,7 @@
 
 ## What changed
 
+- 15 December 2026: Parts XII–XVI (Chapters 95–135), completing the proof of the short approximation theorem of Part X, and with it the whole proof.  Corrections from an independent solving pass over the published sheets (19 sheets).
 - 15 December 2026: Warm-ups W2–W4: prices on a triangle, a sunflower bound from prices, and the logic of Parts XI–XVI with the shorter computation as a hypothesis.
 - 15 December 2026: Part XI, *The machine model*.
 - 15 December 2026: Part X, *The modular spectral plane* (Chapters 88–90): the plane from one statement about low-rank approximations of the identity, which Parts XI–XVI (in preparation) prove.

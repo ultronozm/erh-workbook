@@ -1,0 +1,586 @@
+\documentclass[reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+\externaldocument[g1-]{20261223T010000--a-plane-or-a-short-approximation-to-the-identity__workbook}
+\externaldocument[b01-]{20261225T010000--signed-sums-over-internal-bits__workbook}
+\externaldocument[b02-]{20261225T020000--one-trace-per-accepting-path__workbook}
+\externaldocument[b03-]{20261225T030000--lanes-bundles-and-elementary-factors__workbook}
+\externaldocument[b04-]{20261225T040000--tasks-messages-and-plans__workbook}
+\externaldocument[b05-]{20261226T010000--subtracting-two-computations__workbook}
+\externaldocument[b07-]{20261226T030000--sums-left-outside-the-second-compression__workbook}
+\externaldocument[b09-]{20261226T050000--balancing-work-and-rails__workbook}
+\externaldocument[b10-]{20261226T060000--a-program-that-prints-its-own-plan__workbook}
+
+\newcounter{chap}
+\input{chapters}\chapnumber{20261226T040000}
+\renewcommand{\thesection}{\thechap.\arabic{section}}
+\numberwithin{equation}{section}
+
+\theoremstyle{definition}
+\newtheorem{problem}{Problem}[section]
+\newtheorem{definition}{Definition}[section]
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{example}{Example}[section]
+\theoremstyle{remark}
+\newtheorem*{leanremark}{In the Lean formalization}
+\newcommand{\leansrc}[3]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1\#L#2}{#3}}
+\newcommand{\leanfile}[2]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}}
+
+\setlength{\emergencystretch}{2em}
+
+\title{Distributing the side computation}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\refstepcounter{chap}\label{chap}
+
+\paragraph{Prerequisites.}
+Rails, machine traces, bundles and plans
+(Chapters~\ref{b01-chap}--\ref{b04-chap}), the controller
+(Chapter~\ref{b05-chap}) and the sum left outside compression
+(Chapter~\ref{b07-chap}).  Assume square exclusion, that a modular
+line exists and no modular plane exists
+(Definitions~\ref{g1-def:space} and~\ref{g1-def:exclusion}).
+Write \(\lg:=\log_2\).  Except in examples take \(h\) a large
+power of two, with threshold and implied constants depending on
+the algorithms, constant exponents and ratios fixed in Chapter~\ref{b05-chap}.
+Basic exponents are independent of the lane, pin, precision and
+capacity parameters (Definition~\ref{b03-def:basic}).
+Bounds hold for all inputs.
+
+On \(N_1\) rails, \(M(\mathfrak{u})\) and \(\widehat{M}(\mathfrak{u})\)
+sum the original product and its accelerated replacement over kept
+selectors and their strings with the selector's weight
+(Definition~\ref{b05-def:sums}).  We seek a controller \(\mathfrak{u}\) with
+\(M(\mathfrak{u})=I_{2^{N_1}}+F(\mathfrak{u})\), where \(F(\mathfrak{u})\)
+approximates \(\widehat{M}(\mathfrak{u})\) entrywise modulo \(2^{20N_1}\)
+to within \(2^{-19N_1}\).  To run \(F(\mathfrak{u})\) on the original
+factors we need one plan per retained triple of exponent and two
+reports, summing all passing selector and descriptor pairs.
+Theorem~\ref{b09-thm:allocation} assigns the tasks of each plan
+to factors.  The controller of Theorem~\ref{b10-thm:execution}
+prints their instructions.
+
+Supplying the bits off the rails to the compressed tasks may take
+too long for one factor.  We cut the trace into intervals checked
+in at most \(V^{.5}\) steps each, where \(V=2^h\).
+Internal messages total at most \(\Lambda/64\) bits, counting each
+once, where \(\Lambda\) bounds the shared string length.
+This leaves room to return both ends of reassigned rails to their
+common task when assigning tasks to factors
+\cite[\S\S15.3--15.4, pp.~72--73]{Tensor}.
+
+\section{Which choices specify the plan?}\label{sec:plan}
+
+To assign work in advance, which choices specify a plan and which
+are summed inside it?  Use the interpreter, replacement and
+parameters of Section~\ref{b05-sec:controller}
+\cite[\S15.1, pp.~69--70]{Tensor}.  By \eqref{b03-eq:counts}
+the \(R_T\) factors have \(N_0\) pins in all and \(P_1\) rails each.
+A rail interval pairs equal-numbered \(Q\)-bit intervals of the
+two bundles in increasing lane order, row end first
+(Definitions~\ref{b01-def:rail} and~\ref{b03-def:bundle}).
+The main graph of Definition~\ref{b07-def:main} has \(s_0\) base
+vertices after padding and \(S=R_Hs_0\) vertices over all lanes
+(Problem~\ref{b07-pr:size}).
+
+Recall the limits \(D_*,B_*,M_*\) on advice bits, auxiliary output
+bits and steps from \eqref{b05-eq:limits}.
+For each kept selector \(\mathfrak{d}\) the controller assigns
+\(P_1\) rails and \(P_{\mathrm{w}}\) singles per factor
+(Definition~\ref{b05-def:controller} and \eqref{b05-eq:shared}).
+The graph sums over a shared string of the prescribed length
+\(\ell\) by equating its two padded copies in \eqref{b05-eq:copies}
+(Problem~\ref{b07-pr:word}).  A circuit tests descriptor validity
+\(\theta\in\Theta\) and gives the accelerated program's settings
+and exponent \(j(\theta)\) on success
+\cite[Theorem~9.1(2), pp.~35--36]{Tensor}.
+Group pairs by the sum of the controller exponent \(j_{\mathfrak{d}}\)
+and the circuit exponent as in Definition~\ref{b07-def:map}.
+For each integer \(\lvert j_0\rvert\le V^4\) write
+\[
+  \mathcal{D}_{\mathfrak{u},j_0}:=
+  \{(\mathfrak{d},\theta):\mathfrak{d}\text{ kept},\
+  \theta\in\Theta,\ j_{\mathfrak{d}}+j(\theta)=j_0\}.
+\]
+To see which tasks receive the bits off the rails, recall that a plan
+\(\Pi\) assigns pins, headers and caps \(L_v\) to tasks \(v\).
+Each message \(f\) supplies one \(\ell_f\)-bit string to two ports.
+An accepting choice gives these strings and one accepting path
+per task.  The value \(A_{\Pi}\) sums the products of path signs
+over these choices
+(Definition~\ref{b04-def:plan} and Problem~\ref{b04-pr:paths}).
+For block zero take binary reports \(\varrho,\varrho_0\)
+(Definition~\ref{b04-def:report}).  On \(j_0\), sizes, advice and
+the common report \(\varrho\), the common check gives \(j'(\varrho)\)
+and total message length \(W_0\) on success.  With the block description,
+ordered pin list and local report \(\varrho_0\) added, the local check
+then rejects or issues a plan with \(\sum_f\ell_f=W_0\).
+Both checks are deterministic on \(O(h)\)-bit words without pin or
+message bits.
+
+\begin{definition}\label{def:setting}
+  Given advice \(Y\), controller \(\mathfrak{u}\), exponent \(j_0\)
+  and binary sizes and field bounds (\(O(h)\) bits each), the \emph{side computation} tests a proposed
+  pair \((\mathfrak{d},\theta)\) for membership in
+  \(\mathcal{D}_{\mathfrak{u},j_0}\).  Reject malformed or overlong
+  length-prefixed binary fields (limits \(M_*\) and a prescribed
+  \(V^{o(1)}\) bits, respectively), then run the controller
+  and check the descriptor and exponent sum.  On success write
+  \(s_{\mathfrak{u},\mathfrak{d},\theta}\) for all bits off the rails.
+  Output the auxiliary and padded setting intervals in bundle order,
+  then just the designated first bit of each control interval,
+  the rest being zero.  This bit controls routing or marks whether an
+  interval of the first \(\Lambda\) single bits is among the first
+  \(\ell/Q\).
+
+  A \emph{public setting} is a triple
+  \(\mathfrak{s}:=(j_0,\varrho,\varrho_0)\) as above, valid if
+  both public checks pass and \(-30N_1\le j'(\varrho)<20N_1\).
+  For a valid triple write \(A'_{\mathfrak{s}}(x,y,s)\) for the
+  unweighted value of the local plan on rail strings
+  \(x,y\in\{0,1\}^{N_1}\) and bits \(s\) off the rails.
+  Its tasks are the \emph{main tasks}.
+\end{definition}
+
+\begin{example}\label{eg:three}
+  Model one valid setting by \(j_0=0\), empty reports and \(j'=-1\).
+  On one rail with bits \(x,y\), let three passing pairs \(0,1,2\)
+  prescribe \(0,0,1\) respectively at one further bit \(u\).
+  Let the main task reject if \(x\ne y\) and otherwise have one
+  accepting path of sign \((-1)^{xu}\).
+  At \(x=y=1\) the weighted sum is
+  \((1+1-1)/2=1/2\).  We will follow the three choices through
+  the trace.
+\end{example}
+
+We use the following conclusions of Theorem~\ref{b07-thm:outside}
+and Problems~\ref{b07-pr:advice} and~\ref{b07-pr:side}
+\cite[Lemma~10.1(2)--(3), p.~39, and \S15.3, pp.~71--72, (15.2)]{Tensor}.
+
+\begin{lemma}[Proved in Chapter~\ref{b07-chap}]\label{lem:input}
+  Under square exclusion with the choices above, one delivery rule
+  and one advice string \(Y\) of at most \(D_*\) bits serve every
+  \(\mathfrak{u}\).  The advice contains
+  the base records, routing advice, control locations, auxiliary
+  and setting bundle orders, descriptor circuit and compression
+  data including the dictionary.  Common algorithms are fixed or
+  supplied in \(Y\).  Allocations and advice alone determine delivery
+  order, the same at both ends of a rail.  Write
+  \begin{equation}\label{eq:outer}
+    F(\mathfrak{u})_{x,y}:=
+    \sum_{\mathfrak{s}\ \mathrm{valid}}2^{j'(\varrho)}
+    \sum_{(\mathfrak{d},\theta)\in\mathcal{D}_{\mathfrak{u},j_0}}
+    A'_{\mathfrak{s}}(x,y,s_{\mathfrak{u},\mathfrak{d},\theta}).
+  \end{equation}
+  Then entrywise
+  \[
+    F(\mathfrak{u})-\widehat{M}(\mathfrak{u})
+    \in 2^{20N_1}\mathbb{Z}+[-2^{-19N_1},2^{-19N_1}].
+  \]
+  \begin{enumerate}
+  \item[(i)] Reports, checks and main plans take
+    \(s_0h^{O(1)}+V^{o(1)}\) bits and steps.  Reject malformed
+    or overlong fields and time overruns.  Within this bound list
+    a task and offset per ordered pin interval and two port ranges
+    per message.  Inputs are consecutive by interval and port,
+    with at most \(4S\) pins and both halves of each rail interval
+    at one task.
+    On public acceptance, even if tasks reject, \(W_0<\Lambda/128\),
+    \(\sum_v L_v\le Sh^{O(1)}\) and \(L_v\le R_Hh^{O(1)}\).
+    For \(P_{\mathrm{ins}}\) instruction pairs at \(v\)
+    \begin{equation}\label{eq:init}
+      2P_{\mathrm{ins}}+\#\text{header bits}+\#\text{input positions}
+      +\#\text{output requests}\le L_v .
+    \end{equation}
+  \item[(ii)] The side computation is deterministic and takes
+    \(M_*h^{O(1)}\) steps on \(O(h)\)-bit words.  Its output layout
+    is independent of the pair, with \(B_*\) auxiliary bits,
+    \(V^{o(1)}\) setting bits and at most
+    \((N_0/Q)(1+\lg h)^{O(1)}\) designated bits.
+  \end{enumerate}
+  All polynomial overheads are basic.  The main tasks use
+  \(O(\lg h)\)-bit words and common code and dictionary of
+  \(V^{o(1)}\) bits.
+\end{lemma}
+
+Problems~\ref{pr:public}--\ref{pr:caps} prove the plan statement
+needed for subtraction \cite[\S15.3, distribution and final list,
+p.~72, and \S15.4, witness count, pp.~73--74]{Tensor}.
+
+\begin{theorem}[Distribution with paired inputs]\label{thm:plan}
+  Under the hypotheses of Lemma~\ref{lem:input}, with the same
+  delivery rule and \(Y\), for every \(\mathfrak{u}\) there is one plan
+  \(\Pi_{\mathfrak{s}}\) per valid public setting such that for
+  all \(x,y\in\{0,1\}^{N_1}\)
+  \begin{equation}\label{eq:inner}
+    A_{\Pi_{\mathfrak{s}}}(x,y)=
+    \sum_{(\mathfrak{d},\theta)\in\mathcal{D}_{\mathfrak{u},j_0}}
+    A'_{\mathfrak{s}}(x,y,s_{\mathfrak{u},\mathfrak{d},\theta}).
+  \end{equation}
+  Thus \(F(\mathfrak{u})=\sum_{\mathfrak{s}\ \mathrm{valid}}
+  2^{j'(\varrho)}A_{\Pi_{\mathfrak{s}}}\) by \eqref{eq:outer}.
+  The added tasks check a trace of the guesses and side computation.
+  An accepting choice for these tasks alone assigns all incident
+  messages (including those to main tasks) and one accepting path
+  per added task, testing only the added tasks.  These choices correspond
+  bijectively to passing pairs, with sign \(+1\), and supply
+  \(s_{\mathfrak{u},\mathfrak{d},\theta}\) after local insertion of zeros.
+  \begin{enumerate}
+  \item[(i)] Given the parameters, \(Y,\mathfrak{u}\), one deterministic
+    procedure on \(O(h)\)-bit words halts within \(D_*h^{O(1)}\)
+    steps and bits on every string of at most \(D_*\) bits.
+    It accepts exactly one code per valid setting and nothing else.
+    On acceptance it writes \(j'(\varrho)\), headers, caps, ports,
+    lengths and ordered interval assignments.  Each port and each
+    half of a rail interval has a separate consecutive input buffer
+    in the prescribed order, both halves at one task.
+    The procedure copies each bit of \(\mathfrak{u}\) once, in order,
+    into its unique initialization test at a position given by
+    lengths alone, without running the controller.
+  \item[(ii)] On public acceptance, even if a task later rejects,
+    \[
+      \sum_f\ell_f\le\Lambda/64,\qquad
+      \sum_v L_v\le Sh^{O(1)},\qquad \max_v L_v\le V^{.5}.
+    \]
+    Every cap satisfies the lower bound in \eqref{eq:init} and
+    covers gathering and reordering inputs.
+    Task words have \(O(h)\) bits, common code and dictionary take
+    \(V^{o(1)}\) bits once for all settings and all polynomial
+    overheads are basic.
+  \end{enumerate}
+\end{theorem}
+
+\begin{problem}\label{pr:public}
+  Encode each valid setting uniquely in at most \(D_*\) bits.
+  Check \(j_0\) and report lengths, rejecting truncated or trailing
+  data.  Test the common report, the window for \(j'\), then the
+  local report, stopping on failure.  Within the length limit
+  show that recovering \(j'\) and the main plan takes \(o(D_*)\)
+  steps on valid codes and rejection takes \(O(D_*)\) steps.
+  Why would a full-length selector alone exceed this allowance?
+\end{problem}
+
+\section{One trace per pair}\label{sec:trace}
+
+For \eqref{eq:inner} we must still count two pairs separately
+when they supply the same bits.  Can we recover the pair from
+the trace after its guesses have been overwritten?
+
+We use \cite[\S9.1, p.~36]{Tensor} with the instructions and rows
+of Chapter~\ref{b02-chap} (Definition~\ref{b02-def:trace}(i)--(iii),
+Problems~\ref{b02-pr:local}, \ref{b02-pr:memory}--\ref{b02-pr:path}).
+\begin{lemma}[Trace checks]\label{lem:trace}
+  For a machine of Chapter~\ref{b02-chap} with \(w\ge12\) and
+  \(1\le L_{\mathrm{ram}}<2^w\), use one row per program or data
+  word, three per allotted step (two fetches and execution)
+  and one per final output request.  Here \(L_{\mathrm{ram}}\)
+  counts these words, steps and requests once each.
+  Check row numbers \(t\) from zero (quotient and remainder by
+  three), prescribed loads, initial state, transitions, agreement
+  of successive states, guesses, emissions and requested outputs.
+  Require acceptance in time and repeat the accepted state without
+  access on unused step rows.  Record each access by
+  \(a_{\mathrm{acc}}=1\), address \(a\) and old and new words
+  \(u_-,u_+\), equal on reads.  Require zero in unused fields,
+  including \(a_{\mathrm{acc}},a,u_-,u_+\) on nonaccesses.
+  Sort by \((1-a_{\mathrm{acc}},a,t)\).  At each address require
+  \(u_-=0\) on first access and \(u_-\) equal to the preceding
+  \(u_+\) thereafter.  Passing traces correspond bijectively to
+  accepting paths.
+\end{lemma}
+
+One program guesses the pair and runs the side computation without
+emitting signs.  Load \(Y,\mathfrak{u},j_0\), sizes and bounds in
+separate intervals, one bit per word, so lengths locate each
+program bit's unique test \cite[\S15.4, p.~73]{Tensor}.
+Allot a common step count by public sizes to locate the final reads.
+Store the output bits of Definition~\ref{def:setting} in consecutive
+cells.  Request one final read per bit, with values from messages.
+
+\begin{example}\label{eg:run}
+  In Example~\ref{eg:three} use \(w=12\), eight steps allowed
+  and a single data word, zero at address \(24\).  The following
+  program supplies the bit in that cell.
+  \[
+    \begin{array}{c|l}
+      i_{\mathrm{ins}}&\text{operation}\\ \hline
+      0,1&\text{guess }\mathsf{R}_0,\quad\mathsf{R}_1\gets2\\
+      2,3&\mathsf{R}_2\gets\mathbf{1}_{\mathsf{R}_1<\mathsf{R}_0},
+           \quad\text{jump to }5\text{ if }\mathsf{R}_2=0\\
+      4&\text{reject}\\
+      5,6&\mathsf{R}_2\gets\mathbf{1}_{\mathsf{R}_0=\mathsf{R}_1},
+           \quad\mathsf{R}_3\gets24\\
+      7,8&\text{write }\mathsf{R}_2\text{ at }\mathsf{R}_3,\quad\text{accept}
+    \end{array}
+  \]
+  Guesses \(0,1,2\) encode the three pairs in order, skip rejection
+  and give \(0,0,1\), respectively.
+  The \(18+1+3\cdot8+1=44\) rows end in the read at time \(43\).
+\end{example}
+
+\begin{problem}\label{pr:cell}
+  For guess \(2\) in Example~\ref{eg:run}, check that the accesses
+  at \(24\) have triples \((t,u_-,u_+)\) given by
+  \((18,0,0),(39,0,1),(43,1,1)\) at sorted positions \(34,35,36\)
+  from zero.  Which consecutive records exclude a final read of zero?
+\end{problem}
+
+\begin{problem}\label{pr:rows}
+  Prescribe the guess word count and require lengths and zero
+  padding.  Prove that passing traces with their output bits
+  correspond bijectively to \(\mathcal{D}_{\mathfrak{u},j_0}\)
+  with sign \(+1\).  Show that \(M_*h^{O(1)}\) rows including
+  initialization and \(O(h)\)-bit words suffice.
+\end{problem}
+
+\section{Checking pieces of the trace}\label{sec:tiles}
+
+To budget memory checks before knowing the addresses, divide
+the trace into groups of consecutive rows.  Which groups exchange
+lists in each sorting layer and which neighbors check boundaries?
+
+For the sorting network of \cite[\S9.1, p.~36]{Tensor} recall
+the exact layer count of Theorem~\ref{b02-thm:bitonic} and
+Problem~\ref{b02-pr:layers}.
+\begin{lemma}[Bitonic sort]\label{lem:sort}
+  For integers \(\ell_{\mathrm{sort}}\ge0\), bitonic sort orders
+  \(2^{\ell_{\mathrm{sort}}}\) totally ordered keys in
+  \(\ell_{\mathrm{sort}}(\ell_{\mathrm{sort}}+1)/2\) layers,
+  each pairing positions by flipping one prescribed digit.
+  Leave singletons alone.  Sort the first half in increasing order
+  and the second in decreasing order.  Compare across halves and
+  recursively merge each half in the desired direction.  Swap only
+  strict inversions.
+\end{lemma}
+
+\begin{definition}\label{def:tile}
+  Take \(T_{\mathrm{row}}\in\{1,2,4,8,\ldots\}\).  Pad only the
+  sorting list with zero nonaccess records to the least power
+  of two covering both the row count and \(T_{\mathrm{row}}\).
+  A \emph{tile} is a group of \(T_{\mathrm{row}}\) consecutive
+  positions starting at a multiple of \(T_{\mathrm{row}}\), the
+  same at every layer.
+\end{definition}
+
+\begin{example}\label{eg:tiles}
+  In Example~\ref{eg:run} take \(T_{\mathrm{row}}=4\).
+  Padding to \(64\) gives \(16\) tiles and \(21\) layers.
+  Numbering from zero at the low end, flipping digit \(2\) pairs
+  \(8,\ldots,11\) with \(12,\ldots,15\) in order, and digit \(1\)
+  pairs \(8,9\) with \(10,11\).
+\end{example}
+
+Now take \(T_{\mathrm{row}}:=2^{\lfloor .4h\rfloor}\).
+Each tile task guesses its actual rows canonically in \(O(h)\)-bit
+words, requiring zero in unused bits.  It checks its rows and messages
+deterministically and emits no signs.
+
+\begin{problem}\label{pr:partners}
+  Construct the list of exchanges for each tile.  Show that
+  the digit flipped in each layer determines either comparisons
+  within tiles or a unique partner tile at equal offsets.
+  Bound the tile count by \(V^{.7}\) and show
+  how to list a tile's partners in basic time from its number
+  and the lengths.
+\end{problem}
+
+To \emph{send} a string, one task checks its port string for
+equality with it and the other uses that message as input
+(Definition~\ref{b04-def:message}).
+
+\begin{example}\label{eg:exchange}
+  At positions \(8,\ldots,15\) of Example~\ref{eg:tiles} use
+  independent sample keys \(2,5,7,8\) and \(6,4,3,1\).
+  Each task sends its four records.  The first keeps the minima
+  \(2,4,3,1\), the other the maxima \(6,5,7,8\).
+\end{example}
+
+\begin{problem}\label{pr:exchange}
+  Construct the messages that implement the sort.
+  In a layer pairing tiles, have each task send its records
+  before the comparisons, in order, and compute its own results
+  from both lists.  For any prescribed initial records prove
+  that the sorting and sender equalities alone force exactly
+  one assignment to these messages and give the prescribed sort.
+  Bound incident bits and work per tile by \(T_{\mathrm{row}}h^{O(1)}\).
+\end{problem}
+
+\begin{problem}\label{pr:neighbors}
+  Supply the missing boundary data in sorted order and in time
+  order.  At each cut send the last sorted record to the next
+  tile.  At cuts between actual time rows also send the last
+  processor state.  Show that the sender's equality tests force
+  every such message and that the later tile can perform
+  the boundary tests of Lemma~\ref{lem:trace}.  In Example~\ref{eg:tiles}
+  verify the cuts after \(39\) in time order (after the write)
+  and \(35\) in sorted order (before the final read).
+\end{problem}
+
+\section{Connecting the two computations}\label{sec:connect}
+
+To supply the main tasks in order, how many messages suffice
+when a tile cuts a pin interval?  In \cite[\S16.2, Lemma~16.1,
+p.~80]{Euclidean} paired inputs share a trace row.  Here rail ends
+already share a task by Lemma~\ref{lem:input}, so only pins off
+the rails need messages.
+
+\begin{example}\label{eg:cuts}
+  For two four-bit intervals read in rows \(6\) through \(13\),
+  tiles of length four cut before \(8,12\) and the intervals
+  before \(10\).  Send two strings of length two per interval.
+\end{example}
+
+\begin{problem}\label{pr:pieces}
+  Connect each final read to its main task.  Cut the full
+  auxiliary and setting intervals at tile boundaries.  Prove
+  that \(\#\text{pieces}\le4S/Q+\#\text{tiles}\) and one
+  message per piece suffices.  Give each port consecutive cells.
+  From the read positions and the interval assignments of
+  Lemma~\ref{lem:input}, specify both tasks, both starting cells
+  and the length.  At the receiver add the piece's offset to the
+  interval start.  Send only designated control bits, filling
+  zeros locally.
+  Show that no rail interval splits.
+\end{problem}
+
+\begin{problem}\label{pr:join}
+  Show that testing the output messages against the final reads
+  forces a unique extension of each passing trace to these
+  messages.  Recover \(s_{\mathfrak{u},\mathfrak{d},\theta}\)
+  at the receivers.
+  Prove \eqref{eq:inner} by a sign-preserving bijection from accepting
+  choices of the whole plan to the disjoint union over passing pairs
+  of main accepting choices at their prescribed bits.  Include the
+  case of no passing pairs.
+  Check the unweighted matrix \(\operatorname{diag}(3,1)\) in
+  Example~\ref{eg:run}.
+\end{problem}
+
+\section{Bounds before execution}\label{sec:bounds}
+
+Assigning tasks to factors requires caps and incident lengths
+even if all choices fail.  Can we list the connections before
+seeing the trace?
+
+\begin{problem}\label{pr:issue}
+  Use one \(O(h)\)-bit record per tile, layer at a tile, boundary
+  check, output piece or designated bit.  Charge each initial
+  constant to its checking tile.  Verify that copying the \(h^2\)
+  bits of \(\mathfrak{u}\) once in order to their tests requires
+  no controller run.  Bound checking and issuing the plan by
+  \(D_*h^{O(1)}\) bits and steps, including finding destinations
+  from Lemma~\ref{lem:input}.
+\end{problem}
+
+\begin{problem}\label{pr:traffic}
+  Bound all new messages, including those carrying outputs, by
+  \(M_*h^{O(1)}=o(\Lambda)\) bits.  Add the main messages from
+  Lemma~\ref{lem:input} to deduce the bound \(\Lambda/64\)
+  counting each message once.
+\end{problem}
+
+By \eqref{eq:init} each main cap charges every input and header
+bit even on rejection.  A query costs \(k+2\) steps besides
+preparing its \(k\le\lfloor h^{4/5}\rfloor\) key bits
+(Definitions~\ref{b04-def:task} and~\ref{b04-def:dictionary}).
+
+\begin{problem}\label{pr:caps}
+  Charge basic work per old input bit to gather, reorder and
+  insert zeros.  Keeping the old execution limits, prove that caps
+  \(R_Hh^{O(1)}\) per main task and \(T_{\mathrm{row}}h^{O(1)}\)
+  per tile suffice for all checks and dictionary queries.
+  Verify the cap bounds of Theorem~\ref{thm:plan} on public
+  acceptance alone.
+\end{problem}
+
+\begin{leanremark}
+  In \cite{OL},
+  \leansrc{OAI/NumberTheory/Transcendence/Tensor/Diagonal/HostNetwork.lean}{123}{\nolinkurl{xorBit_slot}}
+  shows that flipping a position digit changes either the offset
+  within a block or the processor owning the block.
+  For a network whose updates use such
+  partners,
+  \leansrc{OAI/NumberTheory/Transcendence/Tensor/Diagonal/HostNetwork.lean}{190}{\nolinkurl{Net.check_iff}}
+  says that for a given input the checks of the initial block
+  and each layer update at every processor hold exactly for the
+  network's trace.
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall public settings (Definition~\ref{def:setting}), tiles
+(Definition~\ref{def:tile}) and the plan (Theorem~\ref{thm:plan}).
+Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-distribute}
+  \emph{Reconstruct.}  Starting from the main plan
+  (Lemma~\ref{lem:input}) and trace checks (Lemma~\ref{lem:trace}),
+  reconstruct the proof of \eqref{eq:inner} for one valid
+  setting.  Use the sorting layers of Lemma~\ref{lem:sort} to
+  bring accesses to each address together.  Which pair and
+  main-task choices remain free?
+\end{problem}
+
+\begin{problem}\label{pr:back-sender}
+  \emph{Vary it.}  In Example~\ref{eg:run} keep all memory checks
+  but omit the comparison of the output message with the last
+  read.  Show that the weighted matrix becomes
+  \(\operatorname{diag}(3,0)\).  Which step of the bijection fails?
+\end{problem}
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:plan}}
+\begin{description}
+\item[\ref{pr:public}] Prescribed field lengths and \(\lg V=h\).
+\end{description}
+
+\subsection*{\S\ref{sec:trace}}
+\begin{description}
+\item[\ref{pr:cell}] Count initialization and fetches separately.
+\item[\ref{pr:rows}] The controller cap and unique padding.
+\end{description}
+
+\subsection*{\S\ref{sec:tiles}}
+\begin{description}
+\item[\ref{pr:partners}] Quotient and remainder by a power of two.
+\item[\ref{pr:exchange}] Induction on the layers.
+\item[\ref{pr:neighbors}] Last and first positions on the two sides.
+\end{description}
+
+\subsection*{\S\ref{sec:connect}}
+\begin{description}
+\item[\ref{pr:pieces}] The union of two sets of cuts.
+\item[\ref{pr:join}] Project onto the guessed pair and the main choices.
+\end{description}
+
+\subsection*{\S\ref{sec:bounds}}
+\begin{description}
+\item[\ref{pr:issue}] Index by interval number and scan in output order.
+\item[\ref{pr:traffic}] Sum by tiles and compare \(\gamma_H\) with \(20c_*\).
+\item[\ref{pr:caps}] Count input positions at each task and over all tasks.
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-distribute}] Encode the guesses canonically,
+  replay the computation, follow the forced exchanges and match
+  the reads to the main inputs.
+\item[\ref{pr:back-sender}] Hold the trace unchanged, vary the
+  message and sum the two signs.
+\end{description}
+
+\begin{thebibliography}{99}
+\bibitem[Euclidean]{Euclidean} OpenAI, \emph{Euclidean geometry in the asymptotic spectrum of tensors}, preprint, 24~November 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[OL]{OL} OpenAI, Lean formalization accompanying [ERH], \url{https://github.com/openai/math/tree/0a7d702/lean}.
+\bibitem[Tensor]{Tensor} OpenAI, \emph{Arithmetic tensor geometry}, preprint, 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\end{thebibliography}
+\end{document}

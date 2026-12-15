@@ -1,0 +1,563 @@
+\documentclass[reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+\externaldocument[ts-]{20261215T015000--tensors-over-a-set__workbook}
+\externaldocument[g1-]{20261223T010000--a-plane-or-a-short-approximation-to-the-identity__workbook}
+\externaldocument[g3-]{20261223T030000--comparison-at-every-large-power__workbook}
+\externaldocument[b01-]{20261225T010000--signed-sums-over-internal-bits__workbook}
+\externaldocument[b20-]{20261228T020000--replacing-wires-on-a-ball__workbook}
+
+\newcounter{chap}
+\input{chapters}\chapnumber{20261230T020000}
+\renewcommand{\thesection}{\thechap.\arabic{section}}
+\numberwithin{equation}{section}
+
+\theoremstyle{definition}
+\newtheorem{problem}{Problem}[section]
+\newtheorem{definition}{Definition}[section]
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{example}{Example}[section]
+\theoremstyle{remark}
+\newtheorem*{leanremark}{In the Lean formalization}
+\newcommand{\leansrc}[3]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1\#L#2}{#3}}
+\newcommand{\leanfile}[2]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}}
+
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Mle}{\preceq_{\mathrm{M}}}
+\setlength{\emergencystretch}{2em}
+
+\title{Wire templates with two cutoffs}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\refstepcounter{chap}\label{chap}
+
+\paragraph{Prerequisites.}
+Tensors over a set (Chapter~\ref{ts-chap}), modular spectral points
+and comparison (Definition~\ref{g3-def:test} and
+Theorem~\ref{g3-thm:comparison}).
+
+\section{Replacing a product of wires}\label{sec:target}
+
+When replacing wires in a sum of products (Theorem~\ref{b20-thm:replace}),
+the local maps at every point must come from the same numbered
+summand.  We bound the bits needed to specify its number within
+a given list.  To meet the error requirement of
+Theorem~\ref{g1-thm:short} for the identity of order \(2^{N_1}\),
+we need each error entry to lie in
+\(2^{20N_1}\Z+[-2^{-18N_1},2^{-18N_1}]\).
+We control the two parts separately when replacing wires.
+
+Let \(\Sigma\) be a finite set with \(\lvert\Sigma\rvert\ge2\).
+We call its points \emph{sites}.  Recall the binary wire on
+distinct sites \(v,v'\in\Sigma\) (Section~\ref{g1-sec:plane}),
+\[
+  D_{vv'}:=e_0\otimes e_0+e_1\otimes e_1\in\Q^2\otimes\Q^2 ,
+\]
+where \(e_0,e_1\) are the coordinate vectors.  Pad by \(1\in\Q\)
+at missing sites.  For a finite family of factors with local
+space \(E_{iv}\) at site \(v\) in factor \(i\), products use
+the regrouping by site
+\[
+  \bigotimes_i\Bigl(\bigotimes_{v\in\Sigma}E_{iv}\Bigr)
+  \longrightarrow
+  \bigotimes_{v\in\Sigma}\Bigl(\bigotimes_i E_{iv}\Bigr).
+\]
+Remove scalar factors by \(E\otimes\Q\to E,\ u\otimes a\mapsto au\)
+and its left-hand counterpart.  For a rational \(\Sigma\)-tensor
+\(U\) and an integer \(n\ge0\), write \(U^n\) for the product of
+\(n\) copies of \(U\), with empty product the unit.  We give tensors
+by rational arrays in specified local bases, using the product bases
+under the regrouping of Definition~\ref{ts-def:tensor-product}.
+A restriction applies one linear map per site (Definitions~\ref{ts-def:xtensor}
+and~\ref{ts-def:restriction}).
+In the coefficient array of a wire product, an index specifies
+one bit at each wire end.  Its entry is \(1\) if the bits agree
+on every wire and \(0\) otherwise.
+
+Recall that a modular point \(\chi\) takes nonnegative real values
+on rational \(\Sigma\)-tensors, preserves zero, unit, product and
+direct sum on \(\Sigma\), and is monotone for restriction and for
+dyadic comparison \(\Mle\) (Definition~\ref{g3-def:test}).
+
+\begin{definition}\label{def:motif}
+  A \emph{motif} on \(\Sigma\) consists of a product \(U\) of
+  binary wires to be replaced (the \emph{demand}) and a nonempty
+  finite list \(Y_1,\ldots,Y_{t_Y}\) of allowed products of binary
+  wires (the \emph{alternatives}), all on \(\Sigma\), such that
+  \[
+    \chi(U)\le\max_{1\le\lambda\le t_Y}\chi(Y_{\lambda})
+    \qquad\text{for every modular point }\chi\text{ on }\Sigma .
+  \]
+\end{definition}
+
+\begin{example}\label{eg:motif}
+  On \(\{1,2,3\}\) take \(U:=D_{12}D_{23}\),
+  \(Y_1:=D_{12}^2\), \(Y_2:=D_{23}^2\).
+  The product of two nonnegative numbers is at most the larger
+  of their squares.  Thus
+  \(\chi(U)=\chi(D_{12})\chi(D_{23})\le\max(\chi(Y_1),\chi(Y_2))\).
+  The array of \(U\) has dimensions
+  \(2,4,2\) and four entries equal to \(1\).
+\end{example}
+
+For a positive integer \(m'\) we want to replace \(U^{m'}\)
+by a sum of scaled restrictions of products of alternatives.
+We record the two errors as sums too, so that the replacement
+is exact.
+
+\begin{definition}\label{def:template}
+  For a motif, positive integers \(m',M_0,c_L,c_H\) and
+  \(0<\epsilon\le1\), a \emph{wire template} consists of three
+  finite, possibly empty lists of \emph{ordinary terms},
+  \emph{high corrections} and \emph{low corrections}.
+  Number the terms from zero within each list, counting repetitions
+  separately.  Each term records an integer \(j\).  An ordinary
+  term also records a word of alternative indices and, at each
+  site, a linear map from the local space of the ordered product
+  of those alternatives to that of \(U^{m'}\).  Each correction also
+  records one vector in each local space of \(U^{m'}\).
+
+  The summand is \(2^j\) times the image of the product under
+  the maps or, for a correction, \(2^j\) times the tensor product
+  of the vectors.  Write \(A',G,L\) for the respective sums in
+  the array space of \(U^{m'}\).  The following conditions must hold.
+  \begin{enumerate}
+  \item[(i)] We have
+    \[
+      U^{m'}=A'+G+L,\qquad
+      G_i\in2^{c_Hm'}\Z,\qquad \lvert L_i\rvert\le2^{-c_Lm'}
+      \quad\text{for all entries }i .
+    \]
+  \item[(ii)] Each word has length at most \(m'\), with repetitions
+    allowed.  All maps and vectors have entries in \(\{0,1,-1\}\).
+  \item[(iii)] The lists and the exponents satisfy
+    \[
+      \begin{array}{c|c|c}
+        \text{sum}&\text{length at most}&\text{interval for }j/m'\\ \hline
+        A'&2^{\epsilon m'}&[-c_L-M_0,c_H)\\
+        G&2^{M_0m'}&[c_H,c_H+M_0]\\
+        L&2^{M_0m'}&[-c_L-M_0,-c_L]
+      \end{array}
+    \]
+  \end{enumerate}
+\end{definition}
+
+\begin{example}\label{eg:template}
+  In Example~\ref{eg:motif} take \(m'=2\), \(\epsilon=M_0=c_L=1\)
+  and \(c_H=2\).  Write \(E_0\) for the array with a single \(1\)
+  at the all-zero index of \(U^2\) and zeros elsewhere.  Take
+  \[
+    A':=U^2-2^3(2E_0)-2^{-2}E_0,\qquad
+    G:=2^4E_0,\qquad L:=2^{-2}E_0 .
+  \]
+  The first term uses \(Y_1Y_2\).  At site \(2\) use the
+  permutation \((\Q^2)^{\otimes4}\to(\Q^2)^{\otimes4}\)
+  interchanging the middle two factors.  To obtain \(2E_0\) from
+  \(Y_1\), at sites \(1,2\) send each of the basis vectors
+  indexed by \(00,01\) to the all-zero basis vector there and
+  the other two to zero.  At site \(3\) send \(1\) to the all-zero
+  basis vector.  For \(E_0\) use the empty product and send
+  \(1\) at each site to the all-zero basis vector there.  Use
+  these same vectors for both corrections.  Negate one local map
+  for each minus sign.  The ordinary exponents \(0,3,-2\) lie
+  in \([-4,4)\), and each list has length at most four.
+\end{example}
+
+Keep \(\Sigma,U,(Y_{\lambda}),\epsilon,c_L,c_H\) fixed as the
+positive integer \(m'\) grows.  Under the inequality in
+Definition~\ref{def:motif}, how many bits per copy of \(U\)
+suffice to specify a term within each list?
+We prove the following form of \cite[Lemma~5.10]{Tensor}.
+\begin{lemma}[Wire templates]\label{lem:templates}
+  For every motif there is an integer \(M_0\ge1\) depending only
+  on the motif such that for every \(0<\epsilon\le1\) and positive
+  integers \(c_L,c_H\) there is a wire template for every sufficiently
+  large integer \(m'\).
+\end{lemma}
+
+Once the list is specified, the ordinary index needs at most
+\(\lceil\epsilon m'\rceil\) bits and either correction index at
+most \(M_0m'\) bits.  Thus arbitrarily few bits per copy suffice
+for an ordinary term, and the bound per copy for corrections is
+independent of \(c_L,c_H\).  We first obtain a short sum by maps
+with entries in \(\Z[1/2]\), then expand the maps in binary.  The
+number of binary places in a map can depend on \(c_L,c_H\).
+For the corrections we will count digits at the output instead.
+
+\section{One comparison for all alternatives}\label{sec:words}
+
+To bound the length of the ordinary list, can we sum over words
+in which each block of copies of \(U\) uses one alternative,
+even when the maximizing alternative depends on \(\chi\)?
+
+Recall the conventions of Definition~\ref{g3-def:test}.
+An array or matrix is \emph{dyadic} if its entries lie in
+\(\Z[1/2]\).  For \(a\ge0\) its \emph{height} is at most \(a\)
+if every entry has absolute value and reduced denominator at
+most \(2^a\).  For an array \(T\) write
+\(\|T\|:=\max_i\lvert T_i\rvert\).
+Direct sums on \(\Sigma\) use separate blocks with the summand
+bases at every site (Definition~\ref{ts-def:directsum}).
+
+We use Theorem~\ref{g3-thm:comparison} with its test written out
+\cite[Definition~5.1 and Lemma~5.3]{Tensor}.  For dyadic arrays
+the test may be applied to the arrays themselves
+(Problem~\ref{g3-pr:represent}).
+\begin{theorem}[Recalled]\label{thm:comparison}
+  For dyadic arrays \(T,T'\) on the same finite set \(\Sigma\)
+  of at least two sites,
+  \[
+    T\Mle T'\quad\Longleftrightarrow\quad
+    \chi(T)\le\chi(T')\quad\text{for every modular point }\chi\text{ on }\Sigma .
+  \]
+  The left side means that for every integer \(c\ge1\) and real
+  \(\epsilon'>0\) there is a constant \(C>0\) such that at every
+  sufficiently large integer \(n\) there are rational arrays
+  \(P_n,G_n,L_n\) in the array space of \(T^n\) satisfying
+  \[
+    T^n=P_n+G_n+L_n,\qquad
+    (G_n)_i\in2^{cn}\Z\ \text{for every }i,\qquad \|L_n\|\le2^{-cn}.
+  \]
+  Here \(P_n\) is a restriction of a direct sum of between one and
+  \(2^{\epsilon'n}\) copies of \((T')^n\) by maps whose matrices
+  in these bases are dyadic of height at most \(Cn\).
+\end{theorem}
+
+Fix a motif and \(\epsilon,c_L,c_H\) as in Lemma~\ref{lem:templates}.
+Reserve half the rate \(\epsilon\) for the later expansion in
+binary.  For the choices of copies and alternatives take a positive
+integer \(b_0\) with \(\lg(2t_Y)/b_0<\epsilon/2\).
+
+\begin{problem}\label{pr:group}
+  Form the direct sum \(Y_*:=\bigoplus_{\Sigma}
+  (Y_1^{b_0},\ldots,Y_{t_Y}^{b_0})\).
+  Prove \(U^{b_0}\Mle Y_*\) by comparing the maximum of
+  the \(b_0\)-th powers with their sum.
+\end{problem}
+
+Write \(m'=b_0u'+r_0\) with integer quotient \(u'\) and remainder
+\(0\le r_0<b_0\).  For large \(m'\) apply the test for
+\(U^{b_0}\Mle Y_*\) at \(n=u'\), \(\epsilon'=1\) and
+\(c:=b_0(2+\max(c_L,c_H))\).  The extra \(2\) covers the
+remainder \(r_0\) and leaves one extra bit per copy for adding
+the terms with very negative exponents to the low error.
+For the local spaces \(E_{\lambda}\)
+of \(Y_{\lambda}^{b_0}\) at any one site use distributivity
+\[
+  \Bigl(\bigoplus_{\lambda=1}^{t_Y}E_{\lambda}\Bigr)^{\otimes u'}
+  \longrightarrow
+  \bigoplus_{\lambda_1,\ldots,\lambda_{u'}=1}^{t_Y}
+  E_{\lambda_1}\otimes\cdots\otimes E_{\lambda_{u'}} .
+\]
+
+\begin{example}\label{eg:sequences}
+  In Example~\ref{eg:motif} take \(\epsilon=1\), \(b_0=8\).
+  Then \(\lg(2t_Y)/b_0=1/4\).  For \(u'=2\) the four sequences
+  in one copy of \(Y_*^2\) are \(11,12,21,22\).
+  Projecting onto the block \(12\) at each site gives
+  \(Y_1^8Y_2^8\).  As in Example~\ref{eg:template}, the
+  isomorphism \(Y_1^8Y_2^8\cong U^{16}\) interleaves the two
+  bit strings at site \(2\) by permuting the basis indices
+  \[
+    (a_1,\ldots,a_{16},b_1,\ldots,b_{16})
+    \longmapsto(a_1,b_1,\ldots,a_{16},b_{16}).
+  \]
+\end{example}
+
+\begin{problem}\label{pr:words}
+  Show that a nonzero entry of \(Y_*^{u'}\) uses the same
+  sequence \((\lambda_1,\ldots,\lambda_{u'})\) at every site.
+  Deduce that \(P_{u'}\) is a sum of at most
+  \((2t_Y)^{u'}\le2^{\epsilon m'/2}\) restrictions, each of a
+  product of \(b_0u'\) alternatives, with the same height bound
+  \(Cu'\) on the maps.
+\end{problem}
+
+Write \(D_U\) for the number of entries of \(U\), including zeros.
+For each local space \(E\) of \(U\) use concatenation
+\[
+  (E^{\otimes b_0})^{\otimes u'}\otimes E^{\otimes r_0}
+  \longrightarrow E^{\otimes m'} .
+\]
+When \(r_0=0\) remove the final scalar factor as before.
+
+\begin{problem}\label{pr:remainder}
+  Tensor the test identity with \(U^{r_0}\).  Expand this last
+  factor in coordinates in the term with \(P_{u'}\) only.
+  Show that the new main sum uses at most
+  \(D_U^{r_0}2^{\epsilon m'/2}\) restrictions of the same products,
+  still with heights at most \(Cu'\).  For large \(m'\) show
+  that \(G^{(0)}:=G_{u'}U^{r_0}\) and \(L^{(0)}:=L_{u'}U^{r_0}\)
+  satisfy
+  \[
+    G^{(0)}_i\in2^{(c_H+1)m'}\Z,\qquad
+    \|L^{(0)}\|\le2^{-(c_L+1)m'} .
+  \]
+\end{problem}
+
+\section{Binary digits of maps and of errors}\label{sec:digits}
+
+To keep the bound \(M_0m'\) on the bits per correction index
+independent of \(c_L,c_H\), which binary places at the output
+suffice to represent each error?
+We first collect digits at the same place across a whole matrix,
+since the number of entries of a single map can grow exponentially.
+For each dyadic entry use the finite binary expansion of its
+absolute value and attach its sign to each digit.
+
+\begin{example}\label{eg:digits}
+  For a row of height at most \(2\) this gives, for instance,
+  \[
+    (5/4,-3/4)= (1,0)+2^{-1}(0,-1)+2^{-2}(1,-1).
+  \]
+  Choosing place \(-2\) selects the entire row \((1,-1)\).
+\end{example}
+
+\begin{problem}\label{pr:digits}
+  Prove that a dyadic matrix of height at most \(Cu'\) is a
+  sum of matrices with entries \(0,\pm1\), one multiplied by
+  \(2^j\) for each integer \(-Cu'\le j\le Cu'\).
+  Deduce that expanding all the restrictions of
+  Problem~\ref{pr:remainder} gives at most
+  \[
+    D_U^{r_0}2^{\epsilon m'/2}(2Cu'+1)^{\lvert\Sigma\rvert}
+    \le 2^{\epsilon m'}
+  \]
+  terms for large \(m'\).  Identify the exponent of each term
+  as the sum of the chosen places.
+\end{problem}
+
+Write \(C_Y\) for the maximum number of wires in one alternative.
+To estimate terms with very negative exponents we need a bound
+before multiplying by the power of two.
+
+\begin{problem}\label{pr:assignments}
+  For a product of \(a_Y\) binary wires show that each output
+  entry after local maps with entries \(0,\pm1\) is a sum of
+  \(2^{a_Y}\) numbers in \(\{0,1,-1\}\).
+  Deduce the bound \(2^{C_Ym'}\) in absolute value before scaling
+  in Problem~\ref{pr:digits}.
+\end{problem}
+
+Choose \(M_0\) from the motif alone so that \(2^{M_0m'}\)
+bounds both the size of an unscaled entry and the number
+\(D_U^{m'}\) of output entries, with room for the term and
+digit counts.  Take the least integer
+\[
+  M_0>\max(C_Y+3,\lg D_U+2).
+\]
+Keep the terms with \(-(c_L+M_0)m'\le j<c_Hm'\) in \(A'\).
+Add those with \(j\ge c_Hm'\) to \(G^{(0)}\) to form \(G\)
+and those with \(j<-(c_L+M_0)m'\) to \(L^{(0)}\) to form \(L\).
+
+\begin{problem}\label{pr:tails}
+  Prove that \(U^{m'}=A'+G+L\), with
+  \[
+    G_i\in2^{c_Hm'}\Z,\qquad
+    \|L\|\le 2^{-(c_L+1)m'}
+    +2^{(\epsilon+C_Y-c_L-M_0)m'}\le2^{-c_Lm'} .
+  \]
+\end{problem}
+
+The range of the summed exponents depends on the map heights.
+To obtain the intervals in Definition~\ref{def:template}, we use
+\(G+L=U^{m'}-A'\) and expand the two errors afresh at the output.
+
+\begin{problem}\label{pr:endpoints}
+  Show that \(2^{(c_L+M_0)m'}L\) is integral.  Prove also that
+  \[
+    \|A'\|\le2^{(c_H+C_Y+\epsilon)m'},\qquad
+    \|G\|\le2^{(c_H+M_0)m'} .
+  \]
+\end{problem}
+
+\begin{problem}\label{pr:coordinates}
+  Expand each entry of \(G\) and \(L\) in signed binary digits.
+  Show that each nonzero digit gives one correction in the
+  required exponent interval and that each list has length at most
+  \[
+    D_U^{m'}(M_0m'+1)\le2^{M_0m'}
+  \]
+  for large \(m'\).  Conclude Lemma~\ref{lem:templates}.
+\end{problem}
+
+\section{Two cutoffs in a product}\label{sec:product}
+
+For given bits at the unpaired arguments, a contraction sums
+products of integer table entries, using the same bit at both
+ends of each internal edge (Definition~\ref{b01-def:network}).
+To limit the bits spent on corrections, we discard terms in the
+product replacing the selected wires.  For given bits at their
+ends, before summing over internal bits, how small is the discarded
+low part and by what power of two is the rest of the discarded
+sum divisible?
+
+For a nonempty finite list of motifs take the largest of the
+constants \(M_0\) in Lemma~\ref{lem:templates}, since increasing
+\(M_0\) only relaxes the bounds.  For given \(\epsilon,c_L,c_H\)
+take the largest of the thresholds for \(m'\).
+Now take any templates with common \(\epsilon,c_L,c_H,M_0\).
+Index the factors by \(\beta\) in a finite set \(\mathcal{I}\),
+with positive integer powers \(m_{\beta}\)
+satisfying \(\sum_{\beta}m_{\beta}\le B'\), where \(B'>0\).
+Use the union of the site sets, padding as before.  At the
+chosen entry, write \(A'_{\beta},G_{\beta},L_{\beta}\) for the
+entries from factor \(\beta\) and \(T_{\beta}\in\{0,1\}\) for
+their sum.  The product entry is
+\[
+  \prod_{\beta\in\mathcal{I}}T_{\beta}
+  =\prod_{\beta\in\mathcal{I}}(A'_{\beta}+G_{\beta}+L_{\beta}).
+\]
+A term chooses one numbered summand in each factor.  Both
+cutoffs depend only on the lists chosen.  Fix \(0<\alpha<1\).
+Add up the powers \(m_{\beta}\) at the factors choosing low
+corrections, and likewise for high corrections.  Retain the term
+exactly when both sums are at most \(\alpha B'\).  For a retained
+term, once the list at each factor is known, the correction indices
+together take at most \(2M_0\alpha B'\) bits.
+
+\begin{example}\label{eg:cutoffs}
+  Take two copies of Example~\ref{eg:template}, with \(B'=4\)
+  and \(\alpha=1/2\).  Each correction counts for \(2\).
+  Keep both mixed products \(GL,LG\), where the order specifies
+  the two factors.  At the all-zero index these contribute \(4\)
+  each.  The discarded products \(LL,GG\) contribute \(1/16,256\),
+  respectively.
+\end{example}
+
+\begin{problem}\label{pr:low}
+  Group by the exact set \(\mathcal{D}\subseteq\mathcal{I}\) of
+  factors using \(L_{\beta}\), without imposing the high cutoff.
+  Show that the sum for this set is
+  \[
+    \prod_{\beta\in\mathcal{D}}L_{\beta}
+    \prod_{\beta\notin\mathcal{D}}(T_{\beta}-L_{\beta}).
+  \]
+  Bound the sum over sets with
+  \(\sum_{\beta\in\mathcal{D}}m_{\beta}>\alpha B'\)
+  in absolute value by \(2^{(2-\alpha c_L)B'}\).
+\end{problem}
+
+\begin{problem}\label{pr:high}
+  In the remaining groups expand each
+  \(T_{\beta}-L_{\beta}=A'_{\beta}+G_{\beta}\), then expand
+  all three lists into numbered summands.  Show that each term
+  exceeding the high cutoff belongs to
+  \[
+    2^{\lceil(\alpha c_H-c_L-M_0)B'\rceil}\Z ,
+  \]
+  allowing also for denominators in the low corrections.
+\end{problem}
+
+Problems~\ref{pr:low} and~\ref{pr:high} give
+\cite[Corollary~5.11]{Tensor}.
+\begin{corollary}[Products of templates]\label{cor:product}
+  In a finite product of wire templates with common
+  \(\epsilon,c_L,c_H,M_0\) and total power at most \(B'>0\),
+  keep the terms with total power at most \(\alpha B'\) in
+  each kind of correction separately,
+  \(0<\alpha<1\).  At every entry the difference between the
+  product and the retained sum belongs to
+  \[
+    2^{\lceil(\alpha c_H-c_L-M_0)B'\rceil}\Z
+    +[-2^{(2-\alpha c_L)B'},2^{(2-\alpha c_L)B'}].
+  \]
+\end{corollary}
+
+\begin{leanremark}
+  In \cite{OL},
+  \leansrc{OAI/NumberTheory/Transcendence/Schanuel/TensorPrice/Menu.lean}{348}{\nolinkurl{Menu.tx_iff}}
+  gives a related comparison under
+  \leansrc{OAI/NumberTheory/Transcendence/Schanuel/TensorPrice/Basic.lean}{332}{\nolinkurl{Laws}}.
+  On a finite nonempty set of sites take tensor objects over a
+  field modulo local index permutations, identifying all zero
+  arrays.  For two finite sets of such objects, each containing
+  a nonzero object, the relation
+  \leansrc{OAI/NumberTheory/Transcendence/Schanuel/TensorPrice/Basic.lean}{63}{\nolinkurl{AsymptoticOrder}}
+  holds precisely when for every log price in bits
+  (\leansrc{OAI/NumberTheory/Transcendence/Schanuel/TensorPrice/Basic.lean}{81}{\nolinkurl{Price}})
+  its maximum on the first set is at most that on the second
+  (\leansrc{OAI/NumberTheory/Transcendence/Schanuel/TensorPrice/Menu.lean}{153}{\nolinkurl{Price.pay}}).
+  Taking the first set to be a singleton gives the form of the
+  inequality in Definition~\ref{def:motif} with a log price in
+  place of \(\chi\).  This comparison uses a different test from
+  the dyadic test and supplies neither exponent interval for the
+  corrections.
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall the wire template (Definition~\ref{def:template}),
+its existence (Lemma~\ref{lem:templates}) and the two cutoffs
+(Corollary~\ref{cor:product}).
+Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-wire-digits}
+  \emph{Reconstruct.}  Outline the proof of Lemma~\ref{lem:templates}
+  from comparison at every large power (Theorem~\ref{thm:comparison}).
+  You may look up Definitions~\ref{def:motif} and~\ref{def:template}.
+  Which bounds on the denominator and magnitude of \(A'\)
+  control the extreme binary places in the two errors?
+\end{problem}
+
+\begin{problem}\label{pr:back-wire-group}
+  \emph{Why this way?}  You may look up Example~\ref{eg:template}.
+  In that example replace \(4\) in the exponent of \(G\) by
+  \(2c_H\) and \(3\) in the exponent
+  of the second ordinary term by \(2c_H-1\), for any integer
+  \(c_H\ge1\).  Verify that the template still works.
+  In three such factors take \(B'=6\), \(\alpha=1/2\).
+  At the all-zero index, before imposing the high cutoff, show
+  that the group using low corrections at just the first two
+  factors contributes \(3/64\).
+  Why does bounding the two contributions from \(A'\) and \(G\)
+  at the third factor separately lose a bound independent of \(c_H\)?
+\end{problem}
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:words}}
+\begin{description}
+\item[\ref{pr:words}] The columns indexed by one copy and one word.
+\item[\ref{pr:remainder}] Product basis vectors and Euclidean division.
+\end{description}
+
+\subsection*{\S\ref{sec:digits}}
+\begin{description}
+\item[\ref{pr:digits}] Multilinearity in the local maps.
+\item[\ref{pr:assignments}] One free bit per wire.
+\item[\ref{pr:endpoints}] Subtraction in a common denominator and
+  the triangle inequality.
+\item[\ref{pr:coordinates}] Coordinate vectors at all sites.
+\end{description}
+
+\subsection*{\S\ref{sec:product}}
+\begin{description}
+\item[\ref{pr:low}] Count subsets and bound each grouped factor.
+\item[\ref{pr:high}] Add binary exponents before rounding.
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-wire-digits}] Group the copies, count sequences
+  of alternatives, expand maps and then expand the errors.
+\item[\ref{pr:back-wire-group}] Check the normalized exponents,
+  then compare cancellation with the triangle inequality.
+\end{description}
+
+\begin{thebibliography}{Tensor}
+\bibitem[Tensor]{Tensor} OpenAI, \emph{Arithmetic tensor geometry}, preprint, 11~December 2026 edition, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[OL]{OL} OpenAI, Lean formalization accompanying \emph{The extended Riemann hypothesis for Dedekind zeta functions}, \url{https://github.com/openai/math/tree/0a7d702/lean}.
+\end{thebibliography}
+
+\end{document}

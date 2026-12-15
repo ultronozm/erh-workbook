@@ -1,0 +1,477 @@
+\documentclass[reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+\externaldocument[e5-]{20261221T050000--geodesic-extension__workbook}
+\externaldocument[g1-]{20261223T010000--a-plane-or-a-short-approximation-to-the-identity__workbook}
+\externaldocument[g2-]{20261223T020000--inserting-a-point-without-losing-modularity__workbook}
+\externaldocument[b35-]{20261229T060000--sparse-graphs-on-the-ports__workbook}
+
+\newcounter{chap}
+\input{chapters}\chapnumber{20261229T040000}
+\renewcommand{\thesection}{\thechap.\arabic{section}}
+\numberwithin{equation}{section}
+
+\theoremstyle{definition}
+\newtheorem{problem}{Problem}[section]
+\newtheorem{definition}{Definition}[section]
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{example}{Example}[section]
+\theoremstyle{remark}
+\newtheorem*{leanremark}{In the Lean formalization}
+\newcommand{\leansrc}[3]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1\#L#2}{#3}}
+\newcommand{\leanfile}[2]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}}
+
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\R}{\mathbb{R}}
+\setlength{\emergencystretch}{2em}
+
+\title{Planes over the binary field and one excluded square}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\refstepcounter{chap}\label{chap}
+
+\paragraph{Prerequisites.}
+Linear algebra over \(\F_2:=\mathbb{Z}/2\), finite averages
+and compactness in Euclidean space.  Our targets are complete
+geodesic modular spectral spaces, so each pair of points is joined
+by a segment (Definition~\ref{e5-def:segment}).  We use only the
+metric.  By Definition~\ref{g1-def:space}(iii), \(d(x,y)\) is
+the value in bits of the binary wire for \(x\ne y\).  Assume
+square exclusion (Definition~\ref{g1-def:exclusion}), the existence
+of a modular line and nonexistence of a modular plane.
+
+Theorem~\ref{thm:gap} gives the strict factor below four used
+in Problem~\ref{b35-pr:complement} to construct sparse graphs
+\cite[\S11.1.2]{Euclidean}.  Assign points of any such target
+to the four-dimensional subspaces of \(\F_2^8\).
+Is the mean squared distance for complementary pairs at most
+\(4-\eta_*\) times the mean for pairs meeting in dimension three,
+with both means uniform over ordered pairs and one \(\eta_*>0\)
+independent of the target and the assignment?
+
+\section{Two means on a finite set of four-planes}\label{sec:means}
+
+In Problem~\ref{b35-pr:complement} a uniform random linear map
+from \(\F_2^8\) to a finite binary vector space labels each
+four-dimensional subspace by the images of a chosen ordered basis.
+For complementary subspaces these labels are independent uniform
+vertices of the graph.
+When the intersection has dimension three, prescribing the map
+there leaves one basis image free on each side
+(Problem~\ref{b35-pr:fibers}).
+
+\begin{definition}\label{def:means}
+  Write \(b_*:=4\), \(\mathsf{E}:=\F_2^{2b_*}\) and
+  \(\mathsf{c}_1,\ldots,\mathsf{c}_8\) for the standard basis of
+  \(\mathsf{E}\).  Write \(\mathcal{G}\) for the set of linear
+  subspaces of dimension \(b_*\) in \(\mathsf{E}\).  Here a
+  \emph{four-plane} means a member of \(\mathcal{G}\).
+  The \emph{Grassmann distance} is
+  \[
+    \partial(U,U'):=b_*-\dim(U\cap U')\qquad(U,U'\in\mathcal{G}).
+  \]
+  For each integer \(0\le\ell\le b_*\) and real array \(D\)
+  on \(\mathcal{G}\times\mathcal{G}\), write
+  \[
+    \mathcal{P}_{\ell}:=\{(U,U')\in\mathcal{G}^2:\partial(U,U')=\ell\},
+    \qquad
+    B_{\ell}(D):=\frac{1}{\lvert\mathcal{P}_{\ell}\rvert}
+    \sum_{(U,U')\in\mathcal{P}_{\ell}}D(U,U').
+  \]
+  For a map \(\psi:\mathcal{G}\to X\) into a metric space \((X,d)\),
+  write \(\psi_U:=\psi(U)\) and take \(D(U,U'):=d(\psi_U,\psi_{U'})^2\).
+  Write \(B_{\ell}:=B_{\ell}(D)\) when the array is understood.
+\end{definition}
+
+\begin{example}\label{eg:means}
+  For \(0\le\ell\le b_*\), in the list \((\mathsf{c}_1,\ldots,\mathsf{c}_4)\)
+  replace the last \(\ell\) columns by the first \(\ell\) columns of
+  \((\mathsf{c}_5,\ldots,\mathsf{c}_8)\).
+  The spans of the old and new lists are at Grassmann distance \(\ell\), so
+  every \(\mathcal{P}_{\ell}\) is nonempty.
+
+  Take \(\psi_U:=\mathbf{1}_{\{\mathsf{c}_1\in U\}}\) on the real line.
+  For a uniform ordered pair in \(\mathcal{P}_{\ell}\), each of the
+  \(255\) nonzero columns has the same chance of lying in exactly
+  one four-plane, by change of basis.  There are \(2(16-2^{4-\ell})\)
+  such columns for each pair.  Thus
+  \[
+    B_{\ell}=\frac{2(16-2^{4-\ell})}{255},\qquad
+    B_1=\frac{16}{255},\qquad B_4=\frac{30}{255}.
+  \]
+\end{example}
+
+We prove the comparison of
+\cite[Lemma~11.3]{Euclidean} for modular spectral spaces over the
+rationals as in \cite[\S10.3, Restoring the degree]{Tensor}.
+
+\begin{theorem}\label{thm:gap}
+  Assume square exclusion.  There exists \(\eta_*>0\)
+  such that for every complete geodesic modular spectral space
+  \((X,d)\) and every map \(\psi:\mathcal{G}\to X\),
+  \[
+    B_{b_*}\le(b_*-\eta_*)B_1 .
+  \]
+\end{theorem}
+
+For the maps in Theorem~\ref{thm:gap} we will average the four-point
+inequality of Problem~\ref{g2-pr:quad} to obtain \(B_4\le 4B_1\).
+The difficulty is to recover individual distances from equality
+of means.  We change one basis column at a time to show that
+equality with \(B_1=1\) forces four images to form a unit square.
+
+\section{Four points and a quadratic polynomial}\label{sec:four}
+
+For a uniform saving we will take entrywise limits of arrays of
+squared distances.  For any array \(D\) and any ordered quadruple
+\((U_1,U_2,U_3,U_4)\in\mathcal{G}^4\), repetitions allowed, write
+\(D_{ij}:=D(U_i,U_j)\).  In this cyclic order the sides are
+\(12,23,34,41\) and the diagonals are \(13,24\).
+If in the limit the entries for the two diagonals sum to the same
+value as those for the four sides, must opposite sides have equal
+entries?
+
+Multiplying the functional in bits by \(\log 2\) gives a spectral
+space with the same metric (Problem~\ref{g1-pr:scale}).
+Thus in a geodesic modular spectral space \((X,d)\) the segment
+\(c\) from \(P\) to \(P'\) is unique by Lemma~\ref{g2-lem:geometry}.
+For \(P,P',Y\in X\) and \(0\le\lambda\le1\), write
+\([P,P']_{\lambda}:=c(\lambda)\).  The same lemma gives
+\begin{equation}\label{eq:segment}
+  d(Y,[P,P']_{\lambda})^2
+  \le (1-\lambda)d(Y,P)^2+\lambda d(Y,P')^2
+  -\lambda(1-\lambda)d(P,P')^2 .
+\end{equation}
+
+\begin{problem}\label{pr:quadratic}
+  For a map \(\psi:\mathcal{G}\to X\) into a geodesic
+  modular spectral space, bound the distance between the second
+  and fourth images through \([\psi_{U_1},\psi_{U_3}]_{\lambda}\).
+  Prove for \(0\le\lambda\le1\) that
+  \begin{equation}\label{eq:quadratic}
+    D_{24}\le 2(1-\lambda)(D_{12}+D_{14})
+    +2\lambda(D_{23}+D_{34})-4\lambda(1-\lambda)D_{13}.
+  \end{equation}
+\end{problem}
+
+\begin{example}\label{eg:quadratic}
+  Consider equality in \eqref{eq:quadratic} at the midpoint.
+  For images \(0,1,3,2\) in this order on the line, \(D_{13}=9\)
+  and \(D_{24}=1\).  Both sums in parentheses are \(5\).  The
+  difference between the right and left sides is
+  \(36(\lambda-1/2)^2\), with a double zero at \(1/2\).
+\end{example}
+
+Through the end of the section on changing one column, let \(D\)
+be any symmetric nonnegative array on \(\mathcal{G}^2\), zero on the diagonal,
+satisfying \eqref{eq:quadratic} for every ordered quadruple and
+every \(\lambda\in[0,1]\).
+
+\begin{problem}\label{pr:opposite}
+  For any ordered quadruple in \(\mathcal{G}^4\) prove
+  \begin{equation}\label{eq:quad}
+    D_{13}+D_{24}\le D_{12}+D_{23}+D_{34}+D_{14}.
+  \end{equation}
+  If equality holds, show that the right side of
+  \eqref{eq:quadratic} has derivative zero at \(1/2\).
+  Deduce, using also a cyclic shift, that
+  \(D_{12}=D_{34}\) and \(D_{23}=D_{14}\).
+\end{problem}
+
+\section{Averaging over bases}\label{sec:average}
+
+To compare \(B_{b_*}\) with \(B_1\) we split a Grassmann distance
+as \(\ell_1+\ell_2\), where \(\ell_1,\ell_2\) are positive integers with
+\(\ell_1+\ell_2\le b_*\).  Can we prove \(B_{\ell_1+\ell_2}\le B_{\ell_1}+B_{\ell_2}\)
+by averaging over quadrilaterals with both diagonals at Grassmann
+distance \(\ell_1+\ell_2\) and sides alternately at distances \(\ell_1,\ell_2\)?
+
+Take five subspaces \(K_0,R_0,R_1,T_0,T_1\) in direct sum in
+\(\mathsf{E}\), of respective dimensions
+\(b_*-\ell_1-\ell_2,\ell_1,\ell_1,\ell_2,\ell_2\).  Their dimensions add to
+\(b_*+\ell_1+\ell_2\le 2b_*\), so disjoint parts of a basis suffice.
+In cyclic order \(00,10,11,01\) take the four-planes
+\begin{equation}\label{eq:planes}
+  U_{\alpha\beta}:=K_0+R_{\alpha}+T_{\beta}
+  \qquad(\alpha,\beta\in\{0,1\}).
+\end{equation}
+
+\begin{example}\label{eg:four}
+  For \((\ell_1,\ell_2)=(2,1)\) use the spans of coordinate columns
+  with index lists \((1),(2,3),(4,5),(6),(7)\), respectively.
+  The four lists for \eqref{eq:planes} are
+  \[
+    (1,2,3,6),\quad (1,4,5,6),\quad
+    (1,4,5,7),\quad (1,2,3,7).
+  \]
+  Consecutive intersections have dimensions \(2,3,2,3\).
+  Each diagonal pair has only the first coordinate line in common.
+\end{example}
+
+\begin{problem}\label{pr:orbit}
+  For any \((U,U')\in\mathcal{P}_{\ell}\), show that a basis
+  of \(U\cap U'\) extended separately to bases of \(U,U'\)
+  gives, with the common columns taken once, \(b_*+\ell\)
+  independent columns.  Deduce that a uniformly chosen linear
+  automorphism of \(\mathsf{E}\) sends \((U,U')\) to a uniform
+  member of \(\mathcal{P}_{\ell}\).
+\end{problem}
+
+\begin{problem}\label{pr:average}
+  In \eqref{eq:planes} show that changing the first bit, the second
+  bit or both gives Grassmann distance \(\ell_1,\ell_2\) or
+  \(\ell_1+\ell_2\), respectively.  Apply one uniformly random linear
+  automorphism of \(\mathsf{E}\) to all four subspaces and average
+  \eqref{eq:quad} to prove
+  \[
+    B_{\ell_1+\ell_2}\le B_{\ell_1}+B_{\ell_2},\qquad
+    B_{\ell}\le\ell B_1\quad(0\le\ell\le b_*).
+  \]
+\end{problem}
+
+\begin{problem}\label{pr:sharp}
+  Suppose \(B_1=1\) and \(B_{b_*}=b_*\).  Show that
+  \(B_{\ell}=\ell\) for every \(\ell\).  Deduce equality in
+  \eqref{eq:quad} for every choice in \eqref{eq:planes},
+  including the original four subspaces before averaging.
+\end{problem}
+
+\section{Changing one column}\label{sec:columns}
+
+To pass from \(B_{\ell}=\ell\) to \(D(U,U')=\ell\) for individual
+pairs \((U,U')\in\mathcal{P}_{\ell}\), \(0<\ell<b_*\), we want to
+connect their bases by changes that preserve \(D(U,U')\).  Which
+changes can be made using just the equality of opposite sides?
+
+Assume \(B_1=1\) and \(B_{b_*}=b_*\) throughout this section.
+Let \(0<\ell<b_*\) be an integer.  In the bases of
+Problem~\ref{pr:orbit} we separate the columns of the intersection
+basis from those that distinguish the four-planes.
+
+\begin{definition}\label{def:completion}
+  Given two lists of \(\ell\) columns each in \(\mathsf{E}\),
+  all \(2\ell\) independent, write \(R_0,R_1\) for their spans.
+  A \emph{completion} is a list of \(b_*-\ell\) more columns
+  such that all \(b_*+\ell\) columns together are independent.
+  Write \(K_0'\) for its span.  The resulting pair of four-planes is
+  \[
+    (K_0'+R_0,K_0'+R_1).
+  \]
+  In any independent list, a \emph{move} replaces one column
+  by a column outside the span of the entire current list.
+\end{definition}
+
+\begin{example}\label{eg:move}
+  Take \(\ell=2\) and use the blocks \(R_0,R_1\) from
+  Example~\ref{eg:four}, with index lists \((2,3)\) and \((4,5)\).
+  Changing the completion from \((1,6)\) to \((1,7)\) is a move
+  on the full six-column list.  It takes the first side of that
+  quadrilateral, \((U_{00},U_{10})\), to \((U_{01},U_{11})\),
+  the opposite side in reverse cyclic order.
+  To change \(\mathsf{c}_6\) to \(\mathsf{c}_6+\mathsf{c}_2\)
+  instead, we can go through \(\mathsf{c}_7\) in two moves.
+\end{example}
+
+\begin{problem}\label{pr:side}
+  Show that a move on a completion column, with the two original
+  lists included in the current list, preserves
+  \(D(K_0'+R_0,K_0'+R_1)\).  Which subspaces in
+  \eqref{eq:planes} give the two opposite sides for
+  \((\ell_1,\ell_2)=(\ell,1)\)?
+\end{problem}
+
+Adding one column to another keeps the new column inside the
+current span.  The strict inequality \(b_*+\ell<2b_*\)
+leaves room for an intermediate column.
+
+\begin{problem}\label{pr:outside}
+  Consider an independent list of length less than \(2b_*\)
+  in \(\mathsf{E}\), with some positions prescribed, possibly none.
+  Show that every change of one unprescribed column that preserves
+  independence can be made in at most two moves on that column.
+\end{problem}
+
+\begin{problem}\label{pr:connect}
+  Show that any two lists as in Problem~\ref{pr:outside} of the
+  same length agreeing at prescribed positions are joined by
+  changes of one unprescribed column at a time, each preserving
+  independence.  Deduce from Problems~\ref{pr:outside} and~\ref{pr:side}
+  that \(D(K_0'+R_0,K_0'+R_1)\) is independent of the completion.
+\end{problem}
+
+We can now choose a different completion for each move on the
+original \(2\ell\) columns.  The aim is to leave both four-planes unchanged.
+
+\begin{example}\label{eg:sum}
+  For the two original lists in Example~\ref{eg:move} choose the
+  common columns \(\mathsf{c}_1,\mathsf{c}_2+\mathsf{c}_8\).
+  On the four original columns alone, make the move replacing
+  \(\mathsf{c}_2\) by \(\mathsf{c}_8\) in the first list.
+  The first four-plane contains both \(\mathsf{c}_2\) and
+  \(\mathsf{c}_8\) in either description.  With this completion
+  the second four-plane has the same four generators before and after the move.
+\end{example}
+
+\begin{problem}\label{pr:original}
+  \begin{enumerate}
+  \item[(i)] For a move \(\zeta\mapsto\zeta'\) on the \(2\ell\)
+    original columns alone, show that one can complete both lists
+    with the same columns, including \(\zeta+\zeta'\), so that
+    both four-planes remain unchanged.
+  \item[(ii)] Deduce that \(D(U,U')=\ell\) on all of \(\mathcal{P}_{\ell}\).
+  \end{enumerate}
+\end{problem}
+
+\begin{problem}\label{pr:corners}
+  Take the common columns \(\mathsf{c}_1,\mathsf{c}_2\) and one
+  column from each of the pairs
+  \((\mathsf{c}_3,\mathsf{c}_4)\), \((\mathsf{c}_5,\mathsf{c}_6)\).
+  For \(\epsilon\in\{0,1\}^2\) write \(U_{\epsilon}\) for the span
+  of the four columns, with bit \(0\) choosing the first column
+  of its pair and bit \(1\) the second.  Prove
+  \[
+    D(U_{\epsilon},U_{\epsilon'})=\lvert\epsilon-\epsilon'\rvert^2
+    \qquad(\epsilon,\epsilon'\in\{0,1\}^2),
+  \]
+  using Euclidean distance on the right.
+\end{problem}
+
+\section{A uniform saving}\label{sec:limit}
+
+Under square exclusion, can \(B_{b_*}/B_1\) approach \(b_*\)
+as the spaces and maps of Theorem~\ref{thm:gap} vary with \(B_1>0\)?
+We need only the following separation from a square, proved in
+Theorem~\ref{g2-thm:square}
+\cite[Proposition~5.7]{Tensor}.
+
+\begin{lemma}[Recalled]\label{lem:square}
+  If no modular plane exists, there is an \(\eta_{\square}>0\)
+  such that for every modular spectral space \((X,d)\), every
+  map \(Y:\{0,1\}^2\to X\) and every \(\lambda>0\),
+  \[
+    \max_{\epsilon,\epsilon'\in\{0,1\}^2}
+    \bigl\lvert\lambda d(Y(\epsilon),Y(\epsilon'))
+    -\lvert\epsilon-\epsilon'\rvert\bigr\rvert\ge\eta_{\square}.
+  \]
+\end{lemma}
+
+\begin{problem}\label{pr:compact}
+  For a map as in Theorem~\ref{thm:gap}, show that \(B_1=0\)
+  implies \(B_{b_*}=0\).
+  If Theorem~\ref{thm:gap} fails under square exclusion, take
+  a sequence of maps with \(B_1>0\) and \(B_{b_*}/B_1\to b_*\).
+  Divide each array \(D\) by its own \(B_1\).  Show that every
+  normalized entry on \(\mathcal{P}_{\ell}\) lies between \(0\)
+  and \(\ell\lvert\mathcal{P}_{\ell}\rvert\).  Deduce that some
+  subsequence converges entrywise to a symmetric nonnegative array,
+  zero on the diagonal, with \(B_1=1\) and \(B_{b_*}=b_*\).
+  Show that this limit satisfies \eqref{eq:quadratic} for every
+  ordered quadruple and every \(\lambda\in[0,1]\).
+\end{problem}
+
+\begin{problem}\label{pr:gap}
+  Apply Problem~\ref{pr:corners} to the limiting array.
+  Which scale \(\lambda\) in Lemma~\ref{lem:square} takes the
+  original distances to the square roots of the normalized entries?
+  Obtain a contradiction on the four subspaces of Problem~\ref{pr:corners}
+  and conclude Theorem~\ref{thm:gap}.
+\end{problem}
+
+\begin{leanremark}
+  In \cite{OL}, let \(F\) be a
+  \leansrc{OAI/NumberTheory/Transcendence/Tensor/WireGeometry/Defs.lean}{71}{\nolinkurl{Family}},
+  \(I\) a finite nonempty set and \(d:I\times I\to\R\) a pseudometric
+  satisfying \(F.\mathrm{good}(d)\).  For \(x,y,o,z\in I\) and
+  \(t\in[0,1]\), suppose \(d(x,o)=t\,d(x,y)\) and
+  \(d(o,y)=(1-t)d(x,y)\)
+  (\leansrc{OAI/NumberTheory/Transcendence/Tensor/WireGeometry/Defs.lean}{51}{\nolinkurl{Between}}).
+  Then
+  \leansrc{OAI/NumberTheory/Transcendence/Tensor/WireGeometry/Comparison.lean}{297}{\nolinkurl{Family.cat}}
+  gives \eqref{eq:segment} with \(P=x\), \(P'=y\), \(Y=z\),
+  \(\lambda=t\) and \(o\) in place of the segment point.
+  Problem~\ref{pr:quadratic} uses the comparison on a diagonal.
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall the means \(B_{\ell}\) (Definition~\ref{def:means}) and the
+uniform saving for complementary pairs (Theorem~\ref{thm:gap}).
+Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-plane-means}
+  \emph{Reconstruct.}  Starting with the segment inequality
+  \eqref{eq:segment} and the square bound (Lemma~\ref{lem:square}),
+  outline the proof of Theorem~\ref{thm:gap}.  How do equalities
+  of averages prescribe six individual entries?
+\end{problem}
+
+\begin{problem}\label{pr:back-spare-column}
+  \emph{Why this way?}  Where does the proof by column moves use
+  \(b_*>2\)?
+  For \(b_*=2\) in \(\F_2^4\) take one column from each of
+  two disjoint pairs of basis columns to span a two-dimensional
+  subspace.  Which pairs of subspaces leave no room for a completion
+  column?  Which step fails?
+\end{problem}
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:four}}
+\begin{description}
+\item[\ref{pr:quadratic}] The triangle inequality, Cauchy--Schwarz
+  and squared distances along a segment.
+\item[\ref{pr:opposite}] An interior minimum and two linear equations.
+\end{description}
+
+\subsection*{\S\ref{sec:average}}
+\begin{description}
+\item[\ref{pr:orbit}] Basis extension and composition with a change
+  of basis between target pairs.
+\item[\ref{pr:average}] Linearity of expectation and induction.
+\item[\ref{pr:sharp}] Subadditivity and a nonnegative function of mean zero.
+\end{description}
+
+\subsection*{\S\ref{sec:columns}}
+\begin{description}
+\item[\ref{pr:side}] Take the span of the unchanged common columns.
+\item[\ref{pr:outside}] The coefficient of the column being replaced.
+\item[\ref{pr:connect}] Extend to bases so that modulo the prescribed
+  span the remaining columns form bases related by column additions
+  over \(\F_2\).  Lift the additions and correct by prescribed columns.
+  At each step the original positions still form part of a basis,
+  with at most one of their columns changed.
+\item[\ref{pr:original}] Basis extension, then connectivity with no
+  prescribed positions.
+\item[\ref{pr:corners}] Count the common columns.
+\end{description}
+
+\subsection*{\S\ref{sec:limit}}
+\begin{description}
+\item[\ref{pr:compact}] Bound one summand by the sum, then use
+  finite-dimensional compactness.
+\item[\ref{pr:gap}] Continuity of the square root and a finite maximum.
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-plane-means}] Average over bases, pass to equality
+  in a limit, then change completion columns and original columns in turn.
+\item[\ref{pr:back-spare-column}] Count the differing choices,
+  then count the unused dimensions.
+\end{description}
+
+\begin{thebibliography}{Euclidean}
+\bibitem[ERH]{ERH} OpenAI, \emph{The extended Riemann hypothesis for Dedekind zeta functions}, preprint, 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[Euclidean]{Euclidean} OpenAI, \emph{Euclidean geometry in the asymptotic spectrum of tensors}, preprint, 24~November 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[OL]{OL} OpenAI, Lean formalization accompanying [ERH], \url{https://github.com/openai/math/tree/0a7d702/lean}.
+\bibitem[Tensor]{Tensor} OpenAI, \emph{Arithmetic tensor geometry}, preprint, 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,512 @@
+\documentclass[reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{needspace}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+\externaldocument[g1-]{20261223T010000--a-plane-or-a-short-approximation-to-the-identity__workbook}
+\externaldocument[b01-]{20261225T010000--signed-sums-over-internal-bits__workbook}
+\externaldocument[b03-]{20261225T030000--lanes-bundles-and-elementary-factors__workbook}
+\externaldocument[b29-]{20261230T010000--the-compression-theorem__workbook}
+\externaldocument[b30-]{20261229T010000--energy-load-and-six-sites__workbook}
+\externaldocument[b31-]{20261229T020000--one-decrease-of-energy__workbook}
+\externaldocument[b32-]{20261229T030000--restoring-the-degree__workbook}
+\externaldocument[b36-]{20261230T020000--wire-templates-with-two-cutoffs__workbook}
+\externaldocument[b37-]{20261230T030000--substitution-at-a-prescribed-exponent__workbook}
+\externaldocument[b38-]{20261230T040000--from-distances-to-integral-wire-widths__workbook}
+\externaldocument[b39-]{20261230T050000--one-change-of-coordinates-for-all-blocks__workbook}
+\externaldocument[b40-]{20261230T060000--setting-aside-the-exceptional-bases__workbook}
+\externaldocument[b41-]{20261230T070000--halving-the-load__workbook}
+
+\newcounter{chap}
+\input{chapters}\chapnumber{20261230T080000}
+\renewcommand{\thesection}{\thechap.\arabic{section}}
+\numberwithin{equation}{section}
+
+\theoremstyle{definition}
+\newtheorem{problem}{Problem}[section]
+\newtheorem{definition}{Definition}[section]
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{example}{Example}[section]
+\theoremstyle{remark}
+\newtheorem*{leanremark}{In the Lean formalization}
+\newcommand{\leansrc}[3]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1\#L#2}{#3}}
+\newcommand{\leanfile}[2]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}}
+
+\newcommand{\Z}{\mathbb{Z}}
+\setlength{\emergencystretch}{2em}
+
+\title{Both precisions in the full contraction}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\refstepcounter{chap}\label{chap}
+
+\paragraph{Prerequisites.}
+Contractions and lanes (Definitions~\ref{b01-def:network} and~\ref{b03-def:lanes}),
+the compression problem (Section~\ref{b29-sec:target}), changes of degree,
+substitution and halving (Theorem~\ref{b32-thm:energy},
+Lemma~\ref{b37-lem:substitution} and Theorem~\ref{b41-thm:rounds}).
+Assume square exclusion, the existence of a modular line and
+nonexistence of a modular plane (Definition~\ref{g1-def:exclusion}).
+As \(h\) grows, fix the table rule, exponents \(\gamma_H,\gamma_P\),
+\(c_z>0\) and construction rules.  A basic bound is \(O(h^C)\) with
+\(C\) independent of these exponents and the prescribed precision
+and capacities (Definition~\ref{b03-def:basic}).
+
+For compression (Lemma~\ref{b29-lem:rounds}) we replace a weighted
+sum \(A\) of contractions by \(A'\) with few contributions per output.
+Count nonzero signed summands with repetitions before cancellation,
+ignoring powers of two.  Write \(X_0\) for the initial bound on
+total load (Definition~\ref{b30-def:load}) and \(X_*\) for the bound
+after \(N_{\mathrm{rd}}\) halvings.  Strings set aside no longer
+contribute to load but remain shared.  We seek at most
+\(2^{X_*+o(X_*)}\) contributions per output and, for a positive
+integer \(z\), agreement to precision \(z\) (Definition~\ref{b01-def:precision}),
+\[
+  A-A'\in 2^z\Z+[-2^{-z},2^{-z}]\quad\text{entrywise}.
+\]
+A negative exponent can destroy divisibility and a positive one
+can magnify a small error.  We estimate each change in the full
+weighted sum.
+
+\section{What is summed}\label{sec:sum}
+
+To estimate each change at one output we count the exterior list
+indices separately from the sums inside the integer contractions.
+Use the blocks and bounds of Section~\ref{b29-sec:target},
+\eqref{b29-eq:size} and \eqref{b29-eq:range}.
+In \eqref{b29-eq:old}, each descriptor \(\theta\) at each output
+\(y\in\mathcal{Y}\) gives a list of signed pin assignments in
+\(\Xi\), possibly repeated (Definition~\ref{b29-def:exterior}).
+
+\needspace{6\baselineskip}
+\begin{example}\label{eg:row}
+  To illustrate the summation alone, take one pin and two internal
+  bits.  One table has rows \((1,1,1,0)\), \((-1,0,-1,0)\)
+  indexed by the pin, with columns in binary order.  The other
+  is identically one on the two bits.  Summing both bits locally
+  gives the row \((3,-2)\).  With one descriptor of exponent
+  \(-2\) and list \(+0,+0,-1\) the output is \((3+3+2)/4=2\).
+\end{example}
+
+\begin{problem}\label{pr:row}
+  Write the row in Example~\ref{eg:row} as
+  \((1,0)+2(1,-1)\).  Show that the same output now uses five
+  nonzero signed contributions, two at exponent \(-2\) and
+  three at \(-1\).  How many would there be if the internal
+  bits were still summed separately?  Check that the answer is eight.
+\end{problem}
+
+\section{The choices in one round}\label{sec:choices}
+
+To count contributions after many rounds we use the signed binary
+expansion of Problem~\ref{pr:row} at every substitution.  How many
+levels suffice per table, and what local data let a task reconstruct it?
+
+We use the following inputs \cite[\S\S10.2--10.5]{Tensor}.
+Bounds called structural for the round construction depend only
+on the chosen block and regrouping rules and the data of
+Definition~\ref{b38-def:structural}.
+\begin{enumerate}
+\item[(i)] Start with the prepared network (Definition~\ref{b41-def:prepared}),
+  with \(w_*\) lanes per product.  In each round at \(X\) repack,
+  then decrease energy and restore degree in a fixed number of
+  blocks (Definition~\ref{b41-def:round}).
+\item[(ii)] Theorem~\ref{b41-thm:rounds}(i)--(iii) halves \(X\) from
+  \(X_0\) to \(X_*\) over the rounds.  Within a round the total load
+  and demand width are structurally \(O(X)\), with \(O(S/w_*)\)
+  positions and loads at most \(h^{.252}\).
+\item[(iii)] Use the first permutation passing \eqref{b39-eq:tests}
+  (Theorem~\ref{b39-thm:coordinates}).  Theorem~\ref{b40-thm:repack}
+  sets aside the fields incident to exceptional bases as padded
+  cuts (Definitions~\ref{b40-def:field} and~\ref{b40-def:pad}).
+\item[(iv)] Each occurrence \(o\) in a substitution replaces disjoint
+  demand equalities by \eqref{b38-eq:identity}, with cost
+  \eqref{b38-eq:cost} (Definition~\ref{b38-def:occurrence},
+  Lemma~\ref{b38-lem:sub}).  Use its finite list of motifs with
+  common \(M_0\), rates \(c_L,c_H\) and a sufficiently large common
+  multiple \(m_0\) of the grid denominators \(\mathfrak{b}\).
+  Use \(N_{\mathrm{cp}}(o)=\lceil\|\mathbf{b}\|_p/m_0\rceil\)
+  copies for demand widths \(\mathbf{b}\).
+  At power \(m'=m_0/\mathfrak{b}\) the template identity is
+  \(U^{m'}=A'+G+L\) (Definition~\ref{b36-def:template}).
+  For histogram \(\kappa\), write \(\Delta_o\) for the exponent
+  increment and \(f_H(o),f_L(o)\) for the scaled correction counts
+  (Definition~\ref{b38-def:hist}, Problem~\ref{b38-pr:totals}).
+\item[(v)] A placement assigns the old tables and site maps to positions
+  (Definition~\ref{b31-def:placement}).  Use the row of least energy
+  between columns before subdivision, first on ties
+  (Theorem~\ref{b31-thm:step}(iii)).  Restoration has one placement
+  (Definition~\ref{b32-def:restore}).
+\item[(vi)] For each candidate use the ordered lists of old positions in
+  Proposition~\ref{b40-prop:lists} and Proposition~\ref{b32-def:lists}.
+  Length and reuse are structurally bounded, and the listed loads
+  bound the demand widths up to a structural factor
+  (Theorem~\ref{b32-thm:energy}(ii)--(iii)).
+\end{enumerate}
+
+\begin{example}\label{eg:scale}
+  For the copy and correction counts alone, take widths \(6,8\), both
+  masses one, \(m_0=4\) and \(\mathfrak{b}=2\).
+  The norm is \(10\).  We need three copies, each of power two.
+  If one copy uses a low correction and the other two are
+  ordinary, then \(f_L=4\) and \(f_H=0\).
+\end{example}
+
+At each position multiply the assigned factors and sum once over each
+free old end and each internal supply, including the codewords
+(Definition~\ref{b38-def:codeword}).  Pins and cuts stay with their
+tables.  In restoration, each old string occupies a segment of an
+external wire in source port order.  A tie tests equality of an old
+end with this segment (Definitions~\ref{b32-def:port},
+\ref{b32-def:external} and~\ref{b32-def:tie}).
+Test same-port ties locally.
+The local sums can give entries outside \(\{0,1,-1\}\).
+We expand them as in Problem~\ref{b37-pr:digits}.  Take the cutoff
+\(\delta_1\) of Theorem~\ref{b41-thm:rounds} and an integer
+\(B_c\ge\max(1,2c_z)\) to be chosen.
+
+\begin{definition}\label{def:history}
+  For each integer \(\lvert j\rvert\le V^4\) start at
+  \(j_{\mathrm{in}}:=j\).  A \emph{history with levels} \(\psi\)
+  records at each substitution a histogram per occurrence and one
+  \emph{level} \(t^{\mathrm{dig}}_{v,\iota}\) for the integer table
+  \(T_{v,\iota}\) at each resulting position \((v,\iota)\).
+  The level is an integer \(0\le t^{\mathrm{dig}}_{v,\iota}<\lceil h^{.3}\rceil\).
+  Use the table obtained by replacing every entry \(u\) by
+  \(\operatorname{sgn}(u)\) times bit \(t^{\mathrm{dig}}_{v,\iota}\) of \(\lvert u\rvert\),
+  counting from zero with leading zeros allowed.
+  Pass to the next substitution the exponent
+  \begin{equation}\label{eq:update}
+    j_{\mathrm{out}}:=j_{\mathrm{in}}+\sum_o\Delta_o+\sum_{v,\iota}t^{\mathrm{dig}}_{v,\iota} .
+  \end{equation}
+  A \emph{prefix} records these choices through any number of steps.
+  Write \(j_{\psi}\) for the last output exponent.  A history is
+  \emph{retained} if at every substitution, with the current round's
+  bound \(X\), the incoming exponent passes
+  \begin{equation}\label{eq:window}
+    -2z-(B_c+2)X\le j_{\mathrm{in}}<2z
+  \end{equation}
+  and the choices over all blocks together satisfy
+  \begin{equation}\label{eq:caps}
+    \sum_o f_L(o)\le\delta_1 X,\qquad
+    \sum_o f_H(o)\le\delta_1 X .
+  \end{equation}
+  Write \(\Psi(j)\) for the retained full histories starting at \(j\).
+\end{definition}
+
+\begin{example}\label{eg:level}
+  For a single substitution in Example~\ref{eg:row}, take the two
+  bits as one demand of mass one, \(m_0=\mathfrak{b}=1\).
+  Use \(X=4,\ z=B_c=2,\ \delta_1=1/4\) for the tests alone.
+  The exponent \(-2\) lies in \([-20,4)\).
+  Take the binary wire as demand and sole alternative,
+  \(\epsilon=1,\ c_L=44,\ c_H=392\).  In each of two copies
+  take the identity at exponent zero as the only ordinary term.
+  Allow two high terms
+  \(\pm2^{392}E_0\) and two low terms \(\pm2^{-44}E_0\),
+  where \(E_0:=e_0e_0^{\mathsf{T}}\) tests both ends for zero.
+  Both correction sums vanish.  With \(M_0=1\) these rates give
+  equality in \eqref{b37-eq:rates} for unit weight.
+
+  Both limits are one.  A high and a low pass together, but two
+  corrections of the same kind fail.  For any retained choice with a
+  correction, reversing the sign of the first correction pairs it
+  with a choice of opposite contribution before taking levels.
+  For histogram \((2,0,0,0,0)\), place both tables and both
+  identities together.  The local sum gives \((3,-2)\),
+  so levels zero and one give \((1,0)\) and \((1,-1)\)
+  at exponents \(-2,-1\), respectively.  Higher levels vanish.
+  The list gives \(2\cdot2^{-2}+3\cdot2^{-1}=2\).
+\end{example}
+
+\begin{problem}\label{pr:width}
+  Show that the total padded demand width, the total supply width
+  and \(\sum_o m_0N_{\mathrm{cp}}(o)\) are each \(O(X)\), with
+  structural constants.  Show also that each individual width
+  and each \(N_{\mathrm{cp}}(o)\) is \(O(h^{.252})\).
+\end{problem}
+
+\begin{problem}\label{pr:levels}
+  Show that each \(T_{v,\iota}\) has entries of magnitude at most
+  \(2^{O(h^{.252})}\).  Why do prescribed pins, cuts and remaining
+  shared arguments add no choices to the local sum?  Prove that for all large
+  \(h\) the sum over levels with \eqref{eq:update} is exact,
+  including at the last substitution.
+\end{problem}
+
+\begin{problem}\label{pr:lists}
+  (i) Have the first position on each occurrence list choose the
+  histogram.  Code products, string sums, order and count tests,
+  digit extraction, constants, equalities and rearrangements by
+  kind.  Show that the lists in Propositions~\ref{b40-prop:lists}
+  and~\ref{b32-def:lists} specify where to send
+  widths and operations for either placement.  Using the offsets of
+  Problem~\ref{b31-pr:offset}, show that basic work per base gives
+  the lists at low index zero from indexed incidences and prior decisions.
+
+  (ii) Given grouping, placement, local lists with short references,
+  old widths, cuts, proposed histograms of bounded length and any
+  required level, check the counts and compute widths, increments
+  and correction totals.  Describe one local operation by code,
+  references, offsets, lengths, counts and summation ranges.
+  With the templates accessible show that \((1+\lg h)^{O(1)}\) steps
+  on \(O(\lg h)\)-bit integers suffice without evaluating entries.
+\end{problem}
+
+Problem~\ref{pr:lists}, Proposition~\ref{b40-prop:lists} and
+Problems~\ref{b32-pr:lists} and~\ref{b32-pr:compose} give the following
+form needed for checking reports \cite[\S10.6, p.~48]{Tensor}.
+
+\begin{proposition}\label{prop:lists}
+  For regrouping and each candidate placement, indexed incidences
+  and prior decisions give ordered source and destination lists
+  at low index zero with basic work per base, independently of
+  widths and histograms.  List length and total uses per position
+  are structurally bounded per step.  Translate each listed low
+  index by the current low index to get the corresponding list.
+\end{proposition}
+
+\section{Before choosing the accuracy}\label{sec:count}
+
+Lemma~\ref{b37-lem:substitution} requires a bound at one output
+of a finite dyadic sum of integer contractions.  In each term
+\(\omega\), \emph{open} all selected wires by dropping their equality
+tests and summing their ends \(u\) independently, including padding.
+For prescribed pins and remaining shared bits \(\eta\) write
+\(C_{\omega}(\eta,u)\) for the remaining product without powers of two and
+\[
+  C_{\mathrm{abs}}:=\sum_{\omega}\sum_{\eta,u}\lvert C_{\omega}(\eta,u)\rvert .
+\]
+In expanding \eqref{b29-eq:old} at a given output, use as descriptor
+the code of the triple \(\omega\) consisting of \(\theta\), a signed
+list occurrence and an earlier prefix satisfying \eqref{eq:caps}.
+Fix the pins as constants in the tables and absorb the list sign
+in one table.  This gives a dyadic sum as in Definition~\ref{b01-def:dyadic},
+also for any subset of the triples.  Open all padded demands.  Pin surplus
+ends to zero.  For a tie across ports give the demand a fresh
+end and impose its equality to the external segment separately.
+Can we bound \(C_{\mathrm{abs}}\) by \(2^{B_cX}\) before choosing
+the accuracy rates?
+
+\begin{problem}\label{pr:prefix}
+  Given blocks and input exponent, encode prefixes satisfying
+  \eqref{eq:caps} injectively in \(O((S/w_*)(1+\lg h)^2)=o(X_*)\)
+  bits, allowing dependence on the templates.  Why do counts
+  determine placements and cuts?
+\end{problem}
+
+\begin{example}\label{eg:open}
+  For one term with all entries one, take just one shared bit
+  set aside earlier (before padding) and a two-bit demand.
+  There are \(2\cdot4=8\) assignments.  Opening the demand gives
+  \(C_{\mathrm{abs}}=2\cdot4^2=32\).  The earlier bit is still shared.
+
+  In Example~\ref{eg:level} the three list occurrences leave
+  \(3,3,2\) nonzero choices at the first table.  The other table
+  allows four choices independently.  Thus opening the demand
+  gives \(C_{\mathrm{abs}}=(3+3+2)4=32\le2^{B_c X}=256\).
+\end{example}
+
+\begin{problem}\label{pr:open}
+  Prove that one integer \(B_c\ge\max(1,2c_z)\), independent
+  of the rates and \(m_0\), suffices at every substitution for
+  \begin{equation}\label{eq:budget}
+    \sum_o m_0 N_{\mathrm{cp}}(o)\le B_c X\quad\text{for each }\omega,\qquad
+    C_{\mathrm{abs}}\le 2^{B_c X}.
+  \end{equation}
+  Account for the exterior lists and the padded cuts.  Why can
+  the threshold for \(h\) still depend on the templates?
+\end{problem}
+
+\section{Which histories survive?}\label{sec:window}
+
+To add errors over rounds, which tests on exponents and correction
+counts give precision \(2z\) for the full weighted sum?
+Apply Lemma~\ref{b37-lem:substitution} with \(U_*:=X\),
+\(\delta:=\delta_1\) and \(2z\) in place of \(z\)
+\cite[Lemma~9.2]{Tensor}.  Choose the rates by \eqref{b37-eq:rates}
+with \(q_{\max}:=\max\mathfrak{b}\).  Under \eqref{eq:budget}
+the exponent test is \eqref{eq:window}.  With \eqref{eq:caps} it
+gives agreement to precision \(2z\) and retained exponents \(O(X)\)
+before the levels are added.
+
+\begin{example}\label{eg:limits}
+  For the tests alone take \(X=8,\ z=2,\ B_c=2,\ \delta_1=1/4\)
+  and \(m_0=2\).  Take at least two copies, all unmentioned terms
+  ordinary.  The window is \([-36,4)\).
+  At \(j_{\mathrm{in}}=-36\) one low and one high correction
+  meet both limits of \(2\).  Two low corrections fail.
+  At \(j_{\mathrm{in}}=4\) even an ordinary term is discarded.
+\end{example}
+
+\begin{problem}\label{pr:rates}
+  Weight each copy by its denominator \(\mathfrak{b}\), distinguishing
+  motifs by denominator.  Deduce \eqref{eq:caps} as the cutoffs of
+  Lemma~\ref{b37-lem:substitution}.  Justify choosing \(B_c,c_L,c_H,m_0\) in
+  order before taking \(h\) large.  Verify \(X\ge1\),
+  \(1\le2z\le B_cX\) and \(\sum m'\le B_c X\) per term.
+\end{problem}
+
+\begin{problem}\label{pr:apply}
+  At one output apply Lemma~\ref{b37-lem:substitution} to the full sum over
+  terms passing earlier tests, using the disjoint padded wires
+  of Section~\ref{sec:count}.  Show that histograms, placements
+  and levels give its retained sum exactly.  Why does selecting
+  a placement introduce no multiplicity?
+\end{problem}
+
+\begin{problem}\label{pr:telescope}
+  Write the successive changes at one output as \(G+L\), with
+  \(G\in2^{2z}\Z\) and \(\lvert L\rvert\le2^{-2z}\) at each step.
+  Prove that the total change belongs to
+  \(2^{2z}\Z+[-2^{-z},2^{-z}]\).
+  Where does the assumption \(z\ge h\) enter?
+\end{problem}
+
+\begin{problem}\label{pr:exponent}
+  Prove for some fixed \(C>0\) at every retained step that
+  \(\lvert j_{\mathrm{out}}\rvert\le C(S+(S/w_*)h^{.3})\le Sh\).
+  Why does it suffice to add the levels at this step alone?
+\end{problem}
+
+\section{The final contraction}\label{sec:finish}
+
+For the computations of Lemma~\ref{b29-lem:rounds}, how many nonzero
+products per output remain before cancellation?
+
+Fix the parameters \(B_c,\delta_1,c_L,c_H,m_0\), templates and
+deterministic rules as in Problem~\ref{pr:rates} and
+Definition~\ref{b41-def:round} before choosing the exterior maps.
+
+\begin{definition}\label{def:term}
+  For \(\psi\in\Psi(j)\) write \(b_{\psi}\) for the total width
+  of the final active and padded cut fields.  List each field
+  once in prescribed order in \(\eta\in\{0,1\}^{b_{\psi}}\),
+  even if both ends reach one position.  Write
+  \(A_{\psi}(\xi,\eta)\in\{0,1,-1\}\) for the product of final
+  entries at pins \(\xi\) and field bits \(\eta\), including zero
+  padding tests.  A \emph{term} at \(j,\xi\) is a pair
+  \((\psi,\eta)\) with \(A_{\psi}(\xi,\eta)\ne0\).
+  At an output count one such term for each descriptor and list
+  occurrence giving \(j,\xi\), with sign the list sign times the
+  product and weight \(2^{j_{\psi}}\).
+\end{definition}
+
+\begin{example}\label{eg:sign}
+  Take the all-ordinary histogram in Example~\ref{eg:level}.
+  No fields remain.  The last list occurrence at level \(1\)
+  gives one term of sign \((-1)(-1)=1\) and weight \(2^{-1}\).
+\end{example}
+
+\begin{problem}\label{pr:paths}
+  Show that \(b_{\psi}\le X_*/2+Sh^{-.03}\), giving at most
+  \(2^{X_*/2+o(X_*)}\) terms per output before cancellation.
+  Why do descriptors of equal exponent use the same list of
+  retained histories with levels?
+\end{problem}
+
+Problems~\ref{pr:width}--\ref{pr:paths} sharpen the term bound in
+the numerical part of \cite[Lemma~10.1, \S10.5]{Tensor}.
+\begin{theorem}[Expansion over retained histories]\label{thm:rounds}
+  Under square exclusion there exist \(a_*,C_S\) as in
+  \eqref{b29-eq:range}.  Fix the table rule with basic exponent \(C\).
+  Fix \(\gamma_H\) sufficiently large in terms of \(C\), then
+  \(\gamma_P\), \(c_z>0\) and the constants setting the required
+  capacities.  For all large \(h\) take the data of
+  Section~\ref{b29-sec:target} with the stated bounds on sizes,
+  descriptor and list lengths.  Then \(A\) agrees to precision \(z\) with
+  \[
+    A':=\sum_{\theta\in\Theta}\sum_{\psi\in\Psi(j(\theta))}2^{j_{\psi}}
+    \mathcal{L}_{\theta}\left(
+      \sum_{\eta\in\{0,1\}^{b_{\psi}}}A_{\psi}(\,\cdot\,,\eta)
+    \right).
+  \]
+  For each integer \(\lvert j\rvert\le V^4\) the blocks, parameters
+  and \(j\) determine \(\Psi(j)\), \(b_{\psi},j_{\psi},A_{\psi}\)
+  and distinct codes of length \(O(Sh^{-.25}(1+\lg h)^2)\)
+  for \(\psi\in\Psi(j)\).  The layout and local operations satisfy
+  Theorem~\ref{b41-thm:rounds}, Proposition~\ref{prop:lists} and
+  Problem~\ref{pr:lists}.  We have
+  \[
+    b_{\psi}\le X_*/2+Sh^{-.03},\quad \lvert j_{\psi}\rvert\le Sh,
+    \quad\text{at most }2^{X_*/2+o(X_*)}\text{ terms per output}.
+  \]
+\end{theorem}
+
+\begin{leanremark}
+  In \cite{OL},
+  \leansrc{OAI/NumberTheory/Transcendence/Tensor/Diagonal/Near.lean}{43}{\nolinkurl{mul_err_budget}}
+  gives \(c\,2^{-n}\le2^{-m}\) for natural numbers
+  \(c\le2^k\) and \(k+m\le n\).  This is the estimate for the
+  absolute errors in Problem~\ref{pr:telescope}, with \(k=m=z\)
+  and \(n=2z\).
+\end{leanremark}
+
+\needspace{9\baselineskip}
+\section{Looking back}\label{sec:back}
+
+Recall histories with levels (Definition~\ref{def:history}) and
+the expansion (Theorem~\ref{thm:rounds}).
+Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-opening}
+  \emph{Reconstruct.}  Given the rounds and their position bounds
+  (Theorem~\ref{b41-thm:rounds}), outline the
+  application of the substitution rule (Lemma~\ref{b37-lem:substitution}) to
+  prove Theorem~\ref{thm:rounds}.  Which part of the count changes
+  from \(O(X)\) bits to at most \(X_*/2\) bits?
+\end{problem}
+
+\begin{problem}\label{pr:back-late}
+  \emph{Vary it.}  Fix a descriptor, one list occurrence, a prefix
+  and final histogram tuple passing the tests, the remaining field
+  assignment and all but one final level.  Let that table sum equally
+  many \(+1\)'s and \(-1\)'s over \(\ell_{\mathrm{loc}}\ge1\) bits,
+  with no zero terms and all other factors nonzero.  Show that
+  counting local assignments in place of its level gives
+  \(2^{\ell_{\mathrm{loc}}}\) terms versus zero after taking levels.
+  Check one bit.  Why do the remaining fields miss the first count?
+\end{problem}
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:choices}}
+\begin{description}
+\item[\ref{pr:width}] Use the intermediate load sum and bounded reuse.
+\item[\ref{pr:levels}] Count local assignments and expand by multilinearity.
+\item[\ref{pr:lists}] Translate the ordered lists and use squared comparisons.
+\end{description}
+
+\subsection*{\S\ref{sec:count}}
+\begin{description}
+\item[\ref{pr:prefix}] Reserve a slot per count and per level.
+\item[\ref{pr:open}] Count free bits first, then absorb the smaller exponents.
+\end{description}
+
+\subsection*{\S\ref{sec:window}}
+\begin{description}
+\item[\ref{pr:rates}] Use the largest grid denominator.
+\item[\ref{pr:apply}] Group orders with identical histograms.
+\item[\ref{pr:telescope}] Use the triangle inequality and count substitutions.
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-opening}] Open the demands, count old choices, then
+  telescope and count the surviving assignments.
+\item[\ref{pr:back-late}] Count before cancellation, then take digits
+  of the sum.
+\end{description}
+
+\begin{thebibliography}{99}
+\bibitem[OL]{OL} OpenAI, Lean formalization accompanying [ERH], \url{https://github.com/openai/math/tree/0a7d702/lean}.
+\bibitem[Tensor]{Tensor} OpenAI, \emph{Arithmetic tensor geometry}, preprint, 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\end{thebibliography}
+\end{document}

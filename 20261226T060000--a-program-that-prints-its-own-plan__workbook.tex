@@ -1,0 +1,550 @@
+\documentclass[reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+\externaldocument[g1-]{20261223T010000--a-plane-or-a-short-approximation-to-the-identity__workbook}
+\externaldocument[b01-]{20261225T010000--signed-sums-over-internal-bits__workbook}
+\externaldocument[b02-]{20261225T020000--one-trace-per-accepting-path__workbook}
+\externaldocument[b03-]{20261225T030000--lanes-bundles-and-elementary-factors__workbook}
+\externaldocument[b04-]{20261225T040000--tasks-messages-and-plans__workbook}
+\externaldocument[b05-]{20261226T010000--subtracting-two-computations__workbook}
+\externaldocument[b07-]{20261226T030000--sums-left-outside-the-second-compression__workbook}
+\externaldocument[b08-]{20261226T040000--distributing-the-side-computation__workbook}
+\externaldocument[b09-]{20261226T050000--balancing-work-and-rails__workbook}
+
+\newcounter{chap}
+\input{chapters}\chapnumber{20261226T060000}
+\renewcommand{\thesection}{\thechap.\arabic{section}}
+\numberwithin{equation}{section}
+
+\theoremstyle{definition}
+\newtheorem{problem}{Problem}[section]
+\newtheorem{definition}{Definition}[section]
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{example}{Example}[section]
+\theoremstyle{remark}
+\newtheorem*{leanremark}{In the Lean formalization}
+\newcommand{\leansrc}[3]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1\#L#2}{#3}}
+\newcommand{\leanfile}[2]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}}
+
+\setlength{\emergencystretch}{2em}
+
+\title{A program that prints its own plan}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\refstepcounter{chap}\label{chap}
+
+\paragraph{Prerequisites.}
+Signed paths and traces (Chapter~\ref{b02-chap}), interpreter factors
+(Chapter~\ref{b03-chap}), task plans (Chapter~\ref{b04-chap}) and
+the controller (Chapter~\ref{b05-chap}).  Assume square exclusion,
+that a modular line exists and no modular plane exists
+(Definition~\ref{g1-def:exclusion}).  Write \(\lg:=\log_2\).
+Let \(h\) grow through powers of two.  The exponents and ratios
+chosen below are independent of \(h\).  Bounds may depend on
+these choices and hold for all inputs.
+
+Chapter~\ref{b05-chap} compares three rational matrices indexed
+by the same ordered binary strings of length \(N_1\).
+For a deterministic controller program \(\mathfrak{u}\),
+\(M(\mathfrak{u})\) sums products of the original factors and
+\(\widehat{M}(\mathfrak{u})\) uses their accelerated replacement
+(Definition~\ref{b05-def:sums}).  Theorem~\ref{b05-thm:plan}
+gives \(F(\mathfrak{u})\) as the retained weighted sum of plans
+after compression.  With the common advice and delivery order,
+Lemma~\ref{b05-lem:comparison} and that theorem bound
+\(M-\widehat{M}\) and \(\widehat{M}-F\) for every program.
+To make these differences add up to the identity we need just
+one program with
+\begin{equation}\label{eq:goal}
+  M(\mathfrak{u})=I_{2^{N_1}}+F(\mathfrak{u}).
+\end{equation}
+The controller will print instructions for testing equality or
+for executing one plan in the sum \(F(\mathfrak{u})\).
+To form each plan in this sum, we add tasks to the plan obtained
+by compression.  They check a run of the controller on a guessed selector.
+The difficulty is that the initial data for this run include
+the very program we are writing
+\cite[\S15.4]{Tensor}.
+
+\section{Two uses of a selector}\label{sec:selectors}
+
+To give each term of \eqref{eq:goal} its right multiplicity,
+what data must the selector requesting a plan encode, and
+what pair must the computation recorded in the trace guess?
+
+Keep the choices of Section~\ref{b05-sec:controller}
+\cite[\S15.1]{Tensor}, including \(0<\epsilon<a_*/10\) for the
+compression constant \(0<a_*<.001\) of \cite[Lemma~10.1]{Tensor}.
+Take \(4\le c_{\mathrm{fac}}<c_*\), with \(c_*\) exceeding the
+basic exponents for planning and execution by at least two,
+including products of overheads
+(Definition~\ref{b03-def:basic}).  By \eqref{b03-eq:counts},
+the \(R_T\) independent interpreter factors have \(P_0\) pins
+and \(P_1\) rails each, with totals \(N_0,N_1\) and size bound
+\(V=2^h\) per factor.
+Write \(x,y\in\{0,1\}^{N_1}\) for the row and column strings,
+one bit of each per rail (Definition~\ref{b01-def:rail}).
+Use the replacement of Theorem~\ref{b05-thm:acceleration} and
+take \(h\) sufficiently large throughout.  Recall the interval
+length \(Q=R_H/U_0\) (Definition~\ref{b03-def:bundle}) and the
+padded vertex count \(S\) over all lanes (Problem~\ref{b07-pr:size}).
+
+Use the limits \(D_*,B_*,M_*\) on advice bits, auxiliary output
+bits and steps in \eqref{b05-eq:limits}.  Choose advice \(Y\)
+independently of \(\mathfrak{u}\).  The controller reads \(Y\),
+a read-only copy of its \(h^2\) bits and a selector \(\mathfrak{d}\) of at most \(M_*\)
+bits (Definition~\ref{b05-def:controller}).
+For a kept selector write \(\ell(\mathfrak{d})\) for the length
+of the shared string \(u\) and \(j_{\mathfrak{d}}\) for the
+exponent.  By \eqref{b05-eq:shared} each factor receives
+\(P_{\mathrm{w}}\) singles from the list \eqref{b05-eq:copies}
+of two padded copies of \(u\) followed by zeros.
+In \(M(\mathfrak{u})_{x,y}\) we sum over \(u\) with weight
+\(2^{j_{\mathfrak{d}}}\) for each kept selector.
+
+Recall how Chapter~\ref{b07-chap} groups the terms for the
+accelerated replacement \cite[\S15.3]{Tensor}.  Each valid
+descriptor \(\theta\in\Theta\) sets the extra pins to \(s(\theta)\)
+in one common program, giving a contraction \(A_{\theta}\) on
+the original pins with weight \(2^{j(\theta)}\)
+(Lemma~\ref{b07-lem:format}).  Since \(\lvert j(\theta)\rvert\le V^3\),
+\(\lvert j_{\mathfrak{d}}+j(\theta)\rvert\le100N_1+V^3\le V^4\)
+(Definition~\ref{b05-def:controller} and Problem~\ref{b07-pr:group}).
+For an integer \(j_0\) with
+\(\lvert j_0\rvert\le V^4\) write the set of passing pairs as
+\[
+  \mathcal{D}_{\mathfrak{u},j_0}:=
+  \{(\mathfrak{d},\theta):\mathfrak{d}\text{ kept by }\mathfrak{u},
+  \ \theta\in\Theta,\ j_{\mathfrak{d}}+j(\theta)=j_0\}.
+\]
+The main graph (block \(0\), Definition~\ref{b07-def:main})
+joins routers and copying tables to this program.  For each
+such pair write \(s_{\mathfrak{u},\mathfrak{d},\theta}\) for its
+setting off the rails, comprising the auxiliary bits, \(s(\theta)\),
+routing controls and one activity bit per interval of the first
+\(\Lambda\) singles, set to one just for the first \(\ell(\mathfrak{d})/Q\)
+intervals.  Unused positions are zero.
+The graph sums over the shared string
+(Problem~\ref{b07-pr:word}), so its contraction is
+\[
+  A_0(x,y,s_{\mathfrak{u},\mathfrak{d},\theta})=
+  \sum_{u\in\{0,1\}^{\ell(\mathfrak{d})}}
+  A_{\theta}(\text{original pin assignment for }x,y,\mathfrak{d},u).
+\]
+
+Compression treats this graph as one block.  Recall from
+Definition~\ref{b08-def:setting} that a public setting
+\(\mathfrak{s}:=(j_0,\varrho,\varrho_0)\) specifies the old exponent,
+a common report and a local report.  At input exponent \(j_0\)
+the common report determines \(j'(\varrho)\)
+(Definition~\ref{b04-def:report}).  The setting is valid exactly
+when both public checks at \(j_0\) pass and
+\(-30N_1\le j'(\varrho)<20N_1\).
+Write \(A'_{\mathfrak{s}}\) for the unweighted value of the plan
+specified by the reports at \(j_0\).  Its tasks are the main tasks.
+By \eqref{b08-eq:inner} the enlarged plan sums this value over
+the passing pairs.  The sum to be executed is
+\begin{equation}\label{eq:side}
+  F(\mathfrak{u})_{x,y}=
+  \sum_{\mathfrak{s}\ \mathrm{valid}}2^{j'(\varrho)}
+  \sum_{(\mathfrak{d},\theta)\in\mathcal{D}_{\mathfrak{u},j_0}}
+  A'_{\mathfrak{s}}(x,y,s_{\mathfrak{u},\mathfrak{d},\theta}).
+\end{equation}
+
+\begin{definition}\label{def:roles}
+  For a program \(\mathfrak{u}\), an \emph{outer selector} is a
+  kept selector in the sum defining \(M(\mathfrak{u})\).
+  For a valid setting \(\mathfrak{s}=(j_0,\varrho,\varrho_0)\),
+  an \emph{inner selector} is the first component of a passing
+  pair in \(\mathcal{D}_{\mathfrak{u},j_0}\) in \eqref{eq:side}.
+\end{definition}
+
+\begin{example}\label{eg:two}
+  Model only the selector and message sums, omitting global
+  allocation requirements.  On one rail take a single valid
+  setting with code \(0\), \(j_0=1\), \(j'=-1\).  Keep only
+  \(0,10\), requesting equality and this plan with respective
+  exponents \(0,-1\).  Take descriptors \(00,01,10\) with
+  exponents \(1,1,2\).  For outer selector \(10\) the inner
+  selectors are \(0,10\).  Here are the passing pairs and
+  one bit \(u'\) of their settings.
+  \[
+    \begin{array}{c|ccc}
+      (\mathfrak{d},\theta)&(0,00)&(0,01)&(10,10)\\ \hline
+      j_{\mathfrak{d}}+j(\theta)&0+1&0+1&-1+2\\
+      u'&1&1&0
+    \end{array}
+  \]
+  Let the first two pairs prescribe the same bits at every pin.
+  For main value
+  \((-1)^{xu'+y}\) at \(x=1,y=0\) the inner sum is \(-1-1+1=-1\).
+\end{example}
+
+\begin{problem}\label{pr:selectors}
+  Suppose valid public settings are in bijection with accepted
+  codes of at most \(D_*\) bits, including lengths for variable
+  fields.  Reserve the single string \(0\) for the identity
+  and prefix \(1\) to each such code.  Reject everything
+  else.  Show that the selectors fit, with one per valid setting
+  even for identical plans, and that the supplied length lets
+  us reject an overlong code without scanning it.
+\end{problem}
+
+\begin{problem}\label{pr:filter}
+  Verify the list in Example~\ref{eg:two}.  At \(x=1,y=0\)
+  check that \(F_{1,0}=-1/2\).  Show that restricting the
+  inner selector to the outer selector \(10\) gives \(1/2\)
+  and counting each distinct pin setting once gives zero.
+\end{problem}
+
+\section{Writing the program}\label{sec:program}
+
+To execute \eqref{eq:side} we must give the factors instructions
+for checking a run of the controller itself.  How can we write
+the program before specifying the bits those checks will require?
+
+Recall Definitions~\ref{b04-def:task}, \ref{b04-def:message}
+and~\ref{b04-def:plan}.  A task \(v\) is a signed computation
+with a prescribed program, initial bits (header) and total work
+cap \(L_v\), covering initialization, input gathering and output
+checks.  Subtract the counts of program words, header bits, input
+positions and output requests from \(L_v\) to obtain the execution
+allowance.  A negative allowance forces rejection.
+A port is a label at a task with an ordered list of input positions.
+Before any inputs or guesses, a plan \(\Pi\) specifies the tasks,
+pin assignments and pairs \(f\) of ports of equal length \(\ell_f\).
+Each pair shares one message \(\eta_f\in\{0,1\}^{\ell_f}\).
+For pin bits \(\xi\), write \(\xi_v,\eta_v\) for the pin bits and
+port strings at \(v\).  With \(A_v\) the signed accepting count,
+\[
+  A_{\Pi}(\xi)=\sum_{\eta=(\eta_f)_f}\prod_v A_v(\xi_v,\eta_v).
+\]
+An \emph{accepting choice} consists of the messages and one
+accepting path per task, with sign the product of the path signs
+(Problem~\ref{b04-pr:paths}).
+A trace records initialization, steps and output reads of
+a computation (Definition~\ref{b02-def:trace}).
+
+For the parameters above under square exclusion we use the
+following parts of \cite[\S\S15.3--15.4]{Tensor}.
+
+\begin{lemma}[Plans, proved in Chapter~\ref{b08-chap}]\label{lem:plans}
+  One rule for delivery of intervals and one advice string
+  \(Y\) of at most \(D_*\) bits serve every \(h^2\)-bit program
+  \(\mathfrak{u}\).  Given \(Y,\mathfrak{u}\) and the parameters,
+  one deterministic procedure checks any string of at most
+  \(D_*\) bits in \(D_*h^{O(1)}\) bits and steps, rejecting
+  exactly the invalid codes.  Accepted strings
+  correspond bijectively to valid public settings, with lengths
+  encoded for variable fields.  On success the procedure issues
+  \(j'(\varrho)\) and the enlarged plan \(\Pi_{\mathfrak{s}}\)
+  within the same bounds.
+  \begin{enumerate}
+  \item[(i)] Besides the main tasks for \(A'_{\mathfrak{s}}\), the
+    plan checks a trace on \(Y,\mathfrak{u},j_0\) and the parameters.
+    The computation guesses \((\mathfrak{d},\theta)\) and tests
+    membership in \(\mathcal{D}_{\mathfrak{u},j_0}\) by running
+    the controller on \(\mathfrak{d}\) and checking the descriptor
+    and exponent.  The tasks checking the trace have one accepting
+    choice per passing pair and no others, with sign \(+1\)
+    and output messages prescribing \(s_{\mathfrak{u},\mathfrak{d},\theta}\)
+    after local insertion of zeros.
+    The trace machine loads \(\mathfrak{u}\) into consecutive
+    data words, one bit per word.  Each bit is tested once at
+    a position determined by the field lengths.
+  \item[(ii)] The plan lists headers, caps, ports, lengths and ordered
+    interval assignments.  Both ends of each rail interval go intact
+    to one task.  Count each message once.  On every public
+    acceptance, even if a task rejects,
+    \[
+      \sum_f\ell_f\le\Lambda/64,\qquad
+      \sum_v L_v\le S h^{O(1)},\qquad L_v\le V^{1/2}.
+    \]
+    Task words have \(O(h)\) bits.  The common code and
+    dictionary (Definition~\ref{b04-def:dictionary}), fixed or
+    supplied in \(Y\), take \(V^{o(1)}\) bits together.
+    All polynomial overheads are basic.
+  \end{enumerate}
+\end{lemma}
+
+\begin{lemma}[Allocation, Theorem~\ref{b09-thm:allocation}]\label{lem:allocate}
+  Use Lemma~\ref{lem:plans} with a separate buffer of consecutive
+  task cells for each port and each half of a rail interval, in
+  the prescribed order.  For every \(\mathfrak{u}\) and every
+  proposed code of at most \(D_*\) bits, one deterministic procedure
+  takes \(o(M_*)\) steps.  It rejects invalid codes without allocation.
+  Otherwise it generates the plan, allocates tasks and intervals,
+  computes the delivery order and writes legal output.  Each factor
+  then runs in \(o(\lfloor V/h^{c_{\mathrm{fac}}}\rfloor)\) steps.
+
+  For each valid \(\mathfrak{s}\) and \(x,y\), the accepting
+  choices of \(\Pi_{\mathfrak{s}}\) correspond bijectively,
+  preserving signs, to strings \(u\) together with one accepting
+  path at each factor.
+  The two copies of \(u\) supply the two ports of each message.
+  For each ordered pair of factors, pack the messages and rail
+  transfers into a slice of \(u\), padding to a multiple of \(Q\).
+  The factor receiving a moved rail interval checks the transfer
+  against its pins.  The first factor of the pair checks the
+  padding for zeros.
+\end{lemma}
+
+To evaluate both branches we use Theorem~\ref{b03-thm:factor}
+\cite[\S15.1]{Tensor}.\par\nobreak
+\begin{lemma}[Interpreter]\label{lem:test}
+  For \(c_{\mathrm{fac}}\ge4\), \(\gamma_P>c_{\mathrm{fac}}\),
+  \(\gamma_H\ge1\) and all large \(h\), the factors are independent
+  copies of the following interpreter.  For every program and
+  data setting the entry is the signed accepting count with
+  \(w=128h\) bits per word, \(P_{\mathrm{ins}}=h^2/(2w)\)
+  instruction pairs and \(L_{\mathrm{fac}}=\lfloor V/h^{c_{\mathrm{fac}}}\rfloor\)
+  steps as in \eqref{b03-eq:cap}, with no output test.
+  The first \(h^2\) pins off the rails supply the program.
+  The remaining inputs occupy one bit per data word, rail pairs
+  first, row before column.  One deterministic program ignores
+  the other data, accepts with sign \(+1\) if the rail strings
+  agree and rejects otherwise.  It uses a bounded number of
+  instruction pairs before padding and runs in \(O(1+P_1)\) steps
+  (Problem~\ref{b03-pr:test}).
+\end{lemma}
+
+\begin{problem}\label{pr:identity}
+  For \(\mathfrak{d}=0\) take \(j_{\mathfrak{d}}:=0,\ \ell:=0\).
+  Give successive factors successive groups of \(P_1/Q\) rail
+  intervals and \(P_{\mathrm{w}}/Q\) single intervals.  Supply
+  the equality program of Lemma~\ref{lem:test} and fill the remaining
+  auxiliary bits with zeros.  Use Problems~\ref{b05-pr:fit}
+  and~\ref{b05-pr:limits} on field sizes and interval counts to
+  show that the output is legal, writing it takes \(o(M_*)\)
+  steps and the contribution is \(\mathbf{1}_{x=y}\) in any
+  common order of delivery at the two terminals.
+\end{problem}
+
+For prefix \(1\), check the length, then apply Lemmas~\ref{lem:plans}
+and~\ref{lem:allocate} to the suffix.  Reject on failure and use
+\(j_{\mathfrak{d}}:=j'(\varrho)\) on success.  To write the
+initialization tests, first treat the read-only program field
+as arbitrary data \cite[\S16.3]{Euclidean}.  Give the controller
+two disjoint lists with known starts, each of \(h^2\) consecutive
+words, one bit per word.  The first holds the read-only program,
+the second the expected initialization bits.  Plan generation
+distributes these bits to the tasks checking them
+\cite[\S15.4, p.~73]{Tensor}.
+
+\begin{example}\label{eg:copy}
+  Suppose four consecutive bits of the read-only program field
+  are \(1011\).  Take \(40,41,42,43\) as the corresponding data
+  addresses outside the trace machine's program.  The tests prescribe
+  \[
+    (a,u_-,u_+)=(40,0,1),(41,0,0),(42,0,1),(43,0,1)
+  \]
+  in order, where \(a\) is the address and \(u_-,u_+\) are the
+  words before and after the write.  Changing \(1011\) to \(1001\)
+  changes only the test at address \(42\) among these four.
+\end{example}
+
+\begin{problem}\label{pr:copy}
+  Give a loop copying the read-only program into the list of
+  expected initialization bits before distribution.  Use neither
+  the guessed selector nor any trace rows.  Show that the copy
+  takes \(O(h^2)=o(M_*)\) steps.
+\end{problem}
+
+\begin{problem}\label{pr:program}
+  Choose \(Y\) as in Lemma~\ref{lem:plans}.  The checking,
+  allocation and output routines have fixed finite instruction
+  lists, with lengths and scale-dependent data supplied as inputs
+  or literals.  At two \(128h\)-bit words per instruction show that
+  both branches fit in \(h^2\) bits.  Pad to this length and use
+  the resulting \(\mathfrak{u}\) both as code and as read-only
+  input.  Explain why the loop needs no literal copy of the
+  program.  Show that every enlarged plan tests the correct program,
+  every accepted exponent is legal and even rejected selectors
+  meet the time bound.
+\end{problem}
+
+\begin{problem}\label{pr:inner}
+  In a passing trace for a valid setting \(\mathfrak{s}\), suppose
+  the guessed selector is the outer selector requesting its plan.
+  Show that the recorded controller run prints instructions
+  without running a factor or checking another trace.  Show that
+  the exponent test becomes \(j'(\varrho)+j(\theta)=j_0\) and
+  check it in the last column of Example~\ref{eg:two}.
+\end{problem}
+
+\section{Counting the accepting choices}\label{sec:choices}
+
+To prove \eqref{eq:goal} for the program of Problem~\ref{pr:program},
+we need the contribution of one request at \(x,y\).
+For a valid setting \(\mathfrak{s}\), does each passing pair
+together with an accepting choice of the main tasks have exactly
+one realization with the same sign?
+
+\begin{example}\label{eg:padding}
+  Model the sums of Example~\ref{eg:two} with two tasks on
+  separate factors and a single four-bit slice \(u\).  Its first
+  bit \(u'\) is the message.  The first task makes the only guess,
+  one word for the column number, retaining \(0,1,2\) from the
+  left.  It accepts with sign \(+1\) exactly when \(u'\) agrees
+  with the table.  The first factor also checks the last three
+  bits for zeros.  The second task is deterministic, has both
+  rail pins and accepts with sign \((-1)^{xu'+y}\), ignoring
+  padding.  The first two columns give different paths with
+  the same string \(1000\).  The third gives \(0000\).
+\end{example}
+
+\begin{problem}\label{pr:pack}
+  In Example~\ref{eg:padding} show that at
+  \(x=1,y=0\) there are three triples consisting of \(u\) and one
+  accepting path per factor, with unweighted signed sum \(-1\).
+  Check \(24\) triples if both factors ignore the padding.
+\end{problem}
+
+Return to the plan requested for \(\mathfrak{s}\) at \(x,y\).
+There are two uses of a shared string, just as there are two
+uses of a selector.  The main graph summed over the string for
+the inner selector before compression.  The string for the
+outer selector now supplies messages of the enlarged plan.
+
+\begin{problem}\label{pr:fibers}
+  Give a sign-preserving bijection from strings \(u\) together with
+  one accepting path per factor to pairs of the following data.
+  \begin{enumerate}
+  \item[(i)] An element \((\mathfrak{d},\theta)\) of
+    \(\mathcal{D}_{\mathfrak{u},j_0}\).
+  \item[(ii)] An accepting choice of the main tasks at
+    \((x,y,s_{\mathfrak{u},\mathfrak{d},\theta})\).
+  \end{enumerate}
+  In the inverse direction account for the messages joining
+  the two sets of tasks and for the padding.  Explain why equality
+  of prescribed pins does not identify two choices.
+\end{problem}
+
+\begin{problem}\label{pr:matrix}
+  Take the two tasks of Example~\ref{eg:padding} for selector
+  \(10\) with weight \(1/2\) and the equality test for selector
+  \(0\) with weight \(1\).  In row and column order \(0,1\) check
+  \[
+    F=\frac{1}{2}\begin{pmatrix}3&-3\\-1&1\end{pmatrix},\qquad
+    M=\frac{1}{2}\begin{pmatrix}5&-3\\-1&3\end{pmatrix}.
+  \]
+\end{problem}
+
+\begin{problem}\label{pr:sum}
+  Prove that the contribution of the selector for
+  \(\mathfrak{s}\) to \(M(\mathfrak{u})_{x,y}\) is
+  \[
+    2^{j'(\varrho)}
+    \sum_{(\mathfrak{d},\theta)\in\mathcal{D}_{\mathfrak{u},j_0}}
+    A'_{\mathfrak{s}}(x,y,s_{\mathfrak{u},\mathfrak{d},\theta}).
+  \]
+  Include the case of no passing pairs.
+  Why is there no further factor \(2^{j_0}\)?
+  Sum over selectors to obtain \eqref{eq:goal} simultaneously
+  at every entry.
+\end{problem}
+
+Problems~\ref{pr:selectors}--\ref{pr:sum} give the execution
+statement used in Chapter~\ref{b05-chap} \cite[\S15.4]{Tensor}.
+\begin{theorem}[Execution]\label{thm:execution}
+  Under square exclusion, with the parameters above and the
+  plans, delivery rule and common advice of Lemma~\ref{lem:plans}
+  (Theorem~\ref{b08-thm:plan}), for all sufficiently large \(h\)
+  there is a deterministic \(h^2\)-bit controller program
+  \(\mathfrak{u}\) satisfying the time and output limits with
+  \[
+    M(\mathfrak{u})=I_{2^{N_1}}+F(\mathfrak{u}).
+  \]
+  Thus \(I_{2^{N_1}}=(M-\widehat{M})+(\widehat{M}-F)\)
+  at this same program.
+\end{theorem}
+
+\begin{leanremark}
+  In \cite{OL},
+  \leansrc{OAI/NumberTheory/Transcendence/Tensor/Diagonal/Host.lean}{66}{\nolinkurl{HostDiagonal}}
+  requires, for each scale \(s\), a host \(F_{\mathrm{host}}\)
+  satisfying
+  \leansrc{OAI/NumberTheory/Transcendence/Tensor/Diagonal/Host.lean}{59}{\nolinkurl{Host.Fast}}
+  such that for every \(S\) of type
+  \leansrc{OAI/NumberTheory/Transcendence/Tensor/Diagonal/Soup.lean}{68}{\nolinkurl{Soup}} \(s\)
+  satisfying
+  \leansrc{OAI/NumberTheory/Transcendence/Tensor/Diagonal/Soup.lean}{139}{\nolinkurl{Soup.SmallB}}
+  and
+  \leansrc{OAI/NumberTheory/Transcendence/Tensor/Diagonal/SoupFast.lean}{101}{\nolinkurl{Soup.FastB}},
+  some Boolean input \(x\), possibly depending on \(S\), satisfies
+  \(F_{\mathrm{host}}.\mathrm{val}(x)=1+S.\mathrm{val}(x)\).
+  \leansrc{OAI/NumberTheory/Transcendence/Tensor/Diagonal/HostSimulate.lean}{452}{\nolinkurl{Host.assemblyStep}}
+  proves this scalar statement.  In Theorem~\ref{thm:execution}
+  one program gives the matrix identity for all rail strings.
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall the two roles of a selector (Definition~\ref{def:roles})
+and execution (Theorem~\ref{thm:execution}).
+Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-print}
+  \emph{Reconstruct.}  Given the plans and their allocation
+  (Lemmas~\ref{lem:plans} and~\ref{lem:allocate}), reconstruct
+  the controller.  In what order are the advice, code and
+  initial program tests specified?  Explain how two uses of
+  selectors give the two sums in \(F\).
+\end{problem}
+
+\begin{problem}\label{pr:back-free}
+  \emph{Vary it.}  Suppose that for each valid setting the
+  second branch has a designated padding bit inside \(u\).
+  Omit its sole zero check and ignore it at both ports.
+  For the modified program \(\mathfrak{u}\) show that
+  \(M(\mathfrak{u})=I_{2^{N_1}}+2F(\mathfrak{u})\).
+  What does \((M-\widehat{M})+(\widehat{M}-F)\) now equal?
+\end{problem}
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:selectors}}
+\begin{description}
+\item[\ref{pr:selectors}] The first bit and the supplied length.
+\item[\ref{pr:filter}] List the exponent sums by selector.
+\end{description}
+
+\subsection*{\S\ref{sec:program}}
+\begin{description}
+\item[\ref{pr:identity}] Count interval records and auxiliary bits.
+\item[\ref{pr:copy}] Use two advancing addresses.
+\item[\ref{pr:program}] Count instruction pairs before padding.
+\item[\ref{pr:inner}] Distinguish printing a test from evaluating it.
+\end{description}
+
+\subsection*{\S\ref{sec:choices}}
+\begin{description}
+\item[\ref{pr:pack}] Count paths for each message bit.
+\item[\ref{pr:fibers}] Allocation and the unique trace for a passing pair.
+\item[\ref{pr:matrix}] Group by the message bit.
+\item[\ref{pr:sum}] Separate the exponent test from the weight.
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-print}] Choose common data, write the copying
+  loop, then distinguish a request from a guess.
+\item[\ref{pr:back-free}] Count extensions of each choice,
+  then compare the coefficients of the side sum.
+\end{description}
+
+\begin{thebibliography}{99}
+\bibitem[Euclidean]{Euclidean} OpenAI, \emph{Euclidean geometry in the asymptotic spectrum of tensors}, preprint, 24~November 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[ERH]{ERH} OpenAI, \emph{The extended Riemann hypothesis for Dedekind zeta functions}, preprint, 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[OL]{OL} OpenAI, Lean formalization accompanying [ERH], \url{https://github.com/openai/math/tree/0a7d702/lean}.
+\bibitem[Tensor]{Tensor} OpenAI, \emph{Arithmetic tensor geometry}, preprint, 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\end{thebibliography}
+\end{document}

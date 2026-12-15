@@ -1,0 +1,619 @@
+\documentclass[reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+\externaldocument[g1-]{20261223T010000--a-plane-or-a-short-approximation-to-the-identity__workbook}
+\externaldocument[b01-]{20261225T010000--signed-sums-over-internal-bits__workbook}
+\externaldocument[b02-]{20261225T020000--one-trace-per-accepting-path__workbook}
+\externaldocument[b03-]{20261225T030000--lanes-bundles-and-elementary-factors__workbook}
+\externaldocument[b11-]{20261227T010000--one-accelerated-network-for-all-settings__workbook}
+\externaldocument[b13-]{20261227T030000--identities-in-series-on-a-rail__workbook}
+\externaldocument[b14-]{20261227T040000--two-errors-through-one-descent__workbook}
+\externaldocument[b15-]{20261227T050000--tagged-permutation-calls-and-longer-sorts__workbook}
+\externaldocument[b17-]{20261227T070000--from-a-compressed-stage-to-tagged-calls__workbook}
+\externaldocument[b18-]{20261227T080000--one-layer-of-routing__workbook}
+\externaldocument[b27-]{20261228T090000--sparse-matching-in-linear-time__workbook}
+\externaldocument[b29-]{20261230T010000--the-compression-theorem__workbook}
+
+\newcounter{chap}
+\input{chapters}\chapnumber{20261227T020000}
+\renewcommand{\thesection}{\thechap.\arabic{section}}
+\numberwithin{equation}{section}
+
+\theoremstyle{definition}
+\newtheorem{problem}{Problem}[section]
+\newtheorem{definition}{Definition}[section]
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{example}{Example}[section]
+\theoremstyle{remark}
+\newtheorem*{leanremark}{In the Lean formalization}
+\newcommand{\leansrc}[3]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1\#L#2}{#3}}
+\newcommand{\leanfile}[2]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}}
+
+\setlength{\emergencystretch}{2em}
+
+\title{Returning the saving to the original rails}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\refstepcounter{chap}\label{chap}
+
+\paragraph{Prerequisites.}
+Chapters~\ref{b01-chap}--\ref{b03-chap} and~\ref{b11-chap}.
+Assume square exclusion throughout.  A modular line exists and no
+modular plane exists (Definition~\ref{g1-def:exclusion}).
+Let \(h\) grow through powers of two with \(\gamma_H,\gamma_P\) fixed.
+
+\section{One decrease in size}\label{sec:target}
+
+Chapter~\ref{b11-chap} passes repeatedly from one trivalent stage
+to another on the same pins.  What size suffices in one step if
+we allow low-rank matrices, a divisible error and a small error?
+
+Recall from \eqref{b03-eq:counts} that \(V=2^h\),
+\(R_T=2^{(\lg h)^4}\), \(P_0=V/h^{\gamma_P}\), \(N_0=R_TP_0\)
+and \(N_1=N_0/128\).  At a setting \(s\) off the rails, \(A(s)\)
+is the matrix in rail order (Definition~\ref{b01-def:rail}), with
+\(\nu(A(s))=2\lg\operatorname{rank}_{\mathbb{Q}}A(s)\)
+for rational entries (Problem~\ref{g1-pr:rank}).
+
+A stage (Definition~\ref{b11-def:stage}) represents
+\(\sum_{\theta\in\Theta}2^{j(\theta)}A_{\theta}\) on the original
+pins with \(R_T/b_{\mathrm{f}}\) identical blocks of \(b_{\mathrm{f}}\)
+slots.  A tagged stage also allows calls permuting \(2^g\) words of
+\(\beta\) bits by their tags, with or without a flag
+(Definition~\ref{b11-def:tag}).
+
+We prove the tagged bound in the proof of
+\cite[Lemma~14.1, pp.~65--68]{Tensor} for \(k=1,\ P_1/P_0=1/128\).
+\begin{lemma}[One descent]\label{lem:descent}
+  Assume square exclusion.  There is a fixed \(0<a_*<.001\)
+  with the following property.  Fix \(0<\kappa<a_*/10\), take
+  \(\gamma_H\) sufficiently large independently of \(\gamma_P\)
+  and fix \(\gamma_P\ge1\).  Fix \(C>0\) and
+  \(D_{\mathrm{in}}(h)=V^{o(1)}\).
+  For large \(h\) let a trivalent stage represent \(A\), with
+  \(\lg b_{\mathrm{f}}\le C(\lg h)^2\), descriptor length, total
+  setting length and circuit size at most \(D_{\mathrm{in}}(h)\)
+  and size at most \(Y\), where \(N_0\le Y\le R_TV\).
+  Write \(D_0:=Yh^{-a_*}+N_0\).
+  There is a tagged stage representing \(A'\) on the same pins with
+  \[
+    \text{size } O(D_0h^{3\kappa}\operatorname{polylog}h),
+    \qquad \text{all call heights below } (\lg h)^2.
+  \]
+  The occupancy is multiplied by a power of two at most
+  \(2^{O((\lg h)^2)}\).  For some arrays \(B_{\zeta},G,L\)
+  on the original pins and every setting \(s\) off the rails,
+  \[
+    A(s)-A'(s)=\sum_{\zeta}B_{\zeta}(s)+G(s)+L(s),
+    \qquad \nu(B_{\zeta}(s))\le(2-\delta_0)N_1 .
+  \]
+  \begin{enumerate}
+  \item[(i)] There are at most \(2^{V^{o(1)}}\) arrays \(B_{\zeta}\),
+    with entries in \(2^{-b}\mathbb{Z}\) for a common integer
+    \(0\le b\le N_0h^{O(1)}\).
+  \item[(ii)] Entrywise, \(G\in2^{1800N_1}\mathbb{Z}\) and
+    \(\lvert L\rvert\le2^{-1800N_1}\).
+  \end{enumerate}
+  The threshold, bounds and gap \(\delta_0>0\) may depend on
+  \(C,D_{\mathrm{in}}\) but are uniform over the stages and settings.
+\end{lemma}
+
+To keep the saving on \(Y\) we shorten the calls, setting aside
+terms of low rank on the original rails.
+
+\paragraph{Constants in order of choice.}
+Take \(a_*\) from Theorem~\ref{b29-thm:compression} and
+\(0<\kappa<a_*/10\).  In Lemma~\ref{b18-lem:layer} choose the height parameter
+\(\tau=2^{-W_0}\) with \(13/W_0<\kappa\)
+(\(W_0\) a positive integer).  This fixes integers \(M_{\mathrm{r}}\ge1\),
+\(g_{\mathrm{off}}\ge0\), a real \(0<d'<1/10\) and a rule for the
+number \(N_c\) of identities per call.  Choose \(\gamma_H\) as in
+Lemma~\ref{b17-lem:speed}, then \(\gamma_P\ge1\).
+Choose \(C_0\ge1\) to exceed twice the constant in the physical
+volume bound at the next height in Lemma~\ref{b18-lem:layer}(ii),
+then a power of two \(d_b\ge16C_0\) for the number of blocks per cell.
+The bounds on added incidences and on paths with calls cut determine \(C_1\) in
+Lemma~\ref{b14-lem:errors}.  Fix an integer precision rate
+\(c>C_1+5000\), then take \(h\) sufficiently large.
+
+\section{Which heights to use}\label{sec:heights}
+
+To bound the cost of the replacements, how many heights at or
+above \((\lg h)^2\) must we process before sorting directly?
+
+\begin{definition}\label{def:volumes}
+  The \emph{volume} of a call of height \(g\) and width \(\beta\)
+  is its number \(2^g\beta\) of input data bits.  Here we use
+  \(\beta(g):=\lceil g^{1+\kappa}\rceil\) and write
+  \(R(g):=2^g\beta(g)\).
+  A call is \emph{enabled} if it is nonswitchable or has flag one.
+  The \emph{physical volume} sums all call volumes.  At each
+  assignment the \emph{enabled count} counts enabled calls and
+  the \emph{enabled volume} sums their volumes.
+  To \emph{cut} a call is to remove its table, keeping all bits,
+  including one per edge between removed tables.
+\end{definition}
+
+\begin{example}\label{eg:volumes}
+  For \(0<\kappa<1/10000\) and \(g=2\) we have
+  \(\beta(g)=3\) and \(R(g)=12\).
+  One nonswitchable call and two with flags \(1,0\) have physical
+  volume \(36\), enabled count two and enabled volume \(24\).  Cutting the last call
+  removes the test for eight zero words and tags \(0,1,2,3\).
+\end{example}
+
+The exact expansion of Problem~\ref{b11-pr:remove} costs
+\(O(g^2)\) per incidence.  This would lose the saving \(h^{-a_*}\)
+at \(g\asymp h\) but costs only \(O((\lg h)^4)\) below the cutoff.
+
+Arrays agree to precision \(z\) if their difference belongs entrywise
+to \(2^z\mathbb{Z}+[-2^{-z},2^{-z}]\) (Definition~\ref{b01-def:precision}).
+We use Lemma~\ref{b17-lem:speed} for the first reduction
+\cite[Lemma~11.1]{Tensor}.
+\begin{lemma}\label{lem:start}
+  Under the hypotheses of Lemma~\ref{lem:descent} with \(Y\le V^{1.1}\),
+  a tagged stage of size \(O(D_0h^{\kappa}\operatorname{polylog}h)\)
+  agrees with \(A\) to precision \(2048N_1\).  Occupancy is multiplied
+  by a power of two at most \(h^{O(1)}\).  Its calls are nonswitchable
+  of height \(g_0=h-(\gamma_P+10)\lg h\) and width \(\beta(g_0)\)
+  (see \eqref{b15-eq:length}).
+\end{lemma}
+
+Lemma~\ref{b18-lem:layer} replaces calls of height \(g\) jointly.
+In the retained products, calls at the \emph{next height} \(g'\)
+move words and calls at a \emph{verification height} \(\widetilde{g}\)
+check the substitution.  For \((\lg h)^2\le g\le h\) we use
+\begin{equation}\label{eq:shorter}
+  g':=\lfloor\tau g\rfloor-g_{\mathrm{off}},\qquad
+  (\tau/2)g^{1-d'}\le \widetilde{g}\le(2/\tau)g^{1-d'}
+\end{equation}
+with \(\widetilde{g}\) integral.  Starting at \(g_0\), iterate
+until the first height below the cutoff.  Write
+\begin{equation}\label{eq:schedule}
+  \begin{gathered}
+    g_{\ell+1}:=\lfloor\tau g_{\ell}\rfloor-g_{\mathrm{off}}
+    \quad(g_{\ell}\ge(\lg h)^2),\qquad
+    \ell_{\mathrm{end}}:=\min\{\ell\ge0:g_{\ell}<(\lg h)^2\},\\
+    R_{\ell}:=R(g_{\ell}),\qquad
+    \mathcal{W}_{\ell}:=2^{13\ell}\lceil D_0h^{2\kappa}\rceil
+    \quad(0\le\ell\le\ell_{\mathrm{end}}).
+  \end{gathered}
+\end{equation}
+
+\begin{example}\label{eg:schedule}
+  For the recursion alone take \(g_0=1000\), \(\tau=1/4\),
+  \(g_{\mathrm{off}}=1\), cutoff \(16\) and \(d'=1/2\).
+  The heights are \(1000,249,61,14\), so \(\ell_{\mathrm{end}}=3\).
+  Take the first later height at most \(\sqrt{g_{\ell}}\), or
+  \(\lfloor\sqrt{g_{\ell}}\rfloor\) if none qualifies.
+  Steps zero and one verify at height \(14\), step two at \(7\).
+\end{example}
+
+The factor \(2^{13}\) leaves room for the enabled volume from
+routing.  Even \(1/16\) of the next allowance exceeds
+\(200\mathcal{W}_{\ell}\), since \(2^{13}/16=512\).
+The choice \(13/W_0<\kappa\) limits the accumulated growth.
+
+\begin{problem}\label{pr:height}
+  Use \(2^{g_0}=P_0/h^{10}\) to prove \(R_TR_0=o(N_0)\).
+  Prove \(\ell_{\mathrm{end}}\le1+\lg h/\lg(1/\tau)\) and,
+  for \(0\le\ell\le\ell_{\mathrm{end}}\),
+  \[
+    g_{\ell}>0,\qquad R_TR_{\ell}=o(N_0),\qquad
+    N_0\le\mathcal{W}_{\ell}=O(D_0h^{3\kappa})
+    =N_0h^{O(1)}.
+  \]
+\end{problem}
+
+\begin{problem}\label{pr:delay}
+  For \(\ell<\ell_{\mathrm{end}}\) take the first later height
+  in the list ending with \(g_{\ell_{\mathrm{end}}}\) that is at most
+  \(g_{\ell}^{1-d'}\) as the verification height \(\widetilde{g}\).
+  If there is none, take
+  \(\lfloor g_{\ell}^{1-d'}\rfloor\).
+  Verify \eqref{eq:shorter} and show that the latter choice
+  is below \((\lg h)^2\).  Why is \(\widetilde{g}<g_{\ell+1}\)
+  for all large \(h\)?
+\end{problem}
+
+\section{Distributing the enabled calls}\label{sec:balance}
+
+One network must serve every group of blocks.  How many enabled
+old calls must it handle given only the block counts?
+
+Recall that a path has nonzero product of table entries
+(Definition~\ref{b01-def:network}).  With calls cut, include the
+free bits in the assignment.
+
+\begin{definition}\label{def:balanced}
+  For \(0\le\ell\le\ell_{\mathrm{end}}\) and \(C_0\ge1\) a tagged stage is
+  \emph{balanced at height \(g_{\ell}\)} if the following conditions hold.
+  \begin{enumerate}
+  \item[(i)] Each call of height at least \((\lg h)^2\) has height
+    \(g_{\ell}\) or a later height in the list and width \(\beta\)
+    at that height.
+  \item[(ii)] For each valid \(\theta\) the circuit gives a
+    \emph{prescribed count} \(a_i\) for block \(i\), an integer
+    between zero and the number of calls of height \(g_{\ell}\) there.
+  \item[(iii)] At height \(g_{\ell}\) the bounds are
+    \begin{equation}\label{eq:bounds}
+      \text{physical volume}\le C_0\mathcal{W}_{\ell},\qquad
+      R_{\ell}\sum_i a_i\le\mathcal{W}_{\ell}/16 .
+    \end{equation}
+  \item[(iv)] At the settings for \(\theta\), with all calls cut,
+    each path has exactly \(a_i\) enabled calls at \(g_{\ell}\) in block \(i\).
+  \end{enumerate}
+\end{definition}
+
+\begin{example}\label{eg:balanced}
+  For the bounds alone take one block with the three calls of
+  Example~\ref{eg:volumes}, \(C_0=1\) and \(\mathcal{W}_{\ell}=384\).
+  Prescribe the flags by extra pins.  Even after cutting, \(a_1=2\)
+  and \(R_{\ell}a_1=24=\mathcal{W}_{\ell}/16\).
+\end{example}
+
+\begin{problem}\label{pr:start}
+  Show that \(R_TV=V^{1+o(1)}\), so Lemma~\ref{lem:start} applies.
+  Use its size bound \(o(\mathcal{W}_0)\) and the absence of flags
+  to show that its output is balanced at \(g_0\).
+\end{problem}
+
+To replace several tables together we group them with the rails
+that will carry the rank estimate.
+\begin{definition}\label{def:cell}
+  Let \(r_c,m_c,q_{\mathrm{row}}\) be positive integers and \(N_c\)
+  a nonnegative integer.  A partition of the vertices into
+  \emph{cells} indexed by \(1\le i\le r_c\), arranged in ordered
+  rows, with designated tables called \emph{parents}, must satisfy
+  the following conditions.
+  \begin{enumerate}
+  \item[(i)] \(r_c\mid N_1\), \(q_{\mathrm{row}}\mid r_c\) and
+    each row has \(q_{\mathrm{row}}\) cells.
+  \item[(ii)] No edge joins different cells.  Each cell contains
+    both pins of \(N_1/r_c\) rails.
+  \item[(iii)] Each cell has \(m_c\) parents.  Every parent argument
+    is joined inside its cell.
+  \end{enumerate}
+  Each parent has \(N_c\) reserved binary identities \(I_2\),
+  its \emph{catalysts}.
+\end{definition}
+
+At step \(\ell<\ell_{\mathrm{end}}\) start with a balanced stage.
+Write \(r_c:=R_T/(b_{\mathrm{f}}d_b)\).  For each descriptor deal
+blocks cyclically to \(r_c\) groups in decreasing order of \(a_i\),
+breaking ties by index.  Each cell
+consists of the \(d_b\) blocks of one group and their new tables.
+To leave spare parents for matching, write
+\begin{equation}\label{eq:parents}
+  m_c:=\left\lceil\frac{\mathcal{W}_{\ell}}{r_c R_{\ell}}\right\rceil
+  \quad\text{parents per cell},\qquad U_{\ell}^{\mathrm{par}}:=r_cm_cR_{\ell} .
+\end{equation}
+Here each parent is a nonswitchable call of height \(g_{\ell}\)
+serving one enabled call or taking zero words and identity tags.
+
+\begin{example}\label{eg:deal}
+  For the distribution alone take \(C_0=2\), \(d_b=32\), \(r_c=2\)
+  and \(\mathcal{W}_{\ell}/R_{\ell}=257\).  Give each block eight calls.
+  For positive counts \(8,5,3\) the physical and prescribed volumes
+  are \(512R_{\ell}\) and \(16R_{\ell}\).  The counts split as
+  \(8+3=11\) and \(5\), with \(256\) old calls and \(129\) parents per cell.
+\end{example}
+
+\begin{problem}\label{pr:deal}
+  Check that each group contains both pins of \(N_1/r_c\) rails.
+  Show that each cell has at most \(C_0m_c\) old calls of height
+  \(g_{\ell}\).  Prove that its prescribed enabled count is at most
+  the average plus one block's number of positions, hence at most
+  \[
+    \frac{1}{R_{\ell}}\left(
+      \frac{\mathcal{W}_{\ell}}{16r_c}
+      +\frac{C_0\mathcal{W}_{\ell}}{r_cd_b}\right)
+    \le\frac{\mathcal{W}_{\ell}}{8r_c R_{\ell}}\le\frac{m_c}{8}.
+  \]
+\end{problem}
+
+\begin{problem}\label{pr:round}
+  Use \(r_c\le R_T\) to bound the rounding cost for large \(h\).  Prove
+  \[
+    V^{.9}\le\mathcal{W}_{\ell}\le U_{\ell}^{\mathrm{par}}
+    \le\mathcal{W}_{\ell}+r_c R_{\ell}\le2\mathcal{W}_{\ell}\le V^2 .
+  \]
+\end{problem}
+
+To give enabled calls distinct parents with boundedly many choices
+per call, we use Theorem~\ref{b27-thm:matching}, including its
+word bound \cite[Lemma~10.2]{Tensor}.
+\begin{lemma}\label{lem:matching}
+  For fixed \(C_0\ge1\) and positive integers \(m_c,n_{\mathrm{call}}\)
+  with \(n_{\mathrm{call}}\le C_0m_c\), there is a bipartite graph
+  on \(n_{\mathrm{call}}\) inputs and \(m_c\) outputs with degrees \(O_{C_0}(1)\).
+  Supply neighbor lists on both sides before marking at most
+  \(m_c/2\) inputs by one bit per input.  A deterministic algorithm
+  assigns the marked inputs to distinct neighboring outputs in
+  \(O_{C_0}(m_c)\) operations on \(O_{C_0}(\lg(2m_c))\)-bit words,
+  using \(O_{C_0}(m_c)\) words including the lists.
+\end{lemma}
+
+For the checks we use Theorem~\ref{b02-thm:trace}.  With machine
+dimensions, step bound and address lists prescribed as in
+Definition~\ref{b02-def:machine} and \(1\le L_{\mathrm{ram}}<2^w\),
+one trivalent program of size \(O(L_{\mathrm{ram}}w^3)\) has
+one path per accepting path, preserving signs for every program,
+data and output assignment.  By Theorem~\ref{b01-thm:circuit}
+(also Lemma~\ref{b02-lem:circuit}), a Boolean test of
+positive sign has trivalent size \(O(1+n_{\mathrm{in}}+s_{\mathrm{g}})\)
+with one path on success and none on failure.
+
+\begin{problem}\label{pr:plan}
+  Match enabled old calls of height \(g_{\ell}\) in one cell to
+  parents by Lemma~\ref{lem:matching}.  From the flags check the
+  prescribed counts, rejecting mismatches, and supply one bit per
+  edge indicating the deterministic matching.  Prove trivalent size
+  \(m_ch^{O(1)}=o(m_cR_{\ell})\) suffices including graph data, with
+  a unique extension, of sign \(+1\), for correct counts.  Include
+  the case of no old calls.
+\end{problem}
+
+\begin{problem}\label{pr:connect}
+  Copy both word lists and tags of each matched call to its parent.
+  Test the disabled pattern on unmatched calls and give unused
+  parents zero words and identity tags.  Join all parent arguments
+  inside the cell.  Show that each passing assignment extends
+  uniquely with added product \(+1\), and failure gives no extension.
+  Deduce entrywise preservation.
+\end{problem}
+
+\begin{problem}\label{pr:checks}
+  Bound the cost per cell by \(O(m_cR_{\ell})\), including copies
+  of the edge bits.  Show that the count checks persist even when
+  all parents are cut.
+\end{problem}
+
+\section{Replacing all parents at once}\label{sec:step}
+
+Each inserted identity has value two between points two units
+apart.  How does a saving of \(U_{\ell}^{\mathrm{par}}/(2M_{\mathrm{r}})\)
+on the total value \(2r_cm_cN_c\) of the identities bound the rank
+on the rails?  Do enough blocks remain for the next step?
+
+For an ordinary real spectral line \(\phi_i\)
+(Definition~\ref{b13-def:line}), evaluate a cell array \(D_i\)
+with parent arguments at zero and the arguments of each identity
+at \(-1,1\).  We first use Lemma~\ref{b18-lem:layer} at \(g=g_{\ell}\)
+with \eqref{eq:shorter} and the bounds of Problem~\ref{pr:round}.
+\begin{lemma}\label{lem:layer}
+  With \(N_c=O(R_{\ell})\) as above, the product of all parents and
+  catalysts, before reconnection, agrees to precision
+  \(cU_{\ell}^{\mathrm{par}}\) with
+  \(\sum_{\theta'}2^{\Delta j(\theta')}\bigotimes_i D_i(\theta')\)
+  in \eqref{b18-eq:layer}.  The arrays are integral.  Each descriptor
+  has one \(O_c(h)\)-bit record per cell.  Validity, exponent of magnitude
+  \(O_c(U_{\ell}^{\mathrm{par}})\), class, settings and enabled counts
+  take \(V^{o(1)}\) gates.
+  \begin{enumerate}
+  \item[(i)] For each product set aside and all independent choices
+    of the lines,
+    \(\sum_i\phi_i(D_i(\theta'))\le
+    2r_cm_cN_c-U_{\ell}^{\mathrm{par}}/(2M_{\mathrm{r}})\).
+  \item[(ii)] For all retained descriptors one network of size
+    \(O_c(m_cR_{\ell}\operatorname{polylog}h)\) realizes each cell array
+    on the same ordered arguments with just its cell record as setting.
+    Its only calls are switchable at \(g_{\ell+1}\) and nonswitchable
+    at \(\widetilde{g}\), of physical volumes \(O(m_cR_{\ell})\) and
+    \(o(m_cR_{\ell})\) per cell respectively.  Prescribed enabled counts
+    at \(g_{\ell+1}\) give total volume at most \(100U_{\ell}^{\mathrm{par}}\).
+    At each prescribed setting, cut all calls and free their incidences
+    and the parent and identity arguments.  The trivalent part still
+    checks the cell count and has at most \(2^{O(m_cR_{\ell})}\)
+    paths per cell including free bits.
+  \end{enumerate}
+  Bounds hold throughout this range.  The reserve, physical bound at
+  \(g_{\ell+1}\) and constant in the path exponent are independent of \(c\).
+\end{lemma}
+
+We insert the catalysts by Theorem~\ref{b13-thm:rail}.
+\begin{theorem}\label{thm:rail}
+  For the cells of Definition~\ref{def:cell} suppose
+  \((q_{\mathrm{row}}-1)N_1/r_c\ge m_cN_c\).
+  Each cell's catalysts can be inserted in series on distinct rails
+  of other cells in its row, in cell order, by the same rule in
+  every row using only cell positions and local rail and pair numbers.
+  \begin{enumerate}
+  \item[(i)] The matrix at every setting is unchanged.
+  \item[(ii)] Keep these joins and substitute tables \(D_i\) for the
+    parents and catalysts.  If \(\sum_i\phi_i(D_i)\le2r_cm_cN_c-\Delta\)
+    for some \(\Delta>0\) and every independent choice of lines,
+    then \(4q_{\mathrm{row}}\nu(B)\le8q_{\mathrm{row}}N_1-\Delta\)
+    for the resulting matrix \(B\) at every setting.
+  \end{enumerate}
+\end{theorem}
+
+\begin{problem}\label{pr:combine}
+  Insert the catalysts by Theorem~\ref{thm:rail} and substitute
+  a product \(\bigotimes_i D_i(\theta')\) set aside, keeping the joins.
+  Show that at each setting
+  \[
+    4q_{\mathrm{row}}\nu(B)\le
+    8q_{\mathrm{row}}N_1-U_{\ell}^{\mathrm{par}}/(2M_{\mathrm{r}}).
+  \]
+  Which hypothesis does Lemma~\ref{lem:layer}(i) supply?
+\end{problem}
+
+By Problem~\ref{b13-pr:gap}, \(q_{\mathrm{row}}\le
+C_{\mathrm{row}}U_{\ell}^{\mathrm{par}}/N_1\) gives the common gap
+\(\delta_0=1/(8M_{\mathrm{r}}C_{\mathrm{row}})\) even after weighting.
+\begin{problem}\label{pr:row}
+  Choose a power of two \(q_{\mathrm{row}}\asymp
+  \mathcal{W}_{\ell}/N_1\) satisfying the inequality of
+  Theorem~\ref{thm:rail} with \(C_{\mathrm{row}}\) independent of the step.
+\end{problem}
+
+\begin{problem}\label{pr:blocks}
+  Make each row one new block.  Show that
+  \(d_bq_{\mathrm{row}}=h^{O(1)}\).  Including Lemma~\ref{lem:start},
+  bound the total occupancy multiplier by \(2^{O((\lg h)^2)}\)
+  and justify all divisions into cells and rows by comparing with
+  \(\lg R_T\).
+\end{problem}
+
+\begin{problem}\label{pr:propagate}
+  Starting with Problem~\ref{pr:start}, suppose balance has held
+  through \(g_{\ell}\).  Apply Lemma~\ref{lem:layer}(ii).
+  Sum over the preceding steps to show that all verification
+  calls due at \(g_{\ell+1}\) have total volume \(o(\mathcal{W}_{\ell})\).
+  Deduce the prescribed bound in \eqref{eq:bounds} there, even at
+  the last height, from \(200\mathcal{W}_{\ell}+o(\mathcal{W}_{\ell})
+  <\mathcal{W}_{\ell+1}/16\).  Show that the same \(C_0\) suffices
+  and that the count checks persist.  Deduce balance at \(g_{\ell+1}\)
+  provided the circuit and exponent bounds hold.
+\end{problem}
+
+\begin{problem}\label{pr:settings}
+  Append the new descriptor and add exponents.  Bound descriptor
+  and total setting lengths by \(V^{o(1)}\) throughout.
+  Why can the descriptor omit individual flags?
+\end{problem}
+
+\begin{problem}\label{pr:update}
+  Show that sorting counts, updating the permutation and supplying
+  settings and counts take \(V^{o(1)}\) gates.  Reject counts
+  exceeding the number of positions in a block.  Why does this
+  discard only zero terms?
+\end{problem}
+
+\section{The cost of the descent}\label{sec:finish}
+
+To iterate the construction in Chapter~\ref{b11-chap}, what size
+remains after the last replacement?  We first account for the
+errors, since their amplification determines the precision rate.
+
+The numerical input is Lemma~\ref{b14-lem:errors}.
+\begin{lemma}\label{lem:errors}
+  For a descent satisfying \textup{(D1)--(D5)} of
+  Definition~\ref{b14-def:descent} there is a fixed integer
+  \(C_1\ge1\) such that for any fixed integer \(c>C_1+5000\)
+  the following rule suffices.  At each step keep exactly the old
+  descriptors \(\theta\) with
+  \[
+    -2048N_1-(C_1+2)\mathcal{W}_{\ell}\le j(\theta)<2048N_1 .
+  \]
+  Append each valid new string \(\theta'\) unambiguously, add
+  exponents and continue only with retained products.  Index each
+  product set aside by \(\zeta:=(\ell,\theta,\theta')\) with \(\theta\)
+  the full old string.  Write \(B_{\zeta}\) for its weighted array
+  after reconnection and \(A'\) for the final retained sum.
+  Then \(A-A'=\sum_{\zeta}B_{\zeta}+G+L\) on the original pins,
+  with final exponents \(\lvert j\rvert\le V^3\) and the bounds of
+  Lemma~\ref{lem:descent} on term count, denominators and errors.
+\end{lemma}
+
+Problems~\ref{pr:height} and~\ref{pr:round} give (D1),
+Lemma~\ref{lem:start} gives (D2), and Lemma~\ref{lem:layer} and
+Problem~\ref{pr:settings} give (D4) and (D5), since
+\(m_cR_{\ell}=U_{\ell}^{\mathrm{par}}/r_c\).
+
+\begin{problem}\label{pr:prepare}
+  Verify (D3).  Show that the preparation of
+  Problems~\ref{pr:plan}--\ref{pr:checks} and Theorem~\ref{thm:rail}
+  adds at most \(C_{\mathrm{add}}\mathcal{W}_{\ell}\) incidences
+  with \(C_{\mathrm{add}}\) independent of \(c\), including the
+  \(4N_1+4r_cm_cN_c\) places of Problem~\ref{b13-pr:count}.
+  What happens to the old trivalent tables when all calls and
+  inserted identities are cut?
+\end{problem}
+
+\begin{problem}\label{pr:window}
+  Implement the exponent test of Lemma~\ref{lem:errors} within
+  \(V^{o(1)}\) gates.  Deduce that the retained sums are stages
+  throughout the descent.
+\end{problem}
+
+\begin{problem}\label{pr:finish}
+  Sum the network sizes to obtain a tagged stage of size
+  \(O_c(D_0h^{3\kappa}\operatorname{polylog}h)\) with all heights
+  below \((\lg h)^2\).  Conclude Lemma~\ref{lem:descent}.
+\end{problem}
+
+\begin{leanremark}
+  In \cite{OL},
+  \leansrc{OAI/NumberTheory/Transcendence/Tensor/Diagonal/GrammarSpec.lean}{113}{\nolinkurl{HasCompression}}
+  requires the bound in
+  \leansrc{OAI/NumberTheory/Transcendence/Tensor/Diagonal/GrammarSpec.lean}{95}{\nolinkurl{Grammar.Compression.bounds}}.
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall the descent (Lemma~\ref{lem:descent}) and the two volumes
+(Definition~\ref{def:volumes}).
+Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-parents}
+  \emph{Reconstruct.}  Start with identical lists of call positions
+  per block and prescribed counts enforced even after cutting.
+  Outline how to pass from the two volume bounds at one height to
+  the same bounds at the next, given sparse matching
+  (Lemma~\ref{lem:matching}) and the simultaneous replacement
+  (Lemma~\ref{lem:layer}).  Where does the freedom to choose a small
+  ratio of heights enter the total size?
+\end{problem}
+
+\begin{problem}\label{pr:back-flag}
+  \emph{Why this way?}  Give an example with one switchable call
+  in which every passing path has flag zero but a path with flag one
+  appears when the call is cut.  Without a separate count check,
+  which bound on the number of marked inputs can no longer be
+  inferred from the prescribed counts after cutting?
+\end{problem}
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:heights}}
+\begin{description}
+\item[\ref{pr:height}] A geometric progression and the last step above the cutoff.
+\item[\ref{pr:delay}] Compare with the height just before crossing the threshold.
+\end{description}
+
+\subsection*{\S\ref{sec:balance}}
+\begin{description}
+\item[\ref{pr:start}] Compare powers of \(\lg h\) with powers of \(h\).
+\item[\ref{pr:deal}] Compare each pick after the first with the preceding round.
+\item[\ref{pr:round}] The cost of one parent per cell.
+\item[\ref{pr:plan}] Request the edge indicators as machine outputs.
+\item[\ref{pr:checks}] Bounded degrees and \(g\le\beta(g)\).
+\end{description}
+
+\subsection*{\S\ref{sec:step}}
+\begin{description}
+\item[\ref{pr:row}] Round up a sufficiently large multiple of \(U_{\ell}^{\mathrm{par}}/N_1\).
+\item[\ref{pr:blocks}] Add binary logarithms of all proposed multipliers.
+\item[\ref{pr:propagate}] Sum the uniform little-oh bounds geometrically.
+\item[\ref{pr:update}] Compare all pairs of records, breaking ties by index.
+\end{description}
+
+\subsection*{\S\ref{sec:finish}}
+\begin{description}
+\item[\ref{pr:finish}] Sum the allowances geometrically.
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-parents}] Balance whole blocks, match inside each cell,
+  then sum the costs over the successive heights.
+\item[\ref{pr:back-flag}] Start with the disabled pattern,
+  then add an equality test involving the flag.
+\end{description}
+
+\begin{thebibliography}{99}
+\bibitem[ERH]{ERH} OpenAI, \emph{The extended Riemann hypothesis for Dedekind zeta functions}, preprint, 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[OL]{OL} OpenAI, Lean formalization accompanying [ERH], \url{https://github.com/openai/math/tree/0a7d702/lean}.
+\bibitem[Tensor]{Tensor} OpenAI, \emph{Arithmetic tensor geometry}, preprint, 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\end{thebibliography}
+\end{document}

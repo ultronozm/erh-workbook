@@ -1,0 +1,571 @@
+\documentclass[reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{needspace}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+\externaldocument[g1-]{20261223T010000--a-plane-or-a-short-approximation-to-the-identity__workbook}
+\externaldocument[b03-]{20261225T030000--lanes-bundles-and-elementary-factors__workbook}
+\externaldocument[b29-]{20261230T010000--the-compression-theorem__workbook}
+\externaldocument[b30-]{20261229T010000--energy-load-and-six-sites__workbook}
+\externaldocument[b32-]{20261229T030000--restoring-the-degree__workbook}
+\externaldocument[b37-]{20261230T030000--substitution-at-a-prescribed-exponent__workbook}
+\externaldocument[b38-]{20261230T040000--from-distances-to-integral-wire-widths__workbook}
+\externaldocument[b39-]{20261230T050000--one-change-of-coordinates-for-all-blocks__workbook}
+\externaldocument[b40-]{20261230T060000--setting-aside-the-exceptional-bases__workbook}
+\externaldocument[b42-]{20261230T080000--both-precisions-in-the-full-contraction__workbook}
+\externaldocument[b44-]{20261230T100000--checking-and-evaluating-the-tables__workbook}
+
+\newcounter{chap}
+\input{chapters}\chapnumber{20261230T070000}
+\renewcommand{\thesection}{\thechap.\arabic{section}}
+\numberwithin{equation}{section}
+
+\theoremstyle{definition}
+\newtheorem{problem}{Problem}[section]
+\newtheorem{definition}{Definition}[section]
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{example}{Example}[section]
+\theoremstyle{remark}
+\newtheorem*{leanremark}{In the Lean formalization}
+\newcommand{\leansrc}[3]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1\#L#2}{#3}}
+\newcommand{\leanfile}[2]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}}
+
+\setlength{\emergencystretch}{2em}
+
+\title{Halving the load}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\refstepcounter{chap}\label{chap}
+
+\paragraph{Prerequisites.}
+Replicated graphs (Definition~\ref{b03-def:lanes}), load and energy
+(Definitions~\ref{b30-def:load} and~\ref{b30-def:energy}), compression blocks,
+wire substitutions and repacking (Definition~\ref{b32-def:block},
+Lemma~\ref{b38-lem:sub} and Theorem~\ref{b40-thm:repack}).
+Assume square exclusion, the existence of
+a modular line and nonexistence of a modular plane
+(Definitions~\ref{g1-def:space} and~\ref{g1-def:exclusion}).
+As \(h\) grows,
+fix positive integers \(\gamma_H\) (giving \(h^{\gamma_H}\) lanes
+per base initially), \(c_L,c_H\) (accuracy rates) and \(m_0\)
+(load scale).  Fix also the rules for a round, one repacking
+followed by \(N_{\mathrm{bl}}\) compression blocks.
+
+For prescribed open arguments, active fields (Definition~\ref{b40-def:field})
+of total width \(b_{\mathrm{int}}\) bits have \(2^{b_{\mathrm{int}}}\) assignments per term.
+To reduce this count we halve a bound on total load each round
+while controlling the maximum base mean and the root mean square.
+This works for any integer number of rounds up to
+\(\lfloor a_*\lg h\rfloor\) for some \(a_*>0\), counting bits set
+aside separately.  Estimating the error from discarded terms is
+a separate step (Theorem~\ref{b42-thm:rounds}, \cite[\S10.5, p.~47]{Tensor}).
+
+\section{The bounds to be preserved}\label{sec:bounds}
+
+To repack we bound total load, maximum base mean and root mean square.
+
+Use networks with \(d_0\ge4\) slots each way
+(Definition~\ref{b30-def:network}).  Operate within blocks of whole
+components as in Definition~\ref{b03-def:block}, now allowing
+\(2d_0\) places, and take statistics over their union.
+At the \(n_{\mathrm{pos}}\) positions \(v_{\iota}\) the loads count
+\(m_0\) plus the incident active widths \(w_{\alpha}\).
+Problem~\ref{b30-pr:width} counts each active width twice and
+bounds total load by \(m_0n_{\mathrm{pos}}+2Y\).
+Write \(M_1\) for the largest base mean, \(M_2\) for the root mean
+square over all positions and \(\ell_{\max}\) for the largest load
+as in Definition~\ref{b30-def:load}.  Recall the load bounds at \(X\)
+with constant \(D_1\)
+(Definition~\ref{b39-def:bounds}).  The total is at most \(X\)
+and \(M_1,M_2\le D_1 x_{\mathrm{av}}\), where
+\(x_{\mathrm{av}}=X/n_{\mathrm{pos}}\).
+
+\begin{example}\label{eg:means}
+  Take three bases in a directed cycle with \(d_0\) parallel
+  arcs per side, two lanes each and \(m_0=2\).
+  From lane zero of the first base send strings of widths \(6,2\)
+  to lanes zero and one of the second, using displacements zero
+  and one on two arcs.  All other widths vanish.
+  The loads by base are \((10,2),(8,4),(2,2)\), with sum \(28\).
+  At \(X=30\) we have \(x_{\mathrm{av}}=5\), \(M_1=6\) and
+  \(M_2=\sqrt{32}\), so \(D_1=6/5\) suffices.
+\end{example}
+
+To group lanes before reducing energy, split each into a high
+prefix with \(H_{\mathrm{hi}}\) values and a low suffix of constant
+length (Definition~\ref{b39-def:coset}).  Write \(t_+:=\max(t,0)\).
+We use Theorem~\ref{b40-thm:repack} in the following form.
+
+\begin{lemma}[Repacking]\label{lem:pack}
+  Assume \eqref{b39-eq:loads}.  Let \(R_0\) be a power of two with
+  \(\max(2,D_1^2)\le R_0\le H_{\mathrm{hi}}\).
+  With sizes \eqref{b39-eq:size} choose a common permutation passing
+  \eqref{b39-eq:tests} as in Theorem~\ref{b39-thm:coordinates}.
+  Cut the arcs incident to exceptional bases and merge the groups
+  (Definition~\ref{b39-def:tests}).  This consumes \(\lg R_0\)
+  high bits and restores degree \(d_0\) without loops.
+  With bars for the result, some \(C_0\ge1\) depending only on \(d_0\)
+  gives
+  \[
+    \begin{aligned}
+      n_{\mathrm{pos}}/R_0\le\bar{n}_{\mathrm{pos}}
+      &\le C_0 n_{\mathrm{pos}}/R_0,&
+                                      \bar{M}_1,\bar{M}_2&\le C_0 X/\bar{n}_{\mathrm{pos}},\\
+      \bar{\ell}_{\max}&\le2R_0\ell_{\max},&
+                                             \bar{Y}&\le C_0 X,\\
+      \sum_{v,\iota}(\bar{\ell}(v_{\iota})-C_0R_0x_{\mathrm{av}})_+^2
+      &\le C_0 n_{\mathrm{pos}}D_1^2 x_{\mathrm{av}}^2 .
+    \end{aligned}
+  \]
+  Summing once per cut string recovers the contraction
+  \cite[\S10.4, (10.7)]{Tensor}.
+\end{lemma}
+
+\section{One round}\label{sec:round}
+
+To halve \(X\) we must limit the energy error from wire substitutions.
+How can the weighted total of corrections help bound a sum of squares?
+
+A compression block (Definition~\ref{b32-def:block}) has
+\(N_{\mathrm{sh}}\) steps decreasing energy up to errors and one
+restoring degree.  Each occurrence replaces demand equalities by
+a sum over supply strings (Definition~\ref{b38-def:occurrence},
+\eqref{b38-eq:identity}).  The histogram \(\kappa\) counts the terms
+chosen in the template copies.  As in Definition~\ref{b38-def:hist},
+\(f_H,f_L\) are the high and low counts multiplied by \(m_0\),
+with sum \(f_{\mathrm{corr}}\).  Here we need only the histogram
+choices of a history (Definition~\ref{b42-def:history}).
+
+\begin{example}\label{eg:hist}
+  Number three terms in order, one ordinary, one high and one
+  low.  At \(m_0=8\) both orders \(1322\) and \(2213\) give histogram
+  \((1,2,1)\), hence \(f_H=16,\ f_L=8\) and \(f_{\mathrm{corr}}=24\).
+\end{example}
+
+\needspace{14\baselineskip}
+We use the following bounds of Theorem~\ref{b32-thm:energy}.
+\begin{lemma}[Energy]\label{lem:energy}
+  Under square exclusion one can choose \(d_0\), a compression
+  block with its placement rule and an integer
+  \(\mathfrak{b}_{\mathrm{bl}}\ge1\) as in Theorem~\ref{b32-thm:energy}.
+  For each integer \(N_{\mathrm{bl}}\ge1\) there are
+  \(A_{\mathrm{bl}}\ge1\) and an integer \(a_{\mathrm{bl}}\ge0\)
+  with the following property.  Choose positive integer rates
+  \(c_L,c_H\), then any sufficiently large multiple \(m_0\) of
+  \(\mathfrak{b}_{\mathrm{bl}}\) for these rates.
+  On any network of Section~\ref{sec:bounds} with at least
+  \(a_{\mathrm{bl}}\) high bits, \(N_{\mathrm{bl}}\) repetitions
+  of the prescribed block consume \(a_{\mathrm{bl}}\) high bits
+  and restore degree \(d_0\).  With bars for input and primes for
+  output, \(n'_{\mathrm{pos}}\le\bar{n}_{\mathrm{pos}}\) and
+  every history satisfies
+  \[
+    \begin{aligned}
+      Y'&\le2^{-N_{\mathrm{bl}}}\bar{Y}
+          + A_{\mathrm{bl}}\Big(m_0\bar{n}_{\mathrm{pos}}
+          +\sqrt{\bar{n}_{\mathrm{pos}}\sum f_{\mathrm{corr}}^2}\Big),\\
+      M'_1&\le A_{\mathrm{bl}}\bar{M}_1,\qquad
+            M'_2\le A_{\mathrm{bl}}\bar{M}_2,\qquad
+            \ell'_{\max}\le A_{\mathrm{bl}}\bar{\ell}_{\max},\\
+      \sum(f_{\mathrm{corr}}-A_{\mathrm{bl}}U')_+^2
+        &\le A_{\mathrm{bl}}\sum_{v,\iota}(\bar{\ell}(v_{\iota})-U')_+^2
+          \qquad(U'\ge m_0).
+    \end{aligned}
+  \]
+  Both sums involving \(f_{\mathrm{corr}}\) include all occurrences.
+  Each step consumes only high bits and does not increase the
+  position count in any graph block.
+  List the old positions supplying each occurrence's demands
+  and, separately, each new position's tables, strings and local
+  substitutions, counting repetitions.
+  One constant depending only on the block and \(N_{\mathrm{bl}}\)
+  bounds degrees, list lengths, total uses per old position and
+  operations per new position in each step.  Each new load and
+  each demand width is at most this constant times the sum of old
+  loads on its list \cite[\S10.3, (10.4) and following discussion]{Tensor}.
+\end{lemma}
+
+\begin{definition}\label{def:round}
+  Take the block and \(N_{\mathrm{bl}}\) of Lemma~\ref{lem:energy},
+  \(D_1\ge1\), a power of two \(R_0\ge\max(2,D_1^2)\) and
+  \(\delta_1>0\), then rates and scale as in that lemma, a network
+  of Section~\ref{sec:bounds} and \(X>0\).
+  A \emph{round} at \(X\) consists of repacking (Lemma~\ref{lem:pack})
+  followed by \(N_{\mathrm{bl}}\) compression blocks subject to
+  the following conditions.
+  \begin{enumerate}
+  \item[(i)] Require \eqref{b39-eq:loads} and at least
+    \(\lg R_0+a_{\mathrm{bl}}\) high bits at entry.  In a prescribed
+    order take the first permutation passing \eqref{b39-eq:tests}.
+  \item[(ii)] At each substitution step allow precisely the histogram choices
+    with \(\sum f_H\le\delta_1 X\) and \(\sum f_L\le\delta_1 X\)
+    over that step in all graph blocks together.
+  \end{enumerate}
+  Write \(F_{\mathrm{corr}}:=\sum f_{\mathrm{corr}}\) over the round.
+\end{definition}
+
+\begin{example}\label{eg:cutoff}
+  Take \(X=1024,\ \delta_1=1/16,\ m_0=8\).  In one substitution
+  step after repacking let two occurrences have unweighted high and
+  low counts \((5,1)\) and \((3,7)\), with zero counts elsewhere
+  in the round.  Both sums are \(64\), so the round passes with
+  \(F_{\mathrm{corr}}=128\).  Moving one low correction to the high
+  class would fail the test with the same combined count.
+\end{example}
+
+Assume the entry conditions of Definition~\ref{def:round} for
+the following estimates.
+
+\begin{problem}\label{pr:threshold}
+  For \(f_{\mathrm{corr}},U'\ge0\) prove
+  \[
+    f_{\mathrm{corr}}^2\le
+    2A_{\mathrm{bl}}U'f_{\mathrm{corr}}+
+    (f_{\mathrm{corr}}-A_{\mathrm{bl}}U')_+^2 .
+  \]
+  Verify that \(U':=C_0R_0x_{\mathrm{av}}\) is allowed in
+  Lemma~\ref{lem:energy} whenever \eqref{b39-eq:loads} holds.
+\end{problem}
+
+\begin{problem}\label{pr:squares}
+  Combine the two estimates for squared positive parts to show that
+  \begin{equation}\label{eq:squares}
+    \bar{n}_{\mathrm{pos}}\sum f_{\mathrm{corr}}^2
+    \le B_{\mathrm{bl}}
+    \left(XF_{\mathrm{corr}}+\frac{D_1^2 X^2}{R_0}\right)
+  \end{equation}
+  with \(B_{\mathrm{bl}}:=2A_{\mathrm{bl}}C_0^2\).
+  Where does the factor \(R_0\) in the threshold cancel?
+\end{problem}
+
+\begin{problem}\label{pr:total}
+  From Problem~\ref{b30-pr:width} and \eqref{eq:squares} deduce
+  \[
+    \sum_{v,\iota}\ell'(v_{\iota})
+    \le 2^{1-N_{\mathrm{bl}}}C_0 X+
+    C_{\mathrm{bl}}\left(\frac{X}{R_0}+\sqrt{XF_{\mathrm{corr}}}
+      +\frac{D_1 X}{\sqrt{R_0}}\right)
+  \]
+  with \(C_{\mathrm{bl}}\) depending only on the compression block and
+  \(N_{\mathrm{bl}}\).
+\end{problem}
+
+\begin{problem}\label{pr:choose}
+  Show that \(F_{\mathrm{corr}}\le
+  2N_{\mathrm{bl}}(N_{\mathrm{sh}}+1)\delta_1 X\) for a retained
+  history.  Choose \(N_{\mathrm{bl}}\) so the leading term in
+  Problem~\ref{pr:total} is at most \(X/4\).
+  For any integer \(D_1\ge2A_{\mathrm{bl}}C_0\) show that one can then
+  choose \(R_0\ge\max(2,D_1^2,C_0)\), a power of two, and finally
+  a dyadic \(\delta_1>0\) so that the remaining terms total at
+  most \(X/4\), independently of the rates and \(m_0\).
+\end{problem}
+
+\begin{problem}\label{pr:moments}
+  With these choices show that \(n'_{\mathrm{pos}}\le n_{\mathrm{pos}}\)
+  and that \eqref{b39-eq:loads} holds at \(X/2\) with the same \(D_1\).
+  In comparing the two mean bounds, why does a decrease in the
+  number of positions help?
+\end{problem}
+
+\section{Starting the induction}\label{sec:start}
+
+To choose the initial bound before the accuracy rates, we combine
+many lanes into one position.  How can we absorb its charge
+\(m_0\) in a bound independent of \(m_0\)?
+
+Take a finite nonempty family of disjoint graph blocks as in
+Definition~\ref{b03-def:block}.  In block \(i\) take \(s_i\ge1\) bases,
+each with at most four ordered argument places.  Pair distinct
+places by oriented base edges with displacements, now allowing
+loops, or leave them open as pins.  Each edge carries one bit per
+lane.  The table at each copy of a base has entries in \(\{0,1,-1\}\).
+With a positive integer \(\gamma_H\) write
+\[
+  R_H:=h^{\gamma_H},\qquad S_i:=R_Hs_i,\qquad S:=\sum_i S_i .
+\]
+Each base has \(R_H\) lanes.  As in Definition~\ref{b03-def:bundle},
+the copies of each pin in lane order form \(U_0:=2^{\lfloor .05\lg h\rfloor}\)
+intervals of length \(Q:=R_H/U_0\).  The first \(\lg U_0\) bits
+give the interval number, starting at zero.  We reserve these
+high bits for the rounds.
+
+\begin{definition}\label{def:prepared}
+  The \emph{prepared network} is obtained as follows.
+  \begin{enumerate}
+  \item[(i)] Subdivide each base loop at a fresh base testing equality
+    of the two bits, with the old displacement on the first half
+    and zero on the second.  Add empty reverse arcs and complete
+    both slot lists to degree \(d_0\) as in Problem~\ref{b40-pr:degree}.
+  \item[(ii)] Write \(w_*:=2^{\lfloor .25\lg h\rfloor}\).
+    At each base multiply the \(w_*\) tables with the same lane
+    prefix after dropping \(\lg w_*\) suffix bits, keeping all pins.
+    On a nonempty arc of displacement \((c',c'')\), order the
+    bits by source suffix \(u\) at both ends.  At the target the bit
+    in place \(u\) belongs to suffix \(u\oplus c''\).
+    The new displacement is \(c'\).
+  \end{enumerate}
+\end{definition}
+
+The prefix retains the interval number since
+\(\lfloor .25\lg h\rfloor+\lfloor .05\lg h\rfloor\le\gamma_H\lg h\)
+gives \(w_*\mid Q\).  Read suffixes as binary integers starting at zero.
+
+\begin{example}\label{eg:bundle}
+  At \(h=2^{20},\ \gamma_H=1\) we have \(U_0=2,\ Q=2^{19}\)
+  and \(w_*=32\).  Each interval gives \(2^{14}\) positions
+  per base.  A displacement with first and last bits one and
+  all others zero exchanges the intervals and takes suffixes
+  \(0,1,2,3\) to \(1,0,3,2\), respectively.
+\end{example}
+
+\begin{problem}\label{pr:pad}
+  In Definition~\ref{def:prepared}(i) show that the reverse arcs
+  equalize the two degrees at each base at a value at most four.
+  Prove that subdivision and completion preserve every contraction
+  entry and leave at most \(9s_i\) bases in block \(i\).
+\end{problem}
+
+\begin{problem}\label{pr:bundle}
+  Show that the suffix order in Definition~\ref{def:prepared}(ii)
+  preserves the contraction and that
+  \[
+    n_{\mathrm{pos}}\le9S/w_*,\qquad
+    \ell_{\max}\le m_0+4w_* .
+  \]
+\end{problem}
+
+\begin{problem}\label{pr:start}
+  For every fixed \(m_0\) and all sufficiently large \(h\) prove
+  \eqref{b39-eq:loads} at \(X_0:=C_SS\) with \(C_S:=45\) and any
+  \(D_1\ge1\).  Why would counting each original vertex copy
+  separately prevent this choice for all \(m_0\)?
+\end{problem}
+
+\section{How many rounds?}\label{sec:length}
+
+Repeated halvings reduce the bound on assignments per term.
+How many rounds can we take without running out of high bits or
+losing control of the size of one table expression?
+
+Fix the choices of Problem~\ref{pr:choose} for the induction,
+checking the high bits before each round.  For integers
+\(N_{\mathrm{rd}}\ge1\) and \(0\le t_{\mathrm{rd}}\le N_{\mathrm{rd}}\)
+write
+\[
+  X_{t_{\mathrm{rd}}}:=2^{-t_{\mathrm{rd}}}X_0,\qquad
+  X_*:=X_{N_{\mathrm{rd}}}.
+\]
+After \(t_{\mathrm{rd}}\) completed rounds start the next, if any,
+at \(X_{t_{\mathrm{rd}}}\).  Keep each history as long as it passes
+both tests of Definition~\ref{def:round}.
+
+The node count bounds the length of a table description in
+Definition~\ref{b44-def:record}, hence the length of a dictionary key.
+
+\begin{definition}\label{def:nodes}
+  The \emph{node count} of a table is the size of its expression
+  tree expanded back to the initial groups of \(w_*\) lanes,
+  counting repeated uses separately.  Count one leaf per group or
+  constant and one node per whole-string test or rearrangement,
+  product of boundedly many tables or sum over a string.  Count
+  the whole local map at one site for a prescribed histogram once,
+  including order tests and the product over copies
+  (Definition~\ref{b38-def:codeword} and \eqref{b38-eq:identity}).
+\end{definition}
+
+Assignments and individual copies are not expanded in the tree.
+Allow one further node per resulting table at each substitution
+for extracting a signed binary digit entrywise.
+
+\begin{example}\label{eg:nodes}
+  Join two initial groups with constant tables \(1\) by a string
+  \(u\) of width \(w_*=2\).  Multiplying and summing over \(u\)
+  gives four nodes, two groups, one product and one sum.
+  Changing \(w_*\) from \(2\) to \(4\) changes the value from
+  \(4\) to \(16\) and leaves the node count unchanged.
+\end{example}
+
+\begin{problem}\label{pr:growth}
+  Show that one \(C_{\mathrm{rd}}\ge2\) depending only on the
+  round construction, independently of \(\gamma_H,c_L,c_H,m_0\),
+  works throughout every round for all \(h,X\), entering networks
+  and histogram choices.
+  \begin{enumerate}
+  \item[(i)] The high index count falls by a factor at most
+    \(C_{\mathrm{rd}}\).  In each graph block the number of bases
+    grows by a factor at most \(C_{\mathrm{rd}}\).
+  \item[(ii)] The largest load and the largest number of nodes
+    for a table each grow by a factor at most \(C_{\mathrm{rd}}\).
+  \item[(iii)] In a round starting at \(X\), the sum of the loads
+    and the total width of strings being replaced at any one
+    substitution step are each at most \(C_{\mathrm{rd}}X\).
+  \end{enumerate}
+\end{problem}
+
+\begin{problem}\label{pr:bits}
+  Choose \(0<a_*<.001\) with \(a_*\lg C_{\mathrm{rd}}\le .001\).
+  For \(N_{\mathrm{rd}}\le a_*\lg h\), start with the network
+  of Problems~\ref{pr:pad}--\ref{pr:start}.  Show by induction
+  that every round can be performed, with
+  \[
+    h^{.048}\le H_{\mathrm{hi}}\le U_0,\qquad
+    \lvert\{\text{bases in block }i\}\rvert\le s_i h^{.002},\qquad
+    \ell_{\max}\le h^{.252}
+  \]
+  for all large \(h\) at every stage reached by a history passing
+  both tests so far.  Prove the bound \(h^{.002}\) for the number
+  of nodes for one table.
+\end{problem}
+
+\begin{problem}\label{pr:positions}
+  Show that the number of positions stays \(O(S/w_*)\), including
+  intermediate steps.  Prove that the sum of the widths of the
+  final uncut strings is at most \(X_*/2\).
+\end{problem}
+
+\begin{problem}\label{pr:cuts}
+  Use padded cuts (Definition~\ref{b40-def:pad}) of length
+  \(P_{\mathrm{cut}}:=\lceil h^{.252}\rceil\), counting each arc
+  once, even at width zero or with both bases exceptional.
+  Prove that the total padded length over all rounds is
+  \(O(N_{\mathrm{rd}}S h^{-.046})\), hence
+  \(O(S h^{-.046}\lg h)\) and thus at most \(Sh^{-.03}\)
+  for all large \(h\).
+\end{problem}
+
+\needspace{15\baselineskip}
+Problems~\ref{pr:threshold}--\ref{pr:cuts} give the bounds of
+\cite[\S10.5, (10.8) and the error calculation following it]{Tensor},
+with a factor \(1/2\) gained on the final active width by counting
+both ends in Problem~\ref{b30-pr:width}.\par\nobreak
+\begin{theorem}\label{thm:rounds}
+  Under square exclusion one can choose a compression block,
+  integers \(N_{\mathrm{bl}},D_1\ge1\), a power of two
+  \(R_0\ge\max(2,D_1^2)\), a dyadic \(\delta_1>0\) and
+  \(0<a_*<.001\) before choosing \(c_L,c_H,m_0\).
+  Here \(\delta_1\) plays the role of \(\delta\) in
+  Lemma~\ref{b37-lem:substitution}.
+  Take any positive integer rates, then a sufficiently large
+  multiple \(m_0\) as in Lemma~\ref{lem:energy}.
+  For each fixed positive integer \(\gamma_H\) and all sufficiently
+  large \(h\), the following holds for every family of graph blocks
+  of Section~\ref{sec:start} and every integer
+  \(1\le N_{\mathrm{rd}}\le\lfloor a_*\lg h\rfloor\).
+
+  Start with the prepared network (Definition~\ref{def:prepared})
+  with \(C_S=45\) and
+  \(\lg U_0\) high bits.  The \(N_{\mathrm{rd}}\) rounds of
+  Definition~\ref{def:round} can be performed with each cut padded to
+  \(\lceil h^{.252}\rceil\) bits.  The bounds hold at every stage
+  reached by a history passing both tests so far, including the
+  input to each substitution before its tests.
+  \begin{enumerate}
+  \item[(i)] For every integer \(0\le t_{\mathrm{rd}}\le N_{\mathrm{rd}}\),
+    after \(t_{\mathrm{rd}}\) rounds \eqref{b39-eq:loads} holds at
+    \(X_{t_{\mathrm{rd}}}=2^{-t_{\mathrm{rd}}}C_SS\).
+    At completion the active width is at most \(X_*/2\) and the
+    total padded cut width at most \(Sh^{-.03}\).
+  \item[(ii)] Throughout there are \(O(S/w_*)\) positions of
+    bounded degree, with at most \(R_H/w_*\) lanes per base.
+    In block \(i\) there are at most \(s_i h^{.002}\) bases.
+    We have \(h^{.048}\le H_{\mathrm{hi}}\le U_0\),
+    \(\ell_{\max}\le h^{.252}\) and at most \(h^{.002}\) nodes
+    for each table.
+  \item[(iii)] At each substitution step in a round starting at
+    \(X\), the sum of loads and the total width being replaced
+    are \(O(X)\) independently of \(\gamma_H,c_L,c_H,m_0\).
+  \end{enumerate}
+\end{theorem}
+
+\begin{leanremark}
+  In the compression condition of \cite{OL} described in
+  Section~\ref{b29-sec:proof}, for a finite tuple within the terminal
+  budget and a nonpositive incoming exponent, consider configurations that satisfy the
+  charge inequalities at the prescribed terminal settings.  Then
+  \leansrc{OAI/NumberTheory/Transcendence/Tensor/Diagonal/GrammarSpec.lean}{95}{\nolinkurl{Grammar.Compression.bounds}}
+  bounds the sum of the cardinalities of the record multisets,
+  counting repetitions also in the tuple.
+  Theorem~\ref{thm:rounds}(i) bounds the final active and padded
+  cut widths across all graph blocks.
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall the three load bounds (Definition~\ref{b39-def:bounds})
+and the result of iterating the round (Theorem~\ref{thm:rounds}).
+Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-halving}
+  \emph{Reconstruct.}  Given the repacking and energy estimates
+  (Lemmas~\ref{lem:pack} and~\ref{lem:energy}), outline one
+  halving.  You may look up the two estimates.  In what order
+  can one choose the number \(N_{\mathrm{bl}}\) of compression
+  blocks, the moment constant \(D_1\), the group size bound \(R_0\)
+  and the correction fraction \(\delta_1\)?
+\end{problem}
+
+\begin{problem}\label{pr:back-concentration}
+  \emph{Vary it.}  Omit the estimate for squared positive parts.
+  Among lists of \(\bar{n}_{\mathrm{pos}}\) nonnegative real numbers
+  with the same positive sum \(F_{\mathrm{corr}}\), show that
+  \(\bar{n}_{\mathrm{pos}}\sum f_{\mathrm{corr}}^2\) can differ
+  by a factor \(\bar{n}_{\mathrm{pos}}\), even for multiples of
+  \(m_0\) if \(m_0\bar{n}_{\mathrm{pos}}\) divides the sum.
+  Why does a small constant bound on \(F_{\mathrm{corr}}/X\)
+  alone fail to give \(\sqrt{\bar{n}_{\mathrm{pos}}\sum f_{\mathrm{corr}}^2}=O(X)\)
+  in the upper bound for \(Y'\)?
+\end{problem}
+
+\needspace{12\baselineskip}
+\section*{Hints}
+
+\subsection*{\S\ref{sec:round}}
+\begin{description}
+\item[\ref{pr:threshold}] Complete the square above the threshold.
+\item[\ref{pr:squares}] The upper bound on \(\bar{n}_{\mathrm{pos}}\).
+\item[\ref{pr:total}] The charge per position and subadditivity
+  of the square root.
+\item[\ref{pr:choose}] Count both classes at every step.
+\item[\ref{pr:moments}] Compare the means using
+  \(n'_{\mathrm{pos}}\le\bar{n}_{\mathrm{pos}}\).
+\end{description}
+
+\subsection*{\S\ref{sec:start}}
+\begin{description}
+\item[\ref{pr:pad}] Count the places used by loops.
+\item[\ref{pr:bundle}] The permutation of suffixes at the target.
+\item[\ref{pr:start}] Compare \(m_0\) with \(w_*\).
+\end{description}
+
+\subsection*{\S\ref{sec:length}}
+\begin{description}
+\item[\ref{pr:growth}] Count the old positions used at one new
+  position and the uses of one old position.
+\item[\ref{pr:bits}] Reserve the bits for a whole round in advance.
+\item[\ref{pr:positions}] Count at round boundaries first.
+\item[\ref{pr:cuts}] Equal lane counts at all bases.
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-halving}] Match the two thresholds, pass from
+  energy to load, then compare the means.
+\item[\ref{pr:back-concentration}] Spread the counts evenly,
+  then concentrate them and let the list length grow.
+\end{description}
+
+\begin{thebibliography}{99}
+\bibitem[ERH]{ERH} OpenAI, \emph{The extended Riemann hypothesis for Dedekind zeta functions}, preprint, 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[OL]{OL} OpenAI, Lean formalization accompanying [ERH], \url{https://github.com/openai/math/tree/0a7d702/lean}.
+\bibitem[Tensor]{Tensor} OpenAI, \emph{Arithmetic tensor geometry}, preprint, 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\end{thebibliography}
+
+\end{document}

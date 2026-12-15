@@ -1,0 +1,594 @@
+\documentclass[reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{needspace}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+\externaldocument[g1-]{20261223T010000--a-plane-or-a-short-approximation-to-the-identity__workbook}
+\externaldocument[b01-]{20261225T010000--signed-sums-over-internal-bits__workbook}
+\externaldocument[b02-]{20261225T020000--one-trace-per-accepting-path__workbook}
+\externaldocument[b03-]{20261225T030000--lanes-bundles-and-elementary-factors__workbook}
+\externaldocument[b18-]{20261227T080000--one-layer-of-routing__workbook}
+\externaldocument[b19-]{20261228T010000--columns-links-and-distance-tests__workbook}
+\externaldocument[b20-]{20261228T020000--replacing-wires-on-a-ball__workbook}
+\externaldocument[b21-]{20261228T030000--a-potential-for-the-outstanding-demands__workbook}
+\externaldocument[b24-]{20261228T060000--the-decrease-forced-by-the-probes__workbook}
+
+\newcounter{chap}
+\input{chapters}\chapnumber{20261228T040000}
+\renewcommand{\thesection}{\thechap.\arabic{section}}
+\numberwithin{equation}{section}
+
+\theoremstyle{definition}
+\newtheorem{problem}{Problem}[section]
+\newtheorem{definition}{Definition}[section]
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{example}{Example}[section]
+\theoremstyle{remark}
+\newtheorem*{leanremark}{In the Lean formalization}
+\newcommand{\leansrc}[3]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1\#L#2}{#3}}
+\newcommand{\leanfile}[2]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}}
+
+\newcommand{\X}{\mathsf{x}}
+\newcommand{\Y}{\mathsf{y}}
+\newcommand{\Zed}{\mathsf{z}}
+\newcommand{\wt}{\mathsf{s}}
+\newcommand{\score}{\mathsf{f}}
+\newcommand{\Mr}{M_{\mathrm{r}}}
+\setlength{\emergencystretch}{2em}
+
+\title{Paying for probes}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\refstepcounter{chap}\label{chap}
+
+\paragraph{Prerequisites.}
+Assume square exclusion (Definition~\ref{g1-def:exclusion}).
+We use elementary calculus and the routes, substitutions and potential of
+Chapters~\ref{b19-chap}--\ref{b21-chap}.  Count deterministic steps
+on \(O(g)\)-bit words, including initialization, with common advice
+for all permutations and candidate histories (Definition~\ref{def:history})
+at a given size (Definitions~\ref{b02-def:machine} and~\ref{b03-def:advice}).
+As the positive integer \(g\) tends to infinity, keep the routing
+parameters below fixed.  In estimates only thresholds for \(g\) and bounds
+subscripted by the positive integer accuracies \(c_L,c_H\) may
+depend on those accuracies.
+
+In \eqref{b19-eq:parameters} we have \(n=2^g\) strings of
+\(\beta=\beta(g)\) bits, \(R=R(g)\) bits in all.
+For a permutation \(\pi\) of \(0,\ldots,n-1\), output \(j\) must
+equal input \(\pi(j)\), bit for bit.
+Chapter~\ref{b18-chap} needs a bound on the bits moved by smaller
+permutations, including padding.  We shall express the equality
+tests as a weighted sum of contractions (Chapter~\ref{b01-chap}).
+In each summand the cost of the links, including padding, is
+at most \(10R\) after crediting the reserve wires and excluding
+the indices within correction classes (Definitions~\ref{b21-def:balance}
+and~\ref{b20-def:code}, Theorem~\ref{thm:routes}, \cite[(13.2)]{Tensor}).
+A probe costs padding even at zero width (Definition~\ref{b19-def:scale}).
+We pay for it by reducing the cost of the bits still to be routed.
+
+\section{When to install probes}\label{sec:margin}
+
+We must cover the padding for every continuation of the choices
+already made.  Can probes force a large enough error of linear
+approximation as the proposed distances change?
+
+Use the layout and bounded-degree joins of Lemmas~\ref{b19-lem:layout}
+and~\ref{b19-lem:joins}, with the core of Definition~\ref{b19-def:links}.
+The demands have path lengths \(a_i\) and proposals \(0\le\X\le a\)
+(Definition~\ref{b19-def:demands}).  For the core alone or with a
+matching of probes, consistency means that the mean discrepancy
+tends to zero (Definitions~\ref{b19-def:test} and~\ref{b19-def:consistent}).
+
+Choose the column half-length \(\Mr\) sufficiently large, then
+rational \(c_0>0\) with \(c_0\|a\|^2\le W_0^{-4}\).
+The penalty \(\score\) adds to \(c_0\|\X\|^2\) a quadratic charge
+for signed distances above \(\Mr\) (Definition~\ref{b21-def:potential}).
+By Problem~\ref{b21-pr:gradient} its gradient in the inner product
+\(n^{-1}\sum_i\X_i\Y_i\) is bounded and Lipschitz on the box,
+with bounds independent of \(g,\pi\).
+
+\begin{definition}\label{def:excess}
+  For \(0<\wt\le1\) write \(\mathsf{f}_*(\wt):=W_0^{-2}\min(\wt^{-1},\tau^{-8})\).
+  The \emph{excess} is
+  \[
+    E_{\wt}(\X):=
+    \begin{cases}
+      \score(\X)-\mathsf{f}_*(\wt)&\wt<1,\\
+      \max\bigl(\score(\X)-\mathsf{f}_*(1),\,n^{-1}\sum_{i\ \mathrm{data}}\X_i-1\bigr)&\wt=1 .
+    \end{cases}
+  \]
+  For \(0\le\X,\Y\le a\) the \emph{Bregman divergence} is the error of linear approximation
+  \[
+    \mathcal{D}_{\score}(\Y,\X):=
+    \score(\Y)-\score(\X)-\langle\nabla \score(\X),\Y-\X\rangle .
+  \]
+\end{definition}
+
+\begin{example}\label{eg:excess}
+  Propose \(2\) on all data pairs and zero elsewhere.
+  Then \(\score(\X)=4c_0\le W_0^{-4}\), yet \(E_1(\X)=1\).
+  Halving the proposals gives \(\score(\X/2)=c_0\) and
+  \(\mathcal{D}_{\score}(\X/2,\X)=c_0-4c_0+4c_0=c_0\).
+\end{example}
+
+By Theorem~\ref{b24-thm:probe}, for fixed rational \(0<\wt\le1\)
+an advised rule selects a probe matching \(\mathcal{P}\) from
+\(\pi\) and proposals \(\overline{\X}\) on \(g^{-2}\mathbb{Z}\)
+in \(O(n\operatorname{polylog}g)\) steps.  Its normalized fee is
+\(P_{\mathrm{pad}}=\tau^{p_0}\lvert\mathcal{P}\rvert/n\).
+For core-consistent inputs with \(\liminf E_{\wt}(\overline{\X})>0\) and
+\(\Y\) consistent with core and probes, even along subsequences,
+\eqref{b24-eq:margin} gives
+\(\liminf((\wt/2)\mathcal{D}_{\score}(\Y,\overline{\X})-P_{\mathrm{pad}})>0\)
+\cite[Theorem~12.1 and (12.1)]{Tensor}.
+
+\begin{problem}\label{pr:margin}
+  For each such \(\wt\) prove that there exist rational
+  \(\epsilon,\gamma_{\mathrm{pr}}>0\) with the following property for all large
+  \(g\) and all permutations.  Round \(0\le\X\le a\) down
+  to \(\overline{\X}\) on this grid.  Suppose
+  \(E_{\wt}(\overline{\X})>1/4\) and the core mean at
+  \(\overline{\X}\) is at most \(\epsilon\).  Show that every
+  \(0\le\Y\le a\) with mean at most \(\epsilon\) for the core and probes
+  chosen at \(\overline{\X}\) satisfies
+  \begin{equation}\label{eq:margin}
+    (\wt/2)\mathcal{D}_{\score}(\Y,\X)\ge P_{\mathrm{pad}}+2\gamma_{\mathrm{pr}} .
+  \end{equation}
+  Why can we undo rounding in the divergence without changing probes?
+\end{problem}
+
+\section{Holding back half the demands}\label{sec:restore}
+
+Installation leaves demands unchanged.  To cap installations we need
+a uniform drop in potential after paying each fee.  How does
+\eqref{eq:margin} give it?  We use the schedule of
+\cite[proof of Proposition~9.3]{Euclidean}.
+
+In the potential \(S_0+F_{\wt}(\Zed)\) of Definitions~\ref{b21-def:balance}
+and~\ref{b21-def:potential}, \(S_0\) is the balance in units of \(R\)
+and \(\beta\Zed_i\) counts outstanding bits.  Write \(\X_{\wt}(\Zed)\)
+for the maximizer of \(\langle\Zed,\X\rangle-\wt\score(\X)\) on
+the box, with maximum \(F_{\wt}(\Zed)\).  We need two rates of change.
+Adding equally to all data coordinates at \(\wt=1\) gives the mean
+data distance at the maximizer.  Decreasing \(\wt\) at unchanged
+counts gives \(\score\) there.
+Choose rational \(0<\wt_0<1\) with \(\wt_0\score(a)<1\).
+
+We recall the expansion of Theorem~\ref{b20-thm:replace}
+\cite[Lemma~5.10 and \S13.1]{Tensor}.
+\begin{lemma}\label{lem:blocks}
+  For each choice in Lemma~\ref{b20-lem:supply} and given \(c_L,c_H\),
+  take \(m'\) sufficiently large.  Each block of width \(b_*=q'm'\)
+  expands into terms \(\alpha\) of weight \(2^{j_{\alpha}}\)
+  with the entry bounds of Theorem~\ref{b20-thm:replace}.
+  The histogram determines supply and code widths.  The contraction
+  counts each order once (Definitions~\ref{b20-def:block},
+  \ref{b20-def:code} and~\ref{b20-def:histogram}).
+  Extra indices cost at most \(C_{\mathrm{code}}b_*\) per correction.
+\end{lemma}
+
+We use three estimates for the potential \cite[\S13.1]{Tensor}.
+\begin{lemma}\label{lem:local}
+  For \(\wt,\wt'\in[\wt_0/2,1]\), bounded \(\Zed,\Zed'\ge0\)
+  and \(\X=\X_{\wt}(\Zed)\) the following hold.
+  \begin{enumerate}
+  \item[(i)] Routing the surplus above \(B_{\max}\beta\) bits per
+    demand on its path preserves the potential, for \(B_{\max}\)
+    as in Definition~\ref{b21-def:clip} (Problem~\ref{b21-pr:clip}).
+  \item[(ii)] By Problem~\ref{b21-pr:variation},
+    \[
+      \begin{aligned}
+        F_{\wt'}(\Zed')-F_{\wt}(\Zed)
+        &=\langle\X,\Zed'-\Zed\rangle-\score(\X)(\wt'-\wt)\\
+        &\quad+O((\|\Zed'-\Zed\|+\lvert\wt'-\wt\rvert)^2).
+      \end{aligned}
+    \]
+  \item[(iii)] For fixed rational \(u_{\mathrm{test}}>0\), clipped
+    counts, sufficient fresh reserve wires and large \(g\), test
+    the core alone or with one installed matching.  Finite tables
+    estimate the mean at both
+    exact and rounded maximizers within \(u_{\mathrm{test}}/8\)
+    (Problem~\ref{b21-pr:cells}).  If the rounded mean exceeds
+    \(u_{\mathrm{test}}\), a round of substitutions on disjoint
+    balls followed by clipping lowers the potential by a fixed
+    \(\gamma>0\) for every choice of histograms
+    (Problem~\ref{b21-pr:packing}, Definition~\ref{b21-def:round}
+    and Theorem~\ref{b21-thm:drop}).
+  \end{enumerate}
+\end{lemma}
+
+\begin{definition}\label{def:pass}
+  For each rational outer weight \(\wt\in[\wt_0,1]\) fix
+  \(\epsilon,\gamma_{\mathrm{pr}}\) by Problem~\ref{pr:margin}.  With
+  \(u_{\mathrm{test}}:=\epsilon/4\), the test of the core alone or
+  with one installed matching \emph{passes} if the estimated mean
+  at the rounded maximizer is at most \(\epsilon/2\).
+\end{definition}
+
+\begin{example}\label{eg:test}
+  In units of \(\epsilon/32\), an estimate of \(16\) passes and gives
+  rounded mean at most \(17\).  An estimate of \(17\) fails and
+  gives rounded mean at least \(16\), above \(u_{\mathrm{test}}=8\).
+\end{example}
+
+\begin{problem}\label{pr:test}
+  Use the gradient bound and Problem~\ref{b19-pr:lip} to show that rounding changes
+  the excess and the mean by \(O(g^{-2})\).
+  Deduce that passage gives both means
+  (rounded and exact) at most \(\epsilon\), and failure permits
+  Lemma~\ref{lem:local}(iii).
+\end{problem}
+
+Halving both counts and weight leaves the maximizer unchanged
+before rounding.  Restoring them together over a weight interval
+of length \(\wt/2\) lets us recover the factor \(\wt/2\) in
+\eqref{eq:margin} by integrating the rate of saving.
+
+\begin{definition}\label{def:return}
+  For clipped \(\Zed\) and \(\X:=\X_{\wt}(\Zed)\), suppose
+  \(E_{\wt}(\overline{\X})>1/4\) and the core test passes.
+  The \emph{return} uses a fixed rational mesh from \(\wt/2\)
+  to \(\wt\) and a positive integer cap \(D_{\mathrm{in}}\).
+  Clip after each change.
+  \begin{enumerate}
+  \item[(i)] Install \(\mathcal{P}\) selected at \(\overline{\X}\)
+    and add \(P_{\mathrm{pad}}\) to \(S_0\).  Earlier installations
+    keep their charges but take no part in this test.
+  \item[(ii)] Order the original bits of each demand, withhold the
+    last \(\lceil\beta\Zed_i/2\rceil\), release the rest and set \(\wt':=\wt/2\).
+    Only released bits still outstanding and new demands enter the
+    current counts \(\Zed'\).
+  \item[(iii)] Before each increment test the core with \(\mathcal{P}\)
+    at weight \(\wt'\), keeping the outer tolerance.  On failure
+    do one round (Definition~\ref{b21-def:round}) and retest, subject
+    to (iv).  On passage advance \(\wt'\) to the next mesh point
+    and release original bits in order up to the cumulative total
+    \(\lfloor\beta\Zed_i\wt'/\wt\rfloor\), using the original \(\Zed\)
+    even after substitutions.
+  \item[(iv)] After \(D_{\mathrm{in}}\) failures and their rounds
+    release all withheld bits and restore weight \(\wt\).
+  \end{enumerate}
+\end{definition}
+
+\begin{example}\label{eg:release}
+  For seven original bits and \(\wt'/\wt=1/2,5/8,3/4,7/8,1\),
+  the totals are \(3,4,5,6,7\).  Even if the first three
+  bits have all been used, the fourth bit is still the next one released.
+\end{example}
+
+\begin{problem}\label{pr:release}
+  Show that the return releases each original bit once.  For
+  an increment \(t\), show that the newly released counts in units of
+  \(\beta\) differ from \(t\Zed/\wt\) by at most \(1/\beta\)
+  in each coordinate.
+\end{problem}
+
+\begin{problem}\label{pr:rate}
+  Show \(F_{\wt/2}(\Zed/2)=F_{\wt}(\Zed)/2\).
+  For \(\wt'\in[\wt/2,\wt)\) and current clipped demands \(\Zed'\),
+  suppose the return test at \(\Y:=\X_{\wt'}(\Zed')\) passes.
+  Even at the boundary, show that the right derivative of
+  \(F_{\wt'+t}(\Zed'+t\Zed/\wt)\)
+  at zero is
+  \[
+    \langle\Zed/\wt,\Y\rangle-\score(\Y)
+    \le F_{\wt}(\Zed)/\wt-\mathcal{D}_{\score}(\Y,\X)
+    \le F_{\wt}(\Zed)/\wt-2(P_{\mathrm{pad}}+\gamma_{\mathrm{pr}})/\wt .
+  \]
+\end{problem}
+
+\begin{problem}\label{pr:restore}
+  Let \(\eta_{\mathrm{mesh}}\) be the maximum mesh spacing.
+  For a return completed by item (iii) of Definition~\ref{def:return},
+  show that the increase of the potential
+  from just after the initial split and fee to the end of the return is at most
+  \[
+    F_{\wt}(\Zed)/2-P_{\mathrm{pad}}-\gamma_{\mathrm{pr}}+O(\eta_{\mathrm{mesh}})+o(1).
+  \]
+\end{problem}
+
+\begin{problem}\label{pr:net}
+  Including the fee and rounding in the initial split, deduce a net
+  drop of at least \(\gamma_{\mathrm{pr}}/2\) for a fine enough mesh and large \(g\).
+\end{problem}
+
+\begin{problem}\label{pr:inner-cap}
+  Write \(B_{\mathrm{clip}}:=\max_{0\le\Zed_i\le B_{\max}}
+  \langle a,\Zed\rangle\).  Bound \(P_{\mathrm{pad}}\) by
+  \(NC_{W_0}\tau^{p_0}\).  Prove the same net drop in
+  Definition~\ref{def:return}(iv) if
+  \[
+    D_{\mathrm{in}}\gamma>
+    NC_{W_0}\tau^{p_0}+B_{\mathrm{clip}}+2\gamma_{\mathrm{pr}} .
+  \]
+\end{problem}
+
+\section{From zero demands to a permutation}\label{sec:total}
+
+To bound the cost at the end, how much can the potential rise
+while we add the data and then decrease \(\wt\)?
+\begin{definition}\label{def:schedule}
+  The \emph{outer schedule} starts with the core installed,
+  \(\wt=1,\Zed=0\).  Use fine fixed rational meshes and a positive
+  integer cap \(D\).  Clip after each change.
+  \begin{enumerate}
+  \item[(i)] At weight one increase the fraction \(u'\) from zero
+    to one, adding a cumulative \(\lfloor\beta u'\rfloor\) bits
+    per data pair.  Unadded bits are untouched.
+  \item[(ii)] Decrease \(\wt\) from one to \(\wt_0\).
+  \item[(iii)] Before each increment in (i) or (ii), while the
+    rounded maximizer has excess above \(1/4\), test the core alone.
+    One \emph{operation} is a round on failure or a return on
+    passage.  Recompute the maximizer after each operation.
+  \item[(iv)] After \(D\) operations complete both meshes without
+    tests.  In all cases finish by routing outstanding bits on
+    their prescribed paths.
+  \end{enumerate}
+\end{definition}
+
+\begin{example}\label{eg:schedule}
+  For the injection counts alone take \(\beta=7\) and fractions
+  \(0,1/4,1/2,3/4,1\).  Each data pair receives \(1,2,2,2\)
+  new bits in succession, even if a return intervenes.
+\end{example}
+
+First suppose that the cap is never reached.
+
+\begin{problem}\label{pr:inject}
+  In Definition~\ref{def:schedule}(i), use Problem~\ref{b19-pr:padding}
+  to check that the initial potential is \(3N\tau^{p_0}\le1\)
+  for large \(W_0\).  Show that the true excess before each
+  increment in either phase is at most \(1/2\).
+  Prove that in (i) the initial rate per unit fraction before rounding is at most
+  \(3/2\) at each increment.  Deduce an increase of at most two
+  over this phase including rounding.
+\end{problem}
+
+\begin{problem}\label{pr:lower}
+  In Definition~\ref{def:schedule}(ii) show that the initial rate per
+  unit decrease at each increment is at most \(\mathsf{f}_*(\wt)+1/2\).
+  Use monotonicity of \(\mathsf{f}_*\) and
+  \[
+    \int_0^1 \mathsf{f}_*(\wt)\,d \wt=W_0^{-2}(1+8W_0\log 2)\le1
+  \]
+  to bound the increase by two.  Verify the integral and the
+  inequality for large \(W_0\).
+\end{problem}
+
+\begin{problem}\label{pr:finish}
+  Show that finishing in Definition~\ref{def:schedule}(iv) costs
+  \(\langle a,\Zed\rangle\le F_{\wt_0}(\Zed)+\wt_0\score(a)\)
+  in units of \(R\).  Deduce \(S_0<6\).  We allow the cruder
+  bound \(S_0\le10\) to cover an early exit.
+\end{problem}
+
+\begin{problem}\label{pr:outer-cap}
+  By Problems~\ref{pr:net} and~\ref{pr:inner-cap} and
+  Lemma~\ref{lem:local}(iii), the operations of Definition~\ref{def:schedule}(iii)
+  lower the potential by a common positive amount on the finite mesh.
+  Even on exit at the cap, bound the combined increase from all
+  outer increments and final routing by \(N+\score(a)+B_{\mathrm{clip}}\).
+  Deduce that a fixed cap \(D\) suffices for \(S_0\le10\).
+  Why is no lower bound for \(S_0\) needed?
+\end{problem}
+
+\section{Recording the choices}\label{sec:history}
+
+To sum the networks in Chapter~\ref{b18-chap}, replay must recover
+widths, costs and exponents without scanning the data strings.
+Which choices must we record?
+The outer meshes determine the finite list of weights needing
+margins and tolerances.  These determine the return meshes and
+local savings, hence the caps, all before the accuracies are chosen.
+With \(D_{\mathrm{in}}\) the largest inner cap, pad with idle rounds
+without substitutions to \(D_{\mathrm{step}}:=D\max(1,D_{\mathrm{in}})\)
+rounds.  Fix all orders and tie breaking.  Given the accuracies,
+fix the expansions of Lemma~\ref{lem:blocks} before taking \(g\) large.
+
+\begin{definition}\label{def:history}
+  A candidate \emph{history} \(\theta\) for one permutation call
+  consists of \(n\) tags of \(g\) bits each and a field per root
+  per round.  Each field holds as many counts as the largest
+  number of terms in any chosen expansion, each count using
+  \(\lceil\lg(1+n_{\mathrm{rep}}^{\max})\rceil\) bits for a common
+  repetition bound \(n_{\mathrm{rep}}^{\max}=O(\beta)\).
+  It is \emph{valid} for \(\pi\) if the following conditions hold.
+  \begin{enumerate}
+  \item[(i)] The tags in output order give the permutation \(\pi\).
+  \item[(ii)] Replay of Definition~\ref{def:schedule} from the tags
+    and earlier histograms specifies the selected balls, templates
+    and repetition counts \(n_{\mathrm{rep}}\) of Definition~\ref{b21-def:round}.
+    At each selected root the current field gives a histogram
+    (Definition~\ref{b20-def:histogram}) with counts
+    \(\mathsf{h}_{\alpha}\) summing to \(n_{\mathrm{rep}}\).
+  \item[(iii)] All unused counts and fields are zero, including idle rounds.
+  \end{enumerate}
+  For valid histories write \(Q_L,Q_H\) for the \emph{corrected widths},
+  summing \(\mathsf{h}_{\alpha}b_*\) over low and high terms, respectively,
+  across all active fields.  The \emph{exponent} \(j(\theta)\)
+  is the sum of \(\mathsf{h}_{\alpha}j_{\alpha}\) over all terms in
+  those fields.  The same sums restricted to one round give its
+  corrected widths and exponent increment.
+\end{definition}
+
+\begin{example}\label{eg:history}
+  In one field use the twelve-wire block of Example~\ref{b20-eg:block}.
+  List the two ordinary terms of exponents \(0,-1\), then the two
+  opposite high corrections of exponent \(6\).  In three repetitions
+  the histogram \((1,1,1,0)\) adds \(12\) to \(Q_H\), zero to \(Q_L\)
+  and \(0-1+6=5\) to \(j(\theta)\).  All six orders give these totals.
+\end{example}
+
+\begin{problem}\label{pr:reserve}
+  Use the repetition count of Definition~\ref{b21-def:round} to show
+  that a common reserve of \(O(\beta)\) auxiliary wires per column
+  suffices.
+  Draw them in order.  Route unused ones through their center,
+  subtracting \(2\Mr\) for each as for used bits.
+  Prove that there are \(O(n)\) links of bounded incidence and
+  width \(O(\beta)\).  Include the codes and all clipped bits.
+  Deduce the total cost bound
+  \[
+    10R+2\Mr N_c+C_{\mathrm{code}}(Q_L+Q_H),
+  \]
+  where \(N_c\) is the total reserve size.
+\end{problem}
+
+\begin{problem}\label{pr:intervals}
+  Bound each histogram by \(O_{c_L,c_H}(\lg g)\) bits.  Show how
+  to check the permutation and replay a history using interval
+  starts and lengths at both ends without scanning the data strings.
+  Allocate each new supply as one consecutive interval.
+  Why can the order inside it wait until the contraction?
+\end{problem}
+
+\begin{problem}\label{pr:control}
+  Using the finite discrepancy tables and the maximizing coordinates
+  of Problem~\ref{b21-pr:tables}, bound replay by
+  \(O_{c_L,c_H}(n\operatorname{polylog}g)\) advised steps.
+  Report one description per list of identical blocks and per
+  supplied interval, link widths, costs by link type, exponent
+  increments and both corrected widths by round.
+\end{problem}
+
+\begin{problem}\label{pr:sum}
+  Contract by summing the product of site tables over all shared
+  link bits (Definition~\ref{b01-def:network}).  Equality along a path gives
+  endpoint equality by uniqueness of the intermediate bits.
+  Prove that the sum over valid histories weighted by \(2^{j(\theta)}\)
+  gives the original data and reserve identities, with each order
+  counted once by the shared tree bits.
+  Why do substitutions chosen from earlier histograms preserve
+  this identity?  Include the case of no substitutions.
+\end{problem}
+
+Problems~\ref{pr:margin}--\ref{pr:sum} give the bound used in
+Chapter~\ref{b18-chap} \cite[(13.2) and \S13.2]{Tensor}.
+\begin{theorem}\label{thm:routes}
+  Assume square exclusion and take the parameters of
+  \eqref{b19-eq:parameters}.  One can choose positive integers
+  \(\Mr,D_{\mathrm{step}},C_{\mathrm{code}},C_{\mathrm{den}}\),
+  a reserve of \(N_c=O(R)\) wires between column ends and the
+  finite lists of Lemma~\ref{b20-lem:supply} independently of
+  \(\pi,c_L,c_H\).
+  For fixed positive integers \(c_L,c_H\), all large \(g\) and
+  every permutation \(\pi\), write \(T_{\pi}\) for the array
+  testing equality on the data and reserve pairs in bit order.
+  Applying Lemma~\ref{lem:blocks} to disjoint blocks each round
+  gives, for external bits \(\xi\) and link strings \(\eta_e\),
+  \[
+    T_{\pi}(\xi)=
+    \sum_{\theta\ \mathrm{valid\ for}\ \pi}2^{j(\theta)}A_{\theta}(\xi),
+    \qquad A_{\theta}(\xi):=
+    \sum_{\eta\in\prod_e\{0,1\}^{r_e(\theta)}}
+    \prod_v A_{v,\theta}(\xi_v,\eta|_v).
+  \]
+  Here \(r_e(\theta)\) is the width of link \(e\), and
+  \(\xi_v,\eta|_v\) are the external bits and incident strings
+  at site \(v\).  With these arguments given, the integer table
+  \(A_{v,\theta}\) sums the products of the chosen local entries over
+  the remaining internal bits at \(v\), extracting only the prescribed
+  scalar factors.  For external \(g\)-bit tags \(t_j\) multiply each contraction
+  by \(\prod_j\mathbf{1}_{\{t_j=\pi(j)\}}\) at the external output
+  centers before summing over permutations.  This adds no link cost.
+  Each valid history uses \(O(n)\) links of bounded incidence
+  and width \(O(\beta)\).  Write \(n_{\tau}\) for the number of
+  installed tile links and probes and \(\lambda_e\) for the length
+  of link \(e\).  Then
+  \[
+    \sum_e r_e(\theta)\lambda_e+
+    \tau^{p_0}\beta n_{\tau}
+    \le10R+2\Mr N_c+C_{\mathrm{code}}(Q_L+Q_H).
+  \]
+  Tags and earlier histograms select each round's lists of blocks.
+  The current histograms determine the resulting widths and exponent
+  increment.  In \(O_{c_L,c_H}(n\operatorname{polylog}g)\) advised
+  steps including initialization one can check validity and report
+  one description per list of identical blocks and per supplied
+  interval, link widths,
+  costs by link type, exponent increments and both corrected widths
+  by round, using \(O(n\operatorname{polylog}g)\) words of advice.
+\end{theorem}
+
+\needspace{6\baselineskip}
+\begin{leanremark}
+  For a counterpart of Problem~\ref{pr:sum} in \cite{OL}, take a slab
+  \(S\) with \(b>0\) prescribed terminal bits and \(S.\mathrm{Small}\ n\ u\)
+  (at most \(n\) vertices, \(u\) bits per state or message, local
+  weights \(0,\pm1\)).  Then
+  \leansrc{OAI/NumberTheory/Transcendence/Tensor/Diagonal/GrammarReset.lean}{476}{\nolinkurl{Grammar.Init.value}}
+  equates the weighted sum over vertex-state assignments satisfying
+  the message and terminal tests
+  (\leansrc{OAI/NumberTheory/Transcendence/Tensor/Diagonal/GrammarReset.lean}{448}{\nolinkurl{Grammar.Init.Good}})
+  to that over valid multisets of pairs \((v,\text{state at }v)\).
+  Each edge reverses a pair of messages.
+  Each vertex occurs once, so the multiset recovers the assignment.
+  Our histograms forget the order, which we sum over separately.
+\end{leanremark}
+
+\needspace{10\baselineskip}
+\section{Looking back}\label{sec:back}
+
+Recall Definition~\ref{def:excess}, Theorem~\ref{b24-thm:probe}
+and Theorem~\ref{thm:routes}.
+Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-probe-payment}
+  \emph{Reconstruct.}  Given a passing core test with rounded excess
+  above \(1/4\), the resulting margin (Problem~\ref{pr:margin}) and
+  the variation and drop on failure (Lemma~\ref{lem:local}),
+  explain how to pay for one installation
+  in boundedly many rounds.  Why does installation alone leave
+  \(F_{\wt}(\Zed)\) unchanged?
+\end{problem}
+
+\begin{problem}\label{pr:back-data-rate}
+  \emph{Why this way?}  Suppose we used only \(\score(\X)-\mathsf{f}_*(\wt)\)
+  to test excess even at \(\wt=1\).  Which rate estimate would
+  no longer follow from small excess?  Give proposals with that
+  rate at least two.
+\end{problem}
+
+\section*{Hints}
+
+\begin{description}
+\item[\ref{pr:margin}] Take vanishing tolerances along a subsequence.
+\item[\ref{pr:test}] Use the maximum norm on each ball.
+\item[\ref{pr:rate}] Vary at the current maximum.  Use optimality at the original one.
+\item[\ref{pr:release}] Compare consecutive cumulative floors.
+\item[\ref{pr:restore}] Sum squared spacings, keeping the mesh fixed as \(g\) grows.
+\item[\ref{pr:net}] Apply the variation bound to the initial counts.
+\item[\ref{pr:inner-cap}] Bound each release by its cost on the prescribed paths.
+\item[\ref{pr:inject}] Differentiate along the data coordinates.
+\item[\ref{pr:lower}] Split the integral at \(\tau^8\).
+\item[\ref{pr:finish}] Evaluate the maximum at the path lengths.
+\item[\ref{pr:outer-cap}] Compare maxima before and after each increment.
+\item[\ref{pr:reserve}] Count paths through a site using the core radius.
+\item[\ref{pr:intervals}] Mark addresses.  Store intervals in order at both ends.
+\item[\ref{pr:control}] In \(n\score(\overline{\X})\) clear denominators
+  with a fixed multiple of \(g^4\).  Use shifts and additions for short multipliers.
+\item[\ref{pr:sum}] Expand one partial history at a time.
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-probe-payment}] Inspect the maximum, split the demands,
+  compare rates and cap the failures.
+\item[\ref{pr:back-data-rate}] Set the signed proposals to zero,
+  then vary all data proposals together.
+\end{description}
+
+\begin{thebibliography}{Euclidean}
+\bibitem[Euclidean]{Euclidean} OpenAI, \emph{Euclidean geometry in the asymptotic spectrum of tensors}, preprint, 24~November 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[OL]{OL} OpenAI, Lean formalization accompanying \emph{The extended Riemann hypothesis for Dedekind zeta functions}, \url{https://github.com/openai/math/tree/0a7d702/lean}.
+\bibitem[Tensor]{Tensor} OpenAI, \emph{Arithmetic tensor geometry}, preprint, repository edition of 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\end{thebibliography}
+\end{document}

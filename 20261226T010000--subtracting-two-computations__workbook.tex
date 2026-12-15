@@ -1,0 +1,617 @@
+\documentclass[reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+\externaldocument[g1-]{20261223T010000--a-plane-or-a-short-approximation-to-the-identity__workbook}
+\externaldocument[b01-]{20261225T010000--signed-sums-over-internal-bits__workbook}
+\externaldocument[b02-]{20261225T020000--one-trace-per-accepting-path__workbook}
+\externaldocument[b03-]{20261225T030000--lanes-bundles-and-elementary-factors__workbook}
+\externaldocument[b04-]{20261225T040000--tasks-messages-and-plans__workbook}
+\externaldocument[b07-]{20261226T030000--sums-left-outside-the-second-compression__workbook}
+\externaldocument[b08-]{20261226T040000--distributing-the-side-computation__workbook}
+\externaldocument[b10-]{20261226T060000--a-program-that-prints-its-own-plan__workbook}
+\externaldocument[b11-]{20261227T010000--one-accelerated-network-for-all-settings__workbook}
+
+\newcounter{chap}
+\input{chapters}\chapnumber{20261226T010000}
+\renewcommand{\thesection}{\thechap.\arabic{section}}
+\numberwithin{equation}{section}
+
+\theoremstyle{definition}
+\newtheorem{problem}{Problem}[section]
+\newtheorem{definition}{Definition}[section]
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{example}{Example}[section]
+\theoremstyle{remark}
+\newtheorem*{leanremark}{In the Lean formalization}
+\newcommand{\leansrc}[3]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1\#L#2}{#3}}
+\newcommand{\leanfile}[2]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\rank}{\operatorname{rank}}
+\setlength{\emergencystretch}{2em}
+
+\title{Subtracting two computations}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\refstepcounter{chap}\label{chap}
+
+\paragraph{Prerequisites.}
+A modular line and a modular plane are modular spectral spaces
+over \(\Q\) on the whole Euclidean line and plane, respectively
+(Definition~\ref{g1-def:space}).  We assume familiarity with
+matrices on rails, signed machines, elementary factors and plans
+(Chapters~\ref{b01-chap}--\ref{b04-chap}).
+Write \(\lg:=\log_2\), \(\lg 0:=-\infty\).
+Let \(h\) tend to infinity through powers of two.  The exponents,
+gaps and fractions called fixed below are independent of \(h\).
+Bounds may depend on them and hold for all programs and pin bits
+of the indicated sizes.
+
+\section{The difference we need}\label{sec:target}
+
+For the adelic comparison \cite[Theorem~4.2]{ERH},
+Chapter~\ref{g1-chap} obtains a modular plane by ruling out
+a family of matrices as below (Problem~\ref{g1-pr:plane}).
+We prove Theorem~\ref{g1-thm:short}.  Recall that square exclusion means
+that a modular line exists and no modular plane exists
+(Definition~\ref{g1-def:exclusion}).
+
+\begin{theorem}[Short approximation]\label{thm:short}
+  Assume square exclusion.  There are a fixed \(\epsilon_*>0\)
+  and an infinite set \(\mathcal{N}\) of positive integers such that
+  for each \(N_1\in\mathcal{N}\), writing \(r:=2^{N_1}\), there are
+  an integer \(b\ge0\) and a matrix \(Z\in(2^{-b}\Z)^{r\times r}\)
+  indexed by row and column strings \(x,y\in\{0,1\}^{N_1}\) satisfying
+  \[
+    \rank_{\Q}Z\le2^{(1-\epsilon_*/2)N_1},\qquad
+    (I_r-Z)_{xy}\in2^{20N_1}\Z+[-2^{-18N_1},2^{-18N_1}]
+    \quad\text{for all }x,y,
+  \]
+  with \(\lg(1+b/N_1)=o(N_1)\) along \(\mathcal{N}\).
+\end{theorem}
+
+How can two computations on \(x,y\) produce \(Z\)?
+A control program \(\mathfrak{u}\) deterministically chooses settings
+and weights for a product of elementary factors without reading
+\(x,y\).  Write \(M(\mathfrak{u})\) for the weighted sum
+of the resulting matrices on these strings.  Substituting a dyadic
+sum described by one trivalent program for the product gives
+\(\widehat{M}(\mathfrak{u})\).
+At each setting the first input bounds the rank of the difference
+after removing two errors, one entrywise divisible by a large
+power of two and the other small in absolute value
+(Definition~\ref{b01-def:precision}).  Summing \(n\ge1\) such
+low-rank parts adds at most \(2\lg n\) to the common bound on
+twice the binary logarithm of rank.
+
+Suppress the argument \(\mathfrak{u}\).  Simply arranging \(M=I_r\)
+would leave \(\widehat{M}\) to account for.  The second input gives
+a weighted sum \(F(\mathfrak{u})\) of plan values on the same strings
+to be computed on the original factors.  For every \(\mathfrak{u}\),
+\(\widehat{M}-F\) consists entirely of these two kinds of error.
+The third supplies one program with \(M=I_r+F\).  For this program we can use
+\[
+  I_r=(M-\widehat{M})+(\widehat{M}-F)
+\]
+and need a rank bound only for the low-rank part of the first difference
+\cite[\S15.4]{Tensor}.
+
+\section{One replacement for all settings}\label{sec:acceleration}
+
+To estimate \(M-\widehat{M}\) term by term we need a replacement
+that works for every setting of the pins off the rails.
+Assume square exclusion throughout.  Recall \eqref{b03-eq:counts}
+and Definition~\ref{b03-def:bundle} for fixed positive integers
+\(\gamma_H,\gamma_P\).
+\[
+  \begin{gathered}
+    V=2^h,\quad R_T=2^{(\lg h)^4},\quad R_H=h^{\gamma_H},
+    \quad U_0=2^{\lfloor .05\lg h\rfloor},\quad Q=R_H/U_0,\\
+    P_0=V/h^{\gamma_P},\qquad P_1=P_0/128,\qquad
+    N_0=R_TP_0,\qquad N_1=R_TP_1 .
+  \end{gathered}
+\]
+By Problem~\ref{b03-pr:powers}, for all sufficiently large \(h\)
+these counts are powers of two and \(R_H\) divides \(R_T\) and
+\(P_1\).  Work at such \(h\) throughout.
+Take \(R_T\) independent copies of one elementary factor, a
+trivalent program of size at most \(V\) with \(P_0\) pins including
+\(P_1\) disjoint rails (Definition~\ref{b03-def:factor}).
+Number the factors from zero and list the rails in factor order,
+then in the order within each factor.
+Write \(A\) for their contraction, the product of the entries
+of the copies.  At a setting \(s\) of all pins off the rails,
+write \(A(s)\) for the matrix with entries \(A(x,y,s)\), where
+\(x,y\in\{0,1\}^{N_1}\) give the bits at \(-1,1\) in rail order
+(Definition~\ref{b01-def:rail}).  For any such rational matrix
+\(B\) write \(\nu(B):=2\lg\rank_{\Q}B\) (Problem~\ref{g1-pr:rank}).
+In particular \(\nu(I_r)=2N_1\) for \(r:=2^{N_1}\).
+
+The first input is Theorem~\ref{b11-thm:accelerate}
+of Chapter~\ref{b11-chap}
+\cite[Theorem~9.1, \(k=1\)]{Tensor}.  We combine the accelerated
+program with tables for routing and copying bits.  The bounds
+in (ii) let one description of this graph and its control data
+fit in the advice.  Execution fits the individual instructions
+on the pins.
+
+\begin{theorem}[Acceleration]\label{thm:acceleration}
+  Under square exclusion, for every fixed \(\epsilon>0\), every
+  sufficiently large fixed \(\gamma_H\), and each fixed \(\gamma_P\ge1\),
+  there is a \(\delta_*>0\) such that for all large \(h\) and
+  every such \(A\) there is a dyadic sum \(\widehat{A}\) on the same
+  pins with the following properties.
+  \begin{enumerate}
+  \item[(i)] For every \(s\) there are matrices on the rails with
+    \[
+      A(s)-\widehat{A}(s)=Z_s+G_s+L_s,\qquad
+      \nu(Z_s)\le(2-\delta_*)N_1.
+    \]
+    For some integer
+    \(0\le b_s\le N_0h^{O(1)}\), entrywise
+    \[
+      Z_s\in2^{-b_s}\Z,\qquad G_s\in2^{1000N_1}\Z,\qquad
+      \lvert L_s\rvert\le2^{-1000N_1}.
+    \]
+    The bound on \(b_s\) is independent of the factor and \(s\).
+  \item[(ii)] One trivalent program of size at most \(N_0h^{\epsilon}\)
+    with contraction \(A'\) gives, on the original pin bits \(\xi\),
+    \[
+      \widehat{A}(\xi)=
+      \sum_{\theta\in\Theta}2^{j(\theta)}A'(\xi,s(\theta)),
+      \qquad j(\theta)\in\Z,\quad \lvert j(\theta)\rvert\le V^3 .
+    \]
+    Here \(\Theta\) is the set of valid descriptors.  Use fixed-length
+    codes, prefixing a \(1\) and padding on the left with zeros for
+    variable lengths.  A Boolean circuit tests membership in \(\Theta\),
+    accepting one code per descriptor, and on success
+    gives the signed exponent \(j(\theta)\) and the setting
+    \(s(\theta)\) of all additional pins, independently of \(\xi\)
+    (Definition~\ref{b01-def:circuit} and the paragraph after
+    Definition~\ref{b01-def:dyadic}).
+    The program has \(R_H\) lanes with identical tables at copies of each
+    base vertex and edges matching lanes by exclusive or with
+    prescribed strings (Definition~\ref{b03-def:lanes}).
+    Corresponding pins in each consecutive group of \(R_H\)
+    factors form a bundle in increasing factor order, the lane order.
+    Circuit size, code length and the length of the extra setting
+    including padding to whole bundles are \(V^{o(1)}\).
+    The program and circuit may depend on the factor.
+  \end{enumerate}
+\end{theorem}
+
+\section{The instructions for one term}\label{sec:controller}
+
+Computing \(F\) on the original factors must leave the rails open.
+Can each factor's auxiliary pins hold its program, other data
+and copies of message bits?
+
+For fixed integers
+\(c_{\mathrm{fac}}\ge4\), \(\gamma_P>c_{\mathrm{fac}}\) and
+\(\gamma_H\ge1\) and all large \(h\), Theorem~\ref{b03-thm:factor}
+gives an elementary factor computing the signed accepting count
+of the machine of Chapter~\ref{b02-chap}.  Recall from
+\eqref{b03-eq:cap} the word length \(w=128h\), the number of
+instruction pairs \(P_{\mathrm{ins}}=h^2/(2w)\) (\(=h/256\))
+and the step bound \(L_{\mathrm{fac}}=\lfloor V/h^{c_{\mathrm{fac}}}\rfloor\).
+Choose this interpreter in every copy.  The first \(h^2\)
+auxiliary pins supply the program in increasing address order,
+most significant bit first per word.  Use consecutive words
+after the program, one low bit each with higher bits zero,
+row then column per rail in order, then the remaining data in
+prescribed order.  There is no output test.  One program gives
+the indicator of equality on all rails independently of the
+remaining data.
+
+The order of choices matters.  Under square exclusion there exists
+\(0<a_*<.001\) for which the plan and execution inputs hold with
+the following choices \cite[Lemma~10.1 and \S\S15.1, 15.3--15.4]{Tensor}.
+Take sufficiently small fixed \(0<\epsilon<a_*/10\) and a fixed
+integer \(c_{\mathrm{fac}}\ge4\).  Choose one basic bound \(O(h^C)\)
+for the finitely many overheads of both constructions and the
+products used there.  The exponent \(C\) is independent of
+\(\gamma_H,\gamma_P\) and the precision and capacity ratios
+(Definition~\ref{b03-def:basic}).
+Take an integer \(c_*>c_{\mathrm{fac}}\) with \(c_*\ge C+2\),
+then \(\gamma_H>100c_*\) sufficiently large for all three inputs,
+then \(\gamma_P>10c_*\) sufficiently large.
+Apply Theorem~\ref{thm:acceleration} to the interpreter factors,
+obtaining a fixed \(\delta_*>0\) and a sum \(\widehat{A}\) for
+each large \(h\).
+
+The outer sum ranges over strings selecting instructions and
+strings shared by tasks.  Each bit of these indices may double
+the rank bound.  To allow for this loss take a fixed negative
+power of two \(\sigma\) so small that
+\begin{equation}\label{eq:shared}
+  \Lambda:=\sigma N_0<N_1/100,\quad
+  2\Lambda<\delta_*N_1/4,\quad
+  P_{\mathrm{w}}:=16\Lambda/R_T,\quad 2P_1+P_{\mathrm{w}}<P_0 .
+\end{equation}
+Reserve \(P_{\mathrm{w}}\) pins per factor for copies of shared
+bits.  Allow more space for individual instructions than for
+the common description and more time to write them.  The limits
+on advice bits, total auxiliary output bits and steps are
+\begin{equation}\label{eq:limits}
+  D_*:=N_0h^{-\gamma_H+c_*},\quad
+  B_*:=N_0h^{-\gamma_H+10c_*},\quad
+  M_*:=N_0h^{-\gamma_H+20c_*}.
+\end{equation}
+
+\begin{problem}\label{pr:fit}
+  Show that \eqref{eq:shared} is possible independently of \(h\).
+  For large \(h\) show that \(P_1,P_{\mathrm{w}},\Lambda,B_*/R_T\)
+  are powers of two divisible by \(R_H\), hence by \(Q\), and
+  that \(D_*,M_*\) are integers.  Check that \(B_*/R_T\ge h^2\) and
+  \(2P_1+P_{\mathrm{w}}+B_*/R_T<P_0\).
+\end{problem}
+
+\begin{problem}\label{pr:limits}
+  Group the \(N_1\) rails and the \(R_TP_{\mathrm{w}}=16\Lambda\)
+  further bits separately in successive intervals of length \(Q\).
+  Show that naming one destination factor per interval takes
+  \(O(D_*)\) bits even with \(O(h)\) bits per record.  Verify
+  \[
+    D_*h^{c_*}=o(B_*),\qquad B_*h^{c_*}=o(M_*),\qquad M_*=o(N_1).
+  \]
+\end{problem}
+
+Divide the external rail and bit lists into consecutive intervals
+of length \(Q\), numbered from zero in each list.
+Choose advice \(Y\) of at most \(D_*\) bits independently of the
+controller code (Definition~\ref{b03-def:advice}).
+
+\begin{definition}\label{def:controller}
+  A \emph{controller} is any \(h^2\)-bit string \(\mathfrak{u}\)
+  run as code on the machine of Chapter~\ref{b02-chap} with
+  \(128h\)-bit words and step bound \(M_*\).  Run it deterministically,
+  rejecting any fetched guess and ignoring emitted signs.  A
+  \emph{selector} \(\mathfrak{d}\) is a bit string of length at
+  most \(M_*\), possibly empty.
+
+  Before choosing \(\mathfrak{u}\), prescribe consecutive disjoint
+  records after the program, one word per integer or bit.  Supply \(h\),
+  \(V,R_T,R_H,U_0,Q,P_0,P_1,N_0,N_1\), the machine parameters
+  \(w,P_{\mathrm{ins}},L_{\mathrm{fac}}\), \(\Lambda,P_{\mathrm{w}},D_*,B_*,M_*\),
+  \(\lvert Y\rvert,\lvert\mathfrak{d}\rvert\), then the strings
+  \(Y,\mathfrak{u},\mathfrak{d}\) in order, padding \(Y,\mathfrak{d}\)
+  on the right with zeros to their limits.  Reject writes to this
+  copy of \(\mathfrak{u}\).  Supply no rail bits.
+
+  Output records follow, with destinations in interval order.
+  \begin{enumerate}
+  \item[(i)] An integer \(j_{\mathfrak{d}}\), stored as
+    \(j_{\mathfrak{d}}+100N_1\), and the controller's auxiliary
+    output of \(B_*/R_T\) bits per factor in factor order,
+    starting in each with that factor's \(h^2\) program bits.
+  \item[(ii)] A destination factor for each interval of \(Q\) rails.
+  \item[(iii)] An integer \(\ell\) and a destination factor for each
+    interval of \(Q\) bits in the list of \(16\Lambda\) bits.
+  \end{enumerate}
+  The two destination maps are the \emph{allocations}.
+  Retain \(\mathfrak{d}\) exactly on acceptance within the bound
+  with \emph{legal output}.  This requires bit words in \(\{0,1\}\),
+  \(\lvert j_{\mathfrak{d}}\rvert\le100N_1\), \(0\le\ell\le\Lambda\),
+  \(Q\mid\ell\) and exactly \(P_1/Q\) rail intervals and
+  \(P_{\mathrm{w}}/Q\) list intervals per factor.
+\end{definition}
+
+The counts and record addresses need at most \(h+o(h)\) bits
+and so fit in words.
+
+\begin{example}\label{eg:selector}
+  Keep just the selector \(01\) by testing its length and
+  both bits.  Take \(j_{01}=-1,\ \ell=Q\).
+  In each list send successive groups of \(P_1/Q\) or
+  \(P_{\mathrm{w}}/Q\) intervals to successive factors.
+  Thus rail intervals \(0,P_1/Q\) go to factors \(0,1\)
+  respectively.  Give each factor the equality program and
+  zero-fill the rest of its auxiliary output.  Advance a destination
+  counter after each group and write the padded programs and zeros
+  in one pass over \(B_*\) bits.  This takes \(O(D_*+B_*)\) steps
+  by the record count in Problem~\ref{pr:limits}.
+\end{example}
+
+Each message bit fills two task inputs (Definition~\ref{b04-def:message}).
+To supply both copies, sum over \(u\in\{0,1\}^{\ell}\).
+The \emph{singles} are the individual bits of the list
+\begin{equation}\label{eq:copies}
+  (u,0^{\Lambda-\ell},u,0^{\Lambda-\ell},0^{14\Lambda}),
+\end{equation}
+where \(0^n\) denotes \(n\) zeros.  A \emph{delivery rule} uses
+only the allocations and advice to list each factor's assigned
+intervals once each, separately for rails and list bits.  Fill
+consecutive positions in that order, preserving order within each
+interval and keeping rail ends paired at their respective terminals.
+
+On the auxiliary pins place the \(B_*/R_T\) output bits first,
+then \(P_{\mathrm{w}}\) list bits, then zeros.  Keep the exponent
+outside the factors.  Write \(A_{\mathfrak{d},u}\) for the matrix
+in external rail order and likewise for \(\widehat{A}\), with the
+same delivery rule and pin positions.
+
+\begin{definition}\label{def:sums}
+  For the chosen advice and delivery rule, write
+  \[
+    M(\mathfrak{u}):=\sum_{\mathfrak{d},u}
+    2^{j_{\mathfrak{d}}}A_{\mathfrak{d},u},\qquad
+    \widehat{M}(\mathfrak{u}):=\sum_{\mathfrak{d},u}
+    2^{j_{\mathfrak{d}}}\widehat{A}_{\mathfrak{d},u},
+  \]
+  summing once for each retained selector and each string of
+  its prescribed length, even when settings coincide.
+\end{definition}
+
+\begin{example}\label{eg:sums}
+  In Example~\ref{eg:selector} the equality program ignores the list,
+  so each string contributes \(I_r/2\) and \(M=2^{Q-1}I_r\).
+  To illustrate just the list calculation, take \(Q=\ell=2,\ \Lambda=4\).
+  For \(u=10\) the \(64\) positions have ones only at \(0,4\),
+  counting from zero.  The four strings contribute \(2I_r\) in all.
+\end{example}
+
+\section{The cost of summing}\label{sec:sum}
+
+Before choosing the program we need a bound on
+\(\nu\) for the low-rank part of \(M-\widehat{M}\).
+How much of \(\delta_*N_1\) can summing over selectors and shared
+strings in Definition~\ref{def:sums} cost?
+
+\begin{problem}\label{pr:order}
+  For each retained \(\mathfrak{d}\) and \(u\in\{0,1\}^{\ell}\)
+  of its prescribed length, show that the rail assignment induces
+  the same permutation on rows and columns.  Deduce that the
+  decomposition in Theorem~\ref{thm:acceleration}(i) applies to
+  \(A_{\mathfrak{d},u}-\widehat{A}_{\mathfrak{d},u}\) with
+  unchanged bounds.
+\end{problem}
+
+\begin{problem}\label{pr:cross}
+  Why preserve the terminals?  On two rails show that the
+  matrix with entry \(\mathbf{1}_{x_1=x_2}\mathbf{1}_{y_1=y_2}\)
+  has rank one, but exchanging the inputs \(x_2,y_1\) gives
+  \(I_4\), of rank four.
+\end{problem}
+
+Write \(Z_{\mathfrak{d},u},G_{\mathfrak{d},u},L_{\mathfrak{d},u}\)
+for the matrices obtained in Problem~\ref{pr:order}.  Denote their
+respective sums with the weights of Definition~\ref{def:sums} by \(Z,G,L\).
+
+\begin{problem}\label{pr:count}
+  Prove that the number of pairs \((\mathfrak{d},u)\) is at most
+  \((2^{M_*+1}-1)2^{\Lambda}\), even if every selector is retained.
+  Why is there no additional factor counting descriptors of
+  \(\widehat{A}\)?
+\end{problem}
+
+For a nonempty finite family of rational matrices on the same rails,
+the rank of a sum with weights \(2^j\), \(j\in\Z\), is at most
+the sum of the ranks (Problem~\ref{b01-pr:rank}).
+
+\begin{problem}\label{pr:charge}
+  Show that for all large \(h\)
+  \[
+    \nu(Z)\le(2-\delta_*)N_1+2(M_*+1+\Lambda)
+    \le(2-\delta_*/2)N_1 .
+  \]
+  Include the empty sum and zero matrices, using \(\nu(0)=-\infty\).
+\end{problem}
+
+The next three problems specialize the rules for weight shifts,
+denominators and sums (Problems~\ref{b01-pr:shift},
+\ref{b01-pr:denominator} and~\ref{b01-pr:sum}).
+
+\begin{problem}\label{pr:weight}
+  For one pair show entrywise that
+  \[
+    2^{j_{\mathfrak{d}}}G_{\mathfrak{d},u}\in2^{900N_1}\Z,
+    \qquad
+    \bigl\lvert 2^{j_{\mathfrak{d}}}L_{\mathfrak{d},u}\bigr\rvert
+    \le2^{-900N_1}.
+  \]
+  Which sign of \(j_{\mathfrak{d}}\) can cause a loss in each bound?
+\end{problem}
+
+\begin{problem}\label{pr:denominator}
+  Suppose \(2^{b'}Z_{\mathfrak{d},u}\) is integral for every
+  retained pair, with \(b'\ge0\) an integer.  Show that
+  \(2^{b'+100N_1}Z\) is integral independently of the number of
+  pairs.  Deduce that the common denominator exponent can be
+  taken at most \(N_0h^{O(1)}\).
+\end{problem}
+
+\begin{problem}\label{pr:errors}
+  Show that \(G\) still has entries in \(2^{900N_1}\Z\) and that
+  for all large \(h\)
+  \[
+    \lvert L_{xy}\rvert\le2^{-900N_1+M_*+1+\Lambda}
+    \le2^{-100N_1}\qquad\text{for all }x,y .
+  \]
+\end{problem}
+
+Problems~\ref{pr:order}--\ref{pr:errors} give the comparison
+of \cite[(15.1)]{Tensor}.\par\nobreak
+\begin{lemma}\label{lem:comparison}
+  Under square exclusion, make the choices of
+  Section~\ref{sec:controller}.  For all large \(h\), every advice
+  string of at most \(D_*\) bits, every delivery rule and every
+  controller, there are \(r\)-by-\(r\) matrices \(Z,G,L\) and
+  an integer \(0\le b\le N_0h^{O(1)}\) such that for all \(x,y\)
+  \[
+    \begin{gathered}
+      M-\widehat{M}=Z+G+L,\qquad \nu(Z)\le(2-\delta_*/2)N_1,\\
+      Z_{xy}\in2^{-b}\Z,\qquad G_{xy}\in2^{100N_1}\Z,\qquad
+      \lvert L_{xy}\rvert\le2^{-100N_1}.
+    \end{gathered}
+  \]
+\end{lemma}
+
+\section{Choosing the program}\label{sec:subtract}
+
+To apply Lemma~\ref{lem:comparison} to the identity, can we
+run a sum approximating \(\widehat{M}\) on the original factors
+and add \(I_r\) in a separate term?
+
+Recall that a plan \(\Pi\) prescribes tasks \(v\) with work caps
+\(L_v\), their input positions and instructions, and messages
+\(f\) of lengths \(\ell_f\).  Its value \(A_{\Pi}\) sums the
+product of the signed task values over one string per message
+(Definition~\ref{b04-def:plan}).  The second input bounds the work and
+message lengths for distributing the tasks.  It is proved
+in Chapter~\ref{b08-chap} (Theorem~\ref{b08-thm:plan})
+\cite[\S15.3, (15.2) and the final list on p.~72]{Tensor}.
+
+\begin{theorem}[The plan]\label{thm:plan}
+  Assume square exclusion.  For the interpreter and replacement
+  of Section~\ref{sec:controller}, with the fixed choices there
+  and all large \(h\), there are a delivery rule and advice \(Y\)
+  of at most \(D_*\) bits serving every controller.
+  For each integer \(\lvert j_0\rvert\le V^4\) there is a report
+  scheme for the combined graph as one block with input exponent
+  \(j_0\) (Definition~\ref{b04-def:report}).
+  Given the parameters, \(Y\) and \(\mathfrak{u}\), one deterministic
+  procedure checks any binary string of at most \(D_*\) bits.
+  The accepted strings \(\mathcal{C}_{\mathfrak{u}}\) encode
+  \(j_0\) and valid common and local reports with new exponent
+  in \([-30N_1,20N_1)\), one code per such triple.
+  On each accepted code \(c\) the procedure writes this exponent
+  \(j'_{\mathfrak{u},c}\) and a plan \(\Pi_{\mathfrak{u},c}\) on
+  the rails.  The cost including output is \(D_*h^{O(1)}\) bits
+  and steps on every string, even on rejection.
+  For every \(\mathfrak{u}\) we have
+  \[
+    \begin{gathered}
+      F(\mathfrak{u}):=\sum_{c\in\mathcal{C}_{\mathfrak{u}}}
+      2^{j'_{\mathfrak{u},c}}A_{\Pi_{\mathfrak{u},c}},\\
+      \bigl(F(\mathfrak{u})-\widehat{M}(\mathfrak{u})\bigr)_{xy}
+      \in 2^{20N_1}\Z+[-2^{-19N_1},2^{-19N_1}]
+      \quad\text{for all }x,y .
+    \end{gathered}
+  \]
+  In every such plan both ends of each rail interval go intact
+  to one task.  Even if a task rejects,
+  \[
+    \sum_f\ell_f\le\Lambda/64,\qquad
+    \sum_v L_v\le Sh^{O(1)},\qquad \max_v L_v\le V^{.5},
+  \]
+  where \(S\) counts the vertices over all lanes after padding
+  to \(\lceil N_0h^{2\epsilon}/R_H\rceil\) bases
+  (Problem~\ref{b07-pr:size}).
+  Task words have \(O(h)\) bits.  The common programs and the
+  dictionary, an external table of values in \(\{0,1,-1\}\) on
+  strings of at most \(\lfloor h^{4/5}\rfloor\) bits
+  (Definition~\ref{b04-def:dictionary}), take \(V^{o(1)}\) bits.
+  The polynomial overheads are basic.
+\end{theorem}
+
+Theorem~\ref{b10-thm:execution} in Chapter~\ref{b10-chap}
+proves the third input by having the controller supply its own
+bits as expected initial data in the
+plan's trace checks.  The controller need not run the computation
+whose trace is checked \cite[\S15.4]{Tensor}.\par\nobreak
+
+\begin{theorem}[Execution]\label{thm:execution}
+  Under the hypotheses of Theorem~\ref{thm:plan}, for each large
+  \(h\) the advice, delivery rule and procedure there can be chosen
+  so that some \(h^2\)-bit controller \(\mathfrak{u}\) satisfies
+  on all rail bits
+  \[
+    M(\mathfrak{u})=I_r+F(\mathfrak{u}).
+  \]
+\end{theorem}
+
+\begin{problem}\label{pr:subtract}
+  Take this \(\mathfrak{u}\) in Lemma~\ref{lem:comparison} and
+  Theorem~\ref{thm:plan}.  Show that \(I_r-Z\) is the sum
+  of an entrywise multiple of \(2^{20N_1}\) and a matrix
+  with entries of absolute value at most
+  \(2^{-100N_1}+2^{-19N_1}\le2^{-18N_1}\).
+\end{problem}
+
+By Problem~\ref{b03-pr:height}, \(N_1=N_0/128=2^{h+o(h)}\)
+and every integer \(0\le b\le N_0h^{O(1)}\) satisfies
+\(\lg(1+b/N_1)=O(\lg h)=o(N_1)\).
+
+\begin{problem}\label{pr:finish}
+  Choose a subsequence along which \(N_1\) increases strictly.
+  Convert the bound on \(\nu(Z)\) to a rank bound and prove
+  Theorem~\ref{thm:short} with \(\epsilon_*:=\delta_*/2\).
+\end{problem}
+
+\begin{leanremark}
+  In \cite{OL}, for real \(x,y,\varepsilon\) the relation
+  \leansrc{OAI/NumberTheory/Transcendence/Tensor/Diagonal/Near.lean}{19}{\nolinkurl{Near}}
+  means \(\lvert x-y-2n\rvert\le\varepsilon\) for some \(n\in\Z\).
+  At one input where \(x=1+y\),
+  \leansrc{OAI/NumberTheory/Transcendence/Tensor/Diagonal/Final.lean}{31}{\nolinkurl{diagonal_impossible}}
+  compares \(x\) and \(y\) through a third value at that input.
+  The two errors of \(1/4\) add to \(1/2\), whereas \(x=1+y\)
+  requires \(\varepsilon\ge1\) by
+  \leansrc{OAI/NumberTheory/Transcendence/Tensor/Diagonal/Near.lean}{109}{\nolinkurl{Near.diag}}.
+  Here the corresponding obstruction involves matrix rank
+  (Theorem~\ref{g1-thm:rank}).
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall the short approximation (Theorem~\ref{thm:short}) and
+the comparison for every controller (Lemma~\ref{lem:comparison}).
+Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-difference}
+  \emph{Reconstruct.}  Outline the proof of the short approximation
+  from acceleration, the plan and execution
+  (Theorems~\ref{thm:acceleration}, \ref{thm:plan}
+  and~\ref{thm:execution}).  Where does the loss in \(\nu\)
+  come from, and why is it less than the initial saving?
+\end{problem}
+
+\begin{problem}\label{pr:back-choice}
+  \emph{Why this way?}  Suppose each controller could choose its
+  own advice for the plan estimate, and for each advice some
+  controller gave the execution identity.  Would those quantifiers
+  force both conclusions for one pair?  Give a counterexample
+  to this logical implication with two choices of each.
+\end{problem}
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:controller}}
+\begin{description}
+\item[\ref{pr:fit}] Divide by \(P_0\) per factor and compare binary
+  exponents for divisibility.
+\item[\ref{pr:limits}] Use \(R_H/Q=U_0\le h^{.05}\).
+\end{description}
+
+\subsection*{\S\ref{sec:sum}}
+\begin{description}
+\item[\ref{pr:order}] Follow the coordinates of the two bit strings.
+\item[\ref{pr:count}] Use a finite geometric sum and the order
+  of the quantifiers in acceleration.
+\item[\ref{pr:charge}] Compare \(2\Lambda\) and \(2(M_*+1)\)
+  separately with the gap.
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-difference}] Count the weighted terms, bound
+  the two errors separately, then choose the controller and subtract.
+\item[\ref{pr:back-choice}] Make one comparison hold on the diagonal
+  of a two-by-two table, then test where the other is required.
+\end{description}
+
+\begin{thebibliography}{99}
+\bibitem[ERH]{ERH} OpenAI, \emph{The extended Riemann hypothesis for Dedekind zeta functions}, preprint, 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[OL]{OL} OpenAI, Lean formalization accompanying [ERH], \url{https://github.com/openai/math/tree/0a7d702/lean}.
+\bibitem[Tensor]{Tensor} OpenAI, \emph{Arithmetic tensor geometry}, preprint, 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\end{thebibliography}
+\end{document}

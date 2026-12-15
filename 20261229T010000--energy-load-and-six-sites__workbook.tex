@@ -1,0 +1,552 @@
+\documentclass[reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{needspace}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+\externaldocument[g1-]{20261223T010000--a-plane-or-a-short-approximation-to-the-identity__workbook}
+\externaldocument[g2-]{20261223T020000--inserting-a-point-without-losing-modularity__workbook}
+\externaldocument[b01-]{20261225T010000--signed-sums-over-internal-bits__workbook}
+\externaldocument[b03-]{20261225T030000--lanes-bundles-and-elementary-factors__workbook}
+\externaldocument[b20-]{20261228T020000--replacing-wires-on-a-ball__workbook}
+\externaldocument[b31-]{20261229T020000--one-decrease-of-energy__workbook}
+\externaldocument[b38-]{20261230T040000--from-distances-to-integral-wire-widths__workbook}
+
+\newcounter{chap}
+\input{chapters}\chapnumber{20261229T010000}
+\renewcommand{\thesection}{\thechap.\arabic{section}}
+\numberwithin{equation}{section}
+
+\theoremstyle{definition}
+\newtheorem{problem}{Problem}[section]
+\newtheorem{definition}{Definition}[section]
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{example}{Example}[section]
+\theoremstyle{remark}
+\newtheorem*{leanremark}{In the Lean formalization}
+\newcommand{\leansrc}[3]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1\#L#2}{#3}}
+\newcommand{\leanfile}[2]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}}
+
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\setlength{\emergencystretch}{2em}
+
+\title{Energy, load and six sites}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\refstepcounter{chap}\label{chap}
+
+\paragraph{Prerequisites.}
+Contractions and replicated graphs (Chapters~\ref{b01-chap}
+and~\ref{b03-chap}), modular spectral points on rational tensors
+(Definition~\ref{g1-def:dyadic}) and segments in spectral spaces
+(Lemma~\ref{g2-lem:geometry}).  Write \(\lg:=\log_2\).
+
+This chapter defines the energy of the strings shared between
+tables and proves the comparison (Theorem~\ref{thm:six}) that
+Chapter~\ref{b31-chap} uses to reduce this cost.
+A \emph{site} labels one table.  A \emph{string equality} is the
+indicator that two binary words of the same length agree.
+To reduce the number of shared bits, we replace two string equalities
+by a weighted sum of contractions on six sites.  The new strings
+fall into two groups.  For either group we can bring both ends
+of each of its strings to the same table and sum over them there.
+
+How can we bound the total width still shared?  We sum the squared
+widths divided by their respective positive weights (masses).
+A comparison of squared distances with factor \(31/16\) bounds
+this cost by \(J'\) times the old cost plus rounding and correction
+terms, for any \(31/16<J'<2\).  In one replacement the smaller
+group cost is at most half the total, so small relative losses of
+mass still leave the leading coefficient below one \cite[\S10.3]{Tensor}.
+
+\section{Counting internal bits}\label{sec:energy}
+
+To count shared bits we add the widths of the strings still summed.
+Recall that contraction sums the product of the tables over one
+bit per internal edge, with pins prescribed (Definition~\ref{b01-def:network}).
+We allow rational tables and group parallel bits into strings.
+
+\begin{definition}\label{def:network}
+  A \emph{network with slots} is a replicated graph
+  (Definition~\ref{b03-def:lanes}) with \(R\) lanes, equipped with
+  slots, strings in place of bits and tables as follows.
+  Here \(R\) is a power of two.  The \emph{positions} are the vertex copies
+  \(v_{\iota}:=(v,\iota)\), with \(\iota\in\{0,1\}^{\lg R}\).
+  A base arc \(e:v\to v'\) gives one arc
+  \(\alpha:v_{\iota}\to v'_{\iota\oplus c_e}\) per lane.
+  The \emph{slots} are the indices \(1,\ldots,d'\) for a power of two \(d'\).
+
+  The data are the graph, slot numberings, a width \(w_{\alpha}\)
+  per arc, a finite set of argument names with finite ranges and,
+  at each position, a list of names and a table \(A_{v,\iota}\),
+  such that the following conditions hold.
+  \begin{enumerate}
+  \item[(i)] The base is a finite nonempty directed multigraph
+    without loops.  At each base vertex
+    the incoming and outgoing arcs are numbered separately, each
+    list bijectively by the slots.  Copies inherit both numbers.
+  \item[(ii)] Each arc shares one string
+    \(\eta_{\alpha}\in\{0,1\}^{w_{\alpha}}\) between its ends,
+    with \(w_{\alpha}\) a nonnegative integer.
+  \item[(iii)] Each table takes rational values on the listed
+    arguments and incident strings.
+  \end{enumerate}
+  For an assignment \(\xi\) of one value per name, the contraction is
+  \[
+    A(\xi):=\sum_{\eta\in\prod_{\alpha}\{0,1\}^{w_{\alpha}}}
+    \prod_{v,\iota} A_{v,\iota}(\xi|_{v,\iota},\eta|_{v,\iota}),
+  \]
+  where the restrictions list the arguments at each position.
+\end{definition}
+
+Prescribed arguments move with their tables and contribute nothing
+to widths or loads.  We take \(d'\) a power of two so that
+\(\lg d'\) lane bits can select a slot in Chapter~\ref{b31-chap}.
+
+\begin{example}\label{eg:shift}
+  Take bases \(v,v'\), one slot each way and lanes \(0,1\).
+  Use displacement \(1\) from \(v\) and \(0\) from \(v'\).
+  Suppressing the comma in a position, take the following widths.
+  \[
+    \begin{array}{c|rrrr}
+      \alpha & v0\to v'1 & v1\to v'0 & v'0\to v0 & v'1\to v1\\ \hline
+      w_{\alpha}&1&3&0&2
+    \end{array}
+  \]
+  The third arc keeps its slots and carries only the empty string.
+  With all entries one the contraction is \(2\cdot8\cdot1\cdot4=64\).
+\end{example}
+
+\begin{definition}\label{def:cut}
+  A \emph{cut} of an arc replaces its string at both ends by one
+  prescribed argument with a fresh name and the same range.
+  The arc keeps its slots at width zero.
+\end{definition}
+
+\begin{problem}\label{pr:cut}
+  For any set of cuts show that summing over one common argument
+  per cut recovers the original contraction.  In
+  Example~\ref{eg:shift} cut the three-bit string.  Check that
+  each of eight settings contributes \(8\), whereas summing
+  independently over the two ends would give \(512\).
+\end{problem}
+
+We need a cost unchanged when a string is divided in the same
+proportions as the weight assigned to it.  For an even width,
+two halves should each cost half as much, even though each squared
+width is a quarter of the original one.
+
+\begin{definition}\label{def:energy}
+  Give each string a positive weight \(p_{\alpha}\), its \emph{mass}.
+  Its \emph{energy} at width \(w_{\alpha}\) is
+  \(w_{\alpha}^2/p_{\alpha}\).  The energy of a list is the sum
+  of its string energies.  For a network with \(n_{\mathrm{pos}}\)
+  positions use the same mass for all arcs, including empty ones.
+  Write
+  \[
+    p':=\frac{1}{n_{\mathrm{pos}}d'},\qquad
+    Y^2:=\sum_{\alpha}\frac{w_{\alpha}^2}{p'}
+    =n_{\mathrm{pos}}d'\sum_{\alpha}w_{\alpha}^2,\qquad Y\ge0
+  \]
+  for this mass and the total energy, respectively.
+  For several components take all counts on their disjoint union.
+\end{definition}
+
+\begin{example}\label{eg:mass}
+  In Example~\ref{eg:shift}, \(p'=1/4\) and
+  \(Y^2=4(1+9+0+4)=56\).  After the cut of Problem~\ref{pr:cut}
+  we still have \(p'=1/4\), but \(Y^2=20\).
+\end{example}
+
+Choose an integer scale \(m_0\ge1\).  The substitution bound
+\eqref{eq:cost} includes \(C_{\mathrm{sub}}m_0^2\) even at small
+widths.  To account for this term we include \(m_0\) in each
+position's load \cite[(10.2) and \S10.3]{Tensor}.  Permuting the loads among
+the lanes of a base preserves their mean, so we track the largest
+such mean.
+
+\begin{definition}\label{def:load}
+  The \emph{load} of a position \(v_{\iota}\) is
+  \[
+    \ell(v_{\iota}):=m_0+\sum_{\alpha\ni v_{\iota}}w_{\alpha}.
+  \]
+  Write
+  \[
+    M_1:=\max_v\frac{1}{R}\sum_{\iota}\ell(v_{\iota}),\qquad
+    M_2:=\left(\frac{1}{n_{\mathrm{pos}}}
+      \sum_{v,\iota}\ell(v_{\iota})^2\right)^{1/2},\qquad
+    \ell_{\max}:=\max_{v,\iota}\ell(v_{\iota}).
+  \]
+\end{definition}
+
+\begin{example}\label{eg:loads}
+  In Example~\ref{eg:shift} take \(m_0=2\).  In order \(v0,v1,v'0,v'1\)
+  the loads are \(3,7,5,5\).  Thus \(M_1=5,\ M_2=\sqrt{27}\)
+  and \(\ell_{\max}=7\).  After the cut in Problem~\ref{pr:cut}
+  the loads are \(3,4,2,5\),
+  giving \(M_1=7/2,\ M_2=\sqrt{27/2}\) and \(\ell_{\max}=5\).
+\end{example}
+
+\begin{problem}\label{pr:width}
+  Prove
+  \[
+    \sum_{v,\iota}\ell(v_{\iota})
+    =n_{\mathrm{pos}}m_0+2\sum_{\alpha}w_{\alpha}
+    \le n_{\mathrm{pos}}m_0+2Y .
+  \]
+  Show that equality in the bound holds exactly when all widths
+  are equal.
+\end{problem}
+
+\begin{problem}\label{pr:moment}
+  To control positions with many incident bits, prove
+  \[
+    \frac{2Y^2}{d'}\le
+    n_{\mathrm{pos}}\sum_{v,\iota}(\ell(v_{\iota})-m_0)^2
+    \le4Y^2 .
+  \]
+  Deduce \(M_2\le m_0+2Y/n_{\mathrm{pos}}\).
+\end{problem}
+
+\section{Changing the lengths of strings}\label{sec:split}
+
+To pair pieces of mass \(p'/3\) with strings of mass \(p'\),
+we change the number of equalities.  How large can the increase
+in energy be when we join \(k_0\) strings of mass \(p'>0\)
+and divide the result evenly into \(3k_0\) pieces?
+
+\begin{problem}\label{pr:join}
+  Take a nonempty finite list of pairs
+  \(u_{\alpha},u'_{\alpha}\in\{0,1\}^{w_{\alpha}}\) with masses
+  \(p_{\alpha}>0\).  Write \(\operatorname{concat}(u)\) for
+  concatenation in list order.  Add the masses when joining
+  strings.  Prove
+  \[
+    \mathbf{1}_{\operatorname{concat}(u)=\operatorname{concat}(u')}
+    =\prod_{\alpha}\mathbf{1}_{u_{\alpha}=u'_{\alpha}},
+    \qquad
+    \frac{(\sum_{\alpha}w_{\alpha})^2}{\sum_{\alpha}p_{\alpha}}
+    \le\sum_{\alpha}\frac{w_{\alpha}^2}{p_{\alpha}},
+  \]
+  with equality in the bound precisely when \(w_{\alpha}/p_{\alpha}\)
+  is constant.
+\end{problem}
+
+For an integer \(s_0\ge1\), an \emph{even split} cuts both inputs
+at the same places into \(s_0\) consecutive pieces of lengths
+differing by at most one, longer pieces first.  Each piece gets
+\(1/s_0\) of the mass.
+
+\begin{example}\label{eg:split}
+  At mass \(1\), splitting \(1011001\) into \(1011,001\) gives
+  energy \(2(16+9)=50\) in place of \(49\).  Splitting \(10\) into
+  three gives \(1,0\) and the empty string, of total energy \(6\).
+\end{example}
+
+\begin{problem}\label{pr:split}
+  For integral width \(\beta\ge0\) let \(r_0\) be its remainder
+  modulo \(s_0\).  Prove that the sum of squared lengths is
+  \[
+    \frac{\beta^2}{s_0}+\frac{r_0(s_0-r_0)}{s_0}
+    \le\frac{\beta^2}{s_0}+\frac{s_0}{4}.
+  \]
+  Show that an even split minimizes this sum among all splits
+  into \(s_0\) pieces, allowing empty pieces.
+\end{problem}
+
+\begin{problem}\label{pr:thirds}
+  For an integer \(k_0\ge1\) and any \(p'>0\), join \(k_0\)
+  strings of mass \(p'\) each and split evenly into \(3k_0\)
+  pieces.  Show that each has mass \(p'/3\) and
+  that the increase over the original energy is at most \(2k_0/p'\).
+  Check equality for \(k_0=2\) and widths \(1,2\).
+\end{problem}
+
+\section{The cost of replacing two equalities}\label{sec:sub}
+
+To bound the cost of the new strings we compare weighted sums of
+squared distances on two loopless multigraphs on a finite set
+\(\Sigma\) of at least two sites.  As in Definition~\ref{b38-def:occurrence},
+the demand edges \(\mathcal{D}\) carry the equalities to be replaced
+and the supply edges \(\mathcal{S}\) the new strings.  Distinguish
+all edges, including parallel ones.
+
+Recall that a modular spectral point \(\chi\) on rational
+\(\Sigma\)-tensors satisfies \(\chi(1)=1\),
+\(\chi(T\otimes U)=\chi(T)\chi(U)\) and \(\chi(T)\ge1\)
+for \(T\ne0\).  For dyadic arrays \(U,V\) on \(\Sigma\),
+dyadic comparison of \(U\) to \(V\) implies \(\chi(U)\le\chi(V)\)
+(Definition~\ref{g1-def:dyadic}).  On \(e=vv'\) the binary wire
+\(D_{vv'}\) tests equality of two bits.  Pad it by \(1\in\Q\) at
+all other sites (Section~\ref{g1-sec:plane}).
+Write \(d_e:=\lg\chi(D_{vv'})\ge0\) for the wire distance.
+
+For integral demand widths \(\mathbf{b}:=(b_e)_{e\in\mathcal{D}}\ge0\),
+write \(\xi\) for the tuple of strings \(\xi_{e,v}\in\{0,1\}^{b_e}\),
+one per end.  In the word bases of Section~\ref{b38-sec:target}
+the demand wire product \(U(\mathbf{b})\) satisfies
+\[
+  U(\mathbf{b})(\xi)=\prod_{e=vv'\in\mathcal{D}}
+  \mathbf{1}_{\xi_{e,v}=\xi_{e,v'}},
+  \quad
+  \lg\chi(U(\mathbf{b}))=\sum_{e\in\mathcal{D}}b_e d_e .
+\]
+
+Why multiply squared distances by masses \(p_e>0\)?
+By Cauchy--Schwarz,
+\[
+  \left(\sum_e b_e d_e\right)^2
+  \le \left(\sum_e b_e^2/p_e\right)\left(\sum_e p_e d_e^2\right),
+\]
+with equality for \(b_e=p_e d_e\) if we allow real widths in
+this numerical inequality.
+The difficulty is to obtain integer widths and an identity of arrays.
+
+The substitution of \cite[Lemma~5.10 and \S10.2]{Tensor} makes
+repeated choices from a finite list.  Equal terms at different
+places have distinct numbers.  In the histogram of
+Definition~\ref{b20-def:histogram} we write \(\kappa_{\tau}\)
+for the count of term \(\tau\), using \(\kappa,\tau\) in place of
+\(\mathsf{h},\alpha\).
+Mark the corrections for the divisible and small errors
+(Definition~\ref{b01-def:precision}).  By Definition~\ref{b38-def:hist},
+\(f_{\mathrm{corr}}(\kappa)\) is \(m_0\) times the number of marked choices.
+
+\begin{example}\label{eg:counts}
+  With terms \(1,2,3\) and only \(3\) marked, the histogram
+  \(\kappa:=(2,0,1)\) groups \(113,131,311\).
+  Each has one marked choice, so \(f_{\mathrm{corr}}(\kappa)=m_0\).
+\end{example}
+
+Here are the identity and cost bound of Lemma~\ref{b38-lem:sub},
+proved in Chapter~\ref{b38-chap} \cite[\S10.2, (10.1)--(10.2)]{Tensor}.
+\begin{lemma}[Wire substitution, recalled]\label{lem:sub}
+  Take positive rational masses \(p_e,q_e\) on demands and supplies
+  respectively, with connected supply graph.  Suppose \(0<J_0<J'\)
+  and at every modular spectral point on \(\Sigma\)
+  \begin{equation}\label{eq:test}
+    \sum_{\mathrm{dem}}p_e d_e^2\le J_0\sum_{\mathrm{sup}}q_e d_e^2 .
+  \end{equation}
+  There are an integer \(\mathfrak{b}\ge1\) and \(C_{\mathrm{sub}}>0\)
+  depending only on the graphs, masses and \(J_0,J'\).
+  For positive integer accuracy rates \(c_H,c_L\) and every sufficiently
+  large multiple \(m_0\) of \(\mathfrak{b}\) for these rates, write
+  \(E_{\mathrm{dem}}:=\sum_{\mathrm{dem}}b_e^2/p_e\).
+  Summing over histograms of
+  \(N_{\mathrm{cp}}:=\lceil\sqrt{E_{\mathrm{dem}}}/m_0\rceil\)
+  choices and shared supply strings \(\eta_e\) of widths \(w_e(\kappa)\)
+  gives
+  \[
+    U(\mathbf{b})(\xi)=\sum_{\kappa}2^{\Delta_{\kappa}}
+    \sum_{\eta}\prod_{v\in\Sigma}T_{v,\kappa}(\xi|_v,\eta|_v).
+  \]
+  Here \(\Delta_{\kappa}\in\Z\) and the tables take values in
+  \(\{0,1,-1\}\) on incident strings.  Each histogram satisfies
+  \begin{equation}\label{eq:cost}
+    f_{\mathrm{corr}}\le m_0+\sqrt{E_{\mathrm{dem}}},\qquad
+    \sum_{\mathrm{sup}}w_e^2/q_e\le J'E_{\mathrm{dem}}+
+    C_{\mathrm{sub}}(m_0^2+f_{\mathrm{corr}}^2).
+  \end{equation}
+  At zero demand use the empty histogram, zero widths and exponent,
+  and tables equal to one.
+\end{lemma}
+
+To pair the pieces of Problem~\ref{pr:thirds} with strings of mass
+\(p'\), divide all masses by \(p'\) and use the following graphs
+on six distinct sites \cite[Lemma~12.2]{Euclidean}.
+\begin{equation}\label{eq:groups}
+  \begin{array}{c|c|c}
+    &\text{edges in order}&\text{masses in order}\\ \hline
+    \text{demands}&\mathsf{AB},\mathsf{CD}&1/3,\ 1\\
+    \text{group 1}&\mathsf{AC},\mathsf{AM},\mathsf{CM},\mathsf{DN}
+                          &(16/31)(1/2,\ 1/4,\ 5/6,\ 1)\\
+    \text{group 2}&\mathsf{BC},\mathsf{BN},\mathsf{CN},\mathsf{DM}
+                          &(16/31)(1/2,\ 1/4,\ 5/6,\ 1)
+  \end{array}
+\end{equation}
+The two groups form the supply graph.  Chapter~\ref{b31-chap}
+sums one group inside the tables and retains the other, so each
+group alone must carry the full demand mass \cite[\S10.3]{Tensor}.
+
+\begin{problem}\label{pr:mass}
+  Verify connectedness of the supply graph.  Check that every
+  row has total mass \(4/3\), and that the common multiplier
+  \(16/31\) in the last two rows is forced by this requirement.
+\end{problem}
+
+\section{The comparison on six sites}\label{sec:six}
+
+To apply Lemma~\ref{lem:sub} with \(J'<2\), can we prove
+\eqref{eq:test} with \(J_0=31/16\)?  This would cancel the
+multiplier in \eqref{eq:groups}.
+
+\needspace{9\baselineskip}
+Theorem~\ref{g2-thm:extension} at \(w=1\)
+\cite[Proposition~5.7]{Tensor} reduces the test to a metric
+inequality.  For every modular spectral point on \(\Sigma\) there
+is a map of the sites into a complete geodesic modular spectral
+space realizing all \(d_e\), possibly identifying sites.
+By Problem~\ref{g1-pr:scale}, multiplying the value in bits by
+\(\log 2\) gives a spectral space with the same metric.
+
+We recall Lemma~\ref{g2-lem:geometry}
+\cite[Corollary~3.4 and (4.4)]{Euclidean}.
+\begin{lemma}[Segment bounds]\label{lem:geometry}
+  In a geodesic spectral space write \(P_t:=[x,y]_t\) for the unique point at fraction \(t\)
+  from \(x\) to \(y\).  For any \(x,y,z\) and \(0\le t\le1\),
+  \begin{align}
+    d(z,P_t)^2&\le(1-t)d(z,x)^2+t\,d(z,y)^2-t(1-t)d(x,y)^2,\label{eq:cn}\\
+    d(P_t,[x,z]_t)&\le t\,d(y,z).\label{eq:joint}
+  \end{align}
+\end{lemma}
+Here \eqref{eq:joint} is \eqref{g2-eq:wire} with \(x'=x\).
+
+Now take any six points, possibly repeated, in a geodesic metric
+space satisfying \eqref{eq:cn} and \eqref{eq:joint}.  Write
+\(xy:=d(x,y)\) for any two points, \(d_e\)
+for the distance between the ends of \(e\) and
+\(E_*:=(31/16)\sum_{\mathrm{sup}}q_e d_e^2\).  The factor \(31/16\)
+cancels \(16/31\) in \eqref{eq:groups}.  The first two coefficients
+\(1/2,1/4\) in each group have ratio
+\(2:1\), suggesting the points
+\[
+  \mathsf{U}:=[\mathsf{C},\mathsf{M}]_{1/3},\qquad
+  \mathsf{V}:=[\mathsf{C},\mathsf{N}]_{1/3}.
+\]
+
+\begin{example}\label{eg:line}
+  On the real line take
+  \((\mathsf{A},\mathsf{B},\mathsf{C},\mathsf{D},\mathsf{M},\mathsf{N})
+  =(-11,14,0,9,3,6)\).
+  Then \(\mathsf{U}=1,\ \mathsf{V}=2\), so
+  \(\mathsf{AB}=12+1+12\).  The two groups contribute
+  \[
+    121/2+196/4+5\cdot9/6+9=126,\qquad
+    196/2+64/4+5\cdot36/6+36=180
+  \]
+  to \(E_*\).  The demands give \(625/3+81=868/3<306\).
+\end{example}
+
+\begin{problem}\label{pr:third}
+  Prove
+  \[
+    \tfrac{1}{2}\mathsf{AC}^2+\tfrac{1}{4}\mathsf{AM}^2
+    \ge\tfrac{3}{4}\mathsf{AU}^2+\tfrac{1}{6}\mathsf{CM}^2 .
+  \]
+  Deduce
+  \[
+    E_*\ge\tfrac{3}{4}(\mathsf{AU}^2+\mathsf{BV}^2)
+    +\mathsf{CM}^2+\mathsf{CN}^2+\mathsf{DM}^2+\mathsf{DN}^2 .
+  \]
+  Which coefficient from \eqref{eq:groups}
+  supplies the rest of the unit coefficient of \(\mathsf{CM}^2\)?
+\end{problem}
+
+\begin{problem}\label{pr:midpoint}
+  With \(\mathsf{O}:=[\mathsf{M},\mathsf{N}]_{1/2}\), show that
+  the last four squares in Problem~\ref{pr:third} sum to at least
+  \[
+    2\mathsf{CO}^2+2\mathsf{DO}^2+\mathsf{MN}^2
+    \ge\mathsf{CD}^2+\mathsf{MN}^2 .
+  \]
+\end{problem}
+
+\begin{problem}\label{pr:metric}
+  Show \(\mathsf{AB}\le\mathsf{AU}+\mathsf{BV}+\mathsf{MN}/3\)
+  and deduce
+  \[
+    \frac{\mathsf{AB}^2}{3}\le\frac{25}{27}
+    \left(\tfrac{3}{4}(\mathsf{AU}^2+\mathsf{BV}^2)+\mathsf{MN}^2\right).
+  \]
+  Verify equality in Example~\ref{eg:line}.
+\end{problem}
+
+Problems~\ref{pr:third}--\ref{pr:metric} give the comparison
+of \cite[Lemma~12.2]{Euclidean} used in \cite[\S10.3]{Tensor}.
+\begin{theorem}\label{thm:six}
+  For the masses of \eqref{eq:groups} and any six points in a
+  geodesic space satisfying \eqref{eq:cn} and \eqref{eq:joint},
+  write \(d_e\) for the distance on edge \(e\).  Then
+  \[
+    \tfrac{1}{3}\mathsf{AB}^2+\mathsf{CD}^2
+    \le\frac{31}{16}\sum_{\mathrm{sup}}q_e d_e^2 .
+  \]
+  In particular \eqref{eq:test} holds with \(J_0=31/16\) at every
+  modular spectral point on the six sites.
+\end{theorem}
+
+\begin{problem}\label{pr:half}
+  In Lemma~\ref{lem:sub} take \(J_0=31/16,\ J'=63/32\)
+  and the masses of \eqref{eq:groups}.  Multiply all masses by
+  \(p'>0\) after substitution.  In each summand compare the sums
+  of \(w_e^2/(p'q_e)\) over the two groups.  Use \eqref{eq:cost}
+  to bound the smaller energy (either on a tie) by
+  \[
+    \frac{63}{64}\frac{3b_{\mathsf{AB}}^2+b_{\mathsf{CD}}^2}{p'}
+    +\frac{C_{\mathrm{sub}}}{2p'}(m_0^2+f_{\mathrm{corr}}^2).
+  \]
+\end{problem}
+
+\begin{leanremark}
+  In \cite{OL},
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/TensorRate/Convexity.lean}{92}{\nolinkurl{TensorRate.cn}}
+  gives the squared-distance bound \eqref{eq:cn} for the binary
+  wire distances of a price over any field and \(0\le t\le1\),
+  given a point \(P_t\) with \(d(x,P_t)\le t\,xy\) and
+  \(d(y,P_t)\le(1-t)xy\).  The fractions here are \(1/3\) and \(1/2\).
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall energy and load (Definitions~\ref{def:energy}
+and~\ref{def:load}) and the comparison on six sites
+(Theorem~\ref{thm:six}).
+Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-six}
+  \emph{Reconstruct.}  Using the segment inequalities
+  (Lemma~\ref{lem:geometry}), recover the six-site comparison
+  with factor below two.  You may look up \eqref{eq:groups}.
+\end{problem}
+
+\begin{problem}\label{pr:back-sharp}
+  \emph{Extreme case.}  Is \(31/16\) sharp even on the line?
+  Find equality in Theorem~\ref{thm:six} with
+  \(\mathsf{C}=0,\ \mathsf{D}=6,\ \mathsf{M}=\mathsf{N}=3\).
+\end{problem}
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:split}}
+\begin{description}
+\item[\ref{pr:split}] Transfer one bit from a longest piece to a shortest.
+\item[\ref{pr:thirds}] Split each original string in three first.
+\end{description}
+
+\subsection*{\S\ref{sec:six}}
+\begin{description}
+\item[\ref{pr:midpoint}] Use the squared-distance inequality at
+  the midpoint of \(\mathsf{MN}\), testing from \(\mathsf{C},\mathsf{D}\).
+\item[\ref{pr:metric}] Use weighted Cauchy--Schwarz.
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-six}] Interpolate from \(\mathsf{C}\), pair
+  the remaining squares at a midpoint, then bound the first demand.
+\item[\ref{pr:back-sharp}] Make the first demand vanish, then minimize a quadratic.
+\end{description}
+
+\begin{thebibliography}{Euclidean}
+\bibitem[Euclidean]{Euclidean} OpenAI, \emph{Euclidean geometry in the asymptotic spectrum of tensors}, preprint, 24~November 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[OL]{OL} OpenAI, Lean formalization accompanying \emph{The extended Riemann hypothesis for Dedekind zeta functions}, \url{https://github.com/openai/math/tree/0a7d702/lean}.
+\bibitem[Tensor]{Tensor} OpenAI, \emph{Arithmetic tensor geometry}, preprint, 11~December 2026 edition, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\end{thebibliography}
+\end{document}

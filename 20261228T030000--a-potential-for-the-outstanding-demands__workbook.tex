@@ -1,0 +1,552 @@
+\documentclass[reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{needspace}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+\externaldocument[g1-]{20261223T010000--a-plane-or-a-short-approximation-to-the-identity__workbook}
+\externaldocument[b19-]{20261228T010000--columns-links-and-distance-tests__workbook}
+\externaldocument[b20-]{20261228T020000--replacing-wires-on-a-ball__workbook}
+\externaldocument[b23-]{20261228T050000--a-chain-of-moves-on-a-line__workbook}
+\externaldocument[b22-]{20261228T040000--paying-for-probes__workbook}
+
+\newcounter{chap}
+\input{chapters}\chapnumber{20261228T030000}
+\renewcommand{\thesection}{\thechap.\arabic{section}}
+\numberwithin{equation}{section}
+
+\theoremstyle{definition}
+\newtheorem{problem}{Problem}[section]
+\newtheorem{definition}{Definition}[section]
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{example}{Example}[section]
+\theoremstyle{remark}
+\newtheorem*{leanremark}{In the Lean formalization}
+\newcommand{\leansrc}[3]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1\#L#2}{#3}}
+\newcommand{\leanfile}[2]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}}
+
+\newcommand{\X}{\mathsf{x}}
+\newcommand{\Y}{\mathsf{y}}
+\newcommand{\wt}{\mathsf{s}}
+\newcommand{\score}{\mathsf{f}}
+\newcommand{\Zed}{\mathsf{z}}
+\setlength{\emergencystretch}{2em}
+
+\title{A potential for the outstanding demands}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\refstepcounter{chap}\label{chap}
+
+\paragraph{Prerequisites.}
+The distance tests of Chapter~\ref{b19-chap}, the replacement of
+wires on a ball in Chapter~\ref{b20-chap} and elementary calculus.
+As the positive integer address length \(g\) tends to infinity,
+fix the parameters of \eqref{b19-eq:parameters}, the column
+half-length \(M_{\mathrm{r}}\ge1\) and the layout bounds.
+Write \(n=2^g\), \(\beta=\beta(g)\) and \(R=R(g)=n\beta\).
+
+Chapter~\ref{b22-chap} uses the saving at failed distance tests
+to cap the number of failures before finishing by the prescribed
+paths.  Excluding the extra bits identifying a summand within a
+correction class, a replacement at a failed test saves charge at
+the current proposals.  What if the distances rise just where we have added
+wires?  We choose the proposals by maximizing a penalized charge
+for the wires still to be routed.  If the mean discrepancy at the
+rounded maximizer exceeds a fixed positive tolerance, one round
+of replacements lowers the normalized potential by at least a
+fixed \(\gamma>0\), even after updating the proposals, provided
+the penalty weight stays unchanged and bounded away from zero
+(Theorem~\ref{thm:drop}).  Without a lower bound on the potential
+this drop alone would not bound the number of rounds.
+
+\section{Choosing the distances}\label{sec:potential}
+
+To estimate the cost of finishing a route, we separate the
+balance already paid from the outstanding demands.
+Use the layout, columns and core of Definitions~\ref{b19-def:layout}
+and~\ref{b19-def:links}.  For the demands of Definition~\ref{b19-def:demands}
+the path lengths \(a_i\) are \(N\) on data pairs and \(1+M_{\mathrm{r}}\)
+on signed pairs.  Write \(a:=(a_i)_i\) and use the \emph{box}
+of proposals \(0\le\X\le a\).
+
+\begin{definition}\label{def:balance}
+  The \emph{reserve} consists of auxiliary binary wires between
+  the ends of each column.  A reserve wire is \emph{fresh} until
+  drawn, and can be drawn only once.
+  A wire on a demand is \emph{outstanding} if it still has to be
+  routed.  Write \(\Zed_i\) for the outstanding count on demand
+  \(i\) divided by \(\beta\).  Allow real \(\Zed_i\ge0\) for estimates.
+
+  The \emph{balance} \(S_0\) is the following sum divided by \(R\).
+  \begin{enumerate}
+  \item[(i)] Count the length of each link times the number of bits
+    sent along it, excluding only the extra indices specifying
+    summands within the two correction classes of
+    Definition~\ref{b20-def:code}.  Include the bits naming the class.
+    Add the padding charge of Definition~\ref{b19-def:scale}
+    once per installed tile link or probe.
+  \item[(ii)] Subtract \(2M_{\mathrm{r}}\) per reserve wire when
+    drawn.  Route unused reserve wires through their centers at
+    the end, making the same subtraction then.  A wire on an end pair
+    supplied by a replacement goes through the center without a
+    subtraction.
+  \end{enumerate}
+\end{definition}
+
+Keep counts and charges for one summand at a time.
+
+\begin{example}\label{eg:credit}
+  In all numerical examples use an independent two-stage layout
+  with \(M_{\mathrm{r}}=2\), \(W_0=1\) and unchanged installations.
+  The large-layout parameter relations of Chapter~\ref{b19-chap}
+  do not apply, and padding cancels in balance differences.
+  Taking twelve reserve wires and routing
+  one supplied wire through its center changes \(R S_0\) by
+  \(-48+4=-44\) before sending any codes.  With \(16\) outstanding
+  wires on demand \(i\) and \(\beta=512\), \(\Zed_i=1/32\).
+  Routing three unused reserve wires changes \(R S_0\) by
+  \(-12+12=0\).
+\end{example}
+
+\needspace{9\baselineskip}
+Charge \(\X_i\) per outstanding wire on demand \(i\), with
+\(0\le\X\le a\).  The total divided by \(R\) is
+\(\sum_i\beta\Zed_i\X_i/R=n^{-1}\sum_i\Zed_i\X_i\).
+Maximizing this alone allows the full path length even on an empty
+demand.  We subtract a piecewise quadratic cost to make positive
+proposals require wires.  On signed pairs we penalize distances
+above \(M_{\mathrm{r}}\) more heavily.  Indeed, on a line with
+output minus input center coordinate \(\zeta\in[-1,1]\) and
+output ends at offsets \(\pm M_{\mathrm{r}}\), the two distances
+are \(M_{\mathrm{r}}\pm\zeta\).  Their positive excesses
+\((\pm\zeta)_+\) measure motion in the two directions
+(Problem~\ref{b19-pr:signs}), with \((r)_+=\max(r,0)\) as in
+Definition~\ref{b23-def:positive}.
+We use the weights of the probe
+estimate \cite[Theorem~12.1]{Tensor}.
+
+\begin{definition}\label{def:potential}
+  On real arrays indexed by demands write
+  \(\langle\Zed,\X\rangle:=n^{-1}\sum_i\Zed_i\X_i\) and
+  \(\|\X\|^2:=\langle\X,\X\rangle\).
+  Fix rational \(c_0>0\) with \(c_0\|a\|^2\le W_0^{-4}\).
+  For weight \(0<\wt\le1\) the \emph{potential} is
+  \(S_0+F_{\wt}(\Zed)\), with \emph{penalty} \(\score\) given by
+  \begin{align*}
+    \score(\X)&:=c_0\|\X\|^2+
+                \frac{W_0^{-4}}{nN}\sum_{i\ \mathrm{signed}}
+                \left(\frac{(\X_i-M_{\mathrm{r}})_+}{T_0}\right)^2,\\
+    F_{\wt}(\Zed)&:=\max_{0\le\X\le a}
+                   \{\langle\Zed,\X\rangle-\wt\score(\X)\}.
+  \end{align*}
+  Write \(\X_{\wt}(\Zed)\) for the proposal array maximizing
+  this objective.
+\end{definition}
+
+\begin{example}\label{eg:one}
+  In the layout of Example~\ref{eg:credit} take \(c_0=1/64\)
+  and \(\wt=1\).
+  Then \(\|a\|^2=2^2+4\cdot3^2=40\).
+  With \(g=64\), \(\kappa=1/2\) we have \(\beta=512\).
+  Leave sixteen wires on one data pair and none elsewhere.
+  The other proposals vanish.  At distance \(r'\) on this pair the
+  expression to maximize, multiplied by \(R\), is
+  \(16r'-8(r')^2=8-8(r'-1)^2\).  Thus we propose \(1\) and add
+  \(8/R\) to \(S_0\) to obtain the potential.
+\end{example}
+
+We use the gradient for the inner product normalized by \(1/n\),
+so \((\nabla\score)_i=n\,\partial\score/\partial\X_i\).
+
+\begin{problem}\label{pr:gradient}
+  Show that \((\nabla\score(\X))_i\) is
+  \(2c_0\X_i\) plus, on signed pairs only,
+  \[
+    \frac{2W_0^{-4}}{NT_0^2}(\X_i-M_{\mathrm{r}})_+ .
+  \]
+  Prove that the gradient is Lipschitz on the box, with both its
+  norm and its Lipschitz constant bounded independently of \(g\).
+  For any two points in the box show that
+  \[
+    \langle\nabla\score(\Y)-\nabla\score(\X),
+    \Y-\X\rangle\ge2c_0\|\Y-\X\|^2 .
+  \]
+\end{problem}
+
+\begin{problem}\label{pr:stock}
+  Prove existence and uniqueness of \(\X:=\X_{\wt}(\Zed)\).
+  Show that for every \(0\le\Y\le a\) and every demand \(i\)
+  \[
+    \langle\Zed-\wt\nabla\score(\X),
+    \Y-\X\rangle\le0,\qquad
+    \Zed_i\ge\wt(\nabla\score(\X))_i
+    \ge2\wt c_0\X_i .
+  \]
+  Account for both endpoints of each interval.
+\end{problem}
+
+\needspace{11\baselineskip}
+To keep the wire counts bounded in units of \(\beta\), use the
+coordinate formula in Problem~\ref{pr:gradient} to fix an integer
+\(B_{\max}\) greater than every gradient coordinate throughout the box.
+
+\begin{definition}\label{def:clip}
+  \emph{Clipping} means routing the surplus above
+  \(B_{\max}\beta\) wires on each demand along its prescribed
+  path, with the core already installed.
+\end{definition}
+
+\begin{example}\label{eg:clip}
+  In Example~\ref{eg:one} the largest gradient coordinate on the
+  box is \(16+3/32\).  Take \(B_{\max}=17\).
+  With \(8707\) wires on a data pair, route three along its path
+  of length two, leaving \(8704\).  The proposal stays at two,
+  and \(R F_1\) falls by six while \(R S_0\) rises by six.
+\end{example}
+
+\begin{problem}\label{pr:clip}
+  For every demand \(i\) prove that \(\X_i=a_i\) whenever
+  \(\Zed_i\ge B_{\max}\).  Deduce that clipping preserves
+  the potential exactly.
+\end{problem}
+
+\begin{problem}\label{pr:tables}
+  For fixed rational \(0<\wt\le1\) show that for each of the two
+  types of demand a table of \(B_{\max}\beta+1\) entries suffices
+  after clipping.  From the integer wire count it must give the maximizing
+  coordinate rounded down to a multiple of \(g^{-2}\) and the exact
+  contribution to \(nF_{\wt}\).  Show that each entry uses
+  \(O(1+\log g)\) bits.
+\end{problem}
+
+\section{The cost of changing the proposals}\label{sec:variation}
+
+A replacement can change \(\Zed\), and Chapter~\ref{b22-chap}
+varies \(\wt\) while restoring demands held back to pay for probes.
+How large an error do we make if
+we keep the old proposals in evaluating the new maximum?
+To finish by the prescribed paths, fix rational \(0<\wt_0<1\)
+with \(\wt_0\score(a)<1\).  This is possible since
+\(\|a\|^2=N^2+2N(1+M_{\mathrm{r}})^2\) and the number of signed
+pairs is \(2nN\).  Testing the objective at \(a\) bounds the
+normalized cost of finishing by
+\(\langle\Zed,a\rangle\le F_{\wt_0}(\Zed)+\wt_0\score(a)<F_{\wt_0}(\Zed)+1\).
+
+Restoration starts at half the current weight, which can be as
+low as \(\wt_0\) before halving.
+Take \(\wt,\wt'\in[\wt_0/2,1]\) and
+\(\Zed,\Zed'\ge0\).  Write
+\(\X:=\X_{\wt}(\Zed)\),
+\(\X':=\X_{\wt'}(\Zed')\).
+Let \(C_{\nabla}\) bound the gradient norm on the box.
+
+\begin{problem}\label{pr:stability}
+  Compare the two inequalities of optimality at
+  \(\X,\X'\) to prove
+  \[
+    2c_0\min(\wt,\wt')\|\X'-\X\|
+    \le\|\Zed'-\Zed\|+C_{\nabla}|\wt'-\wt|.
+  \]
+\end{problem}
+
+\begin{problem}\label{pr:variation}
+  Prove the first variation formula with its error bound
+  \[
+    0\le F_{\wt'}(\Zed')-F_{\wt}(\Zed)
+    -\langle\X,\Zed'-\Zed\rangle
+    +\score(\X)(\wt'-\wt)
+    \le\frac{(\|\Zed'-\Zed\|+C_{\nabla}|\wt'-\wt|)^2}
+    {c_0\wt_0}.
+  \]
+  Why does the formula hold even when a maximizing coordinate
+  reaches its cap?
+\end{problem}
+
+\needspace{17\baselineskip}
+\begin{example}\label{eg:block}
+  For the next problem take the ordinary term \(\mathsf{A}\) of
+  Example~\ref{b20-eg:block}.  On a tile
+  with both signed proposals zero replace twelve fresh reserve
+  wires between the output ends.  Supply twelve wires from the
+  input center to each end.  Copy the strings at the ends and
+  at the input center require the two strings to agree and start
+  with zero.  Send \(000\) on the tile link between centers and
+  on both halves of the output column, of lengths \(1,2,2\)
+  respectively.  Thus \(R S_0\) changes by \(-48+15=-33\).
+  The new wires on the two signed demands cost zero at the old
+  proposals.
+\end{example}
+
+\begin{problem}\label{pr:reprice}
+  Start with no outstanding wires and use Example~\ref{eg:block}
+  with the parameters of Example~\ref{eg:one}.
+  (i) Show that each of the two new proposals is \(3/4\), so \(R F_1\) rises
+  by nine and the potential drops by \(24/R\).
+  (ii) Change only \(g\) to \(16\).  Show that testing the objective
+  at distance two on both affected demands and zero elsewhere gives \(R F_1\ge40\).
+  Why is it important to replace only a small fraction of
+  \(\beta\) at a time?
+\end{problem}
+
+\section{Disjoint balls}\label{sec:balls}
+
+For a fixed saving after division by \(R\) we seek a number of
+disjoint balls proportional to \(n\).  If the mean discrepancy
+exceeds a tolerance, how many disjoint balls above a local
+discrepancy threshold can we find?
+
+Test the core alone or with one matching of probes.  We use the
+least error \(\Delta_B(\X)\) on each ball and the sum over roots
+divided by \(n\) (Definitions~\ref{b19-def:ball}, \ref{b19-def:test}
+and~\ref{b19-def:consistent}).  The \emph{form} of a ball records
+the root, incidences, types, caps and link lengths up to relabeling.
+Problem~\ref{b19-pr:overlap} bounds the number of roots by
+\(K_{\mathrm{rt}}n\) and the number of balls meeting any one by a
+constant.  Problem~\ref{b19-pr:tables} gives finite tables for
+estimating discrepancies to any fixed accuracy.
+
+With the charges of Definition~\ref{b20-def:charge}, we use
+Lemma~\ref{b20-lem:supply} and Theorem~\ref{b20-thm:replace}
+\cite[\S13.1]{Tensor}.
+\begin{lemma}[Local replacement]\label{lem:local}
+  For fixed \(\delta>0\) and layout bounds, each ball with tested
+  links installed and \(\Delta_B(\X)\ge\delta\) admits a choice
+  \((D_0,q',(k_e)_e)\) from a common finite list.  Here \(D_0\)
+  selects demands and end pairs.  Throughout a
+  neighborhood of its proposals, \(\X_i\ge\beta_{\min}>0\) on
+  selected demands.  For positive integers \(c_L,c_H\), all
+  sufficiently large multiples \(b_*=q'm'\) and \(n_{\mathrm{rep}}\ge1\) disjoint
+  blocks of Definition~\ref{b20-def:block}, the expansion of
+  Theorem~\ref{b20-thm:replace} gives
+  for each histogram at the current charges
+  \[
+    \begin{aligned}
+      \text{number of supplied wires}&\le C_{\mathrm{sup}}n_{\mathrm{rep}}b_*,\\
+      \text{charge removed}-\text{charge of supplies and codes}
+                                     &\ge\gamma_{\mathrm{loc}}n_{\mathrm{rep}}b_*/2 .
+    \end{aligned}
+  \]
+  The second line omits only the extra indices within correction
+  classes.  The positive constants are independent of \(g,c_L,c_H\).
+\end{lemma}
+
+For a fixed rational tolerance \(u_{\mathrm{test}}>0\), write
+\(\delta:=u_{\mathrm{test}}/(4K_{\mathrm{rt}})\).
+Round \(\X\) down coordinatewise to the \(g^{-2}\) grid,
+obtaining \(\bar{\X}\).  Take \(g\) sufficiently large.
+
+\begin{problem}\label{pr:cells}
+  Show that fixed finite tables
+  indexed by the form of the ball and a rational mesh cell in the
+  box of tested demands containing the restriction of \(\bar{\X}\)
+  can supply the following data.
+  \begin{enumerate}
+  \item[(i)] A rational estimate within \(\delta/2\) of both
+    \(\Delta_{B_v}(\X)\) and
+    \(\Delta_{B_v}(\bar{\X})\).  Deduce an error at most
+    \(u_{\mathrm{test}}/8\) in either mean.
+  \item[(ii)] If the estimate is at least \(2\delta\), a choice
+    in Lemma~\ref{lem:local} valid at the exact proposals for every
+    such rounding into that cell.
+  \end{enumerate}
+  Why are there only finitely many forms of balls?
+\end{problem}
+
+\needspace{10\baselineskip}
+\begin{problem}\label{pr:packing}
+  Suppose \(\overline{\Delta}(\bar{\X})>u_{\mathrm{test}}\).
+  Prove that the estimate is at least \(2\delta\) at
+  \(3u_{\mathrm{test}}n/(8\max(N,2M_{\mathrm{r}}))\) or more roots.  By repeatedly taking
+  one of their balls and deleting all those meeting it, obtain
+  at least \(c_{\mathrm{dis}}n\) pairwise disjoint balls for a fixed
+  \(c_{\mathrm{dis}}>0\).  Show that the same conclusions hold if
+  the hypothesis uses the exact proposals instead.
+\end{problem}
+
+\section{The decrease in one round}\label{sec:drop}
+
+The linear saving must exceed the quadratic error in
+Problem~\ref{pr:variation}.  How many blocks should we replace
+on each disjoint ball?
+Take \(\wt\in[\wt_0/2,1]\), clipped integer wire counts and
+\(\X:=\X_{\wt}(\Zed)\).  Suppose
+\(\overline{\Delta}(\bar{\X})>u_{\mathrm{test}}\).
+Fix a small rational \(\alpha_0>0\).  Given the accuracies,
+fix one width \(b_*\) per choice as in Lemma~\ref{lem:local}.
+
+\needspace{5\baselineskip}
+\begin{definition}\label{def:round}
+  A \emph{round} at unchanged weight \(\wt\) proceeds as follows.
+  \begin{enumerate}
+  \item[(i)] In a prescribed root order select disjoint balls
+    greedily as in Problem~\ref{pr:packing}, using the tables of
+    Problem~\ref{pr:cells} with ties settled in advance.
+  \item[(ii)] On each ball apply the replacement for its cell to
+    \(n_{\mathrm{rep}}:=\lfloor\alpha_0\beta/b_*\rfloor\) blocks.
+    Remove \(n_{\mathrm{rep}}b_*\) outstanding wires per selected
+    demand and draw as many fresh wires per selected end pair.
+  \item[(iii)] For each combination of histograms, one per ball,
+    return supplied demand wires to the outstanding list, route
+    supplied wires on end pairs through their centers, use supplied links
+    directly and send the codes.  Then clip.
+  \end{enumerate}
+\end{definition}
+
+\begin{example}\label{eg:round}
+  For the block count alone take \(\beta=512\), \(\alpha_0=1/16\)
+  and \(b_*=12\).  The allowance of \(32\) wires per selected
+  occurrence gives two blocks, using \(24\) wires.
+\end{example}
+
+Write \(S_0',\Zed'\) for the values just before clipping in
+Definition~\ref{def:round}(iii).
+
+\begin{problem}\label{pr:blocks}
+  For \(\alpha_0\le\wt_0c_0\beta_{\min}\) show that
+  every selected demand has enough outstanding wires.  After choosing
+  the widths for the given accuracies, prove that for all large \(g\)
+  \[
+    \alpha_0\beta/2\le n_{\mathrm{rep}}b_*\le\alpha_0\beta
+  \]
+  on every chosen ball.  Show that \(\lceil\alpha_0\beta\rceil\)
+  fresh wires per column suffice for this round.
+\end{problem}
+
+\begin{problem}\label{pr:linear}
+  For every combination of histograms, show that
+  \(R(S_0'-S_0+\langle\X,\Zed'-\Zed\rangle)\)
+  equals the total charge of supplies and codes less the charge
+  removed, with the omission in Lemma~\ref{lem:local}.  Deduce
+  \[
+    S_0'-S_0+\langle\X,\Zed'-\Zed\rangle
+    \le-c_{\mathrm{dis}}\gamma_{\mathrm{loc}}\alpha_0/4 .
+  \]
+  Where does the subtraction for fresh reserve wires enter?
+\end{problem}
+
+\begin{problem}\label{pr:decrease}
+  Show that \(\|\Zed'-\Zed\|\le
+  \sqrt{1+2N}(1+C_{\mathrm{sup}})\alpha_0\).
+  Choose \(\alpha_0\) independently of the accuracies so that the
+  error in Problem~\ref{pr:variation} is at most
+  \(c_{\mathrm{dis}}\gamma_{\mathrm{loc}}\alpha_0/8\).
+  Deduce a decrease by at least this amount even after clipping.
+\end{problem}
+
+\needspace{13\baselineskip}
+Problems~\ref{pr:cells}--\ref{pr:decrease} give the decrease
+used in \cite[\S13.1]{Tensor}.
+\begin{theorem}\label{thm:drop}
+  Fix the layout parameters, \(c_0,\wt_0,B_{\max}\) as above and
+  rational \(u_{\mathrm{test}}>0\).  There exist
+  a rational \(\alpha_0>0\) and a constant \(\gamma>0\) with the
+  following property.  For any positive integers \(c_L,c_H\),
+  fix one sufficiently large admissible width per choice in
+  Lemma~\ref{lem:local}.  Take \(g\) sufficiently large in terms
+  of these widths.
+
+  For any routed permutation, test the installed core alone or with
+  one installed matching of probes.  Allow \(\lceil\alpha_0\beta\rceil\)
+  fresh reserve wires per column.  Given clipped integer counts and
+  \(\wt\in[\wt_0/2,1]\), suppose that
+  \[
+    \overline{\Delta}(\bar{\X})>u_{\mathrm{test}},
+    \qquad \X:=\X_{\wt}(\Zed).
+  \]
+  The reserve suffices for the round of Definition~\ref{def:round}.
+  For each combination of histograms, one per selected ball, the
+  resulting balance \(S_0'\) and counts \(\Zed'\) after clipping satisfy
+  \[
+    S_0'+F_{\wt}(\Zed')
+    \le S_0+F_{\wt}(\Zed)-\gamma .
+  \]
+\end{theorem}
+
+\begin{leanremark}
+  For a fixed logarithmic
+  \leansrc{OAI/NumberTheory/Transcendence/Schanuel/TensorPrice/Basic.lean}{81}{\nolinkurl{Price}}
+  on tensors with a common field and site set, \cite{OL} defines
+  \leansrc{OAI/NumberTheory/Transcendence/Schanuel/TensorPrice/Basic.lean}{141}{\nolinkurl{Price.d}}
+  by evaluating it on a binary wire.  By
+  \leansrc{OAI/NumberTheory/Transcendence/Schanuel/TensorPrice/Basic.lean}{124}{\nolinkurl{Price.prod}}
+  the price of a finite product of binary wires is the sum of
+  their endpoint distances, with multiplicity.
+  The maximum in Definition~\ref{def:potential}
+  imposes only the interval bounds on the proposals.
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall the potential (Definition~\ref{def:potential}), the first
+variation of its maximum term (Problem~\ref{pr:variation}) and the
+decrease on disjoint balls (Theorem~\ref{thm:drop}).
+Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-outstanding}
+  \emph{Reconstruct.}  Given the local replacement
+  (Lemma~\ref{lem:local}), take clipped counts and keep
+  \(\wt\in[\wt_0/2,1]\) unchanged.  Outline how a fixed positive
+  lower bound on mean discrepancy at the rounded maximizer gives
+  a drop independent of accuracy for every combination of histograms,
+  one per ball.  Why choose the fraction of \(\beta\) per selected
+  occurrence before choosing the block widths?
+\end{problem}
+
+\begin{problem}\label{pr:back-small-weight}
+  \emph{Vary it.}  Allow \(\wt\) to tend to zero.
+  On one data pair with \(N\ge2\), find normalized counts
+  tending to zero with maximizing proposal one.  Which two bounds
+  used to prove Theorem~\ref{thm:drop} lose their force?
+\end{problem}
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:potential}}
+\begin{description}
+\item[\ref{pr:gradient}] Monotonicity of the positive part.
+\item[\ref{pr:stock}] Strict concavity and one-sided derivatives.
+\item[\ref{pr:clip}] The slope at the upper endpoint.
+\item[\ref{pr:tables}] The roots of two affine derivatives and the endpoints.
+\end{description}
+
+\subsection*{\S\ref{sec:variation}}
+\begin{description}
+\item[\ref{pr:stability}] Add the two inequalities and use Cauchy--Schwarz.
+\item[\ref{pr:variation}] Evaluate each maximum at the other maximizer.
+\item[\ref{pr:reprice}] The quadratic on \(0\le r'\le M_{\mathrm{r}}\).
+\end{description}
+
+\subsection*{\S\ref{sec:balls}}
+\begin{description}
+\item[\ref{pr:cells}] The maximum norm and a finite subcover.
+\item[\ref{pr:packing}] Bound the discrepancy on each class of roots,
+  splitting by the estimate.  Use zero distances and twice the radius.
+\end{description}
+
+\subsection*{\S\ref{sec:drop}}
+\begin{description}
+\item[\ref{pr:blocks}] The lower bound on selected proposals and the largest block.
+\item[\ref{pr:linear}] Count removed and returned demand wires separately.
+\item[\ref{pr:decrease}] Disjointness and the quadratic remainder.
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-outstanding}] Pack the balls, check the wire counts,
+  then compare the linear and quadratic changes.
+\item[\ref{pr:back-small-weight}] Prescribe an interior maximum,
+  then track the weight in the two estimates.
+\end{description}
+
+\begin{thebibliography}{Tensor}
+\bibitem[Euclidean]{Euclidean} OpenAI, \emph{Euclidean geometry in the asymptotic spectrum of tensors}, preprint, 24~November 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[OL]{OL} OpenAI, Lean formalization accompanying \emph{The extended Riemann hypothesis for Dedekind zeta functions}, \url{https://github.com/openai/math/tree/0a7d702/lean}.
+\bibitem[Tensor]{Tensor} OpenAI, \emph{Arithmetic tensor geometry}, preprint, repository edition of 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\end{thebibliography}
+\end{document}

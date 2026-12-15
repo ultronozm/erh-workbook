@@ -1,0 +1,464 @@
+\documentclass[reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+\externaldocument[b01-]{20261225T010000--signed-sums-over-internal-bits__workbook}
+\externaldocument[b02-]{20261225T020000--one-trace-per-accepting-path__workbook}
+\externaldocument[b03-]{20261225T030000--lanes-bundles-and-elementary-factors__workbook}
+\externaldocument[b11-]{20261227T010000--one-accelerated-network-for-all-settings__workbook}
+
+\newcounter{chap}
+\input{chapters}\chapnumber{20261227T050000}
+\renewcommand{\thesection}{\thechap.\arabic{section}}
+\numberwithin{equation}{section}
+
+\theoremstyle{definition}
+\newtheorem{problem}{Problem}[section]
+\newtheorem{definition}{Definition}[section]
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{example}{Example}[section]
+\theoremstyle{remark}
+\newtheorem*{leanremark}{In the Lean formalization}
+\newcommand{\leansrc}[3]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1\#L#2}{#3}}
+\newcommand{\leanfile}[2]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}}
+\newcommand{\Tag}{\operatorname{Tag}}
+\setlength{\emergencystretch}{2em}
+
+\title{Tagged permutation calls and longer sorts}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\refstepcounter{chap}\label{chap}
+
+\paragraph{Prerequisites.}
+Networks and Boolean circuits (Chapter~\ref{b01-chap}), signed machines
+and sorting by comparisons (Chapter~\ref{b02-chap}), parameters
+and advice (Chapter~\ref{b03-chap}), tagged permutation calls
+(Definition~\ref{b11-def:tag}).  Number list positions from zero.
+
+To check a computation we sort the reads and writes by address and
+then by time.  On a list of length \(N'\ge1\) the method of
+Theorem~\ref{b02-thm:bitonic} uses \(O(N'\lg^2(2N'))\) comparisons.
+To shorten the program we allow an extra table checking a permutation
+of strings at just one length \(N\), a power of two at least \(16\).
+For \(N\le N'\le N^c\) with \(c\ge1\) fixed, our goal is a network
+of size \(O_c(N'\lg N)\) to sort \(N'\) records of \(O(\lg N)\) bits
+by prescribed bits of each record.
+
+We use \(O_c(1)\) successive rounds of sorts of length \(N\),
+with padding and rearrangements prescribed independently of the entries.
+In each \emph{round} the sorts act simultaneously on disjoint lists.
+The sorts and rearrangements together use \(O_c(N')\) input positions
+including padding (Theorem~\ref{thm:lift}).
+We first implement one short sort, then give the reduction in
+length.  In the memory check we must count each accepting path
+exactly once, including its sign.
+
+\section{One tag per output}\label{sec:tag}
+
+To check a proposed sorted list we must know that each input
+position is used exactly once.  How can we test this even when
+some entries coincide?
+
+Recall that \(\Tag(g,\beta)\) checks a permutation of \(N=2^g\)
+words of \(\beta\) bits, with the input position of each output
+as its tag (Definition~\ref{b11-def:tag}).  Size counts vertices
+and all argument places (Definition~\ref{b01-def:network}).
+We read comparison bits most significant bit first.
+
+To count the sort once even when two inputs agree, we need a
+rule to choose between the two tag lists in Example~\ref{b11-eg:tag}.
+
+\begin{definition}\label{def:stable}
+  Give the entries of a finite list values in a common totally ordered set.
+  A \emph{stable sort} permutes the entries into nondecreasing
+  order of value, retaining their input order at equal values.
+\end{definition}
+
+\begin{example}\label{eg:fields}
+  Take pairs ordered by the first coordinate alone.  The stable sort is
+  \[
+    ((3,0),(1,3),(1,2),(2,1))
+    \longmapsto ((1,3),(1,2),(2,1),(3,0)).
+  \]
+  Both coordinates use the tags \((1,2,3,0)\) of
+  Example~\ref{b11-eg:tag}.  Sorting the two coordinates separately
+  would start with \((1,0)\), absent from the input.
+\end{example}
+
+\begin{problem}\label{pr:tags}
+  For \(g,\beta,N\) as in Definition~\ref{b11-def:tag}, arrange strings
+  of \(\beta\) bits in \(N\) rows and \(n_{\mathrm{fld}}\ge1\) columns.
+  Each entry to be sorted is a whole row.  Before seeing the input,
+  prescribe a nonempty ordered list of distinct bit positions common
+  to all rows.  Read these bits as the value of the row.
+  Guess output rows and one tag per output row.
+  Use one nonswitchable call per column, sharing tags across calls.
+  Require adjacent outputs to be strictly increasing in lexicographic
+  order of (value, tag).  Prove that exactly one choice passes and
+  gives the stable sort, even for identical entries.
+\end{problem}
+
+To sort with calls and to implement a call by comparisons, we use
+the following bounds.
+
+\begin{lemma}[Circuit and comparison bounds]\label{lem:gates}
+  \begin{enumerate}
+  \item[(i)] A circuit testing acceptance and sign gives a trivalent
+    program of size \(O(1+n_{\mathrm{in}}+s_{\mathrm{g}})\), with
+    one path of the given sign per accepted choice of the summed bits
+    (Theorem~\ref{b01-thm:circuit}).  Copies cost linear size
+    (Problem~\ref{b01-pr:copies}).
+  \item[(ii)] The comparison and conditional exchange circuits of
+    Problem~\ref{b02-pr:word} cost linear size for strings of any
+    positive length.  For \(g\ge1\), Batcher's network sorts \(2^g\)
+    entries in \(g(g+1)/2\) layers of prescribed disjoint comparisons
+    (Theorem~\ref{b02-thm:bitonic}).
+  \end{enumerate}
+\end{lemma}
+
+\begin{problem}\label{pr:cost}
+  Implement Problem~\ref{pr:tags} with input and output pins.
+  Counting all argument places and copies, prove the size bound
+  \[
+    O\bigl(N n_{\mathrm{fld}}(\beta+g)\bigr).
+  \]
+  For each input show that precisely one pair of output list
+  and internal assignment has nonzero product, equal to \(+1\).
+\end{problem}
+
+Sorting the outputs back into input order lets us replace a call
+by trivalent tables at cost \(O(g^2)\) per argument place.
+This is useful for the shortest addresses
+\cite[end of the proof of Lemma~14.1]{Tensor}.
+
+\begin{problem}\label{pr:remove}
+  In either version of Definition~\ref{b11-def:tag}, sort the pairs
+  \((\pi_i,u'_i)\) by tag.  Give tests on the result and on the
+  original pins implementing the table by a trivalent program of size
+  \[
+    O\bigl(2^g(\beta+g)g^2\bigr).
+  \]
+  Require one internal assignment of nonzero product, of sign
+  \(+1\), where the table is one, and none where it is zero.
+  How do you prevent free choices at flag zero?
+\end{problem}
+
+Problem~\ref{pr:remove} gives the bound used in Chapter~\ref{b11-chap}.
+\begin{lemma}\label{lem:remove}
+  Each call of height \(g\) and width \(\beta\), switchable or not,
+  is the contraction of a trivalent program of size
+  \(O(2^g(\beta+g)g^2)\).  For each assignment of the call's
+  arguments there is exactly one path, of product \(+1\), if
+  the call equals one there, and none otherwise.
+\end{lemma}
+
+\section{Four rounds of shorter sorts}\label{sec:columns}
+
+To use calls of just one height we reduce the length of the sorts.
+Let \(D,\lambda\) be powers of two with
+\(\lambda\ge2\) and \(\lambda^2\le D/2\).
+Do four rounds of sorts of length \(D\) suffice to sort
+\(\lambda D\) entries stably?  We follow Leighton's column
+construction \cite[Lemma~14.2]{Euclidean}.
+
+Append the original position to the value as the last comparison
+field, carrying it with the entry throughout.  This orders the
+entries distinctly, even if an intermediate rearrangement reverses
+two equal values.  For padding adjoin formal entries ordered above
+all entries already present and among themselves by insertion position.
+Arrange \(\lambda D\) entries in \(\lambda\) columns of \(D\)
+entries each, filling down the columns in order.
+\begin{enumerate}
+\item[(i)] Sort each column from top to bottom.
+\item[(ii)] Deal each sorted column from the top to new columns
+  \(0,\ldots,\lambda-1\) cyclically, starting at zero for each
+  source.  In each destination concatenate contributions in source
+  order.  Sort each new column and read across rows from the top.
+\item[(iii)] Sort consecutive blocks of \(D\) entries starting at
+  position zero.
+\item[(iv)] Sort consecutive blocks of \(D\) starting at position
+  \(D/2\), with the first and last \(D/2\) entries sorted separately.
+  For each end append \(D/2\) padding entries,
+  sort and discard the last \(D/2\).
+\end{enumerate}
+
+To test for an inversion mark entries at most a chosen threshold
+in the augmented order by zero, the others by one.  A sort places
+all its zeros first.  Rearrangements prescribed independently
+of the entries act on the marks in exactly the same way.
+
+\begin{example}\label{eg:deal}
+  Take \(D=16\), \(\lambda=2\), with nine zeros in the first
+  column and seven in the second.  They split as \(5+4\) and
+  \(4+3\), giving the new columns nine and seven zeros.
+  The marks after reading by rows are
+  \[
+    \underbrace{0\cdots0}_{14}\ 0\,1\mid 0\,1\
+    \underbrace{1\cdots1}_{14}.
+  \]
+  The bar separates the two blocks in (iii), both already sorted.
+  The block in (iv) on positions \(8,\ldots,23\) has eight zeros
+  and eight ones.  Sorting it gives sixteen zeros followed by
+  sixteen ones in the whole list.
+\end{example}
+
+\begin{problem}\label{pr:deal}
+  Show that each destination receives \(D/\lambda\) entries
+  per source, so the deal is a prescribed permutation.  For
+  every threshold prove that the zero counts in any two new
+  columns differ by at most \(\lambda\).
+\end{problem}
+
+\begin{problem}\label{pr:rows}
+  If the smallest and largest new zero counts are \(z_-\) and
+  \(z_+\), show that after (ii) the first \(\lambda z_-\) marks
+  are zero and the last \(\lambda(D-z_+)\) are one, leaving an
+  interval of length at most \(\lambda^2\).
+\end{problem}
+
+\begin{problem}\label{pr:shift}
+  Show that (iii) preserves the zeros and ones outside the interval
+  \([\lambda z_-,\lambda z_+)\) of Problem~\ref{pr:rows}.
+  Prove that if the interval crosses a block boundary
+  in (iii), it lies inside one block of (iv).  Deduce that the four
+  rounds sort the marks for every threshold and hence sort the
+  entries stably by their original values.
+\end{problem}
+
+\section{Counting positions through the recursion}\label{sec:lift}
+
+To bound the network size for the memory check, including copies
+and padding, we count input positions.  How many do the sorts of
+length \(N\) and prescribed permutations use in all?
+
+Let \(N\ge16\) be a power of two and \(N'\ge N\) an integer.
+Append each original position once, before padding to length
+\(N'':=2^{\lceil\lg N'\rceil}\).  Write
+\[
+  \rho:=1+\frac{\lg N'}{\lg N},\qquad
+  \mathcal{D}_0:=N,\qquad \mathcal{D}_{\ell+1}:=2^{\lfloor(5/4)\lg \mathcal{D}_{\ell}\rfloor}
+  \quad(\ell\ge0).
+\]
+Start with the sort of length \(N''\) at depth zero.  Replace each
+sort of length in \((\mathcal{D}_{\ell},\mathcal{D}_{\ell+1}]\) by the four rounds of
+Section~\ref{sec:columns} with \(D:=\mathcal{D}_{\ell}\) and \(\lambda\)
+equal to the length divided by \(D\).  Its shorter sorts have depth
+one greater.  Stop at length \(N\).  Before returning its result,
+each sort discards as many final entries as it added.
+
+\begin{example}\label{eg:levels}
+  For \(N=16\) the lengths begin \(16,32,64,128,256,1024\).
+  For \(N'=41\) append \(23\) entries.  Sorting \(64\) uses
+  \(2+2+2+3=9\) sorts of \(32\), each of which uses nine sorts
+  of \(16\).  The \(81\) sorts occupy \(16\) successive rounds.
+\end{example}
+
+\begin{problem}\label{pr:levels}
+  Show that \(\lg \mathcal{D}_{\ell+1}\ge(8/7)\lg \mathcal{D}_{\ell}\) and
+  \(\lambda^2\le D/2\) at each replacement.  Deduce that
+  \(O(1+\lg \rho)\) replacements along any branch suffice.
+  Why would the recursion fail starting at \(8\)?
+\end{problem}
+
+\begin{problem}\label{pr:counts}
+  For one replacement at length \(\lambda D\) show that the
+  four rounds use \(4\lambda+1\) sorts of length \(D\), including
+  the two padded end blocks.  For the geometric sum over depths
+  the crude bound \(8\lambda D\) on the sum of their lengths
+  suffices.  Prove it and bound the total length of the prescribed
+  permutations in this replacement by \(O(\lambda D)\).
+\end{problem}
+
+\begin{problem}\label{pr:total}
+  Replace all sorts at one depth.  Prove that this multiplies the number
+  of successive rounds by at most four and the sum of sort lengths
+  by at most eight.  Sum the costs of the prescribed permutations
+  over all depths.  Show that for some absolute \(C_{\mathrm{lift}}>0\) the
+  number of final rounds is \(O(\rho^{C_{\mathrm{lift}}})\) and the total length
+  of all final sorts and all prescribed permutations is
+  \(O(N'\rho^{C_{\mathrm{lift}}})\).  For \(N'\le N^c\) with \(c\ge1\) fixed,
+  deduce \(O_c(1+N'/N)\) sorts of length \(N\).
+\end{problem}
+
+For each padded sort the new entries must come last, even after
+earlier padding.  The \emph{augmented key} of a genuine entry is
+the triple (zero, value, original position).  For padding it is
+the triple (one, depth of insertion, position in the padded
+list at insertion).  Compare lexicographically.  For bit strings
+use the fields in the order flag, depth, value, position, setting
+unused fields to zero.
+
+\begin{example}\label{eg:pad}
+  For the \(41\) inputs in Example~\ref{eg:levels}, initial padding
+  gets pairs \((0,41)\) through \((0,63)\).  Each padded end block
+  of length \(32\) adds \((1,16)\) through \((1,31)\).  Inside it,
+  each padded end block of length \(16\) adds \((2,8)\) through
+  \((2,15)\), which come last even after \((1,31)\).
+\end{example}
+
+\begin{problem}\label{pr:padding}
+  Prove by induction that a padded sort returns exactly its
+  input entries in order of augmented key after deleting
+  as many final entries as were added.  Why can disjoint blocks reuse
+  the same padding labels?  Show that a flag and two fields of
+  \(\lceil\lg N'\rceil\) bits each suffice in addition to the value.
+\end{problem}
+
+Problems~\ref{pr:deal}--\ref{pr:padding} prove the lifting bound
+of \cite[Lemma~10.3]{Tensor}.
+\begin{theorem}\label{thm:lift}
+  Let \(N\ge16\) be a power of two and \(N'\ge N\) an integer.
+  One can stably sort \(N'\) entries using \(O(\lg N')\) extra bits
+  per entry, stable sorts of length \(N\) on the augmented keys
+  of Problem~\ref{pr:padding}, prescribed permutations and padding.
+  With \(\rho:=1+\lg(N')/\lg N\), for absolute \(C,C_{\mathrm{lift}}>0\) there are
+  at most \(C\rho^{C_{\mathrm{lift}}}\) rounds of disjoint sorts and at most
+  \(CN'\rho^{C_{\mathrm{lift}}}\) input positions in sorts and permutations together.
+  For \(N'\le N^c\) with \(c\ge1\) fixed this gives \(O_c(1)\)
+  rounds and \(O_c(1+N'/N)\) sorts of length \(N\).
+\end{theorem}
+
+\section{Checking the signed computation}\label{sec:verify}
+
+To verify programs supplied at the pins we need one network for
+all program and data bits of the prescribed sizes.  What size
+suffices to count their accepting paths with signs?
+
+As in \eqref{b03-eq:counts}, let \(h\)
+grow through powers of two, fix a positive integer \(\gamma_P\)
+and write \(V:=2^h\), \(P_0:=V/h^{\gamma_P}\).
+Use the length chosen in \cite[\S11, Stages and their descriptors]{Tensor},
+\begin{equation}\label{eq:length}
+  g_0:=h-(\gamma_P+10)\lg h,\qquad
+  n_0:=2^{g_0}=P_0/h^{10}.
+\end{equation}
+Thus \(g_0\sim h\), yet even a full list of \(n_0\) entries
+of \(O(h)\) bits occupies only \(O(P_0/h^9)\) bits.
+
+The trace tests of Chapter~\ref{b02-chap} implement the method of
+\cite[\S9.1, after Theorem~9.1]{Tensor}.
+\begin{lemma}[Trace tests]\label{lem:trace}
+  For the machine of Definition~\ref{b02-def:machine} prescribe \(w\),
+  instruction count, data and output addresses and step bound with
+  \(1\le L_{\mathrm{ram}}<2^w\) in \eqref{b02-eq:length}.
+  There are \(N'=L_{\mathrm{ram}}+2L_{\mathrm{step}}\le3L_{\mathrm{ram}}\)
+  rows (Definition~\ref{b02-def:trace}).  Tests in time order cost
+  \(O(w\lg w)\) gates per row (Problem~\ref{b02-pr:local}).
+  For memory, stably sort the records by \((1-a_{\mathrm{acc}},a,t)\)
+  and compare neighbors (Problem~\ref{b02-pr:memory}).  With \(t\)
+  encoded by quotient and remainder modulo three, the access bit,
+  address, time and two words take \(4w+3\) bits.
+  Exactly one trace passes per accepting path, with sign given by
+  the parity of the emission bits
+  (Problems~\ref{b02-pr:path} and~\ref{b02-pr:cost}).
+\end{lemma}
+
+\begin{problem}\label{pr:records}
+  In Lemma~\ref{lem:trace} suppose \(w\le Ch\) for fixed \(C>0\),
+  \(L_{\mathrm{ram}}\le V^3\) and \(h\) sufficiently large.
+  Show that \(N'\le n_0^4\).
+  Use Theorem~\ref{thm:lift} with \(N:=n_0\), or pad directly
+  if \(N'<n_0\) using \(g_0\) position bits even for \(N'=1\),
+  to show that the memory check needs
+  \(O(1+L_{\mathrm{ram}}/n_0)\) sorts of length \(n_0\) on entries
+  fitting in \(O(1)\) strings of \(g_0\) bits, including all
+  comparison bits.
+\end{problem}
+
+\begin{problem}\label{pr:verify}
+  Under the hypotheses of Problem~\ref{pr:records}, use
+  Problem~\ref{pr:cost} to implement the sort with nonswitchable
+  \(\Tag(g_0,g_0)\) calls in size \(O((L_{\mathrm{ram}}+n_0)h)\).
+  Fill unused bits of each string with zeros.  Sum over trace
+  bits and use the parity of the emission bits for the sign.
+  Prove that the full check has size \(O((L_{\mathrm{ram}}+n_0)h\lg h)\).
+  For each setting of the pins show that each accepting path gives
+  exactly one internal assignment of nonzero product, with the
+  correct sign, and that no other assignment has nonzero product.
+\end{problem}
+
+For the instruction set of Chapter~\ref{b02-chap},
+Problems~\ref{pr:records} and~\ref{pr:verify} give the bound
+of \cite[(11.1)]{Tensor} with a single logarithm.
+\begin{theorem}\label{thm:verify}
+  In Lemma~\ref{lem:trace} suppose \(w\le Ch\) for fixed \(C>0\),
+  \(L_{\mathrm{ram}}\le V^3\) and \(h\) sufficiently large in terms
+  of \(C,\gamma_P\).  One network of trivalent tables and
+  nonswitchable \(\Tag(g_0,g_0)\) calls of total size
+  \(O((L_{\mathrm{ram}}+n_0)h\lg h)\) works for all program, data
+  and requested values at the pins.  For each such pin assignment,
+  internal assignments of nonzero product correspond bijectively
+  to the accepting paths, with product equal to path sign.
+\end{theorem}
+
+\begin{leanremark}
+  For a linearly ordered type of entries and length
+  \(2^{\ell_{\mathrm{sort}}}\), \(\ell_{\mathrm{sort}}\ge0\) integral,
+  \leansrc{OAI/NumberTheory/Transcendence/Tensor/Diagonal/HostNetwork.lean}{267}{\nolinkurl{sorter_eq_iff}}
+  in \cite{OL} says the comparison sorter leaves its input unchanged
+  exactly when the input is nondecreasing.  Apply this test to the
+  proposed output pairs (value, tag) in lexicographic order in
+  Problem~\ref{pr:tags}.  Once the call has passed, the tags are
+  distinct, so nondecreasing order of these pairs is strict.
+  We use adjacent comparisons there to keep the cost linear.
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall the permutation table (Definition~\ref{b11-def:tag}), the length
+bound (Theorem~\ref{thm:lift}) and the signed count
+(Theorem~\ref{thm:verify}).
+Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-columns}
+  \emph{Reconstruct.}  Let \(N\ge16\) be a power of two.
+  Outline how stable sorts of length \(N\) on the augmented keys
+  of Theorem~\ref{thm:lift} give a stable sort of any length
+  \(N'\) between \(N\) and \(N^3\) in a bounded number of rounds
+  with \(O(N')\) positions in sorts and permutations.  Where do
+  the two different block boundaries enter?
+\end{problem}
+
+\begin{problem}\label{pr:back-equal}
+  \emph{Why this way?}  Take one call of height two with four
+  identical input strings and no flag.  Suppose the only order test is
+  nondecreasing output value.  Show that summing over tags and
+  outputs now gives \(24\) instead of \(1\).  Would prescribing
+  only the four identical data strings as padding, with no distinct
+  position fields and no prescribed tags, change this count?
+\end{problem}
+
+\section*{Hints}
+
+\begin{description}
+\item[\ref{pr:cost}] Trees of equality tables and a comparison of concatenated bits.
+\item[\ref{pr:remove}] Compare sorted tags with positions.  Evaluate both tests.
+\item[\ref{pr:deal}] Division with remainder for each source.
+\item[\ref{pr:shift}] A boundary strictly inside the remaining interval.
+\item[\ref{pr:levels}] Divide \(\lg \mathcal{D}_{\ell}\) by four with remainder.
+\item[\ref{pr:total}] A geometric progression in the depth.
+\item[\ref{pr:records}] Compare \(\lg(3V^3)\) with \(4g_0\).
+\item[\ref{pr:verify}] Unique extensions in order of the rounds.
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-columns}] Balance the columns at a threshold,
+  confine the disorder, then compare logarithms of successive lengths.
+\item[\ref{pr:back-equal}] Count source permutations, then check what
+  prescribing the data forces about the sources.
+\end{description}
+
+\begin{thebibliography}{Euclidean}
+\bibitem[Euclidean]{Euclidean} OpenAI, \emph{Euclidean geometry in the asymptotic spectrum of tensors}, preprint, 24~November 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[OL]{OL} OpenAI, Lean formalization accompanying \emph{The extended Riemann hypothesis for Dedekind zeta functions}, \url{https://github.com/openai/math/tree/0a7d702/lean}.
+\bibitem[Tensor]{Tensor} OpenAI, \emph{Arithmetic tensor geometry}, preprint, 11~December 2026 edition, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\end{thebibliography}
+\end{document}

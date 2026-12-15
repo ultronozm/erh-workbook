@@ -1,0 +1,472 @@
+\documentclass[reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+\externaldocument[g1-]{20261223T010000--a-plane-or-a-short-approximation-to-the-identity__workbook}
+\externaldocument[b03-]{20261225T030000--lanes-bundles-and-elementary-factors__workbook}
+\externaldocument[b04-]{20261225T040000--tasks-messages-and-plans__workbook}
+\externaldocument[b29-]{20261230T010000--the-compression-theorem__workbook}
+\externaldocument[b38-]{20261230T040000--from-distances-to-integral-wire-widths__workbook}
+\externaldocument[b40-]{20261230T060000--setting-aside-the-exceptional-bases__workbook}
+\externaldocument[b41-]{20261230T070000--halving-the-load__workbook}
+\externaldocument[b42-]{20261230T080000--both-precisions-in-the-full-contraction__workbook}
+\externaldocument[b43-]{20261230T090000--what-to-report__workbook}
+\externaldocument[b44-]{20261230T100000--checking-and-evaluating-the-tables__workbook}
+
+\newcounter{chap}
+\input{chapters}\chapnumber{20261230T110000}
+\renewcommand{\thesection}{\thechap.\arabic{section}}
+\numberwithin{equation}{section}
+
+\theoremstyle{definition}
+\newtheorem{problem}{Problem}[section]
+\newtheorem{definition}{Definition}[section]
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{example}{Example}[section]
+\theoremstyle{remark}
+\newtheorem*{leanremark}{In the Lean formalization}
+\newcommand{\leansrc}[3]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1\#L#2}{#3}}
+\newcommand{\leanfile}[2]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}}
+
+\newcommand{\polylog}{\operatorname{polylog}}
+\setlength{\emergencystretch}{2em}
+
+\title{Multiplicity, work and message lengths}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\refstepcounter{chap}\label{chap}
+
+\paragraph{Prerequisites.}
+Lanes, plans and compression (Definition~\ref{b03-def:lanes},
+Definition~\ref{b04-def:plan} and Theorem~\ref{b29-thm:compression}),
+expansion, reports and tasks (Theorems~\ref{b42-thm:rounds}
+and~\ref{b43-thm:reports}, Lemma~\ref{b44-lem:tasks}).
+Assume square exclusion, the existence of a modular line and
+nonexistence of a modular plane (Definition~\ref{g1-def:exclusion}).
+As \(h\) grows, the rules of the expansion,
+the table algorithm, the positive integers \(\gamma_H,\gamma_P\)
+and the precision and capacity requirements are fixed.
+In a \emph{basic} bound \(O(h^C)\) the exponent is independent of
+\(\gamma_H,\gamma_P\) and those requirements (Definition~\ref{b03-def:basic}).
+
+Problem~\ref{b29-pr:count} counts nonzero products before cancellation
+in Theorem~\ref{b42-thm:rounds}.  For each descriptor and list
+occurrence we match these terms bijectively to the paths of
+Definition~\ref{b29-def:path}, preserving sign and exponent.
+
+To distribute tasks, we need work bounds and at most
+\(X_*+Sh^{-.01}\) shared bits at public acceptance, even if a
+task rejects.  Here \(S\) counts vertices over all lanes and
+\(X_*\) bounds the final load sum.
+
+\section{One computation per term}\label{sec:match}
+
+To preserve the count, which verification bits must a term force?
+
+Use Section~\ref{b29-sec:target} with \eqref{b29-eq:size} and
+\eqref{b29-eq:range} and the parameters of Theorem~\ref{b42-thm:rounds}.
+Block \(i\) has \(F_i\) pins.  In a uniform block each base record
+supplies one table across all lanes (Definition~\ref{b29-def:base}).
+
+Fix \(\lvert j\rvert\le V^4\) and pin bits \(\xi\).
+Recall the histories of Definition~\ref{b42-def:history}.  At each
+substitution the tests \eqref{b42-eq:window} and \eqref{b42-eq:caps}
+use the current \(X\) and the counts of Definition~\ref{b38-def:hist},
+\[
+  -2z-(B_c+2)X\le j_{\mathrm{in}}<2z,\qquad
+  \sum_o f_H(o)\le\delta_1 X,\qquad \sum_o f_L(o)\le\delta_1 X .
+\]
+Theorem~\ref{b42-thm:rounds} gives \(\lvert j_{\psi}\rvert\le Sh\)
+and \(b_{\psi}\le X_*/2+Sh^{-.03}\) for the final active and
+padded cut bits (Definitions~\ref{b40-def:field} and~\ref{b40-def:pad}).
+
+\begin{definition}\label{def:data}
+  At \(j,\xi\) the terms of Definition~\ref{b42-def:term} are the
+  pairs \((\psi,\eta)\) with \(\psi\in\Psi(j)\) and
+  \(A_{\psi}(\xi,\eta)\ne0\).  A \emph{valid tuple} of reports is one
+  passing the common and all local checks of Definition~\ref{b04-def:report}.
+  The \emph{truthful data} of \(\psi\) are the reports of its actual
+  statistics, the corresponding lengths and headers, and the table
+  records built from its histograms and levels (Definition~\ref{b44-def:record}).
+\end{definition}
+
+\begin{example}\label{eg:digit}
+  To illustrate the final sum take just one cut bit padded to three.
+  Both ends check padding.  One gives \(+1\) for either bit.
+  The other sums \((-1,-1,0,-1)\) for bit zero and \((1,0,0,0)\)
+  for bit one.  Level one of \((-3,1)\) gives \((-1,0)\).
+  At entering exponent \(-2\) with no other factors or increments,
+  only \(\eta=000\) contributes, giving \(-2^{-1}\).
+\end{example}
+
+In a plan each task has a header, ordered inputs and a cap \(L_v\)
+including initialization.  Each port pair \(f\) shares a single
+\(\ell_f\)-bit string, even at one task (Definitions~\ref{b04-def:task}
+and~\ref{b04-def:message}).  The checks see no pins or messages.
+On acceptance the common check gives \(j'\) and \(W_i\), and the
+local check issues a plan with \(\sum_{f\text{ in }i}\ell_f=W_i\).
+
+We use four properties of the checks \cite[\S10.6]{Tensor}.
+
+\begin{lemma}[Checks]\label{lem:checks}
+  For a retained history and prescribed lengths within bounds,
+  Theorem~\ref{b43-thm:reports} fixes every report bit.
+  \begin{enumerate}
+  \item[(i)] The history forces every guess, one per histogram
+    and level (Proposition~\ref{b44-prop:passes} and
+    Lemma~\ref{b44-lem:tasks}).
+  \item[(ii)] The sender checks each transfer at its source, including
+    all padding (Problem~\ref{b44-pr:transfer}).
+  \item[(iii)] Each cut base arc uses one padded message per source
+    high index and each final active base arc one message of reported
+    total width.  Both ends check the parsing
+    (Problems~\ref{b44-pr:cut} and~\ref{b44-pr:active}).
+  \item[(iv)] Each final position uses one dictionary query.  A zero
+    forces rejection and otherwise the base emits the product of its
+    signs (Problem~\ref{b44-pr:evaluate}, Lemma~\ref{b44-lem:tasks}).
+  \end{enumerate}
+\end{lemma}
+
+To see which bits need checking, implement Example~\ref{eg:digit}.
+
+\begin{problem}\label{pr:two}
+  Use one task per end of the cut, sharing its padded string.
+  A verifier guesses level zero or one once, checks it against
+  its report and sends \(0000\) or \(0100\), respectively, to
+  the task taking sums, checking all four bits.  Use one report
+  per level and no other guesses or messages.
+  List the accepting table record and cut pairs.  Check that two cancel
+  at level zero, the third gives \(-1/2\) and each plan uses seven bits.
+\end{problem}
+
+For now omit resource tests and caps but check each length sum against \(W_i\).
+
+\begin{problem}\label{pr:forward}
+  Show that a retained \(\psi\) forces table record messages, field
+  lengths, \(W_i\), report values and guesses before specifying
+  \(\eta\).  Leave encodability aside.  Why is announcing \(W_i\)
+  in advance consistent with this order?
+\end{problem}
+
+\begin{problem}\label{pr:reverse}
+  Conversely, from acceptance and the original widths prove
+  inductively that the guesses give a retained history with
+  the stated reports, decisions and table records.  Why cannot a later
+  decision in a header justify a false earlier report?
+\end{problem}
+
+\begin{problem}\label{pr:fields}
+  For the history in Problem~\ref{pr:reverse} show that parsing
+  recovers exactly one
+  \(\eta\) with \(A_{\psi}(\xi,\eta)\ne0\) and conversely each
+  such \(\eta\) gives one accepting choice of reports, strings
+  and paths.  Check \(j'=j_{\psi}\) and product of signs
+  \(A_{\psi}(\xi,\eta)\).  Why do the three negative summands
+  in Example~\ref{eg:digit} not give three paths?
+\end{problem}
+
+\section{The cost of verification}\label{sec:cost}
+
+To bound total message length and task work, how many bits
+and steps do table records and verification cost relative to \(S_i\)?
+
+Use truthful data through the next section, allowing arbitrary pin
+and field bits for length bounds.  Write \(w_*\) for the number
+of lanes per initial product (Definition~\ref{b41-def:prepared}).
+Each pass uses one task per
+participating base (Definition~\ref{b44-def:pass}).
+Theorem~\ref{b41-thm:rounds}(ii) and Problems~\ref{b44-pr:trials},
+\ref{b44-pr:cost} and~\ref{b44-pr:work} give the following bounds
+\cite[\S\S10.5--10.6]{Tensor}.
+\begin{lemma}[Costs]\label{lem:cost}
+  Include final evaluation on truthful data before caps.
+  \begin{enumerate}
+  \item[(i)] There are \(O(1+\lg h)\) passes, one task per
+    participating base each time.  Per pass block \(i\) has at most
+    \(s_i h^{.002}\) bases with at most \(R_H/w_*\) positions each.
+    Degree is bounded and widths with padding are \(O(h^{.252})\).
+  \item[(ii)] After basic setup per task, table records including checks,
+    padding and transfers cost \(O(h^{.008}\polylog h)\) steps
+    and bits per position per pass.  Permutation tests add
+    \(O(h^{.10}\polylog h)\) steps per position.
+  \item[(iii)] In uniform blocks key assembly and lookup cost
+    \(O(h^{.008}\polylog h)\) steps per position plus \(\polylog h\)
+    per argument bit at each end.  In other blocks generating leaf
+    tables and making queries take basic work per position.
+  \end{enumerate}
+\end{lemma}
+
+Fix the table rule and choose a basic integer exponent \(C\ge1\)
+large enough to cover it, setup per task and generation and lookup
+per position in both cases.  Fix \(\gamma_H\) sufficiently large
+in terms of \(C\), with \(\gamma_H>C+.072\), then \(\gamma_P\),
+\(c_z>0\) and the constants setting the required capacities.
+
+\begin{problem}\label{pr:overhead}
+  Bound verification work and table record bits per block, including
+  setup and uniform queries apart from argument bits, by
+  \[
+    O\left(s_i h^{.002}\left[h^C(1+\lg h)+\frac{R_H}{w_*}
+        (h^{.10}+h^{.008})\polylog h\right]\right)
+    \le S_i h^{-.07}.
+  \]
+  Check the exponent \(-.148\) relative to \(S_i\) in the second
+  term before logarithms.  Where is the independence of the
+  basic exponent from \(\gamma_H\) needed?
+\end{problem}
+
+\begin{problem}\label{pr:length}
+  Count fields by Theorem~\ref{b42-thm:rounds} to prove
+  \(\sum_i W_i\le X_*/2+Sh^{-.03}+Sh^{-.07}\le X_*+Sh^{-.01}\).
+  Use position counts and bounded degree to show
+  \(W_i\le S_i h^{O(1)}\), hence encodability of all reports.
+  Why does the total bound alone not suffice?
+\end{problem}
+
+\section{Caps before execution}\label{sec:caps}
+
+The block budget for distributing tasks is the sum of their
+caps.  What can we charge before the queries are known?
+
+Write \(n_v\) for the position count assigned to task \(v\)
+by the public layout, \(d_v\) for its pin and port bit count and
+\(P_{\mathrm{ins}}\) for the number of instruction pairs in the task program.
+The intervals of Definition~\ref{b03-def:bundle} have \(Q\) bits,
+giving \(Q/w_*\) low indices in the prepared network
+(Definition~\ref{b41-def:prepared}).  We use Problem~\ref{b44-pr:interval}
+and Lemma~\ref{b44-lem:tasks}.
+
+\begin{lemma}[Inputs]\label{lem:inputs}
+  In Lemma~\ref{lem:cost} intervals of the same number at one
+  original base go intact to one task.  Tasks use \(O(\lg h)\)-bit
+  words, basic headers and basic numbers of whole intervals
+  and ports in prescribed order.  For each high index, low bits
+  translate by exclusive or, requiring one list entry per use.
+  Definition~\ref{b04-def:dictionary} charges \(k+2\) steps after assembly
+  of a \(k\)-bit key, one per bit \cite[\S10.6]{Tensor} plus
+  length marker and answer \cite[\S11]{Tensor}.  With bijective pin
+  assignment and both ports per message in the block, input
+  initialization costs
+  \[
+    \sum_{v\text{ in }i}d_v=F_i+2W_i .
+  \]
+  Guessing the shared strings is charged outside the tasks.
+\end{lemma}
+
+\begin{example}\label{eg:ends}
+  For incidence alone take two tasks with eight and four pins.
+  They share five bits.  A three-bit message has both ends at
+  the second.  Then \(W_i=8\) and \(13+15=12+2\cdot8=28\).
+\end{example}
+
+\begin{problem}\label{pr:input}
+  Bound each message length and \(d_v\) by \(R_Hh^{O(1)}\),
+  counting both ports even at one task.  Show that \(O(\lg h)\)-bit
+  words suffice for addresses and step counts of this order.
+\end{problem}
+
+\begin{problem}\label{pr:uniform}
+  For a uniform block show that there exist fixed positive
+  integers \(c,C'\) giving sufficient caps
+  with \(L_v\ge2P_{\mathrm{ins}}+\#\text{header bits}+d_v\) for every issued task
+  \begin{equation}\label{eq:cap}
+    L_v:=c\left[h^C+
+      \bigl(n_v(\lceil h^{.10}\rceil+\lceil h^{.008}\rceil)
+      +d_v\bigr)(1+\lg h)^{C'}\right].
+  \end{equation}
+  Cover every term with nonzero product and prove
+  \(\sum_{v\text{ in }i}L_v\le(F_i+W_i+S_i h^{-.04})\polylog h\).
+  Why need we not charge \(\lfloor h^{.8}\rfloor\) steps per query?
+\end{problem}
+
+\begin{problem}\label{pr:vary}
+  (i) In every other block add \(cn_v h^C\) to \eqref{eq:cap},
+  increasing only \(c\) if necessary.  Show that the enlarged
+  cap covers generation and lookup.
+
+  (ii) Prove in both cases \(L_v\le R_H h^{O(1)}\) and
+  \(\sum_{v\text{ in }i}L_v\le S_i h^{O(1)}\) with basic powers.
+
+  (iii) For a pass over \(S_i/w_*\) positions show that the extra
+  allowance alone exceeds \(S_i h^{-.04}\polylog h\) for large \(h\).
+\end{problem}
+
+\section{Issuing a plan}\label{sec:issue}
+
+Before distributing tasks, which public tests enforce the bounds
+on lengths, exponent and caps even if a task rejects?
+
+Propositions~\ref{b40-prop:lists} and~\ref{b42-prop:lists},
+Theorem~\ref{b43-thm:reports} and Problem~\ref{b44-pr:key} give these costs
+\cite[\S10.6]{Tensor}.
+\begin{lemma}[Public computations]\label{lem:public}
+  On \(O(h)\)-bit words, common reporting
+  and checking cost \(V^{o(1)}\) bits and steps.  Block \(i\)'s
+  description, report and check cost \(s_i h^{O(1)}\) bits and
+  steps given a basic number of nonnegative \(O(h)\)-bit message
+  lengths per base per pass.  The width-independent lists at
+  low index zero cost basic work per base.
+  The dictionary takes \(2^{O(h^{.8})}\) bits.  Other
+  advice (rules, trial lists and binary field representations)
+  has basic size.
+\end{lemma}
+
+\begin{problem}\label{pr:issue}
+  (i) From the lists, placement, reported active totals and
+  prescribed cut and table record lengths issue headers, intervals and
+  ports.  Check coverage, pairing and total \(W_i\).  Tasks find
+  active field boundaries.
+
+  (ii) For \(P_{\mathrm{ins}}\) instruction pairs, store the \(D_v\)
+  bits of header, ordered intervals and port strings successively
+  at \(2P_{\mathrm{ins}}+r\), one per word, \(0\le r<D_v\).
+  Charge \(2P_{\mathrm{ins}}+D_v\) before execution, with no output
+  requests.  Set caps by layout and block description.
+
+  (iii) Write the plan in \(s_i h^{O(1)}\) bits and steps without
+  scanning the \(Q\) bits per interval.  Show that common programs
+  and \(V^{o(1)}\) advice bits serve all graphs of these sizes.
+\end{problem}
+
+Before any task runs, the local check adds its assigned caps.
+
+\begin{problem}\label{pr:tests}
+  (i) Enforce \(\lvert j'\rvert\le Sh\), \(0\le W_i\le S_i h^{O(1)}\)
+  and \(\sum_i W_i\le X_*+Sh^{-.01}\) in the common check.
+  Locally test list and header sizes, individual caps and their
+  sum, including the sharper bound for a uniform block.
+
+  (ii) Give integer comparisons for fractional powers and replace
+  \(O\)-bounds by tests with fixed constants.  Show that these
+  tests fit the costs of Lemma~\ref{lem:public}.
+\end{problem}
+
+\begin{problem}\label{pr:guard}
+  Require unique codes and zero spare bits.  Reject malformed
+  inputs, overlong lists before allocation, overflow and time
+  overruns, including in tasks.  Prove that this preserves all
+  nonzero terms without adding accepting choices.  Which bounds
+  follow from common acceptance and local acceptance in \(i\) alone?
+\end{problem}
+
+Problems~\ref{pr:forward}--\ref{pr:guard} give the realization
+used in Theorem~\ref{b29-thm:compression}
+\cite[Lemma~10.1 and \S10.6]{Tensor}.
+
+\begin{theorem}[Realization]\label{thm:realize}
+  Under the hypotheses of Theorem~\ref{b42-thm:rounds}, with
+  \(\gamma_H\) chosen as in Section~\ref{sec:cost}, one pair of
+  public programs and one task program give a report scheme for
+  every graph and \(j\) before
+  the exterior maps, with one \(V^{o(1)}\)-bit advice string for
+  \(h,N_{\mathrm{rd}},z,(s_i)_i\) and fixed parameters.
+  At each \(\xi\) there is a bijection preserving exponent
+  \(j_{\psi}\) and sign \(A_{\psi}(\xi,\eta)\) between
+  \begin{enumerate}
+  \item[(i)] terms \((\psi,\eta)\) at \(j,\xi\),
+  \item[(ii)] valid reports with one string per message and one
+    accepting path per task.
+  \end{enumerate}
+  The common report and check use \(V^{o(1)}\) bits and steps and enforce
+  \[
+    \lvert j'\rvert\le Sh,\qquad
+    0\le W_i\le S_i h^{O(1)},\qquad \sum_iW_i\le X_*+Sh^{-.01}.
+  \]
+  On common and local acceptance in \(i\) the plan has message
+  total \(W_i\) and the inputs of Lemma~\ref{lem:inputs}.
+  With \(P_{\mathrm{ins}}\) instruction pairs, each task stores its
+  header, then its intervals and port strings in plan order, one
+  bit per cell from cell \(2P_{\mathrm{ins}}\), and makes no output
+  requests.  Every issued cap satisfies
+  \(2P_{\mathrm{ins}}+\#\text{header bits}+\#\text{input positions}\le L_v\).
+  Description, local report, check and plan production use
+  \(s_i h^{O(1)}\) bits and steps.  Checks require unique codes
+  and reject malformed or overlong inputs and time overruns.
+  Even on rejection by a task, \(L_v\le R_H h^{O(1)}\) and
+  \(\sum_{v\text{ in }i}L_v\le S_i h^{O(1)}\).
+  All \(h^{O(1)}\) factors are basic.  In uniform blocks also
+  \[
+    \sum_{v\text{ in }i}L_v\le(F_i+W_i+S_i h^{-.04})\polylog h .
+  \]
+\end{theorem}
+
+\begin{leanremark}
+  For a tuple of old configurations with chosen exhibits,
+  \leansrc{OAI/NumberTheory/Transcendence/Tensor/Diagonal/GrammarStep.lean}{55}{\nolinkurl{Grammar.Step.equiv}}
+  in \cite{OL} identifies choices on all their parts with tuples
+  mapping back to the given one.
+  \leansrc{OAI/NumberTheory/Transcendence/Tensor/Diagonal/GrammarStep.lean}{138}{\nolinkurl{Grammar.Step.fiber}}
+  reindexes the sum over that fiber.  Our cap formula implements
+  the prescription in \cite[\S10.6]{Tensor}.
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall the realization by tasks (Theorem~\ref{thm:realize}).
+Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-caps}
+  \emph{Reconstruct.}  From the costs per position and input
+  rules (Lemmas~\ref{lem:cost} and~\ref{lem:inputs}) recover the
+  scale of the uniform block work bound.  How is it enforced
+  even on false widths?
+\end{problem}
+
+\begin{problem}\label{pr:back-multiplicity}
+  \emph{Why this way?}  Two paths of weight one and opposite
+  signs cancel.  Suppose only the positive path leaves one
+  unused guessed bit unchecked.  Show that the new sum is
+  \(1\), even if all message lengths and caps stay unchanged.
+  Which direction of the correspondence fails to be single-valued?
+\end{problem}
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:match}}
+\begin{description}
+\item[\ref{pr:two}] The two binary digits of each absolute value.
+\item[\ref{pr:forward}] Separate table record lengths from field values.
+\item[\ref{pr:reverse}] Induct on the first possible disagreement.
+\item[\ref{pr:fields}] Source order and deterministic dictionary answers.
+\end{description}
+
+\subsection*{\S\ref{sec:cost}}
+\begin{description}
+\item[\ref{pr:overhead}] Divide by \(R_Hs_i\) before estimating powers.
+\item[\ref{pr:length}] Compare the allowed ranges of \(S\) and \(S_i\).
+\end{description}
+
+\subsection*{\S\ref{sec:caps}}
+\begin{description}
+\item[\ref{pr:input}] Count the positions contributing to one port.
+\item[\ref{pr:uniform}] Use the actual key length and count incidences.
+\item[\ref{pr:vary}] Sum the position counts over passes.
+\end{description}
+
+\subsection*{\S\ref{sec:issue}}
+\begin{description}
+\item[\ref{pr:issue}] Index the two ports by one message number.
+\item[\ref{pr:tests}] Separate the sign before raising to an integer power.
+\item[\ref{pr:guard}] Compare the accepting choices before and after the tests.
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-caps}] Count positions, charge both ends,
+  then test the cap sum.
+\item[\ref{pr:back-multiplicity}] Count extensions for each sign,
+  then add their contributions.
+\end{description}
+
+\begin{thebibliography}{99}
+\bibitem[OL]{OL} OpenAI, Lean formalization accompanying [ERH], \url{https://github.com/openai/math/tree/0a7d702/lean}.
+\bibitem[Tensor]{Tensor} OpenAI, \emph{Arithmetic tensor geometry}, preprint, 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\end{thebibliography}
+\end{document}

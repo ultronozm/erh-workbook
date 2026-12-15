@@ -1,0 +1,585 @@
+\documentclass[reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{needspace}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+\externaldocument[ts-]{20261215T015000--tensors-over-a-set__workbook}
+\externaldocument[g1-]{20261223T010000--a-plane-or-a-short-approximation-to-the-identity__workbook}
+\externaldocument[b01-]{20261225T010000--signed-sums-over-internal-bits__workbook}
+\externaldocument[b20-]{20261228T020000--replacing-wires-on-a-ball__workbook}
+\externaldocument[b30-]{20261229T010000--energy-load-and-six-sites__workbook}
+\externaldocument[b36-]{20261230T020000--wire-templates-with-two-cutoffs__workbook}
+\externaldocument[b37-]{20261230T030000--substitution-at-a-prescribed-exponent__workbook}
+\externaldocument[b40-]{20261230T060000--setting-aside-the-exceptional-bases__workbook}
+
+\newcounter{chap}
+\input{chapters}\chapnumber{20261230T040000}
+\renewcommand{\thesection}{\thechap.\arabic{section}}
+\numberwithin{equation}{section}
+
+\theoremstyle{definition}
+\newtheorem{problem}{Problem}[section]
+\newtheorem{definition}{Definition}[section]
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{example}{Example}[section]
+\theoremstyle{remark}
+\newtheorem*{leanremark}{In the Lean formalization}
+\newcommand{\leansrc}[3]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1\#L#2}{#3}}
+\newcommand{\leanfile}[2]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}}
+
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\setlength{\emergencystretch}{2em}
+
+\title{From distances to integral wire widths}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\refstepcounter{chap}\label{chap}
+
+\paragraph{Prerequisites.}
+We use tensor restrictions and products over \(\Q\)
+(Definitions~\ref{ts-def:restriction} and~\ref{ts-def:tensor-product}),
+modular spectral points (Definition~\ref{g1-def:dyadic}) and
+contraction over shared bits (Definition~\ref{b01-def:network}).
+As \(h\) grows,
+the graphs, masses, comparison constants, grids, scale, rates and encoded
+templates are fixed.
+
+\section{The cost of replacing equalities}\label{sec:target}
+
+To reduce the number of bits shared between tables,
+Lemma~\ref{b30-lem:sub} replaces string equalities on one graph
+by a weighted sum of contractions on another.  Recall from
+Definition~\ref{b01-def:network} that a contraction sums a product of table
+entries over one bit per internal edge, with other arguments
+prescribed.  We measure widths in bits (Definition~\ref{b40-def:field}).
+
+Let \(\Sigma\) be a finite set of at least two sites.
+A binary wire \(D_{vv'}\) on distinct sites tests
+equality of two bits, with entry \(1\) for agreement and \(0\)
+otherwise.  At the remaining sites pad by \(1\in\Q\).
+Recall from Section~\ref{g1-sec:plane} and
+Definition~\ref{g1-def:dyadic} \cite[\S\S3.1--3.2 and 5.1]{Tensor}
+that a modular spectral point \(\chi\) on rational
+\(\Sigma\)-tensors modulo mutual restriction takes nonnegative
+real values and respects dyadic comparison.  For all such tensors
+\(X,Y\) and the scalar unit \(1\),
+\[
+  \chi(1)=1,\qquad \chi(X\otimes Y)=\chi(X)\chi(Y),\qquad
+  X\ne0\ \Longrightarrow\ \chi(X)\ge1.
+\]
+The \emph{wire distance} at scale one on \(e=vv'\) is
+\(d_e:=d_{vv'}:=\lg\chi(D_{vv'})\ge0\).
+
+\begin{definition}\label{def:occurrence}
+  An \emph{occurrence} consists of two finite loopless multigraphs
+  on \(\Sigma\), masses and widths such that the following conditions hold.
+  \begin{enumerate}
+  \item[(i)] The demand and supply edge sets \(\mathcal{D},\mathcal{S}\)
+    are disjoint, with parallel edges distinguished.  The supply
+    graph is connected.
+  \item[(ii)] The mass vectors \(p:=(p_e)_{e\in\mathcal{D}}\) and
+    \(q:=(q_e)_{e\in\mathcal{S}}\) have positive rational entries.
+    The demand widths \(\mathbf{b}:=(b_e)_{e\in\mathcal{D}}\)
+    are nonnegative integers.
+  \end{enumerate}
+  For real vectors on the respective edge sets write
+  \[
+    \|\boldsymbol{\beta}\|_p^2:=
+    \sum_{e\in\mathcal{D}}\frac{\beta_e^2}{p_e},\qquad
+    \|\boldsymbol{\alpha}\|_q^2:=
+    \sum_{e\in\mathcal{S}}\frac{\alpha_e^2}{q_e}.
+  \]
+\end{definition}
+
+For integral widths these squared norms give the energies
+of Definition~\ref{b30-def:energy}.
+\begin{example}\label{eg:path}
+  Take both graphs to be the path \(1,2,3\) with all masses one.
+  Demand widths \((3,4)\) give energy \(25\).  On each graph the
+  sum of mass times squared wire distance is \(d_{12}^2+d_{23}^2\).
+\end{example}
+
+Write \(U(\mathbf{b})\) for the demand wire product, with
+\(b_e\) binary wires on \(e\), and \(Y(\mathbf{w})\) for the
+corresponding supply product at integral widths \(w_e\ge0\).
+On either graph, for width \(n_e\) write
+\(E_{ev}:=(\Q^2)^{\otimes n_e}\) at either end \(v\) of \(e\)
+and \(E_{ev}:=\Q\) elsewhere.  Use the regrouping by site
+(Definition~\ref{ts-def:tensor-product})
+\[
+  \bigotimes_e\bigotimes_{v\in\Sigma} E_{ev}
+  \longrightarrow \bigotimes_{v\in\Sigma}\bigotimes_e E_{ev}.
+\]
+Remove scalar factors by \(\Q\otimes E\to E,\ a\otimes x\mapsto ax\)
+and its right-hand counterpart.  At both ends use the word basis
+isomorphism of Problem~\ref{g1-pr:words},
+\[
+  (\Q^2)^{\otimes n_e}\longrightarrow\Q^{\{0,1\}^{n_e}},
+  \qquad e_{\xi_1}\otimes\cdots\otimes e_{\xi_{n_e}}
+  \longmapsto e_{(\xi_1,\ldots,\xi_{n_e})}.
+\]
+At width zero send \(1\) to the empty-word basis vector.
+Write \(U^n\) for the sitewise tensor power in product bases,
+with the unit at \(n=0\).  Regroup the words by edge, concatenating
+in copy order.  For end strings
+\(\xi_{e,v}\in\{0,1\}^{b_e}\) write \(\xi\) for their tuple.  Then
+\[
+  U(\mathbf{b})(\xi)=
+  \prod_{e=vv'\in\mathcal{D}}\mathbf{1}_{\xi_{e,v}=\xi_{e,v'}},
+  \qquad
+  \lg\chi(U(\mathbf{b}))=\sum_{e\in\mathcal{D}}b_ed_e .
+\]
+
+To turn logarithmic values into an identity we use motifs and wire
+templates (Definitions~\ref{b36-def:motif} and~\ref{b36-def:template}).
+For a motif with demand \(U\) and alternatives \(Y_{\lambda}\), a
+template at power \(m'\) gives \(U^{m'}=A'+G+L\) with numbered terms
+\(2^j T\) in three lists.  Lemma~\ref{b36-lem:templates} gives \(M_0\)
+and, for every \(0<\epsilon\le1\) and positive integer rates \(c_L,c_H\),
+a template at every sufficiently large \(m'\) \cite[Lemma~5.10]{Tensor}.
+
+In a product of copies we group choices by their counts but sum over
+orders, which can apply different maps to the same piece of a demand string.
+Number all terms separately, even repetitions.
+
+\begin{definition}\label{def:hist}
+  The histogram of a sequence of choices (Definition~\ref{b20-def:histogram})
+  is written \(\kappa:=(\kappa_{\tau})_{\tau}\) here, with
+  \(\kappa_{\tau}\) copies choosing numbered term \(\tau\).
+  For \(A\in\{H,L\}\) write \(I_A\) for the term numbers of that
+  correction class and \(\mathcal{C}_A\) for the copies choosing them.
+  At integer scale \(m_0\ge1\) write \(f_A:=m_0\lvert\mathcal{C}_A\rvert\)
+  and \(f_{\mathrm{corr}}:=f_H+f_L\).
+\end{definition}
+
+\begin{example}\label{eg:three}
+  On two sites take the same binary wire for demand and sole
+  alternative.  With \(m'=M_0=c_L=c_H=\epsilon=1\) use the
+  matrix identity
+  \[
+    I_2=\underbrace{I_2-2^{-1}E_0}_{A'}+
+    \underbrace{0}_{G}+\underbrace{2^{-1}E_0}_{L},
+    \qquad E_0:=e_0e_0^{\mathsf{T}} .
+  \]
+  Number the three terms \(1,2,3\) in order, omitting the empty
+  sum \(G\).  Term \(1\) uses the alternative with identity maps.
+  Term \(2\) uses the empty product with maps \(1\mapsto-e_0\)
+  and \(1\mapsto e_0\).  Term \(3\) uses vectors \(e_0,e_0\).
+  At \(m_0=1\), choices \(113,131,311\)
+  have histogram \((2,0,1)\), scalar \(2^{-1}\) and
+  \((f_H,f_L)=(0,1)\).  At identical end strings \(110\) only
+  \(113\) of these three orders contributes, since the third bit alone is zero.
+\end{example}
+
+Take graphs and masses as in Definition~\ref{def:occurrence}.
+Let \(0<J_0<J'\) and suppose that every modular spectral point
+on \(\Sigma\) satisfies
+\begin{equation}\label{eq:test}
+  \sum_{e\in\mathcal{D}}p_ed_e^2
+  \le J_0\sum_{e\in\mathcal{S}}q_ed_e^2 .
+\end{equation}
+In the six-site example of Theorem~\ref{b30-thm:six}, \(J_0=31/16\).
+Can we bound each histogram's supply energy by \(J'\) times
+the demand energy plus a constant times
+\(m_0^2+f_{\mathrm{corr}}^2\)?
+
+\begin{definition}\label{def:structural}
+  A choice is \emph{structural} if it depends only on the two graphs,
+  their masses and \(J_0,J'\).
+\end{definition}
+The energy bound must be structural
+because it is used to choose the accuracy rates
+\cite[\S10.2, (10.1)--(10.2), and \S10.5]{Tensor}.
+
+\begin{lemma}[Wire substitution]\label{lem:sub}
+  Under \eqref{eq:test} we can choose a finite list of motifs,
+  integers \(\mathfrak{b},M_0\ge1\), \(0<\epsilon\le1\) and
+  \(C_{\mathrm{sub}}>0\), all structural, with the following property.
+  Choose positive integer rates \(c_L,c_H\).  For each sufficiently
+  large multiple \(m_0\) of \(\mathfrak{b}\) fix one template per
+  motif from Lemma~\ref{b36-lem:templates} with the common \(M_0,\epsilon\)
+  and power \(m':=m_0/\mathfrak{b}\).  The threshold may depend on
+  the rates.  For every nonzero vector \(\mathbf{b}\) of nonnegative
+  integral demand widths the following hold.
+  \begin{enumerate}
+  \item[(i)] The motifs are indexed by rounded nonnegative
+    \(p\)-unit vectors.  Write
+    \[
+      \beta_e:=\frac{\lceil\mathfrak{b}\,b_e/\|\mathbf{b}\|_p\rceil}
+      {\mathfrak{b}},\qquad
+      N_{\mathrm{cp}}:=\lceil\|\mathbf{b}\|_p/m_0\rceil .
+    \]
+    The template indexed by \(\boldsymbol{\beta}\) has demand
+    widths \(m_0\boldsymbol{\beta}\).  Concatenate \(N_{\mathrm{cp}}\)
+    copies and set surplus demand bits to zero at both ends.
+  \item[(ii)] For each histogram \(\kappa\) of \(N_{\mathrm{cp}}\)
+    choices there are nonnegative integral supply widths
+    \(\mathbf{w}(\kappa)\), an exponent \(\Delta_{\kappa}\in\Z\)
+    and local tables \(T_{v,\kappa}\) giving, for every \(\xi\),
+    \begin{equation}\label{eq:identity}
+      U(\mathbf{b})(\xi)=\sum_{\kappa}2^{\Delta_{\kappa}}
+      \sum_{\eta\in\prod_{e\in\mathcal{S}}\{0,1\}^{w_e(\kappa)}}
+      \prod_{v\in\Sigma}T_{v,\kappa}(\xi|_v,\eta|_v).
+    \end{equation}
+    Each \(T_{v,\kappa}\) takes values in \(\{0,1,-1\}\) on the
+    incident strings \(\xi|_v,\eta|_v\), with \(\eta_e\) shared at
+    both ends.  For each order with counts \(\kappa\), exactly one
+    assignment to the bits specifying term numbers passes the
+    tables' validity, agreement and count tests.
+  \item[(iii)] For each histogram the supply widths including these bits satisfy
+    \begin{equation}\label{eq:cost}
+      \begin{aligned}
+        f_{\mathrm{corr}}&\le m_0+\|\mathbf{b}\|_p,\\
+        \|\mathbf{w}(\kappa)\|_q^2
+                         &\le J'\|\mathbf{b}\|_p^2+
+                           C_{\mathrm{sub}}(m_0^2+f_{\mathrm{corr}}^2).
+      \end{aligned}
+    \end{equation}
+  \end{enumerate}
+  For \(\mathbf{b}=0\) take \(N_{\mathrm{cp}}=f_H=f_L=0\).
+  Use the empty histogram, zero widths, zero exponent and tables
+  equal to one, without choosing a direction or a template.
+\end{lemma}
+
+\section{Two rational grids}\label{sec:grids}
+
+We prove Lemma~\ref{lem:sub} under its hypotheses, taking \(m_0\)
+to be a sufficiently large multiple of \(\mathfrak{b}\) after the rates
+are chosen.  If \(\mathcal{D}\) is empty, the empty contraction is
+\(1\).  Take no motifs and
+\(\mathfrak{b}=\epsilon=C_{\mathrm{sub}}=M_0=1\).
+For now assume \(\mathbf{b}\ne0\).
+
+To apply Lemma~\ref{b36-lem:templates}, which finite list of integral
+wire products suffices for every nonzero demand vector?
+We adapt the upward rounding of \cite[proof of Theorem~12.1]{Euclidean}
+and construct the finite list in \cite[\S10.2]{Tensor} by rounding
+nonnegative supply vectors down.  Choose rational numbers
+\[
+  \sqrt{J_0}<\lambda_1<\lambda_2<\sqrt{J'},\qquad
+  0<2\delta<\lambda_1-\sqrt{J_0}.
+\]
+The gap up to \(\lambda_1\) pays for rounding, the next for the
+initial bits specifying a term on every copy, including corrections,
+and the last for squaring a sum.
+
+\begin{problem}\label{pr:up}
+  Round each coordinate of every nonnegative vector of
+  \(p\)-norm one up to the nearest multiple of
+  \(1/\mathfrak{b}\).  Show that for every sufficiently large
+  integer \(\mathfrak{b}\) there are only finitely many results and each
+  rounded vector \(\boldsymbol{\beta}\) satisfies
+  \[
+    \sqrt{J_0}\|\boldsymbol{\beta}\|_p\le\lambda_1-2\delta .
+  \]
+\end{problem}
+
+\begin{problem}\label{pr:dual}
+  For a rounded \(\boldsymbol{\beta}\) as in Problem~\ref{pr:up}
+  and a modular spectral point write
+  \(t':=(\sum_{e\in\mathcal{S}}q_ed_e^2)^{1/2}\).
+  Use \eqref{eq:test} to show
+  \[
+    \sum_{e\in\mathcal{D}}\beta_ed_e\le(\lambda_1-2\delta)t',
+    \qquad
+    \max_{\boldsymbol{\alpha}\ge0,\ \|\boldsymbol{\alpha}\|_q\le\lambda_1}
+    \sum_{e\in\mathcal{S}}\alpha_ed_e=\lambda_1t'.
+  \]
+  For \(t'>0\) check that \(\alpha_e:=\lambda_1 q_ed_e/t'\)
+  attains the maximum.  Include \(t'=0\).
+\end{problem}
+
+\begin{problem}\label{pr:down}
+  In the nonnegative part of the closed \(q\)-ball of
+  Problem~\ref{pr:dual} round down to multiples of \(1/\mathfrak{b}\).
+  For large \(\mathfrak{b}\) show that vectors stay in the ball and
+  move by at most \(\delta\) in \(q\)-norm.  Deduce that at each point
+  some member of the finite grid satisfies
+  \(\sum_{e\in\mathcal{S}}\alpha_ed_e\ge(\lambda_1-\delta)t'\).
+\end{problem}
+
+\begin{problem}\label{pr:motifs}
+  Choose one \(\mathfrak{b}\) for both grids.  Prove that for each
+  rounded demand the following data form a motif.
+  \[
+    U(\mathfrak{b}\boldsymbol{\beta}),\qquad
+    \bigl(Y(\mathfrak{b}\boldsymbol{\alpha})\bigr)_{
+      \boldsymbol{\alpha}\ \text{on the supply grid}} .
+  \]
+  In Example~\ref{eg:path} take \(J_0=1,\ J'=4,\ \lambda_1=3/2\),
+  \(\lambda_2=7/4,\ \delta=1/8\).  Check that
+  \(\mathfrak{b}=16\) suffices and the direction of \((3,4)\)
+  gives demand widths \((10,13)\) in the motif.
+\end{problem}
+
+\section{The cost of a choice}\label{sec:codes}
+
+For local agreement checks we repeat term numbers on every supply
+edge, even where a term uses no wire.  How few initial bits per
+copy suffice for \eqref{eq:cost}?
+
+Take the largest of the bounds \(M_0\) from Lemma~\ref{b36-lem:templates}
+over all grid motifs.  At power \(m'=m_0/\mathfrak{b}\) the demand widths are
+\(m'\mathfrak{b}\boldsymbol{\beta}=m_0\boldsymbol{\beta}\).
+
+\begin{problem}\label{pr:ordinary}
+  For a term \(\tau\) write \(j_{\tau}\) for its exponent and
+  \(\mathbf{a}_{\tau}\) for the supply widths before adding codes.
+  For ordinary terms add the widths of the alternatives in the
+  product.  For corrections take zero.
+  Prove
+  \[
+    \|\mathbf{a}_{\tau}\|_q\le\lambda_1m_0
+  \]
+  even if a product mixes alternatives.  Explain why, after
+  removing the scalar \(2^{j_{\tau}}\) of the term, its entry is
+  a sum over one shared string per supply edge of a product of
+  local entries in \(\{0,1,-1\}\).
+\end{problem}
+
+To limit the cost per copy, reserve longer codes for corrections.
+
+\begin{definition}\label{def:codeword}
+  A \emph{codeword} is the binary string for one numbered term
+  in a codebook common to all sites.  Assign distinct initial
+  strings of \(s_{\mathrm{init}}:=\lceil\epsilon m'\rceil+2\) bits
+  to the ordinary terms and the two correction classes, one string
+  per term or class.  Only for a correction append its number
+  within its class, starting at zero, in \(M_0m'\) binary digits
+  with leading zeros.
+\end{definition}
+
+\begin{example}\label{eg:codes}
+  In Example~\ref{eg:three} use \(000,001\) for the ordinary terms,
+  \(010,011\) for the high and low classes, respectively.
+  The only low term has number zero within its class.  Thus
+  \(131\) uses \(000\,0110\,000\), followed on the supply edge by
+  two bits for the two copies of \(I_2\).  The full width is \(12\).
+\end{example}
+
+\begin{problem}\label{pr:selector}
+  Show that the codes suffice.  Write \(\mathbf{1}_{\mathcal{S}}\)
+  for the vector of ones on supply edges.  Choose a structural
+  \(0<\epsilon\le1\) so that for all large \(m_0\)
+  \[
+    \lambda_1+(s_{\mathrm{init}}/m_0)\|\mathbf{1}_{\mathcal{S}}\|_q
+    \le\lambda_2 .
+  \]
+  Why is the extra length per correction a structural multiple of
+  \(m_0\) even if \(c_L,c_H\) are arbitrarily large?
+\end{problem}
+
+\section{Summing over the orders}\label{sec:orders}
+
+To obtain \eqref{eq:identity} with one contraction per histogram,
+how do we force all sites to use the same order?  With \(\epsilon\)
+chosen by Problem~\ref{pr:selector} using only the list length
+bounds, choose the rates, then \(m_0\) and one template per motif
+as in Lemma~\ref{lem:sub}.  First check that padding the demand
+words with zeros preserves the equality tests.
+
+\begin{problem}\label{pr:pin}
+  Round \(\mathbf{b}/\|\mathbf{b}\|_p\) up to
+  \(\boldsymbol{\beta}\) as in Problem~\ref{pr:up}.  Prove
+  \(N_{\mathrm{cp}}m_0\boldsymbol{\beta}\ge\mathbf{b}\)
+  coordinatewise.  Append the same suffix of zeros to the two
+  endpoint words of each demand edge \(e\).  Show that dividing
+  each padded word into \(N_{\mathrm{cp}}\) consecutive strings
+  of length \(m_0\beta_e\) gives exactly
+  \(U(\mathbf{b})(\xi)\) from the product of the demand arrays.
+  For the widths \((10,13)\) in Problem~\ref{pr:motifs} check just
+  the padding for
+  \(\mathbf{b}=(30,40)\), \(m_0=16\), obtaining four copies
+  and surpluses \(10,12\).
+\end{problem}
+
+In Lemma~\ref{b37-lem:substitution}, each template copy \(i\)
+is a block of power \(m_i:=m'\) and weight \(q'_i:=\mathfrak{b}\).
+The cutoffs for \(A\in\{H,L\}\) apply separately to sums of
+\(R(\mathcal{C}_A):=\sum_{i\in\mathcal{C}_A}q'_i m_i\)
+over occurrences \cite[Lemma~9.2]{Tensor}.
+
+\begin{problem}\label{pr:totals}
+  On each supply edge place first the codewords in copy order,
+  then that edge's strings in the same order.  Prove that
+  the scalar exponent and the full widths depend only on the
+  histogram and are given by
+  \[
+    \begin{aligned}
+      \Delta_{\kappa}&:=\sum_{\tau}\kappa_{\tau}j_{\tau},\\
+      \mathbf{w}(\kappa)&:=
+                          \sum_{\tau}\kappa_{\tau}\mathbf{a}_{\tau}
+                          +\left(N_{\mathrm{cp}}s_{\mathrm{init}}+
+                          \frac{M_0}{\mathfrak{b}}f_{\mathrm{corr}}\right)
+                          \mathbf{1}_{\mathcal{S}}.
+    \end{aligned}
+  \]
+  Verify that \(R(\mathcal{C}_A)=m_0\sum_{\tau\in I_A}\kappa_{\tau}=f_A\),
+  so each cutoff on the sum over occurrences can be tested on
+  tuples of histograms.
+\end{problem}
+
+For a given \(\kappa\) define \(T_{v,\kappa}\) as follows.
+On each incident supply edge reserve the first
+\(N_{\mathrm{cp}}s_{\mathrm{init}}+(M_0/\mathfrak{b})f_{\mathrm{corr}}\)
+bits for \(N_{\mathrm{cp}}\) codewords.  Use the same codebook at
+all sites.  Return zero for an unused or truncated code, failure
+to consume exactly this prefix, disagreement of the ordered lists
+or counts different from \(\kappa\).
+Otherwise divide the remaining bits of each string in order
+according to the widths
+\(\mathbf{a}_{\tau}\).  Return the product of the selected local
+entries on these substrings and the corresponding pieces of the
+padded demand strings.
+
+\begin{example}\label{eg:check}
+  In Examples~\ref{eg:three} and~\ref{eg:codes} take end strings
+  \(110,110\) and histogram \((2,0,1)\).  The sole supply string
+  giving a nonzero product of the two tables is
+  \(000\,000\,0110\,11\).  The first ten bits select \(113\).
+  The final \(11\) agrees at each site with the first two bits
+  of \(110\).  The local vectors of term \(3\) test the last bit
+  for zero.  This histogram contributes \(2^{-1}\).
+\end{example}
+
+\begin{problem}\label{pr:once}
+  Prove that assignments of codeword bits passing all checks are
+  in bijection with ordered lists of the prescribed histogram.
+  Sum over the remaining bits to deduce \eqref{eq:identity}.
+  Why is there no multinomial coefficient outside the contraction?
+\end{problem}
+
+\section{The energy and the size of the histogram}\label{sec:cost}
+
+We need the energy bound for each histogram separately.  How can
+we keep the coefficient of \(\|\mathbf{b}\|_p^2\) at \(J'\) when
+squaring?  The totals in Problem~\ref{pr:totals} also let us
+check the counts before reading the strings.
+
+\begin{problem}\label{pr:square}
+  Prove that \(f_{\mathrm{corr}}\le m_0N_{\mathrm{cp}}\le
+  \|\mathbf{b}\|_p+m_0\) and
+  \[
+    \|\mathbf{w}(\kappa)\|_q
+    \le\lambda_2(\|\mathbf{b}\|_p+m_0)
+    +\frac{M_0}{\mathfrak{b}}\|\mathbf{1}_{\mathcal{S}}\|_q
+    f_{\mathrm{corr}} .
+  \]
+  Deduce \eqref{eq:cost} from \(\lambda_2^2<J'\), keeping the
+  constant structural.  Finish the proof of Lemma~\ref{lem:sub}
+  by treating the case of no demand bits.
+\end{problem}
+
+Include zero demand from now on.  The positions of the individual
+substrings are determined as the codewords are read.
+\begin{problem}\label{pr:bits}
+  Bound each string length in \eqref{eq:identity} by a structural
+  multiple of \(m_0+\|\mathbf{b}\|_p\).  For fixed \(C>0\) take
+  \(0\le b_e\le h^C\) in binary.  Show that the histogram fits
+  in \(O(\lg h)\) bits.  Given the widths and proposed counts of
+  this size, show that the following take \((1+\lg h)^{O(1)}\)
+  bit operations on \(O(1+\lg h)\)-bit integers.
+  \begin{enumerate}
+  \item[(i)] Compute \(N_{\mathrm{cp}}\) and, for nonzero demand,
+    the rounded direction.  Check that there is one nonnegative
+    integer per numbered term with sum \(N_{\mathrm{cp}}\).
+    For zero demand require the empty histogram.
+  \item[(ii)] For valid counts compute the padded demand widths,
+    \(f_H,f_L,\Delta_{\kappa}\) and, on each supply edge, the
+    total codeword length and full width.
+  \end{enumerate}
+\end{problem}
+
+\begin{leanremark}
+  For a related comparison in \cite{OL}, take a field \(F\) and a
+  finite nonempty site set \(S\).  The type
+  \leansrc{OAI/NumberTheory/Transcendence/Schanuel/TensorPrice/Tensor.lean}{68}{\nolinkurl{Obj}}
+  uses arrays over \(F\) on \(S\) modulo local permutations,
+  identifying all zeros.  A
+  \leansrc{OAI/NumberTheory/Transcendence/Schanuel/TensorPrice/Menu.lean}{27}{\nolinkurl{Menu}}
+  is a finite set of these objects containing a nonzero object.
+  A price in
+  \leansrc{OAI/NumberTheory/Transcendence/Schanuel/TensorPrice/Basic.lean}{81}{\nolinkurl{Price}}
+  is logarithmic, additive on products of nonzero objects,
+  with dummy value zero at zero.  The relation
+  \leansrc{OAI/NumberTheory/Transcendence/Schanuel/TensorPrice/Basic.lean}{63}{\nolinkurl{AsymptoticOrder}}
+  tests
+  \leansrc{OAI/NumberTheory/Transcendence/Schanuel/TensorPrice/Basic.lean}{56}{\nolinkurl{AsymptoticSpan}}
+  after maps of sites, powers, multiplication
+  by an auxiliary object and restriction.  For two such sets
+  \(U,V\), the maxima below are computed by
+  \leansrc{OAI/NumberTheory/Transcendence/Schanuel/TensorPrice/Menu.lean}{153}{\nolinkurl{Price.pay}}.
+  Under
+  \leansrc{OAI/NumberTheory/Transcendence/Schanuel/TensorPrice/Basic.lean}{332}{\nolinkurl{Laws}},
+  \leansrc{OAI/NumberTheory/Transcendence/Schanuel/TensorPrice/Menu.lean}{348}{\nolinkurl{Menu.tx_iff}}
+  gives
+  \[
+    \operatorname{AsymptoticOrder}(U,V)
+    \iff \forall\,\pi\in\operatorname{Price}(F,S),\quad
+    \max_{x\in U}\pi(x)\le\max_{y\in V}\pi(y).
+  \]
+\end{leanremark}
+
+\needspace{9\baselineskip}
+\section{Looking back}\label{sec:back}
+
+Recall wire substitution (Lemma~\ref{lem:sub}).
+Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-wire-energy}
+  \emph{Reconstruct.}  Given the comparison of squared distances
+  \eqref{eq:test} and the wire template bound (Lemma~\ref{b36-lem:templates}),
+  outline the construction of the identity with one contraction per
+  histogram.  Explain why the coefficient of demand energy can
+  be any \(J'>J_0\) and give the orders of the two additional costs.
+\end{problem}
+
+\begin{problem}\label{pr:back-supply-choice}
+  \emph{Why this way?}  Show that two nonzero, nonproportional
+  supply distance vectors cannot have the same maximizer on the
+  nonnegative \(q\)-ball of radius \(\lambda_1>0\).  Why does a single finite list still
+  suffice for all modular points?
+\end{problem}
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:grids}}
+\begin{description}
+\item[\ref{pr:dual}] Weighted Cauchy--Schwarz on each graph.
+\item[\ref{pr:down}] Apply the same inequality to the lost widths.
+\end{description}
+
+\subsection*{\S\ref{sec:orders}}
+\begin{description}
+\item[\ref{pr:once}] Follow a path in the supply graph.
+\end{description}
+
+\subsection*{\S\ref{sec:cost}}
+\begin{description}
+\item[\ref{pr:square}] Weighted Young's inequality.
+\item[\ref{pr:bits}] Square nonnegative quantities and use binary search.
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-wire-energy}] Round in opposite directions,
+  reserve space for the codes, then group orders before squaring.
+\item[\ref{pr:back-supply-choice}] Examine the equality case of
+  Cauchy--Schwarz, then compare a point-dependent maximizer with
+  a fixed list.
+\end{description}
+
+\begin{thebibliography}{99}
+\bibitem[Euclidean]{Euclidean} OpenAI, \emph{Euclidean geometry in the asymptotic spectrum of tensors}, preprint, 24~November 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[OL]{OL} OpenAI, Lean formalization accompanying [ERH], \url{https://github.com/openai/math/tree/0a7d702/lean}.
+\bibitem[Tensor]{Tensor} OpenAI, \emph{Arithmetic tensor geometry}, preprint, 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\end{thebibliography}
+\end{document}

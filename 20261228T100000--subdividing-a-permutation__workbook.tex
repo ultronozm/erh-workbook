@@ -1,0 +1,488 @@
+\documentclass[reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{needspace}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+\externaldocument[b02-]{20261225T020000--one-trace-per-accepting-path__workbook}
+\externaldocument[b03-]{20261225T030000--lanes-bundles-and-elementary-factors__workbook}
+\externaldocument[b19-]{20261228T010000--columns-links-and-distance-tests__workbook}
+\externaldocument[b27-]{20261228T090000--sparse-matching-in-linear-time__workbook}
+
+\newcounter{chap}
+\input{chapters}\chapnumber{20261228T100000}
+\renewcommand{\thesection}{\thechap.\arabic{section}}
+\numberwithin{equation}{section}
+
+\theoremstyle{definition}
+\newtheorem{problem}{Problem}[section]
+\newtheorem{definition}{Definition}[section]
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{example}{Example}[section]
+\theoremstyle{remark}
+\newtheorem*{leanremark}{In the Lean formalization}
+\newcommand{\leansrc}[3]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1\#L#2}{#3}}
+\newcommand{\leanfile}[2]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}}
+
+\setlength{\emergencystretch}{2em}
+
+\title{Subdividing a permutation}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\refstepcounter{chap}\label{chap}
+
+\paragraph{Prerequisites.}
+The integer \(g\) tends to infinity with the integer
+\(d_1\ge2\) fixed.  All implied constants may depend on \(d_1\).
+We use elementary finite probability and the deterministic machine
+and advice of Definitions~\ref{b02-def:machine} and~\ref{b03-def:advice}.
+Take the word length \(w\) to be a sufficiently large integer
+multiple of \(g\).
+
+\section{From one permutation to smaller matchings}\label{sec:split}
+
+Lemma~\ref{b19-lem:layout} supplies routes for the distance tests.
+In Definition~\ref{b19-def:layout} take external lists of \(n=2^g\)
+positions each.  Tiles route a partial matching by carrying
+each matched input to its prescribed output along boundary matches
+and one tile per stage, with distinct inputs and distinct outputs
+in each stage.  Number lists and positions from zero.
+
+An index in an external list takes \(g\) bits.  Within a prescribed group
+we want to specify a move using \(g/d_1+O(1)\) bits for each
+endpoint's local index in its list.  Can we prescribe the layout
+before receiving the permutation and then choose all the moves
+in \(O(n)\) steps?
+
+Write \(\tau:=1/d_1\).  We prove the subdivision
+of \cite[Lemma~9.4]{Euclidean} for a single permutation.
+Chapter~\ref{b19-chap} uses it when \(d_1\) is a power of two
+\cite[\S12, Columns and links for a permutation]{Tensor}.
+
+\begin{lemma}[Subdivision]\label{lem:layout}
+  For all sufficiently large \(g\) there is a layout between two
+  external lists of length \(n\), independent of the permutation,
+  with
+  \[
+    N:=18(d_1-1)+1
+  \]
+  stages,
+  \(2^{\tau g+O(1)}\) positions per side per group and
+  \(O(n)\) positions per side per stage.  Given the values of any
+  permutation \(\pi\) of \(0,\ldots,n-1\), one value per word in
+  output order \(\pi(0),\ldots,\pi(n-1)\), one can compute
+  \(n\) tiles per stage with distinct inputs and distinct outputs.
+  Following boundary matches and one tile per stage takes input
+  \(\pi(j)\) to output \(j\) for every \(j\).  The computation is
+  deterministic and takes \(O(n)\) steps, \(O(n)\) words of advice
+  and \(O(n)\) words of working storage.
+\end{lemma}
+
+One group would suffice if we could use \(g\) bits per local index.
+To get down to \(\tau g+O(1)\) bits, we assign colors to the
+pairs \(\pi(j)\to j\).  One split separates the colors by an
+entering move and an exiting move for each pair.  Between these
+moves we route the matching for each color independently.
+Repeating this procedure gives the stages.
+The difficulty is to choose colors in constant time on average
+for every permutation.
+
+After the first split some positions may go unused, so we allow
+partial matchings, even the empty one.  We reserve extra positions
+so that the two ends of each pair can always agree on a color.
+
+\needspace{14\baselineskip}
+\begin{definition}\label{def:split}
+  Take two lists of the same length \(\ell\ge1\) and a partial
+  matching between them.
+  Let \(D_1\ge4\) be a power of two and \(\ell_{\mathrm{b}}\)
+  a positive multiple of \(D_1\).  Divide each list into consecutive
+  blocks of \(\ell_{\mathrm{b}}\) positions, padding the last with
+  unused positions if necessary.
+  Number the blocks separately on each side, starting at zero.
+  For each color \(0,\ldots,D_1-1\) reserve
+  \[
+    \mu:=4\ell_{\mathrm{b}}/D_1
+  \]
+  new positions in each block.  A \emph{split} assigns to each
+  matched pair a color and two numbers
+  \[
+    (c,\lambda_{\mathrm{in}},\lambda_{\mathrm{out}})
+    \in\{0,\ldots,D_1-1\}\times\{0,\ldots,\mu-1\}^2
+  \]
+  such that the pairs \((c,\lambda_{\mathrm{in}})\) are distinct
+  within each input block and the pairs \((c,\lambda_{\mathrm{out}})\)
+  are distinct within each output block.
+  During construction a color is \emph{forbidden} in a block if
+  it has already been used \(\mu\) times there and \emph{free} otherwise.
+\end{definition}
+
+\begin{example}\label{eg:split}
+  Take \(\ell=13\), \(D_1=\ell_{\mathrm{b}}=8\), so \(\mu=4\).
+  Each block reserves \(8\cdot4=32\) positions.  Take the pairs
+  \[
+    0\to0,\quad 1\to1,\quad 2\to2,\quad 3\to3,\quad
+    4\to4,\quad 8\to5 .
+  \]
+  Choose the least color still free in both blocks and the least
+  unused number for that color in each block.  The first four pairs
+  exhaust color zero in block zero on both sides.  The fifth uses
+  \((1,0)\) at both ends.  For \(8\to5\) the output block still
+  forbids zero.  We use \((1,0)\) in input block one and \((1,1)\)
+  in output block zero.
+\end{example}
+
+\begin{problem}\label{pr:greedy}
+  Process the pairs in any order, each time choosing a color free
+  in both blocks.  Show that each endpoint block
+  forbids at most \(D_1/4\) colors, so at least \(D_1/2\) choices
+  remain.  Show how to assign the numbers using just the count
+  of previous uses of each color in each block.
+\end{problem}
+
+The two numbers at a pair may differ.  We still have to connect
+the positions they specify.  For each color form one list on each
+side of all positions reserved for that color, in order of
+block and then of number within the block.
+
+\begin{problem}\label{pr:middle}
+  For an end of color \(c\) in block \(\alpha\), write \(\lambda\) for its
+  number \(\lambda_{\mathrm{in}}\) or \(\lambda_{\mathrm{out}}\).
+  Take position \(\mu\alpha+\lambda\) of the list for \(c\).
+  Show that the pairs induce a partial matching for each color,
+  between lists of length
+  \begin{equation}\label{eq:length}
+    \ell':=\mu\lceil\ell/\ell_{\mathrm{b}}\rceil .
+  \end{equation}
+  In Example~\ref{eg:split} check that \(8\to5\) induces
+  \(4\to1\) on lists of length eight for color one.
+\end{problem}
+
+\needspace{13\baselineskip}
+Use one stage to enter the lists for the colors and one to exit.
+Use one group per input block on entry and one per output block
+on exit, with \(4\ell_{\mathrm{b}}\) positions per side in each
+group.  For a pair at positions \(u_{\mathrm{in}}\) and
+\(u_{\mathrm{out}}\) within their respective blocks, the tiles are
+\[
+  u_{\mathrm{in}}\longrightarrow\mu c+\lambda_{\mathrm{in}},\qquad
+  \mu c+\lambda_{\mathrm{out}}\longrightarrow u_{\mathrm{out}} .
+\]
+Thus positions in an old block correspond to the first
+\(\ell_{\mathrm{b}}\) inputs or the first \(\ell_{\mathrm{b}}\)
+outputs of a group, including any padding.
+
+\begin{example}\label{eg:tiles}
+  For \(8\to5\) in Example~\ref{eg:split} the moves are
+  \[
+    \begin{array}{c|c|c}
+      \text{enter in block one}&\text{move within color one}
+      &\text{exit in block zero}\\ \hline
+      0\to 4 &4\to1 &5\to5
+    \end{array}
+  \]
+  Input eight is the first position of block one.  At the other
+  end, position one in the list for color one corresponds to
+  position \(4\cdot1+1=5\) in the exiting group.
+\end{example}
+
+\needspace{10\baselineskip}
+\begin{problem}\label{pr:boundary}
+  Show that the rule
+  \[
+    (\text{block }\alpha,\ \mu c+\lambda)
+    \longleftrightarrow (\text{color }c,\ \mu\alpha+\lambda)
+  \]
+  is a bijection on the full sets of reserved positions on each
+  side.  Use it and the inclusion of the old positions in their
+  padded groups to give boundary matchings independent of the
+  split.  Show that routing the induced matchings between these
+  two stages, in disjoint groups for different colors, routes the
+  original pairs with distinct positions at every boundary.
+\end{problem}
+
+\section{The number of stages}\label{sec:stages}
+
+To meet the bound on local indices in Lemma~\ref{lem:layout},
+how many splits suffice to leave lists of length
+\(\Theta(\ell_{\mathrm{b}})\)?  From now on take
+\[
+  D_1:=2^{\lfloor g/(9d_1)\rfloor},\qquad
+  \ell_{\mathrm{b}}:=D_1^9,\qquad \mu=4D_1^8,\qquad
+  N_{\mathrm{sp}}:=9(d_1-1)
+\]
+with \(g\) sufficiently large.  By \eqref{eq:length} a split
+without padding reduces \(\lg\ell\) by \(\lg D_1-2\).  This suggests
+\(N_{\mathrm{sp}}\) splits, since
+\[
+  N_{\mathrm{sp}}\cdot\frac{g}{9d_1}=g-\tau g,\qquad
+  \lg\ell_{\mathrm{b}}=9\lfloor g/(9d_1)\rfloor=\tau g+O(1).
+\]
+We will bound the work of choosing colors in each block by
+\(O(D_1^9)\), linear in its length.
+
+Start with one list pair of length \(\ell_0:=n\).  At depths
+\(0\le k<N_{\mathrm{sp}}\) split every list pair, even one with no
+matches.  Write \(\ell_{k}\) for the common length after
+\(k\) splits.
+
+\begin{problem}\label{pr:length}
+  Show that a split at length \(\ell\ge\ell_{\mathrm{b}}\) gives
+  \(4\ell/D_1\le\ell'\le8\ell/D_1\).
+  In fact, for \(0\le k\le N_{\mathrm{sp}}\) prove
+  \[
+    \ell_{k}=(4/D_1)^{k} n,\qquad D_1^{9d_1-k}\mid\ell_{k} .
+  \]
+  Deduce \(\ell_{N_{\mathrm{sp}}}=2^{\tau g+O(1)}\) and bound
+  \(\ell_{N_{\mathrm{sp}}}/(4\ell_{\mathrm{b}})\) above and away from zero in
+  terms of \(d_1\) alone.  For \(d_1=2\) and \(g=54\) check
+  \(D_1=8\) and \(\ell_{N_{\mathrm{sp}}}=2^{45}\).
+\end{problem}
+
+\begin{problem}\label{pr:total}
+  For \(0\le k\le N_{\mathrm{sp}}\), prove that there are \(D_1^{k}\)
+  list pairs at depth \(k\) and that their lengths sum to
+  \(4^{k} n\) per side.  For \(k<N_{\mathrm{sp}}\) show
+  that the entering groups of the next split have \(4^{k+1}n\)
+  positions per side, as do the exiting groups.  Bound the sum
+  of the block lengths over both sides and all splits by \(O(n)\).
+\end{problem}
+
+\begin{problem}\label{pr:nest}
+  Perform all entering moves of each depth in one stage.
+  After \(N_{\mathrm{sp}}\) splits take one central stage with one group for
+  each remaining list pair, using its matching as tiles.
+  Show that the exiting stages in reverse order of depth complete
+  the routes in exactly \(N\) stages, with all the properties of
+  Lemma~\ref{lem:layout} except for the computation bounds.
+  Check that \(d_1=2\) gives nineteen stages.
+\end{problem}
+
+\section{Choosing short lists of colors}\label{sec:time}
+
+For the color searches to cost \(O(n)\) in all, it suffices to
+spend \(O(D_1)\) steps at \(O(n/D_1)\) pairs and \(O(1)\) at
+each other pair.  Following \cite[proof of Lemma~9.4]{Euclidean},
+we first test a short list at each pair.  We choose the lists
+once as advice.  Only the proof of their existence uses randomness.
+
+A \emph{trial list} is an ordered list of colors, with repetitions
+allowed.  A set \(\mathcal{F}\) of colors \emph{covers} a list if
+it contains every entry and \emph{half covers} it if it contains
+at least half the entries, counting repetitions.
+The test looks for a listed color free in both blocks.  It fails
+exactly when the union of their current forbidden sets covers the
+list.  On failure we \emph{scan} the colors in increasing order
+until we find one free in both blocks.
+
+\begin{example}\label{eg:half}
+  With colors \(0,\ldots,15\) try the list \((2,5,2,7,5,1)\).
+  The set \(\{2,5\}\) half covers it, accounting for four entries.
+  The set \(\{1,7\}\) accounts for two.  Together they cover it,
+  although twelve colors are still free.
+\end{example}
+
+On failure at least one of the two forbidden sets half covers the list.
+To count scans one block at a time, can we choose \(D_1^4\)
+indexed trial lists of length \(8g\) so that every set of at
+most \(D_1/4\) colors half covers the lists at fewer than \(D_1\)
+indices?  Count indices separately even when their lists agree.
+
+We use Problem~\ref{b27-pr:hits}.  For \(\ell\ge1\)
+independent events of probabilities at most \(1/4\), the number
+\(N_{\mathrm{hit}}\) of events that occur satisfies
+\[
+  \Pr(N_{\mathrm{hit}}\ge\ell/2)\le(\sqrt{3}/2)^{\ell}.
+\]
+
+\begin{problem}\label{pr:tail}
+  Draw a list of \(8g\) independent uniform colors.  For any given
+  \(\mathcal{F}\) of size at most \(D_1/4\), write \(X_{\mathrm{c}}\)
+  for the number of list entries in \(\mathcal{F}\).  Show that
+  \[
+    \Pr(X_{\mathrm{c}}\ge4g)\le(3/4)^{4g}<2^{-g}.
+  \]
+\end{problem}
+
+\begin{problem}\label{pr:advice}
+  Draw \(D_1^4\) such lists independently.  Show that the probability
+  that some set of at most \(D_1/4\) colors half covers at least
+  \(D_1\) of the indexed lists is at most
+  \[
+    2^{D_1}\binom{D_1^4}{D_1}2^{-gD_1}<1.
+  \]
+  Deduce that one family works for all permutations.  Why would
+  a bound for one forbidden set chosen before drawing the lists
+  be insufficient?
+\end{problem}
+
+\section{Testing a list and counting the failures}\label{sec:scans}
+
+To finish the time bound in Lemma~\ref{lem:layout}, we must
+maintain the forbidden sets and bound the number of failed tests.
+Can we test \(8g\) entries in \(O(1)\) steps and pay for all
+updates and scans in \(O(n)\) steps?
+Choose the lists of Problem~\ref{pr:advice}, indexed by ordered
+pairs of residues modulo \(D_1^2\).
+
+\begin{definition}\label{def:mask}
+  The \emph{mask} of a block for a list is the string of bits
+  in list order with a one exactly at the entries whose colors
+  are currently forbidden in the block.
+\end{definition}
+
+\begin{example}\label{eg:mask}
+  On the six entries of Example~\ref{eg:half}, the masks for
+  \(\{2,5\}\) and \(\{1,7\}\) are \(111010\) and \(000101\).
+  Their bitwise union is \(111111\).  With just \(\{1\}\) at
+  the second end it becomes \(111011\), whose first zero, at
+  index three, gives color seven.
+\end{example}
+
+\begin{problem}\label{pr:update}
+  For every color store in the advice all its occurrences
+  (list index and bit position).  Show that initializing all counts
+  and masks for one block and setting the bits whenever a color
+  first becomes forbidden there takes in total
+  \(O(D_1^4g)=O(D_1^9)\) steps per block, apart from the count
+  increments themselves.
+\end{problem}
+
+Even a single half-covered list could occur in many failed tests
+if we always tried it.  To limit repetitions at either end of a
+pair, use the positions within the two blocks to select the list
+with index
+\begin{equation}\label{eq:index}
+  (u_{\mathrm{in}}\bmod D_1^2,\ u_{\mathrm{out}}\bmod D_1^2).
+\end{equation}
+Take the color at the first zero of the bitwise union of the two
+current masks.  If no zero occurs, the test fails and we scan.
+
+\begin{example}\label{eg:residue}
+  Take \(d_1=2\), \(g=54\), so \(D_1^2=64\).  Positions \(130\)
+  and \(197\) give the index \((2,5)\).  At the input block only
+  positions \(2,66,130,\ldots\) can try this list.  At the output
+  block the corresponding positions are \(5,69,133,197,\ldots\).
+  In a block of \(8^9=2^{27}\) positions, either progression
+  has \(2^{21}\) terms.
+\end{example}
+
+\begin{problem}\label{pr:lookup}
+  Give a table of \(O(2^{g/2})\) words, shared by all blocks, to
+  find the first zero of the union or report that none exists in
+  \(O(1)\) steps.  Use pieces of \(\lfloor g/2\rfloor\) bits.
+  Explain how to treat the last piece and how to recover the
+  indicated color in constant time.
+\end{problem}
+
+\needspace{10\baselineskip}
+Only the proof needs to assign each failed test to a block.
+
+\begin{problem}\label{pr:charge}
+  For each failed test choose an endpoint block whose forbidden
+  colors half cover the list and charge the scan to that block
+  at the tested index.  Prove that fewer than \(D_1\) list indices
+  receive charges at any one block throughout the split.  Show that a
+  given index in \eqref{eq:index} is tried at most \(D_1^7\)
+  times there, even when the opposite blocks vary.  Deduce a bound of
+  \(O(D_1\cdot D_1^7\cdot D_1)=O(D_1^9)\) steps for all scans
+  charged to the block.
+\end{problem}
+
+\needspace{12\baselineskip}
+To avoid sorting the pairs by color, keep one entry per external
+output \(j\), giving the two current positions and the list pair
+to which they belong.  Process the entries in increasing order of
+\(j\) at every depth.  The layout and the addresses of the arrays
+for its blocks can be included in the advice.  Store each array
+in consecutive cells, so an entry at index \(j\) in an array of
+words starting at address \(a\) is in cell \(a+j\).
+
+\begin{problem}\label{pr:finish}
+  Given the color, use the counters of Problem~\ref{pr:greedy}
+  to assign both numbers, update one entry and write both tiles
+  in \(O(1)\) steps apart from mask updates.  Explain how to address
+  the arrays without multiplication.  Prove the three computation
+  bounds of Lemma~\ref{lem:layout} by summing over blocks and
+  including initialization and the final writes of the central tiles.
+\end{problem}
+
+\begin{leanremark}
+  For the processor blocks in the diagonal construction of
+  \cite{OL}, numbered by
+  \leansrc{OAI/NumberTheory/Transcendence/Tensor/Diagonal/HostNetwork.lean}{61}{\nolinkurl{site}},
+  \leansrc{OAI/NumberTheory/Transcendence/Tensor/Diagonal/HostNetwork.lean}{84}{\nolinkurl{slot_val}}
+  gives the index as the block number times the power-of-two
+  block length plus the offset, and
+  \leansrc{OAI/NumberTheory/Transcendence/Tensor/Diagonal/HostNetwork.lean}{92}{\nolinkurl{flatten_slot}}
+  recovers the entry there.  The same index formula occurs in
+  Problem~\ref{pr:middle} with block length \(\mu=4D_1^8\).
+  The subdivision and its time bound here follow
+  \cite[Lemma~9.4]{Euclidean}.
+\end{leanremark}
+
+\needspace{11\baselineskip}
+\section{Looking back}\label{sec:back}
+
+Recall the split (Definition~\ref{def:split}) and the subdivision
+of a permutation (Lemma~\ref{lem:layout}).
+Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-subdivide}
+  \emph{Reconstruct.}  Given a permutation of \(2^g\) positions
+  and a fixed integer \(d_1\ge2\), outline how to route it in
+  \(18(d_1-1)+1\) stages with \(g/d_1+O(1)\) bits per local index.
+  Explain which choices precede the permutation and how to keep
+  the total number of positions linear in \(2^g\).  You may look
+  up the definition of a split.
+\end{problem}
+
+\begin{problem}\label{pr:back-residues}
+  \emph{Vary it.}  In blocks of \(D_1^9\) positions, index the
+  trial lists by the two residues modulo \(D_1\) instead of
+  \(D_1^2\).  Suppose still that any set of at most \(D_1/4\)
+  colors half covers fewer than \(D_1\) indexed lists.  Why does
+  counting scans by the final forbidden set now give a bound of
+  \(O(D_1^{10})\) steps per block?  For modulus \(D_1^3\), can we
+  still choose \(D_1^6\) indexed lists with this property and bound
+  the scans and mask maintenance by \(O(D_1^9)\) steps per block?
+\end{problem}
+
+\needspace{20\baselineskip}
+\section*{Hints}
+
+\begin{description}
+\item[\ref{pr:greedy}] Count ends of pairs already processed.
+\item[\ref{pr:middle}] Quotient and remainder modulo \(\mu\).
+\item[\ref{pr:boundary}] Unique quotient and remainder, then composition of injections.
+\item[\ref{pr:length}] Start with \(D_1^{9d_1}\mid 2^g\).
+\item[\ref{pr:total}] Sum by depth.
+\item[\ref{pr:nest}] Work outward from the central matching.
+\item[\ref{pr:tail}] The probability of a hit in one draw.
+\item[\ref{pr:advice}] The union bound and \(\lg D_1\le g/18\).
+\item[\ref{pr:update}] Count changes at a single bit.
+\item[\ref{pr:lookup}] Padding and direct indexing.
+\item[\ref{pr:charge}] Monotonicity and the size of one residue class.
+\item[\ref{pr:finish}] Base addresses and binary shifts.
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-subdivide}] Reserve positions by color, follow one
+  pair through the middle lists, then count lengths at successive depths.
+\item[\ref{pr:back-residues}] Compare residue class sizes, revisit
+  the union bound, then count mask bits.
+\end{description}
+
+\begin{thebibliography}{Euclidean}
+\bibitem[Euclidean]{Euclidean} OpenAI, \emph{Euclidean geometry in the asymptotic spectrum of tensors}, preprint, 24~November 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[OL]{OL} OpenAI, Lean formalization accompanying \emph{The extended Riemann hypothesis for Dedekind zeta functions}, \url{https://github.com/openai/math/tree/0a7d702/lean}.
+\bibitem[Tensor]{Tensor} OpenAI, \emph{Arithmetic tensor geometry}, preprint, repository edition of 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\end{thebibliography}
+\end{document}

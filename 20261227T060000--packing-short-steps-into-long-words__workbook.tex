@@ -1,0 +1,471 @@
+\documentclass[reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+\externaldocument[b02-]{20261225T020000--one-trace-per-accepting-path__workbook}
+\externaldocument[b03-]{20261225T030000--lanes-bundles-and-elementary-factors__workbook}
+\externaldocument[b04-]{20261225T040000--tasks-messages-and-plans__workbook}
+
+\newcounter{chap}
+\input{chapters}\chapnumber{20261227T060000}
+\renewcommand{\thesection}{\thechap.\arabic{section}}
+\numberwithin{equation}{section}
+
+\theoremstyle{definition}
+\newtheorem{problem}{Problem}[section]
+\newtheorem{definition}{Definition}[section]
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\theoremstyle{definition}
+\newtheorem{example}{Example}[section]
+\theoremstyle{remark}
+\newtheorem*{leanremark}{In the Lean formalization}
+\newcommand{\leansrc}[3]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1\#L#2}{#3}}
+\newcommand{\leanfile}[2]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}}
+
+\setlength{\emergencystretch}{2em}
+
+\title{Packing short steps into long words}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\refstepcounter{chap}\label{chap}
+
+\paragraph{Prerequisites.}
+Signed machines and sorting (Chapter~\ref{b02-chap}), advice
+(Chapter~\ref{b03-chap}) and tasks (Chapter~\ref{b04-chap}).
+Recall \(V=2^h\) from \eqref{b03-eq:counts}.
+Let \(h\) grow through powers of two.  Bounds may depend on a
+fixed integer \(C\ge1\).
+
+\section{The task and its trace}\label{sec:rows}
+
+The verifier in \cite[Lemma~11.1, proof, (11.1)--(11.3)]{Tensor}
+uses \(O(h)\)-bit words.  Direct verification would cost about
+\(h\) gates per task step.  For the packing step we use \(h\)-bit
+words.  Call these words \emph{long} and the task's \(w\)-bit
+words \emph{short}, where \(12\le w\le C\lg h\).  How many steps
+on short words can we check together?
+
+Recall the data of a task \(v\) (Definitions~\ref{b02-def:machine}
+and~\ref{b04-def:task}).  Write \(P_{\mathrm{ins}}\) for the number
+of instruction pairs, \(D_v\) for the number of data words (one
+per header or input bit) and \(Q_v\) for the number of output
+requests, counting repeated addresses with multiplicity.
+All addresses and list lengths
+fit in short words, \(2P_{\mathrm{ins}}<2^w\) and the data addresses
+are distinct and outside the program.  For a cap \(0\le L_v\le h^C\)
+write
+\[
+  L_{\mathrm{step}}:=L_v-2P_{\mathrm{ins}}-D_v-Q_v.
+\]
+When \(L_{\mathrm{step}}\ge0\), we assume it fits in a short word
+(Definition~\ref{b02-def:machine}(i)).  The cap \(L_v\) need not.
+Each accepting path contributes
+the product of its emitted signs.  Successive guesses distinguish
+paths even if overwritten (Definition~\ref{b02-def:path}).
+
+We construct a signed machine on long words with one accepting
+path of the same sign per accepting path of \(v\) and no others.
+Given consecutive input bits and common tables in memory, our goal is
+\begin{equation}\label{eq:goal}
+  \begin{aligned}
+    \text{steps per task}&=O\big((1+L_v/h)\operatorname{polylog}h\big),\\
+    \text{bits of tables for all tasks together}&\le V^{1/2}.
+  \end{aligned}
+\end{equation}
+As in Definition~\ref{b02-def:trace}, the machine guesses a trace
+with proposed reads.  The number of rows need not fit in a short
+word.  One lookup checks a group of consecutive rows or computes
+one group of output rows in a sorting layer.  The sort brings
+successive accesses to each cell together.
+
+Recall the common dictionary of Definition~\ref{b04-def:dictionary}.
+It gives a value \(0,1,-1\), encoded by \(0,1,2\), respectively, for
+each binary string of at most \(\ell_{\mathrm{key}}:=\lfloor h^{4/5}\rfloor\)
+bits.  A query uses operation code \(32\) and literal zero.  Its two
+source registers give the start address \(a_{\mathrm{key}}\) and
+length \(k\).  Require \(k\le\ell_{\mathrm{key}}\) and, for each
+\(0\le j<k\), \(a_{\mathrm{key}}+j<2^w\) and a binary word at that
+address.  The query reads these bits in order and writes the answer
+code into the destination register.  A key can be longer than a
+short word, so we spread the reads over several rows.
+
+Before subtracting, reject if \(L_v\le2P_{\mathrm{ins}}+D_v+Q_v\),
+since even an accepting halt takes a step.  Otherwise reserve
+\(3L_{\mathrm{step}}\) rows for execution between the initial writes
+and the final reads.
+
+\begin{definition}\label{def:row}
+  A \emph{trace row} is a row of Definition~\ref{b02-def:trace}
+  with step and query read counters in each state, two further
+  fields \(a_{\mathrm{key}},k\) and two further actions, \emph{key read}
+  and \emph{answer}.  The processor test uses the rules there with
+  the following changes.
+  \begin{enumerate}
+  \item[(i)] Allow enough bits for the row number \(t\), even if
+    \(\lfloor t/3\rfloor\) exceeds a short word.  Record the next
+    action in each state, initially first fetch, with counters zero.
+  \item[(ii)] After two fetches execute an ordinary instruction in
+    one row, charging one step, or start a query.
+  \item[(iii)] At a query start copy the two source words into
+    \(a_{\mathrm{key}},k\).  Retain the pair and registers until
+    the answer.  With \(a_{\mathrm{key}},k\) given by these registers
+    and \(j<k\) reads completed, read at \(a_{\mathrm{key}}+j\) and
+    increment the read count.  Answer exactly at \(j=k\),
+    including \(k=0\), writing a code in \(\{0,1,2\}\) to the
+    destination alone and advancing the instruction number by one.
+    Charge one step for each of these \(k+2\) rows.
+  \item[(iv)] Key reads are memory reads.  Clear the fetched pair and
+    read count at the answer and return to first fetch.  The fields
+    \(a_{\mathrm{key}},k\) are zero except at a query start.
+    Require acceptance within the step bound, repeating the accepted
+    state through the remaining execution rows.
+  \end{enumerate}
+\end{definition}
+
+\begin{example}\label{eg:run}
+  Take \(h=2^{22}\), \(C=1\), \(w=16\), header \(0\) in cell \(31\),
+  inputs \(101\) in cells \(32,33,34\) and no output requests.
+  Give \(101\) dictionary value \(1\) and every other key value \(0\).
+  Use five instruction pairs and \(L_v=23\), leaving nine steps.
+  The initial writes take rows \(0,\ldots,13\).  The first two
+  columns give row numbers.
+  \[
+    \begin{array}{c|c|l|c}
+      \text{fetches}&\text{execution}&\text{instruction}&
+                                                          \text{total steps}\\ \hline
+      14,15&16&\mathsf{R}_0\gets32&1\\
+      17,18&19&\mathsf{R}_1\gets3&2\\
+      20,21&22\text{--}26&\text{query from }\mathsf{R}_0,\mathsf{R}_1
+                           \text{ into }\mathsf{R}_2&7\\
+      27,28&29&\text{emit from }\mathsf{R}_2&8\\
+      30,31&32&\text{accept}&9
+    \end{array}
+  \]
+  Rows \(23,24,25\) read \(1,0,1\).  The code \(1\) gives sign
+  \(-1\) (this program emits the code itself).
+  Rows \(33,\ldots,40\) repeat the halted state.
+\end{example}
+
+\begin{problem}\label{pr:row}
+  For \(L_{\mathrm{step}}>0\) write \(N_{\mathrm{row}}:=L_v+2L_{\mathrm{step}}\).
+  Show that \(N_{\mathrm{row}}\) rows suffice, with at most one
+  access each.  Give an encoding of a row in
+  \[
+    \ell_{\mathrm{row}}:=2^{\lceil\lg(64(C+1)\lg h)\rceil}
+  \]
+  bits, filling unused bits with zeros.  Include time even when
+  \(N_{\mathrm{row}}\ge 2^w\).
+\end{problem}
+
+\section{Two consecutive packets}\label{sec:packets}
+
+A task can make \(\asymp L_v\) queries with empty keys, so a
+lookup per query would lose the bound in \eqref{eq:goal}.
+How much of the trace suffices to check all queries starting
+in a group of consecutive rows with one lookup?
+
+\begin{definition}\label{def:packet}
+  For \(h\) large enough that one row fits, write \(n_{\mathrm{pkt}}\)
+  for the largest power of two \(q'\) with
+  \(q'\ell_{\mathrm{row}}\le h/100\).  Append zero rows up to the least
+  power of two \(2^{\ell_{\mathrm{sort}}}\) at least
+  \(\max(N_{\mathrm{row}},n_{\mathrm{pkt}})\).
+  A \emph{packet} is one of the successive disjoint groups of
+  \(n_{\mathrm{pkt}}\) rows, stored in the low bits of one
+  \(h\)-bit word in order from low to high, with all other bits zero.
+  Number packets and positions within them from zero.
+\end{definition}
+
+\begin{example}\label{eg:boundary}
+  In Example~\ref{eg:run}, \(\ell_{\mathrm{row}}=4096\) and \(n_{\mathrm{pkt}}=8\).
+  We append \(23\) zero rows to make eight packets.  The query
+  straddles the boundary between packets \(2\) and \(3\).
+  \[
+    \begin{array}{c|cc|ccc}
+      t&22&23&24&25&26\\ \hline
+      \text{action}&\text{start }(32,3)&\text{read }1&
+                                                       \text{read }0&\text{read }1&\text{answer }1
+    \end{array}
+  \]
+  Here \(k+2=5\le8\), though \(\ell_{\mathrm{key}}+2>8\).
+\end{example}
+
+\begin{problem}\label{pr:count}
+  Prove
+  \[
+    n_{\mathrm{pkt}}\asymp h/\lg h,\qquad
+    2^{\ell_{\mathrm{sort}}}/n_{\mathrm{pkt}}
+    =O(1+L_v/n_{\mathrm{pkt}}),\qquad
+    \ell_{\mathrm{sort}}=O(\lg h).
+  \]
+  Show that eventually \(\ell_{\mathrm{key}}+2\le n_{\mathrm{pkt}}\).
+\end{problem}
+
+\begin{definition}\label{def:packed}
+  The \emph{packed data} of a task consist of \(w,L_v\), the list
+  lengths and the base addresses and contents of four arrays.
+  Header and input bits occupy consecutive bits of the first.
+  The others list the program words, data addresses and output
+  pairs separately in \(\ell_{\mathrm{row}}\)-bit items.
+  A word or address occupies the low \(w\) bits of its item,
+  a pair the low two \(w\)-bit fields, address first.
+  Each array fills long words from low to high, with zeros in
+  unused bits of items and final words.
+\end{definition}
+
+\begin{example}\label{eg:packed}
+  In Example~\ref{eg:run} the first array starts with \(0,1,0,1\)
+  from the low end, giving the long word \(10\) in decimal.
+  The next two arrays have ten and four items, the last none.
+\end{example}
+
+\begin{problem}\label{pr:slices}
+  For one packet extract the corresponding pieces of the lists and
+  of the bit string in \(O(1)\) long word operations, even at an
+  unaligned start.  Show that the pieces use at most \(2h/100\)
+  bits in all.  Use only shifts, Boolean operations, additions,
+  subtractions, comparisons and indirect reads.
+\end{problem}
+
+\begin{problem}\label{pr:local}
+  Given the packet number, \(w,L_v\) and list lengths, check all
+  transitions in one packet using the pieces of Problem~\ref{pr:slices}
+  and the next packet (zeros at the end).  Check state agreement
+  across the boundary only if both rows precede the padding.
+  Include the initial state, halt, outputs and padding.  Accept
+  the proposed \(u_-\) and legal answer codes provisionally.  Return
+  the parity of the emission bits in
+  the first packet.
+\end{problem}
+
+\begin{problem}\label{pr:queries}
+  If \(k+2\le n_{\mathrm{pkt}}\) for each query, show that the
+  same two packets suffice to check every answer against the
+  dictionary for queries starting in the first, even at its last
+  row.  Include \(k=0\).  How do we exclude answers without a start
+  and queries running beyond the execution rows?
+\end{problem}
+
+\section{Two packets in a sorting layer}\label{sec:sort}
+
+The read at \(t=24\) in Example~\ref{eg:boundary} could propose
+\(u_-=1\).  The dictionary would then correctly return zero for
+\(111\).  To detect the false read, can we group the accesses by
+address while still examining at most two packets at a time?
+
+Keep just \((a_{\mathrm{acc}},a,t,u_-,u_+)\) from each row, zeroing
+all other bits.  Sort by the key \((1-a_{\mathrm{acc}},a,t)\) in
+increasing lexicographic order using Theorem~\ref{b02-thm:bitonic}.
+Each layer pairs positions by flipping one prescribed bit.
+Exchange whole records exactly for a strict inversion of the
+keys in the prescribed direction.
+
+\begin{problem}\label{pr:partner}
+  Write a position as
+  \(i_{\mathrm{pkt}}n_{\mathrm{pkt}}+i_{\mathrm{off}}\)
+  with \(0\le i_{\mathrm{pkt}}<2^{\ell_{\mathrm{sort}}}/n_{\mathrm{pkt}}\)
+  and \(0\le i_{\mathrm{off}}<n_{\mathrm{pkt}}\).
+  Number bits from zero at the low end.  In a layer flipping
+  bit \(0\le j_{\mathrm{bit}}<\ell_{\mathrm{sort}}\), show that each
+  output packet depends only on its old contents if
+  \(j_{\mathrm{bit}}<\lg n_{\mathrm{pkt}}\),
+  and otherwise only on these and packet
+  \(i_{\mathrm{pkt}}\oplus 2^{j_{\mathrm{bit}}-\lg n_{\mathrm{pkt}}}\),
+  with \(\oplus\) bitwise exclusive or.  In Example~\ref{eg:boundary}
+  check the partners \(19,7\) of position \(23\) for bits \(2,4\),
+  respectively.
+\end{problem}
+
+\begin{problem}\label{pr:memory}
+  Ignore rows without access.  Require \(u_-=0\) at the first access
+  to each address and \(u_+\) equal to the next \(u_-\) within that
+  address.  Show how to test the first access separately and
+  adjacent accesses within sorted packets and across successive
+  packet boundaries.  Prove that the tests pass exactly when all
+  old words agree with replay from zero memory, writing the
+  proposed \(u_+\) at each access.
+\end{problem}
+
+\begin{problem}\label{pr:false}
+  In Example~\ref{eg:boundary}, show that the write and read at
+  address \(33\) occupy sorted positions \(23,24\).  Set
+  \(u_-=u_+=1\) on this read, keeping the initial writes, program
+  and all other reads unchanged.  Update the answer, affected
+  states and emission bit to match the proposed reads.  Show
+  that this reverses the sign and passes the tests in time order.
+  Which comparison of adjacent records fails?
+\end{problem}
+
+\section{The cost of verification}\label{sec:cost}
+
+To meet \eqref{eq:goal} for many tasks, we charge installation
+of the tables once and count steps per task after installation.
+Can the same tables serve even when programs, caps and inputs vary?
+
+In the following problems assume \(L_{\mathrm{step}}>0\) after the
+preliminary check.  Take \(h\) sufficiently large in terms of \(C\) for
+\(\ell_{\mathrm{key}}+2\le n_{\mathrm{pkt}}\)
+(Problem~\ref{pr:count}) and the table estimates below.
+
+Recall that advice must serve for all inputs, including any
+program supplied as input (Definition~\ref{b03-def:advice}).
+For given \(h,C\) and dictionary, tabulate six functions.
+In addition to the arguments listed, supply the packet number,
+\(w,L_v\), list lengths and \(\ell_{\mathrm{sort}}\) as needed.
+\begin{center}
+  \begin{tabular}{lll}
+    Result & Arguments & Problem\\ \hline
+    Transitions and parity & Two packets and list pieces & \ref{pr:local}\\
+    All query answers correct & Two packets & \ref{pr:queries}\\
+    Access fields & One packet & \ref{pr:memory}\\
+    Partner bit & Layer number & \ref{pr:partner}\\
+    One output packet & Layer and one or two packets & \ref{pr:partner}\\
+    Memory checks & Consecutive sorted packets & \ref{pr:memory}
+  \end{tabular}
+\end{center}
+Each function signals failure on invalid arguments.  The verifier
+checks the unused high bits of guessed words and extracts the
+pieces of Problem~\ref{pr:slices} itself.  Only the relevant low
+fields, pieces and \(O(\lg h)\)-bit parameters enter a lookup index.
+Array bases stay outside it.  The query test returns one bit for
+all starts in the first packet, saving a lookup per query.
+
+\begin{example}\label{eg:lookup}
+  In Example~\ref{eg:boundary}, the two packets contribute
+  \(2\cdot8\cdot4096=65536\) bits to the lookup index,
+  with \(h/4=1048576\).  Consider only the query starting at
+  \(t=22\).  On packets \(2,3\) the test would return one for
+  reads \(101\) and answer \(1\), zero for reads \(111\) and
+  answer \(1\), and one for reads \(111\) and answer \(0\).
+\end{example}
+
+\begin{problem}\label{pr:tables}
+  Show that a lookup index needs at most
+  \(4h/100+O(\lg h)<h/4\) bits and a result \(O(h)\) bits.
+  Include the operation, packet number, word length, cap, counts,
+  \(\ell_{\mathrm{sort}}\) and layer as needed.  Concatenate the
+  pieces using their lengths determined by the packet number and
+  counts.  Bound the installed storage, including rounding to whole
+  words, by \(O(h)2^{h/4}\le V^{1/2}\) bits and give a constant
+  cost per lookup on the machine with long words.
+\end{problem}
+
+\begin{problem}\label{pr:path}
+  Guess one long word per packet, rejecting nonzero bits above
+  the packet.  Perform all tests deterministically after the guesses
+  and emit once from the accumulated parity.  Prove that the accepting
+  paths correspond bijectively to those of \(v\), preserving signs.
+  Account for guesses overwritten before use and old words on writes.
+\end{problem}
+
+\begin{problem}\label{pr:time}
+  Alternate two arrays for successive sorting layers.  Show that
+  verification, including guesses and all tests, takes
+  \[
+    O\big((1+L_v/n_{\mathrm{pkt}})(1+\lg h)^2\big)
+  \]
+  long steps even on rejection.  Include the cost of finding
+  \(\ell_{\mathrm{sort}}\) and deduce \eqref{eq:goal}.
+\end{problem}
+
+Problems~\ref{pr:tables}--\ref{pr:time} give the packing bound
+of \cite[(11.2)]{Tensor}.
+
+\begin{theorem}\label{thm:packet}
+  Fix an integer \(C\ge1\).  For each sufficiently large power of
+  two \(h\), prescribe one dictionary on keys of length at most
+  \(\lfloor h^{4/5}\rfloor\).  For all tasks \(v\) with
+  \(12\le w\le C\lg h\), \(L_v\le h^C\) and this dictionary,
+  one signed machine on \(h\)-bit words, given the packed data of
+  Definition~\ref{def:packed}, has one accepting path of the same
+  sign per accepting path of \(v\) and no others.  With at most
+  \(V^{1/2}\) bits of common tables installed once, it takes
+  \(O((1+L_v/h)\operatorname{polylog}h)\) steps per task.
+\end{theorem}
+
+\begin{leanremark}
+  In \cite{OL} write \(\ell_{\mathrm{blk}}\) for the number of bits
+  in the block number.
+  Write \(\ell_{\mathrm{off}}\) for the number of offset bits.
+  There are \(2^{\ell_{\mathrm{blk}}}\) blocks of \(2^{\ell_{\mathrm{off}}}\)
+  entries, with the offset in the low bits of the position.
+  By
+  \leansrc{OAI/NumberTheory/Transcendence/Tensor/Diagonal/HostNetwork.lean}{123}{\nolinkurl{xorBit_slot}},
+  flipping bit \(j<\ell_{\mathrm{off}}\) flips that offset bit,
+  while for \(\ell_{\mathrm{off}}\le j<\ell_{\mathrm{blk}}+\ell_{\mathrm{off}}\)
+  it flips bit \(j-\ell_{\mathrm{off}}\) of the block number
+  (Problem~\ref{pr:partner}).  For any initial blocks and proposed
+  block histories,
+  \leansrc{OAI/NumberTheory/Transcendence/Tensor/Diagonal/HostNetwork.lean}{190}{\nolinkurl{Net.check_iff}}
+  says that the histories equal the network run if and only if each
+  block starts with its prescribed values and each entry follows
+  its layer update from itself and the prescribed bit-flip partner.
+  Here we compute the layers directly.
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall the packets (Definition~\ref{def:packet}) and the verification
+bound (Theorem~\ref{thm:packet}).
+Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-packets}
+  \emph{Reconstruct.}  Outline the proof of Theorem~\ref{thm:packet}
+  from the sorting layers of Theorem~\ref{b02-thm:bitonic}.  Why do
+  two packets suffice both for a dictionary query and for one
+  output packet of a sorting layer?  Where does the divisor \(h\)
+  in the time bound come from?
+\end{problem}
+
+\begin{problem}\label{pr:back-partners}
+  \emph{Vary it.}  Divide sixteen positions into consecutive groups
+  of three, with a final singleton.  Show that flipping bit \(3\)
+  pairs positions \(0,1,2\) with positions in two other groups.
+  Which assertion about the input to a table for one output group
+  would then need changing?
+\end{problem}
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:rows}}
+\begin{description}
+\item[\ref{pr:row}] Count fetches per charged step and bound every counter by \(3h^C\).
+\end{description}
+
+\subsection*{\S\ref{sec:packets}}
+\begin{description}
+\item[\ref{pr:slices}] Intersections of intervals, then quotient and remainder by a power of two.
+\item[\ref{pr:queries}] The read counter and the remaining number of execution rows.
+\end{description}
+
+\subsection*{\S\ref{sec:sort}}
+\begin{description}
+\item[\ref{pr:partner}] Separate high and low digits.
+\item[\ref{pr:memory}] Induction at a single address.
+\item[\ref{pr:false}] Initial writes and fetches at smaller addresses.
+\end{description}
+
+\subsection*{\S\ref{sec:cost}}
+\begin{description}
+\item[\ref{pr:tables}] Concatenate fields of prescribed widths and use the result as an address offset.
+\item[\ref{pr:path}] Replay with the guessed short words prescribed.
+\item[\ref{pr:time}] Count full passes over the packets.
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-packets}] Compare the lengths, split the position bits,
+  then count packets per layer.
+\item[\ref{pr:back-partners}] List the partners, then divide their positions by three.
+\end{description}
+
+\begin{thebibliography}{Tensor}
+\bibitem[OL]{OL} OpenAI, Lean formalization accompanying \emph{The extended Riemann hypothesis for Dedekind zeta functions}, \url{https://github.com/openai/math/tree/0a7d702/lean}.
+\bibitem[Tensor]{Tensor} OpenAI, \emph{Arithmetic tensor geometry}, preprint, 11~December 2026 edition, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\end{thebibliography}
+\end{document}
