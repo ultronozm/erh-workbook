@@ -5,6 +5,7 @@
 \usepackage[hidelinks]{hyperref}
 \externaldocument[ts-]{20261215T015000--tensors-over-a-set__workbook}
 \externaldocument[cl-]{20261220T030000--copying-a-common-label__workbook}
+\externaldocument[c12-]{20261219T120000--unfolding-two-pages__workbook}
 \externaldocument[e1-]{20261221T010000--spectral-spaces-and-their-limits__workbook}
 \externaldocument[e5-]{20261221T050000--geodesic-extension__workbook}
 \externaldocument[e7-]{20261221T070000--rigidity-of-normed-planes__workbook}
@@ -41,8 +42,8 @@
 \refstepcounter{chap}\label{chap}
 
 \paragraph{Prerequisites.}
-Spectral spaces and their limits (Chapter~\ref{e1-chap}),
-geodesic extension (Chapter~\ref{e5-chap}), elementary analysis
+Spectral spaces and their limits (Definition~\ref{e1-def:space} and Theorem~\ref{e1-thm:limits}),
+geodesic extension (Theorem~\ref{e5-thm:extension}), elementary analysis
 and linear algebra.  We work over one field \(k\).
 
 \section{Distances near a common origin}\label{sec:rays}
@@ -55,24 +56,25 @@ Suppose that along a unit segment in a
 geodesic spectral space the distance to a point \(z\) never falls
 below its initial value.  By how much must its square increase?
 
-A \emph{geodesic} of speed \(A\ge0\) in a metric space \((X,d)\)
-is a map \(a\) from a real interval to \(X\) with
-\(d(a(r),a(s))=A\lvert r-s\rvert\) for all \(r,s\) in the interval.
-It is a \emph{segment} on a compact interval and a \emph{ray} on \([0,\infty)\).
-In a \emph{geodesic space} each pair \(x,y\) admits a segment
-\(a\colon[0,1]\to X\) with \(a(0)=x\) and \(a(1)=y\).
-As in Chapter~\ref{e5-chap}, write \([x,y]_t:=a(t)\) when the
-segment is unique.  Otherwise the notation refers to the segment
-under consideration.
+Recall that a geodesic \(a\) of speed \(A\ge0\) satisfies
+\(d(a(r),a(s))=A\lvert r-s\rvert\) on its interval
+(Definition~\ref{e5-def:segment}).  On \([0,\infty)\) it is a
+\emph{ray}.  In a geodesic spectral space each pair \(x,y\)
+admits a unique segment \(a\colon[0,1]\to X\) from \(x\) to \(y\).
+Write \([x,y]_t:=a(t)\) (Theorem~\ref{e5-thm:extension}).
 
 \begin{definition}\label{def:cat}
   A geodesic space is \emph{\(\CAT(0)\)} if for all \(x,y,z\), every
-  segment from \(x\) to \(y\) on \([0,1]\) and every \(0\le t\le1\),
+  segment \(a\colon[0,1]\to X\) from \(x\) to \(y\) and every \(0\le t\le1\),
   \begin{equation}\label{eq:cn}
-    d(z,[x,y]_t)^2
+    d(z,a(t))^2
     \le (1-t)d(z,x)^2+t d(z,y)^2-t(1-t)d(x,y)^2.
   \end{equation}
 \end{definition}
+
+By Problem~\ref{pr:comparison} this implies the comparison of triangles
+used in Part~V (Definition~\ref{c12-def:geodesic})
+\cite[Exercise~II.1.9(1)]{BH}.
 
 \begin{example}\label{eg:unit}
   In the Euclidean plane take \(x=(-1,0)\), \(y=(1,0)\),
@@ -83,7 +85,8 @@ under consideration.
 
 In \cite[\S4.3, Theorem~4.3 and (4.4)]{Euclidean} the geodesic
 spectral space is assumed complete.  Our goal is to prove \eqref{eq:cn}
-in every geodesic spectral space.  Indeed, if \(d(x,y)=1\)
+in every geodesic spectral space.  This answers the opening question.
+If \(d(x,y)=1\)
 and \(d(z,[x,y]_t)\ge d(z,x)\) throughout, then for \(0<t\le1\)
 \eqref{eq:cn} gives \(d(z,y)^2-d(z,x)^2\ge1-t\).
 Letting \(t\downarrow0\) gives an increase of at least \(1\).
@@ -92,62 +95,24 @@ function.  To get the quadratic term for arbitrary \(x,y,z\) we
 rescale the three segments from \(m:=[x,y]_{1/2}\) to \(x,y,z\).
 In the limit the Euclidean cosine law will hold for each pair.
 
-Recall that the pushforward \(f_*T\) regroups the factors of \(T\)
-by fibers of \(f\) (Definitions~\ref{ts-def:xtensor}
-and~\ref{ts-def:pushforward}).  For a finite set \(S\) of at least
-two points, a \emph{spectral point} on \(S\) over \(k\) is a function
-on \(S\)-tensors over \(k\) with values in \(\R_{\ge0}\) that takes
-zero to zero and the unit to one, cannot increase under restriction,
-multiplies on tensor products and adds on direct sums on all of \(S\)
-(Definition~\ref{cl-def:spectrum}).
-For distinct \(x,y\in S\) the wire \(\GHZ_{\{x,y\}}(2)\) has array
-\(I_2\) in the standard bases of \(k^2\) at \(x,y\).  To evaluate it
-on \(S\), pad with the unit at each remaining point
-(Definition~\ref{ts-def:directsum}).
-
-\begin{definition}[Recalled from Chapter~\ref{e1-chap}]\label{def:space}
-  A \emph{spectral space} over \(k\) consists of a metric space
-  \((X,d)\) and a function \(Q\) on \(X\)-tensors over \(k\) with
-  values in \(\R\cup\{-\infty\}\) such that the following conditions hold.
-  \begin{enumerate}
-  \item[(i)] \(Q\) is invariant under isomorphism, takes the value
-    \(-\infty\) at zero and vanishes on nonzero tensors supported
-    on at most one point, including nonzero scalars.
-  \item[(ii)] For each finite \(S\subseteq X\) write
-    \(Q_S(T):=Q((\iota_S)_*T)\) for every \(S\)-tensor \(T\), where
-    \(\iota_S\colon S\hookrightarrow X\) is the inclusion.
-    If \(\lvert S\rvert\ge2\), \(Q_S\) is a spectral functional
-    (Definition~\ref{cl-def:functional}) of positive scale, that is,
-    for some \(w(S)>0\) and spectral point \(\chi_S\) on \(S\) over \(k\),
-    \[
-      Q_S(T)=w(S)\log\chi_S(T)\qquad(T\ne0).
-    \]
-  \item[(iii)] For distinct \(x,y\in X\),
-    \(d(x,y)=Q(\GHZ_{\{x,y\}}(2))/\log 2\).
-  \end{enumerate}
-\end{definition}
+Recall spectral spaces \((X,d,Q)\), their widths \(w\) and extensions
+(Definition~\ref{e1-def:space}).  On a finite \(S\subseteq X\) of at
+least two points, \(Q(T)=w(S)\log\chi_S(T)\) for \(T\ne0\) supported
+in \(S\), with \(\chi_S\) a spectral point (Definition~\ref{cl-def:spectrum}).
+In particular \(Q(\GHZ_{\{x,y\}}(2))=d(x,y)\log 2\).  The pushforward
+\(f_*T\) groups factors by the fibers of \(f\)
+(Definition~\ref{ts-def:pushforward}).
 
 \begin{example}\label{eg:point}
-  On \(X:=\{o\}\) condition~(i) suffices.  Take \(Q(0):=-\infty\)
-  and \(Q(T):=0\) for \(T\ne0\).
+  On \(X:=\{o\}\) take \(Q(0):=-\infty\) and \(Q(T):=0\) for \(T\ne0\).
 \end{example}
 
-An embedding \(i\colon X\to Y\) of spectral spaces with functions
-\(Q_X,Q_Y\) \emph{preserves tensor values} if \(Q_Y(i_*T)=Q_X(T)\)
-for every \(X\)-tensor \(T\).
-
-Chapter~\ref{e5-chap} proves the following \cite[Corollary~3.4]{Euclidean}.
-
-\begin{lemma}\label{lem:joint}
-  Every spectral space embeds isometrically in a complete geodesic
-  spectral space over the same field with all tensor values preserved.
-  In a geodesic spectral space, for \(x,y,x',y'\) and \(0\le t\le1\),
-  \([x,y]_t\) is the unique point at distances \(t d(x,y)\),
-  \((1-t)d(x,y)\) from \(x,y\), respectively, and
-  \begin{equation}\label{eq:joint}
-    d([x,y]_t,[x',y']_t)\le (1-t)d(x,x')+t d(y,y').
-  \end{equation}
-\end{lemma}
+By Theorem~\ref{e5-thm:extension} every spectral space has a complete
+geodesic extension.  In a geodesic spectral space, \eqref{e5-eq:distance}
+gives
+\[
+  d([x,y]_t,[x',y']_t)\le (1-t)d(x,x')+t d(y,y')\qquad(0\le t\le1).
+\]
 
 \begin{problem}\label{pr:ratio}
   In a geodesic spectral space \(X\), let \(a,b\) be segments on
@@ -157,35 +122,20 @@ Chapter~\ref{e5-chap} proves the following \cite[Corollary~3.4]{Euclidean}.
   as \(s\downarrow0\) by \(c\).
 \end{problem}
 
-For a finite set \(J\) of legs, a \(J\)-tensor \(T\) with support
-\(J\) and a placement \(x\colon J\to X\), write \(x_i:=x(i)\)
-and \(Q(T;x):=Q(x_*T)\).  In Chapter~\ref{e1-chap} the problem
-on tails gives the ultrafilter and the limit rule, and the theorem
-on limits gives the spectral structure \cite[\S2.3]{Euclidean}.
-The last assertion follows from the problem on segments in pointed
-ultralimits in Chapter~\ref{e5-chap}.
+The next lemma is Problem~\ref{e1-pr:tails},
+Theorem~\ref{e1-thm:limits} and Problem~\ref{e1-pr:magnify} for one
+space rescaled about \(o\) \cite[\S2.3]{Euclidean}.  Its last
+sentence is Problem~\ref{e5-pr:ultra}.
 
 \begin{lemma}\label{lem:limit}
-  Let \((X,d,Q)\) be a spectral space over \(k\) and \(o\in X\).
-  Take an ultrafilter \(\mathcal{U}\) on \(0<\delta\le1\) containing
-  every interval \((0,\epsilon]\), \(0<\epsilon\le1\).  Such a choice
-  exists.  Since every tail belongs to \(\mathcal{U}\), a bounded
-  real family converging as \(\delta\downarrow0\) has the same
-  ultralimit.  On families with \(\sup_{\delta}d(o,x_{\delta})/\delta<\infty\)
-  take the distance
+  Let \((X,d,Q)\) be spectral over \(k\) and \(o\in X\).
+  Along an ultrafilter \(\mathcal{U}\) on \((0,1]\) containing every
+  tail \((0,\epsilon]\), take the pointed ultralimit \(X_*\) of
+  \((X,d/\delta,Q/\delta)\) based at \(o\).
+  It is spectral over \(k\), and for \(x_*:=[(x_{\delta})]\),
+  \(y_*:=[(y_{\delta})]\) we have
   \[
-    d_*(x_*,y_*):=\lim_{\mathcal{U}}d(x_{\delta},y_{\delta})/\delta,
-    \qquad x_*:=[(x_{\delta})],\quad y_*:=[(y_{\delta})],
-  \]
-  where brackets identify families at distance zero.  The pointed
-  ultralimit \(X_*\) with basepoint \(o_*:=[(o)_{\delta}]\) is
-  spectral over \(k\).  For any finite \(J\), nonzero \(J\)-tensor
-  \(T\) with support \(J\) and placements \(x^{\delta}\colon J\to X\)
-  with \(d(o,x_i^{\delta})\le C\delta\) for some \(C<\infty\) and
-  all \(i,\delta\), its values satisfy
-  \[
-    Q_*(T;x^*)=\lim_{\mathcal{U}}\frac{Q(T;x^{\delta})}{\delta},
-    \qquad x_i^*:=[(x_i^{\delta})_{\delta}].
+    d_*(x_*,y_*)=\lim_{\mathcal{U}}d(x_{\delta},y_{\delta})/\delta.
   \]
   If \(X\) is geodesic, so is \(X_*\), with
   \([x_*,y_*]_t=[([x_{\delta},y_{\delta}]_t)]\) for \(0\le t\le1\).
@@ -243,12 +193,12 @@ geodesics in \(X\)?
 \end{problem}
 
 \begin{problem}\label{pr:affine}
-  Let \(P,Q\in\mathcal{D}\), \(0\le t\le1\), \((u,v):=(1-t)P+tQ\) and
-  \(w:=[F(P),F(Q)]_t\).  For \(r:=u+v\) show that
+  Let \(P,P'\in\mathcal{D}\), \(0\le t\le1\), \((u,v):=(1-t)P+tP'\) and
+  \(w:=[F(P),F(P')]_t\).  For \(r:=u+v\) show that
   \[
     d(a(r),w)\le cv,\qquad d(w,b(r))\le cu.
   \]
-  Deduce \(F((1-t)P+tQ)=w\), including when \(cr=0\).
+  Deduce \(F((1-t)P+tP')=w\), including when \(cr=0\).
 \end{problem}
 
 \section{Distances in the sector}\label{sec:norm}
@@ -268,10 +218,10 @@ change the speed of \(s\mapsto F(P+sh)\)?
 \end{problem}
 
 \begin{problem}\label{pr:translate}
-  For \(P,Q\in\mathcal{D}^{\circ}\), find \(Z\in\mathcal{D}^{\circ}\) and \(0<s<1\)
-  with \(Q=(1-s)P+sZ\).  For \(h\in\R^2\) and small \(\epsilon>0\),
+  For \(P,P'\in\mathcal{D}^{\circ}\), find \(Z\in\mathcal{D}^{\circ}\) and \(0<s<1\)
+  with \(P'=(1-s)P+sZ\).  For \(h\in\R^2\) and small \(\epsilon>0\),
   which displacement of \(P\), keeping \(s,Z\) unchanged, gives
-  \(Q+\epsilon h\)?  Deduce \(N_Q(h)\le N_P(h)\), hence equality.
+  \(P'+\epsilon h\)?  Deduce \(N_{P'}(h)\le N_P(h)\), hence equality.
 \end{problem}
 
 \begin{problem}\label{pr:seminorm}
@@ -283,13 +233,13 @@ change the speed of \(s\mapsto F(P+sh)\)?
   \(h\in V\) and \(\lambda\in\R\).
   Show that \(N\) is continuous and
   \[
-    d(F(P),F(Q))=N(P-Q)\qquad(P,Q\in\mathcal{D}),
+    d(F(P),F(P'))=N(P-P')\qquad(P,P'\in\mathcal{D}),
   \]
   including the boundary.
 \end{problem}
 
 To show that \(N^2\) is quadratic we use the following input
-proved in Chapter~\ref{e7-chap} \cite[Lemma~4.2]{Euclidean}.
+proved in Theorem~\ref{e7-thm:rigidity} \cite[Lemma~4.2]{Euclidean}.
 
 \begin{lemma}[Norm rigidity]\label{lem:rigidity}
   Let \(V\) be a real normed plane and \(U\subset V\) a nonempty
@@ -329,11 +279,11 @@ of \cite[\S4.3]{Euclidean}.
   In any geodesic spectral space, under the hypotheses of
   Definition~\ref{def:sector}, there exists \(\gamma\in[-1,1]\)
   with \(2AB\gamma=A^2+B^2-c^2\).  Take \(\gamma:=0\) if \(AB=0\).
-  For \(P,Q\in\mathcal{D}\) with
-  \(P-Q=(u,v)\), and for any \(r,s\in I\),
+  For \(P,P'\in\mathcal{D}\) with
+  \(P-P'=(u,v)\), and for any \(r,s\in I\),
   \[
     \begin{aligned}
-      d(F(P),F(Q))^2&=A^2u^2+B^2v^2+2AB\gamma uv,\\
+      d(F(P),F(P'))^2&=A^2u^2+B^2v^2+2AB\gamma uv,\\
       d(a(r),b(s))^2&=A^2r^2+B^2s^2-2AB\gamma rs.
     \end{aligned}
   \]
@@ -356,30 +306,30 @@ Let \(X\) be a geodesic spectral space and \(x,y,z\in X\).
 Write \(m:=[x,y]_{1/2}\), \(A:=d(m,x)=d(m,y)\) and \(B:=d(m,z)\).
 For \(w\in\{x,y,z\}\) write \(a_w(s):=[m,w]_s\) on \([0,1]\)
 and \(b_w\) for the corresponding ray of Problem~\ref{pr:rays}
-in a common ultralimit at \(m\).  When \(AB>0\), write \(u,v\) for the
+in a common ultralimit at \(m\).  When \(AB>0\), write \(\gamma_x,\gamma_y\) for the
 cosines of \(b_x,b_z\) and \(b_y,b_z\), respectively.
-What sign does \(u+v\) have?
+What sign does \(\gamma_x+\gamma_y\) have?
 
 \begin{problem}\label{pr:opposite}
-  Show that \(d_*(b_x(T),b_y(T))=2TA\) for all \(T\ge0\).
+  Show that \(d_*(b_x(\tau),b_y(\tau))=2\tau A\) for all \(\tau\ge0\).
   Suppose \(AB>0\).  By going through \(b_z(1)\), prove
   \[
-    2TA\le
-    \sqrt{T^2A^2+B^2-2TABu}+\sqrt{T^2A^2+B^2-2TABv}.
+    2\tau A\le
+    \sqrt{\tau^2A^2+B^2-2\tau AB\gamma_x}+\sqrt{\tau^2A^2+B^2-2\tau AB\gamma_y}.
   \]
 \end{problem}
 
 \begin{problem}\label{pr:sign}
-  For \(AB>0\) subtract \(2TA\) in Problem~\ref{pr:opposite}
-  and pass to the limit as \(T\to\infty\)
-  to show that \(u+v\le0\).
+  For \(AB>0\) subtract \(2\tau A\) in Problem~\ref{pr:opposite}
+  and pass to the limit as \(\tau\to\infty\)
+  to show that \(\gamma_x+\gamma_y\le0\).
 \end{problem}
 
 \begin{problem}\label{pr:compare}
   For \(AB>0\) compare \(d(w,z)\) with \(d_*(b_w(1),b_z(1))\)
   for \(w\in\{x,y\}\) to obtain
   \[
-    d(z,x)^2+d(z,y)^2\ge 2(A^2+B^2)-2AB(u+v)\ge2(A^2+B^2).
+    d(z,x)^2+d(z,y)^2\ge 2(A^2+B^2)-2AB(\gamma_x+\gamma_y)\ge2(A^2+B^2).
   \]
   Check that the left side is \(4\) in Example~\ref{eg:unit}.
 \end{problem}
@@ -417,13 +367,28 @@ midpoints to all fractions, which quadratic should we subtract?
   \eqref{eq:cn} on taking \(a(s)=[x,y]_s\).
 \end{problem}
 
-Problem~\ref{pr:convex} and Lemma~\ref{lem:joint} give the following
+\begin{problem}\label{pr:comparison}
+  Let \(x,y,z\) be points of a geodesic space satisfying
+  \eqref{eq:cn} and \(\bar{x},\bar{y},\bar{z}\in\R^2\) with the same
+  three distances.  Choose segments \(a,b\) from \(x\) to \(y,z\),
+  respectively.  For \(p:=a(t)\), \(q:=b(s)\), \(s,t\in[0,1]\) and
+  \(\bar{p}:=(1-t)\bar{x}+t\bar{y}\), \(\bar{q}:=(1-s)\bar{x}+s\bar{z}\),
+  show that the right side of \eqref{eq:cn} is
+  \(\lvert\bar{z}-\bar{p}\rvert^2\), so
+  \(d(z,p)\le\lvert\bar{z}-\bar{p}\rvert\).  Apply \eqref{eq:cn}
+  again to \(x,y\) and \(q\) to prove
+  \(d(p,q)\le\lvert\bar{p}-\bar{q}\rvert\).
+\end{problem}
+
+Problems~\ref{pr:convex} and~\ref{pr:comparison} together with
+Theorem~\ref{e5-thm:extension} give the following
 theorem, including the convexity along unit-speed geodesics and the extension
 recalled in \cite[\S16.1.1]{ERH}.
 
 \begin{theorem}\label{thm:cat}
   Every geodesic spectral space over a field \(k\) satisfies
-  \eqref{eq:cn}.  In particular, for every point \(z\) and every
+  \eqref{eq:cn} and the triangle comparison of
+  Definition~\ref{c12-def:geodesic}.  In particular, for every point \(z\) and every
   unit-speed geodesic \(a\), the function
   \(s\mapsto d(z,a(s))^2-s^2\) is convex.
   Every spectral space over \(k\) embeds isometrically in a complete
@@ -449,15 +414,15 @@ the chapter.
 
 \begin{problem}\label{pr:back-sector}
   \emph{Reconstruct.}  Prove the inequality in Lemma~\ref{lem:midpoint} from
-  convexity of distance (Lemma~\ref{lem:joint}), pointed rescaling
+  convexity of distance (Theorem~\ref{e5-thm:extension}), pointed rescaling
   (Lemma~\ref{lem:limit}) and the cosine law (Lemma~\ref{lem:sector}).
   Where do unequal parameters enter?
 \end{problem}
 
 \begin{problem}\label{pr:back-fourth}
   \emph{Vary it.}  Show that \(\|(u,v)\|_4:=(u^4+v^4)^{1/4}\)
-  is a norm on \(\R^2\).  Write \(d(P,Q):=\|P-Q\|_4\) and use
-  straight segments.  Verify \eqref{eq:joint}.
+  is a norm on \(\R^2\).  Write \(d(P,P'):=\|P-P'\|_4\) and use
+  straight segments.  Verify \eqref{e5-eq:distance}.
   For \(x=(-1,0)\), \(y=(1,0)\), \(z=(0,1)\),
   show that \(d(z,x)^2+d(z,y)^2=2\sqrt{2}<4\).
   For the rays \(a(r):=(r,0)\), \(b(r):=(0,r)\), \(r\ge0\), the
@@ -469,7 +434,7 @@ the chapter.
 
 \subsection*{\S\ref{sec:rays}}
 \begin{description}
-\item[\ref{pr:ratio}] Apply \eqref{eq:joint} on shorter segments.
+\item[\ref{pr:ratio}] Use convexity of distance on shorter segments.
 \item[\ref{pr:rays}] Bound distances to the constant family at \(o\).
 \end{description}
 
@@ -483,7 +448,7 @@ the chapter.
 \subsection*{\S\ref{sec:norm}}
 \begin{description}
 \item[\ref{pr:speed}] Use one segment for two choices of \(\epsilon\).
-\item[\ref{pr:translate}] Extend past \(Q\), then apply \eqref{eq:joint}.
+\item[\ref{pr:translate}] Extend past \(P'\), then use convexity of distance.
 \item[\ref{pr:seminorm}] For continuity use the coordinate directions.
 \item[\ref{pr:quadratic}] Minimize \(N\) on the Euclidean unit circle.
 \item[\ref{pr:cosine}] Use the axes and their difference.
@@ -506,6 +471,9 @@ the chapter.
 \end{description}
 
 \begin{thebibliography}{Euclidean}
+\bibitem[BH]{BH} M.~R.~Bridson and A.~Haefliger,
+  \emph{Metric Spaces of Non-Positive Curvature},
+  Springer, Berlin, 1999.
 \bibitem[Euclidean]{Euclidean} OpenAI, \emph{Euclidean geometry in the asymptotic spectrum of tensors}, preprint, 24~November 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
 \bibitem[ERH]{ERH} OpenAI, \emph{The extended Riemann hypothesis for Dedekind zeta functions}, preprint, 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
 \bibitem[OL]{OL} OpenAI, Lean formalization accompanying [ERH], \url{https://github.com/openai/math/tree/0a7d702/lean}.

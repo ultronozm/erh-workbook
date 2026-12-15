@@ -10,6 +10,7 @@
 \externaldocument[f8-]{20261222T080000--lifting-matrix-entries-to-a-larger-field__workbook}
 \externaldocument[f14-]{20261222T140000--from-spectral-inequalities-to-maps-on-blocks__workbook}
 \externaldocument[f15-]{20261222T150000--composition-with-prescribed-partitions__workbook}
+\externaldocument[f1-]{20261222T010000--one-functional-for-all-number-fields__workbook}
 
 \newcounter{chap}
 \input{chapters}\chapnumber{20261222T090000}
@@ -17,9 +18,11 @@
 \numberwithin{equation}{section}
 
 \theoremstyle{definition}
+\newtheorem*{recalleddefinition}{Definition}
 \newtheorem{problem}{Problem}[section]
 \newtheorem{definition}{Definition}[section]
 \theoremstyle{plain}
+\newtheorem*{recalledlemma}{Lemma}
 \newtheorem{theorem}{Theorem}[section]
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{fact}{Fact}[section]
@@ -46,88 +49,72 @@
 \refstepcounter{chap}\label{chap}
 
 \paragraph{Prerequisites.}
-Tensor products and restrictions (Chapter~\ref{ts-chap}), comparison
-on blocks and lifting matrices (Chapters~\ref{f7-chap} and~\ref{f8-chap}),
-ideals and places of number fields \cite[Chs.~2--3, 7--8]{Milne}.
-As \(n\) grows, keep the data for the chosen \(j\), test parameters,
-extension and minimum part length fixed.  Constants are independent
-of \(n\) and the prescribed partition.
+Tensor products and restrictions (Chapter~\ref{ts-chap}), blocked
+comparison (Definition~\ref{f7-def:blocked}), lifting matrices
+(Theorem~\ref{f8-thm:lift}), ideals and places \cite[Chs.~2--3, 7--8]{Milne}.
+Fix the data for \(j\), test parameters, extension and minimum part
+length.  Constants are uniform in \(n\) and the prescribed partition.
 
 \section{The comparison to prove}\label{sec:target}
 
 Let \(F'\subset\overline{\Q}\) be a totally imaginary number field
 with ring of integers \(\Oc:=\Oc_{F'}\), and \(\Omega\) a finite set
-of finite places containing all places over \(2\).  Use
-\(\lvert p\rvert_v=p^{-1}\) at \(v\mid p\) and complex modulus at one
-embedding \(v\colon F'\hookrightarrow\C\) per infinite place.
-
-An \emph{array} on a finite set \(S\) over a field \(K\) consists of
-finite nonempty sets \(I_x\) for \(x\in S\) and
-\(X\in K^{\prod_{x\in S}I_x}\) (Definition~\ref{rf-def:array}).
-Its \emph{format} gives \(S\) and the legs \(K^{I_x}\) in standard
-bases.  Write \(\dim X\) for the entry count and, over \(F'\),
-\[
-  F'_v(X):=\begin{cases}
-    \max_i\lvert X_i\rvert_v&v\text{ finite},\\
-    (\sum_i\lvert v(X_i)\rvert^2)^{1/2}&v\mid\infty .
-  \end{cases}
-\]
-An array is \emph{integral} if its entries lie in \(\Oc\),
+of finite places containing all places over \(2\).  Use the notation of
+Section~\ref{f1-sec:target} for arrays, products and norms.
+For an array \(X\) over a field \(K\), write \(\dim X\) for its entry
+count.  At each infinite place write \(v\colon F'\hookrightarrow\C\)
+for the chosen embedding.
+An array \(X\) is \emph{integral} if its entries lie in \(\Oc\),
 and \emph{integral at} a finite \(v\) if \(F'_v(X)\le1\).
-Regroup products and powers \(X^n:=X^{\otimes n}\) by point
-(Definition~\ref{ts-def:tensor-product}).  Order positions increasingly
-within parts, then restore position order at each point.
 
 Let \(D_0,Y_0\) be nonzero integral arrays on a finite \(B\subset\R^2\)
-of size at least two.  In Chapter~\ref{f7-chap} the comparison below
+of size at least two.  In Problem~\ref{f7-pr:contradiction} the comparison below
 would force \(\mathcal{H}(D_0)\le\mathcal{H}(Y_0)\) for the geometric
 tensor functional \(\mathcal{H}\) there, contradicting the strict
 reverse inequality.
 
-A \emph{restriction} is the image under one matrix per point
-(Definition~\ref{ts-def:restriction}).  \emph{Mutual restriction}
-means restriction both ways.  For arrays \(X,Y\) on the same points,
-a \emph{term} over \(K\) consists of \(z\in K\), a partition of
-\(n\) positions into \emph{blocks} and, on each block of length
-\(l\), a matrix over \(K\) per point from the leg of \(Y^l\) to
-that of \(X^l\).  Its map is \(z\) times the tensor product of
-these matrices.  Its output is the image of \(Y^n\).
+Mutual restriction means restriction both ways
+(Definition~\ref{ts-def:restriction}).  As in Definition~\ref{f8-def:term},
+a \emph{term} over \(K\) for arrays \(X,Y\) on the same points
+specifies \(z\in K\), a partition of \(n\) positions into blocks and,
+per block of length \(l\), one matrix over \(K\) per point from the
+leg of \(Y^l\) to that of \(X^l\).  Its map is their tensor product
+times \(z\), with positions in increasing order within blocks and
+restored to position order at each point.  Its output is the image of \(Y^n\).
 
 How can separate finite-place approximations give one sum of
 block outputs with one error divisible by a large power of two
 and another small at infinity?
 
-\begin{definition}[Blocked comparison, Chapter~\ref{f7-chap}]\label{def:test}
-  For integral \(X,Y\) over \(F'\) on the same set of at least two
-  points, write \(X\preceq Y\) if the following \emph{test} succeeds
-  for every integer accuracy \(k\ge1\), rate \(\eta>0\) and integer
-  seed bound \(b\ge1\) \cite[Definition~A.2]{Arithmetic}.
-  There are integers \(M,n_0\ge1\) and a finite list of integral
-  matrices such that for every \(n\ge n_0\) and every partition
-  of \(\{1,\ldots,n\}\) into sets of size at most \(b\), called
-  \emph{seeds}, there are arrays \(P,G,L\) over \(F'\) in the
-  format of \(X^n\) satisfying
+\begin{recalleddefinition}[Recalled from Definition~\ref{f7-def:blocked}]
+  For tensors on a finite set \(B\) of at least two points over \(F'\),
+  choose integral representatives \(U,V\) up to mutual restriction.
+  Write \(U\preceq V\) if the
+  following \emph{test} succeeds for every integer accuracy \(c\ge1\),
+  real rate \(\epsilon>0\) and integer bound \(b\ge1\)
+  \cite[Definition~A.2]{Arithmetic}.
+  There must be integers \(M,n_0\ge1\) and a finite list of integral
+  matrices such that for every \(n\ge n_0\) and every partition of
+  \(\{1,\ldots,n\}\) into sets of size at most \(b\), called
+  \emph{seeds}, there are arrays \(P_n,G_n,L_n\) over \(F'\) in the
+  format of \(U^n\) satisfying, for every entry \(i\),
   \begin{equation}\tag{D}\label{eq:D}
-    X^n=P+G+L,\qquad G_i\in2^{kn}\Oc,\qquad
-    \lvert L_i\rvert_v\le2^{-kn}\quad(i,\ v\mid\infty).
+    U^n=P_n+G_n+L_n,\qquad
+    (G_n)_i\in2^{cn}\Oc,\qquad \lvert(L_n)_i\rvert_v\le2^{-cn}\quad(v\mid\infty).
   \end{equation}
-  Here \(P\) sums the outputs of at most \(e^{\eta n}\) terms.
-  Each term has its own blocks, each a union of seeds of total
-  size at most \(M\).  It uses listed matrices and \(z\in F'\) with
-  \(2^{Mn}z\in\Oc\), \(\lvert z\rvert_v\le e^{Mn}\) for \(v\mid\infty\).
-\end{definition}
+  Here \(P_n\) is an ordinary sum of at most \(e^{\epsilon n}\) terms.
+  Each term has its own partition into \emph{blocks}, each a union
+  of seeds of total size at most \(M\).  On each block of length
+  \(l\) apply one listed matrix per point to \(V^l\) into the format
+  of \(U^l\), in increasing position order.  Take the tensor product
+  over blocks, permute factors back to position order at each point
+  and multiply by a scalar \(z\in F'\) with \(2^{Mn}z\in\Oc\) and
+  \(\lvert z\rvert_v\le e^{Mn}\) for all \(v\mid\infty\).
+\end{recalleddefinition}
 
-\begin{example}\label{eg:errors}
-  For \(kn=3\), the entries \(P_i:=199/8,\ G_i:=-24,\ L_i:=1/8\)
-  sum to \(1\) and meet both error bounds.
-\end{example}
-
-Any finite set in a number field has a common positive integer
-denominator \cite[Proposition~2.6]{Milne}.  For \(X,Y\) over \(F'\)
-define \(\preceq\) using integral representatives up to mutual
-restriction, obtained by scaling at one point.  The relation is
-independent of this choice (Chapter~\ref{f15-chap},
-\cite[Lemma~A.3]{Arithmetic}).
+Clearing denominators at one point gives integral representatives
+\cite[Proposition~2.6]{Milne}.  The comparison is independent of this choice
+(Theorem~\ref{f15-thm:order}, \cite[Lemma~A.3]{Arithmetic}).
 
 For an integer \(j\ge1\) a \emph{unit} is one position representing
 \(j\) copies.  Regroup \((W^{\otimes j})^{\otimes n}\to W^{\otimes jn}\)
@@ -136,25 +123,30 @@ Pad both by \(1\in F'\) at finitely many extra \emph{hidden} points
 (Definition~\ref{ts-def:xtensor}).  Remove hidden output legs by
 \(W\otimes_K K\to W,\ w\otimes a\mapsto aw\).
 Let \(R_j\ne0\) be an array over \(F'\) on the enlarged set.
-To approximate \(R_j^n\) at finite places we recall the data of
-Chapter~\ref{f7-chap}.
+To approximate \(R_j^n\) at finite places we recall the
+chunk lists on the retained points \(B\) and the hidden points.
 
-\begin{definition}\label{def:chunks}
-  A \emph{chunk} of integer length \(l\ge1\) is an array over
-  \(F'\) in the format of \(R_j^l\) with a rational weight.
-  A \emph{closure} is any restriction to \(B\) by matrices over
-  \(F'\) with linear forms at hidden points.  It retains the
-  length and weight.
-  For this \(j\) take an integer \(a\ge1\) and lists
-  \(\mathcal{L}_{v,l}\) of chunks of length \(l\) for \(v\in\Omega\)
-  and integers \(l\ge1\), subject to two conditions.
-  Each list has at most \((l+1)^a\) entries.
-  For each \(v\in\Omega\), \(n\ge1\) and partition of \(n\) positions,
-  sum the products of chunks over all tuples of list indices,
-  one from \(\mathcal{L}_{v,\lvert I\rvert}\) per part \(I\),
-  whose weights sum to a nonnegative number.  The resulting array
-  \(\mathcal{C}_{v,n}\) must be independent of the partition.
-\end{definition}
+\begin{recalleddefinition}[Recalled from Definition~\ref{f7-def:chunks}]
+  A \emph{chunk} of length \(l\ge1\) is an array over \(F'\) in the
+  format of \(R_j^l\) together with a rational number, its
+  \emph{weight}.  A \emph{closure} of a chunk is its image under one
+  linear form at each hidden point and one linear map at each
+  retained point, all over \(F'\).  It has the length and weight of
+  the chunk.
+
+  \emph{Chunk lists} for \(R_j\) consist of an integer \(a\ge1\) and,
+  for each \(v\in\Omega\) and each integer \(l\ge1\), a list
+  \(\mathcal{L}_{v,l}\) of at most \((l+1)^a\) chunks of length \(l\),
+  such that the following condition holds.  For \(v\in\Omega\),
+  \(n\ge1\) and a partition \(\mathcal{I}\) of \(\{1,\dots,n\}\), write
+  \(\mathcal{C}_{v,n}(\mathcal{I})\) for the sum of the products
+  \(\bigotimes_{I\in\mathcal{I}}c_I\) over all choices of
+  \(c_I\in\mathcal{L}_{v,\lvert I\rvert}\) whose weights have
+  nonnegative sum.  Count choices by list index.  Here the factors of \(c_I\) occupy the positions
+  of \(I\) in increasing order.  Then
+  \(\mathcal{C}_{v,n}(\mathcal{I})\) is the same array
+  \(\mathcal{C}_{v,n}\) for every \(\mathcal{I}\).
+\end{recalleddefinition}
 
 \begin{example}\label{eg:weights}
   In two formal letters group words of length \(l\) by the count
@@ -165,7 +157,7 @@ Chapter~\ref{f7-chap}.
 \end{example}
 
 To replace products of closures by terms from \(Y_0\), we use
-the simulation corollary of Chapter~\ref{f7-chap}
+Corollary~\ref{f7-cor:simulation}
 \cite[Corollary~A.9]{Arithmetic} as a hypothesis on the lists.
 
 \begin{definition}[Simulation]\label{def:sim}
@@ -194,7 +186,7 @@ the simulation corollary of Chapter~\ref{f7-chap}
   identity matrices and \(z:=2^{r-t}\le2^n\le e^n\).
 \end{example}
 
-To obtain the comparison for Chapter~\ref{f7-chap} we specialize
+To prove Theorem~\ref{f7-thm:trace} we specialize
 \cite[\S A6, pp.~18--20]{Arithmetic} to the case where zero
 approximates the input at infinity.
 
@@ -202,7 +194,7 @@ approximates the input at infinity.
   Suppose that for all large integers \(j\) there are finitely many
   hidden points, \(R_j\ne0\) integral at finite places outside
   \(\Omega\), and lists admitting simulation
-  (Definitions~\ref{def:chunks} and~\ref{def:sim}) with
+  (Definitions~\ref{f7-def:chunks} and~\ref{def:sim}) with
   \begin{align}
     D_0^j&\preceq R_j,\qquad F'_v(R_j)\le e^{-10j^2}
     &&(v\mid\infty),\tag{R}\label{eq:R}\\
@@ -218,35 +210,34 @@ An integral matrix permits substitution of \(\mathcal{C}_{v,n}\)
 for \(R_j^n\) without increasing the error in \eqref{eq:F}.
 The maps in \eqref{eq:D} may be large at infinity and their scalars
 may have denominators over \(2\).  Can an integral matrix applied to
-\(R_j^n\) approximate the \(P\) from the lift of Chapter~\ref{f8-chap}
+\(R_j^n\) approximate the \(P_n\) from the lift of Theorem~\ref{f8-thm:lift}
 at infinity?
 
 One power per accuracy and rate suffices
-(Chapter~\ref{f14-chap}, \cite[Lemma~A.4, batching argument]{Arithmetic}).
+(Lemma~\ref{f14-lem:batch}, \cite[Lemma~A.4, batching argument]{Arithmetic}).
 
-\begin{lemma}[Batching]\label{lem:batch}
-  Let \(X,Y\) be nonzero integral arrays on \(B\) over \(F'\).
-  Suppose for every integer \(c\ge1\) and \(0<\epsilon<1\)
-  some integer \(j>1\) makes the test \eqref{eq:D} succeed for
-  \(X^j,Y^j\) at \(k=(c+1)j\), \(\eta=\epsilon\) and every integer
-  \(b\ge1\).  Then \(X\preceq Y\).
-\end{lemma}
+\begin{recalledlemma}[Recalled from Lemma~\ref{f14-lem:batch}]
+  Let \(U,V\) be nonzero integral \(B\)-arrays over \(F'\).
+  Suppose for every integer \(c\ge1\) and \(0<\epsilon<1\) there
+  is an integer \(j>1\) such that for every integer \(b\ge1\) the
+  test for \(U^j,V^j\) in the product bases succeeds at accuracy
+  \((c+1)j\), rate \(\epsilon\) and seed bound \(b\).
+  Then \(U\preceq V\).
+\end{recalledlemma}
 
 Assume the hypotheses of Theorem~\ref{thm:trace}.
-For \(c,\epsilon\) as in Lemma~\ref{lem:batch} write
+For \(c,\epsilon\) as in Lemma~\ref{f14-lem:batch} write
 \(h(j):=(c+4)j\), \(\tau:=\epsilon/100\).
 Choose \(j>1\) with the stated data and
 \(j^2\ge100\max\{h(j),\log\dim(D_0^j),1\}\), possible since
 \(\dim(D_0^j)=(\dim D_0)^j\).  Write \(h:=h(j)\) and take any
-seed bound \(b\).  In \eqref{eq:R} test \(D_0^j,m_0R_j\) at accuracy
-\(2h\) and rate \(\tau\), where \(m_0\ge1\) is an integer clearing
-denominators.  Absorb \(m_0^n\) into each scalar to write \(P\)
-using \(R_j^n\).
+seed bound \(b\).  In \eqref{eq:R} apply the test at accuracy \(2h\)
+and rate \(\tau\), using Problem~\ref{f7-pr:restore} to act on \(R_j^n\).
 
 At infinity squared Euclidean norms multiply, so \eqref{eq:R} gives
 \(F'_v(R_j^n)=F'_v(R_j)^n\le e^{-10j^2n}\).
 With zero as local approximation, the change in output is the
-whole output.  Chapter~\ref{f8-chap} thus obtains the following
+whole output.  Theorem~\ref{f8-thm:lift} thus obtains the following
 specialization of \cite[\S A6, pp.~18--20]{Arithmetic}.
 
 \begin{lemma}[Lifted maps]\label{lem:lift}
@@ -259,8 +250,8 @@ specialization of \cite[\S A6, pp.~18--20]{Arithmetic}.
   \(n\ge n_0\) and seed partition there are \(F'\)-arrays in the
   format of \(D_0^{jn}\) with
   \[
-    D_0^{jn}=P+G+L_0,\qquad G_i\in2^{2hn}\Oc,\qquad
-    \lvert (L_0)_i\rvert_v\le2^{-2hn}\quad(i,\ v\mid\infty).
+    D_0^{jn}=P_n+G_n+L_n,\qquad (G_n)_i\in2^{2hn}\Oc,\qquad
+    \lvert (L_n)_i\rvert_v\le2^{-2hn}\quad(i,\ v\mid\infty).
   \]
   There is a sum \(\Phi\) of at most \(e^{2\tau n}\) term maps
   over \(F''\) from the format of \(R_j^n\) to that of \(D_0^{jn}\).
@@ -270,7 +261,7 @@ specialization of \cite[\S A6, pp.~18--20]{Arithmetic}.
   Extend inputs by \(F'\hookrightarrow F''\) and write
   \(P':=\Phi(R_j^n)\).  For every entry \(i\) and \(v\mid\infty\),
   \[
-    \lvert w_v(P'_i)-v(P_i)\rvert\le2^{-2hn},\qquad
+    \lvert w_v(P'_i)-v((P_n)_i)\rvert\le2^{-2hn},\qquad
     \lvert w(P'_i)\rvert\le e^{-3j^2 n}\quad(w\mid v,\ w\ne w_v).
   \]
 \end{lemma}
@@ -294,7 +285,7 @@ for \(v\in\Omega\), with entrywise traces.
 \begin{problem}\label{pr:arch}
   Show that at \(v\mid\infty\) the extensions \(w\ne w_v\)
   contribute only to the error.  For large \(n\) prove
-  \(\lvert U_i-P_i\rvert_v\le2^{-2hn}+(d'-1)e^{-3j^2n}\le2^{-hn}\).
+  \(\lvert U_i-(P_n)_i\rvert_v\le2^{-2hn}+(d'-1)e^{-3j^2n}\le2^{-hn}\).
 \end{problem}
 
 \begin{problem}\label{pr:finite}
@@ -432,27 +423,24 @@ Recall that \(\Oc\) is free of rank \([F':\Q]\) over \(\mathbb{Z}\)
 
 The coefficients \(z'_{vr}\) in Problem~\ref{pr:patch} may have
 odd denominators.  To meet \eqref{eq:D} while preserving \(U-V\),
-why write \(P=(U-V)+V+(P-U)\) before rounding?
+why write \(P_n=(U-V)+V+(P_n-U)\) before rounding?
 
-Chapter~\ref{f15-chap} proves the following estimate
-\cite[\S A2, after Definition~A.2]{Arithmetic}, here applied to
-the tuples \((v(z_r))_{v\mid\infty}\) for \(z_r\in F'\).
+We use Lemma~\ref{f15-lem:round} \cite[\S A2, after Definition~A.2]{Arithmetic}.
+Write \(F'_{\infty}:=\prod_{v\mid\infty}F'_v\), embed \(F'\) diagonally
+and write \(\|\cdot\|\) for the maximum modulus over entries and
+infinite places.
 
-\begin{lemma}\label{lem:round}
-  Let \(C,h>0\) and \(n,N\) be positive integers with \(N\le e^{Cn}\).
-  For \(1\le r\le N\) let \(T_r\) be integral arrays of one format
-  over \(F'\) and \(z_r\in F'\).  Suppose all entries and scalars
-  have modulus at most \(e^{Cn}\) at infinity.  For an integer
-  \(M\ge1\) depending only on \(F',C,h\) one can choose
-  \(\tilde{z}_r\in F'\) satisfying, for \(1\le r\le N\), all entries
-  \(i\) and \(v\mid\infty\),
+\begin{recalledlemma}[Recalled from Lemma~\ref{f15-lem:round}]
+  Let \(C,h>0\), \(n\ge1\), \(1\le N\le e^{Cn}\) with \(n,N\)
+  integers.  Let \(T_j\) be integral arrays of one format and
+  \(z_j\in F'_{\infty}\) with \(\|T_j\|,\|z_j\|\le e^{Cn}\)
+  for \(1\le j\le N\).  For an integer \(M\ge1\) depending only
+  on \(F',C,h\) there exist \(\tilde{z}_j\in F'\) with
   \[
-    2^{Mn}\tilde{z}_r\in\Oc,\qquad
-    \lvert\tilde{z}_r\rvert_v\le e^{Mn},\qquad
-    \left\lvert\sum_r(z_r-\tilde{z}_r)(T_r)_i\right\rvert_v
-    \le2^{-hn}.
+    2^{Mn}\tilde{z}_j\in\Oc,\qquad \|\tilde{z}_j\|\le e^{Mn},\qquad
+    \Bigl\|\sum_{j=1}^N(z_j-\tilde{z}_j)T_j\Bigr\|\le2^{-hn}.
   \]
-\end{lemma}
+\end{recalledlemma}
 
 \begin{problem}\label{pr:early}
   For scalars \(x=y=1/3\), show that \(x-3/8\) has size \(1/24\)
@@ -461,12 +449,12 @@ the tuples \((v(z_r))_{v\mid\infty}\) for \(z_r\in F'\).
 \end{problem}
 
 \begin{problem}\label{pr:split}
-  Apply Lemma~\ref{lem:round} to the sum in Problem~\ref{pr:patch},
+  Apply Lemma~\ref{f15-lem:round} to the sum in Problem~\ref{pr:patch},
   leaving an empty sum zero.  Write \(\widetilde{V}\) for the
   result.  Prove that the two errors in
   \[
-    D_0^{jn}=\widetilde{V}+\underbrace{(G+U-V)}_{\text{divisible error}}
-    +\underbrace{(L_0+P-U+V-\widetilde{V})}_{\text{error at infinity}}
+    D_0^{jn}=\widetilde{V}+\underbrace{(G_n+U-V)}_{\text{divisible error}}
+    +\underbrace{(L_n+P_n-U+V-\widetilde{V})}_{\text{error at infinity}}
   \]
   have entries in \(2^{hn}\Oc\) and of size at most
   \(2^{-2hn}+2\cdot2^{-hn}\) at infinity, respectively.
@@ -478,7 +466,7 @@ the tuples \((v(z_r))_{v\mid\infty}\) for \(z_r\in F'\).
   \(\lvert\Omega\rvert C e^{5\tau n}\le e^{\epsilon n}\) terms
   for large \(n\).  Check all conditions of \eqref{eq:D} for
   \(D_0^j,Y_0^j\) at accuracy \((c+1)j\) and rate \(\epsilon\).
-  Deduce Theorem~\ref{thm:trace} by Lemma~\ref{lem:batch}.
+  Deduce Theorem~\ref{thm:trace} by Lemma~\ref{f14-lem:batch}.
 \end{problem}
 
 \begin{leanremark}
@@ -499,7 +487,7 @@ Attempt these problems without consulting the chapter.
 \begin{problem}\label{pr:back-trace-errors}
   \emph{Reconstruct.}  Outline the test for \(D_0^j,Y_0^j\)
   from the lifted maps (Lemma~\ref{lem:lift}), simulation
-  (Definition~\ref{def:sim}) and rounding (Lemma~\ref{lem:round}).
+  (Definition~\ref{def:sim}) and rounding (Lemma~\ref{f15-lem:round}).
   Explain where each error comes from and why the term count
   stays below \(e^{\epsilon n}\) for large \(n\) at rate \(\epsilon\).
   You may look up the definitions of the test and chunks.
