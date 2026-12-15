@@ -1,0 +1,555 @@
+\documentclass[reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+\externaldocument[b01-]{20261225T010000--signed-sums-over-internal-bits__workbook}
+\externaldocument[b02-]{20261225T020000--one-trace-per-accepting-path__workbook}
+\externaldocument[b03-]{20261225T030000--lanes-bundles-and-elementary-factors__workbook}
+
+\newcounter{chap}
+\input{chapters}\chapnumber{20261225T040000}
+\renewcommand{\thesection}{\thechap.\arabic{section}}
+\numberwithin{equation}{section}
+
+\theoremstyle{definition}
+\newtheorem{problem}{Problem}[section]
+\newtheorem{definition}{Definition}[section]
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\theoremstyle{definition}
+\newtheorem{example}{Example}[section]
+\theoremstyle{remark}
+\newtheorem*{leanremark}{In the Lean formalization}
+\newcommand{\leansrc}[3]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1\#L#2}{#3}}
+\newcommand{\leanfile}[2]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}}
+
+\setlength{\emergencystretch}{2em}
+
+\title{Tasks, messages and plans}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\refstepcounter{chap}\label{chap}
+
+\paragraph{Prerequisites.}
+Contraction over internal bits (Chapter~\ref{b01-chap}), the signed
+random-access machine (Chapter~\ref{b02-chap}) and advice
+(Chapter~\ref{b03-chap}).  We use \(h,V\) and the conventions
+of \eqref{b03-eq:counts}.  Constants in word length bounds may
+depend on the fixed programs and exponents in the bounds on local
+data, storage and time.  The bounds hold for all allowed inputs.
+
+In Part~XII we choose a program with one branch testing equality
+of two bit strings and the other computing a weighted sum on the
+same pairs of bits.  Subtracting the weighted sum from the sum of
+both branches leaves the identity matrix \cite[\S15.4, p.~74]{Tensor}.
+To run the program on copies of the interpreter factor of
+Chapter~\ref{b03-chap}, we must assign the work and connect the inputs
+before the computations start.  Suppose two computations share one
+binary string.  What if one of them computes its length along the
+way?  Announce the length, sum over the announcements and check
+each one during the computation.
+An \emph{accepting choice} consists of the string and one accepting
+path in each computation.  Our aim is to count each such choice
+exactly once, with its sign.
+
+For one pair of pin bits \(x,y\) we shall recover the equality test
+by adding the two signs \(1\) and \((-1)^{x+y}\) and dividing by two.
+\[
+  \frac{1}{2}\sum_{u=0}^1(-1)^{xu}(-1)^{yu}=\mathbf{1}_{x=y}.
+\]
+Here the shared string \(u\) has prescribed length one.  We announce
+this length and propose values for both bits.  One computation
+checks the proposal against \(x\) and emits \((-1)^{xu}\) on agreement.
+The other does the same for \(y\).  To sum over shared strings and
+check the announcements we first bound the work of each computation.
+
+\section{One bounded computation}\label{sec:task}
+
+To distribute computations among the factors we use the sum of
+the work bounds on each factor, including the cost of reading
+inputs \cite[\S10.1 and \S15.4, pp.~72--73]{Tensor}.
+Recall that a path of the machine is distinguished by its successive
+guessed words.  It contributes the product of its emitted signs if it
+halts accepting within the bound and passes the output test, and
+zero otherwise (Chapter~\ref{b02-chap}).
+
+\begin{definition}\label{def:task}
+  A \emph{task} \(v\) consists of machine data as in
+  Definition~\ref{b02-def:machine} with the program prescribed
+  and the step bound replaced by an integer \(L_v\ge0\), the
+  \emph{cap}.  The data words are the bits of a prescribed string,
+  the \emph{header}, followed by the bits at an ordered list of
+  \emph{input positions}, each bit stored as the word \(0\) or \(1\).
+  The step bound is
+  \[
+    L_{\mathrm{step}}:=L_v-2P_{\mathrm{ins}}-\#\text{header bits}
+    -\#\text{input positions}-\#\text{output requests}.
+  \]
+  If this is negative, every path rejects.  Otherwise the bound
+  must fit in a word and \(L_v=L_{\mathrm{ram}}\) in
+  \eqref{b02-eq:length}.  Write \(A_v\) for the machine value as
+  a function of the bits at the input positions.
+\end{definition}
+
+For \(L_{\mathrm{step}}\ge0\) and \(1\le L_v<2^w\),
+Theorem~\ref{b02-thm:trace} gives \(A_v\) as the contraction of a
+trivalent program of size \(O(L_vw^3)\).  We prescribe all pin bits
+except the input bits by Problem~\ref{b01-pr:join}.
+
+\begin{example}\label{eg:task}
+  Take \(16\)-bit words, a header bit \(a_{\mathrm{hd}}\) and two
+  input bits \(x,u\), in cells \(32,33,34\), respectively.
+  Use the following program with no output test.
+  \[
+    \begin{array}{c|l}
+      \text{numbers}&\text{instructions in order}\\ \hline
+      0,1 & \text{set }\mathsf{R}_3\text{ to }32,\ \text{read that cell into }\mathsf{R}_0\\
+      2,3 & \text{set }\mathsf{R}_3\text{ to }33,\ \text{read that cell into }\mathsf{R}_1\\
+      4,5 & \text{set }\mathsf{R}_3\text{ to }34,\ \text{read that cell into }\mathsf{R}_2\\
+      6 & \mathsf{R}_3\gets\mathsf{R}_0\oplus\mathsf{R}_1\\
+      7,8 & \text{jump to }9\text{ if }\mathsf{R}_3=0,\ \text{otherwise reject at }8\\
+      9 & \mathsf{R}_0\gets\mathsf{R}_0\mathbin{\mathrm{AND}}\mathsf{R}_2\\
+      10,11 & \text{emit }(-1)^{\mathsf{R}_0},\ \text{accept}
+    \end{array}
+  \]
+  Here \(\oplus\) is bitwise exclusive or and \(\mathrm{AND}\)
+  multiplies corresponding bits.  On \(1,1,1\) the test gives zero,
+  the jump skips rejection and the product bit is one, giving sign
+  \(-1\).  The twelve instruction pairs occupy cells \(0,\ldots,23\).
+  A cap of \(24+3+11=38\) suffices.
+\end{example}
+
+\begin{problem}\label{pr:cap}
+  Show that the value in Example~\ref{eg:task} is
+  \(\mathbf{1}_{x=a_{\mathrm{hd}}}(-1)^{xu}\).
+  Check that lowering the cap to \(37\) makes the value identically
+  zero, even on inputs for which a sign is emitted.
+\end{problem}
+
+In compressing a contraction we use a common program on
+\(O(\lg h)\)-bit words for the main tasks \cite[\S10.1]{Tensor}.
+Local addresses, counters and integer fields are bounded by \(h^C\)
+for a fixed \(C\), and we store and guess longer strings in pieces.
+We specify exceptions explicitly, such as \(O(h)\)-bit words for the
+tasks checking pieces of a longer computation \cite[\S15.3]{Tensor}.
+
+To consult a common table indexed by a string possibly longer than
+one word, we supply the string a bit at a time
+\cite[\S10.6 and \S11, paragraph on packing short steps]{Tensor}.
+
+\begin{definition}\label{def:dictionary}
+  A \emph{key} is a binary string of length at most
+  \(\ell_{\mathrm{key}}:=\lfloor h^{4/5}\rfloor\).
+  A \emph{dictionary} is a common table giving a value in
+  \(\{0,1,-1\}\) for each key, encoded by \(0,1,2\), respectively.
+  It consists of \(V^{o(1)}\) advice bits chosen from the size
+  parameters independently of the inputs (Chapter~\ref{b03-chap})
+  and is external to task memory.
+
+  For tasks with a dictionary we extend the instruction table of
+  Chapter~\ref{b02-chap} by the following workbook convention.
+  Use operation code \(32\) with zero literal.  The two source
+  registers give the start address \(a\) and length \(k\) in one
+  step.  Read the cells at \(a,\ldots,a+k-1\) in order, one per
+  step, reading none for \(k=0\).  Reject if \(k>\ell_{\mathrm{key}}\),
+  any address fails to fit in a word without wraparound or any
+  cell read is nonbinary.  In one further step write the answer
+  code to the destination register and advance the instruction
+  number by one.  Charge all \(k+2\) steps against the cap in
+  addition to the work of assembling the key.
+\end{definition}
+
+\begin{example}\label{eg:key}
+  At \(h=16\) we have \(\ell_{\mathrm{key}}=9\).
+  Tabulate the value in Problem~\ref{pr:cap} at cap \(38\) on
+  strings \(a_{\mathrm{hd}}xu\), with zero on all other lengths.
+  Starting at cell \(32\) with length \(3\), the query on \(111\)
+  takes five steps and returns \(2\).  On \(101\) it returns \(0\).
+\end{example}
+
+\begin{problem}\label{pr:space}
+  List strings by length and then lexicographically.
+  Show that two bits per answer cost
+  \(2(2^{\ell_{\mathrm{key}}+1}-1)=V^{o(1)}\) bits in all,
+  including the answer on the empty string.  Check \(2046\) bits in
+  Example~\ref{eg:key}.
+\end{problem}
+
+\begin{problem}\label{pr:query}
+  Replace the program of Example~\ref{eg:task} by a query to the
+  dictionary of Example~\ref{eg:key} followed by a test and, on
+  success, a sign and acceptance.  With sufficient cap, show that
+  rejection on code zero and emission from the code minus one
+  otherwise preserve both the value and the number of accepting
+  paths on every input.
+\end{problem}
+
+\section{Sharing one string}\label{sec:messages}
+
+For the equality test the two occurrences of \(u\) must vary together.
+How many choices of a shared string must we sum over, and how many
+input positions must we initialize?
+Recall that a pin is an unpaired argument place of a table, and
+contraction sums over one bit per internal edge, a pair of argument
+places (Chapter~\ref{b01-chap}).
+
+\begin{definition}\label{def:message}
+  A \emph{port} is a label at one task with an ordered list of
+  input positions there.  Distinct ports may have empty lists.
+  A \emph{task network} consists of a finite list of tasks and
+  a finite set of ports at these tasks, paired subject to the
+  following conditions.  Every port belongs to exactly one pair.
+  No input position occurs twice among the lists.  The two ports
+  of each pair \(f\) have the same length \(\ell_f\ge0\), even
+  when both are at one task.  An input position is a pin if it
+  belongs to no port.
+
+  A \emph{message} is a string \(\eta_f\in\{0,1\}^{\ell_f}\)
+  supplied to both ports of \(f\), in the order of each list.
+  Thus each message bit fills two input positions, one at each
+  port, even when both ports belong to the same task.
+\end{definition}
+
+\begin{example}\label{eg:message}
+  Take two copies of Example~\ref{eg:task} with headers
+  \(a_{\mathrm{L}},a_{\mathrm{R}}\), pins \(x,y\), respectively,
+  and one message \(u\) of length one in the last input position of
+  each task.  For \(x=a_{\mathrm{L}},y=a_{\mathrm{R}}\) the two
+  tasks accept for either \(u\).  The two pairs of columns give
+  their signs for \(u=0\) and \(u=1\), respectively.
+  \[
+    \begin{array}{c|cc|cc|r}
+      xy&\text{left}&\text{right}&\text{left}&\text{right}&\text{sum of products}\\ \hline
+      00&+1&+1&+1&+1&2\\
+      01&+1&+1&+1&-1&0\\
+      10&+1&+1&-1&+1&0\\
+      11&+1&+1&-1&-1&2
+    \end{array}
+  \]
+  If either header disagrees with its pin, that task rejects for
+  both choices of \(u\).  There are then no accepting pairs.
+\end{example}
+
+\begin{problem}\label{pr:loop}
+  A deterministic task has two one-bit input positions and accepts
+  with sign \((-1)^{u+u'}\) on their bits \(u,u'\).  Make each
+  position a port and pair the ports.  Show that the sum is \(2\),
+  whereas summing the bits independently would give zero.  Show
+  that full initialization requires two input reads in either case.
+\end{problem}
+
+To distribute the tasks we need their connections and the sum of
+their caps before any run \cite[Lemma~10.1(3) and \S15.3]{Tensor}.
+Recall that a bundle lists the \(R_H\) copies of one base pin in
+increasing binary order of their copy indices (lanes).  It is divided
+into \(U_0\) consecutive intervals of length \(Q=R_H/U_0\)
+(Definition~\ref{b03-def:bundle}).
+
+\begin{definition}\label{def:plan}
+  A \emph{plan} \(\Pi\) specifies a task network, an ordered set
+  of external pins and a bijection from these to the network pins,
+  subject to the following conditions.
+  \begin{enumerate}
+  \item[(i)] When the pins are supplied in intervals, each interval
+    goes intact to one task in the prescribed order.
+  \item[(ii)] The plan specifies all headers, caps, message lengths
+    and input positions before the tasks receive any inputs or
+    make any guesses.
+  \end{enumerate}
+  The \emph{work} of the plan is \(\sum_v L_v\).
+  For pin bits \(\xi\) and message strings \(\eta:=(\eta_f)_f\)
+  write \(\xi_v,\eta_v\) for the pin bits and port strings at \(v\).
+  In \(A_v(\xi_v,\eta_v)\) fill the prescribed input positions,
+  allowing pins and port bits to interleave.  The \emph{value} of
+  the task network is
+  \begin{equation}\label{eq:value}
+    A_{\Pi}(\xi):=\sum_{\eta}\prod_v A_v(\xi_v,\eta_v).
+  \end{equation}
+\end{definition}
+
+Thus a task network is a tensor network in the sense of
+Definition~\ref{b01-def:network}.  Its vertices are the tasks,
+the table at \(v\) is \(A_v\), and each bit of each message is
+one internal edge.  The value \eqref{eq:value} is its contraction.
+
+\begin{example}\label{eg:plan}
+  In Example~\ref{eg:message} choose headers \(0,1\), in that order.
+  The plan has work \(76\), two pins and two ports.
+  At \((0,1)\) the two products \(1,-1\) cancel.  At the other
+  three inputs some task rejects.  Thus \(A_{\Pi}\) vanishes
+  identically although there are two accepting pairs at \((0,1)\).
+\end{example}
+
+\begin{definition}\label{def:block}
+  A partition of a plan into \emph{blocks of tasks} is a partition
+  of its tasks such that both ports of each message belong to the
+  same block.  Write \(F_i\) for the number of pins in block \(i\)
+  and
+  \[
+    W_i:=\sum_{f\text{ in block }i}\ell_f
+  \]
+  for its total message length, counting each shared bit once.
+\end{definition}
+
+\begin{example}\label{eg:block}
+  Take two disjoint copies of the plan in Example~\ref{eg:plan}.
+  With one block per copy we have \(F_i=2\) and \(W_i=1\) for
+  each block.  With both copies in one block we have \(F_1=4\)
+  and \(W_1=2\).
+\end{example}
+
+In compressing a network, block \(i\) of tasks replaces graph
+block \(i\) of Definition~\ref{b03-def:block} on the same \(F_i\) pins.
+
+\begin{problem}\label{pr:incidence}
+  Show that full initialization of the pin and port inputs in
+  block \(i\) requires \(F_i+2W_i\) steps, including messages with
+  both ends on one task.  Check \(4\) steps for the single block
+  in Example~\ref{eg:plan}.
+\end{problem}
+
+\begin{problem}\label{pr:paths}
+  Expand \eqref{eq:value} as a signed sum over one string per message
+  and one accepting path per task, with sign the product of path signs.
+  An outer machine with word length \(w\) guesses exactly
+  \(\lceil\ell_f/w\rceil\) words per message \(f\), none for the
+  empty string.  It checks for zero in all unused bits and copies
+  the string in prescribed order to both ports.  These checks and
+  copies are deterministic and emit no signs.  Prove that this
+  procedure, charged outside the task caps, preserves the sum.
+\end{problem}
+
+\section{Checking announcements}\label{sec:reports}
+
+A block may need to reserve space for a message before the tasks
+have computed its length.  What bounds can we check publicly before
+the tasks verify the length \cite[\S\S10.1 and~10.6]{Tensor}?
+
+\begin{definition}\label{def:report}
+  Prescribe a finite list of blocks \(i\), each with a description
+  and an ordered list of external pins, and an integer \(j\), the
+  exponent of the input weight \(2^j\).  A \emph{report scheme}
+  consists of the following data.
+  \begin{enumerate}
+  \item[(i)] A finite set of bit strings, the valid \emph{common reports}
+    \(\varrho\), and for each of them integers \(j'(\varrho)\) and
+    \(W_i(\varrho)\ge0\).
+  \item[(ii)] For each valid \(\varrho\) and each block \(i\), a finite set
+    of bit strings, the valid \emph{local reports} \(\varrho_i\), and for
+    each of them a plan \(\Pi_i(\varrho,\varrho_i)\) on the pins of
+    block \(i\) with total message length \(W_i(\varrho)\).
+  \end{enumerate}
+  A tuple \((\varrho,(\varrho_i)_i)\) is \emph{valid} if \(\varrho\) is
+  valid and each \(\varrho_i\) is valid for \(\varrho\).  The \emph{value}
+  of the scheme at pin bits \(\xi\) is
+  \[
+    \sum_{(\varrho,(\varrho_i)_i)\ \mathrm{valid}}
+    2^{j'(\varrho)}A_{\bigsqcup_i\Pi_i(\varrho,\varrho_i)}(\xi),
+  \]
+  the disjoint union taken in block order.  A \emph{public check} for
+  the scheme is a pair of deterministic programs for the
+  machine of Chapter~\ref{b02-chap} on \(O(h)\)-bit words.  The
+  \emph{common check} receives \(j\), the size parameters, the advice and
+  a bit string.  It accepts exactly the valid \(\varrho\) and then writes
+  \(j'(\varrho)\) and the \(W_i(\varrho)\).  The \emph{local check} for
+  block \(i\) receives in addition the description and pin list of
+  block \(i\) and a second bit string.  For valid \(\varrho\) it
+  accepts exactly the valid \(\varrho_i\) and then writes
+  \(\Pi_i(\varrho,\varrho_i)\).
+\end{definition}
+
+The value is a dyadic sum (Definition~\ref{b01-def:dyadic}) whose
+descriptors encode the valid tuples bijectively, with exponents
+\(j'(\varrho)\).  Neither check receives pin bits or message strings.
+Hence any bound the checks enforce on the caps, their sum or the
+message lengths holds for every valid tuple, even if a task rejects.
+
+\begin{example}\label{eg:report}
+  Take \(j=0\) and one block as in Example~\ref{eg:message}.
+  The common report gives a length \(W_1\) in one bit and an
+  integer \(t_{\mathrm{sum}}\) in two bits.  It is valid if
+  \(W_1=1\) and \(t_{\mathrm{sum}}\le2\).  Take \(j':=-1\).
+  The valid local reports are the pairs \(a_{\mathrm{L}},a_{\mathrm{R}}\)
+  with \(a_{\mathrm{L}}+a_{\mathrm{R}}=t_{\mathrm{sum}}\).
+  The local check issues the plan with these headers and caps
+  \(38,38\).  Neither task sees the reported sum.  Each checks
+  its own header against its pin.
+  For \(t_{\mathrm{sum}}=1\) the pairs \(01,10\) both pass.  At
+  \(x=0,y=1\) only the first has accepting paths.  Their products
+  of signs cancel as in Example~\ref{eg:plan}.
+\end{example}
+
+When the length varies, does a bound on the lengths that occur
+on accepting paths suffice for reserving space \cite[\S10.6]{Tensor}?
+
+\begin{example}\label{eg:totals}
+  Take one block, no pins, two tasks and one message.  The valid
+  common reports are the three-bit codes for lengths \(0,1,2,3,4\).
+  Each has just the empty local report.  Take \(j=j'=0\).
+  The plan assigns the reported length to the message and records
+  it in both headers.  The first task guesses one word, interpreting
+  \(0,1\) as \((1,2),(2,1)\), respectively.
+  It rejects all other words and accepts either of these exactly
+  when the two numbers add to the reported length.  The second
+  task accepts deterministically.  With sufficient caps and all
+  signs positive the counts are
+  \[
+    \begin{array}{c|rrrrr}
+      \text{reported length}&0&1&2&3&4\\ \hline
+      \text{message strings}&1&2&4&8&16\\
+      \text{accepting choices}&0&0&0&16&0
+    \end{array}
+  \]
+\end{example}
+
+In general, does summing over reported lengths preserve the signed
+count when a computation determines the length?
+
+\begin{problem}\label{pr:length}
+  Consider two bounded signed computations.  A prefix of the first
+  ends when it rejects or specifies a length \(\ell_f\ge0\).
+  For each prefix specifying a length take each string
+  of that length and each pair consisting of an accepting continuation
+  from the resulting state on that string and an accepting path of
+  the second computation on the same string.  These are the original
+  accepting choices.  Multiply their path signs, including the prefix
+  sign.  Rejecting prefixes contribute nothing.
+
+  Now allow one report per length from zero through an upper bound
+  covering all possible lengths.  Give both tasks the report in
+  their headers and the message of that length at initialization.
+  Simulate the whole prefix in the first task, ignoring both new
+  fields and preserving guesses, signs and state.  Then check the
+  computed length against the report deterministically without
+  emitting a sign.  Reject on disagreement.  Otherwise simulate
+  the continuation and the second computation unchanged.  Retain
+  the original time limits in both simulations, allowing extra time
+  and disjoint storage for the new inputs and check.  Prove a
+  sign-preserving bijection between the original accepting choices
+  and those summed over the reports.
+\end{problem}
+
+\begin{problem}\label{pr:totals}
+  Verify the count in Example~\ref{eg:totals} by counting the
+  accepting choices for each message string.
+\end{problem}
+
+\begin{problem}\label{pr:bounds}
+  In Example~\ref{eg:totals} show that a bound of three message
+  bits holds on every accepting choice but fails for an issued
+  plan.  Give a public test enforcing the bound without changing
+  the sum.
+\end{problem}
+
+To run each block separately we want to sum its local reports inside
+that block.  Given the input exponent, the common report determines
+\(j'\), so \(2^{j'}\) can be taken outside all the local sums
+\cite[\S11, paragraph on compressing a group of blocks]{Tensor}.
+
+\begin{problem}\label{pr:blocks}
+  For the checks in Definition~\ref{def:report}, write \(\xi_i\)
+  for the pin bits in block \(i\).  Show that the weighted sum is
+  \begin{equation}\label{eq:blocks}
+    \sum_{\varrho}2^{j'(\varrho)}\prod_i
+    \left(\sum_{\varrho_i} A_{\Pi_i(\varrho,\varrho_i)}(\xi_i)\right),
+  \end{equation}
+  where the outer sum runs over passing common reports and each
+  inner sum over local reports passing for that common report.
+  Count different reports separately even if they give the same plan.
+\end{problem}
+
+\begin{problem}\label{pr:identity}
+  Here \(N_1\) is any positive integer.  Use one block as in
+  Example~\ref{eg:report} for each pair of corresponding bits of
+  \(x,y\in\{0,1\}^{N_1}\).  Choose \(h\) large enough for an
+  \(O(h)\)-bit public word to hold block indices through \(N_1\),
+  with \(w\ge\max(12,\lceil\lg(N_1+1)\rceil)\).
+  Give the common report one length and one sum per block and use
+  \(j':=-N_1\).  Show that exactly one tuple of reports has accepting
+  choices at \((x,y)\), and count \(2^{N_1}\) such choices before
+  cancellation.  Evaluate \eqref{eq:blocks} to prove the following
+  theorem.
+\end{problem}
+
+\begin{theorem}\label{thm:identity}
+  The sum of Problem~\ref{pr:identity} gives the identity matrix
+  \(I_{2^{N_1}}\) on binary strings.  For every valid tuple of
+  reports the disjoint union of the block plans has total message
+  length \(N_1\) and work \(76N_1\), even on pin assignments for
+  which some task rejects.
+\end{theorem}
+
+\begin{leanremark}
+  In \cite{OL},
+  \leansrc{OAI/NumberTheory/Transcendence/Tensor/Diagonal/GrammarSpec.lean}{60}{\nolinkurl{Slab.value}}
+  sums products of local weights over vertex states, testing that
+  opposite ports give reversed pairs of natural numbers and that
+  each vertex marked by terminal \(i\) gives the prescribed bit
+  \(x_i\).  In \eqref{eq:value} agreement is imposed by using one
+  string for both ports.
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall the tasks, messages, plans and public checks
+(Definitions~\ref{def:task}, \ref{def:message}, \ref{def:plan}
+and~\ref{def:report}) in Theorem~\ref{thm:identity}.
+Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-shared-sign}
+  \emph{Reconstruct.}  Give the two computations for one pair of
+  bits in Theorem~\ref{thm:identity}.  Which report checks precede
+  the computations and which are made by the tasks?  Recover the
+  weight for \(N_1\) pairs.
+\end{problem}
+
+\begin{problem}\label{pr:back-unused-report}
+  \emph{Vary it.}  Add one unused bit to each local report in
+  Theorem~\ref{thm:identity}.  If both values pass and leave the
+  plan unchanged, show that the resulting matrix is
+  \(2^{N_1}I_{2^{N_1}}\).
+  Which requirement on encodings restores the identity?
+\end{problem}
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:task}}
+\begin{description}
+\item[\ref{pr:cap}] Count through the halt instruction.
+\item[\ref{pr:space}] A geometric sum and a binary logarithm.
+\item[\ref{pr:query}] The low bit after subtracting one from the code.
+\end{description}
+
+\subsection*{\S\ref{sec:messages}}
+\begin{description}
+\item[\ref{pr:loop}] Restrict to the diagonal.
+\item[\ref{pr:incidence}] Count ends with multiplicity.
+\item[\ref{pr:paths}] Distributivity and uniqueness of binary expansion.
+\end{description}
+
+\subsection*{\S\ref{sec:reports}}
+\begin{description}
+\item[\ref{pr:length}] Partition paths by the computed length.
+\item[\ref{pr:totals}] Separate the word choice from the string choice.
+\item[\ref{pr:bounds}] The largest passing report.
+\item[\ref{pr:blocks}] Hold the common report constant.
+\item[\ref{pr:identity}] Factor the sum over the shared bits.
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-shared-sign}] Check totals, compare headers with
+  pins, then sum the products of signs.
+\item[\ref{pr:back-unused-report}] Count extensions in one block,
+  then multiply over the blocks.
+\end{description}
+
+\begin{thebibliography}{99}
+\bibitem[OL]{OL} OpenAI, Lean formalization accompanying [ERH], \url{https://github.com/openai/math/tree/0a7d702/lean}.
+\bibitem[Tensor]{Tensor} OpenAI, \emph{Arithmetic tensor geometry}, preprint, 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\end{thebibliography}
+\end{document}
