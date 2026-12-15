@@ -598,7 +598,7 @@ def main():
     graph = build_graph(sheets, titles)
     svg = render_svg(sheets, titles, *graph)
     (args.outdir / "flowchart.svg").write_text(svg + "\n", encoding="utf-8")
-    (args.outdir / "flowchart.org").write_text(render_page(svg, any(not s.stem for s in sheets)), encoding="utf-8")
+    (args.outdir / "flowchart.org").write_text(render_page(svg, any(not s.stem for s in (sheets.values() if isinstance(sheets, dict) else sheets))), encoding="utf-8")
 
 
 if __name__ == "__main__":
