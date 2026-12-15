@@ -1,0 +1,600 @@
+\documentclass[reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+\externaldocument[ts-]{20261215T015000--tensors-over-a-set__workbook}
+\externaldocument[gt-]{20261215T020000--geometric-tensor-functionals__workbook}
+\externaldocument[ex-]{20261215T030000--the-excess-per-output__workbook}
+\externaldocument[cl-]{20261220T030000--copying-a-common-label__workbook}
+\externaldocument[rv-]{20261220T060000--reading-a-finite-value__workbook}
+\externaldocument[zs-]{20261220T070000--the-zero-sum-tensor__workbook}
+\externaldocument[ic-]{20261220T090000--interpolation-with-carries__workbook}
+
+\newcounter{chap}
+\input{chapters}\chapnumber{20261220T080000}
+\renewcommand{\thesection}{\thechap.\arabic{section}}
+\numberwithin{equation}{section}
+
+\theoremstyle{definition}
+\newtheorem{problem}{Problem}[section]
+\newtheorem{definition}{Definition}[section]
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{fact}{Fact}[section]
+\theoremstyle{definition}
+\newtheorem{example}{Example}[section]
+\theoremstyle{remark}
+\newtheorem*{leanremark}{In the Lean formalization}
+\newcommand{\leansrc}[3]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1\#L#2}{#3}}
+\newcommand{\leanfile}[2]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}}
+
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\soft}{\operatorname{soft}}
+\setlength{\emergencystretch}{2em}
+
+\title{Combining reads of zero increment}
+\author{}
+\date{}
+
+\newcommand{\at}{\mathbin{\text{@}}}
+\begin{document}
+\maketitle
+\refstepcounter{chap}\label{chap}
+
+\paragraph{Prerequisites.}
+We use placed tensors and local maps (Definitions~\ref{ts-def:placed}
+and~\ref{ts-def:restriction}), geometric tensor functionals
+(Definition~\ref{gt-def:gtf}), signals (Definition~\ref{ex-def:label})
+and profiles, contexts and finite reads with their normalized increments
+(Definitions~\ref{rv-def:profile}, \ref{rv-def:context} and~\ref{rv-def:read}).
+Let \(q\) be prime and \(J\) any geometric
+tensor functional over \(\F_q\).  Write \(O:=(0,0)\), \(D:=(1,0)\).
+
+In Parts~V and~VI we split an integer signal into summands and reduce
+modulo a power of \(q\).  Suppose the rules below assign a profile \(h\)
+to the sum and profiles \(f_i\) to the summands.  If at each \(P\in\R^2\)
+at most one \(i\) satisfies \(f_i(P)<h(P)\), the rules also assign
+\(h\) to every summand
+\cite[end of \S6.4, Corollary~15.2 and \S20.7.2]{ERH}.
+The key step combines two ways of reading the \emph{same} signal.
+Let \(f,g\) be profiles and \(x\) a signal in a finite cyclic \(q\)-group.
+If the rules assign both profiles to \(x\), reading \(x\) on their
+pointwise maximum has zero normalized increment even after extending
+the context so that each old local index is determined by the new
+index at the same point.  This holds for every geometric \(J\) over \(\F_q\).
+
+\section{Rules for combining reads}\label{sec:rules}
+
+The rules give sufficient conditions for zero increment in Parts~V and~VI.
+We compare reading the conclusion before and after the premises.
+
+Recall that \(J\) is finite off zero, takes value \(-\infty\) at zero,
+respects isomorphisms, adds on products, cannot increase under local
+linear maps and scales by \(a\) under dilation by \(a>0\).
+On direct sums of \(T_1,\dots,T_n\), \(n\ge1\), on a finite nonempty
+set \(S\) containing their supports, it gives \(\soft_{W(S)}(c)\) for
+\(c:=(J(T_j))_{j=1}^n\) (Definitions~\ref{ts-def:directsum}
+and~\ref{ts-def:width}).  Here \(\soft_w(c):=w\log\sum_j\exp(c_j/w)\)
+for \(w>0\) and \(\soft_0(c):=\max_j c_j\), with
+\(\exp(-\infty):=0\), \(\log 0:=-\infty\) \cite[\S4.2]{ERH}.
+Problem~\ref{gt-pr:one-point} and Theorem~\ref{gt-thm:two-points}
+give, for \(T\ne0\) supported on at most one point and a nonzero
+matrix \(A\) over \(\F_q\) at distinct \(u,v\in\R^2\),
+\[
+  J(T)=0,\qquad
+  J(A\text{ at }u,v)=\lVert u-v\rVert\log\operatorname{rank}_{\F_q} A.
+\]
+
+To describe what a read adds at each point, we recall the local indices
+of a context over \(\F_q\)
+(see also Definitions~\ref{ex-def:label}, \ref{ex-def:label-holding}
+and~\ref{ex-def:label-copying}).
+
+\begin{definition}[Recalled from Definition~\ref{rv-def:context}]\label{def:context}
+  Take a finite nonempty label set \(E\) and finite \(S\subset\R^2\)
+  containing \(O\).
+  For each \(z\in S\) take a finite alphabet \(B_z\), a map
+  \(\Phi_z\colon E\to B_z\) and a nonzero finite-dimensional
+  \(\F_q\)-space \(V_z\).
+  Take \(A_{\omega}\in\bigotimes_{z\in S}V_z\) for \(\omega\in E\).
+  With the standard bases of \(\F_q^{B_z}\) and regrouping by point, write
+  \[
+    T:=\sum_{\omega\in E}
+    \Bigl(\bigotimes_{z\in S}e_{\Phi_z(\omega)}\Bigr)\otimes A_{\omega},
+    \qquad
+    \Bigl(\bigotimes_z b_z\Bigr)\otimes\Bigl(\bigotimes_z v_z\Bigr)
+    \longmapsto\bigotimes_z(b_z\otimes v_z).
+  \]
+  A \emph{context} is the placed tensor \(T\) with this presentation
+  such that \(\Phi_O\) is injective and some \(A_{\omega}\ne0\).
+  Off \(S\) write \(B_z:=\{*\}\), \(\Phi_z(\omega):=*\) and pad by units
+  as needed (Definitions~\ref{ts-def:xtensor} and~\ref{ts-def:tensor-product}).
+
+  A \emph{signal} on \(E\) is a map \(x\colon E\to B\) to any set \(B\).
+  A point \(z\) \emph{holds} \(x\) if \(x\) factors through \(\Phi_z\).
+  To \emph{copy} \(x\) at \(z\), adjoin \(z\) if necessary and replace
+  \(B_z,\Phi_z\) by \(B_z\times C,(\Phi_z,x)\) for a finite
+  \(C\supseteq x(E)\).  To introduce a \emph{fresh label}
+  \(b\) in a finite nonempty set \(B\), tensor with \(\sum_{b\in B}e_b\)
+  at \(O\) and append \(b\) to the index there.  The labels range over
+  \(E\times B\), with all old factors independent of \(b\).
+\end{definition}
+
+Since \(\Phi_O\) is injective, \(O\) holds every signal.
+
+A \emph{polytope} is the convex hull of a nonempty finite subset of \(\R^2\).
+Holding and copying on it refer to all its vertices.  Polytopes in
+read lists and rules contain \(O\).  For nonempty compact \(U\subset\R^2\)
+write \(h_U(P):=\max_{u\in U}u\cdot P\) for its \emph{support function}
+at \(P:=(s,r)\) and \(W(U):=\int h_U\,d\mu\), with \(\mu\) half arc
+length on the unit circle.  A \emph{profile} is a continuous, positively
+homogeneous function \(f\colon\R^2\to[0,\infty)\), linear on each of
+finitely many closed polyhedral cones covering the plane.
+A \emph{representation} of \(f\) is a list \(R:=(R_1,\dots,R_k)\)
+of polytopes containing \(O\) with \(k\ge1\) and
+\(f=\min_{1\le i\le k}h_{R_i}\).
+Every profile has one by Problem~\ref{rv-pr:represent}
+\cite[Definition~6.2 and following paragraph]{ERH}.
+
+\begin{definition}[Recalled from Definition~\ref{rv-def:read}]\label{def:read}
+  Let \(T\) be a context on \(E\), \(M\) a finite abelian group and
+  \(R\) a representation of \(f\).  The \emph{read} of \(x\colon E\to M\)
+  on \(R\) sums the term of \(T\) for each \(\omega\) over all tuples of \emph{shares}
+  \(u=(u_i)\in M^k\) with \(\sum_i u_i=x(\omega)\).
+  For each new label \((\omega,u)\), append \(e_u\) to the basis factors
+  at \(O\) and copy \(u_i\) on \(R_i\), using full alphabets \(M^k,M\).
+  Pull old signals back by projection to \(E\).
+  The \emph{baseline} \(B_J(R;M)\) is \(J\) of the read of zero over
+  the unit padded at \(O\) with one label.  For a read taking \(T\)
+  to \(T'\) write
+  \[
+    I_J(x;R):=J(T')-J(T)-B_J(R;M)
+  \]
+  for its \emph{normalized increment}, suppressing the starting context
+  \(T\).  A read is \emph{free} if its increment is zero.
+
+  For finitely many reads of \(x_j\colon E\to M_j\) on lists \(R^{(j)}\),
+  write \(T_{\mathrm{final}}\) for the result of all the reads, taking
+  the Cartesian product of the sets of allowed tuples for each
+  \(\omega\).  The reads are \emph{jointly free} if
+  \[
+    J(T_{\mathrm{final}})-J(T)-\sum_j B_J(R^{(j)};M_j)=0.
+  \]
+  The left side is their \emph{total increment}.
+\end{definition}
+
+Each \(\omega\) admits the tuple \((x(\omega),0,\ldots,0)\).
+Since the index at \(O\) separates the new labels, the result is nonzero.
+
+\begin{example}\label{eg:two}
+  Take \(q=2\), \(U:=[O,D]\), \(M:=\Z/2\)
+  and \(R:=(U,U)\).  Over the unit, reading \(1\) gives share pairs
+  \(01,10\) and reading \(0\) gives \(00,11\).  At \(O,D\) delete zero rows and
+  columns and order the remaining rows and columns by the same share
+  pairs.  Both matrices become the two by two identity, so both
+  original matrices have rank \(2\) and hence value \(\log 2\).
+  Thus reading \(1\) is free.
+\end{example}
+
+In the rules \(M,N,M'\) are cyclic groups of order \(q^b\), with
+an integer \(b\ge0\) for each group.  Choose generators to identify
+them with \(\Z/q^b\).  For \(b=0\) every read is free since all
+added indices are singletons.
+
+\begin{definition}[Knowledge]\label{def:known}
+  A signal \(x\colon E\to M\) is \emph{known on} a profile \(f\)
+  if the following rules give \((x,f)\) in finitely many steps
+  \cite[Theorem~6.6]{ERH}.
+  \begin{enumerate}
+  \item[(i)] A signal held on \(U\) is known on \(h_U\).
+    Constants are known on every profile.
+  \item[(ii)] If \(x\) is known on \(f\) and \(\varphi\colon M\to N\)
+    is additive, then \(\varphi(x)\) is known on \(f\).
+    If \(x,y\) in the same group are known on \(f,g\), respectively,
+    then \(x+y\) is known on \(\min(f,g)\).
+  \item[(iii)] If \(x\colon E\to M\) and \(y\colon E\to N\) are known
+    on \(f,g\), respectively, and \(\beta\colon M\times N\to M'\) is
+    biadditive, \(\beta(x,y)\) is known on the \emph{infimal convolution}
+    \[
+      (f*g)(P):=\inf_{P_1+P_2=P}\bigl(f(P_1)+g(P_2)\bigr),
+      \qquad P_1,P_2\in\R^2.
+    \]
+  \item[(iv)] If \(x\) is known on \(f\) and \(g\le f\) is a profile,
+    \(x\) is known on \(g\).  If \(x\) is known on both \(f,g\),
+    it is known on \(\max(f,g)\).
+  \end{enumerate}
+  An \emph{extension} of a context on \(E\) consists of a context on
+  \(E'\) with indices \(\Phi'_z\) and a map \(\pi\colon E'\to E\)
+  such that, after padding, for all \(z\in\R^2\) and \(\eta,\eta'\in E'\),
+  \[
+    \Phi'_z(\eta)=\Phi'_z(\eta')\quad\Longrightarrow\quad
+    \Phi_z(\pi\eta)=\Phi_z(\pi\eta').
+  \]
+  In the extension replace each old signal \(x\) by \(x\circ\pi\).
+\end{definition}
+
+Pullback preserves identities among signals.  The identity map makes
+each context an extension of itself.
+
+\begin{corollary}\label{cor:read-known}
+  Let \(x\) be a signal in a finite cyclic \(q\)-group.
+  After a read of \(x\) on a list \(R\) representing \(f\), each share
+  \(u_i\) is held on \(R_i\), so \(x=\sum_i u_i\) is known on
+  \(\min_i h_{R_i}=f\) in the resulting context, by rules~(i) and~(ii).
+\end{corollary}
+
+\begin{example}\label{eg:split}
+  Take \(q=2\), \(E:=(\Z/4)^2\) and just
+  \(\sum_{(x,y)\in E}e_{(x,y)}\) at \(O\) with unit auxiliary factors.
+  Write \(z:=x+y\).  Copy only \(x,y,z\) at \((1,1),(1,-1),D\),
+  respectively.  Thus \(x,y,z\) are known on the support functions
+  of the segments from \(O\) to these points.  With \(t_+:=\max(t,0)\)
+  these are \(f(s,r):=(s+r)_+\), \(g(s,r):=(s-r)_+\), \(h(s,r):=s_+\).
+  Since \(x=z-y\), it is also known on \(\min(h,g)\).
+  At \(P=(1,-2)\) we have \(\min(h,g)(P)=1\) but \(f(P)=0\).
+  Yet \(D\) does not hold \(x\), since the labels \((0,0)\) and
+  \((1,3)\) give \(z=0\) and different values of \(x\).
+\end{example}
+
+We shall prove that reads of known signals on their indicated
+profiles are jointly free in every extension.  For induction on the rules
+we use nonnegativity and monotonicity from Theorem~\ref{rv-thm:read}
+and the vanishing criterion from Problem~\ref{rv-pr:subtract}
+\cite[Theorem~6.3(1), (3) and its proof]{ERH}.
+
+\begin{lemma}\label{lem:read}
+  In any context, for a signal \(x\) in a finite abelian group \(M\),
+  \(I_J(x;R)\) depends only on the profile \(f\) represented by \(R\).
+  Write \(I_J(x;f)\) for this increment.  If \(R'\) represents \(g\)
+  and \(f\le g\), then
+  \[
+    0\le I_J(x;R)=I_J(x;f)\le I_J(x;g)=I_J(x;R').
+  \]
+  If \(v_i\colon E\to M\) is held on \(R_i\) for each \(i\) and
+  \(x=\sum_i v_i\) on \(E\), then \(I_J(x;R)=0\).
+\end{lemma}
+
+\begin{problem}\label{pr:order}
+  For a finite list of reads of signals of the original context,
+  show that all orders give isomorphic final tensors and the same
+  total increment.  Deduce that if the total is zero, every step is free in
+  every order.
+\end{problem}
+
+\begin{problem}\label{pr:premises}
+  Check that extensions compose and that a read gives an extension.
+  Suppose the reads specified by the premises of a rule in
+  Definition~\ref{def:known} are free in every extension.
+  Show that the read specified by the conclusion is free on its own
+  in every extension if it is free there after the premise reads.
+\end{problem}
+
+\begin{problem}\label{pr:initial}
+  Prove that rule~\textup{(i)} gives free reads in every extension.
+  Show that applying an additive homomorphism preserves this property.
+\end{problem}
+
+\begin{problem}\label{pr:add}
+  For \(x,y\) in the same group, suppose the reads of \(x\) on \(f\) and
+  \(y\) on \(g\) are free in every extension.  Prove the same for reading
+  \(x+y\) on \(\min(f,g)\).
+  Show also that decreasing a profile preserves zero increment.
+\end{problem}
+
+\section{Products and intersections}\label{sec:product}
+
+Part~VI uses rule~\textup{(iii)} to multiply residues \cite[\S20.7]{ERH}.
+For lists \(R,R'\) representing \(f,g\), we copy shares \(u_i,v_j\)
+on \(R_i\cap R'_j\) to hold \(\beta(u_i,v_j)\) there.
+Why do these intersections represent \(f*g\)?
+
+For the convolution problems let \(U,V\) be polytopes containing \(O\)
+and \(P\in\R^2\).
+
+\begin{problem}\label{pr:lower}
+  Prove \(h_{U\cap V}\le h_U*h_V\).
+  For the segments to \((1,1)\) and \((1,-1)\) from \(O\),
+  check that at \(P=(1,0)\) the convolution is zero although
+  the minimum of the two support functions is \(1\).
+\end{problem}
+
+For the reverse inequality we use half-planes, in opposite pairs for equalities.
+
+\begin{fact}[Recalled from Fact~\ref{cl-fact:polytope}]\label{pr:halfplanes}
+  A subset of \(\R^2\) is a polytope if and only if it is a nonempty
+  bounded intersection of finitely many closed half-planes.
+  In particular a nonempty intersection of finitely many polytopes
+  is a polytope.
+\end{fact}
+
+\begin{problem}\label{pr:active}
+  Choose finite half-plane descriptions of \(U,V\) and let \(u_0\) maximize
+  \(P\cdot u\) on \(U\cap V\).  Call an inequality \(n\cdot u\le c\)
+  in either system \emph{active} if
+  \(n\cdot u_0=c\).  Write \(C\) for the cone of nonnegative combinations
+  of the active normals \(n\).
+  \begin{enumerate}
+  \item[(i)] Show that each element of \(C\) is a nonnegative combination
+    of linearly independent active normals.  Deduce that \(C\) is closed.
+  \item[(ii)] If \(P\notin C\), show that for a nearest point
+    \(w\in C\) to \(P\), moving from \(u_0\) a small positive distance
+    in the direction \(P-w\) stays in \(U\cap V\) and increases
+    \(P\cdot u\).  Deduce \(P\in C\).
+  \end{enumerate}
+\end{problem}
+
+\begin{problem}\label{pr:split}
+  Write \(P\) as a nonnegative combination of active normals
+  (Problem~\ref{pr:active}(ii)).  Split the sum according to the two
+  half-plane descriptions.
+  Show that \(h_U*h_V=h_{U\cap V}\) with the infimum attained.
+  For \(f=\min_i h_{R_i}\) and \(g=\min_j h_{R'_j}\), deduce
+  \[
+    f*g=\min_{i,j}h_{R_i\cap R'_j}.
+  \]
+  In particular \(f*g\) is a profile.
+\end{problem}
+
+For products of shares we need the following case of the copy bound
+in Problem~\ref{cl-pr:intersect}
+\cite[Lemma~6.1 and end of \S6.1]{ERH}.
+
+\begin{lemma}\label{lem:insert}
+  In any context \(T\), if a polytope \(U\) holds a finite-valued
+  signal \(x\), then for every finite \(F\subseteq U\),
+  \[
+    J(T[x\at F])=J(T),
+  \]
+  where \(T[x\at F]\) appends copies of \(x\) at all points of \(F\).
+\end{lemma}
+
+\begin{problem}\label{pr:product}
+  In rule~\textup{(iii)} read \(x,y\) on \(R,R'\) with shares \(u_i,v_j\).
+  Show that copying \(u_i,v_j\) on \(R_i\cap R'_j\) preserves \(J\)
+  and makes its vertices hold \(\beta(u_i,v_j)\).  Prove that the subsequent read of
+  \(\beta(x,y)\) on \(f*g\) is free even without these auxiliary copies.
+  If both premise reads are free in every extension, deduce the same
+  for the product read alone.
+\end{problem}
+
+\section{Three reads of a fresh label}\label{sec:fresh}
+
+For the maximum rule~\textup{(iv)} we first take a fresh label \(z\)
+in a finite abelian group \(M\).  After reading \(z\) on profiles \(f,g\),
+what is the normalized increment of reading \(z\) on \(\max(f,g)\)?
+Theorem~\ref{zs-thm:baseline} and Corollary~\ref{rv-cor:fresh}
+give the baseline and fresh label formulas, respectively
+\cite[Equation~(6.2) and Corollary~6.4]{ERH}.
+
+\begin{lemma}\label{lem:baseline}
+  For every geometric \(J\) over \(\F_q\), finite abelian group \(M\), list \(R\)
+  representing \(f\) and fresh \(z\) ranging over \(M\) at \(O\),
+  \[
+    B_J(R;M)=(\log\lvert M\rvert)\int\Bigl(\sum_i h_{R_i}-f\Bigr)\,d\mu,
+    \qquad
+    I_J(z;f)=(\log\lvert M\rvert)\int f\,d\mu .
+  \]
+\end{lemma}
+
+Let \(R=(R_i)_{i=1}^k\) and \(R'=(R'_j)_{j=1}^{k'}\) represent
+\(f,g\).  Start with just \(\sum_{z\in M}e_z\) at \(O\), of value zero.
+
+\begin{problem}\label{pr:negate}
+  After reading \(z\) on \(R,R'\), negate the second tuple of shares
+  at \(O\) and each of its shares wherever copied.
+  Show that the resulting tensor and the read of zero
+  over the unit on the concatenated list are restrictions of each
+  other.  How do the local maps at \(O\) remove and restore the index \(z\)?
+\end{problem}
+
+\begin{problem}\label{pr:joint}
+  Show that the two reads together have increment
+  \[
+    (\log\lvert M\rvert)\int\max(f,g)\,d\mu .
+  \]
+\end{problem}
+
+For polytopes \(U,V\) write \(U\vee V:=\operatorname{conv}(U\cup V)\).
+For the third read write \(R'':=(R_i\vee R'_j)_{i,j}\), with shares
+\(w_{ij}\).  Its profile is \(\max(f,g)\) since the support functions
+satisfy \(h_{U\vee V}=\max(h_U,h_V)\) and for finite nonempty lists
+of real numbers \((a_i),(b_j)\) we have
+\(\min_{i,j}\max(a_i,b_j)=\max(\min_i a_i,\min_j b_j)\).
+
+\begin{problem}\label{pr:third}
+  Read on \(R''\) first.  Show that one can insert copies of the
+  \(w_{ij}\) without changing \(J\) so that the row sums are held on
+  the respective \(R_i\) and the column sums on the \(R'_j\), each
+  family summing to \(z\).  Prove that the subsequent reads on \(R,R'\)
+  are free with or without these auxiliary copies.  Deduce that reading
+  on \(R''\) \emph{last} is free for fresh \(z\).
+\end{problem}
+
+\section{The maximum in an arbitrary context}\label{sec:max}
+
+For the maximum rule we must pass from a fresh label to any signal in
+a finite cyclic \(q\)-group.  Is the third read in Problem~\ref{pr:third} still free?
+To compare increases in \(J\) before subtracting the third baseline,
+we use the bound for linear forms proved in
+Theorem~\ref{ic-thm:marginal} \cite[Lemma~6.5]{ERH}.
+
+\begin{lemma}[Marginal bound]\label{lem:marginal}
+  Let \(q\) be prime, \(J\) geometric over \(\F_q\) and \(a,b\) positive
+  integers.  Write \(M:=\Z/q^b\).  In a context \(U_0\) on \(E\)
+  take a signal \(X\colon E\to M^a\) and two finite lists of
+  pairs \((\Lambda,z)\) with \(z\in\R^2\) and
+  \(\Lambda\colon M^a\to M\) of the form
+  \(\Lambda(\xi):=\sum_{i=1}^a n_i \xi_i\), \(n_i\in\Z\).
+  Allow empty lists and repetitions.
+  Write \(\Lambda(X):=\Lambda\circ X\) and use alphabet \(M\) for every copy.
+  Suppose \(z\) holds \(\Lambda(X)\) for each pair in the first list.
+  Write \(U_1\) for \(U_0\) with \(\Lambda(X)\) copied at \(z\) for each
+  pair in the second list.  Start afresh with just \(\sum_{\xi\in M^a}e_{\xi}\)
+  at \(O\).  Write \(F_0,F_1\) for the results of copying \(\Lambda(\xi)\) at
+  \(z\) for each pair in the first list and in both lists, respectively.
+  Then
+  \[
+    J(U_1)-J(U_0)\le J(F_1)-J(F_0).
+  \]
+\end{lemma}
+
+For \(M\) as in Lemma~\ref{lem:marginal}, read any signal \(z\) in \(M\)
+on \(R,R'\) from \S\ref{sec:fresh} with shares \(u_i,v_j\).
+To apply the lemma to the copies on \(R''\), we need \(O\) to hold
+all the third read's shares before copying them.
+
+\begin{problem}\label{pr:central}
+  Write \(d:=kk'-1\).  Adjoin the vector
+  \(\sum_{t\in M^d}e_t\) at \(O\) by tensor product to obtain \(U_0\).
+  Prove that \(J\) does not change, including when \(d=0\).
+\end{problem}
+
+\begin{problem}\label{pr:forms}
+  In lexicographic order on \((i,j)\), take the entries of \(t\) as all
+  but the last share of \(R''\).  Write
+  \[
+    X:=\bigl(z,(u_i)_{i<k},(v_j)_{j<k'},t\bigr)\in M^a,\qquad
+    a:=1+(k-1)+(k'-1)+d\ge1.
+  \]
+  \begin{enumerate}
+  \item[(i)] Express all shares as integer linear forms in \(X\).
+    In Lemma~\ref{lem:marginal} pair each form with each vertex
+    of its share's polytope.  Take the pairs for \(R,R'\) as the first
+    list and those for \(R''\) as the second.  Verify the holding
+    hypothesis and show that \(J(U_1)\) is the value after all three reads.
+  \item[(ii)] Show that in \(F_0\) the unused coordinates \(t\) give a
+    tensor factor \(\sum_{t\in M^d}e_t\) at \(O\) of value zero,
+    and that \(J(F_0),J(F_1)\) are the values
+    after two and three reads of a fresh \(z\), respectively.
+  \end{enumerate}
+\end{problem}
+
+\begin{problem}\label{pr:max}
+  In Lemma~\ref{lem:marginal} subtract \(B_J(R'';M)\) from both sides
+  to prove that the third read is free.
+  If the reads on \(f,g\) are free in every extension, deduce the same
+  for the read on \(\max(f,g)\) alone.  Prove by induction on the rules
+  that if \(x\) is known on \(f\), reading \(x\) on \(f\) is free in every
+  extension.  Deduce joint freeness there for any finite list of such reads.
+\end{problem}
+
+Problems~\ref{pr:order}--\ref{pr:max} prove the simultaneous
+zero-increment conclusion of \cite[Theorem~6.6]{ERH} for any geometric
+\(J\) over \(\F_q\).
+
+\begin{theorem}\label{thm:knowledge}
+  Let \(q\) be prime and \(J\) any geometric tensor functional over
+  \(\F_q\).  In a context on \(E\) let \(x_j\colon E\to M_j\) be
+  signals in finite cyclic \(q\)-groups, each known on a profile \(f_j\)
+  (Definition~\ref{def:known}), for \(1\le j\le n\), \(n\ge1\).
+  Let \(T\) be the original context or any extension.  Write \(T'\) for the
+  result of reading all \(x_j\) in \(T\) on any lists \(R^{(j)}\)
+  representing \(f_j\).  Then
+  \[
+    J(T')-J(T)=\sum_{j=1}^n B_J(R^{(j)};M_j).
+  \]
+\end{theorem}
+
+In Parts~V and~VI we choose profiles \(f_i\) for the summands and \(h\) for the
+sum so that the sets \(\{P:f_i(P)<h(P)\}\) are pairwise disjoint
+\cite[end of \S6.4, Corollary~15.2 and \S20.7.2]{ERH}.
+
+\begin{problem}\label{pr:recover}
+  Suppose \(z=\sum_{i=1}^{\ell}x_i\), \(\ell\ge2\), is known on
+  \(h\) and each \(x_i\) is known on \(f_i\), all in the same group.
+  Show that \(x_i\) is known on
+  \[
+    \max\bigl(f_i,\min(h,\min_{j\ne i}f_j)\bigr).
+  \]
+  If the sets \(\{P:f_i(P)<h(P)\}\) are pairwise disjoint, deduce that all
+  \(x_i\) are known on \(h\).  In Example~\ref{eg:split} conclude that copying
+  \(x,y\) at \(D\) preserves \(J\).
+\end{problem}
+
+\begin{leanremark}
+  For centered label tensors (Definition~\ref{ex-def:label}) and
+  extensions by such tensors,
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Read/FreeCost.lean}{150}{\nolinkurl{ColdPrice.fresh_third}}
+  in \cite{OL} gives zero increment for a fresh label's third read
+  on the maximum.
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Marginal/ThirdRead.lean}{122}{\nolinkurl{Price.maskCost_marginal}}
+  bounds the third normalized increment by its fresh counterpart.
+  These bounds, nonnegativity and freeness of the premise reads in
+  every such extension give the maximum rule
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Read/FreeCost.lean}{163}{\nolinkurl{ColdPrice.valid_sup}}.
+  For a signal known on a profile,
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Read/Soundness.lean}{90}{\nolinkurl{View.Knows.valid}}
+  gives zero increment in every such extension.
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall the rules for knowledge (Definition~\ref{def:known}) and
+their consequence for simultaneous reads (Theorem~\ref{thm:knowledge}).
+Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-third-read}
+  \emph{Reconstruct.}  Outline the proof of zero increment for the
+  maximum rule, specifying the orders of the three reads.  You may look
+  up the definitions of reads and knowledge.  Use the increment bounds
+  and vanishing criterion (Lemma~\ref{lem:read}) and the baseline and
+  fresh label formulas (Lemma~\ref{lem:baseline}) to compare the two
+  orders for a fresh label.
+  How does the comparison for linear forms (Lemma~\ref{lem:marginal})
+  bound the third increment for an arbitrary signal?
+\end{problem}
+
+\begin{problem}\label{pr:back-projection}
+  \emph{Why this way?}  For \(M\) a nontrivial cyclic \(q\)-group
+  and a positive integer \(d\), why does sending every \(e_t\) to \(1\)
+  fail to undo adjoining \(\sum_{t\in M^d}e_t\) at \(O\)?  Why does the
+  all-ones functional on a copy's own alphabet undo that copy?
+\end{problem}
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:rules}}
+\begin{description}
+\item[\ref{pr:order}] Permute factors at each point and telescope the changes in \(J\).
+\item[\ref{pr:premises}] Projection of the enlarged labels to the old ones.
+\item[\ref{pr:initial}] A constant plus zeros.
+\item[\ref{pr:add}] Concatenation.
+\end{description}
+
+\subsection*{\S\ref{sec:product}}
+\begin{description}
+\item[\ref{pr:lower}] For the example split along the two diagonals.
+\item[\ref{pr:active}] Elimination of a dependence and squared distance.
+\item[\ref{pr:split}] Take the dot product of each partial sum with \(u_0\).
+\item[\ref{pr:product}] Insert the copies before and after the read.
+\end{description}
+
+\subsection*{\S\ref{sec:fresh}}
+\begin{description}
+\item[\ref{pr:third}] Copy \(w_{ij}\) at the vertices of \(R_i\) and \(R'_j\).
+\end{description}
+
+\subsection*{\S\ref{sec:max}}
+\begin{description}
+\item[\ref{pr:central}] Additivity on products and the value at one point.
+\item[\ref{pr:forms}] Compare the central indices in both directions.
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-third-read}] Compare the two totals for a fresh label,
+  bound the third increment for an arbitrary signal, then read the maximum first.
+\item[\ref{pr:back-projection}] Count the terms over each old label,
+  then take the count in the coefficient field.
+\end{description}
+
+\begin{thebibliography}{ERH}
+\bibitem[ERH]{ERH} OpenAI, \emph{The extended Riemann hypothesis for Dedekind zeta functions}, preprint, 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[OL]{OL} OpenAI, Lean formalization accompanying [ERH], \url{https://github.com/openai/math/tree/0a7d702/lean}.
+\end{thebibliography}
+\end{document}

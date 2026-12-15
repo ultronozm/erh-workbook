@@ -1,0 +1,508 @@
+\documentclass[reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+\externaldocument[ts-]{20261215T015000--tensors-over-a-set__workbook}
+\externaldocument[gt-]{20261215T020000--geometric-tensor-functionals__workbook}
+\externaldocument[ex-]{20261215T030000--the-excess-per-output__workbook}
+\externaldocument[b1-]{20261218T010000--finite-sectors-and-powers__workbook}
+\externaldocument[rf-]{20261220T010000--reduction-at-a-finite-place__workbook}
+
+\newcounter{chap}
+\input{chapters}\chapnumber{20261218T050000}
+\renewcommand{\thesection}{\thechap.\arabic{section}}
+\numberwithin{equation}{section}
+
+% Use the chapter table for an unbuilt sibling, and xr once it is built.
+\newcommand{\pendingchapter}[2]{%
+  \begingroup\chapnumber{#2}%
+  \expandafter\xdef\csname r@#1-chap\endcsname{{\thechap}{}{}{Doc-Start}{#2.pdf}}%
+  \endgroup}
+\IfFileExists{20261218T020000--from-a-band-of-powers-to-a-copy__workbook.aux}{%
+  \externaldocument[b2-]{20261218T020000--from-a-band-of-powers-to-a-copy__workbook}
+}{\pendingchapter{b2}{20261218T020000--from-a-band-of-powers-to-a-copy__workbook}}
+\IfFileExists{20261218T060000--the-pressure-of-a-linear-model__workbook.aux}{%
+  \externaldocument[b6-]{20261218T060000--the-pressure-of-a-linear-model__workbook}
+}{\pendingchapter{b6}{20261218T060000--the-pressure-of-a-linear-model__workbook}}
+\IfFileExists{20261218T080000--the-measure-determined-by-a-wire__workbook.aux}{%
+  \externaldocument[b8-]{20261218T080000--the-measure-determined-by-a-wire__workbook}
+}{\pendingchapter{b8}{20261218T080000--the-measure-determined-by-a-wire__workbook}}
+
+\theoremstyle{definition}
+\newtheorem{problem}{Problem}[section]
+\newtheorem{definition}{Definition}[section]
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{example}{Example}[section]
+\theoremstyle{remark}
+\newtheorem*{leanremark}{In the Lean formalization}
+\newcommand{\leansrc}[3]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1\#L#2}{#3}}
+\newcommand{\leanfile}[2]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}}
+
+\newcommand{\R}{\mathbb{R}}
+\setlength{\emergencystretch}{2em}
+
+\title{The cost of another decomposition}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\refstepcounter{chap}\label{chap}
+
+\paragraph{Prerequisites.}
+Chapters~\ref{ts-chap}--\ref{ex-chap}, \ref{b1-chap} and~\ref{b2-chap}.
+In pressure limits only the copy count \(N\), degree totals and
+any marker order vary.  Bounds may depend on the sequence.
+
+\section{The mask inequality}\label{sec:goal}
+
+To append the index \(z:=x_i\bmod\alpha\) at \(V_i\) with alphabet
+\(\mathbb{F}_q\) (Definition~\ref{ex-def:Tplus}), Chapter~\ref{b2-chap}
+combines several expressions for \(z\) as a sum.  For polynomial
+signals and pressure as in Chapter~\ref{b1-chap}, we bound the pressure
+after adding another expression by the old pressure plus the pressure
+of that addition alone at \(z=0\) and an error.  How can we compare
+with independent variables while keeping all the sums equal?
+
+Let \(Q\) be a geometric tensor functional over a field \(k\)
+(Definition~\ref{gt-def:gtf}) or a local functional at \((v,\beta)\)
+over a number field \(k\subset\overline{\mathbb{Q}}\), with \(v\mid p\) finite,
+\(|p|_v=p^{-1}\) and \(\beta>0\) (Definition~\ref{rf-def:local}).
+Locally require, for every nonzero placed array \(A\) with entries \(A_j\),
+\[
+  Q(A)\le H_{\infty}(A_{\overline{\mathbb{Q}}})+\beta\log\max_j |A_j|_v,
+\]
+with \(H_{\infty}\) as in Theorem~\ref{rf-thm:adelic}
+\cite[Theorem~4.2, (4.3)]{ERH}.  Locally take all coefficients,
+multipliers and restriction matrices over \(R_v:=\{c\in k:|c|_v\le1\}\).
+Reduction is entrywise modulo the maximal ideal of \(R_v\).
+
+\phantomsection\label{def:pressure}%
+Recall from Definition~\ref{b1-def:pressure} that the pressure
+\(R(U):=R_Q(U)\) is the supremum of \(\limsup (Q(V)+C(V))/N\)
+over sequences of sectors \(V\) of \(U\) with score \(C(V)\),
+length \(N\to\infty\) and all totals and marker orders \(O(N)\).
+
+\phantomsection\label{def:bose}%
+Write \(O:=(0,0)\) and \(s\) for the first coordinate of \(P\in\R^2\).
+A pair \((x,b)\) denotes \(x\cdot P+b\).  In a Bose system \(U\) with
+rows \(Y_i\) at \((x_i,c_i)\) and taps of \(u_j\) at \((y_j,b_j)\),
+recall the entry and score at label \(\omega\in E\), degrees
+\(\mathbf{e},\mathbf{n}\) and scale \(t>0\) (Definition~\ref{b1-def:bose})
+\[
+  [Y^{\mathbf{e}}]\Bigl(\Psi_{\omega}\prod_j u_j(\omega)^{n_j}\Bigr),
+  \qquad \frac{\sum_j b_j n_j-\sum_i c_i e_i}{t}.
+\]
+Copies have separate rows \(Y:=(Y_i)_i\).  In a marked system the
+weights and initial taps may involve the common marker \(\mathsf{S}\)
+of charge \(\gamma\).  Extract \([\mathsf{S}^{j_*}]\) from the
+product of entries and add \(\gamma j_*\) to the sum of scores.
+Signals read, substituted or masked are maps \(E\to k[Y]\).
+
+Recall Problems~\ref{b1-pr:product}, \ref{b1-pr:comparison} and Lemma~\ref{b1-lem:taps}
+\cite[\S7.1, Lemmas~7.2 and~7.4]{ERH}.
+
+\begin{lemma}[Pressure rules]\label{lem:rules}
+  \begin{enumerate}
+  \item[(i)] For nonzero arrays \(U,V\) with separate legs and at most
+    one marked factor, \(R(U\otimes V)=R(U)+R(V)\).
+  \item[(ii)] On a fixed finite set of points, suppose along every
+    target sequence each nonzero sector is a sum of \(\exp(o(N))\)
+    restrictions of source sectors at the same \(N\), with totals and
+    any marker order \(O(N)\) and scores at least the target score,
+    uniformly over summands.  Then \(R(\text{target})\le R(\text{source})\).
+  \item[(iii)] Deleting taps cannot raise pressure.  One may add a
+    duplicate with the same or a lower intercept and tap linear
+    combinations at a common pair without changing pressure.
+  \end{enumerate}
+\end{lemma}
+
+\phantomsection\label{def:mask}%
+A read of \(z\) on \(G\) uses expressions \(z=\sum_j u_{ij}\) with
+\(G\le G_*:=\max_i\min_j G_{ij}\), where \(G_{ij}\) is the maximum
+of the tap pairs for \(u_{ij}\) in the read (Definitions~\ref{b1-def:tapped}
+and~\ref{b2-def:read}).  All lists are finite and nonempty.
+The read may use taps obtainable by Lemma~\ref{b1-lem:taps}.
+
+A mask on \(z\) (Definition~\ref{b2-def:mask}) has convex piecewise
+affine clauses \(f_0,\ldots,f_r\), \(r\ge0\), with minimum \(f\).
+For \(j>0\), \(f_j(O)>f_0(O)\) and \(f_j\) is affine near \(O\).
+The mask adds rows \(Z_j\) at these affine pieces \(B_j\) for \(j>0\).
+With \(Z_0:=z-\sum_{j=1}^r Z_j\), it taps each \(Z_j\) at every
+affine piece of \(f_j\), omitting \(B_j\) for \(j>0\).
+The dummy uses just these additions for \(z=0\) over the unit,
+unmarked with weight one.
+
+For \(j>0\) every other piece \(A\) of \(f_j\) has \(A(O)<B_j(O)\).
+Indeed \(A-B_j\le0\) near \(O\) by Problem~\ref{b1-pr:min},
+and an affine function with a local maximum is constant.
+
+\begin{example}\label{eg:paths}
+  Tap \(u_1,u_2,u_3\) and \(z:=u_1+u_2+u_3\) at \(4,3-s,5,2s-4\)
+  respectively.  Use exactly the expressions \(u_1+u_2+u_3\) and
+  \(z\) for the read, with one indicated tap per summand.  Then
+  \(G_*=\max(\min(4,3-s,5),2s-4)\).
+  The mask with clauses \(2,3,4\) has rows at \(3,4\) and taps
+  \(z-Z_1-Z_2\) at \(2\).  We have \(G_*=3\) at
+  \(s=0\) and \(G_*=1\) at \(s=2\).
+\end{example}
+
+Write \(y_+:=\max(y,0)\).  Recall Definition~\ref{b2-def:measure}
+and Theorem~\ref{b8-thm:bose}
+\cite[\S7.4, (7.2)]{ERH}.
+
+\begin{lemma}\label{lem:measure}
+  There is a unique positive Borel measure \(\nu\) on
+  \(\R^2\setminus\{O\}\) satisfying
+  \(\int(x\cdot P-a)_+\,d\nu(P)=|x|\log\frac{1}{1-e^{-a/|x|}}\)
+  for \(x\ne O\), \(a>0\).  At scale \(t>0\) write
+  \(\nu_t(C):=t^{-1}\nu(C/t)\) for Borel \(C\subseteq\R^2\setminus\{O\}\).
+\end{lemma}
+
+For \(x=(1,0)\) and \(a=\log 2\) the integral is \(\log 2\).
+
+Write \(R_0,R_1\) for the pressures before and after the mask and
+\(R_{\rm d}\) for its dummy pressure.  Given a read on \(G\), we aim to prove
+the mask inequality of Theorem~\ref{b2-thm:mask}
+\begin{equation}\label{eq:goal}
+  R_0+R_{\rm d}\le R_1\le R_0+R_{\rm d}+\int(f-G)_+\,d\nu_t
+  \qquad(f(O)<G(O)).
+\end{equation}
+We model the summands by differences along paths with common endpoints.
+
+\section{Translating independent variables}\label{sec:transfer}
+
+To bound \(R_1\), model the additions to \(U\) with independent variables.
+When is the pressure of the enlarged system plus that of the old model
+at most the pressure of \(U\) plus that of the enlarged model?
+
+For models over the unit use one label and pad the scalar unit at
+\(O\) by \(k\to k^{\{*\}}\), \(1\mapsto e_*\).
+
+\begin{definition}[Independent model]\label{def:model}
+  For a finite tuple of signals \(\mathbf{z}:=(z_i)_i\) in \(U\),
+  take an unmarked \emph{independent model} \(M_0\) over the unit
+  with weight one.  Use independent rows \(W_i\) at pairs \(C_i\)
+  and taps of homogeneous linear forms \(L_a(W)\) over \(k\) at
+  pairs \(A_a\).  Form \(M_1\) by adding fresh rows \(Z_{\ell}\) at
+  \(B_{\ell}\) and taps of \(Q_j\in k[W,Z]\) at \(D'_j\).  Either list
+  of additions may be empty.  Require taps in \(U\) of \(z_i\) at
+  \(C_i\) and \(L_a(\mathbf{z})\) at \(A_a\).  Form \(U'\) by adding
+  \(Z_{\ell}\) at \(B_{\ell}\) and taps of \(Q_j(\mathbf{z},Z)\) at \(D'_j\)
+  to \(U\), keeping all old data including the weight and any charge.
+\end{definition}
+
+\begin{example}\label{eg:shift}
+  For signals tapped at \(3,4\) with sum tapped at \(1\), use rows
+  \(W_1,W_2\) at \(3,4\) and tap \(W_1+W_2\) at \(1\).
+  Adding a tap of \(W_1 W_2\) at \(0\) models tapping their product there.
+\end{example}
+
+\begin{problem}\label{pr:shift}
+  In \(U\otimes M_1\) substitute \(W+\mathbf{z}\) for \(W\) in all
+  model taps, one variable at a time.  For the product \(F\) of
+  model tap powers in one copy and \(n\in\mathbb{Z}_{\ge0}\) prove
+  \[
+    [W_i^n]F(W_i+z_i)=\sum_{j\ge0}\binom{n+j}{j}z_i^j[W_i^{n+j}]F(W_i).
+  \]
+  Over \(\mathbb{Q}\) check \([W_i](W_i+2)^3=12\).
+\end{problem}
+
+\begin{problem}\label{pr:matrix}
+  Use a separate tap of \(z_i\) at \(C_i\).  For \(a,d\in\mathbb{Z}_{\ge0}\)
+  take input row and tap words \(m,j\) and output row word \(n\) in
+  \(\mathbb{Z}_{\ge0}^N\) of sums \(d+a,a,d\), respectively.
+  Verify that the score is unchanged and that the matrix
+  \[
+    \mathbf{1}_{m=n+j}\prod_{h=1}^N\binom{m_h}{j_h},
+  \]
+  with integer entries mapped into \(k\), gives the terms of extra
+  total \(a\) even with a marker.
+\end{problem}
+
+\begin{problem}\label{pr:totals}
+  Along a target sequence with totals \(O(N)\), write \(D_*\) for
+  the sum of old model tap totals and \(D_j\) for the new tap totals.
+  Show that each contributing tuple \((a_i)_i\) of extra totals satisfies
+  \(\sum_i a_i\le D_*+\sum_{j:Q_j\ne0}D_j\deg_W Q_j\), using total
+  degree in \(W\).  Deduce that polynomially many tuples suffice and
+  \(R(\text{translated product})\le R(U\otimes M_1)\).
+\end{problem}
+
+\begin{problem}\label{pr:restore}
+  Show that replacing the translated old taps by taps of \(L_a(W)\)
+  at \(A_a\) cannot increase the pressure of the translated product.
+  Keep the taps of \(Q_j(W+\mathbf{z},Z)\).
+\end{problem}
+
+\begin{problem}\label{pr:face}
+  Restrict the choice of sectors to those with sum of \(W\)-row
+  totals \(D_*\).  Show that only the constant terms in \(W\) of the
+  new factors contribute in every copy.  Deduce that these sectors
+  recover every nonzero sector of \(U'\otimes M_0\) by regrouping,
+  with the same score.
+\end{problem}
+
+By Lemma~\ref{lem:rules}(ii), Problems~\ref{pr:shift}--\ref{pr:face}
+give \(R(U'\otimes M_0)\le R(U\otimes M_1)\).  Additivity with
+\(M_0,M_1\) unmarked gives the following.
+
+\begin{lemma}[Independent variables, {\cite[Lemma~7.6]{ERH}}]\label{lem:increment}
+  In Definition~\ref{def:model}, if both model pressures are finite,
+  \[
+    R(U')+R(M_0)\le R(U)+R(M_1).
+  \]
+\end{lemma}
+
+\section{Choosing the rows}\label{sec:tree}
+
+Lemma~\ref{lem:increment} requires finite model pressures.  Which
+summands can we take as independent variables for the upper bound?
+
+A \emph{linear model} is an unmarked system over the unit with weight
+one and only rows and taps of nonzero linear forms.  List the coordinate
+forms at their row pairs and the tapped forms at their tap pairs.
+A \emph{basis} is a sublist forming a basis of all linear forms in the
+rows.  Write \(w(P)\) for the largest sum of pair values at \(P\)
+over bases.  For the dummy in Example~\ref{eg:paths} the largest sum
+is \(3+4=7\), attained by the two rows.
+
+The proofs of the basis formula (Theorem~\ref{b6-thm:basis}) and its
+application to the dummy (Proposition~\ref{b6-prop:dummy}) use only
+Lemma~\ref{lem:increment} from this chapter
+\cite[Theorem~7.8, (7.3) and \S7.6]{ERH}.
+
+\begin{theorem}[Linear model]\label{thm:linear}
+  In a linear model write \(C_i\) for the row pairs.  Suppose each tap
+  has intercept strictly below that of every row with nonzero
+  coefficient in its form.  In the local case require the same
+  sublists to be bases before and after reduction modulo \(v\).  Then
+  \[
+    R=\int\Bigl(w(P)-\sum_i C_i(P)\Bigr)\,d\nu_t(P)<\infty .
+  \]
+  For the dummy with \(r>0\) these hypotheses hold over every field
+  with the same bases, and \(w=\sum_{j=0}^r f_j-f\).
+  For \(r=0\) the dummy has only zero taps and \(R_{\rm d}=0\).
+\end{theorem}
+
+\begin{problem}\label{pr:dummy}
+  For two clauses (\(r=1\)) deduce
+  \(R_{\rm d}=\int(\max(f_0,f_1)-B_1)\,d\nu_t\).
+\end{problem}
+
+\begin{problem}\label{pr:lower}
+  Equate total mask row degree and total mask tap degree.  Show that the resulting
+  sectors include all nonzero sectors of the old system times the
+  dummy, with identical entries after regrouping.  Deduce the lower
+  bound in \eqref{eq:goal} without assuming any prior read.
+\end{problem}
+
+For the upper bound we attach a graph to the read
+(Definition~\ref{b2-def:read}).
+Take two vertices \(v_0\ne v_1\).  For each expression \(z=\sum_{j=1}^{n_i}u_{ij}\)
+take vertices \(v_0=a_{i0},a_{i1},\ldots,a_{in_i}=v_1\), those with \(0<j<n_i\)
+being new and distinct for distinct \((i,j)\).  The \emph{step} \((i,j)\) is the set of
+edges from \(a_{i,j-1}\) to \(a_{ij}\), one for each pair at which \(u_{ij}\) is
+tapped in the read.  That pair is the \emph{weight} of the edge.
+Give each vertex \(a\ne v_0\) an indeterminate \(p_a\), set \(p_{v_0}:=0\)
+and give each edge \(a\to c\) the form \(p_c-p_a\).
+A \emph{path sum} is the sum of the forms along a directed path
+from \(v_0\) to \(v_1\), taking one edge per step.
+
+\begin{problem}\label{pr:potentials}
+  Show that every path sum equals \(p_{v_1}\) and that substituting
+  actual partial sums for the \(p_a\) gives the prescribed summand
+  on every edge simultaneously.
+\end{problem}
+
+\begin{problem}\label{pr:forest}
+  Show over every field that the edge forms are independent precisely
+  on forests, ignoring orientations and counting two parallel edges as
+  a cycle.  Deduce that bases are spanning trees and that in tree
+  coordinates every edge form has coefficients \(0,1,-1\).
+\end{problem}
+
+A tree gives rows, but ties in intercepts may violate the strict
+inequalities of Theorem~\ref{thm:linear}.  Assume \(f(O)<G(O)\).
+
+\begin{problem}\label{pr:lower-pairs}
+  For \(0<\epsilon<(G(O)-f(O))/2\), lower each old edge intercept
+  by less than \(\epsilon\) to make all distinct.  Show that adding
+  the resulting taps preserves pressure.  Write \(G_{\epsilon}\) for the
+  maximum over paths of the minimum over steps of the largest
+  perturbed weight on that step.  Show \(G_*-\epsilon\le G_{\epsilon}\le G_*\).
+\end{problem}
+
+\begin{problem}\label{pr:exchange}
+  Choose a spanning tree of maximum intercept sum.  Show that each
+  omitted edge has smaller intercept than every edge on the tree
+  path joining its ends.  Deduce that the tree path joining the
+  terminals \(v_0,v_1\) has every intercept greater than \(f(O)\).
+\end{problem}
+
+Use the tree forms as rows at their perturbed pairs, and tap the
+remaining forms at theirs.  This gives \(M_0\).
+For \(M_1\) draw one more path from \(v_0\) to \(v_1\) with fresh
+interior vertices.  Use one step per clause in order, with parallel
+edges for its pieces.  Extend the tree by the edges at \(B_j\)
+for \(j>0\), taking their forms as rows \(Z_j\).  Tap all remaining
+new edge forms at their pairs.
+
+\begin{problem}\label{pr:extend}
+  Verify that the extension is a tree and that the first step has
+  form \(p_{v_1}-\sum_{j>0}Z_j\).  Check the strict intercept
+  inequalities for both models, including all parallels.
+\end{problem}
+
+\begin{problem}\label{pr:model-bound}
+  Adjoin any missing taps for the read and the lowered taps as
+  auxiliary taps, without changing \(R_0\).
+  Take the summands on the old tree edges as \(\mathbf{z}\) in
+  Definition~\ref{def:model}.  Verify the tap hypotheses and show
+  that the new path gives precisely the mask on \(z\).
+  Deduce \(R_1+R(M_0)\le R_0+R(M_1)\), using that deleting
+  the auxiliary taps after the addition cannot raise pressure.
+\end{problem}
+
+\section{A path and a cycle}\label{sec:rank}
+
+To account for the dummy pressure, compare \(M_1\) with \(M_0\) times the dummy.
+In the latter graph keep the old graph intact and identify the
+two ends of a separate copy of the new path.  Its sum is then zero.
+The resulting cycle gives the dummy forms in the same row coordinates
+\(Z_j\).  For \(r=0\) each edge of the sole new step becomes a
+zero loop.  Discard all such loops when taking bases.  The two lists
+have identical row pairs.  When do the maximum basis weights differ?
+
+Evaluate the perturbed old pairs and unchanged new pairs at \(P\).
+For \(h\in\R\) retain edges of weight at least \(h\), counting a step
+once if any of its edges remains.
+For \(M_1\) and \(M_0\) times the dummy, respectively, write
+\(\rho_1(h),\rho_{\rm d}(h)\) for the ranks of the retained forms
+and \(w_1(P),w_{\rm d}(P)\) for the maximum basis weights before
+thresholding.
+
+\begin{problem}\label{pr:partial}
+  If only a proper subset of new steps remains, show that the rank
+  increase over the retained old graph is the number of these steps
+  in both lists.
+\end{problem}
+
+\begin{problem}\label{pr:complete}
+  When all new steps remain, show the cycle adds \(r\) to the old
+  rank and the path adds \(r+1\) exactly when the old terminals are
+  disconnected, and \(r\) otherwise.  Include \(r=0\).  Deduce
+  \[
+    \rho_1(h)-\rho_{\rm d}(h)
+    =\mathbf{1}_{\{G_{\epsilon}(P)<h\le f(P)\}} .
+  \]
+  Check the increases \(3\) and \(2\) in Example~\ref{eg:paths}
+  at \(s=h=2\), with \(G=G_*\).
+\end{problem}
+
+\begin{problem}\label{pr:integrate}
+  Scan each list in nonincreasing order of weight, breaking ties
+  arbitrarily.  Keep a form if it increases the rank.  Show that for
+  every \(h\) the resulting basis contains as many forms of weight
+  at least \(h\) as the rank at \(h\).
+  Integrate in \(h\) from a common lower limit below all weights
+  in both lists at \(P\) to deduce
+  \[
+    w_1(P)-w_{\rm d}(P)=(f(P)-G_{\epsilon}(P))_+ .
+  \]
+  Cancel the common row terms and show that the integral of this
+  difference against \(\nu_t\) equals \(R(M_1)-R(M_0)-R_{\rm d}\).
+\end{problem}
+
+As in Chapter~\ref{b6-chap}, applying Lemma~\ref{lem:measure} in
+the four signed coordinate directions with \(a=\delta/4\) gives
+\(\int_{|P|\ge\delta}(1+|P|)\,d\nu<\infty\) for \(\delta>0\).
+
+\begin{problem}\label{pr:limit}
+  By rescaling deduce \(\int_{|P|\ge\delta}(1+|P|)\,d\nu_t<\infty\)
+  for every \(\delta>0\).  Show that \((f-G_{\epsilon})_+\) vanishes
+  on a common disk about \(O\).
+  Pass to the limit \(\epsilon\downarrow0\) at fixed \(t\) and
+  deduce the upper bound in \eqref{eq:goal}.
+\end{problem}
+
+Problems~\ref{pr:dummy}--\ref{pr:limit} give the estimate stated in
+Theorem~\ref{b2-thm:mask} \cite[Theorem~7.12]{ERH}.
+
+\begin{theorem}[Mask inequality]\label{thm:mask}
+  For either \(Q\) of Section~\ref{sec:goal}, in any Bose system
+  at scale \(t>0\), possibly marked, add a mask on a signal \(z\).
+  The dummy pressure is finite and independent of field and functional.
+  For two clauses it equals \(\int(\max(f_0,f_1)-B_1)\,d\nu_t\).
+  We have \(R_1\ge R_0+R_{\rm d}\).  Given a read of \(z\) on \(G\)
+  with \(f(O)<G(O)\), both bounds in \eqref{eq:goal} hold.
+  For finite \(R_0\) these bound \(R_1-R_0-R_{\rm d}\) between
+  zero and the error integral.
+\end{theorem}
+
+\begin{leanremark}
+  In \cite{OL},
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Pressure/Bose/Increment.lean}{44}{\nolinkurl{Bose.increment}}
+  treats new linear taps.  Lemma~\ref{lem:increment} follows the paper
+  in allowing new rows and polynomial taps.
+  For unmarked systems,
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Pressure/Mask/ProofPath.lean}{145}{\nolinkurl{BoseInsertion.Setup.path_bound}}
+  bounds the cost of adding taps of a common sum for distinct old
+  intercepts and a strict gap at the origin.
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Pressure/Mask/Proof.lean}{343}{\nolinkurl{Mask.law_of_bose}}
+  derives the unmarked mask and single-tap bounds from
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Pressure/Bose/Law.lean}{93}{\nolinkurl{Bose.Law}},
+  with the dummy pressure defined by an integral.
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall the comparison with independent variables
+(Lemma~\ref{lem:increment}) and the mask inequality
+(Theorem~\ref{thm:mask}).  Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-path}
+  \emph{Reconstruct.}  Outline the proof of the mask inequality
+  from the pressure rules (Lemma~\ref{lem:rules}) and the basis
+  formula (Theorem~\ref{thm:linear}).  Include the translation giving
+  the comparison with independent variables.  You may look up
+  Definitions~\ref{b2-def:read}, \ref{b2-def:mask} and~\ref{def:model}.
+\end{problem}
+
+\begin{problem}\label{pr:back-terminals}
+  \emph{Why this way?}  Give the two old paths in Example~\ref{eg:paths}
+  separate endpoints and attach the mask to the three-step path.
+  With \(G=G_*\), \(s=4\), \(h=2\), show that the difference of the
+  two rank increases becomes one instead of zero.  Which identity
+  has been lost?
+\end{problem}
+
+\section*{Hints}
+
+\begin{description}
+\item[\ref{pr:totals}] Count weak compositions with bounded sum.
+\item[\ref{pr:restore}] The linear-combination rule at a common pair.
+\item[\ref{pr:face}] Use homogeneity of the restored factors.
+\item[\ref{pr:forest}] Use a leaf and a signed sum around a cycle.
+\item[\ref{pr:exchange}] The cut of a tree edge.
+\item[\ref{pr:integrate}] Integrate indicators for individual basis members.
+\item[\ref{pr:limit}] Use the largest absolute coordinate and uniform convergence.
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-path}] Compare homogeneous degrees, match scores,
+  then test connectivity at each threshold.
+\item[\ref{pr:back-terminals}] Test each old path separately, then
+  compare their potential differences.
+\end{description}
+
+\begin{thebibliography}{ERH}
+\bibitem[ERH]{ERH} OpenAI, \emph{The extended Riemann hypothesis for Dedekind zeta functions}, preprint, 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[OL]{OL} OpenAI, Lean formalization accompanying [ERH], \url{https://github.com/openai/math/tree/0a7d702/lean}.
+\end{thebibliography}
+\end{document}

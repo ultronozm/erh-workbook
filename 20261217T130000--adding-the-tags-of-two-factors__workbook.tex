@@ -1,0 +1,529 @@
+\documentclass[reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+\externaldocument[ts-]{20261215T015000--tensors-over-a-set__workbook}
+\externaldocument[gt-]{20261215T020000--geometric-tensor-functionals__workbook}
+\externaldocument[ex-]{20261215T030000--the-excess-per-output__workbook}
+\externaldocument[rf-]{20261220T010000--reduction-at-a-finite-place__workbook}
+\externaldocument[a1-]{20261217T010000--one-comparison-pair__workbook}
+\externaldocument[a5-]{20261217T050000--tag-certificates-and-the-tag-test__workbook}
+\externaldocument[a11-]{20261217T110000--lowering-intercepts-at-one-prime__workbook}
+\externaldocument[a12-]{20261217T120000--eliminating-an-exponential-factor__workbook}
+\externaldocument[a14-]{20261217T140000--dwork-s-slope__workbook}
+\externaldocument[b1-]{20261218T010000--finite-sectors-and-powers__workbook}
+\externaldocument[b2-]{20261218T020000--from-a-band-of-powers-to-a-copy__workbook}
+\externaldocument[b6-]{20261218T060000--the-pressure-of-a-linear-model__workbook}
+\externaldocument[b8-]{20261218T080000--the-measure-determined-by-a-wire__workbook}
+
+\newcounter{chap}
+\input{chapters}\chapnumber{20261217T130000}
+\renewcommand{\thesection}{\thechap.\arabic{section}}
+\numberwithin{equation}{section}
+
+\theoremstyle{definition}
+\newtheorem{problem}{Problem}[section]
+\newtheorem{definition}{Definition}[section]
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{example}{Example}[section]
+\theoremstyle{remark}
+\newtheorem*{leanremark}{In the Lean formalization}
+\newcommand{\leansrc}[3]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1\#L#2}{#3}}
+\newcommand{\leanfile}[2]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\PP}{\mathcal{P}}
+\newcommand{\Smark}{\mathsf{S}}
+\setlength{\emergencystretch}{2em}
+
+\title{Adding the tags of two factors}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\refstepcounter{chap}\label{chap}
+
+\paragraph{Prerequisites.}
+Chapters~\ref{ts-chap}, \ref{gt-chap}, \ref{ex-chap}, \ref{a5-chap},
+\ref{a12-chap} and~\ref{rf-chap}, and the definitions and statements
+of Chapters~\ref{b1-chap} and~\ref{b2-chap}.
+
+Let \(p\) be prime and \(F\subset\overline{\Q}\) a number field
+containing \(\pi_p\) with \(\pi_p^{p-1}=-p\).  At \(v\mid p\) write
+\(|c|_v:=p^{-v_p(c)}\), with \(v_p(p)=1\), \(v_p(0):=+\infty\).
+\emph{Integral} means in \(R_v:=\{c\in F:v_p(c)\ge0\}\).
+Write \(e_p(Z):=\sum_{j\ge0}c_j Z^j\) with \(c_j:=\pi_p^j/j!\).
+For the base-\(p\) digit sum \(s_p(j)\), Problem~\ref{a14-pr:digit}
+gives \(v_p(c_j)=s_p(j)/(p-1)\ge0\) \cite[\S9.2.1, p.~64]{ERH}.
+
+For real \(t,\chi>0\) write \(\beta:=\chi/t\),
+\(\beta_p:=\chi(p-1)(\log p)/p^2\).  In \cite[\S\S9.1--9.2.1]{ERH}
+our \(\chi,\beta\) are written \(c,\lambda\).
+Take \(t\ge1\) for logarithmic bounds.
+
+For finite placed tensors over \(F\) write
+\(H(T):=H_{\infty}(T_{\overline{\Q}})\) (Theorem~\ref{rf-thm:adelic}).
+Take any functional \(\PP\) at \((v,\beta)\) satisfying
+\eqref{a1-eq:dominated} on nonzero finite arrays \(T\).  For \(Q=H,\PP\)
+and pointwise invertible \(F\)-linear maps \(g\)
+(Definitions~\ref{gt-def:gtf}, \ref{rf-def:local},
+\cite[\S4.2, Theorem~4.2, (4.3)]{ERH}),
+\[
+  \PP(T)\le H(T)+\beta\log\max_i |T_i|_v,\quad
+  Q(0)=-\infty,\quad Q(1)=0,\quad H(gT)=H(T).
+\]
+
+\phantomsection\label{def:bose}%
+In an integral Bose system (Definitions~\ref{ex-def:label}
+and~\ref{b1-def:bose}) the centered label tensor over \(R_v\) has
+indices \(\Phi(\omega)\) for \(\omega\in E\), with \(\Phi_O\) injective
+at \(O:=(0,0)\).  A pair \((w,h)\) represents \(w\cdot P+h\) at momentum
+\(P\in\R^2\).  At \(w\) the score per degree is \(\rho_i:=-h/t\) for a row,
+\(h/t\) for a tap.  For rows \(Y=(Y_i)_i\), taps of signals
+\(z_j:E\to R_v[Y]\) and weights \(\Psi_{\omega}\in R_v[[Y,\Smark]]\)
+with \(\Psi_{\omega}(0,0)=1\), recall from~\eqref{b1-eq:bose} \cite[(7.1)]{ERH}
+\[
+  T(\Phi(\omega),\mathbf{e},\mathbf{n})
+  =[Y^{\mathbf{e}}]\Bigl(\Psi_{\omega}\prod_j z_j(\omega)^{n_j}\Bigr),
+  \qquad Y^{\mathbf{e}}:=\prod_iY_i^{e_i},\quad 0^0:=1 .
+\]
+Other entries vanish.  We suppress \(\omega\).  Only during substitutions
+do we allow tapped signals in \(R_v[Y,\Smark]\).
+
+\phantomsection\label{def:pressure}%
+Recall from Definition~\ref{b1-def:pressure} \cite[Definition~7.1]{ERH}
+that a sector \(V:=T_{N,\mathbf{d},j_*}\) keeps all ordinary words
+of length \(N\) and words of total \(d_i\) on degree leg \(i\),
+regrouped by point.  Multiply entries with separate rows in each
+copy and extract \([\Smark^{j_*}]\) in the common marker.
+With charges \(\gamma_H:=0,\ \gamma_{\PP}:=\beta_p/t\), the rate and
+pressure are
+\[
+  r_Q(V)=\frac{Q(V)+\rho\cdot\mathbf{d}+\gamma_Q j_*}{N},
+  \qquad R_Q(T)=\sup_{(V_k)}\limsup_{k\to\infty}r_Q(V_k).
+\]
+Along each sequence of sectors only the length \(N\to\infty\),
+degree totals \(\mathbf{d}=O(N)\) and marker order \(j_*=O(N)\) vary.
+For unmarked systems omit \(\Smark\), \(j_*\) and its charge.
+
+\phantomsection\label{def:read}%
+Recall from Definitions~\ref{b1-def:tapped} and~\ref{b2-def:read}
+that a profile is continuous and affine on each cell of a finite
+polyhedral subdivision of \(\R^2\).  At scale \(t\) a displayed \(K\)
+represents \(P\mapsto K(tP)/t\).  A read by taps of \(z\) on \(K\)
+uses a finite nonempty list of taps of \(z\) whose pairs have maximum
+\(K\).  These may include taps obtained by Lemma~\ref{b1-lem:taps}.
+
+\phantomsection\label{def:data}%
+Fix an integer \(1\le m<p\).  A certificate assigns a tag
+\(n\in\{1,\ldots,m\}\) and a profile to a signal by a finite derivation
+(Definition~\ref{a5-def:certificate}).  As \(t\to\infty\), the data,
+including certificates and reads, are fixed except for \(\PP\) and
+its parameter \(\beta\).
+
+\section{The test for the product}\label{sec:test}
+
+Chapter~\ref{a12-chap} compares pressures by induction on certificate
+derivations.  For signals \(x,y\) certified at tags \(a,b\),
+\((xy)^j\) uses the same exponent on both factors.  How can we pass to the
+shorter derivations for the factors and retain both tags?
+
+For a signal \(\eta\) and fresh rows \(u,v'\) we seek the replacement
+\cite[(9.6)]{ERH}
+\begin{equation}\label{eq:goal}
+  e_p(\Smark^{a+b}xy\eta)\quad\longrightarrow\quad
+  e_p(\Smark^a xv')\,e_p(\Smark^b y\eta u).
+\end{equation}
+We give a test for the product allowing us to choose row and tap pairs
+so that \eqref{eq:goal} preserves both pressures after adjoining
+\(u,v'\) and their taps with weight \(e_p(-uv')\).
+
+\begin{lemma}[Problems~\ref{b1-pr:repeat} and~\ref{b1-pr:product}, {\cite[\S7.1, Repetition and products]{ERH}}]\label{lem:pressure}
+  For arrays \(T,U\) on separate legs with \(U\) unmarked,
+  form \(T\otimes U\) by multiplying entries, retaining all legs,
+  scores and any charge.  Then
+  \[
+    R_Q(U)=\sup_{N,\mathbf{d}}r_Q(U_{N,\mathbf{d}}),\qquad
+    R_Q(T\otimes U)=R_Q(T)+R_Q(U)\quad(T,U\ne0).
+  \]
+\end{lemma}
+
+Recall from Definition~\ref{a12-def:test} \cite[(9.4)]{ERH} that
+in the phase \(e_p(\Smark^n z\eta)\), \(n\ge1\), the signal \(\eta\)
+tests a profile \(L\) of \(z\) at \(n\) if it has a read by taps on
+\(G_*\) with
+\begin{equation}\label{eq:test}
+  \inf_P\bigl(L(P)+G_*(-P)\bigr)>n\beta_p .
+\end{equation}
+
+\begin{lemma}[Lemma~\ref{b1-lem:taps} and Problems~\ref{b1-pr:pl}, \ref{b1-pr:match}, {\cite[Lemma~7.4 and Remark~7.5]{ERH}}]\label{lem:taps}
+  We may tap a row at its pair.  Given a read by taps on \(K\),
+  we may tap the same signal at any pair dominated pointwise by \(K\).
+  These additions preserve both pressures for any common weight,
+  even with temporarily marked taps, provided the indices, rows
+  and taps used in the read are retained.
+  For arbitrary profiles \(K,G\) the infimal convolution
+  \[
+    (K*G)(P):=\inf_{P_1+P_2=P}\bigl(K(P_1)+G(P_2)\bigr)
+  \]
+  is a profile if finite everywhere.  In that case reads by taps on
+  \(K,G\) give a read by taps of the product on \(K*G\).
+\end{lemma}
+
+A read by taps of \(z\) on \(K_z\) is an actual read with one summand
+(Definition~\ref{b2-def:read}).  If \(z^p-z\in pR_v[Y]\) at every label,
+the Frobenius rule of Definition~\ref{a5-def:certificate}
+\cite[Definition~9.1(2)]{ERH} gives tag one on \(P\mapsto K_z(pP)/p\).
+For \(x,y\) certified at tags \(a,b\) on \(L_x,L_y\) and read by
+taps on \(K_x,K_y\), with \(a+b\le m\), the two-factor rule
+\eqref{a5-eq:product} \cite[Definition~9.1(5), (9.1)]{ERH}
+certifies \(xy\) at \(a+b\) on
+\begin{equation}\label{eq:three}
+  L(P):=\min\{(L_x*K_y)(P),\ (K_x*L_y)(P),\ K_x(0)+K_y(P)\}.
+\end{equation}
+Both convolutions must be finite everywhere.
+
+\begin{example}\label{eg:three}
+  Take \(p=3\), \(a=b=1\), \(m=2\), \(\chi=9/(2\log 3)\), so
+  \(\beta_p=1\).  Tap each coordinate \(z=x,y\) on \(E:=\{1,2\}^2\)
+  at \((\pm(1,0),-3)\).  At \(P=(s,r)\) this gives \(K_z(P)=|s|-3\).
+  Since \(z^3\equiv z\pmod{3}\), the Frobenius rule gives tag one on
+  \(L_z(P):=K_z(3P)/3=|s|-1\).  Both convolutions equal \(|s|-4\)
+  by the triangle inequality, so the third entry gives \(L(P)=|s|-6\).
+  For a row \(\eta\) at \(((0,0),16)\) take \(G_*:=16\).
+  The test reads \(10>2\).
+\end{example}
+
+\section{The pressure of the two new rows}\label{sec:pair}
+
+Adjoining the two rows adds their isolated pressures (Lemma~\ref{lem:pressure}).
+To cancel them up to a vanishing error in the induction, how close are they?
+
+\begin{definition}\label{def:pair}
+  Fix two nonempty finite lists of pairs with maxima \(A_*,B_*\),
+  each attained at a unique index at zero, with \(A_*(0)+B_*(0)>0\).
+  The \emph{paired rows} form the unmarked system \(\mathcal{D}\)
+  with one label, singleton ordinary indices, weight \(e_p(-uv')\),
+  rows \(u,v'\) at the respective maximizing pairs and taps of each
+  at the remaining pairs of its list.
+\end{definition}
+
+\begin{example}\label{eg:pair}
+  Take the lists \((s-5,-s-7)\) and \((11)\) at \(P=(s,r)\).  Then \(u\)
+  is at \(((1,0),-5)\), its tap at \(((-1,0),-7)\) and \(v'\) at
+  \(((0,0),11)\).  The row intercepts sum to \(6\).
+\end{example}
+
+Exchanging \(v'\) and its taps removes the weight, allowing us to
+apply Theorem~\ref{b6-thm:basis} and the bound of
+Proposition~\ref{b8-prop:scale} for the measure in Definition~\ref{b2-def:measure}
+and Lemma~\ref{b2-lem:measure}
+\cite[(7.2), \S7.4 \emph{Changing scale}, paragraph after Lemma~7.7,
+Theorem~7.8, (7.3)]{ERH}.
+\begin{theorem}\label{thm:linear}
+  There is a positive Borel measure \(\nu\) on \(\R^2\setminus\{O\}\)
+  such that for \(x\ne O\), \(a>0\), \(y_+:=\max(y,0)\) and Borel sets \(U\) there,
+  \[
+    \int (x\cdot P-a)_+\,d\nu(P)=|x|\log\frac{1}{1-e^{-a/|x|}},
+    \qquad \nu_t(U):=t^{-1}\nu(U/t).
+  \]
+  For fixed profiles \(f\) vanishing near zero,
+  \(\int |f|\,d\nu_t=O(\log(2+t))\).  Take an unmarked system
+  with one label, weight one, rows at \(C_i\) and taps of nonzero
+  integral linear forms, each
+  tap intercept strictly below those of all rows with nonzero
+  coefficient in its form.  List the coordinates and tapped forms at their pairs.
+  Suppose each sublist forming an \(F\)-basis of the linear forms
+  remains a basis modulo the maximal ideal of \(R_v\).
+  For \(w(P)\) the largest sum of pair values over a basis,
+  \[
+    R_H=R_{\PP}=\int\Bigl(w(P)-\sum_i C_i(P)\Bigr)\,d\nu_t(P)<\infty .
+  \]
+\end{theorem}
+
+\begin{problem}\label{pr:exchange}
+  For row and tap indices \(d,r_i\) of \(v'\) and indeterminates \(z_i\), prove
+  \[
+    [z^{\mathbf{r}}](-u+\textstyle\sum_i z_i)^d
+    =\frac{\prod_i c_{r_i}}{c_d}
+    [(v')^d]e_p(-uv')(v')^{\sum_i r_i}.
+  \]
+  Include \(\sum_i r_i>d\).  For \(d=3\) and one tap with index \(1\)
+  both sides give \(3u^2\).
+\end{problem}
+
+\begin{problem}\label{pr:dual}
+  The \emph{dual pair} of \((w,h)\) is \((w,-h)\).  Replace the
+  \(v'\)-taps by rows \(z_i\) and the \(v'\)-row by a tap of
+  \(-u+\sum_i z_i\), each at the dual pair.  Remove the weight.
+  Prove that the scores agree sector by sector and that the new
+  tap intercept is strictly below every row intercept.
+\end{problem}
+
+\begin{problem}\label{pr:bases}
+  Show that every basis in the exchanged list has determinant \(\pm1\)
+  in row coordinates.  Show that near zero the rows attain \(w(P)\).
+  Deduce that after exchange \(0\le R_H=R_{\PP}=O(\log(2+t))\).
+\end{problem}
+
+To bound the local loss on pulling sectors back we use
+Lemma~\ref{a11-lem:exchange} \cite[(9.3)]{ERH}.
+\begin{lemma}\label{lem:diagonal}
+  On a nonzero sector in \(N\) copies choose a set \(I\) of degree
+  legs.  Multiply each word
+  \((j_h)_{h=1}^N\) on leg \(i\in I\) of total \(d_i\) by
+  \(\prod_h c_{j_h}\) or its inverse.  For any such diagonal maps
+  the change \(\Delta\PP\) satisfies, with \(C_p\) depending only on \(p\),
+  \[
+    \frac{|\Delta\PP|}{N}\le C_p\beta\sum_{i\in I}\log(1+d_i/N).
+  \]
+\end{lemma}
+
+\begin{problem}\label{pr:upper}
+  Identify the diagonal maps on the exchanged legs in \(N\) copies.
+  Show that exchange preserves \(R_H\) and that before exchange
+  \(0\le R_{\PP}\le R_H\).
+\end{problem}
+
+\begin{problem}\label{pr:degrees}
+  In the exchanged system raise all tap intercepts by a fixed \(\epsilon>0\)
+  preserving strictness.  Show that each sector of local rate
+  at least \(R_{\PP}-1\) before the increase has equal total row
+  and tap degrees \(d\), with \(\epsilon d/(tN)\le 1+O(\log(2+t))\).
+\end{problem}
+
+\begin{problem}\label{pr:lower}
+  Pull back the sectors of Problem~\ref{pr:degrees}.  Show that
+  local rate and hence local pressure lose at most \(O(t^{-1}\log(2+t))\).
+\end{problem}
+
+Problems~\ref{pr:exchange}--\ref{pr:lower} prove the estimate
+\cite[Lemma~9.3]{ERH}.
+\begin{lemma}[Paired rows]\label{lem:paired}
+  For fixed lists in Definition~\ref{def:pair} both pressures of
+  \(\mathcal{D}\) are finite for \(t>0\).  For \(t\ge1\) and a
+  constant \(C\) independent of \(t,\PP\),
+  \[
+    0\le R_H(\mathcal{D})-R_{\PP}(\mathcal{D})
+    \le C t^{-1}\log(2+t).
+  \]
+\end{lemma}
+
+\section{Choosing the pairs}\label{sec:choose}
+
+To obtain \eqref{eq:goal}, we translate \(u,v'\) in the weight
+\(e_p(-uv')\) by \(-\Smark^a x,-\Smark^b y\eta\), respectively.
+Fix an integral Bose system with arbitrary weight \(\Psi_{\omega}\)
+and marker-free taps.  Fix the certificates and reads of \(x,y\)
+in \eqref{eq:three} and a read by taps of \(\eta\) on
+\(G_*\) testing \(L\) at \(a+b\).  Which pairs in Lemma~\ref{lem:paired}
+let \(v',\eta u\) test \(L_x,L_y\) at \(a,b\), respectively,
+and allow taps of \(x,y\eta\) with scores high enough to offset
+the marker charge?
+
+Write \(M:=(a+b)\beta_p\) and choose \(\delta>0\) so the infimum
+in \eqref{eq:test} exceeds \(M+2\delta\).
+
+\begin{problem}\label{pr:regroup}
+  Taking infima over three momenta of sum zero, prove finiteness of
+  \(K_y*G_*,G_* * K_x\) and
+  \[
+    \inf_P(L_x(P)+(K_y*G_*)(-P))>M+2\delta,\quad
+    \inf_P(L_y(P)+(G_* * K_x)(-P))>M+2\delta .
+  \]
+  Show that the third entry of \eqref{eq:three} gives
+  \(K_x(0)+(K_y*G_*)(0)>M+2\delta\).
+\end{problem}
+
+\begin{problem}\label{pr:perturb}
+  Choose finite lists with maxima \(K_x-a\beta_p\) and
+  \((K_y*G_*)-b\beta_p\).  Show that lowering each intercept by
+  less than \(\delta\) can give lists as in Definition~\ref{def:pair}
+  with maxima \(A_*,B_*\).
+  Prove finiteness of \(G_* * A_*\) and the tests
+  \begin{equation}\label{eq:new}
+    \inf_P (L_x(P)+B_*(-P))>a\beta_p,\qquad
+    \inf_P (L_y(P)+(G_* * A_*)(-P))>b\beta_p .
+  \end{equation}
+\end{problem}
+
+\begin{problem}\label{pr:numbers}
+  Check the perturbations from Example~\ref{eg:three} to
+  Example~\ref{eg:pair} for \(\delta=7/2\) and the infima \(10,9\) in \eqref{eq:new}.
+\end{problem}
+
+\begin{problem}\label{pr:identity}
+  Verify the identity behind \eqref{eq:goal} \cite[(9.6)]{ERH},
+  \[
+    -(u-\Smark^a x)(v'-\Smark^b y\eta)+\Smark^{a+b}xy\eta
+    =-uv'+\Smark^a xv'+\Smark^b y\eta u .
+  \]
+  After adjoining the paired rows, show that \(v'\)
+  and \(\eta u\) have reads by taps on \(B_*\) and \(G_* * A_*\),
+  respectively.
+\end{problem}
+
+\section{Translating the rows}\label{sec:translate}
+
+Lemma~\ref{lem:pressure} gives the cost of adjoining the pair.
+How can we now translate only the weight in Problem~\ref{pr:identity}
+without changing either pressure?  We use sector comparison from
+Problem~\ref{b1-pr:comparison} \cite[Lemma~7.2]{ERH}.  Pad by units to common
+points, regroup in product bases and apply one matrix per point
+for a restriction (Definitions~\ref{ts-def:restriction}, \ref{ts-def:pushforward}).
+\begin{lemma}\label{lem:compare}
+  For two arrays on a fixed finite set of points, suppose along
+  every target sequence in Definition~\ref{b1-def:pressure} each sector
+  is a sum of \(\exp(o(N))\) restrictions of source sectors at the
+  same \(N\), with integral maps for \(\PP\).  If source totals are
+  uniformly \(O(N)\) over summands and no source score including charge
+  falls below the target score, then
+  \[
+    R_Q(\text{target})\le R_Q(\text{source}).
+  \]
+\end{lemma}
+
+With the choices of \S\ref{sec:choose}, adjoin the independent
+paired rows of Problem~\ref{pr:perturb} to the system with weight
+\(\Psi_{\omega} e_p(\Smark^{a+b}xy\eta)\).
+
+\begin{problem}\label{pr:extra}
+  For each pair \((w,h)\) of \(u\), row or tap, show that a tap of
+  \(x\) at \((w,h+a\beta_p)\) can be added without changing pressure.
+  Prove the same for \(v'\) with \(y\eta,b\) in place of \(x,a\).
+  Use only the old reads.
+\end{problem}
+
+Substitute \(u-\Smark^a x\) for \(u\) in the weight and taps, then
+restore taps one by one.  The source and target are the systems
+before and after each operation, with the extra tap on the source
+only.  Its derivation uses only unchanged old indices, rows and taps.
+
+\begin{problem}\label{pr:row}
+  For target row index \(d\) and marker degree \(k\) in one copy,
+  show that substitution uses source indices \(d+j,k-aj\) for \(0\le aj\le k\)
+  with multipliers \(\binom{d+j}{j}(-x)^j\).  Why is the sum finite even for a formal weight?
+  Show that the extra tap supplies \(x^j\) and the source gains
+  \(ja\beta_p/t\) before charge.
+\end{problem}
+
+\begin{problem}\label{pr:restore}
+  To restore one tap of intercept \(h\) at target degree \(d\), show
+  that the translated and extra taps supply degrees \(d-j,j\)
+  for \(0\le j\le d\), with multiplier \(\binom{d}{j}\) and marker
+  shift \(aj\).
+  Verify that \(t\) times the source score gain before charge is
+  \[
+    (d-j)h+j(h+a\beta_p)-dh=ja\beta_p .
+  \]
+\end{problem}
+
+\begin{problem}\label{pr:words}
+  In either step write \(j_i\) for the degree on the extra tap in
+  copy \(i\) and \(J_*:=\sum_{i=1}^N j_i\).  At target marker degree \(j_*\)
+  prove that the target sector is a sum over \(0\le J_*\le j_*/a\)
+  of at most one integral restriction per total, from marker degree
+  \(j_*-aJ_*\).  Give the matrix on words.  Check the scores including
+  charge and the bounds on totals and summands in Lemma~\ref{lem:compare}.
+\end{problem}
+
+\begin{problem}\label{pr:reverse}
+  With taps restored, use the opposite shift \(+\Smark^a x\)
+  to prove the reverse pressure inequality.  Repeat both comparisons
+  for \(v'\) with shift \(-\Smark^b y\eta\).  Deduce \eqref{eq:goal} for
+  both pressures using \(e_p(Z+Z')=e_p(Z)e_p(Z')\) for arguments of
+  zero constant term (binomial theorem).  Why do \(\Psi_{\omega}\) and
+  the old reads persist?
+\end{problem}
+
+Problems~\ref{pr:regroup}--\ref{pr:reverse} give the product step
+of Lemma~\ref{a12-lem:two} \cite[\S9.3.1]{ERH}.
+\begin{theorem}[Separation of the two phases]\label{thm:separate}
+  Fix an integral Bose system with arbitrary weight \(\Psi_{\omega}\)
+  and marker-free taps, the certificates and reads of \(x,y\) in
+  \eqref{eq:three} and a read by taps of \(\eta\) on \(G_*\)
+  testing \(L\) at \(a+b\).  Write \(T\) for the system with weight
+  \(\Psi_{\omega} e_p(\Smark^{a+b}xy\eta)\).
+
+  One can choose paired rows \(\mathcal{D}\) once for all \(t>0,\PP\)
+  so that replacing the weight of \(T\otimes\mathcal{D}\) by
+  \(\Psi_{\omega} e_p(-uv')e_p(\Smark^a xv')e_p(\Smark^b y\eta u)\)
+  gives a system \(T'\) satisfying
+  \[
+    R_Q(T')=R_Q(T)+R_Q(\mathcal{D})\quad(Q=H,\PP),\qquad
+    0\le R_H(\mathcal{D})-R_{\PP}(\mathcal{D})\ll t^{-1}\log(2+t).
+  \]
+  The signals \(v',\eta u\) test \(L_x,L_y\) at \(a,b\)
+  on \(B_*,G_* * A_*\), respectively, by \eqref{eq:new}.
+\end{theorem}
+
+\begin{leanremark}
+  In \cite{OL} a scalar \(s_*\) in the priced field with
+  \(s_*^{p^2}=p^{-(p-1)}\) replaces the marker
+  (\leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Pressure/Tag/Data.lean}{30}{\nolinkurl{LocalData}}).
+  Take row pairs \(A,B\) and just one tap of \(u\) at \(J\), none
+  of \(v'\), with \(J(0),-B(0)<A(0)\).  Assuming the mask law,
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Pressure/Exchange/Paired.lean}{125}{\nolinkurl{pairedLaw}}
+  deduces \(R_{\PP}\le R_H+o(1)\) for the original system from
+  that comparison for the enlarged system, uniformly over admissible
+  prices as \(t\to\infty\).
+  When \(x,y\eta\) vanish at zero in the old rows at every label,
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Pressure/Tag/Separate.lean}{92}{\nolinkurl{conjugate}}
+  proves the weight identity by scaling \(u,v'\) by \(s_*^a,s_*^b\)
+  and then translating by \(-x,-y\eta\), respectively.
+  Under the Bose law, with these hypotheses and the three improved
+  taps of Problem~\ref{pr:extra} at \(A,J,B\),
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Pressure/Tag/Separate.lean}{139}{\nolinkurl{press_separated}}
+  proves pressure equality for either admissible price.
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall Lemma~\ref{lem:paired} and Theorem~\ref{thm:separate}.
+Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-separate}
+  \emph{Reconstruct.}  Given the paired row estimate (Lemma~\ref{lem:paired}),
+  outline the separation of a phase on \(xy\).  Give both tests and
+  one valid order of translation.  Where does the error enter and how large is it?
+\end{problem}
+
+\begin{problem}\label{pr:back-strict}
+  \emph{Why this way?}  You may look up Example~\ref{eg:three}
+  and \eqref{eq:three}.  Change the intercept of \(\eta\)
+  to \(8\).  Show that only the third entry of
+  \eqref{eq:three} fails the strict test.  If \(A_*\le K_x-\beta_p\)
+  and \(B_*\le K_y*G_*-\beta_p\), which strict inequality after
+  exchange is impossible?
+\end{problem}
+
+\section*{Hints}
+
+\subsection*{\S\S\ref{sec:pair}--\ref{sec:translate}}
+\begin{description}
+\item[\ref{pr:exchange}] The multinomial theorem.
+\item[\ref{pr:bases}] Expand along coordinate columns.
+\item[\ref{pr:degrees}] Homogeneity of the tapped forms and the all-zero sector.
+\item[\ref{pr:regroup}] Prescribe the sum of two of the momenta.
+\item[\ref{pr:numbers}] The intersection of the two affine pieces.
+\item[\ref{pr:words}] Products of binomial coefficients.
+\item[\ref{pr:reverse}] Inverse substitutions.
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-separate}] Regroup the tests, choose pairs, then translate and restore taps.
+\item[\ref{pr:back-strict}] Compare intercepts at zero, then dualize the second row.
+\end{description}
+
+\begin{thebibliography}{ERH}
+\bibitem[ERH]{ERH} OpenAI, \emph{The extended Riemann hypothesis for Dedekind zeta functions}, preprint, 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[OL]{OL} OpenAI, Lean formalization accompanying [ERH], \url{https://github.com/openai/math/tree/0a7d702/lean}.
+\end{thebibliography}
+\end{document}
