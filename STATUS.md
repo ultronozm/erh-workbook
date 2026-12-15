@@ -2,6 +2,7 @@
 
 ## What changed
 
+- 15 December 2026: Part X, *The modular spectral plane* (Chapters 88–90): the plane from one statement about low-rank approximations of the identity, which Parts XI–XVI (in preparation) prove.
 - 15 December 2026: Part VIII, *Spectral spaces*, and Part IX, *Adelic comparison*.  Part VII: cone lemmas stated generally.
 - 15 December 2026: Part V, *The construction*, and Part VI, *The high digits* (S4).
 - 15 December 2026: Part III, *The arithmetic bound* (S3), Part IV, *Pressure and probes*, and Part VII, *The calculus of geometric tensor functionals*.  Part II revised for precision.  Flowchart of the chapters; shared solutions on every problem.
