@@ -2,21 +2,16 @@
 r"""Draw the ERH proof from the guide, the sheets and the planned Parts.
 
 Adapted from Paul D. Nelson's GRH via exercises, scripts/make-flowchart.py
-(https://github.com/ultronozm/grh-workbook).  As there, \externaldocument
-resolves the references in Prerequisites.  In ERH the later sheets proving
-a chapter's inputs are named in the text instead.  Use those references
-within a top-down Part, and keep one parent per sheet.
+(https://github.com/ultronozm/grh-workbook).
 
-The chapter proving ERH in Part I sits above four columns, one for each
-statement it uses.  As in GRH, omit other links between proof columns.
-Input Parts occupy the lower band.  A Part heading in the guide supersedes
-its entry in flowchart-parts.json, while planned connections between Parts
-follow their heads.
+Each sheet's \externaldocument prefixes resolve references throughout the
+sheet. Reduce the graph inside each Part and summarize links between Parts
+at their heads. The plan supplies additional links and unpublished Parts.
 
 Run from the workbook root.  The after hook exports flowchart.org to HTML.
 """
 import argparse
-from collections import defaultdict, deque
+from collections import defaultdict
 from html import escape
 import json
 from pathlib import Path
@@ -30,73 +25,74 @@ PROOF = (("II", "Warm-up"), ("I",), ("III", "IV"), ("V", "VI"))
 INPUTS = ("X", "IX", "VII", "VIII")
 EXTDOC = re.compile(
     r"^[ \t]*\\externaldocument\[(?P<pre>[^\]]*)\]\{(?P<id>\d{8}T\d{6})--", re.M)
-REF = re.compile(r"\\(?:eq|auto|c|C)?ref\{(?P<pre>[A-Za-z0-9]+-)")
-PREREQS = re.compile(r"\\paragraph\{Prerequisites\.?\}(.*?)"
-                     r"(?:\n[ \t]*\n|\\section|\\paragraph|\Z)", re.S)
+REF = re.compile(r"\\(?:eq|auto|c|C)?ref\*?\s*\{(?P<pre>[A-Za-z0-9]+-)")
 
 
 def read_cites(sheets):
-    """Prerequisites, plus forward references to inputs within a proof Part."""
+    """Resolve both chapter and statement references, including Prerequisites."""
     cites, theorems = {}, {}
-    pos = {i: k for k, i in enumerate(sheets)}
     for i, s in sheets.items():
         src = Path(s.stem + ".tex").read_text(encoding="utf-8")
         src = re.sub(r"(?<!\\)%.*", "", src)
         pre = {m["pre"]: m["id"] for m in EXTDOC.finditer(src)}
-
-        def refs(text):
-            return {pre[p] for p in REF.findall(text) if pre.get(p) in sheets}
-
-        para = PREREQS.search(src)
-        cites[i] = refs(para[1]) if para else set()
+        cites[i] = {pre[p] for p in REF.findall(src) if pre.get(p) in sheets} - {i}
         if s.part == "I":
             for name in re.findall(r"\\label\{thm:(ERH|S2)\}", src):
                 theorems[name] = i
-        else:
-            cites[i].update(j for j in refs(src)
-                            if sheets[j].part == s.part and pos[j] > pos[i])
     return cites, theorems
 
 
-def reduction(cites, ids):
-    """Omit a prerequisite already supplied through another Part I chapter."""
-    ancestors = {}
-    for i in ids:
-        direct = cites[i].intersection(ancestors)
-        indirect = set().union(*(ancestors[j] for j in direct))
-        ancestors[i] = direct | indirect
-        cites[i] -= indirect
+def reachable(uses, start):
+    """Chapters reachable from start, including start itself."""
+    seen, todo = {start}, [start]
+    while todo:
+        for v in uses[todo.pop()]:
+            if v not in seen:
+                seen.add(v)
+                todo.append(v)
+    return seen
 
 
-def tree(ids, sink, cites, edges):
-    """Choose parents breadth first, then print subtrees in index order."""
-    root = sink if sink in ids else ids[0]
-    children = defaultdict(list)
-    placed = {root}
-    queue = deque([root])
-    while queue:
-        v = queue.popleft()
-        for u in ids:
-            if u in cites[v] and u not in placed:
-                placed.add(u)
-                children[v].append(u)
-                edges[u, v] = "main" if v == sink else "tree"
-                queue.append(u)
+def reduction(ids, cites):
+    """Reduce a Part in top-down order, preserving paths even in cycles."""
+    uses = {i: set() for i in ids}
+    for v in ids:
+        for u in cites[v].intersection(ids):
+            uses[u].add(v)
 
-    def visit(i, depth):
-        yield i, depth
-        for child in children[i]:
-            yield from visit(child, depth + 1)
+    # In a cycle there is no unique reduction. Try dropping downward
+    # references first, working back up the column, then long upward links.
+    # Retest after each removal so two alternatives cannot both disappear.
+    rank = {i: k for k, i in enumerate(ids)}
 
-    if root == sink:
-        for i in children[root]:
-            yield from visit(i, 0)
-    else:
-        yield from visit(root, 0)
-    # Keep an as-yet uncited sheet visible without inventing an arrow.
-    for i in ids:
-        if i not in placed:
-            yield i, 0
+    def priority(edge):
+        a, b = map(rank.get, edge)
+        return (0, -a, -b) if a < b else (1, b - a, a)
+
+    pairs = [(u, v) for u in ids for v in uses[u]]
+    for u, v in sorted(pairs, key=priority):
+        uses[u].remove(v)
+        if v not in reachable(uses, u):
+            uses[u].add(v)
+
+    # A terminal group may be a single uncited sheet or several sheets
+    # that cite only one another. Give each such group one exit to the head.
+    head = ids[0]
+    reach = {i: reachable(uses, i) for i in ids}
+    for i, group in reach.items():
+        if head in group or i != min(group, key=rank.get):
+            continue
+        if all(reach[j] == group for j in group):
+            uses[i].add(head)
+    return [(u, v) for u in ids for v in sorted(uses[u], key=rank.get)]
+
+
+def check_outgoing(sheets, sink, edges):
+    sources = {u for u, v in edges}
+    missing = [f"{s.num}. {s.title}" for i, s in sheets.items()
+               if s.stem and i != sink and i not in sources]
+    if missing:
+        raise ValueError("No outgoing flowchart edge for " + ", ".join(missing))
 
 
 def build_graph(sheets, titles):
@@ -110,34 +106,56 @@ def build_graph(sheets, titles):
     members = defaultdict(list)
     for i, s in sheets.items():
         members[s.part].append(i)
-    heads = {part: ids[0] for part, ids in members.items()}
     sink = theorems["ERH"]
+    # A citation of the final chapter is a pointer ahead, not a use.
+    for refs in cites.values():
+        refs.discard(sink)
+    heads = {part: ids[0] for part, ids in members.items()}
     heads["I"] = theorems["S2"]
-    reduction(cites, members["I"])
-    # The digit-prime theorem is needed directly even though other sheets
-    # also use the chapter proving it.
-    cites[sink].add(heads["I"])
-
     edges, labels = {}, {}
-    order = {part: list(tree(ids, sink, cites, edges)) for part, ids in members.items()}
+    for part, ids in members.items():
+        # Part I builds up to the final proof. The other Parts start
+        # with their main result and work down to its inputs.
+        for u, v in reduction(ids[::-1] if part == "I" else ids, cites):
+            edges[u, v] = "main" if v == sink else "tree"
 
     for n, (part, *_) in enumerate(PROOF, 1):
-        if part in heads:
-            edge = heads[part], sink
-            edges[edge] = "main"
-            labels[edge] = f"S{n}"
-    for i in members["Warm-up"]:
-        if i in cites[heads["II"]]:
-            edges[i, heads["II"]] = "tree"
-        elif i in cites[sink]:
-            edges[i, sink] = "main"
+        edge = heads[part], sink
+        edges[edge] = "main"
+        labels[edge] = f"S{n}"
 
+    between = defaultdict(set)
+    for v, refs in cites.items():
+        for u in refs:
+            a, b = sheets[u].part, sheets[v].part
+            if a != b:
+                between[a, b].add((u, v))
     for part, info in plan.items():
         for dep in info.get("uses", []):
-            if part in heads and dep in heads:
-                kind = "dep" if part in INPUTS else "inc" if dep in INPUTS else "tree"
-                edges[heads[dep], heads[part]] = kind
-    return sink, order, edges, labels
+            if dep in heads and part in heads:
+                between.setdefault((dep, part), set())
+
+    for (a, b), pairs in sorted(between.items()):
+        # S1 already represents Part II's use in the final proof.
+        if (heads[a], sink) in labels and b == "I":
+            target = sink
+        else:
+            target = heads[b]
+        if a in INPUTS and b in INPUTS:
+            kind = "dep"
+        elif a in INPUTS or b in INPUTS:
+            kind = "inc"
+        else:
+            kind = "tree"
+        edges.setdefault((heads[a], target), kind)
+        if len(pairs) == 1:
+            edges.setdefault(next(iter(pairs)), kind)
+
+    check_outgoing(sheets, sink, edges)
+    # Display S2 first alongside the other statements.
+    rest = [i for i in reversed(members["I"]) if i not in (sink, heads["I"])]
+    members["I"] = [heads["I"], *rest]
+    return sink, members, edges, labels
 
 
 # ---------------------------------------------------------------- layout
@@ -146,11 +164,10 @@ FS = 13
 LH = 16
 CHAR = 0.54 * FS
 WIDTH = 1200
-MARGIN = 30
-GAP = 32
+MARGIN = 36
+GAP = 60
 PAD = 9
-INDENT = 18
-LANE = 9
+LANE = 10
 
 
 def wrap(text, width_px):
@@ -170,9 +187,9 @@ def wrap(text, width_px):
 def assign_lanes(intervals):
     """Greedy interval coloring.  intervals: {key: (lo, hi)}."""
     lanes, ends = {}, []
-    for key, (lo, hi) in sorted(intervals.items(), key=lambda kv: (kv[1][0], kv[1][1])):
+    for key, (lo, hi) in sorted(intervals.items(), key=lambda kv: (kv[1][0], -kv[1][1])):
         for i, end in enumerate(ends):
-            if end < lo - 2:
+            if end < lo:
                 lanes[key] = i
                 ends[i] = hi
                 break
@@ -183,118 +200,194 @@ def assign_lanes(intervals):
 
 
 def layout(sheets, titles, sink, order, edges, labels):
-    """Indent each tree and route arrows through the gaps between columns."""
+    """Stack chapters within Parts. Keep local elbows inside the Part band
+    and route longer connections through the gutters between columns."""
     bw = (WIDTH - 2 * MARGIN - (len(PROOF) - 1) * GAP) / len(PROOF)
     box, lines, clusters = {}, {}, []
-    col = {}
+    paths, captions = {}, {}
+    col = {p: c for c, parts in enumerate(PROOF) for p in parts}
+    col.update({p: c for c, p in enumerate(INPUTS)})
+    rank = {i: k for ids in order.values() for k, i in enumerate(ids)}
 
     def left(c):
         return MARGIN + (bw + GAP) * c
+
+    # Neighbours connect vertically. Longer local arrows go up the left
+    # or down the right. Reserve only the space needed by each Part.
+    adjacent = []
+    local = defaultdict(dict)
+    gutters = defaultdict(dict)
+    ports = defaultdict(list)
+    bridges = {}
+
+    def gutter(e, g, nodes):
+        gutters[g][e] = nodes
+        for i in nodes:
+            ports[i, g > col[sheets[i].part]].append(e)
+
+    for e in edges:
+        u, v = e
+        a, b = sheets[u].part, sheets[v].part
+        c, d = col[a], col[b]
+        if e in labels:
+            continue
+        if sink in e:
+            i = v if u == sink else u
+            gutter(e, col[sheets[i].part] + (u == sink), [i])
+        elif a == b:
+            lo, hi = sorted((rank[u], rank[v]))
+            if hi == lo + 1:
+                adjacent.append(e)
+            else:
+                side = rank[u] < rank[v]
+                local[a, side][e] = lo, hi
+                for i in e:
+                    ports[i, side].append(e)
+        elif c == d:
+            gutter(e, c + (c == len(PROOF) - 1), e)
+        elif abs(c - d) == 1:
+            gutter(e, max(c, d), e)
+        else:
+            # Cross intervening columns in the clear strip above the bands.
+            bridges[e] = len(bridges)
+            gutter(e, c + (c < d), [u])
+            gutter(e, d + (d < c), [v])
 
     def place(i, x, y, w):
         s = sheets[i]
         lines[i] = wrap(f"{s.num}. {s.title}", w - 2 * PAD)
         if not s.stem:
             lines[i].append("(in preparation)")
-        h = len(lines[i]) * LH + 15
+        count = max(len(ports[i, side]) for side in (False, True))
+        h = max(len(lines[i]) * LH + 15, count * 11 + 10)
         box[i] = x, y, w, h
         return y + h
 
-    def column(part, c, y):
-        if not order.get(part):
-            return y
+    track = {}
+
+    def column(part, y):
         start = y
+        x = left(col[part])
         heading = part in titles
+        margins = []
+        for side in (False, True):
+            lanes, count = assign_lanes(local[part, side])
+            margin = PAD + count * LANE if heading else 0
+            margins.append(margin)
+            for e, lane in lanes.items():
+                offset = PAD + lane * LANE
+                for i in e:
+                    track[e, i] = x + (bw - offset if side else offset)
         if heading:
-            title = wrap(f"Part {part}. {titles[part]}", bw - 2 * PAD - 40)
+            # Leave room to take a statement arrow through the heading.
+            reserve = margins[1] + 30 if (order[part][0], sink) in labels else PAD
+            title = wrap(f"Part {part}. {titles[part]}", bw - PAD - reserve)
             y += LH * len(title) + 2 * PAD
-        for i, depth in order[part]:
-            col[i] = c
-            indent = PAD + INDENT * depth if heading else 0
-            y = place(i, left(c) + indent, y, bw - indent - (PAD if heading else 0))
-            y += PAD
+        for i in order[part]:
+            y = place(i, x + margins[0], y, bw - sum(margins)) + 15
+        y -= 15 - PAD
         if heading:
-            clusters.append((title, left(c), start, bw, y - start, part in INPUTS))
+            clusters.append((title, x, start, bw, y - start, part in INPUTS))
         return y
 
-    def exit_x(i, c):
-        # A real Part reserves the right end of its heading for the arrow.
-        return left(c) + (bw - PAD - 13 if sheets[i].stem else bw / 2)
-
     end = place(sink, WIDTH * .30, MARGIN, WIDTH * .40)
-    top = end + 76
+    top = end + 84 + len(bridges) * LANE
     bottom = top
-    for c, parts in enumerate(PROOF):
+    for parts in PROOF:
         y = top
         for part in parts:
-            if y > top:
-                y += 24 if part == "Warm-up" else 68
-            y = column(part, c, y)
+            y = column(part, y) + 36
         bottom = max(bottom, y)
+    height = max(column(p, bottom + 12) for p in INPUTS) + MARGIN
 
-    # Each input rises from its column to the nearer side of the Part
-    # using it.  Arrows from the same input share a vertical trunk.
-    routes = {}
-    intervals = {}
-    for e, kind in edges.items():
-        if kind != "inc":
+    def middle(i):
+        _, y, _, h = box[i]
+        return y + h / 2
+
+    # Reuse a gutter lane only for disjoint spans of boxes. Keep the
+    # outer gutters within the page margins.
+    for g, group in gutters.items():
+        intervals = {}
+        for e, nodes in group.items():
+            low = min(box[i][1] for i in nodes) if len(nodes) == 2 else end
+            intervals[e] = low, max(box[i][1] + box[i][3] for i in nodes)
+        lanes, count = assign_lanes(intervals)
+        start = 0 if g == 0 else left(g - 1) + bw
+        stop = WIDTH if g == len(PROOF) else left(g)
+        spacing = min(LANE, (stop - start - 8) / count)
+        for e, lane in lanes.items():
+            # Outermost lanes carry the longest spans on either margin.
+            offset = (lane - (count - 1) / 2) * spacing
+            if g == len(PROOF):
+                offset = -offset
+            for i in group[e]:
+                track[e, i] = (start + stop) / 2 + offset
+
+    # Space the endpoints on each side. Nest the shorter elbows inside
+    # the longer ones to avoid crossings at a common source or target.
+    points = {}
+    for (i, side), group in ports.items():
+        x, y, w, h = box[i]
+        px = x + w if side else x
+
+        def port_order(e):
+            other = e[1] if e[0] == i else e[0]
+            target = end if e in bridges else middle(other)
+            distance = abs(track[e, i] - px)
+            return (0, distance) if target < middle(i) else (1, -distance)
+
+        for j, e in enumerate(sorted(group, key=port_order)):
+            dy = (j - (len(group) - 1) / 2) * 11
+            points[e, i] = px, middle(i) + dy
+
+    for e in adjacent:
+        u, v = e
+        x, y, w, h = box[u]
+        _, vy, _, vh = box[v]
+        down = y < vy
+        cx = x + w / 2
+        if (v, u) in edges:
+            cx += 10 if down else -10
+        paths[e] = [(cx, y + h if down else y), (cx, vy if down else vy + vh)]
+
+    for e in edges:
+        if e in paths or sink in e:
             continue
         u, v = e
-        a = exit_x(u, INPUTS.index(sheets[u].part))
-        b = left(col[v]) - GAP / 2 if a < left(col[v]) else left(col[v]) + bw + GAP / 2
-        routes[e] = a, b
-        lo, hi = intervals.get(u, (a, a))
-        intervals[u] = min(lo, b), max(hi, b)
-    lanes, count = assign_lanes(intervals)
-    low = bottom + 36 + count * LANE
-    height = max(column(p, c, low) for c, p in enumerate(INPUTS)) + MARGIN
+        p, q = points[e, u], points[e, v]
+        x, z = track[e, u], track[e, v]
+        route = [p, (x, p[1])]
+        if e in bridges:
+            y = top - 18 - bridges[e] * LANE
+            route.extend([(x, y), (z, y)])
+        paths[e] = route + [(z, q[1]), q]
 
-    paths, captions = {}, {}
-    main = sorted((e for e in edges if e[1] == sink),
-                  key=lambda e: (col[e[0]], e not in labels))
-    for e, kind in edges.items():
-        u, v = e
-        ux, uy, uw, uh = box[u]
-        vx, vy, vw, vh = box[v]
-        if kind == "main":
-            # Nested elbows, the outside arrows travelling highest.
-            k = main.index(e)
-            ex = vx + vw * (k + 1) / (len(main) + 1)
-            level = end + 34 + 11 * min(k, len(main) - 1 - k)
+    # Nest the elbows at the proof, with the outside arrows highest.
+    main = {}
+    for e in edges:
+        if sink in e:
+            i = e[1] if e[0] == sink else e[0]
             if e in labels:
-                x = exit_x(u, col[u])
-                start = [(x, uy)]
-                captions[e] = ex + 9, end + 21
-            else:
-                x = left(col[u]) + bw + GAP / 4
-                start = [(ux + uw, uy + uh / 2), (x, uy + uh / 2)]
-                if abs(x - ex) < LANE:
-                    paths[e] = start + [(x, end)]
-                    continue
-            paths[e] = start + [(x, level), (ex, level), (ex, end)]
-        elif kind == "tree":
-            if sheets[u].part == sheets[v].part:
-                tx = vx + 7
-                cy = uy + uh / 2
-                paths[e] = [(ux, cy), (tx, cy), (tx, vy + vh)]
-            elif not sheets[v].stem:
-                x = exit_x(u, col[u])
-                paths[e] = [(x, uy), (x, vy + vh)]
-            else:
-                # A supporting Part hangs below the whole tree it serves.
-                x = left(col[v]) - GAP / 4
-                y = vy + (vh - 7 if sheets[u].part != "Warm-up" else vh / 2)
-                paths[e] = [(ux, uy + uh / 2), (x, uy + uh / 2), (x, y), (vx, y)]
-        elif kind == "inc":
-            a, b = routes[e]
-            y = bottom + 20 + lanes[u] * LANE
-            paths[e] = [(a, uy), (a, y), (b, y), (b, vy + vh / 2),
-                        (vx if b < vx else vx + vw, vy + vh / 2)]
-        elif kind == "dep":
-            x = (ux + uw + vx) / 2
-            paths[e] = [(ux + uw, uy + uh / 2), (x, uy + uh / 2),
-                        (x, vy + vh / 2), (vx, vy + vh / 2)]
-    return box, lines, clusters, paths, captions, bottom + 8, height
+                x, y, w, _ = box[i]
+                track[e, i] = x + w - 12
+                points[e, i] = track[e, i], y
+            main[e] = track[e, i]
+    sx, _, sw, _ = box[sink]
+    for k, e in enumerate(sorted(main, key=main.get)):
+        x = main[e]
+        ex = sx + sw * (k + 1) / (len(main) + 1)
+        level = end + 34 + 11 * min(k, len(main) - 1 - k)
+        i = e[1] if e[0] == sink else e[0]
+        p = points[e, i]
+        start = [p]
+        if e in labels:
+            captions[e] = ex + 9, end + 21
+        else:
+            start.append((x, p[1]))
+        route = start + [(x, level), (ex, level), (ex, end)]
+        paths[e] = route[::-1] if e[0] == sink else route
+
+    return box, lines, clusters, paths, captions, bottom - 18, height
 
 
 # ---------------------------------------------------------------- SVG
@@ -413,13 +506,14 @@ def render_svg(sheets, titles, sink, order, edges, labels):
                    f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="5"/>')
         tx = x + w / 2 if i == sink else x + PAD
         anchor = ' text-anchor="middle"' if i == sink else ""
+        ty = y + (h - len(lines[i]) * LH) / 2 + 12.5
         for j, text in enumerate(lines[i]):
             body = escape(text)
             if j == 0:
                 body = f'<tspan class="num">{s.num}.</tspan>{body[len(s.num) + 1:]}'
             elif not s.stem and j == len(lines[i]) - 1:
                 body = f'<tspan class="note">{body}</tspan>'
-            out.append(f'<text x="{tx}" y="{y + 20 + j * LH}"{anchor}>{body}</text>')
+            out.append(f'<text x="{tx}" y="{ty + j * LH}"{anchor}>{body}</text>')
         out.append(f'</{tag}>')
     out.append(f'<script>//<![CDATA[{SCRIPT}//]]></script>')
     out.append('</svg>')
@@ -433,7 +527,9 @@ def render_page(svg):
 #+BEGIN_EXPORT html
 <figure class="fc-fig" tabindex="0">
 {svg}
-<figcaption>Arrows point from an input to its use.  Dashed boxes mark Parts in preparation.</figcaption>
+<figcaption>Arrows point from an input to its use. Arrows between Part heads summarize
+links between Parts. Dashed boxes mark Parts in preparation. Hover over a chapter
+or focus it to highlight its arrows.</figcaption>
 </figure>
 #+END_EXPORT
 """
