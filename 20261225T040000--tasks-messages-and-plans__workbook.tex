@@ -38,7 +38,9 @@
 Contraction over internal bits (Chapter~\ref{b01-chap}), the signed
 random-access machine (Chapter~\ref{b02-chap}) and advice
 (Chapter~\ref{b03-chap}).  We use \(h,V\) and the conventions
-of \eqref{b03-eq:counts}.  Constants in word length bounds may
+of \eqref{b03-eq:counts}.  Each family of computations has prescribed
+\emph{size parameters}, here \(h\) and, when testing two strings
+for equality, their common length.  Constants in word length bounds may
 depend on the fixed programs and exponents in the bounds on local
 data, storage and time.  The bounds hold for all allowed inputs.
 
@@ -131,7 +133,7 @@ except the input bits by Problem~\ref{b01-pr:join}.
 \end{problem}
 
 In compressing a contraction we use a common program on
-\(O(\lg h)\)-bit words for the main tasks \cite[\S10.1]{Tensor}.
+\(O(\lg h)\)-bit words \cite[\S10.1]{Tensor}.
 Local addresses, counters and integer fields are bounded by \(h^C\)
 for a fixed \(C\), and we store and guess longer strings in pieces.
 We specify exceptions explicitly, such as \(O(h)\)-bit words for the
@@ -354,12 +356,13 @@ the tasks verify the length \cite[\S\S10.1 and~10.6]{Tensor}?
   the scheme is a pair of deterministic programs for the
   machine of Chapter~\ref{b02-chap} on \(O(h)\)-bit words.  The
   \emph{common check} receives \(j\), the size parameters, the advice and
-  a bit string.  It accepts exactly the valid \(\varrho\) and then writes
-  \(j'(\varrho)\) and the \(W_i(\varrho)\).  The \emph{local check} for
-  block \(i\) receives in addition the description and pin list of
-  block \(i\) and a second bit string.  For valid \(\varrho\) it
-  accepts exactly the valid \(\varrho_i\) and then writes
-  \(\Pi_i(\varrho,\varrho_i)\).
+  a bit string.  For valid \(\varrho\) it writes \(j'(\varrho)\)
+  and the \(W_i(\varrho)\), then accepts.  Otherwise it rejects.
+  The \emph{local check} for block \(i\) receives in addition the
+  description and pin list of block \(i\) and a second bit string.
+  Given a valid \(\varrho\), it rejects an invalid local report
+  and, for a valid \(\varrho_i\), writes \(\Pi_i(\varrho,\varrho_i)\)
+  and then accepts.
 \end{definition}
 
 The value is a dyadic sum (Definition~\ref{b01-def:dyadic}) whose
@@ -484,10 +487,12 @@ that block.  Given the input exponent, the common report determines
 \end{theorem}
 
 \begin{leanremark}
-  In \cite{OL},
+  In the model of \cite{OL}, each vertex has finitely many states.
+  A state gives the vertex an integer weight and each of its ports
+  a pair of natural numbers.
   \leansrc{OAI/NumberTheory/Transcendence/Tensor/Diagonal/GrammarSpec.lean}{60}{\nolinkurl{Slab.value}}
-  sums products of local weights over vertex states, testing that
-  opposite ports give reversed pairs of natural numbers and that
+  sums products of these weights over choices of one state per vertex,
+  testing that paired ports give reversed pairs and that
   each vertex marked by terminal \(i\) gives the prescribed bit
   \(x_i\).  In \eqref{eq:value} agreement is imposed by using one
   string for both ports.
@@ -549,6 +554,7 @@ Attempt these problems without consulting the chapter.
 \end{description}
 
 \begin{thebibliography}{99}
+\bibitem[ERH]{ERH} OpenAI, \emph{The extended Riemann hypothesis for Dedekind zeta functions}, preprint, 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
 \bibitem[OL]{OL} OpenAI, Lean formalization accompanying [ERH], \url{https://github.com/openai/math/tree/0a7d702/lean}.
 \bibitem[Tensor]{Tensor} OpenAI, \emph{Arithmetic tensor geometry}, preprint, 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
 \end{thebibliography}
