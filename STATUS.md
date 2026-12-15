@@ -2,6 +2,7 @@
 
 ## What changed
 
+- 15 December 2026: Part III, *The arithmetic bound* (S3), Part IV, *Pressure and probes*, and Part VII, *The calculus of geometric tensor functionals*.  Part II revised for precision.  Flowchart of the chapters; shared solutions on every problem.
 - 14 December 2026: A flowchart links the sheets and shows where the Parts in preparation enter the proof.
 - 14 December 2026: Part II, *From a zero to an excess of primes* (Chapters 8–11), proving S1.  Part I: explanations of the mechanism of the proof (index) and of several conditions; Part numbering for the whole proof.
 - 14 December 2026: Part I, *The reduction* (seven chapters), first public version, with the warm-up W1.  ERH is deduced from four precisely stated results (S1–S4); the Parts proving them are in preparation.
