@@ -2,6 +2,7 @@
 
 ## What changed
 
+- 15 December 2026: Warm-ups W2–W4: prices on a triangle, a sunflower bound from prices, and the logic of Parts XI–XVI with the shorter computation as a hypothesis.
 - 15 December 2026: Part XI, *The machine model*.
 - 15 December 2026: Part X, *The modular spectral plane* (Chapters 88–90): the plane from one statement about low-rank approximations of the identity, which Parts XI–XVI (in preparation) prove.
 - 15 December 2026: Part VIII, *Spectral spaces*, and Part IX, *Adelic comparison*.  Part VII: cone lemmas stated generally.
