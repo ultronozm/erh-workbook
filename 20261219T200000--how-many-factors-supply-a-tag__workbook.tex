@@ -1,0 +1,488 @@
+\documentclass[reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+\externaldocument[ex-]{20261215T030000--the-excess-per-output__workbook}
+\externaldocument[vs-]{20261215T040000--virtual-spectral-algebras__workbook}
+\externaldocument[ad-]{20261215T050000--admissible-families__workbook}
+\externaldocument[c4-]{20261219T040000--a-product-with-prescribed-directions__workbook}
+\externaldocument[d1-]{20261219T150000--raising-the-multiplicity-of-a-high-digit__workbook}
+\externaldocument[d2-]{20261219T160000--which-terms-should-be-subtracted__workbook}
+\externaldocument[d3-]{20261219T170000--ordered-factorization-and-cancellation-in-one-slot__workbook}
+\externaldocument[d5-]{20261219T190000--comparing-two-ways-to-split-a-product__workbook}
+
+\newcounter{chap}
+\input{chapters}\chapnumber{20261219T200000}
+\renewcommand{\thesection}{\thechap.\arabic{section}}
+\numberwithin{equation}{section}
+
+\theoremstyle{definition}
+\newtheorem{problem}{Problem}[section]
+\newtheorem{definition}{Definition}[section]
+\theoremstyle{plain}
+\newtheorem{lemma}{Lemma}[section]
+\theoremstyle{definition}
+\newtheorem{example}{Example}[section]
+\theoremstyle{remark}
+\newtheorem*{leanremark}{In the Lean formalization}
+\newcommand{\leansrc}[3]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1\#L#2}{#3}}
+\newcommand{\leanfile}[2]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\A}{\mathcal{A}}
+\newcommand{\M}{\mathcal{M}}
+\newcommand{\spec}{\operatorname{spec}}
+\newcommand{\cuts}{\mathbf{D}}
+\newcommand{\ball}{\mathbb{B}}
+\setlength{\emergencystretch}{2em}
+
+\title{How many factors supply a tag?}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\refstepcounter{chap}\label{chap}
+
+\paragraph{Prerequisites.}
+Chapters~\ref{ex-chap}, \ref{vs-chap}, \ref{ad-chap}, \ref{d1-chap},
+\ref{d2-chap}, \ref{d3-chap} and~\ref{d5-chap}.
+Take \(q\ge1000\) and \(\xi>0\) fixed.  All estimates as the integer
+\(m\to\infty\) may depend only on \(q,\xi\).  Take \(m\) sufficiently large.
+
+\section{The terms left after subtraction}\label{sec:target}
+
+Theorem~\ref{d5-thm:tag} applies the tag test
+(Definition~\ref{d1-def:test}) to one output coordinate at a time
+for a \emph{high digit}, an integer \(N/2\le j<N:=\lfloor m^{1+2\xi}\rfloor\).
+
+Recall Definitions~\ref{vs-def:momenta} and~\ref{vs-def:vsa}
+\cite[Definition~5.1]{ERH}.
+The \emph{momentum space} \(\M\) is the closure, in the product topology,
+of the image of the plane in \([-\infty,\infty]^{\R^2}\) under
+evaluation at all real linear forms.  For \(P\in\M\), write \(a\cdot P\) for the
+coordinate indexed by \(x\mapsto a\cdot x\), \(a\in\R^2\), and
+\(s(P),r(P)\) for the two standard coordinates.
+Take a virtual spectral algebra \((\A,\iota)\) for a finite field
+\(k\), a finite nonempty set \(E\) and \(m\).  Use the notation of
+Definition~\ref{d1-def:test}, in particular \(\spec=\spec_m\)
+and \(\tau(z,P)\) for the number of tags passed.
+
+A \emph{bit} is a function \(b_0:E\to\{0,1\}\subseteq k\).
+Write \(b:=\iota(b_0)\).  For a closed interval \(I_w\) of output slopes write
+\[
+  \mathcal{E}_w:=\{P=(s,r)\in\R^2:0.9\le s\le1.1,\ r/s\in I_w\}.
+\]
+In the expansion of multiplication by \(b\) we show that two families
+of terms give vectors whose components all pass tag \(m\) on \(\mathcal{E}_w\)
+\cite[(20.2), \S20.6.3]{ERH}.  For one family it suffices to measure the
+change of direction from input to output.  For the other, we use \(m\)
+individual factors.  The difficulty is to control the contribution
+of one factor when only an average over several factors is prescribed.
+
+\paragraph{Directions and times.}
+Take \(M\ge1000q\) and slope intervals \(I_x,I_y,I_w\) satisfying
+Definition~\ref{c4-def:seed}(iii), without the upper bound on \(M\).
+Write \(C(I)=\{(s,r):s>0,\ r/s\in I\}\).  Recall from
+Definition~\ref{d1-def:clock} the clock \(t\) and the form
+\(\ell(P)=(r-a_x^+s)/d_{xy}\), where \(a_x^+=\max I_x\) and
+\(d_{xy}=\min I_y-a_x^+\) \cite[Definition~15.3 and \S20.1]{ERH}.
+
+\begin{example}\label{eg:times}
+  With \(a_x^+=0,\ d_{xy}=1,\ q=1009\), the clock at
+  \((1,1)\) reads \(1\), and at \((1,1008/1009)\) it reads
+  \(1+1/1008\).  The horizontal coordinates agree.
+\end{example}
+
+Use the cells, sampled times \(t(C)\), \(k_c=\lceil m(\log m)^3\rceil\)
+and \(v_0=1/(100qk_c)\) of Definition~\ref{d1-def:cells}, with
+\(U_m=mM\), \(V_c=U_m^{40}\), \(Z_c=U_m^{60}\) as in \eqref{d1-eq:scales}.
+By Problems~\ref{d1-pr:sectors} and~\ref{d1-pr:grid},
+\(\lVert\ell\rVert\le2M^2\) and
+\(\lvert t(C)-t(P)\rvert\le U_m^{-20}\) for \(0\ne P\in C\).
+On \(C(I_x),C(I_y),C(I_w)\), respectively, \(\ell/s\) lies in
+\[
+  [-q^{-2},0],\qquad [1,1+q^{-2}],\qquad [1-2/q,1-1/(2q)] .
+\]
+
+\paragraph{Multiplication followed by a cut.}
+Write \(\ball_{\varrho}=\{P\in\R^2:\lVert P\rVert\le\varrho\}\) and
+\(\mathcal{I}:=\{P\in\M:s(P)=+\infty\}\).
+In the application, if \(U\) holds \(f:E\to k\) and
+\(h_U(P)\ge B\lVert P\rVert\) off \(C(I)\) in the plane for \(B>0\)
+and a bounded interval \(I\), open or closed, then (T1) gives
+\[
+  \spec(\iota(f))\subseteq C(I)\cup\ball_{1/B}\cup\mathcal{I}
+\]
+by Problems~\ref{d5-pr:wall} and~\ref{d5-pr:direction}
+\cite[\S\S20.5.1--20.5.2]{ERH}.
+
+The \emph{anchor} is the initial factor \(y'\in\A\).
+For it and each multiplier \(u\in\A\) we retain only the weaker inclusions
+\begin{equation}\label{eq:regions}
+  \begin{aligned}
+    \spec(y')&\subseteq C(I_y)\cup\ball_{M^{-10}}\cup\mathcal{I},\\
+    \spec(u)&\subseteq C(\operatorname{int} I_x)\cup\ball_{Z_c^{-1}}\cup\mathcal{I}.
+  \end{aligned}
+\end{equation}
+The construction uses \(B=M^{10}\) for the anchor and \(B=Z_c\)
+for the multipliers.
+
+For the linear maps \(D_C\) of Problem~\ref{d5-pr:cuts} we use only
+\(\sum_C D_C=1\), \(\spec_{h'}(D_C z)\subseteq\spec_{h'}(z)\)
+and \(\spec_{h'}(D_C z)\cap\R^2\subseteq C\) for every \(z\in\A\)
+and \(1\le h'\le m\).  With \(V=\bigoplus_C\A\) recall from Definition~\ref{d5-def:matrix}
+and Problem~\ref{d5-pr:commute} that
+\[
+  \cuts z=(D_C z)_C,\qquad (T_u)_{C',C}z=D_{C'}(uz),\qquad
+  T_uT_{u'}=T_{uu'} .
+\]
+All these operators commute, even for elements obtained by further cuts.
+
+\begin{example}\label{eg:letter}
+  For two abstract cells with maps \(\mathrm{id},0\) on \(\mathbb{F}_3\),
+  \(T_1(1,2)=(0,0)\), so \(T_1\) need not be the identity.
+\end{example}
+
+\begin{definition}\label{def:path}
+  The \emph{displacement} of a block from \(C\) to \(C'\) is
+  \(t(C')-t(C)\).  A \emph{path} of length \(h\in\Z_{\ge0}\) consists of
+  cells \(C_0,\ldots,C_h\) and blocks from \(C_{i-1}\) to \(C_i\)
+  of endomorphisms of \(V\), \(1\le i\le h\).
+  Its displacement is \(t(C_h)-t(C_0)\), the sum over the steps,
+  and its mean displacement for \(h\ge1\) is \((t(C_h)-t(C_0))/h\).
+  For letters \(T_{u_i}\), \(u_i\in\A\), starting with \(\cuts y'\), write
+  \[
+    f_0:=D_{C_0}y',\qquad f_i:=D_{C_i}(u_i f_{i-1}).
+  \]
+  The path \emph{contributes at} \(P\in\M\) if \(P\in\spec(f_h)\).
+\end{definition}
+
+\begin{example}\label{eg:steps}
+  For three abstract cells with times \(1,1.003,1.002\), the steps
+  have displacements \(0.003,-0.001\).
+  The displacement is \(0.002\), independent of the middle time.
+\end{example}
+
+\section{How far can one step go?}\label{sec:speed}
+
+To exclude products with small average displacement per step we need
+a lower bound for total displacement.
+To count tags we need bounds for a step in terms of its letter.
+What does a contribution at \(P\in\mathcal{E}_w\) force along a path
+of length \(h\le2k_c\) satisfying \eqref{eq:regions}?
+
+By (V2) of Definition~\ref{vs-def:vsa}, \eqref{vs-eq:spectral-product},
+the tag count of a product is at least the minimum of \(m\) and the
+combined counts over all splittings \(P=P'+Q\) in the last spectra
+(Definition~\ref{vs-def:splitting}).  Combine by addition except at
+\(P'=Q=0\), where we take the maximum.
+Take a path of length \(h\le2k_c\) satisfying
+\eqref{eq:regions} and contributing at \(P\in\mathcal{E}_w\).
+
+\begin{problem}\label{pr:trace}
+  Starting with \(P_h:=P\), find a \emph{trace} consisting of
+  \(P_i\in\spec(f_i)\) for \(0\le i\le h\)
+  and \(Q_i\in\spec(u_i)\) for \(1\le i\le h\) such that
+  \(P_i=P_{i-1}+Q_i\) for \(1\le i\le h\).
+\end{problem}
+
+Use one such trace for the rest of this section.
+The following implication for a splitting in \(\M\) is proved in
+Problem~\ref{d5-pr:coordinate} \cite[\S20.5.1]{ERH}.  For \(a,b\in\R\),
+\[
+  P=P'+Q,\quad s(P')\ge a,\quad s(Q)\ge b
+  \quad\Longrightarrow\quad s(P)=s(P')+s(Q)\ge a+b
+\]
+with \(+\infty\) allowed.
+
+\begin{problem}\label{pr:finite}
+  Show first that \(s(P_i)\ge-M^{-10}-i/Z_c\), then that
+  \(s(P_i),s(Q_i)\) are finite by working backwards.
+  Deduce that all additions take place in the plane and \(P_i\in C_i\).
+\end{problem}
+
+\begin{problem}\label{pr:drift}
+  Write \(\epsilon_{\ell}:=2k_c(1+\lVert\ell\rVert)/Z_c\).
+  Show that \(\epsilon_{\ell}=o(1)\) and, for \(0\le i\le i'\le h\),
+  \[
+    s(P_{i'})\ge s(P_i)-\epsilon_{\ell},\qquad
+    \ell(P_{i'})\le\ell(P_i)+\epsilon_{\ell} .
+  \]
+\end{problem}
+
+\begin{problem}\label{pr:anchor}
+  Prove \(\ell(P_i)\ge0.9(1-2/q)-\epsilon_{\ell}\) and thus exclude
+  \(P_0\in\ball_{M^{-10}}\).  Use the bounds on \(\ell(P_0)/s(P_0)\)
+  to obtain \(0.8\le s(P_i),\ell(P_i)\le1.2\) for all \(i\).
+\end{problem}
+
+\begin{problem}\label{pr:unclip}
+  Use \(r=a_x^+s+d_{xy}\ell\) to prove \(\lVert P_i\rVert\le6M\).
+  Deduce \(t(P_i)=s(P_i)/\ell(P_i)\) even in the intermediate cells.
+\end{problem}
+
+\begin{problem}\label{pr:advance}
+  Show \(t(P_0)\le1\) and \(t(P_h)\ge(1-1/(2q))^{-1}\).
+  Allow for sampling at the two ends to deduce \cite[(20.6)]{ERH}
+  \begin{equation}\label{eq:advance}
+    t(C_h)-t(C_0)\ge1/(3q).
+  \end{equation}
+\end{problem}
+
+\begin{problem}\label{pr:change}
+  Derive the exact change in time
+  \[
+    t(P_i)-t(P_{i-1})=
+    \frac{s(Q_i)}{\ell(P_i)}
+    -\frac{s(P_{i-1})\ell(Q_i)}{\ell(P_i)\ell(P_{i-1})}.
+  \]
+\end{problem}
+
+\begin{problem}\label{pr:speed}
+  For \(Q_i\in C(I_x)\) show that the change in time lies between
+  \(s(Q_i)/2\) and \(2s(Q_i)\).  Check \(1/0.8+1.2/(0.8^2 q^2)<2\).
+  For \(Q_i\in\ball_{Z_c^{-1}}\) bound the absolute change by
+  \(2(1+\lVert\ell\rVert)/Z_c\).
+\end{problem}
+
+\begin{problem}\label{pr:sampling}
+  Show that for \(1\le i\le h\),
+  \[
+    \big|(t(C_i)-t(C_{i-1}))-(t(P_i)-t(P_{i-1}))\big|\le2U_m^{-20}.
+  \]
+  Show that \(2U_m^{-20}\) and \(2(1+\lVert\ell\rVert)/Z_c\) are both \(o(v_0)\).
+\end{problem}
+
+\section{From an average to one slot}\label{sec:window}
+
+To exclude paths of small mean displacement we use only their endpoints.
+To apply Problems~\ref{pr:speed} and~\ref{pr:sampling} at one step,
+how can we choose a path expansion that excludes displacements on one
+side of a given interval at a specified occurrence of a letter?
+
+For commuting letters on \(V\) use the ordered factorization
+of Lemma~\ref{d3-lem:factor} and the window coefficients \(W_I\)
+of Definition~\ref{d3-def:window} \cite[Lemmas~19.1--19.2]{ERH}.
+For the fast windows \(I=[a_f,2a_f)\) of Definition~\ref{d1-def:cells}
+we use \(F_I^{-1}\), and for the slow coefficient \(S_h\) we use \(F_{(-\infty,v_0)}\) itself with
+\(h\) copies of \(T_b\).  Assume \eqref{eq:regions} for \(b\).
+
+\begin{example}\label{eg:window}
+  Take two abstract cells with times \(0,3\) and one slot with only
+  the block from the first to the second nonzero.  For \(3\in I\)
+  we have \(F_I=1+z_1 M_1\) and \(W_I(M_1)=-M_1\).
+\end{example}
+
+By Lemma~\ref{d3-lem:cancel} each block of either coefficient is an
+integral linear combination of path values using each slot once.
+At one chosen slot of \(W_I\) we may require displacement \(\ge a_f\)
+or, in a separate expansion, \(<2a_f\).  By (V1) of
+Definition~\ref{vs-def:vsa} a sum has last spectrum contained in
+the union of the last spectra of its summands.
+
+\begin{problem}\label{pr:slow}
+  For \(1\le h<2k_c\) show that every path in the expansion of a
+  nonzero block of \(S_h\) has displacement less than
+  \(2k_cv_0=1/(50q)\).  Deduce from \eqref{eq:advance} that
+  \(\spec((S_h\cuts y')_C)\cap\mathcal{E}_w=\varnothing\)
+  for every cell \(C\).
+\end{problem}
+
+\section{Counting the factors}\label{sec:keep}
+
+To add tags by (V2) we must avoid the exceptional maximum at the origin.
+After excluding paths by displacement, how can one test parameter
+\(\theta\in[m^{-\xi},m^{\xi}]\) supply \(m\) factors that pass tag \(1\)
+everywhere and whose last spectra omit \(0\)?
+
+In the notation of \eqref{d1-eq:seed}, fix the entry \(\kappa(w)\), lane \(a\) and bit position \(\nu\) in
+the low indices \(\mathbf{i}=(\kappa(w),a,\nu,I,d_0)\) of
+Definition~\ref{d1-def:pad}.  Here we need only \(\gamma\in k^{\times}\)
+and, for each pair \((I,d_0)\), elements \(A_b,L_b\in\A\) with
+\(L_b=\gamma b+A_b\) and \eqref{eq:regions} for \(A_b/\gamma,L_b/\gamma\).
+In the application these are the images under \([\,]_v\).
+
+Recall from Definition~\ref{d2-def:terms} and Problem~\ref{d2-pr:room}
+that in \(\Phi_e\) the first fast window \(I_*\) of maximal degree
+contains a group of \(2m\) slots for each cover interval \([d_0,2d_0]\).
+A Keep term uses fewer than \(m\) pads in all \cite[\S20.3]{ERH}.
+
+\begin{example}\label{eg:keep}
+  Three pads for \(d_0=m^{-\xi}\) and none elsewhere give a Keep
+  term with \(2m-3\) low slots in that group.
+\end{example}
+
+Our letters commute and satisfy
+\(T_b^2=T_b=T_{L_b/\gamma}-T_{A_b/\gamma}\) for each pair.
+Apply \eqref{d2-eq:template} to \(\cuts y'\) \cite[(20.2)]{ERH}.
+Lemma~\ref{d5-lem:comparison} compares the Correction terms with
+the integral execution of Definition~\ref{d2-def:run}, and
+Problem~\ref{pr:slow} excludes the slow terms on \(\mathcal{E}_w\).
+We treat the Keep terms.
+
+Assume the following instance of (T2) of Definition~\ref{d1-def:test}
+for one \(\theta\in[m^{-\xi},m^{\xi}]\), every pair \((I,d_0)\)
+and every \(P\in\M\), with \(\varphi_{\mathbf{i}}=d_0a_f/8\)
+\cite[Definition~5.3, \S\S20.2, 20.5]{ERH}.
+\begin{equation}\label{eq:test}
+  s(P)\in\R,\quad \varphi_{\mathbf{i}}<\theta s(P)<q\varphi_{\mathbf{i}},\quad V_c s(P)>3/4
+  \quad\Longrightarrow\quad P\notin\spec_1(L_b).
+\end{equation}
+Recall from (V3) of Definition~\ref{vs-def:vsa} that a cut at \(s=c\)
+splits the identity into two linear maps restricting each spectrum
+to \(s\le c\) and \(s\ge c\), respectively.
+
+\begin{problem}\label{pr:split}
+  In a Keep term choose a cover interval \([d_0,2d_0]\ni\theta\).
+  For \(I_*=[a_f,2a_f)\), show that at least
+  \(m+1\) slots of the group for \(d_0\) use \(T_{L_b/\gamma}\).
+  Designate \(m\) of them.  Use two cuts to write
+  \(L_b/\gamma=u_-+u_0+u_+\) with each spectrum contained in the
+  original one and respectively in
+  \[
+    s\le a_f/4,\qquad a_f/4\le s\le8a_f,\qquad s\ge8a_f .
+  \]
+\end{problem}
+
+\begin{problem}\label{pr:middle}
+  For this low index \(\mathbf{i}\) verify \cite[(20.1) and proof of Lemma~20.3]{ERH}
+  \[
+    \theta[a_f/4,8a_f]\subseteq[2\varphi_{\mathbf{i}},128\varphi_{\mathbf{i}}]
+    \subset(\varphi_{\mathbf{i}},q\varphi_{\mathbf{i}}),\qquad V_c v_0/4>3/4 .
+  \]
+  Deduce from \eqref{eq:test} that \(\spec_1(u_0)=\varnothing\).
+  Show also that \(0\notin\spec(u_0)\).
+\end{problem}
+
+Expand \(T_{L_b/\gamma}=T_{u_-}+T_{u_0}+T_{u_+}\) at the designated
+slots by multilinearity.  In each term using \(u_-\) or \(u_+\),
+choose one such occurrence before choosing a path expansion.
+All paths have length \(h:=\sum_I n_I+\chi\le2k_c\), where \(\chi\)
+is the trailing exponent in \(\Phi_e\).
+
+\begin{problem}\label{pr:lower}
+  If a designated slot uses \(u_-\), choose one such slot.
+  Find a path expression requiring displacement at least \(a_f\) there.
+  Show that a path contributing on \(\mathcal{E}_w\) would have
+  displacement at most \(a_f/2+o(v_0)<a_f\) there.
+\end{problem}
+
+\begin{problem}\label{pr:upper}
+  For a designated slot using \(u_+\), require displacement below
+  \(2a_f\).  In a trace of a contribution on \(\mathcal{E}_w\) using that
+  slot at step \(i\), exclude \(Q_i\in\ball_{Z_c^{-1}}\) and
+  deduce displacement at least \(4a_f-o(v_0)>2a_f\) there.
+\end{problem}
+
+\begin{problem}\label{pr:tags}
+  Suppose \(u_0\) was chosen at every designated slot.  On any path write
+  \(h'_i\) for the number of designated slots among the first \(i\)
+  steps in order of action.  Prove \(\tau(f_i,P)\ge h'_i\) for every
+  \(P\in\M\) and \(0\le i\le h\).  Account for the maximum at a pair
+  of origins in (V2).
+  Deduce \(f_h=0\).
+\end{problem}
+
+\begin{problem}\label{pr:sum}
+  Sum over paths, starting cells and choices at the designated slots.
+  Prove that each component of \(\Phi_e\cuts y'\) passes tag \(m\)
+  on \(\mathcal{E}_w\).
+\end{problem}
+
+Problems~\ref{pr:slow} and~\ref{pr:split}--\ref{pr:sum} give the input
+to Lemma~\ref{d5-lem:exclude} \cite[\S20.6.2, Lemma~20.3]{ERH}.
+
+\begin{lemma}\label{lem:exclude}
+  With the clock and cell maps above, assume \eqref{eq:regions}
+  for \(y'\) and \(u=b,A_b/\gamma,L_b/\gamma\) for every pair.
+  Assume \eqref{eq:test} for one \(\theta\in[m^{-\xi},m^{\xi}]\)
+  common to all pairs and momenta.  For every cell \(C\),
+  \[
+    \begin{aligned}
+      \spec((S_h\cuts y')_C)\cap\mathcal{E}_w&=\varnothing
+      &&(1\le h<2k_c),\\
+      \spec((\Phi_e\cuts y')_C)\cap\mathcal{E}_w&=\varnothing
+      &&(e\text{ a Keep term}).
+    \end{aligned}
+  \]
+\end{lemma}
+
+\begin{leanremark}
+  In \cite{OL},
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Clock/Geometry/Motion.lean}{143}{\nolinkurl{Frame.step}}
+  propagates bounds from the two ends and
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Clock/Geometry/Motion.lean}{210}{\nolinkurl{Grid.speed}}
+  bounds the step in a window \([a,b)\) with \(b=100a\).
+  The displacement is \(<a\) for horizontal momentum \(\le a/4\)
+  and \(\ge b\) for horizontal momentum \(\ge4b\).
+  For this window,
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Clock/Tag/Correction.lean}{70}{\nolinkurl{window_test}}
+  supplies the three pieces and
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Clock/Window/Credit.lean}{193}{\nolinkurl{full_credit}}
+  combines the contributions of at least \(m\) occurrences of the
+  selected low letter in that window.
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall the total displacement \eqref{eq:advance}, the estimates for one
+step (Problems~\ref{pr:speed} and~\ref{pr:sampling}) and Lemma~\ref{lem:exclude}.
+Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-keep}
+  \emph{Reconstruct.}  For a Keep term \(e\), outline the proof that
+  each component of \(\Phi_e\cuts y'\) passes tag \(m\) on
+  \(\mathcal{E}_w\).  You may look up the definitions
+  of the clock and Keep terms, the spectral rules
+  (Definition~\ref{vs-def:vsa}), the low signal test \eqref{eq:test}
+  and cancellation in one slot (Lemma~\ref{d3-lem:cancel}).
+\end{problem}
+
+\begin{problem}\label{pr:back-average}
+  \emph{Why this way?}  For three abstract cells with times in
+  \([-10,10]\), give two consecutive steps of average displacement
+  \(v_0\) with one step of displacement zero.
+  Why does the average alone give no positive lower
+  bound at a designated slot?  Where does the proof choose a slot
+  before choosing the paths?
+\end{problem}
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:speed}}
+\begin{description}
+\item[\ref{pr:trace}] The empty minimum in (V2).
+\item[\ref{pr:finite}] Continuity of extended real addition in each coordinate away from opposite infinities.
+\item[\ref{pr:drift}] Positive parts of \(-s(Q_i)\) and \(\ell(Q_i)\).
+\item[\ref{pr:anchor}] The bounds at the two ends and the sector bounds for \(\ell/s\).
+\item[\ref{pr:speed}] The sector bounds and the operator norm.
+\end{description}
+
+\subsection*{\S\ref{sec:window}}
+\begin{description}
+\item[\ref{pr:slow}] The endpoints of a block.
+\end{description}
+
+\subsection*{\S\ref{sec:keep}}
+\begin{description}
+\item[\ref{pr:split}] Composition of the maps in (V3).
+\item[\ref{pr:middle}] First-spectrum inclusion in (V3) and scalar invariance.
+\item[\ref{pr:lower}] The first displacement restriction in the choice of paths.
+\item[\ref{pr:upper}] The second displacement restriction in the choice of paths.
+\item[\ref{pr:tags}] The last spectrum of the middle piece.
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-keep}] Choose a cover interval, split the selected letters, compare displacements, count tags.
+\item[\ref{pr:back-average}] Compare the two orders of the steps, then choose an occurrence of \(u_-\) or \(u_+\).
+\end{description}
+
+\begin{thebibliography}{ERH}
+\bibitem[ERH]{ERH} OpenAI, \emph{The extended Riemann hypothesis for Dedekind zeta functions}, preprint, 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[OL]{OL} OpenAI, Lean formalization accompanying [ERH], \url{https://github.com/openai/math/tree/0a7d702/lean}.
+\end{thebibliography}
+
+\end{document}

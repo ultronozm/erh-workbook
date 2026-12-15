@@ -1,0 +1,660 @@
+\documentclass[reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathrsfs}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+\externaldocument[fr-]{20261215T010000--frobenius-classes-and-regular-data__workbook}
+\externaldocument[ts-]{20261215T015000--tensors-over-a-set__workbook}
+\externaldocument[gt-]{20261215T020000--geometric-tensor-functionals__workbook}
+\externaldocument[ex-]{20261215T030000--the-excess-per-output__workbook}
+\externaldocument[vs-]{20261215T040000--virtual-spectral-algebras__workbook}
+\externaldocument[ad-]{20261215T050000--admissible-families__workbook}
+\externaldocument[pf-]{20261215T060000--the-proof-from-four-statements__workbook}
+\externaldocument[rv-]{20261220T060000--reading-a-finite-value__workbook}
+\externaldocument[cr-]{20261220T080000--combining-reads-of-zero-increment__workbook}
+\externaldocument[a1-]{20261217T010000--one-comparison-pair__workbook}
+\externaldocument[a3-]{20261217T030000--recovering-an-exact-output__workbook}
+\externaldocument[c1-]{20261219T010000--sharing-a-difference__workbook}
+\externaldocument[c2-]{20261219T020000--three-choices-of-precision__workbook}
+\externaldocument[c4-]{20261219T040000--a-product-with-prescribed-directions__workbook}
+
+\externaldocument[d2-]{20261219T160000--which-terms-should-be-subtracted__workbook}
+\externaldocument[d5-]{20261219T190000--comparing-two-ways-to-split-a-product__workbook}
+\externaldocument[d6-]{20261219T200000--how-many-factors-supply-a-tag__workbook}
+\externaldocument[d7-]{20261219T210000--a-correction-with-zero-read-increment__workbook}
+
+\newcounter{chap}
+\input{chapters}\chapnumber{20261219T150000}
+\renewcommand{\thesection}{\thechap.\arabic{section}}
+\numberwithin{equation}{section}
+
+% The chapter table supplies the number until the split sheet is built.
+\IfFileExists{20261219T060000--splitting-an-integer-by-direction__workbook.aux}{%
+  \externaldocument[c6-]{20261219T060000--splitting-an-integer-by-direction__workbook}
+}{%
+  \begingroup\chapnumber{20261219T060000}%
+  \expandafter\xdef\csname r@c6-chap\endcsname{{\thechap}{}{}{Doc-Start}{20261219T060000--splitting-an-integer-by-direction__workbook.pdf}}%
+  \endgroup}
+
+\theoremstyle{definition}
+\newtheorem{problem}{Problem}[section]
+\newtheorem{definition}{Definition}[section]
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{example}{Example}[section]
+\theoremstyle{remark}
+\newtheorem*{leanremark}{In the Lean formalization}
+\newcommand{\leansrc}[3]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1\#L#2}{#3}}
+\newcommand{\leanfile}[2]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}}
+
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\OK}{\mathcal{O}_K}
+\newcommand{\Frob}{\operatorname{Frob}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\M}{\mathcal{M}}
+\newcommand{\spec}{\operatorname{spec}}
+\newcommand{\Blow}{\mathcal{B}_{\mathrm{low}}}
+\newcommand{\polylog}{\operatorname{polylog}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\GHZ}{\mathrm{GHZ}}
+\newcommand{\corr}{\mathscr{R}}
+\setlength{\emergencystretch}{2em}
+
+\title{Raising the multiplicity of a high digit}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\refstepcounter{chap}\label{chap}
+
+\paragraph{Prerequisites.}
+Chapters~\ref{fr-chap}--\ref{pf-chap}, \ref{c1-chap} and~\ref{c4-chap}.
+We recall the coordinate bound from Part~III, the fan split and assembly from
+Part~V and finite reads from Part~VII.
+Fix regular data \(K,q,(\alpha),g,\delta\) with \(q\ge1000\) sufficiently
+large in terms of \(K,\delta\), a regular family (Definition~\ref{fr-def:regular}),
+a generator \(\alpha\) and an integral basis.
+Use the comparison pair \(H,J\) for \(K,(\alpha)\) chosen for S3
+(Definition~\ref{a1-def:pair}, Problem~\ref{a1-pr:order}).
+Identify \(\F_q\) with \(\OK/(\alpha)\) by reduction of integers.
+As \(X\to\infty\) in \(\mathcal{X}\), constants may depend only on
+these data, the regularity constants and the prescribed seed bounds.
+
+\section{Changing the integer tested at other primes}\label{sec:target}
+
+S4 requires each final output to pass tag \(m\) at every target \(s=1\)
+(Theorem~\ref{pf-thm:pair}(c), Definition~\ref{ad-def:adm-test}).
+For a digit (Definitions~\ref{c4-def:digit} and~\ref{c4-def:seed})
+we need this only in \(\Omega^+\).  Can we obtain it while preserving
+the seed's lower bound for the joint residue read?
+
+Recall \(d:=[K:\Q]\), \(c_q:=(\log q)/d\), \(m=q^u\asymp X^{1/2-\delta}\)
+with \(u\ge1\) integral, \(\xi:=\delta/1000\) and \(N:=\lfloor m^{1+2\xi}\rfloor\).
+Since \(j\log\lvert\sigma(\alpha)\rvert-jc_q\) can grow linearly in \(j\),
+take balanced generators \((\beta_h)=(\alpha^h)\), so
+\(\log\lvert\sigma(\beta_h)\rvert=hc_q+O_K(1)\) for every integer \(h\ge1\)
+and embedding \(\sigma:K\hookrightarrow\C\)
+(Problem~\ref{fr-pr:balanced}, \cite[(3.10)]{ERH}).
+For a \emph{high digit}, an integer \(N/2\le j<N\), write \cite[(13.1)]{ERH}
+\(R:=(N-j+\log m)^{20}\), \(t_j:=R^{-1/2}\).
+
+Write \(O:=(0,0)\), \(D:=(1,0)\), \(P=(s,r)\in\R^2\),
+\(\lVert P\rVert:=\sqrt{s^2+r^2}\) and \(a_+:=\max(a,0)\) for \(a\in\R\).
+For a slope interval \(I\) write \(C(I):=\{s>0,\ r/s\in I\}\)
+for its \emph{sector}.  Write \(\Omega:=C([2,3])\),
+\(\Omega^+:=C([1.9,3.1])\) and \(\Delta:=\int_{\Omega} s\,d\mu\),
+with \(\mu\) half arc length on the unit circle.  For compact nonempty
+\(U\) recall \(h_U(P):=\max_{u\in U}u\cdot P\) and \(W(U):=\int h_U\,d\mu\)
+(Definition~\ref{ts-def:width}).  A nonempty finite list
+\(\mathcal{U}=(U_i)_{i=1}^{k}\) of polytopes containing \(O\)
+\emph{represents} the profile \(f:=\min_i h_{U_i}\)
+(Definition~\ref{rv-def:profile}).
+If \((U_i)_i\) represents \(F\), then \((t_jU_i)_i\) represents \(t_jF\).
+With \(s_+=h_{[O,D]}\), recall that \(F\) is \emph{allowed}
+(Definition~\ref{c1-def:allowed}, \cite[(13.2)]{ERH}) if
+\[
+  0\le F\le s_+,\qquad F=s\text{ on }\Omega,\qquad F=0\text{ off }\Omega^+ .
+\]
+
+Recall from Definitions~\ref{ex-def:label}--\ref{ex-def:label-copying}
+that a centered label tensor \(T\) over \(\Z\) has a labeling \(\Phi\)
+of a finite nonempty set \(E\) with \(\Phi_O\) injective.
+A \emph{signal} is a function on \(E\).  A point \(u\in\R^2\) \emph{holds}
+a signal \(x\) if \(x\) factors through the index \(\Phi_u\).  A polytope
+holds \(x\) if each of its vertices does.  To \emph{copy} \(x\) at \(u\) is
+to replace \(\Phi_u\) by \((\Phi_u,x)\).  Write \(H(T):=H(T_K)\) and
+\(J(T):=J(T_{\F_q})\).
+In an \emph{extension} over \(\pi_E:E'\to E\), each new index determines
+the old index pulled back by \(\pi_E\) after padding unused points by
+singleton indices (Definition~\ref{cr-def:known}).  We suppress pullbacks
+\(x\circ\pi_E\) of old signals.
+
+We read the seed signal \(o:E_0\to\OK^n\) modulo \(\alpha\) in all
+\(n\ge1\) coordinates (\emph{lanes}).  On extended labels \(E\) we test
+\(z:=\beta_j o-\corr\) with \(\corr:E\to\OK^n\) of maximum embedded
+absolute value \(o(q^{j/d})\).  We prove the uniform form of
+\cite[Theorem~20.1]{ERH} used in \cite[\S20.8]{ERH}.
+
+\begin{theorem}[Theorem~\ref{c4-thm:upgrade}]\label{thm:upgrade}
+  Fix the constants in the bounds of Definition~\ref{c4-def:seed}.  There are
+  \(X_0\) and constants for the bounds of Definition~\ref{c1-def:full}, depending
+  only on the fixed data and on those constants, with the following property.
+  For every \(X\in\mathcal{X}\) with \(X\ge X_0\), every high \(j\), every
+  allowed \(F\) and every seed for \(j,F\) on \(E_0\) with \(n\) lanes and
+  signal \(o\), there are an extension \(T\) of the seed's tensor over
+  \(\pi_E:E\to E_0\), low data for \(T\) and \(z:E\to\OK^n\) such that
+  \(T,n,o\circ\pi_E,z\) and these low data form a full digit circuit for \(j,F\).
+\end{theorem}
+
+For \(x:E\to G^n\) with \(G\) finite abelian, the joint read
+\(T[x;\mathcal{U}]\) sums over all tuples of shares in \(G^k\) with
+sum \(x_a\) in lane \(a\), recording each tuple at \(O\) and copying
+share \(i\) at each vertex of \(U_i\) with full alphabets
+(Definition~\ref{rv-def:read}).  With \(1_O\) the one-label unit,
+recall the baseline for one lane and the joint normalized increment
+\[
+  B_J(\mathcal{U};G)=J(1_O[0;\mathcal{U}]),\qquad
+  I_J^T(x;f)=J(T[x;\mathcal{U}])-J(T)-nB_J(\mathcal{U};G).
+\]
+The latter is independent of the representation
+(Theorem~\ref{rv-thm:read}, \cite[Theorem~6.3]{ERH}).
+
+A log size bound \(h\ge0\) means absolute value at most \(e^h\)
+at every embedding, label and lane (Definition~\ref{c1-def:log-size}).
+Write \(\poly(u),\polylog(u)\)
+for bounds \(Cu^C,C(1+\log u)^C\) for \(u\ge1\), and \emph{QP} for a bound
+\(\exp((\log m)^C)\), with \(C>0\) fixed at each occurrence.
+
+\begin{definition}[Low data, recalled from Definition~\ref{c1-def:full}]\label{def:low}
+  \emph{Low data} for a centered label tensor \(T\) on \(E\) with \(n\) lanes
+  consist of a finite set \(I_{\mathrm{low}}\) and, for each \(\mathbf{i}\in I_{\mathrm{low}}\),
+  a signal \(x_{\mathbf{i}}:E\to\OK\), a polytope \(U_{\mathbf{i}}\ni O\),
+  numbers \(v_{\mathbf{i}},\varphi_{\mathbf{i}}>0\), \(\eta_{\mathbf{i}}\ge0\)
+  and a band \(\mathcal{F}_{\mathbf{i}}\) (Definition~\ref{fr-def:band}),
+  such that the following conditions hold.
+  \begin{enumerate}
+  \item[(L1)] \(U_{\mathbf{i}}\) holds \(x_{\mathbf{i}}\) in \(T\), and
+    \(x_{\mathbf{i}}\) has log size at most \(\eta_{\mathbf{i}}\).
+  \item[(L2)] \(\inf\mathcal{F}_{\mathbf{i}}\ge\varphi_{\mathbf{i}}\),
+    \(\lvert\mathcal{F}_{\mathbf{i}}\rvert_{\log}=\log q\) and
+    \(\bigcup_{h\in\Z}q^h\mathcal{F}_{\mathbf{i}}=(0,\infty)\).
+  \item[(L3)] One QP bound holds for \(\lvert I_{\mathrm{low}}\rvert/n\) and
+    for all \(\eta_{\mathbf{i}},v_{\mathbf{i}}^{\pm1},\varphi_{\mathbf{i}}^{\pm1}\),
+    the radii and vertex counts of \(U_{\mathbf{i}}\), and the component
+    counts and maxima of \(\mathcal{F}_{\mathbf{i}}\).
+  \end{enumerate}
+  The \emph{destination} of \(\mathbf{i}\) is \(V_{\mathbf{i}}:=v_{\mathbf{i}}D\).
+  Write \(T^{\mathrm{low}}\) for \(T\) with each \(x_{\mathbf{i}}\bmod\alpha\)
+  copied at \(V_{\mathbf{i}}\) with alphabet \(\F_q\), and
+  \(\Blow:=(\log q)\sum_{\mathbf{i}\in I_{\mathrm{low}}}\int(v_{\mathbf{i}}s-h_{U_{\mathbf{i}}})_+\,d\mu\)
+  for its \emph{allowance} (Definitions~\ref{ex-def:Tplus} and~\ref{ex-def:excess}).
+\end{definition}
+
+These are conditions (A2)--(A4), (A6) of Definition~\ref{ad-def:adm-size}.
+
+\begin{definition}[Test]\label{def:test}
+  For a \emph{test} (Definition~\ref{ad-def:adm-test}) choose one unramified
+  rational prime \(p\ge X/m^{5\xi}\), place \(v\mid p\) with \(\Frob_v=g^{-1}\),
+  \(\theta\in L^{\circ}\) and virtual spectral algebra \((\mathcal{A},\iota)\)
+  for \(k:=\OK/v,E,m\) satisfying (V1)--(V3) of Definition~\ref{vs-def:vsa}.
+  For \(c\in\OK\) write \([c]_v:=g(c)\bmod v\), and for \(x:E\to\OK\) write
+  \([x]_v:=\iota(\overline{g(x)})\), applying \(g\) and reduction modulo \(v\)
+  pointwise before \(\iota:k^E\to\mathcal{A}\).
+  On the compactification \(\M\) by all extended real coordinates \(u\cdot P\),
+  write \(s:=D\cdot P\).  At \(P\in\M\), \(y\in\mathcal{A}\) \emph{passes tag}
+  \(h'\), \(1\le h'\le m\), if \(P\notin\spec_{h'}(y)\).
+  Write \(\tau(y,P)\) for the number of tags passed and \(\spec:=\spec_m\)
+  for the last spectrum (Definitions~\ref{vs-def:momenta} and~\ref{vs-def:vsa}).
+  Admit only tests satisfying both conditions at every \(P\in\M\) with the same \(\theta\).
+  \begin{description}
+  \item[(T1)] For all \(u\in\R^2,\ f\in k^E\), if \(u\) holds \(f\) in \(T\)
+    and \(u\cdot P>3/4\), then \(\iota(f)\) passes tag \(m\).
+  \item[(T2)] For every low index \(\mathbf{i}\), if \(s\) is finite,
+    \(\theta s\in\operatorname{int}\mathcal{F}_{\mathbf{i}}\) and
+    \(v_{\mathbf{i}}s>3/4\), then \([x_{\mathbf{i}}]_v\) passes tag~\(1\).
+  \end{description}
+\end{definition}
+
+Since \(q\) splits completely, reduction of integers gives a ring
+isomorphism \(\Z/q^N\xrightarrow{\sim}\OK/(\alpha^N)\)
+(Problem~\ref{c1-pr:cyclic}, \cite[\S20.7]{ERH}).
+A signal in a finite cyclic \(q\)-group is \emph{known on} \(f\) if
+certified in finitely many steps by Definition~\ref{cr-def:known}
+\cite[Theorem~6.6]{ERH}.  Here we need only that additive images
+preserve knowledge on \(f\) and that one may decrease \(f\) pointwise.
+
+For a high digit the full circuit of Definition~\ref{c1-def:full}
+has log size bound \(jc_q+\polylog(R)\) for \(z\) and angular budget
+\begin{equation}\label{eq:cost}
+  \sum_{\mathbf{i}}\frac{1+\eta_{\mathbf{i}}}{\varphi_{\mathbf{i}}}
+  \int_{\{s>0,\ 2v_{\mathbf{i}}s\ge h_{U_{\mathbf{i}}}\}}s\,d\mu\le nm^{1+10\xi}.
+\end{equation}
+Conditions (i) and (iii) are required of each coordinate \(z_a\),
+\(1\le a\le n\).  In (i), \([z_a]_v\) must pass tag \(m\) in every test
+on \(\Omega^+\) at \(s=1\).  In (iii), \((z_a-\beta_j o_a)\bmod\alpha^N\)
+must be known on \(F\) in \(T^{\mathrm{low}}\).  Recall (ii) and (iv),
+\[
+  J(T^{\mathrm{low}})\ge H(T)+\Blow-O(n/R),\qquad
+  I_J^{T^{\mathrm{low}}}(o\bmod\alpha;t_j F)\ge n(t_j\Delta\log q-O(1/R)).
+\]
+
+\begin{example}\label{eg:zero-digit}
+  With \(T=1_O\), one lane, no low data and \(o=z=0\), (iv) fails.
+  The increment is zero, whereas for any fixed \(C\),
+  \(t_j\Delta\log q-C/R=R^{-1/2}\Delta\log q-C/R>0\) for large \(R\).
+\end{example}
+
+By Definition~\ref{c4-def:seed}(i) a seed satisfies (ii) and (iv)
+with \(I_{\mathrm{low}}=\varnothing\).
+Chapters~\ref{d5-chap}--\ref{d7-chap} use conditions (ii)--(iv) of
+that definition to obtain (i) and (iii) after extension.
+Write \(T_0,E_0\) for the initial tensor and labels.
+Index the terms by occurrences \(w\) of output packets
+(Definition~\ref{c4-def:packet}), writing \(w\) also for the signal.
+For the set \(\mathcal{W}\) of occurrences and the list \((x_i)_{i\in A}\)
+of first packets, write
+\begin{equation}\label{eq:seed}
+  o=\sum_{w\in\mathcal{W}}\varepsilon_w\pi_w w,\qquad
+  \kappa:\mathcal{W}\to A,\qquad x=x_{\kappa(w)} .
+\end{equation}
+Here \(\varepsilon_w\) is the sign and \(\pi_w\) the lane permutation,
+with \((\pi_w w)_{\pi_w(a)}=w_a\) at each label.
+Write \(I_x,I_y,I_w\) for the slope intervals of the inputs \(x,y'\)
+and output \(w\), with \(d_{xy}=\min I_y-\max I_x\).
+
+\begin{example}\label{eg:seed}
+  The slopes \((a_x,a_y,a_w)=(-1,3,3-4/q)\) give \(1/q\)
+  in Definition~\ref{c4-def:seed}(iii).
+\end{example}
+
+\section{Measuring horizontal momentum by direction}\label{sec:clock}
+
+Condition (T2) gives tag \(1\) for a low signal only at momenta whose
+horizontal coordinate \(s\) lies in a prescribed range.  To use it at each
+of \(m\) factors of a product we must bound the horizontal coordinate
+contributed by a single factor.  Recall (V2), \eqref{vs-eq:spectral-product}.
+At \(P\) a product \(xy\) passes at least
+\(\min(m,\tau(x,Q)\oplus\tau(y,Q'))\) tags, minimized over splittings
+\(P=Q+Q'\) with \(Q,Q'\) in the respective last spectra, where \(\oplus\)
+is addition unless \(Q=Q'=O\), when it is the maximum.  If there is no
+such splitting, \(xy\) passes all \(m\) tags.
+
+A bit \(b:E\to\{0,1\}\) equals \(b^m\), and every \(Q\) with \(s(Q)>0\)
+has the iterated splitting \(Q=Q+O+\cdots+O\)
+(Definition~\ref{vs-def:splitting}).  If this splitting lies in the
+last spectra, only one factor has positive \(s\), so (T2) can supply
+at most one tag.
+We start with the second packet \(y'\), called the \emph{anchor}
+\cite[\S19.1]{ERH}.  Which function of the direction of a momentum
+changes by exactly the horizontal coordinate of the momentum added?
+
+\begin{problem}\label{pr:anchor}
+  For \(P,Q\in\R^2\) and a real linear form \(\ell\) with
+  \(\ell(P)=1,\ \ell(Q)=0\), show
+  that adding \(Q\) to \(P\) changes \(s/\ell\) by \(s(Q)\).
+  With \(\ell(s,r)=r\), adding \((1,0)\) or \((3,0)\) to \((2,1)\)
+  gives ratios \(3,5\).  Why does the direction of \(Q\) alone fail
+  to distinguish these additions?
+\end{problem}
+
+For each term use the nearest input slopes to normalize \(\ell\)
+and replace \(s/\ell\) by a bounded function \cite[\S20.1]{ERH}.
+Take any sufficiently large integer \(m\), fixed \(q\ge1000\),
+\(M\ge1000q\) and three closed intervals of positive length as in
+Definition~\ref{c4-def:seed}(iii).  Only the polynomial cell count
+requires the upper bound on \(M\).
+
+\begin{definition}\label{def:clock}
+  Write \(a_x^+:=\max I_x\).  The \emph{clock} assigns to each
+  \(P\in\R^2\setminus\{O\}\) the \emph{time} \(t(P)\in[-10,10]\) given by
+  \[
+    t(P):=\operatorname{clip}_{[-10,10]}
+    \left(\frac{s}{\max\{\ell(P),\lVert P\rVert/(100M)\}}\right),
+    \quad \ell(P):=\frac{r-a_x^+s}{d_{xy}},
+  \]
+  where clipping means projection onto the interval.
+\end{definition}
+
+\begin{example}\label{eg:clock}
+  For \(a_x^+=0,\ \min I_y=1\) and \(P=(1,1)\),
+  \(\ell(P)=t(P)=1\) and \(t(-P)=-10\).
+\end{example}
+
+\begin{problem}\label{pr:sectors}
+  Show \(\lVert\ell\rVert:=\max_{\lVert P\rVert=1}\lvert\ell(P)\rvert\le2M^2\).
+  On the sectors for \(x,y',w\), show that \(\ell/s\)
+  lies in \([-q^{-2},0]\), \([1,1+q^{-2}]\), \([1-2/q,1-1/(2q)]\),
+  respectively.
+\end{problem}
+
+\begin{problem}\label{pr:lip}
+  Prove \(t=s/\ell\) on the anchor and output sectors \(C(I_y),C(I_w)\),
+  so time increases by at least \(1/(2q)\) between them.
+  Bound the Lipschitz constant of \(t\) on the unit circle for chord
+  distance, hence also for shorter arc length, by \(100M+20000M^4\le M^7\).
+\end{problem}
+
+\begin{definition}\label{def:cells}
+  To group products by average time change per multiplication, write
+  \(U_m:=mM\), \(k_c:=\lceil m(\log m)^3\rceil\),
+  \(v_0:=(100qk_c)^{-1}\).
+  Subdivide the circle into \(2\lceil\pi U_m^{30}\rceil\) equal arcs
+  and refine at both boundary rays of \(C(I_w)\).
+  The \emph{cells} are the closed cones over these arcs, including \(O\).
+  A cell is an \emph{end cell} if and only if its arc lies in \(C(I_w)\).
+  Choose one unit vector per cell \(C\) and write \(t(C)\) for its time.
+  A move from \(C\) to \(C'\) has \emph{displacement} \(t(C')-t(C)\).
+  For \(h\ge1\) successive moves through \(C_0,\ldots,C_h\) the
+  \emph{average displacement} is \((t(C_h)-t(C_0))/h\).
+  The \emph{fast windows} are \([a_f,2a_f)\) for
+  \(a_f:=2^{r_f}v_0\le32\), \(r_f\ge0\) integral.
+\end{definition}
+
+\begin{example}\label{eg:window}
+  If two moves have total displacement \(3v_0\), their average
+  is \(1.5v_0\), in the first window.
+\end{example}
+
+\begin{problem}\label{pr:grid}
+  Show that antipodal cuts remain, every arc has length at most
+  \(U_m^{-30}\) and \(\lvert t(C)-t(P)\rvert\le U_m^{-20}\) for \(O\ne P\in C\).
+  Deduce that \(1\le h\le2k_c\) successive moves with average displacement
+  below \(v_0\) cannot lead from a cell meeting \(C(I_y)\) to an end cell.
+  For a seed show that the number of cells is \(\poly(m)\).
+\end{problem}
+
+\section{One set of low signals per first factor}\label{sec:bits}
+
+Take a seed as in Theorem~\ref{thm:upgrade} at sufficiently large \(X\).
+We need low signals for the bits without exceeding \eqref{eq:cost}.
+How can we confine the cost of each bit to the sector of \(x\)?
+We split \(x\) before taking bits.  With copy distance \(V_c\) and support bound \(Z_c\)
+off the sector given by
+\begin{equation}\label{eq:scales}
+  V_c:=U_m^{40},\qquad Z_c:=U_m^{60},
+\end{equation}
+the inequality \(Z_c>2V_c\)
+will make the angular integrand vanish there \cite[\S20.1]{ERH}.
+
+Recall from Definition~\ref{c6-def:error} that a step adjoining a fresh
+label and prescribed copies has increment error at most \(\epsilon\)
+if in every allowed context the increments of \(H,J\) lie in one fixed interval
+\([b_0,b_0+\epsilon]\), and the error bounds add over steps \cite[\S13.3]{ERH}.
+
+\begin{lemma}[Fan split, Corollary~\ref{c6-cor:fan}, {\cite[Corollary~15.2]{ERH}}]\label{lem:fan}
+  Cover the circle by \(b_f\ge2\) closed arcs with disjoint nonempty
+  interiors and an antipodal pair among the cuts.  In a centered label
+  tensor on \(E\) let \(x:E\to\OK\) of log size at most \(h\ge0\)
+  be held on a polytope \(U_0\ni O\).  Given \(D_0\ge1\),
+  \(0<\epsilon\le1\), write \(Q_0:=(2+h)b_fD_0/\epsilon\).
+  Finitely many steps of total error at most \(\epsilon\) give
+  \(x=\sum_i x_i\) in \(\OK\), one summand per arc, with
+  log size at most \(h+C\log(b_f+1)\log Q_0\).  Each \(x_i\) is held
+  on \(U_i\) with \(h_{U_i}(P)\ge D_0\lVert P\rVert\) off its open
+  sector (the positive rays through the arc interior).  Here \(U_i\) is the convex hull of \(U_0\) and
+  at most \(C\log(b_f+1)\) points of norm at most \(Q_0^C\).
+  Common arcs and parameters \(h,D_0,\epsilon\) permit common added points.
+  Here \(C\) depends only on \(K\) and the chosen integral basis.
+\end{lemma}
+
+For each entry indexed by \(\kappa(\mathcal{W})\), cut at both rays bounding
+\(C(I_x)\) and their antipodes.  Split each lane once with \(D_0=Z_c\),
+common \(h,\epsilon\) and common added points.  Write \(x^+\) for the
+vector belonging to \(C(I_x)\) and \(U\) for its holding polytope.
+
+\begin{problem}\label{pr:discard}
+  Prove \(h_U(P)\ge Z_c\lVert P\rVert\) outside the open sector.
+  Show that each discarded summand is held with support at least
+  \(M^{10}\lVert P\rVert\) everywhere, including on the cut rays.
+\end{problem}
+
+\begin{problem}\label{pr:errors}
+  Show \(\lvert\kappa(\mathcal{W})\rvert\le\lvert\mathcal{W}\rvert\le\poly(R)\).
+  Choose \(\epsilon\) with \(\epsilon^{-1}=\poly(m)\) to give
+  total error at most \(nm^{-200}\).  Deduce QP radius and vertex
+  count for \(U\) and log size \(\polylog(m)\) for \(x^+\).
+\end{problem}
+
+In the chosen integral basis \(e_1,\ldots,e_d\) of \(\OK\)
+(Fact~\ref{fr-fact:norm}) the embedding matrix is invertible, giving
+(Problem~\ref{a3-pr:coordinates}, \cite[\S3.6]{ERH})
+\[
+  \max_h\lvert z_h\rvert\ll\max_{\sigma}\lvert\sigma(z)\rvert
+  \qquad\left(z=\sum_{h=1}^d z_h e_h,\ z_h\in\Z\right).
+\]
+Write \(L_x\) for the least positive integer with all absolute integer
+coordinates of \(x^+\) below \(2^{L_x}\), over all labels and lanes.
+Expand the positive and negative parts in binary with leading zeros.
+For each index \(\nu=(\pm,h,r)\), \(1\le h\le d,\ 0\le r<L_x\),
+write \(b_{\nu,a}\) for the bit in lane \(a\).  Thus
+\(x^+_a=\sum_{\nu} c_{\nu} b_{\nu,a}\), \(c_{\nu}:=\pm2^r e_h\).
+
+\begin{problem}\label{pr:bits}
+  Show that \(2dL_x\) and the log sizes of the \(c_{\nu}\) are \(\polylog(m)\)
+  and that every bit is held on \(U\).  Check \(-13=-1-4-8\) in the basis
+  \(1\) of \(\Z\).
+\end{problem}
+
+\begin{definition}\label{def:pad}
+  To choose bands before \(\theta\) is given, cover
+  \([m^{-\xi},m^{\xi}]\supset L^{\circ}\) by consecutive dyadic intervals
+  \([d_0,2d_0]\) starting at \(m^{-\xi}\), stopping at first coverage.
+  Write \(D_c,D_f\) for their count and the fast window count, respectively.
+  For \(a_f/4\le s\le8a_f\) and \(d_0\le\theta\le2d_0\) choose the lower
+  band endpoint \(d_0a_f/8\) so the least product \(\theta s\) is twice
+  that endpoint.
+
+  For each used entry, lane \(a\), bit index \(\nu\), fast window
+  \(I=[a_f,2a_f)\) and cover interval \([d_0,2d_0]\), take one low index
+  \(\mathbf{i}:=(\kappa(w),a,\nu,I,d_0)\), even for coincident bit functions.
+  Write \(b:=b_{\nu,a}\).  Record one fresh label \(A_b\), the \emph{pad},
+  in \(\{0,\ldots,q-1\}\) at \(O\) and on \(U\), once per point.
+  For \(r_0:=\lfloor m^{\xi}\rfloor\) and \(\gamma:=\beta_{r_0}\) take
+  \[
+    x_{\mathbf{i}}:=L_b:=\gamma b+A_b,\quad U_{\mathbf{i}}:=U,\quad v_{\mathbf{i}}:=V_c,\quad
+    \varphi_{\mathbf{i}}:=d_0a_f/8,\quad
+    \mathcal{F}_{\mathbf{i}}:=[\varphi_{\mathbf{i}},q\varphi_{\mathbf{i}}]
+  \]
+  and \(\eta_{\mathbf{i}}:=r_0c_q+C\) with a sufficiently large fixed \(C\).
+  We omit \(\mathbf{i}\) from the notation \(A_b,L_b\).  For given
+  \(a,\nu,I,d_0\), all terms with the same \(\kappa(w)\) use the same
+  \(A_b\) and \(L_b\).
+\end{definition}
+
+Each low index gets its own label, so that copying \(L_b\bmod\alpha\)
+at \(V_cD\) when adjoining the pad raises \(J\) by exactly the
+corresponding summand of \(\Blow\)
+(Problem~\ref{pr:diagonal}, \cite[\S20.2]{ERH}).
+
+\begin{example}\label{eg:pad}
+  For the arithmetic alone take \(\alpha=q=5\) over \(\Q\),
+  \(\gamma=25\), \(b=1\), \(A_b=3\).  Then \(L_b=28\) gives the pad
+  \(3\) modulo \(5\).  Both \((b,A_b)=(1,3)\) and \((0,0)\) give \(L_b=0\)
+  modulo \(7\).  Given both \(L_b\) and \(A_b\) modulo \(7\) in the first
+  case, recover \(b=(28-3)25^{-1}=1\) in \(\Z/7\).
+\end{example}
+
+\begin{problem}\label{pr:low}
+  Which inclusion for \(L^{\circ}\) suffices to choose the bands?
+  Show \(D_c,D_f\ll\log m\) and verify (L1)--(L3) of Definition~\ref{def:low}.
+  Prove that \(L_b\bmod\alpha\) determines the entire pad.
+\end{problem}
+
+\begin{problem}\label{pr:band}
+  Show that \(\theta\in[d_0,2d_0]\) and \(a_f/4\le s\le8a_f\)
+  give \(\theta s\in[2\varphi_{\mathbf{i}},128\varphi_{\mathbf{i}}]\subset(\varphi_{\mathbf{i}},q\varphi_{\mathbf{i}})\)
+  \cite[(20.1)]{ERH}.  Verify also \(V_c s>3/4\) for (T2)
+  \cite[\S20.6.2]{ERH}.
+\end{problem}
+
+\begin{problem}\label{pr:sums}
+  Show the integral for \(\mathbf{i}\) in \eqref{eq:cost} is at most
+  \(\int_{C(I_x)}s\,d\mu\) and
+  \(\sum_{a_f,d_0}8/(d_0a_f)\le32m^{\xi}/v_0\).
+\end{problem}
+
+\begin{problem}\label{pr:budget}
+  Bound the cost in \eqref{eq:cost} by
+  \(nk_c m^{2\xi}\polylog(m)\le nm^{1+10\xi}\).
+\end{problem}
+
+\section{The cost of the correction}\label{sec:finish}
+
+In \(b=L_b/\gamma-A_b/\gamma\) the first term is bounded, the
+second \(O(q^{-r_0/d})\) at every embedding.  Definition~\ref{d2-def:run}
+constructs \(\corr\) from products with at least \(m\) pad occurrences
+in one chosen fast window, counted with repetition \cite[\S20.3]{ERH}.
+Why do the bounds in Definition~\ref{c1-def:full}(ii),(iv) survive?
+We need two comparisons of increments.
+
+Proposition~\ref{d2-prop:size} proves (i), Theorem~\ref{d5-thm:tag}
+and Lemma~\ref{d6-lem:exclude} give the tag bound (ii), and
+Proposition~\ref{d7-prop:free} gives the certificate
+(iii) on the same extension \cite[\S\S20.4--20.7]{ERH}.
+
+\begin{proposition}[Correction]\label{prop:correction}
+  Under the hypotheses of Theorem~\ref{thm:upgrade}, use the cells,
+  splits and pads above.  With the same uniformity, there is a finite
+  extension \(T\) of \(T_0\) over \(\pi_E:E\to E_0\) with just these low data
+  and an integral vector \(\corr:E\to\OK^n\) such that the following conditions
+  hold.  Index lanes by \(a\) and apply (ii),(iii) lane by lane.
+  \begin{enumerate}
+  \item[(i)] Apart from the pads, the extension uses only fan splits of
+    total error \(O(n/R)\) over all lanes, including the splits of \(x\)
+    and any further splits used for (iii).  Moreover
+    \(\max_{\sigma,\omega,a}\lvert\sigma(\corr_a(\omega))\rvert=o(q^{j/d})\).
+  \item[(ii)] In every test for \(T\),
+    \([\,\beta_j o-\corr\,]_v\) passes tag \(m\) throughout
+    \(\lvert s-1\rvert\le 0.1-(3/4)/1000\) in \(\M\).
+  \item[(iii)] In \(T^{\mathrm{low}}\), \(\corr\bmod\alpha^N\) is
+    known on \(s_+\).
+  \end{enumerate}
+\end{proposition}
+
+The increment comparisons use only the geometric axioms on \(H,J\).
+For \(\mathcal{H}=H,J\), (G2)--(G3) give invariance under isomorphism and
+additivity on tensor products (Definition~\ref{gt-def:gtf}).
+Record one fresh label with \(q\) choices in a centered label tensor \(S\)
+once per point of a finite set \(B_0\ni O\), with no other new copies.
+Padding by units and regrouping \(e_i\otimes e_j\mapsto e_{(i,j)}\)
+give (Problem~\ref{gt-pr:ghz-value}, \cite[\S\S4.2, 13.3]{ERH})
+\[
+  S'\cong S\otimes\GHZ_{B_0}(q),\qquad \mathcal{H}(S')-\mathcal{H}(S)=W(B_0)\log q .
+\]
+Appending and forgetting a locally determined index give mutual restrictions,
+hence equal values by (G5) (Problem~\ref{ex-pr:label-local-copy}).
+
+\begin{problem}\label{pr:diagonal}
+  When adjoining a pad, show that the \(J\) increase with the residue
+  copy minus the \(H\) increase without it is
+  \((\log q)\int(V_cs-h_U)_+\,d\mu\),
+  including when \(V_cD\in\{O\}\cup\operatorname{vert}U\).
+\end{problem}
+
+\begin{problem}\label{pr:initial}
+  Sum the increments to verify Definition~\ref{c1-def:full}(ii).
+\end{problem}
+
+For a read of an old signal, repeating the steps with shares retained
+and ignored by the formulas changes the normalized increment by at
+most the total error (Problem~\ref{c6-pr:order}, \cite[\S13.3]{ERH}).
+
+\begin{problem}\label{pr:read}
+  Apply this comparison to the joint read of \(o\bmod\alpha\) on
+  \(t_jF\) from \(T_0\) to \(T^{\mathrm{low}}\).  Justify interchanging
+  all lane reads with the steps without changing the baseline.  Why does
+  each pad with its residue have zero increment error?  Deduce
+  Definition~\ref{c1-def:full}(iv).
+\end{problem}
+
+\begin{problem}\label{pr:upgrade}
+  For \(z:=\beta_j o-\corr\) prove the log size bound
+  \(jc_q+\polylog(R)\), even at \(j=N-1\).
+  Apply Proposition~\ref{prop:correction}(ii),(iii) to verify
+  Definition~\ref{c1-def:full}(i),(iii).
+\end{problem}
+
+\begin{problem}\label{pr:assembly}
+  Combine Problems~\ref{pr:budget}, \ref{pr:initial}, \ref{pr:read}
+  and~\ref{pr:upgrade} to prove Theorem~\ref{thm:upgrade}.
+  Why are the threshold and the implied constants independent of \(n\)?
+\end{problem}
+
+To deduce S4, Part~V uses Theorem~\ref{thm:upgrade} together with
+the following result \cite[Theorem~17.1 and \S20.8]{ERH}.
+\begin{theorem}[Theorem~\ref{c4-thm:filtered}]\label{thm:filtered}
+  For all sufficiently large \(X\in\mathcal{X}\) and all allowed \(F\),
+  there are full circuits for \(m\le j<N/2\) and seeds for \(N/2\le j<N\),
+  with common bounds.
+\end{theorem}
+
+Problem~\ref{c4-pr:uniform} combines the two theorems to prove the
+digit theorem (Theorem~\ref{c4-thm:digit}).  Chapter~\ref{c2-chap}
+uses its specialization (Theorem~\ref{c2-thm:digit}) at the three
+starting positions of Problem~\ref{c2-pr:cuts} to deduce S4
+\cite[Theorem~5.6 and \S14.4]{ERH}.
+\begin{theorem}[Theorem~\ref{c2-thm:S4}]\label{thm:assembly}
+  For the chosen pair and regular family there is an admissible family
+  with excess per output (Definitions~\ref{ad-def:admissible} and~\ref{ex-def:excess})
+  \[
+    e(T)\ge A\Delta(\log q)/100-o(A),\qquad A:=\lfloor\sqrt{\log m}\rfloor .
+  \]
+\end{theorem}
+
+\begin{leanremark}
+  In \cite{OL},
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Clock/Upgrade/Finish.lean}{76}{\nolinkurl{Batch.birth}}
+  bounds the final \(H\) value plus the allowance by the \(J\) value
+  with low copies plus the accumulated error, and
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Clock/Upgrade/Finish.lean}{95}{\nolinkurl{Batch.finish}}
+  carries the joint residue lower bound into the full digit.  The formal result
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Clock/Digit.lean}{26}{\nolinkurl{Clock.digit}}
+  assumes \(q\ge10^6\).
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall the seed (Definition~\ref{c4-def:seed}), the pads
+(Definition~\ref{def:pad}) and Theorem~\ref{thm:upgrade}.
+Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-dyadic}
+  \emph{Reconstruct.}  Recover the upper bound for the angular cost up
+  to powers of \(\log m\).  You may look up the windows and low data.
+\end{problem}
+
+\begin{problem}\label{pr:back-reuse}
+  \emph{Why this way?}  With fresh pads per use of \(x\), what factor
+  could the estimate lose in terms of the largest reuse count of a list
+  entry?  Would the argument still give \eqref{eq:cost}?
+\end{problem}
+
+\section*{Hints}
+
+\begin{description}
+\item[\ref{pr:sectors}] Take the nearest endpoints of the input intervals.
+\item[\ref{pr:lip}] The difference of two reciprocals.
+\item[\ref{pr:discard}] The inherited polytope.
+\item[\ref{pr:bits}] The inverse embedding matrix.
+\item[\ref{pr:read}] Reorder the fresh labels and the share tuples.
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-dyadic}] Restrict to the sector, sum reciprocals, count bits and lanes.
+\item[\ref{pr:back-reuse}] Weight by uses, then compare with the slack in the budget.
+\end{description}
+
+\begin{thebibliography}{ERH}
+\bibitem[ERH]{ERH} OpenAI, \emph{The extended Riemann hypothesis for Dedekind zeta functions}, preprint, 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[OL]{OL} OpenAI, Lean formalization accompanying [ERH], \url{https://github.com/openai/math/tree/0a7d702/lean}.
+\end{thebibliography}
+\end{document}

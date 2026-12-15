@@ -1,0 +1,599 @@
+\documentclass[reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+\externaldocument[fr-]{20261215T010000--frobenius-classes-and-regular-data__workbook}
+\externaldocument[gt-]{20261215T020000--geometric-tensor-functionals__workbook}
+\externaldocument[ex-]{20261215T030000--the-excess-per-output__workbook}
+\externaldocument[vs-]{20261215T040000--virtual-spectral-algebras__workbook}
+\externaldocument[ad-]{20261215T050000--admissible-families__workbook}
+\externaldocument[pf-]{20261215T060000--the-proof-from-four-statements__workbook}
+\externaldocument[rv-]{20261220T060000--reading-a-finite-value__workbook}
+\externaldocument[cr-]{20261220T080000--combining-reads-of-zero-increment__workbook}
+\externaldocument[b1-]{20261218T010000--finite-sectors-and-powers__workbook}
+\externaldocument[b3-]{20261218T030000--radial-probes-and-copies-on-a-shell__workbook}
+\externaldocument[c1-]{20261219T010000--sharing-a-difference__workbook}
+\externaldocument[c4-]{20261219T040000--a-product-with-prescribed-directions__workbook}
+\externaldocument[c5-]{20261219T050000--the-initial-bounds-and-the-seed__workbook}
+
+\newcounter{chap}
+\input{chapters}\chapnumber{20261219T070000}
+\renewcommand{\thesection}{\thechap.\arabic{section}}
+\numberwithin{equation}{section}
+
+\theoremstyle{definition}
+\newtheorem{problem}{Problem}[section]
+\newtheorem{definition}{Definition}[section]
+\theoremstyle{plain}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\newtheorem{theorem}[lemma]{Theorem}
+\theoremstyle{definition}
+\newtheorem{example}{Example}[section]
+\theoremstyle{remark}
+\newtheorem*{leanremark}{In the Lean formalization}
+\newcommand{\leansrc}[3]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1\#L#2}{#3}}
+\newcommand{\leanfile}[2]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\OK}{\mathcal{O}_K}
+\newcommand{\M}{\mathcal{M}}
+\newcommand{\spec}{\operatorname{spec}}
+\newcommand{\Frob}{\operatorname{Frob}}
+\setlength{\emergencystretch}{2em}
+
+\title{Three inductions on the same product}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\refstepcounter{chap}\label{chap}
+
+\paragraph{Prerequisites.}
+Chapters~\ref{ex-chap}--\ref{ad-chap} on signals and tags,
+Definition~\ref{b3-def:probe-depth} on depth, Chapter~\ref{c1-chap}
+on reads and baselines and Chapter~\ref{c4-chap} on the circuit
+and its outputs \(o,z\).  Fix a regular family for \(K,q,(\alpha),g,\delta\)
+with its constants (Definition~\ref{fr-def:regular}), a generator
+\(\alpha\) and the pair \(H,J\) of Theorem~\ref{pf-thm:pair}, with
+\(q\ge q_0(K,\delta)\) as in (c).  For sufficiently large \(X\in\mathcal{X}\)
+write \(\xi:=\delta/1000\), \(m:=q^u\asymp X^{1/2-\delta}\)
+and \(N:=\lfloor m^{1+2\xi}\rfloor\).
+
+For low digits we prove the tag test for \(z\) and zero normalized
+increment in \(J\) for reading \(z-\beta_j o\bmod\alpha^N\),
+\((\beta_j)=(\alpha^j)\).  We propagate a depth bound to estimate
+the increment from \(o\bmod q\), where \(o\) is the coefficient of order
+\(m\) for low digits and the output vector for high digits
+\cite[Definition~13.1, Lemma~18.1 and \S18.2.1]{ERH}.
+
+\section{An interval for each step}\label{sec:band}
+
+To allow an error at each multiplication we shorten an interval as we
+go along the circuit.  How many times can it be shortened on one path?
+
+Let \(m\le j<N\) and \(n\ge1\) be integers.  Recall the circuit of
+Definition~\ref{c4-def:power} \cite[\S\S13.2, 17.2--17.3]{ERH}.
+For \emph{low} \(j<N/2\) its input is \(A_0+ZY\in\Z[Z]^n\) with
+indeterminate \(Z\) and its final degree is \(k_f:=m\).
+For \emph{high} \(j\ge N/2\) the input is \(Y\in\Z^n\) and \(k_f:=q\).
+The vectors \(A_0\) (if present) and \(Y\) range over \(\{0,\ldots,q-1\}^n\)
+and \(\pi\) over permutations of the \(n\) coordinates (\emph{lanes}),
+all independently.  We write \((\pi Y)_{\pi(a)}:=Y_a\).
+
+On the final finite nonempty label set \(E\) of one run we pull back
+earlier functions by projection.  The centered label tensor \(T\)
+over \(\Z\) has finite local indices \(\Phi_a(\omega)\), \(\omega\in E\),
+singleton off its support, with \(\Phi_O\) injective at \(O:=(0,0)\).
+A \emph{signal} is a function on \(E\).  A site \(a\in\R^2\)
+\emph{holds} \(x\) if \(x\) factors through \(\Phi_a\).
+To \emph{copy} \(x\) at \(a\) is to append its value to that index.
+Holding and copying on a polytope refer to all vertices
+(Definitions~\ref{ex-def:label}, \ref{ex-def:label-holding}
+and~\ref{ex-def:label-copying}).
+
+Recall from Definition~\ref{c4-def:degree} that assigned degrees
+add under products and stay unchanged under splits, permutations
+and signed sums of equal degree.  Each split gives an exact sum
+of packets, using fresh labels per lane and coefficient and common
+holding vertices.  At degree \(i\) the leading signal is the coefficient
+of order \(i\) for low \(j\) and the vector itself otherwise.
+Leading signals multiply by Problem~\ref{c4-pr:leading}.
+
+Recall that \(\M\) is the closure of the plane in the product of
+extended real lines indexed by linear forms, via evaluation
+(Definitions~\ref{vs-def:momenta}, \ref{vs-def:splitting}).
+Write \(a\cdot P\) for the coordinate indexed by \(Q\mapsto a\cdot Q\),
+\(s(P),r(P)\) for the extended coordinates and \(s:=s(P)\).
+Write \(P=P_x+P_y\) for membership in the closure of the graph of
+planar addition.
+The support function \(h_U(P):=\max_{a\in\operatorname{vert} U}a\cdot P\)
+is continuous on \(\M\) (Problem~\ref{vs-pr:spectral-support}).
+Each node or packet \(x\) has a specified holding polytope \(U_x\ni O\),
+possibly just \(\{O\}\).  Write \(h_x(P):=h_{U_x}(P)\) for its
+\emph{support} at \(P\).
+
+The circuit parameter \(B\ge k_f\) tends to infinity with \(X\).
+On the plane write \(P=(s,r)\), \(\lVert P\rVert:=\sqrt{s^2+r^2}\),
+\(t_+:=\max(t,0)\) for real \(t\), and \(c_{\mathrm{pr}}:=B^{-60}\).
+Recall from \eqref{c4-eq:scales} and \eqref{c4-eq:sets} that \(\pi\)
+is held on \(S=[-B^{6000},B^{6000}]\times[-B^{6000},0]\) and
+\[
+  \rho_g=B^{-200},\quad U_0=B^{130},\quad W_0=B^{5000},\quad \chi=B^{-12}.
+\]
+The gap split gives up and down packets of supports
+\(\ge B^{210}(3\rho_gs\mp r)_+\) (Definition~\ref{c4-def:gap}).
+Each fan packet has support at least \(W_0\lVert P\rVert\) off
+its open sector, including the boundary.  The regular bins cover
+\([-U_0,U_0]\) with widths at most \(B^{-250}\) (Definition~\ref{c4-def:fan}).
+
+At stage \(2\le i\le k_f\) the \emph{factor splits} are the fan splits
+of the two operands.  Recall from Definition~\ref{c4-def:gate} that
+the gate multiplies packets \(x,y'\) with bins \(I_x\subseteq[-U_0,-\rho_g]\),
+\(I_y\subseteq[\rho_g,U_0]\) and retains a product packet \(w\)
+when some slopes in these bins and its regular bin \(I_w\) satisfy
+\(\lvert(a_y-a_w)/(a_y-a_x)-1/i\rvert\le\chi\).
+
+On leading signals the circuit starts with the gap split
+\(\pi Y=u^{\uparrow}+a_-\) into up and down packets, respectively.
+Write \(v^{(1)}:=u^{\uparrow}\).
+At stage \(i\) the gate acts on the pairs \((Y,\pi^{-1}v^{(i-1)})\) and
+\((a_-,v^{(i-1)})\).  Write \(R'_i,R''_i\) for the sums of all
+retained packets in the two branches (empty sums have degree \(i\))
+and \(R_i:=\pi R'_i-R''_i\).  For \(i<k_f\), \(v^{(i)}\) is the
+up packet of the gap split of \(R_i\).  At the last stage
+\(v^{(k_f)}:=R_{k_f}\).  The copies of discarded packets remain in \(T\).
+
+\begin{definition}\label{def:band}
+  A \emph{step} is a signed sum, a permutation, a gap or factor split
+  (all packets), or multiplication with its fan split (retained packets only).
+  The \emph{main nodes} are the input and step outputs.  The \emph{height}
+  is zero at the input and one plus the maximum operand height thereafter
+  (empty maximum zero).  For a closed interval \(I=[a,b]\subseteq[B^{-2},q]\),
+  the \emph{band} at degree \(i\ge1\) and height \(h\ge0\) consists of
+  \(P\in\M\) with \(s\) finite and \(a+hB^{-8}\le s/i\le b-hB^{-8}\).
+  Its \emph{planar band} is its intersection with \(\R^2\).
+\end{definition}
+
+\begin{example}\label{eg:ratio}
+  Take \(q\ge3\), \(I:=[1,3]\) and \((2,-4)+(4,16)=(6,12)\)
+  at operand degrees \(1,2\) and output degree \(3\).
+  The ratio of slope differences is \((4-2)/(4-(-2))=1/3\).
+  All three have \(s/i=2\), inside their bands for \(h\le7B\)
+  since \(7B^{-7}<1\).
+\end{example}
+
+\begin{problem}\label{pr:height}
+  Show that every height is at most \(7k_f\), so the loss at either
+  end of \(I\) is at most \(7B^{-7}\), regardless of the number of packets.
+\end{problem}
+
+\section{Horizontal momentum per degree}\label{sec:pin}
+
+All three inductions use the same estimate.  For \(w\) retained from
+\(xy'\) at stage \(i\), let \(P=P_x+P_y\) lie in the band of \(w\) with
+\(h_w(P)\le B^3\), \(h_x(P_x),h_{y'}(P_y)\le B^4\).
+How close are \(s(P_x),s(P_y)/(i-1)\) to \(s/i\)?
+Must both summands lie in their bands?
+
+\begin{problem}\label{pr:unique}
+  Let \(P\in\M\) with \(B^{-2}\le s(P)<\infty\).  Show that in each gap
+  or fan split of this circuit at most one packet has support
+  \(\le B^4\) at \(P\).  Prove this on the plane, including boundary
+  rays, then on \(\M\) by strict margins.
+\end{problem}
+
+For a retained packet \(w\), Problem~\ref{c5-pr:stable} gives
+\cite[\S17.4, Geometry of the last multiplication]{ERH}
+\[
+  \left|\frac{a_y-a_w}{a_y-a_x}-\frac{1}{i}\right|\le2\chi
+  \qquad ((a_x,a_y,a_w)\in I_x\times I_y\times I_w).
+\]
+Consider a splitting \(P=P_x+P_y\) with \(B^{-2}\le s<\infty\) and
+\(h_x(P_x),h_{y'}(P_y)\le B^4\).
+Write \(s_x:=s(P_x)\), \(s_y:=s(P_y)\).
+
+\begin{problem}\label{pr:replace}
+  For planar summands find \(a_x\in I_x,a_y\in I_y\) with
+  \(|r(P)-a_xs_x-a_ys_y|\le 2(1+U_0)B^4/W_0\).
+\end{problem}
+
+\begin{problem}\label{pr:pin}
+  Still on the plane, suppose \(r(P)/s\in I_w\).
+  Use \(a_y-a_x\ge2\rho_g\) to deduce \cite[(18.1)]{ERH}
+  \begin{equation}\label{eq:pin}
+    |s_x/s-1/i|\le3\chi .
+  \end{equation}
+\end{problem}
+
+\begin{problem}\label{pr:finite}
+  In \(\M\), let \(h_w(P)\le B^3\).  Show that \(P\) is planar with
+  \(r(P)/s\in I_w\).  Approximate the splitting by planar triples
+  in arbitrarily small neighborhoods with operand supports at most
+  \(2B^4\) and total horizontal coordinate at most \(s+1\).
+  Bound both summands' horizontal coordinates between \(-2B^4/W_0\)
+  and \(s+1+2B^4/W_0\).
+  Deduce that both summands are planar and \eqref{eq:pin} holds.
+\end{problem}
+
+\begin{problem}\label{pr:margin}
+  In Problem~\ref{pr:finite} let \(P\) lie in the band of \(w\).  Prove
+  \[
+    \max\bigl(|s_x-s/i|,|s_y/(i-1)-s/i|\bigr)
+    \le 3\chi s\le3qB^{-11}<B^{-8}.
+  \]
+  Thus \(P_x,P_y\) lie in their operand bands and \(s_x,s_y>0\).
+\end{problem}
+
+\section{The three assertions}\label{sec:rules}
+
+We recall the rules for sums, gap splits and factor splits.
+We test tags in \(T\) and derive knowledge and depth bounds in
+\(T^{\mathrm{low}}\) (Definition~\ref{ex-def:Tplus}).
+For low \(j\) the \emph{low signals} are the entries of \(A_0+\alpha Y\).
+To form \(T^{\mathrm{low}}\) we copy each of them modulo \(\alpha\)
+at \(10mD\), \(D:=(1,0)\), with full alphabet \(\F_q\).
+For high \(j\) there are no such copies.  For \(J\) and depth we extend
+scalars along \(\Z\to\F_q\) after copying, keeping the labels and indices.
+
+\paragraph{Tags.}
+For low \(j\) fix one test (Definition~\ref{ad-def:adm-test},
+\cite[Definitions~5.1 and~5.3]{ERH}).  Recall the core
+\(L^{\circ}\subseteq L\subseteq[m^{-\xi},m^{\xi}]\) and write
+\(L/m:=\{t/m:t\in L\}\).  The test uses the same \(\theta\in L^{\circ}\)
+and algebra \((\mathcal{A},\iota)\) over \(k=\OK/v\) for all lanes and momenta.
+For \(\OK\)-valued signals write \([x]_v:=\iota(\overline{g(x)})\),
+reducing modulo \(v\) and applying the \(k\)-algebra map
+\(\iota:k^E\to\mathcal{A}\).  Evaluation and brackets act lane by lane.
+
+For \(b\in\mathcal{A}\) write \(\tau(b,P)\) for the number of tags \(i\)
+passed at \(P\), i.e., with \(P\notin\spec_i(b)\).
+By nesting (Definition~\ref{vs-def:vsa}),
+\[
+  \spec_1(b)\subseteq\cdots\subseteq\spec_m(b)\subseteq\M,\qquad
+  P\notin\spec_i(b)\iff i\le\tau(b,P)\quad(1\le i\le m).
+\]
+By (T2) of Definition~\ref{ad-def:adm-test}, a low signal \(x\)
+gives tag \(1\) for \([x]_v\) if \(s\) is finite,
+\(\theta s\in\operatorname{int}(L/m)\) and \(10ms>3/4\).
+For (T1), a vertex holding a packet \(x\) holds every function of it, including
+\(\overline{g(x(\alpha))}\) lane by lane.  Thus \(h_x(P)>3/4\)
+gives tag \(m\) for \([x(\alpha)]_v\).
+Zero passes every tag, nonzero scalars preserve tags and sums preserve
+common tags.  For \(a,b\in\mathcal{A}\) recall \eqref{vs-eq:spectral-product}
+\[
+  \tau(ab,P)\ge\min\left(m,
+    \min_{\substack{P=P_1+P_2\\P_1\in\spec_m(a),\,P_2\in\spec_m(b)}}
+    \big(\tau(a,P_1)\oplus\tau(b,P_2)\big)\right).
+\]
+Here \(\spec_m\) is the \emph{last spectrum}, \(\oplus\) is addition
+except at two origins, where it is maximum, and
+\(\min\varnothing:=+\infty\).
+
+\paragraph{Knowledge and depth.}
+Recall from Definition~\ref{b3-def:probe-depth} that depth bounds are
+nonnegative continuous functions on \(\R^2\) affine on each cell of a
+finite polyhedral subdivision.
+A \emph{read profile} is a depth bound linear on each cone of a finite
+cover by closed polyhedral cones, hence positively homogeneous
+(Definition~\ref{rv-def:profile}).  Every read profile has a
+\emph{representation} (Problem~\ref{rv-pr:represent},
+\cite[after Definition~6.2]{ERH})
+\[
+  f=\min_{1\le b\le d} h_{U_b},\qquad d\ge1,\quad
+  U_b\text{ polytopes containing }O.
+\]
+For depth bounds \(f_1,f_2\) their \emph{infimal convolution}
+\[
+  (f_1*f_2)(P):=\inf_{P_1+P_2=P}
+  \big(f_1(P_1)+f_2(P_2)\big),\qquad P_1,P_2\in\R^2,
+\]
+is finite and again a depth bound (Problem~\ref{b1-pr:pl},
+\cite[Remark~7.5]{ERH}), homogeneous for homogeneous inputs by scaling.
+
+Recall the rules of Definitions~\ref{cr-def:known} and~\ref{b3-def:probe-depth}
+\cite[Theorem~6.6 and Definition~8.1]{ERH}.  Probes pair signals
+\(x:E\to\F_q\) with bounded probe profiles vanishing near \(O\).
+Knowledge on a read profile and depth after a finite probe list
+both require finite derivations.
+In both systems a function on \(E\) held on \(U\ni O\) gets \(h_U\),
+zero has every bound, and one may decrease bounds pointwise or
+take maxima for the same signal.
+\begin{itemize}
+\item For knowledge the signals take values in finite cyclic \(q\)-groups,
+  with pointwise operations on \(E\).  Constants are known on every
+  profile.  Additive maps preserve profiles, sums take minima and
+  biadditive maps take infimal convolutions.
+\item For depth, signals are elements of the current algebra, initially
+  \(\F_q^E\) with pointwise operations.  Each listed probe \((x,f)\)
+  gives \(x\) the bound \(f\).  Bounds \(f_1,f_2\) for two signals give
+  \(\min(f_1,f_2)\) for any \(\F_q\)-linear combination and \(f_1*f_2\)
+  for their product.  A bound \(f\) for \(x\) gives
+  \(P\mapsto h f(P/h)\) for \(x^h\) when \(h=q^a,\ a\in\Z_{\ge0}\).
+  For depth bounds with \(\min(f_1,f_2)\le f\) one may adjoin a fresh
+  indeterminate \(u_1\) and give \(u_1,x-u_1\) the bounds \(f_1,f_2\).
+  The old bounds still hold under inclusion, and identities are
+  interpreted in the enlarged polynomial algebra.
+\end{itemize}
+
+Chapter~\ref{c1-chap} proves the ring isomorphism for our digit prime
+\cite[\S13.1]{ERH}
+\[
+  \Z/q^e\longrightarrow G_e:=\OK/(\alpha^e),\qquad
+  t\bmod q^e\longmapsto t\bmod\alpha^e\quad(e\ge1).
+\]
+Thus \(G_N\) is cyclic.  Multiplication is biadditive and scalar multiplication additive.
+
+\begin{example}\label{eg:rules}
+  Copy \(x:E\to G_N\) at \(D\).  Holding on \([O,D]\) gives \(s_+\)
+  for knowledge of \(x\) and depth of its reduction modulo \(\alpha\).
+  At \((2,-4)\) this gives \(2\), while a probe of the reduction with
+  bound \(\min(1,(s-1)_+)\) gives \(1\).
+\end{example}
+
+\begin{definition}\label{def:assertions}
+  Let \(I\) be as in Definition~\ref{def:band} and \(x\) a main node of
+  degree \(i\).  The three assertions below apply separately to each lane.
+  \begin{enumerate}
+  \item[(i)] For low \(j\), \([x(\alpha)]_v\) passes tag \(i\)
+    throughout the band in \(\M\).
+  \item[(ii)] For low \(j\), each \emph{lower coefficient} (order \(<i\)) modulo
+    \(\alpha^N\) is known on a single read profile at least \(1\)
+    throughout the planar band.
+  \item[(iii)] For low or high \(j\), fix a probe list and a convex
+    \(2\)-Lipschitz function \(\psi:I\to[0,q]\).
+    After that list the leading signal modulo \(q\) has a single
+    depth bound at least \(c_{\mathrm{pr}}i\psi(s/i)\) throughout
+    the planar band.
+  \end{enumerate}
+\end{definition}
+
+\begin{example}\label{eg:depth}
+  In Example~\ref{eg:ratio},
+  \(\psi(t):=t\) gives targets \(2c_{\mathrm{pr}},4c_{\mathrm{pr}},6c_{\mathrm{pr}}\) in (iii).
+\end{example}
+
+Which estimates pass to every packet in a gap or factor split?
+Here and in the next section we assume the assertion on each operand's
+band, with the same test in (i) or the same list and \(\psi\) in (iii).
+In (ii) and (iii) we take maxima with the holding supports, separately
+by node, lane and coefficient.  Both targets are \(\le1\) since
+\(c_{\mathrm{pr}} i q\le qB^{-59}\).
+
+\begin{problem}\label{pr:sums}
+  Prove the induction step in (i)--(iii) for signed sums, including
+  the empty sum.
+  For zero in (ii) show that \(B^2s_+\) suffices.
+\end{problem}
+
+\begin{problem}\label{pr:ordinary}
+  For a gap or factor split prove (i) for packet \(w\) by holding
+  where \(h_w>B^4\) and by subtraction elsewhere.  In (ii) and (iii)
+  show that an input bound \(f\) gives \(w\) the required estimate
+  via the other packets \(w'\) and the bound
+  \begin{equation}\label{eq:split}
+    \max\left(h_w,\min\left(f,\min_{w'\ne w}h_{w'}\right)\right).
+  \end{equation}
+\end{problem}
+
+\section{The two kinds of multiplication}\label{sec:products}
+
+Permutations and retained products remain in the induction.  How far can
+a permutation matrix entry with support \(\le B^4\) shift horizontal momentum?
+
+\begin{problem}\label{pr:controller}
+  Expand a coordinate after \(\pi\) or \(\pi^{-1}\) as a sum of products.
+  Prove \(h_S(P_0)=B^{6000}(|s(P_0)|+(-r(P_0))_+)\) on the plane,
+  then extend by continuity to \(\M\), with \((-\infty)_+=0\) and
+  \((+\infty)_+=|\pm\infty|=+\infty\).
+  If \(P=P_0+P_1\) in \(\M\), \(s\) is finite and \(h_S(P_0)\le B^4\),
+  show that \(s(P_1)\) is finite and
+  \(|s(P_1)-s|=|s(P_0)|\le B^{-5996}\).
+\end{problem}
+
+\begin{problem}\label{pr:perm}
+  For \(P\) in the output band and splittings as in
+  Problem~\ref{pr:controller} with \(h_S(P_0)\le B^4\), show first
+  that \(P_1\) lies in the operand band, so \(s(P_1)/i\in I\).
+  Prove the permutation step for tags and lower coefficients.
+  On the plane show that replacing \(s\) by \(s(P_1)\) lowers the depth
+  target by at most \(2c_{\mathrm{pr}}|s(P_0)|\).  Deduce (iii).
+\end{problem}
+
+For the rest of this section take \(P\) in the band of \(w\) retained
+from \(xy'\) at stage \(i\).  The unsplit product has no band.
+In the next three problems require its estimates only where \(h_w(P)\le B^3\),
+with one global bound per signal in (ii) and (iii).
+
+\begin{problem}\label{pr:tags}
+  For low \(j\) show that every splitting in the last spectra of
+  \([x(\alpha)]_v,[y'(\alpha)]_v\) has two positive horizontal coordinates.
+  Deduce tag \(i\) for their product, even if there is no such splitting.
+\end{problem}
+
+\begin{problem}\label{pr:lower}
+  For low \(j\) find a lower coefficient in each term of order \(<i\)
+  in \(xy'\).  Give any leading coefficient its holding profile.
+  Prove the convolution bound \(\ge1\) even when a support exceeds \(B^4\).
+  Deduce the inequality in (ii) for each lower product coefficient.
+\end{problem}
+
+\begin{problem}\label{pr:convex}
+  For \(P=P_x+P_y\) on the plane with both operand supports
+  at most \(B^4\), prove \(\psi(s_x)+(i-1)\psi(s_y/(i-1))\ge i\psi(s/i)\).
+  Deduce the inequality in (iii) for the leading signal of \(xy'\).
+\end{problem}
+
+\begin{problem}\label{pr:retain}
+  Where \(h_w\le B^3\), recover \(w\) by subtracting all other packets,
+  even discarded ones.  Use the copies of \(w\) elsewhere and
+  \eqref{eq:split} to prove (i)--(iii) on its entire band.
+\end{problem}
+
+Induction on height by Problems~\ref{pr:sums}--\ref{pr:retain}
+gives the following lemma \cite[Lemma~18.1]{ERH}.
+
+\begin{lemma}[Propagation]\label{lem:prop}
+  For any closed interval \(I\subseteq[B^{-2},q]\), each assertion of
+  Definition~\ref{def:assertions} holding at the input holds on the band
+  of every main node, with the same parameters.
+\end{lemma}
+
+\section{The low digit}\label{sec:low}
+
+To reach every \emph{target} (\(s=1\)) for low \(j\), does
+\(I:=[1/m-B^{-4},1/m+B^{-4}]\) give tag \(1\) and the lower coefficient
+bound \(1\) at the input while retaining \(1/m\) at the output?
+In Chapter~\ref{c4-chap} \cite[\S17.2]{ERH} the fixed \(C_0\ge1\)
+in \(B=(m^{100})^{C_0}\) ensures
+\[
+  \max L\le B,\qquad
+  \operatorname{dist}(L^{\circ},\R\setminus L)\ge B^{-1}.
+\]
+The size bounds use balanced generators (Problem~\ref{fr-pr:balanced}).
+Here any generator \(\beta_j\) of \((\alpha^j)\) suffices.  For output
+\(\sum_{e=0}^m C_e Z^e\) write \(o:=C_m\) and recall from Chapter~\ref{c4-chap}
+\[
+  z:=\frac{\beta_j}{\alpha^m}\sum_{e=0}^m C_e\alpha^e,\qquad
+  z-\beta_j o=\sum_{0\le e<m}\beta_j\alpha^{e-m}C_e ,
+\]
+with \(\beta_j\alpha^{e-m}\in\OK\) for \(0\le e\le m\) since \(j\ge m\).
+
+\begin{problem}\label{pr:buffer}
+  Check \(I\subseteq[B^{-2},q]\).  For \(s\in I\) prove
+  \(|ms\theta-\theta|\le B^{-2}<B^{-1}\) and \(10ms\ge1\).
+  Deduce the input tag from (T2) and tag \(m\) for the full output
+  evaluated at \(\alpha\) and mapped by \([\,\cdot\,]_v\) at every target.
+\end{problem}
+
+\begin{problem}\label{pr:scale}
+  Prove that tag \(m\) for \(b\in\mathcal{A}\) at \(P\) passes to
+  \(cb\) for every \(c\in k\), including zero.  Take
+  \(c:=\overline{g(\beta_j/\alpha^m)}\) to deduce tag \(m\) for \([z]_v\)
+  at every target.
+\end{problem}
+
+\begin{problem}\label{pr:correction}
+  Use the digit alphabet \(\{0,\ldots,q-1\}\) and reduction at \(e=1\)
+  to recover \(A_0\) at \(10mD\) in \(T^{\mathrm{low}}\).
+  Use \([O,10mD]\) to give \(A_0\bmod\alpha^N\) the bound \(10ms_+\).
+  Prove that each \(C_e\bmod\alpha^N\), \(0\le e<m\), is known on
+  a profile dominating \(s_+\) everywhere.  For any read profile
+  \(F\le s_+\), deduce knowledge on \(F\) of \(z-\beta_j o\bmod\alpha^N\).
+\end{problem}
+
+To pass from knowledge to reads we recall the input proved in Part~VII
+(Theorem~\ref{cr-thm:knowledge}, \cite[Definition~6.2 and Theorem~6.6]{ERH}).
+
+\begin{theorem}\label{thm:joint}
+  Let \(q\) be prime and \(J\) a geometric tensor functional over
+  \(\F_q\) (Definition~\ref{gt-def:gtf}).  Start with a centered label
+  tensor over \(\F_q\) on \(E\).  For \(1\le a\le n'\), \(n'\ge1\),
+  let \(x_a:E\to M_a\) in finite cyclic \(q\)-groups be known on
+  read profiles \(f_a\).  Choose any representations
+  \(f_a=\min_{1\le b\le d_a}h_{U_{ab}}\), \(d_a\ge1\).
+
+  In any extension \(T_1\) with label map \(\pi_E:E'\to E\), each
+  index determines the corresponding old index pulled back by \(\pi_E\)
+  (Definition~\ref{cr-def:known}).  Let \(T_2\) be the joint read of
+  \(x_a\circ\pi_E\) on the chosen lists and \(B_a\) the corresponding
+  baselines (Definition~\ref{rv-def:read}).  Then
+  \[
+    J(T_2)-J(T_1)-\sum_a B_a=0 .
+  \]
+\end{theorem}
+
+Problems~\ref{pr:buffer}--\ref{pr:correction} and Theorem~\ref{thm:joint}
+give conditions (i) and (iii) of Definition~\ref{c1-def:full}
+\cite[Definition~13.1 and \S18.1.3]{ERH}.
+
+\begin{proposition}\label{prop:low}
+  For every low \(j\), \(n\ge1\) and test above, each lane of \([z]_v\)
+  passes tag \(m\) at all \(P\in\M\) with \(s=1\).
+  In \(T^{\mathrm{low}}\) each lane of \(z-\beta_j o\bmod\alpha^N\)
+  is known on any read profile \(F\le s_+\).  Reading all lanes on
+  any given representation of \(F\) has zero normalized increment,
+  also in every extension of Theorem~\ref{thm:joint}.
+\end{proposition}
+
+\begin{leanremark}
+  In \cite{OL},
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Geometry/Fraction.lean}{135}{\nolinkurl{Retain.pin_of_near}}
+  bounds each absolute error in Problem~\ref{pr:margin} by \(B^{-8}\)
+  for \(0<s\le B^2\).
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Propagate/Engine.lean}{231}{\nolinkurl{Propagator.propagate}}
+  gives the common induction used in
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Propagate/Low.lean}{167}{\nolinkurl{lowPropagation}}
+  and
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Propagate/Probe.lean}{66}{\nolinkurl{probePropagation}}.
+  Only permutations and filtered products count toward height there.
+  For knowledge the Lean proof tracks
+  \(\mathrm{full}-\alpha^i\mathrm{lead}\bmod\alpha^N\) directly,
+  pairing the value at \(\alpha\) with the coefficient of order \(i\).
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall propagation (Lemma~\ref{lem:prop}) and its application to low
+digits (Proposition~\ref{prop:low}).
+Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-retained}
+  \emph{Reconstruct.}  Given the inclusion in the two operand bands
+  (Problem~\ref{pr:margin}), outline the three product arguments for
+  one retained packet.  You may look up the rules for tags, knowledge
+  and depth.
+\end{problem}
+
+\begin{problem}\label{pr:back-certificate}
+  \emph{Why this way?}  At a split, which maximum would lack
+  justification if the induction gave only zero normalized increment
+  for a read?
+\end{problem}
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:pin}}
+\begin{description}
+\item[\ref{pr:replace}] Off each open sector use the norm bound
+  to estimate the vertical error.
+\item[\ref{pr:finite}] A closed bounded rectangle in the plane is
+  compact in \(\M\).
+\end{description}
+
+\subsection*{\S\ref{sec:products}}
+\begin{description}
+\item[\ref{pr:perm}] Compare the loss in depth with \(h_S(P_0)\)
+  in the infimal convolution.
+\item[\ref{pr:tags}] By (T1) each last spectrum lies where the corresponding
+  support is \(\le3/4\).  Apply Problem~\ref{pr:margin}, then
+  \eqref{vs-eq:spectral-product} with both horizontal coordinates positive.
+\item[\ref{pr:lower}] If both supports are \(\le B^4\), use
+  Problem~\ref{pr:margin} for the factor contributing a lower coefficient.
+\item[\ref{pr:retain}] Apply Problem~\ref{pr:unique} to the entire fan,
+  including the discarded packets.
+\end{description}
+
+\subsection*{\S\ref{sec:low}}
+\begin{description}
+\item[\ref{pr:correction}] Propagate (ii) to \(s=1\) by
+  Lemma~\ref{lem:prop}, then use positive homogeneity.
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-retained}] Restrict to small support, separate the
+  three multiplication rules, then subtract the other packets.
+\item[\ref{pr:back-certificate}] Compare holding with subtraction,
+  then check the premises of the maximum rule.
+\end{description}
+
+\begin{thebibliography}{ERH}
+\bibitem[ERH]{ERH} OpenAI, \emph{The extended Riemann hypothesis for Dedekind zeta functions}, preprint, 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[OL]{OL} OpenAI, Lean formalization accompanying [ERH], \url{https://github.com/openai/math/tree/0a7d702/lean}.
+\end{thebibliography}
+\end{document}

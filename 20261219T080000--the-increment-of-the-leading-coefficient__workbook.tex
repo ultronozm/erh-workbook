@@ -1,0 +1,586 @@
+\documentclass[reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+\externaldocument[fr-]{20261215T010000--frobenius-classes-and-regular-data__workbook}
+\externaldocument[ts-]{20261215T015000--tensors-over-a-set__workbook}
+\externaldocument[gt-]{20261215T020000--geometric-tensor-functionals__workbook}
+\externaldocument[ex-]{20261215T030000--the-excess-per-output__workbook}
+\externaldocument[pf-]{20261215T060000--the-proof-from-four-statements__workbook}
+\externaldocument[b1-]{20261218T010000--finite-sectors-and-powers__workbook}
+\externaldocument[b3-]{20261218T030000--radial-probes-and-copies-on-a-shell__workbook}
+\externaldocument[rv-]{20261220T060000--reading-a-finite-value__workbook}
+\externaldocument[c1-]{20261219T010000--sharing-a-difference__workbook}
+\externaldocument[c4-]{20261219T040000--a-product-with-prescribed-directions__workbook}
+\externaldocument[c5-]{20261219T050000--the-initial-bounds-and-the-seed__workbook}
+\externaldocument[c7-]{20261219T070000--three-inductions-on-the-same-product__workbook}
+\externaldocument[c10-]{20261219T100000--which-products-survive-the-filter__workbook}
+
+\newcounter{chap}
+\input{chapters}\chapnumber{20261219T080000}
+\renewcommand{\thesection}{\thechap.\arabic{section}}
+\numberwithin{equation}{section}
+
+\theoremstyle{definition}
+\newtheorem{problem}{Problem}[section]
+\newtheorem{definition}{Definition}[section]
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{example}{Example}[section]
+\theoremstyle{remark}
+\newtheorem*{leanremark}{In the Lean formalization}
+\newcommand{\leansrc}[3]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1\#L#2}{#3}}
+\newcommand{\leanfile}[2]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}}
+
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\at}{\mathbin{\text{@}}}
+\newcommand{\Tl}{T^{\mathrm{low}}}
+\newcommand{\cp}{c_{\mathrm{pr}}}
+\newcommand{\Ph}{\Phi_{\mathrm{pr}}}
+\newcommand{\Ep}{E_{\mathrm{pr}}}
+\newcommand{\LY}{\mathcal{L}_Y}
+\newcommand{\Lo}{\mathcal{L}_o}
+\setlength{\emergencystretch}{2em}
+
+\title{The increment of the leading coefficient}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\refstepcounter{chap}\label{chap}
+
+\paragraph{Prerequisites.}
+Fix a regular family for \(K,q,(\alpha),g,\delta\)
+(Definition~\ref{fr-def:regular}), a generator \(\alpha\) and the pair
+\(H,J\) of Theorem~\ref{pf-thm:pair}, with \(q\) sufficiently large
+in terms of \(K,\delta\).  We use the circuit of Chapter~\ref{c4-chap}.
+As \(X\to\infty\), constants may depend only on these choices, the
+regularity constants and the circuit exponent \(C_0\).
+
+\section{The residue read}\label{sec:target}
+
+At multiplicity \(m\), condition (iv) of Definition~\ref{c1-def:full}
+for low digits concerns the residue modulo \(\alpha\) of the coefficient
+of \(Z^m\) in the output polynomial in \(Z\).  For high digits the seed
+of Definition~\ref{c4-def:seed} requires the same estimate for the residue of
+the integer output
+\cite[Definitions~13.1 and~15.3]{ERH}.
+
+At a sufficiently large scale \(X\) with multiplicity \(m=q^u\),
+write \(\xi:=\delta/1000\) and
+\(N:=\lfloor m^{1+2\xi}\rfloor\).
+For \(j\in[m,N)\cap\mathbb{Z}\) recall \eqref{c1-eq:precision} and
+Section~\ref{c4-sec:sets} \cite[(13.1), \S17.2]{ERH}
+\[
+  (k_f,R)=\begin{cases}
+    (m,m^{100})&j<N/2\quad\text{(\emph{low})},\\
+    (q,(N-j+\log m)^{20})&j\ge N/2\quad\text{(\emph{high})},
+  \end{cases}
+  \qquad t_j=R^{-1/2}.
+\]
+With the circuit exponent \(C_0\ge1\) of Chapter~\ref{c4-chap},
+we have \(B=R^{C_0}\), so \(B\ge R\ge k_f\).
+
+For \(P=(s,r)\in\R^2\) write \(s(P),r(P)\) for its coordinates,
+\(O:=(0,0)\), \(D:=(1,0)\) and \(v_+:=\max(v,0)\) for \(v\in\R\).
+A \emph{polytope} is the convex hull of a nonempty finite set.
+Write \(h_U(P):=\max_{z\in U}z\cdot P\) for the support function
+of a polytope \(U\) and \(\mu\) for half arc length on the
+unit circle (Definition~\ref{ts-def:width}).  Write
+\(\Gamma_+:=\{s>0,\ r>s\}\).  Recall \(\Omega=\{s>0,\ 2\le r/s\le3\}\)
+and \(\Delta=\int_{\Omega}s\,d\mu\) (Definition~\ref{c1-def:allowed},
+Problem~\ref{c1-pr:mass}).
+
+Take the filtered power of Definition~\ref{c4-def:power} on \(n\ge1\)
+coordinates (\emph{lanes}).  The initial labels range over the full
+Cartesian product of \(Y\in\{0,\ldots,q-1\}^n\), all lane permutations
+\(\pi\) and, for low \(j\), \(A_0\in\{0,\ldots,q-1\}^n\).
+Each split adds fresh independent labels.  Write \(b:=\pi Y\),
+so \(b_{\pi(a)}=Y_a\).  A \emph{signal} is a function of the labels.
+By Definition~\ref{c4-def:degree}, the final leading signal \(o\)
+is the coefficient of \(Z^{k_f}\) in the output on \(A_0+ZY\)
+for low \(j\) and the output on \(Y\) otherwise.
+Integer splits, sums, products and permutations preserve integer
+coefficients.  Bars denote reduction modulo \(q\), so \(\bar{o}\)
+represents \(o\bmod\alpha\) via the isomorphism
+\(\F_q\to\mathcal{O}_K/(\alpha)\) induced by integers
+(after Definition~\ref{fr-def:digit-prime}).
+
+Write \(T\) for the centered label tensor over \(\mathbb{Z}\) after
+all circuit copies and before residue copies.  Its index at \(O\)
+determines the label \(\omega\) in the finite nonempty label set \(E\).
+A polytope \emph{holds} a signal if each vertex index determines it.
+To \emph{copy} a vector \(x\) at \(V\), append \(x_a(\omega)\) for
+each lane \(a\) to the index at \(V\).  Use the alphabet \(x_a(E)\)
+by default and all of \(\F_q\) for residue copies.  Write \(T[x\at V]\)
+for the result (Definitions~\ref{ex-def:label}--\ref{ex-def:label-copying}).
+After base change to \(\F_q\) write \(\Tl:=T[\bar{A}_0\at 10k_fD]\)
+for low \(j\) and \(\Tl:=T\) otherwise (Definition~\ref{ex-def:Tplus}),
+since \(A_0+\alpha Y\) reduces to \(\bar{A}_0\).
+
+For a centered label tensor \(U\) over \(\F_q\) on \(E\) recall the joint
+read \(U_A\) for a finite list \(A\) of signals \(E\to\F_q\) and representing
+lists, with zero reads \(Z_a\) over the unit
+(Definitions~\ref{rv-def:profile} and~\ref{rv-def:read}).
+Scaling the polytopes by \(t>0\) scales their read profile
+\(f=\min_i h_{U_i}\) by \(t\).  The joint normalized increment is
+\[
+  I_J^U(A)=J(U_A)-J(U)-\sum_a J(Z_a).
+\]
+
+To vary profiles separately we use the comparison proved in Part~VII
+(Problem~\ref{rv-pr:compare} and Theorem~\ref{rv-thm:read},
+\cite[Theorem~6.3(3)]{ERH}).
+\begin{theorem}[Finite reads]\label{thm:reads}
+  For any such \(U,A\) and geometric \(J\) over \(\F_q\),
+  \(I_J^U(A)\) depends on the representing lists only through their
+  profiles.  Write it as \(I_J^U((x_a;f_a)_a)\) for signals \(x_a\)
+  and profiles \(f_a\).  For \(x:E\to\F_q\) pulled back to \(U_A\)
+  by projection and any read profiles \(f,g\),
+  \[
+    I_J^{U_A}(x;0)=0,\qquad
+    I_J^{U_A}(x;g)-I_J^{U_A}(x;f)\le(\log q)\int(g-f)_+\,d\mu .
+  \]
+\end{theorem}
+
+Local reordering of the indices lets us take any read last, giving
+\[
+  I_J^U(A,(x;f))-I_J^U(A)=I_J^{U_A}(x;f).
+\]
+A vector at one profile denotes one scalar read per coordinate.
+Omit the superscript for \(\Tl\).
+For an allowed read profile \(F\) (Definition~\ref{c1-def:allowed}), \(0\le F\le s_+\),
+\(F=s\) on \(\Omega\) and \(F=0\) outside \(s>0,\ 1.9\le r/s\le3.1\)
+\cite[(13.2)]{ERH}.  For every such \(F\) and all sufficiently large
+\(n\) our target for the normalized increment per lane is
+\begin{equation}\label{eq:digit}
+  \frac{I_J(\bar{o};t_j F)}{n}\ge t_j\Delta\log q-O(1/R).
+\end{equation}
+
+For comparison we copy \(b\) to \(V:=(-1,1)\).
+Chapter~\ref{c5-chap} proves the following bound \cite[(17.4)]{ERH}.
+\begin{lemma}[Copy bound]\label{lem:copy}
+  For each \(X,j,F\) and all sufficiently large \(n\),
+  \begin{equation}\label{eq:mirror}
+    \frac{J(\Tl[b\at V])-J(\Tl)}n
+    \ge(\log q)\int_{\Gamma_+}(r-s)\,d\mu-O(B^{-120}).
+  \end{equation}
+\end{lemma}
+
+\section{Two depths for the permuted input}\label{sec:depth}
+
+To bound the copy increment from above we use the probes and depth
+rules of Definition~\ref{b3-def:probe-depth} \cite[Definition~8.1]{ERH}.
+The depth estimates hold for every \(n\ge1\).
+
+Recall that a probe pairs a genuine signal \(x:E\to\F_q\) with a
+bounded nonnegative piecewise linear profile vanishing near \(O\).
+We use the minimum rule for linear combinations, the power bound
+\(h f(P/h)\) for \(h=q^a\), \(a\ge0\) integral, and the product bound
+\((f*g)(P)=\inf_{P_1+P_2=P}(f(P_1)+g(P_2))\)
+(Definition~\ref{b3-def:probe-depth}).  Bounds persist when probes are added.
+A depth inequality on a region requires one derived bound per lane
+dominating the stated function throughout that region.
+
+What depth does \(\bar{b}\) have after probing \(\bar{Y}\) alone
+and after probing \(\bar{o}\) as well?  Use the scales of \eqref{c4-eq:scales} and
+\cite[\S17.2]{ERH}
+\[
+  \eta:=B^{-2},\quad \cp:=B^{-60},\quad \sigma_0:=B^{-45},
+  \qquad T_0=B^{120},\quad W_0=B^{5000}.
+\]
+Write \(Q(t):=(1-3q\eta)t+\eta t^2\).  For \(a<b\) write \(L_{a,b}\)
+for the line through \((a,Q(a))\) and \((b,Q(b))\).  The proof of
+depth transfer uses the separation outside \([a,b]\) given by
+\(Q(t)-L_{a,b}(t)=\eta(t-a)(t-b)\) \cite[proof of (18.10)]{ERH}.
+\begin{definition}[Input probes, {\cite[\S18.2.1]{ERH}}]\label{def:input}
+  On \([1,q]\) write \(\psi\) for the linear interpolant of \(Q\)
+  on an equally spaced mesh of step at most \(B^{-50}\) including
+  both endpoints.  Extend it constantly at either end.
+  The list \(\LY\) probes each lane of \(\bar{Y}\)
+  at \(X_0(P):=\cp\psi(s)\) for \(1\le s\le q\), tapering linearly
+  to zero over length \(\cp\) on either side and zero farther out.
+\end{definition}
+
+\begin{example}\label{eg:chord}
+  For the profile alone take \(q=3\), \(B=10\) and mesh step
+  \(10^{-50}\).  Then \(X_0/\cp\) at \(s=1,2,3\) is respectively
+  \(0.92,1.86,2.82\), and at \(s=1-\cp/2\) it is \(0.46\).
+\end{example}
+
+\begin{problem}\label{pr:psi}
+  Show that on \([1,q]\), \(\psi\) is convex, \(2\)-Lipschitz and
+  \((1-3q\eta)t\le\psi(t)\le t\).  The radial integral \(D'_0\)
+  enters both the upper bound for probing \(\bar{Y}\) and the
+  saving in the upper bound for copying \(\bar{b}\).  Show that
+  \(D'_0=D_++O_q(\eta)\), where
+  \[
+    D'_0:=\int_{\Gamma_+}s\,d\mu\int_1^q\psi(t)\,\frac{d t}{t^2},
+    \qquad D_+:=(\log q)\int_{\Gamma_+}s\,d\mu .
+  \]
+\end{problem}
+
+Recall the steps of Chapter~\ref{c7-chap} \cite[\S18.1]{ERH}.
+A \emph{step} is a signed sum, a permutation, a gap or factor split
+(all packets), or a product of two factor packets together with its
+fan split (retained packets only).  The \emph{main nodes} are the
+input and step outputs.  Use the assigned degrees and leading
+signals of Definition~\ref{c4-def:degree}, with degrees adding
+under multiplication.  The \emph{height} \(h\) starts at zero and is one plus
+the largest operand height thereafter (empty maximum zero).
+
+Chapter~\ref{c7-chap} proves the following propagation bound
+\cite[\S18.1, Lemma~18.1, (18.2)]{ERH}.
+\begin{lemma}[Propagation]\label{lem:prop}
+  For either circuit and every \(n\ge1\), all heights are \(O(k_f)\).
+  Take any probe list in \(\Tl\) and convex \(2\)-Lipschitz
+  \(p_0:[1,q]\to[0,q]\).  If after this list \(\bar{Y}\) has depth
+  at least \(\cp p_0(s)\) for \(1\le s\le q\), then at every main
+  node of degree \(i\) and height \(h\)
+  \[
+    \text{depth of the leading signal modulo }q\ge\cp i p_0(s/i)
+    \quad(1+hB^{-8}\le s/i\le q-hB^{-8}).
+  \]
+\end{lemma}
+
+\begin{problem}\label{pr:propagate}
+  Deduce for every \(n\ge1\) that after \(\LY\) every such signal has
+  depth at least \(\cp i\psi(s/i)\) on \(1+\eta/2\le s/i\le q-\eta/2\).
+\end{problem}
+
+By \eqref{c4-eq:sets}, the circuit holds \(\pi\) on
+\(S=[-B^{6000},B^{6000}]\times[-B^{6000},0]\) and \(Y\) on
+\(K_{\mathrm{in}}=\operatorname{conv}\{O,-W_0D,W_0(1,1),W_0(-T_0,-1)\}\).
+
+\begin{problem}\label{pr:base}
+  Show that \(h_S*X_0=X_0\).  Expand \(\bar{b}\) using permutation
+  matrix entries to give it depth \(X_0\) after \(\LY\).
+  From \(\bar{b}^{k_f}=\bar{b}\) coordinatewise deduce depth at least
+  \(\cp k_f\psi(s/k_f)\) on \(1\le s/k_f\le q\).
+\end{problem}
+
+The key additional input bounds the depth of \(\bar{o}-\bar{b}\)
+so that a better bound for \(\bar{o}\) passes to \(\bar{b}\).
+Chapter~\ref{c10-chap} proves it \cite[Lemma~18.2]{ERH}.
+\begin{lemma}[Depth transfer]\label{lem:transfer}
+  For either filtered power above, after \(\LY\) the depth of
+  \(\bar{o}-\bar{b}\) in \(\Tl\) is at least
+  \[
+    \cp(1+\sigma_0)k_f\psi(s/k_f)
+    \quad\text{if}\quad 1+2\eta\le s/k_f\le q-2\eta,\quad
+    1+2\cp\le r/s\le T_0 .
+  \]
+\end{lemma}
+
+To stay within the region of propagation we cut off the output
+profile as in \cite[\S18.2.2]{ERH}.
+\begin{definition}[Output probes]\label{def:output}
+  Write \(\Ph\) for the minimum of \(k_f\psi(s/k_f)\) and \(q/\eta\)
+  times each of
+  \[
+    (s-k_f(1+\eta))_+,\quad (k_f(q-\eta)-s)_+,\quad
+    (r-(1+2\cp)s)_+,\quad(T_0s-r)_+ .
+  \]
+  For \(a>0\), write \(\Lo(a)\) for the probes of all lanes of
+  \(\bar{o}\) at \(a\Ph\).
+\end{definition}
+
+\begin{problem}\label{pr:profile}
+  Verify that \(\Ph\) is a probe profile and equals \(k_f\psi(s/k_f)\)
+  on the region
+  \begin{equation}\label{eq:inner}
+    1+2\eta\le s/k_f\le q-2\eta,\qquad
+    1+2\cp+\eta\le r/s\le T_0-\eta .
+  \end{equation}
+  In Example~\ref{eg:chord} with \(k_f=3\), check \(\Ph(6,12)=5.58\).
+\end{problem}
+
+\section{The cost of the input probes}\label{sec:upper}
+
+We need an upper bound for the probe increment \(C(\LY,\Lo(\cp))\).
+How much can \(C\) increase per lane when we append \(\LY\) to any
+probe list?
+
+For \(P=a\vartheta\ne O\) with \(a>0\) and \(\vartheta\) a unit vector,
+the \emph{radial measure} is \(d\Lambda(P):=d\mu(\vartheta)\,d a/a^2\).
+Unrestricted integrals against \(\Lambda\) are over \(\R^2\setminus\{O\}\).
+A \emph{shell} is \(\mathcal{D}:=\{1\le\rho(P)\le q\}\) for a positively
+homogeneous PL function \(\rho\) positive off \(O\)
+(Definition~\ref{b3-def:shell}).  We use Theorem~\ref{b3-thm:probe-rules}
+of Part~IV \cite[Theorem~8.2, (8.1)--(8.2)]{ERH}.
+
+\begin{theorem}[Probe rules]\label{thm:rules}
+  For prime \(q\), a centered label tensor \(U\) over \(\F_q\) on any
+  finite nonempty label set \(E\) and geometric \(J\) over \(\F_q\)
+  (Definition~\ref{gt-def:gtf}), there exist real \emph{probe increments}
+  \(C(\mathcal{L})\) for all probe lists in \(U\) simultaneously, independent
+  of order, with these properties.  Commas concatenate lists.
+  \begin{enumerate}
+  \item[(i)] \(C(\varnothing)=0\).  For a genuine \(x\) of depth
+    at least \(g_0\) after \(\mathcal{L}\) and any probe profile \(f\),
+    \[
+      0\le C(\mathcal{L},(x,f))-C(\mathcal{L})
+      \le\int(f-g_0)_+\,d\Lambda .
+    \]
+  \item[(ii)] For each list, \(C\) is jointly convex in positive
+    multipliers of the individual profiles.
+  \item[(iii)] For \(\mathcal{L}=((x_i,f_i))_i\) and read profiles
+    \(F_i\ge f_i\), \(C(\mathcal{L})\le I_J^U((x_i;F_i)_i)\).
+  \item[(iv)] For any finite list of genuine \(z_i\) of depths at least
+    \(g_i\) after \(\mathcal{L}\), points \(V_i\) and shell \(\mathcal{D}\),
+    \[
+      J(U[z_i\at V_i]_i)-J(U)\le C(\mathcal{L})
+      +\sum_i\int_{\mathcal{D}}(V_i\cdot P-g_i(P))_+\,d\Lambda(P).
+    \]
+  \end{enumerate}
+\end{theorem}
+
+For each \(X,j,F\) choose one \(n\) large enough for \eqref{eq:mirror}
+and keep it throughout the increment argument.  Choose \(C\) in \(\Tl\)
+as in Theorem~\ref{thm:rules} and write \(\Ep(a):=C(\LY,\Lo(a))/n\)
+for \(a>0\).  We estimate the secant slope of this convex function
+between \(\cp\) and \(\cp(1+\sigma_0)\).
+
+\begin{problem}\label{pr:reflect}
+  For \(s(\vartheta)>0\) use \(t=s(P)\) to obtain the radial factor
+  \(s(\vartheta)\,d t/t^2\).  By reflection show that
+  \[
+    \int_{\{r<-s,\ 1\le s\le q\}} X_0\,d\Lambda=\cp D'_0 .
+  \]
+\end{problem}
+
+\begin{problem}\label{pr:taper}
+  Bound the integral of \(X_0\) over the two tapers by \(O_q(\cp^2)\).
+  Where \(r\ge-s\), show that \(X_0>h_{K_{\mathrm{in}}}\) requires
+  \(-1\le r/s\le-1+O_q(\cp/W_0)\), with integral of \(X_0\) over
+  this exceptional set \(O_q(\cp^2/W_0)\).  Deduce for every list
+  \(\mathcal{L}\) that
+  \begin{equation}\label{eq:cost}
+    \frac{C(\mathcal{L},\LY)-C(\mathcal{L})}n
+    \le\cp D'_0+O_q(B^{-120}).
+  \end{equation}
+\end{problem}
+
+\begin{problem}\label{pr:free}
+  Show that \(\Ep(\cp)=C(\LY)/n\le\cp D'_0+O_q(B^{-120})\).
+\end{problem}
+
+\section{The saving on completion}\label{sec:lower}
+
+At \(a_1:=\cp(1+\sigma_0)\) we bound \(\Ep(a_1)\) from below by
+subtracting the integral of the \emph{deficit} \((r-s-g(P))_+\)
+at depth \(g\) from the zero-depth integral on \(s>0\), up to errors.
+How much does probing \(\LY,\Lo(a_1)\) save in the integral of
+Theorem~\ref{thm:rules}(iv) for the copy of \(\bar{b}\) at \(V\)?
+Reduction bijects the alphabet of \(b\) in each
+lane with \(\F_q\), so local basis permutations give
+\(\Tl[b\at V]\cong\Tl[\bar{b}\at V]\) and preserve \(J\)
+by (G2) of Definition~\ref{gt-def:gtf}.
+
+\begin{problem}\label{pr:boost}
+  Use \(\bar{b}=\bar{o}-(\bar{o}-\bar{b})\) to give every lane of \(\bar{b}\)
+  depth at least \(a_1 k_f\psi(s/k_f)\) on \eqref{eq:inner}.
+  Show that one can retain both the bound of Problem~\ref{pr:base}
+  and the bound \((-W_0s)_+\) from the common segment \([O,-W_0D]\)
+  in \(K_{\mathrm{in}}\) and \(S\).
+\end{problem}
+
+In each lane \(a\) choose bounds as in Problem~\ref{pr:boost} and
+write \(g_a\) for their maximum, \(g_b:=\min_{1\le a\le n}g_a\).
+It suffices to bound the integral of \((r-s-g_b(P))_+\) in the shell for
+\[
+  \rho(P):=k_f^{-1}\max\{s,T_0^{-1}\max(|s|,|r|)\}.
+\]
+The second term makes \(\rho\) positive off \(O\) even for \(s\le0\).
+
+\begin{problem}\label{pr:left}
+  On \(s\le0\) a positive deficit requires \(r>(W_0-1)|s|\).
+  Prove that the integral of the deficit there on \(\mathcal{D}\)
+  is \(O_q(1/W_0)\).
+\end{problem}
+
+\begin{problem}\label{pr:zero}
+  Show that with zero depth on \(s>0\) the integral is
+  \[
+    \int_{\mathcal{D}\cap\{s>0\}}(r-s)_+\,d\Lambda
+    =(\log q)\int_{\Gamma_+}(r-s)\,d\mu .
+  \]
+  Compare Theorem~\ref{thm:rules}(iv) with \eqref{eq:mirror} to obtain
+  \[
+    \Ep(a_1)\ge\int_{\mathcal{D}\cap\Gamma_+}
+    \min\{r-s,g_b(P)\}\,d\Lambda-O(B^{-120}).
+  \]
+\end{problem}
+
+\begin{problem}\label{pr:range}
+  Write \(t:=s/k_f\).  For \(s>0,\ 1+2\cp\le r/s\le T_0\) show that
+  the shell is \(1\le t\le q\), with radial factor
+  \(s(\vartheta)\,d t/(k_f t^2)\).  Verify that
+  \(r-s\ge2\cp s\ge a_1 k_f\psi(t)\) on this part of the shell.
+\end{problem}
+
+\begin{problem}\label{pr:save}
+  In the saving integral of Problem~\ref{pr:zero}, integrate the
+  bound \(\cp k_f\psi(s/k_f)\) of Problem~\ref{pr:base} on the region
+  of Problem~\ref{pr:range} to save at least \(\cp D'_0-O_q(\cp^2+\cp/T_0)\).
+  On \eqref{eq:inner} integrate just the additional depth to deduce
+  \begin{equation}\label{eq:extra}
+    \Ep(a_1)\ge\cp D'_0+\cp\sigma_0(D_+-O_q(\eta))-O_q(B^{-120}).
+  \end{equation}
+\end{problem}
+
+\section{From the secant to arbitrary reads}\label{sec:reads}
+
+Chapter~\ref{c4-chap} needs the coordinate case of a bound for
+affine forms on \(\bar{o}\) at every scale \(t>0\).  The two endpoint
+estimates concern probes of both input and output.  What lower bound
+do they give for reads of the output alone?  Take any \(\ell>0\).
+
+\begin{problem}\label{pr:slope}
+  Subtract the estimate of Problem~\ref{pr:free} from \eqref{eq:extra}
+  before estimating \(D'_0\).  Show that \(a_1-\cp=B^{-105}\) and
+  \[
+    \frac{\Ep(a_1)-\Ep(\cp)}{a_1-\cp}\ge D_+-O(B^{-2}).
+  \]
+\end{problem}
+
+\begin{problem}\label{pr:extrapolate}
+  By convexity for \(\ell\ge a_1\), placing \(\LY\) last in
+  \eqref{eq:cost}, and by nonnegativity for \(0<\ell<a_1\), prove
+  \[
+    \frac{C(\Lo(\ell))}{n}\ge\ell D_+-O(\ell B^{-2}+\cp)
+    \qquad(\ell>0).
+  \]
+\end{problem}
+
+\begin{problem}\label{pr:common}
+  Exhibit three segments representing the read profile
+  \[
+    G_+:=\min\{s_+,(r-s)_+/(2\cp),((T_0+1)s-r)_+\}.
+  \]
+  Show \(G_+\ge\Ph\) and \(G_+=0\) off \(\Gamma_+\).  Deduce
+  \(I_J(\bar{o};\ell G_+)/n\ge\ell D_+-O(\ell B^{-2}+\cp)\).
+\end{problem}
+
+\begin{problem}\label{pr:affine}
+  Let \(1\le n'\le n\) and take \(n'\) affine forms on \(\F_q^n\)
+  with independent linear parts.  Complete them to an affine bijection
+  \(z\mapsto Mz+v\).  For \(\widetilde{y}:=M\bar{o}+v\), prove
+  \(I_J(\widetilde{y};\ell G_+)=I_J(\bar{o};\ell G_+)\)
+  by local bijections on share vectors, including at the center.
+\end{problem}
+
+\begin{problem}\label{pr:change}
+  Give the first \(n'\) entries of \(\widetilde{y}\) arbitrary read
+  profiles \(f_a\) and set \(f_a:=0\) for \(n'<a\le n\).
+  Prove that changing them one at a time to \(\ell G_+\) increases
+  the joint increment by at most
+  \[
+    (\log q)\sum_{a=1}^n\int_{\Gamma_+}(\ell s-f_a)_+\,d\mu .
+  \]
+  Verify that \(n\ell D_+\) minus this bound equals
+  \((\log q)\sum_{a=1}^{n'}\int_{\Gamma_+}\min(f_a,\ell s)\,d\mu\).
+\end{problem}
+
+Problems~\ref{pr:slope}--\ref{pr:change} give the following result
+\cite[Proposition~18.3]{ERH}.
+\begin{proposition}[Reads in the upper cone]\label{prop:cone}
+  For either filtered power satisfying \eqref{eq:mirror}, let
+  \(y'_1,\ldots,y'_{n'}\) be the values on \(\bar{o}\) of
+  \(1\le n'\le n\) affine forms with independent linear parts over
+  \(\F_q\).  In \(\Tl\), for all read profiles \(f_a\) and \(\ell>0\),
+  \[
+    \frac{I_J((y'_a;f_a)_{a=1}^{n'})}{n}
+    \ge\frac{\log q}{n}\sum_{a=1}^{n'}
+    \int_{\Gamma_+}\min(f_a,\ell s)\,d\mu-O(\ell B^{-2}+\cp).
+  \]
+\end{proposition}
+
+\begin{problem}\label{pr:digit}
+  For every allowed \(F\) and \(t>0\), take all \(n\) coordinate
+  forms with \(f_a:=tF\), \(\ell:=t\) to deduce
+  \[
+    \frac{I_J(\bar{o};tF)}n\ge(\log q)\int_{\Gamma_+}\min(tF,ts)\,d\mu
+    -O(tB^{-2}+\cp).
+  \]
+  At \(t=t_j\) use the calculation in Chapter~\ref{c4-chap}
+  (\(F=s\) on \(\Omega\), \(t_jB^{-2}+\cp=O(1/R)\)) to obtain
+  \eqref{eq:digit}.
+\end{problem}
+
+\begin{leanremark}
+  In \cite{OL},
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Secant/Accounting.lean}{298}{\nolinkurl{price_secant}}
+  uses the formal endpoint estimates and the comparison with the
+  read at \(\tau\) to give the bound
+  \(I_J(\bar{o};\tau F)/n\ge\tau\Delta\log q-B^{-1}\) from \(\Omega\).
+  Given propagation, depth transfer and the
+  probe rules,
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Secant/Proof.lean}{194}{\nolinkurl{pulseSaturation}}
+  proves
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Secant/Spec.lean}{32}{\nolinkurl{PulseSaturation}}
+  for a filtered output (a pulse) in the formal setup.  Here
+  \(k_f\) is a power of \(q\), \(2\le k_f\le B\),
+  \(B\ge\max(10^4,1000q^2)\) and \(B^{-1}\le\tau\le1\).
+  The copy hypothesis is \eqref{eq:mirror} for \(\bar{b}\) with
+  loss at most \(B^{-110}\) per lane.
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall the estimate for affine forms (Proposition~\ref{prop:cone})
+and its application to one digit (Problem~\ref{pr:digit}).
+Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-leading}
+  \emph{Reconstruct.}  For \(\ell>0\), give the main term and error
+  scale in a lower bound for \(I_J(\bar{o};\ell G_+)/n\).
+  Outline its proof from the copy bound \eqref{eq:mirror}, depth
+  transfer (Lemma~\ref{lem:transfer}) and the probe rules
+  (Theorem~\ref{thm:rules}), given that the output probes at \(\cp\)
+  add nothing after the input probes.  You may look up the profiles.
+\end{problem}
+
+\begin{problem}\label{pr:back-radial}
+  \emph{Why this way?}  If one replaced \(D'_0\) by \(D_+\)
+  separately at the two endpoints, show that the resulting error
+  allowance in the slope could be of order \(B^{43}\).
+\end{problem}
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:depth}}
+\begin{description}
+\item[\ref{pr:base}] Bound the slopes of both tapers.
+\end{description}
+
+\subsection*{\S\ref{sec:lower}}
+\begin{description}
+\item[\ref{pr:left}] Integrate first along the ray.
+\item[\ref{pr:save}] Measure slope intervals by differences of arctangents.
+\end{description}
+
+\subsection*{\S\ref{sec:reads}}
+\begin{description}
+\item[\ref{pr:affine}] Group the shares by polytope.
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-leading}] Compare the two endpoint bounds, take
+  the secant, put the input probes last, then compare with reads.
+\item[\ref{pr:back-radial}] Estimate the separate errors in \(\cp D'_0\),
+  then divide by the step.
+\end{description}
+
+\begin{thebibliography}{ERH}
+\bibitem[ERH]{ERH} OpenAI, \emph{The extended Riemann hypothesis for Dedekind zeta functions}, preprint, 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[OL]{OL} OpenAI, Lean formalization accompanying [ERH], \url{https://github.com/openai/math/tree/0a7d702/lean}.
+\end{thebibliography}
+\end{document}

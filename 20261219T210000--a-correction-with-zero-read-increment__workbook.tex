@@ -1,0 +1,548 @@
+\documentclass[reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathrsfs}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+\externaldocument[fr-]{20261215T010000--frobenius-classes-and-regular-data__workbook}
+\externaldocument[ts-]{20261215T015000--tensors-over-a-set__workbook}
+\externaldocument[ex-]{20261215T030000--the-excess-per-output__workbook}
+\externaldocument[vs-]{20261215T040000--virtual-spectral-algebras__workbook}
+\externaldocument[ad-]{20261215T050000--admissible-families__workbook}
+\externaldocument[pf-]{20261215T060000--the-proof-from-four-statements__workbook}
+\externaldocument[c1-]{20261219T010000--sharing-a-difference__workbook}
+\externaldocument[c4-]{20261219T040000--a-product-with-prescribed-directions__workbook}
+\externaldocument[d1-]{20261219T150000--raising-the-multiplicity-of-a-high-digit__workbook}
+\externaldocument[d2-]{20261219T160000--which-terms-should-be-subtracted__workbook}
+\externaldocument[d3-]{20261219T170000--ordered-factorization-and-cancellation-in-one-slot__workbook}
+\externaldocument[d4-]{20261219T180000--computing-a-window-on-a-vector__workbook}
+\externaldocument[rv-]{20261220T060000--reading-a-finite-value__workbook}
+\externaldocument[cr-]{20261220T080000--combining-reads-of-zero-increment__workbook}
+
+\newcounter{chap}
+\input{chapters}\chapnumber{20261219T210000}
+\renewcommand{\thesection}{\thechap.\arabic{section}}
+\numberwithin{equation}{section}
+
+\IfFileExists{20261219T060000--splitting-an-integer-by-direction__workbook.aux}{%
+  \externaldocument[c6-]{20261219T060000--splitting-an-integer-by-direction__workbook}
+}{%
+  \begingroup\chapnumber{20261219T060000}%
+  \expandafter\xdef\csname r@c6-chap\endcsname{{\thechap}{}{}{Doc-Start}{20261219T060000--splitting-an-integer-by-direction__workbook.pdf}}%
+  \endgroup}
+
+\theoremstyle{definition}
+\newtheorem{problem}{Problem}[section]
+\newtheorem{definition}{Definition}[section]
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{example}{Example}[section]
+\theoremstyle{remark}
+\newtheorem*{leanremark}{In the Lean formalization}
+\newcommand{\leansrc}[3]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1\#L#2}{#3}}
+\newcommand{\leanfile}[2]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\OK}{\mathcal{O}_K}
+\newcommand{\Corr}{\mathscr{R}}
+\newcommand{\lev}{\mathcal{Q}_{\mathrm{lev}}}
+\setlength{\emergencystretch}{2em}
+
+\title{A correction with zero read increment}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\refstepcounter{chap}\label{chap}
+
+\paragraph{Prerequisites.}
+Chapters~\ref{fr-chap}, \ref{ex-chap}--\ref{pf-chap},
+\ref{c1-chap}, \ref{c6-chap} and~\ref{d1-chap}--\ref{d4-chap}.
+Fix regular data \(K,q,(\alpha),g,\delta\) with \(q\ge1000\) sufficiently
+large in terms of \(K,\delta\), a regular family (Definition~\ref{fr-def:regular})
+and \(H,J\) as in Theorem~\ref{pf-thm:pair}.  As \(X\to\infty\)
+in \(\mathcal{X}\), constants may depend on these data, the integral basis
+and the prescribed seed bounds.
+
+\section{The residue to be read}\label{sec:target}
+
+We prove the free correction condition of Definition~\ref{c1-def:full}(iii)
+for the high digits of Theorem~\ref{d1-thm:upgrade}.
+Write \(\xi:=\delta/1000\), \(N:=\lfloor m^{1+2\xi}\rfloor\) and take
+a \emph{high digit} \(j\), an integer in \([N/2,N)\).
+Use balanced generators \((\beta_h)=(\alpha^h)\), \(h\ge1\)
+(Problem~\ref{fr-pr:balanced}, \cite[(3.10)]{ERH}).
+Only the ideal equalities matter for residues.  Since \(q\) splits
+completely, reduction gives a ring isomorphism
+(Problem~\ref{c1-pr:cyclic}, \cite[\S20.7]{ERH})
+\[
+  \Z/q^N\xrightarrow{\sim}G_N:=\OK/(\alpha^N).
+\]
+
+Recall the \emph{centered label tensor} over \(\Z\)
+(Definitions~\ref{ex-def:label}--\ref{ex-def:label-copying})
+\[
+  T:=\sum_{\omega\in E}\bigotimes_{u\in S}e_{\Phi_u(\omega)},
+  \qquad H(T):=H(T_K),\quad J(T):=J(T_{\F_q}).
+\]
+Here \(E,S\) are finite, \(E\ne\varnothing\), \(O:=(0,0)\in S\subset\R^2\),
+and the maps \(\Phi_u:E\to B_u\) have finite nonempty alphabets
+\(B_u\), with \(\Phi_O\) injective.  Use standard bases and singleton indices off \(S\).
+A point \emph{holds} a \emph{signal} (function on \(E\)) if its
+index determines it.  A \emph{copy} appends the value to the index.
+On polytopes use all vertices.  An \emph{extension} is a centered tensor
+on \(E'\) with \(\pi_E:E'\to E\) satisfying, for all \(u\in\R^2\) and \(\eta,\eta'\in E'\),
+\(\Phi'_u(\eta)=\Phi'_u(\eta')\Rightarrow
+\Phi_u(\pi_E(\eta))=\Phi_u(\pi_E(\eta'))\).
+Always pull back old signals \(x\) to \(x\circ\pi_E\).
+
+Write \(D:=(1,0)\), \(P:=(s,r)\in\R^2\), \(s_+:=\max(s,0)\) and
+\(h_U(P):=\max_{u\in U}u\cdot P\) for polytopes \(U\ni O\)
+(Definition~\ref{ts-def:width}).  A \emph{profile} is a nonnegative function
+linear on each cone of a finite polyhedral cover of \(\R^2\), equivalently
+a minimum \(f=\min_i h_{U_i}\) represented by a nonempty finite list
+\(\mathcal{U}=(U_i)_{i=1}^k\) of such polytopes (Definition~\ref{rv-def:profile},
+Problem~\ref{rv-pr:represent}, \cite[Definition~6.2 and following paragraph]{ERH}).
+
+\begin{definition}[Definition~\ref{rv-def:read}]\label{def:read}
+  To \emph{read} \(x:E\to G_N\) on \(\mathcal{U}\), sum each term over all tuples
+  of \emph{shares} \(u\in G_N^k\) with \(\sum_i u_i=x(\omega)\).
+  Append \(u\) at \(O\) and copy \(u_i\) on \(U_i\), with full alphabets
+  \(G_N^k,G_N\), even for zero.  Write \(B_J(\mathcal{U};G_N):=J(1_O[0;\mathcal{U}])\) for
+  \(J\) of the read of zero over the one-label unit at \(O\).
+  For joint reads take all combinations of tuples.  The \emph{normalized
+    increment} is the increase in \(J\) less one \(B_J(\mathcal{U};G_N)\) per read.
+\end{definition}
+
+\begin{definition}[Definition~\ref{cr-def:known}]\label{def:known}
+  To certify that a \(G_N\)-valued signal is \emph{known on} \(f\),
+  a finite derivation by pointwise identities and these rules suffices.  Holding on \(U\) gives
+  \(h_U\).  Constants have every profile.  Additive endomorphisms of
+  \(G_N\) preserve profiles.  Addition takes the minimum and pointwise
+  multiplication the \emph{infimal convolution}
+  \((f*g)(P):=\inf_{Q+Q'=P}(f(Q)+g(Q'))\).
+  One can decrease profiles pointwise or take their maximum for the same signal.
+\end{definition}
+
+For lists \((U_i),(V_j)\) as above, Problem~\ref{cr-pr:split} gives
+\[
+  (\min_i h_{U_i})*(\min_j h_{V_j})=\min_{i,j}h_{U_i\cap V_j}.
+\]
+For the maximum take the convex hulls of \(U_i\cup V_j\) by distributivity.
+
+\begin{example}\label{eg:two}
+  A \(G_N\)-valued signal held at \(2D\) and \(-3D\) is known on
+  \(\max(2s,-3s)\), using also the index at \(O\).
+\end{example}
+
+Let \(J\) be geometric over \(\F_q\) and finitely many \(x_i:E\to G_N\)
+be known on \(f_i\) in a centered tensor.  In any extension \(T'\)
+read their pullbacks on any lists \(\mathcal{U}^{(i)}\) representing \(f_i\).
+For the result \(T''\), Theorem~\ref{cr-thm:knowledge} gives
+\cite[Theorem~6.6]{ERH}
+\[
+  J(T'')-J(T')-\sum_i B_J(\mathcal{U}^{(i)};G_N)=0.
+\]
+
+Write \(C(I):=\{(s,r)\in\R^2:s>0,\ r/s\in I\}\) for the \emph{sector}
+of an interval \(I\).  Take a seed for \(j,F\) as in Definition~\ref{c4-def:seed},
+where \(F\) is a profile satisfying \cite[(13.2)]{ERH}
+\[
+  0\le F\le s_+,\quad F=s\text{ on }C([2,3]),\quad
+  F=0\text{ off }C([1.9,3.1]).
+\]
+The seed supplies \(o:E_0\to\OK^n\) for reading modulo
+\(\alpha\) in all \(n\ge1\) coordinates (\emph{lanes}).
+On extended labels \(\pi_E:E\to E_0\), Definition~\ref{d2-def:run}
+constructs \(\Corr:E\to\OK^n\) to test \(z:=\beta_j(o\circ\pi_E)-\Corr\)
+at other primes.  After the low residue copies on this extension
+we must certify \(\Corr\bmod\alpha^N\) on \(s_+\) in every lane.
+
+\section{Splits for all products of bounded degree}\label{sec:splits}
+
+Cancellation in Lemma~\ref{d3-lem:cancel} requires commuting linear maps.
+An integral split can give different pieces even for the same input.
+Which finite family of splits suffices to define the maps?
+
+Recall the packet sum \(o=\sum_w\varepsilon_w\pi_w w\) of
+\eqref{d1-eq:seed} and the holdings of Definitions~\ref{c4-def:packet}
+and~\ref{c4-def:seed}.  With \(R=(N-j+\log m)^{20}\) as in
+\eqref{c1-eq:precision}, there are at most \(R^{O(1)}\) occurrences
+\(w\) and \(1000q\le M\le R^{O(1)}\).
+For each occurrence \(w\) with inputs \(x,y'\)
+and intervals \(I_x,I_y,I_w\), use the cells and end cells of
+Definition~\ref{d1-def:cells}, with \(U_m=mM\), \(V_c=U_m^{40}\)
+and \(Z_c=U_m^{60}\) as in \eqref{d1-eq:scales}.
+By Problems~\ref{d1-pr:grid}, \ref{d1-pr:bits} and~\ref{d1-pr:low}
+there are polynomially many cells, polylogarithmically many bit positions
+per lane and \(O((\log m)^2)\) pairs \((I,d_0)\), all in terms of \(m\).
+
+In lane \(a\) abbreviate \(y'_a,b_{\nu,a}\) to \(y',b\).
+For each low index \(\mathbf{i}=(\kappa(w),a,\nu,I,d_0)\) the integral
+letters \(b,A_b,L_b=\gamma b+A_b\) are held on the same \(U\) as
+\(x^+\) (Definition~\ref{d1-def:pad}, Problem~\ref{d1-pr:bits}).
+Here \(\gamma=\beta_{r_0}\) with \(r_0=\lfloor m^{\xi}\rfloor\).
+
+Recall from Definition~\ref{c6-def:error} that the increment error bounds
+of steps adjoining fresh labels and copies add over a sequence.
+For a signal \(u:E\to\OK\) held at \(O\), Lemma~\ref{d1-lem:fan}
+with \(D_0=Z_c\) gives, for \(0<\epsilon\le1\), a split of total error
+at most \(\epsilon\) over \(\pi_E':E'\to E\) with pieces held on \(U_C\ni O\),
+\[
+  u\circ\pi_E'=\sum_C u_C,\qquad
+  h_{U_C}(P)\ge Z_c\lVert P\rVert\quad(P\notin C^{\circ}).
+\]
+
+\begin{example}\label{eg:split}
+  The pairs \((1,-1)\) and \((2,-2)\) both sum to zero.
+\end{example}
+
+For each \(w,a,\nu\) and Correction term \(e\) of
+Definition~\ref{d2-def:terms} recall the integral execution of
+Definition~\ref{d2-def:run}, from a split of \(y'\) to
+the sum \(R_e\) over end cells.  By Definition~\ref{d2-def:circuit}
+and Problem~\ref{d2-pr:compose}, degrees start at zero, rise by one
+per letter and stay at most \(2k_c\).  Combinations preserve a common
+degree.  Here \(k_c=\lceil m(\log m)^3\rceil\) as in
+Definition~\ref{d1-def:cells}.
+
+Before copying low residues, for each \(w,a,\nu\) make an \emph{auxiliary
+  split} of \(y'\) at level zero \cite[\S20.7.1]{ERH}.  At levels
+\(i<2k_c\) multiply each piece separately by every letter for this bit
+and split each product at level \(i+1\).  A chosen lift of its residue
+suffices here since we use only identities in \(G_N\).
+For every circuit and auxiliary split, even of zero, use
+Lemma~\ref{d1-lem:fan} with the same fan for \(w\), \(Z_c\), fresh labels and
+error at most \(\exp(-(\log m)^4)\) and \(\exp(-m^3)\), respectively.
+
+\begin{problem}\label{pr:tree}
+  Bound the auxiliary split count by \(n\exp(O(k_c\log m))\) and prove
+  \[
+    \text{total auxiliary error}\le n\exp(O(k_c\log m)-m^3)\le nm^{-200}
+  \]
+  for large \(m\).
+\end{problem}
+
+\section{Uniqueness in each cell}\label{sec:unique}
+
+To compare splits, we discard signals known on a single profile
+\cite[\S20.7.2]{ERH}.  Which profile is bounded by \(h_U\) everywhere
+and dominates \(s_+\) in the end cells?
+
+In the resulting tensor \(T\) on \(E\) copy each \(L_b\bmod\alpha\)
+at \(V_cD\) with alphabet \(\F_q\) to form \(T^{\mathrm{low}}\)
+(Definition~\ref{ex-def:Tplus}).  Work there in \(G_N\) unless otherwise
+specified.  For \(w,a,\nu\) use the form \(\ell\) of Definition~\ref{d1-def:clock}.
+By Problems~\ref{d1-pr:sectors} and~\ref{d1-pr:discard},
+\(\lVert\ell\rVert\le2M^2\) and \(h_U(P)\ge Z_c\lVert P\rVert\)
+off \(C(I_x)^{\circ}\).  Recall \(\ell\le0\) and \(\lvert r\rvert\le Ms\)
+on \(C(I_x)\), and \(\ell/s\ge1-2/q\) on \(C(I_w)\).
+
+\begin{problem}\label{pr:profile}
+  Show that \(H_0(P):=10\max(\ell(P),0)\) is the support of a
+  segment, \(H_0*H_0=H_0\), and \(H_0(P)\le Z_c\lVert P\rVert\).
+  Prove that the signals known on \(H_0\) form a \(G_N\)-submodule
+  \(\mathcal{N}\) of \(G_N^E\).
+\end{problem}
+
+\begin{definition}\label{def:cell}
+  Write \(\mathcal{Q}:=G_N^E/\mathcal{N}\).  A signal is
+  \emph{confined to \(C\)} if known on some profile \(f_C\) with
+  \(f_C(P)\ge Z_c\lVert P\rVert\) for \(P\notin C^{\circ}\).
+  Write \(\mathcal{Q}_C\) for the classes \([u]\in\mathcal{Q}\)
+  admitting representatives confined to \(C\).
+\end{definition}
+
+\begin{example}\label{eg:half}
+  For the confinement condition alone take \(Z_c=3\) and \(C=\{s\ge0\}\).
+  A signal held on \([-3,0]\times[-3,3]\) is confined to \(C\).
+  For \(s\le0\) the support is \(3(-s+\lvert r\rvert)\).
+\end{example}
+
+\begin{problem}\label{pr:letter}
+  Prove \(h_U\ge H_0\), so every letter \(a'\) belongs to
+  \(\mathcal{N}\).  Show that multiplication by \(a'\) preserves
+  \(\mathcal{N}\) and hence induces \([u]\mapsto[a'u]\) on \(\mathcal{Q}\).
+\end{problem}
+
+\begin{problem}\label{pr:confined}
+  Show that the signals confined to \(C\) form a submodule, hence
+  so does \(\mathcal{Q}_C\).  If \(u=\sum_B u_B\) is known on \(f\)
+  and each \(u_B\) is confined to its cell \(B\) by \(f_B\), show
+  by subtraction that \(u_C\) is known on
+  \(\min(f,\min_{B\ne C}f_B)\).
+\end{problem}
+
+\begin{problem}\label{pr:local}
+  In Problem~\ref{pr:confined} assume \(f\ge H_0\) just on \(C^{\circ}\).
+  Show that \([u_C]=0\), including the check on the boundary of \(C\).
+  Deduce that the sum of the \(\mathcal{Q}_C\) in \(\mathcal{Q}\)
+  is direct.
+\end{problem}
+
+\section{Multiplication raises the degree}\label{sec:levels}
+
+Cancellation needs commuting maps on one group.  Why can we
+stop multiplication at degree \(2k_c\) without changing any circuit output?
+
+\begin{definition}\label{def:levels}
+  For \(0\le i\le2k_c\) write \(\mathcal{Q}_{i,C}\subseteq\mathcal{Q}_C\)
+  for the \(G_N\)-span of the classes of auxiliary pieces at level
+  \(i\) in \(C\).  Form
+  \[
+    \mathcal{Q}_i:=\bigoplus_C \mathcal{Q}_{i,C}\subseteq\mathcal{Q},\qquad
+    \lev:=\bigoplus_{i=0}^{2k_c}\mathcal{Q}_i .
+  \]
+  The sum over levels is external.  Write \(\jmath_i:\mathcal{Q}_i\to\lev\)
+  for the inclusion at level \(i\).
+\end{definition}
+
+\begin{example}\label{eg:levels}
+  In \(\Z/9\oplus\Z/9\) the two inclusions send \(4\) to
+  \((4,0)\) and \((0,4)\).
+\end{example}
+
+\begin{problem}\label{pr:shift}
+  For every letter \(a'\) prove that multiplication sends \(\mathcal{Q}_i\)
+  into \(\mathcal{Q}_{i+1}\) for \(i<2k_c\).  Define \(M_{a'}\) as the unique
+  \(G_N\)-linear map on \(\lev\) satisfying, for \([u]\in \mathcal{Q}_i\),
+  \[
+    M_{a'}\jmath_i([u])=\jmath_{i+1}([a'u])\quad(i<2k_c),
+    \qquad M_{a'}\jmath_i([u])=0\quad(i=2k_c).
+  \]
+  Prove pairwise commutation, including on the last two levels.
+\end{problem}
+
+\begin{problem}\label{pr:bit}
+  For the bit \(b\), \(0\le i\le2k_c-2\) and \([u]\in \mathcal{Q}_i\), show that one and two
+  applications of \(M_b\) to \(\jmath_i([u])\) give copies of
+  \([bu]\) at levels \(i+1\) and \(i+2\).  Why would idempotence
+  force \(M_b=0\)?
+\end{problem}
+
+Use the regrouping isomorphism by cell
+\[
+  \lev=\bigoplus_i\bigoplus_C \mathcal{Q}_{i,C}
+  \xrightarrow{\sim}\bigoplus_C\bigoplus_i \mathcal{Q}_{i,C},\qquad
+  ((u_{i,C})_C)_i\longmapsto((u_{i,C})_i)_C .
+\]
+In a circuit on this group use \(M_{a'}\) for each letter and the
+same integer combinations in each cell as in the integral execution.
+
+\begin{problem}\label{pr:compare}
+  Show \([y']\in\mathcal{Q}_0\) and start at \(\jmath_0([y'])\).
+  At each node of degree \(i\) prove that the actual components
+  \(u_C\) are confined to \(C\), \([u_C]\in \mathcal{Q}_{i,C}\), and the computed
+  vector is \(\sum_C\jmath_i([u_C])\).  Include the initial split,
+  a letter and a cell selection.
+\end{problem}
+
+\section{How far can a pad move the clock?}\label{sec:pad}
+
+For cancellation we must bound the time change at a pad.
+Use the clock and sampled times \(t(C)\) of Definitions~\ref{d1-def:clock}
+and~\ref{d1-def:cells}, with \(v_0=1/(100qk_c)\) \cite[\S20.1]{ERH}.
+A \emph{block} of an
+endomorphism of \(\lev\) from \(C\) to \(C'\) restricts it to the
+\(C\)-summand and projects to the \(C'\)-summand.
+Why does the low copy force the \emph{displacement} \(t(C')-t(C)\)
+below \(v_0\) for every nonzero block of \(M_{A_b}\)?
+
+By Problem~\ref{d1-pr:low}, \(L_b\bmod\alpha\) determines the whole pad at \(V_cD\).
+\begin{example}\label{eg:lift}
+  Over \(\Z\) take \(q=\alpha=3\), \(\gamma=9\), \(A_b=2\).
+  Both possible values \(2,11\) of \(L_b\) give \(2\bmod3\),
+  determining \(A_b\bmod27\).
+\end{example}
+
+\begin{problem}\label{pr:pad}
+  Prove that \(A_b\bmod\alpha^N\) is known on the profile
+  \(f_A(P):=\max(h_U(P),V_cs)\).
+  Show \(f_A(P)\ge U_m^{35}\lVert P\rVert\) inside \(C(I_x)^{\circ}\)
+  and outside it.
+\end{problem}
+
+Fix \(A_b\), cells \(C,C'\), \(0\le i<2k_c\) and \([u]\in \mathcal{Q}_{i,C}\)
+with \(u\) confined to \(C\) by \(f_C\).  For \(uA_b\), known on
+\(f_C*f_A\), we seek the hypothesis of Problem~\ref{pr:local} in \(C'\).
+
+\begin{problem}\label{pr:witness}
+  Suppose \((f_C*f_A)(P)<H_0(P)\) for some \(P\in(C')^{\circ}\).
+  Prove \(\ell(P)>0\) and find \(P=P'+Q\) with
+  \(f_C(P')+f_A(Q)<10\ell(P)\) without assuming a minimizing pair exists.
+\end{problem}
+
+For the next two problems retain \(P,P',Q\) and the strict inequality
+of Problem~\ref{pr:witness}.
+
+\begin{problem}\label{pr:small}
+  Deduce \(\lVert Q\rVert/\lVert P\rVert
+  <10\lVert\ell\rVert U_m^{-35}\le20M^2U_m^{-35}=:\epsilon_{\mathrm{arc}}\).
+  Show \(Z_c(1-\epsilon_{\mathrm{arc}})>10\lVert\ell\rVert\) and prove \(P'\in C^{\circ}\).
+\end{problem}
+
+To pass from shorter arc length to sampled times, use the bounds
+of Problems~\ref{d1-pr:lip} and~\ref{d1-pr:grid} for unit vectors \(v,v'\) with \(v\in C\)
+\cite[\S20.1]{ERH}
+\[
+  \lvert t(v)-t(v')\rvert\le M^7\,\operatorname{dist}_{\mathrm{arc}}(v,v'),
+  \qquad \lvert t(C)-t(v)\rvert\le U_m^{-20}.
+\]
+
+\begin{problem}\label{pr:arc}
+  Bound the chord distance between the directions of \(P,P'\) by
+  \(2\epsilon_{\mathrm{arc}}\) and the shorter arc by \(\pi\epsilon_{\mathrm{arc}}\).  Deduce
+  for large \(m\), independently of \(M\ge1000q\),
+  \[
+    \lvert t(C')-t(C)\rvert
+    \le2U_m^{-20}+20\pi M^9U_m^{-35}<v_0 .
+  \]
+\end{problem}
+
+\begin{problem}\label{pr:block}
+  Drop the witness hypothesis.  Suppose
+  \(\lvert t(C')-t(C)\rvert\ge v_0\).  Represent the components
+  of \([uA_b]\in \mathcal{Q}_{i+1}\) by confined signals.  Show that their
+  sum is known on \(\min(H_0,f_C*f_A)\), even if it differs from
+  \(uA_b\).  By contraposition of Problems~\ref{pr:witness}--\ref{pr:arc},
+  deduce that the component in \(C'\) vanishes in \(\mathcal{Q}\).
+\end{problem}
+
+Problems~\ref{pr:pad}--\ref{pr:block} give \cite[Lemma~20.4]{ERH}.
+\begin{lemma}\label{lem:pad}
+  For every pad the block of \(M_{A_b}\) from \(C\) to \(C'\)
+  on \(\lev\) is zero if \(\lvert t(C')-t(C)\rvert\ge v_0\).
+\end{lemma}
+
+\section{One pad suffices}\label{sec:finish}
+
+The size bound uses at least \(m\) pad occurrences per term to subtract
+(Definition~\ref{d2-def:terms}).  Why does one per term suffice for zero
+normalized increment?
+
+Recall from Lemmas~\ref{d3-lem:factor} and~\ref{d3-lem:cancel}
+that for commuting letters the window coefficient of
+Definition~\ref{d3-def:window} for \(I=[a_f,2a_f)\) vanishes if
+in one slot all nonzero blocks have displacement below \(a_f\).
+
+By Problems~\ref{d2-pr:compose} and~\ref{d4-pr:concatenate} the circuit
+of Definition~\ref{d2-def:run} computes the product \(\Phi_e\) of
+Definition~\ref{d2-def:terms} with \(M_b,M_{L_b},M_{A_b}\) on \(\lev\)
+in the bit, low and pad slots, respectively, and trailing factor \(M_b^{\chi}\).
+No division or idempotence of \(M_b\) is required.
+
+\begin{problem}\label{pr:cancel}
+  Use Lemmas~\ref{lem:pad} and~\ref{d3-lem:cancel} at one pad slot to
+  prove that the entire product for \(e\) is zero on \(\lev\).
+\end{problem}
+
+\begin{problem}\label{pr:end}
+  Prove that every actual final component is known on \(H_0\).
+  For an end cell \(C\) show that the maximum of \(H_0\) and
+  its confinement profile dominates \(s_+\) everywhere.
+  Deduce that \(R_e\) is known on \(s_+\).
+\end{problem}
+
+Return to \(\OK\) and sum the integral end sums \(R_e\) with
+the coefficients in \eqref{d2-eq:adjust} to obtain \(\Corr_w\),
+then \(\Corr=\sum_w\varepsilon_w\pi_w\Corr_w\) \cite[(20.3)]{ERH}.
+By Problem~\ref{d2-pr:integral}, \(r_0d_e\le2k_cr_0=o(N)\),
+so \(\beta_j/\gamma^{d_e}\in\OK\) for large \(m\).  We reduce this
+quotient modulo \(\alpha^N\) without dividing in \(G_N\).
+
+\begin{problem}\label{pr:sum}
+  Use the holdings in Definition~\ref{c4-def:seed}(ii) to show that
+  the entries of each permutation matrix \(\pi_w\) are known on \(s_+\).
+  Prove \(s_+*s_+=s_+\) as in Problem~\ref{pr:profile} for \([O,D]\).
+  Deduce that \(\Corr\bmod\alpha^N\) is known on \(s_+\) in every lane.
+\end{problem}
+
+\begin{problem}\label{pr:joint}
+  Apply Theorem~\ref{cr-thm:knowledge} to \(-\Corr\bmod\alpha^N\).
+  Deduce that in \(T^{\mathrm{low}}\) and every extension the joint read
+  of \((z-\beta_j(o\circ\pi_E))\bmod\alpha^N\) on any lists representing
+  a profile \(f\le s_+\) has zero normalized increment.
+\end{problem}
+
+Problems~\ref{pr:cancel}--\ref{pr:joint} give item (iii) of
+Proposition~\ref{d1-prop:correction} \cite[\S20.7.4]{ERH}.
+\begin{proposition}\label{prop:free}
+  For \(X\in\mathcal{X}\) sufficiently large in terms of the fixed
+  data and seed bounds, take any high \(j\) and seed for \(j,F\)
+  of Definition~\ref{c4-def:seed} meeting those bounds.  On the same
+  extension as for the size
+  and tag bounds, including the auxiliary splits, \(\Corr\bmod\alpha^N\)
+  is known on \(s_+\) in every lane of \(T^{\mathrm{low}}\).
+  Thus \((z-\beta_j(o\circ\pi_E))\bmod\alpha^N\) is known on every
+  profile \(f\le s_+\), including \(F\).  Its joint read on any
+  representing lists has zero normalized increment in \(T^{\mathrm{low}}\)
+  and every extension.
+\end{proposition}
+
+\begin{leanremark}
+  In \cite{OL},
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Clock/Formula/API.lean}{38}{\nolinkurl{IsCorrection.forces}}
+  uses \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Clock/Formula/Expr.lean}{95}{\nolinkurl{Expr.Forces}}
+  to require on each contributing path a pad operation from \(C\)
+  to \(C'\) with \(t(C')-t(C)\ge a\).  Here
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Clock/Params.lean}{44}{\nolinkurl{Params.a}}
+  is \(1/(10qk)\) with \(k=4mB\) for the formal parameter \(B\).
+  Given this condition, the cell geometry and bounds, disjoint
+  interiors and knowledge of the letters and revealed pads,
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Clock/Peel/Propagate.lean}{141}{\nolinkurl{PeelGeom.peel_trace}}
+  certifies the end sum of an execution trace on \(s_+\) directly,
+  without auxiliary splits.  The application is
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Clock/Peel/Job.lean}{39}{\nolinkurl{Job.peel}}.
+  The private lemma
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Clock/Upgrade/Merge.lean}{87}{\nolinkurl{knows_scramble}}
+  preserves coordinatewise knowledge on \(s_+\) over a finite
+  commutative ring when the permutation is held at \(1000D\).
+  Here we use the support bound of its holding polytope.
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall the modules of Definitions~\ref{def:cell} and~\ref{def:levels},
+Lemma~\ref{lem:pad} and Proposition~\ref{prop:free}.
+Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-pad}
+  \emph{Reconstruct.}  Outline the proof of Proposition~\ref{prop:free}
+  from auxiliary splits, the pad bound (Lemma~\ref{lem:pad}) and
+  cancellation (Lemma~\ref{d3-lem:cancel}).  Where does uniqueness enter?
+\end{problem}
+
+\begin{problem}\label{pr:back-action}
+  \emph{Why this way?}  Why can a letter have zero class in
+  \(\mathcal{Q}\) and still act nontrivially by multiplication?
+  Illustrate with the constant \(1\) if \(\mathcal{Q}\ne0\).
+\end{problem}
+
+\section*{Hints}
+
+\begin{description}
+\item[\ref{pr:local}] Take a maximum with the confinement profile.
+\item[\ref{pr:compare}] Compare the sums in \(\mathcal{Q}\) at each split.
+\item[\ref{pr:pad}] Decode the representative locally.
+\item[\ref{pr:arc}] Use the reverse triangle inequality and concavity of sine.
+\item[\ref{pr:block}] Subtract a member of \(\mathcal{N}\).
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-pad}] Compare the splits degree by degree, cancel
+  a window, then use the end cells.
+\item[\ref{pr:back-action}] Test the unit, then consider the ideal it generates.
+\end{description}
+
+\begin{thebibliography}{ERH}
+\bibitem[ERH]{ERH} OpenAI, \emph{The extended Riemann hypothesis for Dedekind zeta functions}, preprint, 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[OL]{OL} OpenAI, Lean formalization accompanying [ERH], \url{https://github.com/openai/math/tree/0a7d702/lean}.
+\end{thebibliography}
+\end{document}

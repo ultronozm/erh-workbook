@@ -1,0 +1,543 @@
+\documentclass[reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+\externaldocument[fr-]{20261215T010000--frobenius-classes-and-regular-data__workbook}
+\externaldocument[c1-]{20261219T010000--sharing-a-difference__workbook}
+\externaldocument[c6-]{20261219T060000--splitting-an-integer-by-direction__workbook}
+\externaldocument[ts-]{20261215T015000--tensors-over-a-set__workbook}
+\externaldocument[ex-]{20261215T030000--the-excess-per-output__workbook}
+\externaldocument[pf-]{20261215T060000--the-proof-from-four-statements__workbook}
+\externaldocument[b1-]{20261218T010000--finite-sectors-and-powers__workbook}
+\externaldocument[b3-]{20261218T030000--radial-probes-and-copies-on-a-shell__workbook}
+\externaldocument[c4-]{20261219T040000--a-product-with-prescribed-directions__workbook}
+\externaldocument[c7-]{20261219T070000--three-inductions-on-the-same-product__workbook}
+\externaldocument[c8-]{20261219T080000--the-increment-of-the-leading-coefficient__workbook}
+
+\newcounter{chap}
+\input{chapters}\chapnumber{20261219T090000}
+\renewcommand{\thesection}{\thechap.\arabic{section}}
+\numberwithin{equation}{section}
+
+\theoremstyle{definition}
+\newtheorem{problem}{Problem}[section]
+\newtheorem{definition}{Definition}[section]
+\theoremstyle{plain}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\theoremstyle{definition}
+\newtheorem{example}{Example}[section]
+\theoremstyle{remark}
+\newtheorem*{leanremark}{In the Lean formalization}
+\newcommand{\leansrc}[3]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1\#L#2}{#3}}
+\newcommand{\leanfile}[2]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}}
+
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\cp}{c_{\mathrm{pr}}}
+\newcommand{\remn}{\mathrm{rem}}
+\newcommand{\Da}{\mathcal{D}}
+\newcommand{\Na}{\mathcal{N}}
+\setlength{\emergencystretch}{2em}
+
+\title{Localization at a line beneath the scaled bound}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\refstepcounter{chap}\label{chap}
+
+\paragraph{Prerequisites.}
+We work with the pair \(H,J\) of Theorem~\ref{pf-thm:pair} in
+the construction for part~(c), with \(q\) sufficiently large in
+terms of \(K,\delta\).  As \(X\) grows through the regular family
+(Definition~\ref{fr-def:regular}), the family, the data
+\(K,q,(\alpha),g,\delta\), the generator \(\alpha\) and the exponent
+\(C_0\ge1\) of Chapter~\ref{c4-chap} are fixed.  We use the depth bounds of
+Chapters~\ref{c7-chap} and~\ref{c8-chap}.
+
+The circuit of Chapter~\ref{c4-chap} splits the permuted input into
+up and down packets and discards terms at each multiplication.
+At the final degree \(k_f\) the argument compares, lane by lane,
+a formal representative of the output's leading signal modulo \(q\) with
+the \(k_f\)-th power of a representative of the up packet
+\cite[(18.16)]{ERH}.  Here we bound the errors in replacing factors.
+
+\section{Depth after the input probes}\label{sec:depth}
+
+To compare depths in a product we first express the bounds from
+the input and from the copies in the same units.
+
+At a sufficiently large scale \(X\) write \(m:=q^u\) for the
+multiplicity, \(\xi:=\delta/1000\) and \(N:=\lfloor m^{1+2\xi}\rfloor\).
+For an integer \(m\le j<N\) recall \eqref{c1-eq:precision} and
+Section~\ref{c4-sec:sets} \cite[(13.1), \S17.2]{ERH}
+\[
+  (R,k_f)=\begin{cases}
+    (m^{100},m)&j<N/2\quad\text{(\emph{low})},\\
+    ((N-j+\log m)^{20},q)&j\ge N/2\quad\text{(\emph{high})},
+  \end{cases}
+  \qquad B=R^{C_0}.
+\]
+Thus \(k_f\le B\) and \(B\ge10q\) since \(R\ge(\log m)^{20}\).
+
+Take \(n\ge1\) coordinates called \emph{lanes}.  The labels range
+independently over \(Y\in\{0,\ldots,q-1\}^n\), a permutation
+\(\pi\in S_n\) and, for low \(j\), another such vector \(A_0\).
+Use Definition~\ref{c4-def:degree}.  At assigned degree \(i\) take
+the coefficient of \(Z^i\) for the low circuit starting from \(A_0+ZY\)
+over \(\mathbb{Z}[Z]\), and the vector itself for the high circuit
+starting from \(Y\).  On these leading signals the first gap split
+is \(\pi Y=u^{\uparrow}+a_-\) in up, down order (Definition~\ref{c4-def:power}).
+The \emph{main nodes} are the input, signed sums, permutation outputs,
+all gap and factor packets (even rejected factors) and just those
+product packets retained for summation by the filtered gate of
+Definition~\ref{c4-def:gate}.  Unsplit products are auxiliary.  All copies
+remain, even those of discarded packets \cite[\S\S17.3.3, 18.1]{ERH}.
+
+Write \(E\) for the finite nonempty label set, including split
+labels, of the circuit's centered label tensor over \(\mathbb{Z}\)
+(Definition~\ref{ex-def:label}).  For low \(j\) append at \((10m,0)\)
+one residue index \((A_0)_a\bmod q\) per lane \(a\), indexed by all
+of \(\F_q\) (Definition~\ref{ex-def:Tplus}).  The isomorphism
+\(\F_q\to\mathcal{O}_K/(\alpha)\) induced by integers
+(Definition~\ref{fr-def:digit-prime}) sends this value to
+\((A_0+\alpha Y)_a\bmod\alpha\).  In both cases work in the base
+change to \(\F_q\) (Definition~\ref{ts-def:base-change}).  Write \(\Phi_a\) for
+the index map at \(a\in\R^2\), with \(\Phi_O\) injective at \(O:=(0,0)\).
+
+A \emph{genuine signal} is a function \(x:E\to\F_q\).
+A polytope \(U\ni O\) \emph{holds} \(x\) if \(x\) factors through
+\(\Phi_a\) at each vertex \(a\).
+For momentum \(P=(s,r)\in\R^2\) write
+\(h_U(P):=\max_{a\in U}a\cdot P\) for the support function
+(Definitions~\ref{ex-def:label-holding} and~\ref{ts-def:width}).
+At a main node \(v\) of degree \(1\le i\le k_f\), write \(x\) for
+any lane of its leading signal modulo \(q\) and \(h_x:=h_{U_v}\),
+where \(U_v\) is the holding polytope assigned to \(v\) in
+Definition~\ref{c4-def:power} \cite[\S\S17.3.1--17.3.3]{ERH}.
+Recall from \eqref{c4-eq:scales}, \eqref{c4-eq:sets} and
+Definition~\ref{c4-def:gap} that \(K_c\subseteq U_v\) and
+\[
+  T_0=B^{120},\qquad W_0=B^{5000},\qquad \rho_g=B^{-200}.
+\]
+Use \(K_{\mathrm{in}}\) for the input, \(K_{\uparrow},K_{\downarrow}\)
+for gap packets and \(K_c\) for sums and permutation outputs, except
+that inverse permutation of an up packet preserves \(K_{\uparrow}\).
+For a fan packet take the hull of the factor's polytope (\(K_c\) for
+a product) and the points added for that packet.
+
+We use depth after probes as in Definition~\ref{b3-def:probe-depth}
+\cite[Definition~8.1]{ERH}.  Holding on \(U\) gives the bound \(h_U\)
+and a probe gives its listed bound.  For products recall the infimal
+convolution \((f*f')(P)=\inf_{P_1+P_2=P}(f(P_1)+f'(P_2))\).
+A symbolic split of \(y\) with bound \(f\) adjoins an indeterminate
+\(u_1\) and gives \(u_1,y-u_1\) bounds \(f_1,f_2\) with
+\(\min(f_1,f_2)\le f\), retaining old bounds in the enlarged algebra.
+
+With \(\eta:=B^{-2}\), \(\cp:=B^{-60}\), write \(\psi\) for the linear
+interpolant of \(Q(t):=(1-3q\eta)t+\eta t^2\) on a regular mesh of
+\([1,q]\) of step at most \(B^{-50}\) including both endpoints.
+Recall the probes of Definition~\ref{c8-def:input} \cite[\S18.2.1]{ERH}
+\[
+  \mathcal{L}_Y:=\big((Y_a\bmod q,X_0)\big)_{a=1}^n,\qquad
+  X_0(P):=\cp\psi(s)\quad(1\le s\le q),
+\]
+with \(X_0\) tapering linearly to zero over length \(\cp\) on
+either side and zero farther out.
+
+For either circuit Chapter~\ref{c8-chap} proves by propagation from
+\(Y\) \cite[Lemma~18.1 and (18.3)]{ERH} that after \(\mathcal{L}_Y\)
+each \(x\) admits one bound \(g_x\) with
+\begin{equation}\label{eq:band}
+  g_x(P)\ge\cp i\psi(s/i)
+  \qquad(1+\eta/2\le s/i\le q-\eta/2).
+\end{equation}
+
+\begin{definition}\label{def:profile}
+  A \emph{scaled bound} for a signal \(y\) is a depth bound \(f\)
+  such that \(y\) has depth at least \(\cp f\) after
+  \(\mathcal{L}_Y\) \cite[\S18.3]{ERH}.
+\end{definition}
+
+\begin{example}\label{eg:profile}
+  Each \(Y_a\bmod q\) has scaled bound \(X_0/\cp\), with value
+  \(\psi(s)\) for \(1\le s\le q\), in particular \(Q(1)\) at \(s=1\).
+\end{example}
+
+\begin{problem}\label{pr:units}
+  Show that the operations on bounds, including the condition for
+  symbolic splits, have the same formulas for scaled bounds.  Holding on
+  \(U\) gives \(h_U/\cp\), hence also \(h_U\) by decrease.
+  Deduce that \(x\) admits one scaled bound \(f_x\) with
+  \[
+    f_x\ge h_x\quad\text{everywhere},\qquad
+    f_x(P)\ge i\psi(s/i)\quad(1+\eta/2\le s/i\le q-\eta/2).
+  \]
+\end{problem}
+
+\section{A line and its tilt}\label{sec:line}
+
+To locate points where \(\psi\) is close to a supporting line,
+choose \(t_0\in[1+2\eta,q-2\eta]\) and a mesh
+cell \([a_0,b_0]\) containing it.  Write
+\(L_{\mathrm{aff}}(t):=A_1t+C_1\) for the affine extension of
+\(\psi\) from this cell, \(w_0:=B^{-15}\) and \(\zeta:=B^{-40}\).
+Is \(\psi(t)-L_{\mathrm{aff}}(t)>\zeta\) for \(\lvert t-t_0\rvert\ge w_0\)?
+
+\begin{problem}\label{pr:chord}
+  Show that \(\lvert A_1\rvert\le2\), \(-q^2\eta\le C_1\le0\) and
+  \(Q(t)-L_{\mathrm{aff}}(t)=\eta(t-a_0)(t-b_0)\).
+  Deduce on \([1,q]\) that \(L_{\mathrm{aff}}(t)\le\psi(t)\le t\) and
+  \cite[(18.10)]{ERH}
+  \[
+    \psi(t)-L_{\mathrm{aff}}(t)>\zeta\qquad(\lvert t-t_0\rvert\ge w_0).
+  \]
+\end{problem}
+
+At \(s/i=t_0\) the chord gives no restriction on \(r\).
+To bound positive slopes \(r/s\) where a chosen scaled bound lies less than
+\(\zeta\) above the affine bound, we tilt the line \cite[\S\S17.2, 18.3.1]{ERH}.
+With \(U_0=B^{130}\) from \eqref{c4-eq:scales}, write \(\sigma_0:=B^{-45}\), \(\nu:=\sigma_0/T_0\)
+and, for integers \(i\ge0\),
+\begin{equation}\label{eq:ell}
+  \ell_i(P):=A_1s+iC_1-\nu(2T_0s+r).
+\end{equation}
+For \(i>0\) the first two terms give \(iL_{\mathrm{aff}}(s/i)\).
+We preserve an extra depth of \(\cp\zeta\) above \(\cp\ell_i\)
+when replacing factors.  For each main node and lane we construct a
+representative with a scaled bound \(f\ge\ell_i\).  Only points with
+\(f(P)<\ell_i(P)+\zeta\) need localization.  We prove
+\(\lvert s/i-t_0\rvert<w_0\) there \cite[Claim~18.4]{ERH}.
+
+\begin{example}\label{eg:tilt}
+  Take \(q\ge3\), \(t_0=2\), \(i=3\) and \(P=(6,12)\).
+  Then \(\ell_3(P)=3\psi(2)-12\sigma_0-12\nu\).
+\end{example}
+
+Chapter~\ref{c8-chap} uses a depth bound for the difference between
+the final leading signal and \(\pi Y\), reduced modulo \(q\), on
+the region \cite[Lemma~18.2]{ERH}
+\[
+  1+2\eta\le s/k_f\le q-2\eta,\qquad 1+2\cp\le r/s\le T_0.
+\]
+
+\begin{problem}\label{pr:tilt}
+  On this region show \cite[\S18.3.4]{ERH}
+  \[
+    0\le\nu(2T_0s+r)\le3qk_f\sigma_0,\qquad
+    3qk_f\sigma_0+\sigma_0 k_f\psi(s/k_f)\le4qk_f\sigma_0<\zeta.
+  \]
+  Deduce that if \(s/k_f\in[a_0,b_0]\) there, then
+  \(\ell_{k_f}(P)+\zeta\ge(1+\sigma_0)k_f\psi(s/k_f)\).
+\end{problem}
+
+\section{An ideal of errors}\label{sec:ideal}
+
+To keep the gain of Problem~\ref{pr:tilt}, which errors in the
+factors preserve the margin \(\zeta\) through a product?
+Write \(a_+:=\max(a,0)\) for real \(a\).
+
+\begin{definition}\label{def:ideal}
+  Choose a finite sequence of symbolic splits.  In each comparison
+  use only these splits, with the same variables and assigned scaled bounds.
+  In the resulting polynomial algebra over \(\F_q^E\), write
+  \[
+    \begin{aligned}
+      \Da_i&:=\{y:y\text{ has a scaled bound }f\ge\ell_i\},\\
+      \Na_i&:=\{y:y\text{ has a scaled bound }f\ge\ell_i+\zeta\}
+             \qquad(i\ge0).
+    \end{aligned}
+  \]
+  Compare on the whole plane, even where \(\ell_i<0\).  Write \(y\equiv z\)
+  \emph{in degree \(i\)} if \(y,z\in\Da_i\) and \(y-z\in\Na_i\),
+  coordinatewise for vectors.  A chosen scaled bound \(f\ge\ell_i\)
+  is \emph{shallow at \(P\)} in degree \(i\) if
+  \(f(P)<\ell_i(P)+\zeta\).
+\end{definition}
+
+\begin{example}\label{eg:shallow}
+  Zero admits both \((\ell_0)_+\) and \((\ell_0+\zeta)_+\) as
+  scaled bounds.  At \(O\) their values are \(0,\zeta\), so only the
+  first is shallow there.
+\end{example}
+
+\begin{problem}\label{pr:convolution}
+  For \(i,i'\ge0\) integral verify
+  \(\ell_i(P)+\ell_{i'}(P')=\ell_{i+i'}(P+P')\).
+  Deduce by convolution that
+  \[
+    \Da_i\Da_{i'}\subseteq\Da_{i+i'},\qquad
+    \Na_i\Da_{i'}\subseteq\Na_{i+i'}.
+  \]
+\end{problem}
+
+The circuit holds \(\pi\) on the rectangle \(S\), so it holds each
+entry of the permutation matrix and its transpose there
+(\eqref{c4-eq:sets}, \cite[\S17.3.1]{ERH})
+\[
+  S=[-B^{6000},B^{6000}]\times[-B^{6000},0],\qquad
+  E\ni\omega\longmapsto\mathbf{1}_{\{a=\pi(\omega)(b)\}}
+  \quad(1\le a,b\le n).
+\]
+
+\begin{problem}\label{pr:unit}
+  Show that \(\Da_i,\Na_i\) are \(\F_q\)-vector spaces and that
+  each entry admits the scaled bound
+  \(h_S(P)=B^{6000}(\lvert s\rvert+(-r)_+)\).
+  Prove \cite[(18.11)]{ERH}
+  \[
+    h_S(P)-\ell_0(P)\ge
+    (B^{6000}-3)\lvert s\rvert+(B^{6000}-\nu)(-r)_+ .
+  \]
+  Use a row of the permutation matrix to deduce \(1\in\Da_0\).
+\end{problem}
+
+After taking the minimum of the scaled bounds in a sum of products,
+where does it remain to check the margin \(\zeta\)?
+
+\begin{problem}\label{pr:factors}
+  If \(f\ge\ell_i\), \(f'\ge\ell_{i'}\) are scaled bounds and \(f*f'\)
+  is shallow at \(P\) in degree \(i+i'\), show that for some
+  \(P_1+P_2=P\) both \(f,f'\) are shallow at \(P_1,P_2\) in
+  their respective degrees.  Do not assume the infimum is attained.
+\end{problem}
+
+\begin{problem}\label{pr:maximum}
+  Let \(y\) be a nonempty finite sum of terms with scaled bounds
+  \(f_a\ge\ell_i\).  Suppose a second expression for \(y\) gives
+  one scaled bound \(f\) satisfying \(f(P)\ge\ell_i(P)+\zeta\) wherever
+  at least one \(f_a\) is shallow in degree \(i\).
+  Prove \(y\in\Na_i\).
+\end{problem}
+
+Problems~\ref{pr:convolution}--\ref{pr:maximum} give the following
+lemma \cite[\S18.3.1]{ERH}.
+
+\begin{lemma}\label{lem:ideal}
+  \begin{enumerate}
+  \item[(i)] For a fresh indeterminate \(\mathsf{z}\), the sum
+    \(\bigoplus_{i\ge0}\Na_i\mathsf{z}^i\) is a graded ideal of the
+    graded algebra \(\bigoplus_{i\ge0}\Da_i\mathsf{z}^i\).
+    For finitely many \(a_j,b_j\in\Da_{i_j}\) with
+    \(a_j-b_j\in\Na_{i_j}\), including \(a_j=b_j\) for unchanged
+    factors, the products \(\prod_j a_j,\prod_j b_j\) are congruent
+    in degree \(\sum_j i_j\) with the same margin \(\zeta\).
+  \item[(ii)] Let \(f\ge\ell_i\) and \(f'\ge\ell_{i'}\) be scaled bounds.
+    If \(f*f'\) is shallow at \(P\) in degree \(i+i'\), there is a
+    decomposition \(P=P_1+P_2\) with \(f,f'\) shallow at \(P_1,P_2\),
+    respectively, in degrees \(i,i'\).
+  \item[(iii)] Let \(y\) be a nonempty finite sum of terms with scaled
+    bounds \(f_a\ge\ell_i\).  If \(y\) has one scaled bound \(f\) with
+    \(f(P)\ge\ell_i(P)+\zeta\) wherever some \(f_a\) is shallow in
+    degree \(i\), then \(y\in\Na_i\).
+  \end{enumerate}
+\end{lemma}
+
+\section{Local representatives}\label{sec:local}
+
+To apply Problem~\ref{pr:maximum} we split each lane of each main
+node's leading signal modulo \(q\) into two terms.
+For the first we confine shallowness to \(\lvert s/i-t_0\rvert<w_0\).
+Why give the remainder large depth on a wider interval?
+
+At stage \(2\le i\le k_f\) take a pair of factor packets \(x,y'\) of
+degrees \(1,i-1\) accepted by the filtered gate of Definition~\ref{c4-def:gate}
+and a packet \(w\) retained from \(xy'\) with closed slope interval \(I_w\).
+Writing \(s(P')\) for the first coordinate of a momentum \(P'\), we have by
+Chapter~\ref{c7-chap} \cite[(18.1)]{ERH}
+\[
+  \left.
+    \begin{aligned}
+      &P=P_x+P_y,\quad s\ge1,\quad r/s\in I_w,\\
+      &h_x(P_x),h_{y'}(P_y)\le B^4
+    \end{aligned}
+  \right\}\quad\Longrightarrow\quad
+  \left|\frac{s(P_x)}{s}-\frac{1}{i}\right|\le3B^{-12}.
+\]
+If also \(\lvert s/i-t_0\rvert<w_0\), then \(s\le iq\le Bq\), so
+\[
+  \max\left(\lvert s(P_x)-t_0\rvert,
+    \left|\frac{s(P_y)}{i-1}-t_0\right|\right)
+  \le w_0+3B^{-12}s<B^{-3}/2 .
+\]
+In convolutions of scaled bounds dominating \(h_x,h_{y'}\), any
+decomposition with either support function above \(B^4\) already
+gives a sum above \(B^4\) \cite[\S18.3.3, proof of (18.14)]{ERH}.
+
+In the local argument \(x\) again denotes a lane of the reduced
+leading signal at a main node of degree \(1\le i\le k_f\).
+
+\begin{definition}\label{def:rep}
+  For this cell and \(t_0\) combine the derivations of the \(f_x\)
+  from Problem~\ref{pr:units} for all main nodes and lanes, giving
+  independent splits distinct variables.  Append one symbolic split
+  per node and lane.  Its fresh indeterminate \(x^*\) is the
+  \emph{local representative} and \(x^{\remn}:=x-x^*\) the
+  \emph{remainder}.  With \(\varepsilon_i(P):=\lvert s/i-t_0\rvert\)
+  assign the scaled bounds \cite[(18.12)--(18.13)]{ERH}
+  \begin{equation}\label{eq:split}
+    \begin{aligned}
+      f_x^*(P)&:=f_x(P)+B^{20}(\varepsilon_i(P)-B^{-3})_+,\\
+      f_x^{\remn}(P)&:=f_x(P)+B^{20}(B^{-3}-\varepsilon_i(P))_+ .
+    \end{aligned}
+  \end{equation}
+  Throughout the comparison use \(\Da_i,\Na_i\) of
+  Definition~\ref{def:ideal} for this full sequence and the same
+  \(x^*\) at every occurrence of that node and lane.
+\end{definition}
+
+\begin{example}\label{eg:split}
+  In Example~\ref{eg:tilt} the additions in \eqref{eq:split} are \(0,B^{17}\) at \((6,12)\)
+  and \(B^{17},0\) at \((6+6B^{-3},12)\).
+\end{example}
+
+\begin{problem}\label{pr:split}
+  Verify that \(\min(f_x^*,f_x^{\remn})=f_x\), so the split is
+  allowed.  Show \(f_x^{\remn}\ge B^4\) for \(\varepsilon_i\le B^{-3}/2\).
+\end{problem}
+
+To control \(-\nu r\) for negative \(r\), use \(K_c\subseteq U_v\),
+so \(f_x(P)\ge h_x(P)\ge W_0(-T_0s-r)_+\) \cite[\S18.3.2]{ERH}.
+
+\begin{problem}\label{pr:far}
+  Prove on the whole plane
+  \begin{equation}\label{eq:majorant}
+    \ell_i(P)+\zeta\le3\lvert s\rvert+i+\nu(-T_0s-r)_+ .
+  \end{equation}
+  When \(\varepsilon_i(P)\ge2B^{-3}\), show that
+  \(B^{20}(\varepsilon_i(P)-B^{-3})\ge3\lvert s\rvert+i\).
+  Deduce \(f_x^*(P)\ge\ell_i(P)+\zeta\) there.
+\end{problem}
+
+\begin{problem}\label{pr:negative}
+  If \(\varepsilon_i(P)<2B^{-3}\), show that \(P\) is in the range
+  of \eqref{eq:band} and \(s\ge i\).  If also \(r/s<-2T_0\),
+  use \eqref{eq:majorant} to prove
+  \(W_0(-T_0s-r)_+\ge\ell_i(P)+\zeta\).
+\end{problem}
+
+\begin{problem}\label{pr:near}
+  For \(\varepsilon_i(P)<2B^{-3}\) and \(r/s\ge-2T_0\), prove
+  \[
+    f_x^*(P)-\ell_i(P)\ge
+    i\big(\psi(s/i)-L_{\mathrm{aff}}(s/i)\big)+\nu(2T_0s+r)\ge0 .
+  \]
+  Combine the three cases to deduce \(f_x^*\ge\ell_i\) everywhere.
+  If \(f_x^*\) is shallow at \(P\) in degree \(i\), show that
+  \(\varepsilon_i(P)<w_0\) and \(r/s<\zeta/\nu=B^{125}<U_0\).
+\end{problem}
+
+For the up and down packets the added points of
+\(K_{\uparrow},K_{\downarrow}\) give \cite[\S17.3.2]{ERH}
+\[
+  h_{\mathrm{up}}(P)\ge B^{210}(3\rho_gs-r)_+,\qquad
+  h_{\mathrm{down}}(P)\ge B^{210}(3\rho_gs+r)_+ .
+\]
+For a packet of the fan split in Definition~\ref{c4-def:fan},
+Corollary~\ref{c6-cor:fan} gives in the Euclidean norm
+\[
+  h_x(P)\ge W_0\lVert P\rVert\qquad
+  (P\text{ outside the packet's open sector}).
+\]
+
+\begin{problem}\label{pr:sectors}
+  At a shallow point of \(f_x^*\) prove
+  \(h_x(P)<\ell_i(P)+\zeta\le iq+\zeta<B^2\).
+  Deduce \(r/s>2\rho_g\) for an up packet and \(r/s<-2\rho_g\)
+  for a down packet.  For a fan packet show that \(P\) is in its
+  open sector, excluding both boundary rays.
+\end{problem}
+
+For an accepted pair \(x,y'\) the comparison is between
+\(\sum_{w\ \mathrm{retained}}w^*\) and \(x^*(y')^*\)
+\cite[(18.14)]{ERH}.  Problems~\ref{pr:unit}
+and~\ref{pr:split}--\ref{pr:sectors} give the localization used in
+this comparison and at permutation gates
+\cite[(18.11)--(18.13), Claim~18.4, p.~121]{ERH}.
+
+\begin{proposition}[Localization]\label{prop:loc}
+  For either circuit, choose \(t_0\in[1+2\eta,q-2\eta]\) and any
+  mesh cell containing it.
+  \begin{enumerate}
+  \item[(i)] Every representative of Definition~\ref{def:rep} has
+    \(f_x^*\ge\ell_i\) everywhere, hence \(x^*\in\Da_i\).
+    Wherever \(f_x^*\) is shallow,
+    \[
+      \lvert s/i-t_0\rvert<w_0,\quad s\ge1,\quad
+      \lvert r/s\rvert<U_0,\quad h_x(P)<\ell_i(P)+\zeta\le B^2 .
+    \]
+    The remainder satisfies \(f_x^{\remn}(P)\ge B^4\) whenever
+    \(\lvert s/i-t_0\rvert\le B^{-3}/2\).
+  \item[(ii)] Each matrix entry of \(\pi\) has scaled bound
+    \(h_S(P)=B^{6000}(\lvert s\rvert+(-r)_+)\) with
+    \[
+      h_S(P)-\ell_0(P)\ge
+      (B^{6000}-3)\lvert s\rvert+(B^{6000}-\nu)(-r)_+ .
+    \]
+  \end{enumerate}
+\end{proposition}
+
+\begin{leanremark}
+  In \cite{OL},
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Tangent/Locate.lean}{25}{\nolinkurl{aff}}
+  defines the tilted bound and
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Tangent/Locate.lean}{43}{\nolinkurl{aff_add}}
+  proves additivity.  Lean uses a finite maximum of tangent lines to
+  \(Q\).  Under its parameter hypotheses and the strict upper bound
+  corresponding to \(f_x^*(P)<\ell_i(P)+\zeta\),
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Tangent/Locate.lean}{161}{\nolinkurl{locate}}
+  gives the pointwise analogue of localization.
+  The product rule for congruences of vectors in Lean's depth model is
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Resonance/Tangent/Grades.lean}{262}{\nolinkurl{Cong.mul}}.
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall the ideal of errors (Lemma~\ref{lem:ideal}) and the localization
+of representatives (Proposition~\ref{prop:loc}).
+Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-localize}
+  \emph{Reconstruct.}  Prove Proposition~\ref{prop:loc}(i) from
+  the two bounds of Problem~\ref{pr:units} and the inclusion of \(K_c\)
+  in the holding polytope.  You may look up the parameters,
+  \eqref{eq:ell} and Definition~\ref{def:rep}.
+\end{problem}
+
+\begin{problem}\label{pr:back-tilt}
+  \emph{Why this way?}  Omit the tilt in \eqref{eq:ell}.
+  At \(s=i t_0\) with \(1\le i\le k_f\), for which \(r/s>0\)
+  do the band bound, the added term in \(f_x^*\) and \(h_{K_c}\)
+  alone force \(f_x^*(P)\ge i\psi(t_0)+\zeta\)?
+\end{problem}
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:ideal}}
+\begin{description}
+\item[\ref{pr:factors}] Take an approximate minimizer with a strict inequality.
+\item[\ref{pr:maximum}] Use the maximum rule for \(y\).
+\end{description}
+
+\subsection*{\S\ref{sec:local}}
+\begin{description}
+\item[\ref{pr:far}] Use \(\lvert s\rvert\le i(\varepsilon_i(P)+q)\).
+\item[\ref{pr:negative}] Compare \(-T_0s-r\) with \(T_0s\).
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-localize}] Use the added term far from \(t_0\),
+  then the triangle below slope \(-2T_0\), then the chord gap and the tilt.
+\item[\ref{pr:back-tilt}] Evaluate the three bounds on the indicated
+  line and vary the vertical coordinate.
+\end{description}
+
+\begin{thebibliography}{ERH}
+\bibitem[ERH]{ERH} OpenAI, \emph{The extended Riemann hypothesis for Dedekind zeta functions}, preprint, 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[OL]{OL} OpenAI, Lean formalization accompanying [ERH], \url{https://github.com/openai/math/tree/0a7d702/lean}.
+\end{thebibliography}
+\end{document}

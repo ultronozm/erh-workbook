@@ -1,0 +1,400 @@
+\documentclass[reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+\externaldocument[d2-]{20261219T160000--which-terms-should-be-subtracted__workbook}
+\externaldocument[d3-]{20261219T170000--ordered-factorization-and-cancellation-in-one-slot__workbook}
+
+\newcounter{chap}
+\input{chapters}\chapnumber{20261219T180000}
+\renewcommand{\thesection}{\thechap.\arabic{section}}
+\numberwithin{equation}{section}
+
+\theoremstyle{definition}
+\newtheorem{problem}{Problem}[section]
+\newtheorem{definition}{Definition}[section]
+\theoremstyle{plain}
+\newtheorem{lemma}{Lemma}[section]
+\theoremstyle{definition}
+\newtheorem{example}{Example}[section]
+\theoremstyle{remark}
+\newtheorem*{leanremark}{In the Lean formalization}
+\newcommand{\leansrc}[3]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1\#L#2}{#3}}
+\newcommand{\leanfile}[2]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\setlength{\emergencystretch}{2em}
+
+\title{Computing a window on a vector}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\refstepcounter{chap}\label{chap}
+
+\paragraph{Prerequisites.}
+We recall windows and ordered factorization from
+Definition~\ref{d3-def:window} and Lemma~\ref{d3-lem:factor}.
+Endomorphism coefficients need not commute.
+Their products act from right to left.  All bounds have absolute constants.
+
+\section{The cost of a window}\label{sec:window}
+
+In Definition~\ref{d2-def:run} the components \(x_C\) and the multiplier
+\(f\) are functions on the same set with values in the same ring
+of integers.  One multiplication by \(f\) replaces \((x_C)_C\) by new
+pieces \(y_C\) with \(\sum_C y_C=f\sum_C x_C\) pointwise
+\cite[\S20.4]{ERH}.  We count these splits and the integer linear
+combinations taken separately in each component.
+
+Use the cells with times \(t(C)\) and abelian groups \(B_C\) of
+Definition~\ref{d3-def:cells} \cite[\S19.2]{ERH}.  Write
+\(J_0:=\lvert\mathcal{C}\rvert\ge1\) and \(V:=\bigoplus_C B_C\).
+For \(h_*\ge1\) slots with commuting letters \(M_i\in\operatorname{End}(V)\)
+take central variables \(z_i\) with \(z_i^2=0\).  Write
+\(z_S=\prod_{i\in S}z_i\) for each slot set \(S\).  A block from \(C\)
+to \(C'\) in degree \(\lvert S\rvert>0\) has slope
+\((t(C')-t(C))/\lvert S\rvert\) (Definition~\ref{d3-def:slope}).
+For \(I=[a,b)\), \(a<b\), recall from Lemma~\ref{d3-lem:factor} and
+Definition~\ref{d3-def:window} that the factor \(F_I\) in the ordered
+factorization of \(\mathcal{E}=\prod_i(1+z_iM_i)\) gives
+\[
+  W_I=F_I^{-1},\qquad W_I(M_1,\ldots,M_{h_*})=[z_1\cdots z_{h_*}]W_I .
+\]
+
+\begin{example}\label{eg:shift}
+  Take \(V:=\Z^3\) with times \(0,2,3\) in order.
+  In terms of the matrix units \(E_{ij}\) (row \(i\), column \(j\))
+  take one slot with \(M':=E_{21}+E_{32}\).
+  The displacements \(2,1\) give
+  \(F_{[1,2)}=1+z_1 E_{32}\) and \(W_{[1,2)}(M')=-E_{32}\).
+\end{example}
+
+How many operations suffice to apply a window coefficient to a vector?
+To group repeated letters we assign colors to the slots.
+
+Use the vector circuits of Definition~\ref{d2-def:circuit}, with letter
+applications and cellwise integer combinations.  For \(B_0\ge1\)
+colors let \(M_i=L_{c(i)}\), where \(c(i)\) is the color
+of slot \(i\) and \(L_c\) the letter of color \(c\).  Write
+\(\eta^*=(\eta_c^*)_{c=1}^{B_0}\) for the slot counts by color,
+allowing zero counts.
+
+\begin{example}\label{eg:table}
+  In Example~\ref{eg:shift}, apply \(M'\) to \(x:=(2,3,5)\) to get
+  \((0,2,3)\), then use the table \((0,0,-1)\) to get
+  \((0,0,-3)\).  For one color the counts are \(0,1,1\).
+  The circuit computes \(W_{[1,2)}(M')x\) by a path of length two
+  and weight zero.  For two copies of \(M'\) we may take
+  \(L_1=L_2=M'\) and give the slots different colors.  Over
+  \(\mathbb{Q}\) we can then replace \(L_1\) alone by \(M'/2\).
+  To see why division commutes with sums, follow the count of
+  color \(1\) in a multihomogeneous circuit.  At a sum with count
+  \(r\) of color \(1\), every summand is divided by \(2^r\).
+\end{example}
+
+For boundedly many colors we prove a polynomial bound in the numbers
+of slots and cells \cite[Lemma~19.4]{ERH}.  To control the sizes of
+the integers in Chapter~\ref{d2-chap} we bound path lengths and
+weights and use the circuit size to bound the number of inputs to
+each sum.
+
+\begin{lemma}[Window circuits]\label{lem:circuit}
+  For the commuting letters and interval \(I=[a,b)\) above, with slots
+  colored as in Definition~\ref{d2-def:circuit}, there is a multihomogeneous
+  circuit computing
+  \(x\mapsto W_I(M_1,\ldots,M_{h_*})x\) with output counts \(\eta^*\).
+  Its size is polynomial in \(J_0(h_*+1)^{B_0}\).
+  Every path has length \(O(h_*)\) and weight \(O(h_*\log(2h_*))\).
+  The graph, colors of the operations and integer tables depend only
+  on the cell times, \(I\) and \(\eta^*\).
+\end{lemma}
+
+Keep the data of Lemma~\ref{lem:circuit}, including \(\mathcal{E}\)
+and \(I=[a,b)\), and let \(x\in V\) be arbitrary.  A window
+coefficient for no slots acts as the identity and requires no new edges.
+
+\section{Counting slots by color}\label{sec:counts}
+
+To reuse coefficient values in the circuit we group sets of slots
+with the same counts.  How many indices per factor suffice, and
+what multiplicities occur in a product?
+
+The \emph{count vector} \(\eta\) of a set of slots records their
+numbers by color.  Its \emph{degree} is \(\lvert\eta\rvert:=\sum_c\eta_c\).
+As coefficient indices, \(\eta,\rho,\sigma\) range over vectors in
+\(\Z_{\ge0}^{B_0}\) bounded componentwise by \(\eta^*\).
+Write \(0\) for the zero count vector.
+
+\begin{problem}\label{pr:counts}
+  Show that the number \(D'\) of count vectors \(0\le\eta\le\eta^*\)
+  satisfies
+  \[
+    h_*+1\le D'=\prod_{c=1}^{B_0}(1+\eta_c^*)\le(h_*+1)^{B_0}.
+  \]
+\end{problem}
+
+Permuting variables within a color preserves \(\mathcal{E}\) by
+commutativity, hence each factor by uniqueness and each inverse as
+well.  For any series \(P\) \emph{invariant} under these permutations, write
+\(P_{\eta}\) for the coefficient of \(z_S\) for \emph{one} set \(S\)
+of counts \(\eta\).  The permutations act transitively on these sets.
+By uniqueness, setting the variables outside \(S\) to zero before
+factoring leaves the coefficient of \(z_S\) in each factor and its
+inverse unchanged.
+
+\begin{example}\label{eg:counts}
+  With two slots of one color, both carrying the letter \(M'\) of
+  Example~\ref{eg:shift}, we have
+  \(D'=3\) and \(\mathcal{E}_{(1)}=M'\), even though there are two
+  singleton sets.
+\end{example}
+
+\begin{problem}\label{pr:product}
+  For invariant series \(P,Q\) prove
+  \begin{equation}\label{eq:product}
+    (PQ)_{\eta}=\sum_{\rho+\sigma=\eta}
+    \binom{\eta}{\rho}P_{\rho} Q_{\sigma},\qquad
+    \binom{\eta}{\rho}:=\prod_c\binom{\eta_c}{\rho_c}.
+  \end{equation}
+  Take three slots with counts \(\eta=(2,1)\).  Check that
+  \(P_{(1,1)}Q_{(1,0)}\)
+  occurs with multiplicity \(2\).
+\end{problem}
+
+\section{One cutoff}\label{sec:cut}
+
+We will recover the window for \([a,b)\) from the factors for
+\([a,\infty)\) and \([b,\infty)\).  For \(u\in\R\), how can we
+apply a coefficient of \(F_{[u,\infty)}\) to a vector?
+Write
+\[
+  F(u):=F_{[u,\infty)},\quad S(u):=F_{(-\infty,u)},\qquad
+  \mathcal{E}=F(u)S(u).
+\]
+Slopes at least \(u\) are \emph{fast} and the others \emph{slow}.
+Write \(F:=F(u)\) for the \emph{fast factor} in this section.
+
+\begin{problem}\label{pr:slow}
+  Show that all nonzero blocks of positive degree in
+  \(\mathcal{E}^{-1}F=S(u)^{-1}\) have slow slopes and that
+  \((\mathcal{E}^{-1})_{\rho}=(-1)^{\lvert\rho\rvert}\mathcal{E}_{\rho}\).
+\end{problem}
+
+For \(h\ge1\) write \(\pi_{u,h}\) for the projection on
+\(\operatorname{End}(V)\) retaining just the blocks of displacement
+at least \(hu\), setting the others to zero.
+
+\begin{problem}\label{pr:fast}
+  Starting with \(F_0=1\), prove for \(\lvert\eta\rvert>0\) that
+  \begin{equation}\label{eq:fast}
+    F_{\eta}=-\pi_{u,\lvert\eta\rvert}\left(
+      \sum_{\substack{\rho+\sigma=\eta\\\lvert\rho\rvert>0}}
+      (-1)^{\lvert\rho\rvert}\binom{\eta}{\rho}
+      \mathcal{E}_{\rho} F_{\sigma}\right).
+  \end{equation}
+\end{problem}
+
+The projection tests both ends of a block.  A table acting on the
+output alone can test only the destination.
+
+\begin{example}\label{eg:collision}
+  For the times of Example~\ref{eg:shift}, take
+  \(U:=E_{31}+E_{32}\).  Then \(\pi_{2,1}(U)=E_{31}\).
+  Both of the first two standard basis vectors have the same image
+  under \(U\), but their images under \(E_{31}\) differ.
+\end{example}
+
+\begin{problem}\label{pr:project}
+  Write \(x^{(C)}\) for \(x\) with all components outside \(C\)
+  set to zero.  For \(U\in\operatorname{End}(V)\) show that
+  \[
+    ((\pi_{u,h}U)x)_{C'}=
+    \sum_{C:\,t(C')\ge t(C)+hu}(Ux^{(C)})_{C'}.
+  \]
+  Thus, given a circuit for \(U\), implement the projection by
+  tables of zeros and ones and summation over starting cells.
+\end{problem}
+
+\begin{problem}\label{pr:reuse}
+  For each \(C\) compute \(F_{\eta} x^{(C)}\) once for each
+  \(0\le\eta\le\eta^*\), in increasing degree.  Show that
+  \eqref{eq:fast} uses at most \((D')^2\)
+  pairs \((\rho,\sigma)\) per starting cell and at most \(h_*\)
+  letter applications per pair.  Deduce a size bound polynomial
+  in \(J_0D'\) for computing \(F_{\eta^*}x\), even counting all
+  entries of the tables.
+\end{problem}
+
+\begin{problem}\label{pr:jumps}
+  Arrange that the step from \(F_{\sigma} x^{(C)}\) to \(F_{\eta} x^{(C)}\)
+  through the term with \(j:=\lvert\rho\rvert>0\) adds \(j+O(1)\)
+  edges and weight at most \(j\log(2h_*)\) to a path.
+  Deduce the path bounds of Lemma~\ref{lem:circuit} for \(F_{\eta^*}x\),
+  including the initial and final operations on cells.
+\end{problem}
+
+\section{Inversion and the two endpoints}\label{sec:inverse}
+
+To recover the window for \([a,b)\) we need the inverse of the
+fast factor at \(a\).  Can we apply its coefficients within the
+same bounds?  For \(u\in\R\) write \(W_{\ge u}:=F(u)^{-1}\).
+
+\begin{problem}\label{pr:inverse}
+  Prove the recursion \((W_{\ge u})_0=1\) and, for \(\lvert\eta\rvert>0\),
+  \begin{equation}\label{eq:inverse}
+    (W_{\ge u})_{\eta}=-\sum_{\substack{\rho+\sigma=\eta\\\lvert\rho\rvert>0}}
+    \binom{\eta}{\rho} F(u)_{\rho} (W_{\ge u})_{\sigma} .
+  \end{equation}
+\end{problem}
+
+\begin{problem}\label{pr:inverse-cost}
+  Store each \((W_{\ge u})_{\sigma}x\) once.  Show that computing all
+  \((W_{\ge u})_{\eta}x\) takes at most \((D')^2\) applications of
+  coefficients \(F(u)_{\rho}\), each of size polynomial in \(J_0D'\).
+  Show that on a path their degrees sum to at most \(h_*\).
+  Deduce the same length and weight bounds as for the fast factor.
+\end{problem}
+
+\begin{problem}\label{pr:endpoints}
+  Show that \(F(a)=F(b)F_{[a,b)}\), hence
+  \[
+    F_{[a,b)}^{-1}=W_{\ge a}F(b).
+  \]
+  Apply \eqref{eq:product} to compute the window coefficient on \(x\)
+  with at most \(D'\) pairs of coefficient applications.  For the two
+  slots of Example~\ref{eg:counts}, check that the coefficient
+  of \(z_1z_2\) in \(W_{\ge 1}F(2)\) is \(-E_{31}\), whereas in
+  \(F(2)W_{\ge 1}\) it is \(E_{31}\).
+\end{problem}
+
+\begin{problem}\label{pr:circuit}
+  Complete the proof of Lemma~\ref{lem:circuit}.  Check the counts
+  at every node when one circuit is applied to the output of another.
+  Bound the size and both path costs, including the final sum, and
+  show that the circuit can be chosen before the groups and letters
+  are given.
+\end{problem}
+
+Definition~\ref{d2-def:terms} uses products of window coefficients
+\cite[\S20.3]{ERH}.  The optional extra letter on the right has the
+color assigned to the \(\{0,1\}\)-valued multiplier there.  To evaluate
+the product we require only commutation, with no assumption that this
+letter is idempotent or is a specified difference of two other letters.
+
+\begin{problem}\label{pr:concatenate}
+  For the same cells, times and \(B_0\) colors, take real
+  \(a_i<b_i\) and slot counts
+  \(\eta^{(i)}\in\Z_{\ge0}^{B_0}\) for \(1\le i\le s\).
+  Write \(U_i\) for the window coefficient on \(I_i:=[a_i,b_i)\)
+  with these counts and
+  \(n_i:=\lvert\eta^{(i)}\rvert\).  Choose a color \(c_0\) and
+  \(\chi\in\{0,1\}\).  Write \(n:=\chi+\sum_i n_i\)
+  and assume \(n\ge1\).  Write \(e_{c_0}\) for the unit vector at \(c_0\).
+  Show that the size and path bounds of Lemma~\ref{lem:circuit}
+  with \(n\) in place of \(h_*\) hold for a multihomogeneous circuit
+  computing
+  \[
+    U_1\cdots U_s L_{c_0}^{\chi} x
+    \qquad\text{with output counts}\qquad
+    \sum_i\eta^{(i)}+\chi e_{c_0}.
+  \]
+  The graph, operation colors and tables must depend only on the
+  times, the ordered list of pairs \((I_i,\eta^{(i)})\), \(c_0\)
+  and \(\chi\), and work for all groups \(B_C\) and commuting letters \(L_c\).
+\end{problem}
+
+\begin{leanremark}
+  In \cite{OL}, series are indexed by all multisets of colors, with
+  product rule \eqref{eq:product}.  For commuting matrix letters,
+  the coefficient of \(\mathcal{E}\) on a multiset is the product
+  of its letters.  Starting at \((1,1)\), the Newton iteration
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Clock/Window/Definitions.lean}{61}{\nolinkurl{iterate}}
+  splits \(R:=X\mathcal{E}Y-1\) at slope \(u\) into fast and slow blocks and
+  replaces \((X,Y)\) by \(((1-R_{\mathrm{fast}})X,Y(1-R_{\mathrm{slow}}))\).
+  By
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Clock/Window/Newton.lean}{141}{\nolinkurl{coeff_iterate}}
+  the two series after \(n\ge0\) steps agree on multisets of size
+  \(<2^n\) with
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Clock/Window/Definitions.lean}{76}{\nolinkurl{fast}}
+  and
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Clock/Window/Definitions.lean}{80}{\nolinkurl{slow}}.
+  Restricting to counts \(\le\eta^*\) in
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Clock/Window/Slope.lean}{220}{\nolinkurl{factorization}}
+  identifies these by uniqueness with \(F(u)^{-1}\) and \(S(u)^{-1}\).
+
+  For a
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Clock/Formula/Rep.lean}{34}{\nolinkurl{Setup}}
+  with parameters \(m,B\), write \(k:=4mB\).  If \(2k<2^n\),
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Clock/Formula/Packed.lean}{172}{\nolinkurl{Packed.factors}}
+  gives a separate formula for each coefficient of either inverse
+  through degree \(2k\) within the budget of \(7n+1\) rounds in
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Clock/Formula/Rep.lean}{124}{\nolinkurl{Rep}}.
+  The polynomial circuit size bound here uses the
+  recursions \eqref{eq:fast} and~\eqref{eq:inverse}.
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall Definition~\ref{d2-def:circuit} and the bound for a window
+(Lemma~\ref{lem:circuit}).
+Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-window}
+  \emph{Reconstruct.}  Use ordered factorization
+  (Lemma~\ref{d3-lem:factor}) to recover the two recursions for one cutoff
+  and explain how to perform the block projection on vectors.
+  Why does the path length grow only linearly in the number of slots?
+\end{problem}
+
+\begin{problem}\label{pr:back-normalize}
+  \emph{Why this way?}  Where does the construction use slot colors,
+  and what would the size bound be with one color per slot?
+\end{problem}
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:counts}}
+\begin{description}
+\item[\ref{pr:counts}] Expand the product.
+\item[\ref{pr:product}] Choose the slots for the left factor color by color.
+\end{description}
+
+\subsection*{\S\ref{sec:cut}}
+\begin{description}
+\item[\ref{pr:slow}] Invert the two products in reverse order.
+\item[\ref{pr:fast}] Project the coefficient of \(\mathcal{E}^{-1}F\).
+\item[\ref{pr:project}] Decompose the input by columns.
+\item[\ref{pr:reuse}] Index a pair by \(\eta,\sigma\).
+\item[\ref{pr:jumps}] Bound the number of ways to select \(j\) slots.
+  Telescope the degree differences.
+\end{description}
+
+\subsection*{\S\ref{sec:inverse}}
+\begin{description}
+\item[\ref{pr:inverse}] Use \(F(u)W_{\ge u}=1\).
+\item[\ref{pr:inverse-cost}] Follow a single predecessor at each sum.
+\item[\ref{pr:endpoints}] Subdivide the fast interval.  For the
+  example, compare the two orders of the degree-one terms.
+\item[\ref{pr:circuit}] Shift the counts by those of the new input.
+\item[\ref{pr:concatenate}] Work from right to left, omit factors
+  with \(n_i=0\) and add the path bounds.
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-window}] Separate the slopes at one cutoff,
+  isolate the unknown coefficient, then follow the degree increases
+  from one starting cell.
+\item[\ref{pr:back-normalize}] Recall which sets of slots share a
+  coefficient, then count the indices when all colors are distinct.
+\end{description}
+
+\begin{thebibliography}{ERH}
+\bibitem[ERH]{ERH} OpenAI, \emph{The extended Riemann hypothesis for Dedekind zeta functions}, preprint, 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[OL]{OL} OpenAI, Lean formalization accompanying [ERH], \url{https://github.com/openai/math/tree/0a7d702/lean}.
+\end{thebibliography}
+\end{document}

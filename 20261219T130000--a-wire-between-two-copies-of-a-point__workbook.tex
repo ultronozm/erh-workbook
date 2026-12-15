@@ -1,0 +1,493 @@
+\documentclass[reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+\externaldocument[ts-]{20261215T015000--tensors-over-a-set__workbook}
+\externaldocument[c11-]{20261219T110000--reflecting-the-place-of-a-permuted-label__workbook}
+\externaldocument[gt-]{20261215T020000--geometric-tensor-functionals__workbook}
+\externaldocument[pf-]{20261215T060000--the-proof-from-four-statements__workbook}
+\externaldocument[c12-]{20261219T120000--unfolding-two-pages__workbook}
+
+\newcounter{chap}
+\input{chapters}\chapnumber{20261219T130000}
+\renewcommand{\thesection}{\thechap.\arabic{section}}
+\numberwithin{equation}{section}
+
+% Use the chapter table for an unbuilt sibling, and xr once it is built.
+\newcommand{\pendingchapter}[2]{%
+  \begingroup\chapnumber{#2}%
+  \expandafter\xdef\csname r@#1-chap\endcsname{{\thechap}{}{}{Doc-Start}{#2.pdf}}%
+  \endgroup}
+\IfFileExists{20261219T140000--vectors-controlled-from-below-a-line__workbook.aux}{%
+  \externaldocument[c14-]{20261219T140000--vectors-controlled-from-below-a-line__workbook}
+}{\pendingchapter{c14}{20261219T140000--vectors-controlled-from-below-a-line__workbook}}
+
+\theoremstyle{definition}
+\newtheorem{problem}{Problem}[section]
+\newtheorem{definition}{Definition}[section]
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{fact}{Fact}[section]
+\theoremstyle{definition}
+\newtheorem{example}{Example}[section]
+\theoremstyle{remark}
+\newtheorem*{leanremark}{In the Lean formalization}
+\newcommand{\leansrc}[3]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1\#L#2}{#3}}
+\newcommand{\leanfile}[2]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}}
+
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\GHZ}{\mathrm{GHZ}}
+\setlength{\emergencystretch}{2em}
+
+\title{A wire between two copies of a point}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\refstepcounter{chap}\label{chap}
+
+\paragraph{Prerequisites.}
+We use tensors over a set, restrictions, products and pushforwards
+(Chapter~\ref{ts-chap}) and the twist of Chapter~\ref{c12-chap}.
+Let \(q\) be prime and \(J\) any geometric tensor functional over
+\(k:=\F_q\) (Definition~\ref{gt-def:gtf}).  For S4 we take the digit
+prime \(q\) and the \(J\) of Theorem~\ref{pf-thm:pair}
+\cite[Theorem~4.2 and Lemma~4.3]{ERH}.
+For placed tensors \(T,V\) over \(k\), Definition~\ref{gt-def:gtf}
+and Problem~\ref{gt-pr:one-point} give \cite[\S4.2, pp.~27--28]{ERH}
+\[
+  \begin{gathered}
+    J(0)=-\infty,\qquad T\ne0\ \Longrightarrow\ J(T)\in\R,
+    \qquad J(T\otimes V)=J(T)+J(V),\\
+    V\text{ a restriction of }T\ \Longrightarrow\ J(V)\le J(T),\\
+    T\ne0\text{ supported on at most one point}\ \Longrightarrow\ J(T)=0.
+  \end{gathered}
+\]
+An isomorphism gives the restriction inequality in both directions.
+
+\section{The route through the origin}\label{sec:route}
+
+Recall the pages of Definition~\ref{c11-def:pages}.
+Let \(S\) be a finite set of positive diameter in the closed lower
+half-plane with \(O:=(0,0)\in S\).  Form \(\Sigma\) from two copies of
+\(\R^2\) by identifying the copies of each point of \(S\).
+Each copy of the plane is a \emph{page}.  Write \(S,O\) also for
+their common images and \(a_1,a_2\) for the copies of \(a:=(0,1)\).
+The map \(\rho\colon\Sigma\to\R^2\) sends either copy of \(x\) to \(x\).
+A \emph{wire} is a shared label on two points
+(Definition~\ref{ts-def:directsum}).  For integers \(d_w\ge1\) write
+\[
+  E_{d_w}:=\GHZ_{\{a_1,a_2\}}(d_w)
+  =\sum_{i=1}^{d_w}e_i\otimes e_i
+  \quad\text{in } k^{d_w}\otimes k^{d_w},
+\]
+using standard basis vectors.  Since \(\rho(a_1)=\rho(a_2)=a\),
+\(J(\rho_*E_{d_w})=0\).  For each nonzero \(\Sigma\)-tensor \(U\)
+over \(k\), Chapter~\ref{c12-chap} uses the binary wire \(E_2\) and
+its powers to embed both pages isometrically in a common metric space
+chosen for \(U\), with \(S\) shared and the images of \(a_1,a_2\)
+two units apart \cite[Lemma~16.8]{ERH}.
+
+To normalize the twist we need the width of a set and the value
+of a label shared on it.
+For finite nonempty \(R\subset\R^2\) and integers \(h\ge1\),
+Problems~\ref{ts-pr:width-perimeter} and~\ref{gt-pr:ghz-value}
+give \cite[\S4.2 and Lemma~16.2]{ERH}
+\[
+  W(R)=\tfrac{1}{2}\operatorname{perimeter}(\operatorname{conv}R),
+  \qquad J(\GHZ_R(h))=W(R)\log h,
+\]
+counting a segment twice and a point as having perimeter zero.
+The pushforward by \(\rho\) regroups factors by coordinate, keeping
+both factors at coincident points (Definition~\ref{ts-def:pushforward}).
+
+For \(n\ge1\) call the copies in \(U^{\otimes n}\) \emph{lanes}.
+Recall from Definition~\ref{c12-def:twist} that for a list
+\(\Pi=(\pi_{\omega})_{\omega\in \Lambda}\) in \(\mathfrak{S}_n\) the
+twist sums over \(\omega\), moving lane \(i\) to \(\pi_{\omega}(i)\)
+on the second page off \(S\) before regrouping by \(\rho\).
+\[
+  t_{n,\Pi}(U)=J(\mathcal{T}_{n,\Pi}(U))-W(S)\log\lvert \Lambda\rvert .
+\]
+For the full list omit \(\Pi\), so \(t(U)=\sup_{n\ge1}t_n(U)/n\).
+
+We append \(e_{\omega}\) only at the points of \(S\).  At \(O\)
+this factor separates the nonzero summands, so the twist is nonzero.
+We subtract \(J(\GHZ_S(\Lambda))=W(S)\log\lvert \Lambda\rvert\), the value of
+the shared label alone.
+
+\begin{example}\label{eg:swap}
+  For \(E_3\) let \(\Pi\) list the transposition of two lanes twice.
+  Both summands have the same factor at \(a\)
+  (Example~\ref{c11-eg:twist} with \(a\) in place of \(V\)).
+  Thus the twist is isomorphic to the product of \(\GHZ_S(2)\)
+  and a nonzero tensor supported at \(a\), so \(t_{2,\Pi}(E_3)=0\).
+\end{example}
+
+Our goal is to prove \cite[Lemma~16.7]{ERH}
+\[
+  \lim_{n\to\infty}
+  \frac{J(\mathcal{T}_n(E_{d_w}))-W(S)\log(n!)}{n}=2\log d_w.
+\]
+Each segment of the route from \(a_1\) through \(O\) to \(a_2\)
+has length one, so a wire of dimension \(d_w\) on either segment
+has value \(\log d_w\) under
+\(J\) after placement.  Does contracting the two wires at \(O\)
+give the upper bound \(2\log d_w\) for this limit?
+For the lower bound we shall choose a list that lets us order a
+prescribed multiset of vectors independently at each end.
+The following results are proved in Chapter~\ref{c12-chap}
+\cite[Lemma~16.6 and its proof, pp.~103--104]{ERH}.
+\begin{lemma}\label{lem:lists}
+  For \(\Sigma,S,J\) as above, all nonzero \(\Sigma\)-tensors \(U\)
+  over \(k\) and all lists in Definition~\ref{c12-def:twist},
+  \[
+    t_{n,\Pi}(U)\le t_n(U),
+    \qquad
+    t(U)=\lim_{n\to\infty}\frac{t_n(U)}{n}
+    =\sup_{n\ge1}\frac{t_n(U)}{n}<\infty .
+  \]
+  Restriction between nonzero tensors cannot increase \(t\).
+  For \(U\) supported on one page, \(t(U)=J(\rho_*U)\) and
+  \(t(U\otimes U')=t(U)+t(U')\) for every nonzero
+  \(\Sigma\)-tensor \(U'\) over \(k\).
+\end{lemma}
+
+\begin{problem}\label{pr:route}
+  Contract the two factors at \(O\) in
+  \(\GHZ_{\{a_1,O\}}(d_w)\otimes\GHZ_{\{O,a_2\}}(d_w)\)
+  to obtain \(E_{d_w}\) up to isomorphism.  Prove
+  \(t(E_{d_w})\le2\log d_w\), with equality for \(d_w=1\).
+\end{problem}
+
+\section{A vector at each end}\label{sec:matrices}
+
+For the lower bound we want each end to contribute nearly
+\(\log d_w\) per lane after subtracting the value of the shared
+label on \(S\).  We need a family of maps independent of the label,
+with a pairing that may depend on it.  For integers \(d'\ge2\),
+\(L\ge2d'\) and each \(v\in k^{d'}\), can we match the linear
+surjections \(k^L\to k^{d'}\) at one end bijectively with those at
+the other so that every matched pair sends \(E_L\) to \(v\otimes v\)?
+
+\begin{definition}\label{def:controlled}
+  For integers \(m'\ge1\), \(d'\ge2\) and vectors
+  \(v_1,\ldots,v_{m'}\in k^{d'}\), the \emph{controlled tensor}
+  is the placed tensor on \(S\cup\{a\}\) given by
+  \[
+    X:=\sum_{c=1}^{m'}\Bigl(\bigotimes_{u\in S}e_c\Bigr)\otimes v_c
+    \quad\text{in }
+    \Bigl(\bigotimes_{u\in S}k^{m'}\Bigr)\otimes k^{d'},
+  \]
+  with the last factor at \(a\).
+\end{definition}
+
+\begin{example}\label{eg:vertical}
+  For \(S=\{O,(0,-1)\}\), \(m'=d'=2\) and \(v_c=e_c\),
+  \(X\cong\GHZ_{S\cup\{a\}}(2)\).  Thus \(J(X)=2\log 2\)
+  and \(J(X)-W(S)\log 2=\log 2\).
+\end{example}
+
+The input for general \(S\) is proved in Chapter~\ref{c14-chap}
+\cite[Lemma~16.4]{ERH}.
+\begin{lemma}\label{lem:capacity}
+  For \(J\) as above, every finite \(S\) of positive diameter
+  in the closed lower half-plane containing \(O\), and \(a=(0,1)\),
+  \[
+    M_*:=\sup_{m',d',v_1,\ldots,v_{m'}:\,X\ne0}
+    \frac{J(X)-W(S)\log m'}{\log d'}=1,
+  \]
+  with the data ranging as in Definition~\ref{def:controlled}.
+\end{lemma}
+
+\begin{problem}\label{pr:power}
+  Given \(0<\epsilon<1\), show that for arbitrarily large \(d'\)
+  there are data as in Definition~\ref{def:controlled} with
+  \begin{equation}\label{eq:good}
+    J(X)\ge W(S)\log m'+(1-\epsilon)\log d'.
+  \end{equation}
+  Show that for every integer \(r\ge1\), \(X^{\otimes r}\) has a
+  controlled presentation with \((m')^r\) labels and vector dimension
+  \((d')^r\).
+\end{problem}
+
+Take \(d_w>1\), \(0<\epsilon<1\) and choose data satisfying \eqref{eq:good}.
+We shall use two groups of \(d'\) columns to construct matrices
+of rank \(d'\) even for the zero vector.  Accordingly write
+\[
+  b:=\lceil\log_{d_w}(2d')\rceil,\qquad L:=d_w^b\ge2d'.
+\]
+A \emph{block} consists of \(b\) consecutive lanes.  Use the basis
+isomorphism \((k^{d_w})^{\otimes b}\to k^L\) given by lexicographic
+order on tuples at both ends.
+
+\begin{example}\label{eg:block}
+  For the block size alone take \(d_w=2\), \(d'=3\).
+  Then \(b=3\), \(L=8\), leaving two spare columns.
+\end{example}
+
+\begin{problem}\label{pr:block}
+  Show that a block gives \(E_{d_w}^{\otimes b}\cong E_L\).
+  For \(v\in k^{d'}\) and \(d'\times L\) matrices \(A,B\) over \(k\)
+  applied to the two ends, prove that the output element is
+  \(v\otimes v\) precisely when \(AB^{\mathsf{T}}=vv^{\mathsf{T}}\).
+\end{problem}
+
+Only the points of \(S\) have a separate factor for the list index.
+At \(a\) we use the same maps for every index, namely all full row
+rank \(d'\times L\) matrices over \(k\) at each end.
+Write \(\mathcal{D}\) for their set.  For each \(1\le c\le m'\)
+we seek a bijection pairing the matrices for \(v=v_c\).
+
+\begin{problem}\label{pr:edge}
+  On two copies of \(\mathcal{D}\) join \(A\) on the left to \(B\)
+  on the right when \(AB^{\mathsf{T}}=v_cv_c^{\mathsf{T}}\).
+  Exhibit an edge even if \(v_c=0\).  Show that for
+  \(g\in\mathrm{GL}_L(k)\) the map
+  \((A,B)\mapsto(Ag,B(g^{-1})^{\mathsf{T}})\) preserves edges
+  and that these maps act transitively on each side.
+\end{problem}
+
+\begin{fact}[Perfect matching]\label{fact:matching}
+  In a finite bipartite graph in which every vertex has the same
+  positive degree there is a \emph{perfect matching}, a set of edges
+  meeting each vertex exactly once \cite[Corollary~2.1.3]{Diestel}.
+\end{fact}
+
+\begin{problem}\label{pr:match}
+  Prove that all vertices have the same positive degree.  Deduce that for
+  each \(c\) there is a bijection
+  \(\sigma_c\colon\mathcal{D}\to\mathcal{D}\) satisfying
+  \[
+    A\,\sigma_c(A)^{\mathsf{T}}=v_cv_c^{\mathsf{T}}
+    \qquad(A\in\mathcal{D}).
+  \]
+\end{problem}
+
+\section{Choosing the two orders independently}\label{sec:orders}
+
+A matched pair \((A,\sigma_c(A))\) sends \(E_L\) to \(v_c\otimes v_c\).
+To vary the order of the labels independently at each end we prescribe
+only their counts.  For an integer \(\ell\ge1\), how much of
+\(\ell J(X)\) can we retain by keeping just the terms in
+\(X^{\otimes\ell}\) with one common vector of letter counts?
+
+\begin{definition}\label{def:type}
+  For an integer \(\ell\ge1\), a \emph{word} is a sequence
+  \(w=(w_1,\ldots,w_{\ell})\) in \(\{1,\ldots,m'\}^{\ell}\).
+  For each word write \(v(w):=\bigotimes_{j=1}^{\ell}v_{w_j}\).
+  The \emph{type} of \(w\) is the vector \(\tau\) whose entry \(\tau_c\)
+  counts occurrences of \(c\).  Write \(\mathcal{W}_{\tau}\) for
+  the set of words of type \(\tau\).  For each occurring type write
+  \[
+    X_{\tau}:=\sum_{w\in\mathcal{W}_{\tau}}
+    \Bigl(\bigotimes_{u\in S}e_w\Bigr)\otimes v(w),
+  \]
+  with spaces \(k^{\mathcal{W}_{\tau}}\) on \(S\) and
+  \((k^{d'})^{\otimes\ell}\) at \(a\).
+\end{definition}
+
+\begin{example}\label{eg:orders}
+  For \(m'=2\), \(\ell=3\) and \(\tau=(2,1)\) the words are
+  \(112,121,211\).  To pair \(112\) with \(211\) by equal letters
+  in order of occurrence, send positions \(1,2,3\) to \(2,3,1\).
+\end{example}
+
+For an integer \(h\ge1\) and placed tensors \(U_1,\ldots,U_h\)
+over \(k\) with common nonempty support \(R\) and common spaces,
+Problem~\ref{gt-pr:folding} gives \cite[(4.2)]{ERH}
+\[
+  J\Bigl(\sum_{i=1}^h U_i\Bigr)
+  \le\max_i J(U_i)+W(R)\log h .
+\]
+
+\begin{problem}\label{pr:select}
+  At each \(u\in S\) use the basis isomorphism
+  \((k^{m'})^{\otimes\ell}\to k^{\{1,\ldots,m'\}^{\ell}}\)
+  indexed by words.  Show that including each \(k^{\mathcal{W}_{\tau}}\) in this
+  space preserves \(J(X_{\tau})\), and that the resulting elements
+  sum to the element of \(X^{\otimes\ell}\).
+  Bound the number of types by \((\ell+1)^{m'}\) and find one with
+  \(X_{\tau}\ne0\) and
+  \begin{equation}\label{eq:type}
+    J(X_{\tau})\ge\ell J(X)-m'W(S\cup\{a\})\log(\ell+1).
+  \end{equation}
+\end{problem}
+
+Choose the bijections of Problem~\ref{pr:match}.
+For each \(\ell\) choose a type \(\tau\) satisfying \eqref{eq:type}.
+Write \(N_{\mathcal{D}}:=\lvert\mathcal{D}\rvert\) and
+\(n:=b\ell N_{\mathcal{D}}\).  At each end arrange the \(n\) lanes
+in the same order, with \(\ell\) blocks for each matrix in
+\(\mathcal{D}\).  At the first end (left) and second end (right)
+choose a word of type \(\tau\) for each matrix, all choices
+independent.  Label the blocks of each matrix in order by
+the letters of its word.  Write
+\[
+  \Lambda:=\mathcal{W}_{\tau}^{\mathcal{D}}\times
+  \mathcal{W}_{\tau}^{\mathcal{D}}
+\]
+for the set of choices and write \(\omega\in \Lambda\) as
+\(((w_A)_{A\in\mathcal{D}},(w'_B)_{B\in\mathcal{D}})\),
+with the left words first.
+
+\begin{problem}\label{pr:pair}
+  Send the block of the \(j\)th occurrence of \(c\) in \(w_A\)
+  to the block of the \(j\)th occurrence of \(c\) in
+  \(w'_{\sigma_c(A)}\), preserving order within each block.
+  Show that this gives a permutation \(\pi_{\omega}\) of the \(n\) lanes
+  for every \(\omega\in \Lambda\).
+\end{problem}
+
+\begin{problem}\label{pr:fixed}
+  Take \(\Pi:=(\pi_{\omega})_{\omega\in \Lambda}\).
+  In the \(\omega\)-summand of \(\mathcal{T}_{n,\Pi}(E_{d_w})\)
+  apply each matrix to its assigned blocks at its end.
+  Show that this is one local map at \(a\), independent of \(\omega\),
+  and that the resulting factor at \(a\), regrouped by end and
+  matrix, is
+  \[
+    \Bigl(\bigotimes_{A\in\mathcal{D}}v(w_A)\Bigr)\otimes
+    \Bigl(\bigotimes_{B\in\mathcal{D}}v(w'_B)\Bigr).
+  \]
+\end{problem}
+
+\begin{problem}\label{pr:product}
+  Give the basis isomorphism
+  \(k^{\Lambda}\to(k^{\mathcal{W}_{\tau}})^{\otimes 2N_{\mathcal{D}}}\)
+  at each point of \(S\) that makes the output of
+  Problem~\ref{pr:fixed}, summed with its labels, isomorphic to
+  \(X_{\tau}^{\otimes 2N_{\mathcal{D}}}\).
+  Prove this even if some of the \(\pi_{\omega}\) coincide.
+\end{problem}
+
+\section{The value per lane}\label{sec:value}
+
+To compare with the route through \(O\), what lower bound for
+\(t_{n,\Pi}(E_{d_w})/n\) can we transfer to \(t_n(E_{d_w})/n\)?
+
+\begin{problem}\label{pr:cancel}
+  Show that \(\lvert \Lambda\rvert\le(m')^{2\ell N_{\mathcal{D}}}\).
+  Use Lemma~\ref{lem:lists} and Problem~\ref{pr:product} to prove
+  \[
+    t_n(E_{d_w})\ge t_{n,\Pi}(E_{d_w})\ge 2N_{\mathcal{D}}
+    \bigl(\ell(1-\epsilon)\log d'-m'W(S\cup\{a\})\log(\ell+1)\bigr).
+  \]
+\end{problem}
+
+\begin{problem}\label{pr:limits}
+  Keep \(S,J,d_w,\epsilon\) and the data of \(X\) fixed.
+  Divide by \(n\) and let \(\ell\to\infty\) to prove
+  \(t(E_{d_w})\ge 2(1-\epsilon)(\log d')/b\).
+  For the same \(S,J,d_w,\epsilon\), choose new data from
+  Problem~\ref{pr:power} with \(d'\to\infty\) and show that
+  \((\log d')/b\to\log d_w\).  Finally let \(\epsilon\downarrow0\)
+  to deduce \(t(E_{d_w})\ge2\log d_w\).
+\end{problem}
+
+Problems~\ref{pr:route} and~\ref{pr:limits} give the wire value
+used in Chapter~\ref{c12-chap} \cite[Lemmas~16.7--16.8]{ERH}.
+\begin{theorem}\label{thm:wire}
+  Let \(J\) be a geometric tensor functional over \(k=\F_q\).
+  Let \(S\) be a finite set of positive diameter in the closed lower
+  half-plane with \(O\in S\).
+  For every integer \(d_w\ge1\), the wire between the two copies
+  of \(a=(0,1)\) satisfies
+  \[
+    t(E_{d_w})=2\log d_w .
+  \]
+\end{theorem}
+
+\begin{leanremark}
+  In \cite{OL},
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Reflection/Mirror/TwistMatching.lean}{94}{\nolinkurl{lane_pairing}}
+  matches equal letters and respects the prescribed permutation
+  of matrix indices for each letter.  If the maps at the two ends
+  are independent of the list index and contract each paired wire
+  to the prescribed outer product,
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Reflection/Mirror/TwistMatching.lean}{65}{\nolinkurl{match_cv}}
+  gives a restriction of the twist to two copies of the controlled
+  tensor.  Here the labels of each copy are families of words, one
+  word per matrix, and the list is indexed by pairs of such families.
+  For a wire of dimension \(2d'\),
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Reflection/Mirror/TwistMatching.lean}{117}{\nolinkurl{systems}}
+  uses all \(d'\times d'\) matrices \(P,Q\) over \(k\) as indices.
+  With \(I\) the identity matrix of size \(d'\), the output has
+  coefficient matrix \([I,P][Q^{\mathsf{T}},I]^{\mathsf{T}}=Q+P\),
+  so \(P\mapsto v_cv_c^{\mathsf{T}}-P\) supplies the bijection on
+  these matrices.  With the bound for copying labels from
+  Chapter~\ref{c12-chap} and the estimate in Problem~\ref{pr:power},
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Reflection/Mirror/TwistWire.lean}{128}{\nolinkurl{wire_price}}
+  gives the same wire value in bits.
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+Recall the wire value (Theorem~\ref{thm:wire}).
+Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-wire}
+  \emph{Reconstruct.}  Outline the lower bound \(2\log d_w\)
+  for \(d_w>1\) from the comparison with permutation lists
+  (Lemma~\ref{lem:lists}), the supremum for controlled tensors
+  (Lemma~\ref{lem:capacity}) and the perfect matching theorem
+  (Fact~\ref{fact:matching}).  Where does the factor two arise?
+\end{problem}
+
+\begin{problem}\label{pr:back-index}
+  \emph{Why this way?}  For the pairing alone take \(m'=\ell=2\),
+  \(\tau=(1,1)\), \(v_1=v_2\ne0\)
+  and \(\sigma_1=\sigma_2\).  Show that choosing \(12\) everywhere
+  and choosing \(21\) everywhere give the same permutation.
+  Why does the proof retain the list index on \(S\)?
+\end{problem}
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:route}}
+\begin{description}
+\item[\ref{pr:route}] Use the coordinate pairing at the origin.
+\end{description}
+
+\subsection*{\S\ref{sec:matrices}}
+\begin{description}
+\item[\ref{pr:power}] Index the powered labels by tuples.
+\item[\ref{pr:block}] Use the coefficient matrix of \(E_L\).
+\item[\ref{pr:edge}] Use disjoint identity blocks and extend rows to bases.
+\item[\ref{pr:match}] Count edges from both sides.
+\end{description}
+
+\subsection*{\S\ref{sec:orders}}
+\begin{description}
+\item[\ref{pr:select}] Use coordinate projections and the folding bound.
+\item[\ref{pr:pair}] Invert the assignment for one letter at a time.
+\item[\ref{pr:fixed}] Take the tensor product of the assigned block
+  maps in position order.
+\item[\ref{pr:product}] Expand a tensor product of sums.
+\end{description}
+
+\subsection*{\S\ref{sec:value}}
+\begin{description}
+\item[\ref{pr:cancel}] Compare the list size with the label term in
+  the bound for \(J(X)\).
+\item[\ref{pr:limits}] Use the supremum over lane counts and the ceiling inequalities.
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-wire}] Group lanes, match matrices, prescribe counts
+  and let the two orders vary independently.
+\item[\ref{pr:back-index}] Track each block position, then compare the
+  bases for choices and for permutations.
+\end{description}
+
+\begin{thebibliography}{ERH}
+\bibitem[Diestel]{Diestel} R.~Diestel, \emph{Graph Theory}, 4th ed., Graduate Texts in Mathematics 173, Springer, 2010.
+\bibitem[ERH]{ERH} OpenAI, \emph{The extended Riemann hypothesis for Dedekind zeta functions}, preprint, 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[OL]{OL} OpenAI, Lean formalization accompanying [ERH], \url{https://github.com/openai/math/tree/0a7d702/lean}.
+\end{thebibliography}
+\end{document}

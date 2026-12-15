@@ -1,0 +1,593 @@
+\documentclass[reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+\externaldocument[fr-]{20261215T010000--frobenius-classes-and-regular-data__workbook}
+\externaldocument[ts-]{20261215T015000--tensors-over-a-set__workbook}
+\externaldocument[gt-]{20261215T020000--geometric-tensor-functionals__workbook}
+\externaldocument[ex-]{20261215T030000--the-excess-per-output__workbook}
+\externaldocument[pf-]{20261215T060000--the-proof-from-four-statements__workbook}
+\externaldocument[c1-]{20261219T010000--sharing-a-difference__workbook}
+\externaldocument[c2-]{20261219T020000--three-choices-of-precision__workbook}
+\externaldocument[cl-]{20261220T030000--copying-a-common-label__workbook}
+\externaldocument[rv-]{20261220T060000--reading-a-finite-value__workbook}
+\externaldocument[zs-]{20261220T070000--the-zero-sum-tensor__workbook}
+\externaldocument[cr-]{20261220T080000--combining-reads-of-zero-increment__workbook}
+
+\newcounter{chap}
+\input{chapters}\chapnumber{20261219T030000}
+\renewcommand{\thesection}{\thechap.\arabic{section}}
+\numberwithin{equation}{section}
+
+\theoremstyle{definition}
+\newtheorem{problem}{Problem}[section]
+\newtheorem{definition}{Definition}[section]
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{example}{Example}[section]
+\theoremstyle{remark}
+\newtheorem*{leanremark}{In the Lean formalization}
+\newcommand{\leansrc}[3]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1\#L#2}{#3}}
+\newcommand{\leanfile}[2]{\href{https://github.com/openai/math/blob/0a7d702/lean/#1}{#2}}
+
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\OK}{\mathcal{O}_K}
+\newcommand{\GHZ}{\mathrm{GHZ}}
+\newcommand{\at}{\mathbin{\text{@}}}
+\setlength{\emergencystretch}{2em}
+
+\title{A digit read after a carry}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\refstepcounter{chap}\label{chap}
+
+\paragraph{Prerequisites.}
+Chapters~\ref{fr-chap}--\ref{ex-chap} and Chapter~\ref{c1-chap}.
+Part~VII extends the read laws of \cite[\S6]{ERH} for \(H,J\)
+to arbitrary geometric functionals over the respective fields.
+
+For S4 (Theorem~\ref{pf-thm:pair}(c)), Chapter~\ref{c2-chap}
+needs a lower bound for the excess per output
+(Definition~\ref{ex-def:excess}) in Chapter~\ref{c1-chap}.
+Copying the block \(Y_1\) of \(A\) extra digits before sharing
+\(w\) contributes at least \(A\Delta(\log q)/100\) per output,
+where \(q\) is the digit prime and \(\Delta\) the integral in S4.  To bound the loss from sharing \(w\), we
+subtract the common baseline and compare the normalized increments
+in \(H\) and in \(J\), the latter after copying the low residues
+and \(Y_1\).
+
+\section{One independent digit}\label{sec:scale}
+
+We estimate the contribution of the shares one digit at a time.
+Let \(q\) be prime and \(J\) geometric over \(\F_q\).
+Recall that for a geometric functional \(p\) over a field \(k\)
+and placed tensors over \(k\) (Definition~\ref{gt-def:gtf},
+\cite[\S4.2]{ERH}),
+\[
+  p(U\otimes V)=p(U)+p(V),\qquad
+  T'\text{ a restriction of }T\ \Longrightarrow\ p(T')\le p(T).
+\]
+
+\begin{definition}[Recalled from Definition~\ref{rv-def:context}]\label{def:context}
+  Take a finite nonempty label set \(E\) and a finite set
+  \(S\subset\R^2\) containing \(O:=(0,0)\).  For \(z\in S\) take maps
+  \(\Phi_z\colon E\to B_z\) to finite nonempty alphabets and nonzero
+  finite-dimensional \(k\)-spaces \(V_z\).  A \emph{context} over \(k\)
+  is a nonzero placed tensor with presentation
+  \[
+    T:=\sum_{\omega\in E}
+    \Bigl(\bigotimes_{z\in S}e_{\Phi_z(\omega)}\Bigr)\otimes A_{\omega},
+    \qquad A_{\omega}\in\bigotimes_{z\in S}V_z,\quad\Phi_O\text{ injective}.
+  \]
+  Use standard bases of \(k^{B_z}\), regroup by point and pad new
+  points by units with singleton indices
+  (Definitions~\ref{ts-def:tensor-product} and~\ref{ts-def:xtensor}).
+  A \emph{signal} \(x\colon E\to B\) is \emph{held} at \(z\) if it
+  factors through \(\Phi_z\).  A \emph{copy} appends \(x\) to that index,
+  using \(x(E)\) as alphabet unless specified.  On a polytope use
+  all vertices.  In an \emph{independent product} labels range over the
+  Cartesian product and each factor uses only its own label.
+  Use the product basis map \(e_i\otimes e_j\mapsto e_{(i,j)}\).
+\end{definition}
+
+Write \(P=(s,r)\in\R^2\), \(D:=(1,0)\), \(c_+:=\max(c,0)\) for real \(c\), and
+\(\mu\) for half arc length on the unit circle.  For nonempty compact
+\(U\subset\R^2\), recall (Definition~\ref{ts-def:width})
+\[
+  h_U(P):=\max_{x\in U}x\cdot P,\qquad W(U):=\int h_U\,d\mu .
+\]
+Here \(R=(R_i)_i\) denotes a nonempty finite list of polytopes
+containing \(O\).  A \emph{profile} is any minimum
+\(f:=\min_i h_{R_i}\) (Definition~\ref{rv-def:profile}).
+Use \(aR:=(aR_i)_i\) for \(af\), \(a\ge0\).
+
+Recall from Definition~\ref{rv-def:read} that \(T[x;R]\) records
+the tuple of shares of \(x:E\to M\) at \(O\) and share \(i\) on
+\(R_i\), for \(M\) finite abelian.  The normalized increment is
+\[
+  I_p^T(x;f)=p(T[x;R])-p(T)-B_p(R;M).
+\]
+For joint reads subtract the sum of the baselines.  A read is
+\emph{free} if its normalized increment is zero.
+
+For given \(p,T,x\) the increment depends on \(R\) only through
+\(f\).  For every context over \(k\) and \(a\ge0\),
+Theorems~\ref{zs-thm:baseline} and~\ref{rv-thm:read} give
+\cite[Theorem~6.3, (6.2)]{ERH}
+\[
+  \begin{aligned}
+    B_p(R;M)&=(\log\lvert M\rvert)\int\Bigl(\sum_i h_{R_i}-f\Bigr)\,d\mu,\\
+    0\le I_p^T(x;af)&\le a(\log\lvert M\rvert)\int f\,d\mu,
+                      \qquad a\longmapsto I_p^T(x;af)\ \text{is convex}.
+  \end{aligned}
+\]
+
+\begin{example}\label{eg:aux}
+  Over the unit at \(O\) with one label, read both constants
+  \(4,1\in\F_5\) on the same list \(([O,D],[O,2D])\).
+  In the term with respective shares \((1,3)\) and \((3,3)\),
+  subtraction at \(O,D,2D\) gives shares \((3,0)\) of \(4-1\).
+\end{example}
+
+In an extension \(T'\) with label map \(\pi_E:E'\to E\), each
+\(\Phi_z\circ\pi_E\) factors through \(\Phi'_z\) after padding
+(Definition~\ref{cr-def:known}).
+This includes \(T\) itself.  A signal in a finite cyclic \(q\)-group
+is \emph{known on} \(f\) if certified in finitely many steps by
+the rules of that definition.  Derivations persist in extensions.
+Constants are known on every profile.  Negation preserves the
+profile and addition in one group takes the minimum.  Each share \(u_i\) is held on \(R_i\), hence known
+on \(h_{R_i}\), so their sum is known on \(f\)
+(Corollary~\ref{cr-cor:read-known}).
+
+In a context \(T\) over \(\F_q\) let \(x_i\colon E\to M_i\) be known
+on \(f_i\) for \(1\le i\le d\), \(d\ge1\), with \(M_i\) cyclic of
+order \(q^{b_i}\), \(b_i\) a nonnegative integer.  In any extension
+\(T'\), read the \(x_i\circ\pi_E\) on any lists \(R^{(i)}\) representing
+\(f_i\).  Theorem~\ref{cr-thm:knowledge} gives \cite[Theorem~6.6]{ERH}
+\[
+  J(T'_{\mathrm{final}})-J(T')=\sum_{i=1}^d B_J(R^{(i)};M_i).
+\]
+For \(M^n\) transpose the share and coordinate indices to obtain
+\(n\) coordinate reads.  Their baselines add since
+\(\log\lvert M^n\rvert=n\log\lvert M\rvert\).
+
+\begin{problem}\label{pr:exchange}
+  Take two signals \(x_i\colon E\to M_i\) of \(T\) in finite
+  abelian groups with lists \(R^{(i)}\), \(i=1,2\).
+  Permute the tuples and copies to show that the joint increment
+  for \(p\) is independent of order (Problem~\ref{cr-pr:order}).
+  If the last read in each order is free, deduce that the separate
+  increments agree.
+\end{problem}
+
+Take independent contexts \(U,V\) over \(\F_q\) carrying signals
+\(u',o\) respectively in \(\F_q^n\), \(n\ge1\).  Choose a list \(R\)
+representing a profile \(F\), write \(I_F:=\int F\,d\mu\) and take
+\(0<t\le1\).  What lower bound for \(I_J^{U\otimes V}(u'-o;F)\)
+follows from one for \(I_J^V(o;tF)\)?
+
+To compare \(o\) and \(u'-o\) on \(tF\), make an auxiliary read
+of \(u'\) on \(tR\) in \(U\otimes V\), keeping this list throughout.
+Write \(D_1(a)\) for the subsequent normalized increment in \(J\)
+of reading \(u'-o\) on \(aF\), \(a\ge0\).
+
+\begin{problem}\label{pr:mutual}
+  After the auxiliary read, show that reading either \(o\) or
+  \(u'-o\) on \(tF\) makes the other read on \(tF\) free.
+\end{problem}
+
+\begin{problem}\label{pr:chord}
+  Show that the auxiliary read leaves \(V\) an independent factor.
+  Deduce \(D_1(t)=I_J^V(o;tF)\) and \(D_1(1)\ge D_1(t)/t\).
+\end{problem}
+
+\begin{problem}\label{pr:remove}
+  Write \(a_0,a_1\) for the normalized increments of the auxiliary
+  read before and after the read of \(u'-o\) on \(F\), respectively.
+  Show that
+  \[
+    I_J^{U\otimes V}(u'-o;F)=D_1(1)+a_0-a_1,\qquad
+    a_0-a_1\ge-ntI_F\log q .
+  \]
+\end{problem}
+
+Problems~\ref{pr:mutual}--\ref{pr:remove} give
+\cite[Lemma~14.2]{ERH} for general \(F,\Delta\).
+
+\begin{lemma}[One digit with a carry]\label{lem:carry}
+  For \(U,V,u',o,F,t\) as above and \(\varepsilon,\Delta\ge0\),
+  \[
+    I_J^V(o;tF)\ge n(t\Delta\log q-\varepsilon)
+    \quad\Longrightarrow\quad
+    I_J^{U\otimes V}(u'-o;F)
+    \ge n\Bigl(\Delta\log q-\frac{\varepsilon}{t}-tI_F\log q\Bigr).
+  \]
+\end{lemma}
+
+\section{The cost of sharing a difference}\label{sec:cost}
+
+For the excess in Chapter~\ref{c1-chap}, which terms cancel between
+the upper bound in \(H\) and the lower bound in \(J\) before we
+consider the individual digits?
+
+Let \(K/\Q\) be finite Galois with digit prime \(q\) and principal
+prime \((\alpha)\) above it (Definition~\ref{fr-def:digit-prime}).
+Take any geometric \(H\) over \(K\) and \(J\) over \(\F_q\).
+For integers \(\ell\ge1\) choose a generator \(\beta_{\ell}\) of
+\((\alpha^{\ell})\) and a set \(B_{\ell}\subset\OK\) of representatives,
+one per class modulo \(\alpha^{\ell}\), used entrywise.
+The congruences use only \((\beta_{\ell})=(\alpha^{\ell})\).
+Chapter~\ref{c2-chap} also needs size bounds.
+As proved in Chapter~\ref{c1-chap} \cite[\S13.1]{ERH}, reduction gives
+\[
+  \Z/q^{\ell}\longrightarrow G_{\ell}:=\OK/(\alpha^{\ell}),
+  \qquad\text{a ring isomorphism}.
+\]
+Take integers \(1\le m<N\), \(A,n\ge1\).  Write
+\(\pi_{\ell}\colon\OK^n\to G_{\ell}^n\) for reduction,
+using the isomorphism above to view \(G_1\) as \(\F_q\).
+Use \eqref{c1-eq:triangle} with \(R=R_{\triangle}\), so
+\(K_y=\operatorname{conv}\{O,a,b\}\) and \(F=\min_h h_{R_h}\).
+Recall \(\Omega=\{s>0,\ 2\le r/s\le3\}\) and
+\(\Delta=\int_{\Omega}s\,d\mu\) (Definition~\ref{c1-def:allowed}
+and Problem~\ref{c1-pr:mass}).
+On \(\Omega\), \(a\cdot P,b\cdot P\le0\), so \(h_{K_y}=0\)
+and \(F=s\).  Changing variables to \(r/s\) gives the \(\Delta\)
+of Theorem~\ref{pf-thm:pair}(c).
+
+For centered label tensors over \(\Z\) (Definition~\ref{ex-def:label}),
+reads and copies act on the labeling, one basis term per new label.
+They commute with base change to \(K,\F_q\) for \(H,J\), which
+changes only coefficients.  A \emph{lane} is an output index in
+\(\{1,\ldots,n\}\).
+
+Of the assembly data in Definition~\ref{c1-def:assembly} we need
+only the independent \(T_j\) on \(E_j\) with \(n\) common lanes,
+\(o_j,z_j:E_j\to\OK^n\), the low copies and allowances, and the
+following conditions for \(m\le j<N\).
+In \(T_j^{\mathrm{low}}\) the correction \(\pi_N(z_j-\beta_j o_j)\)
+is known on \(F\) in each lane.  For \(0<t_j\le1\) and
+\(b_j,\varepsilon_j\ge0\),
+\begin{equation}\label{eq:data}
+  J(T_j^{\mathrm{low}})\ge H(T_j)+\mathcal{B}_{\mathrm{low},j}-nb_j,\qquad
+  I_J^{T_j^{\mathrm{low}}}(\pi_1(o_j);t_jF)
+  \ge n(t_j\Delta\log q-\varepsilon_j).
+\end{equation}
+Only knowledge of the correction requires a derivation valid in
+extensions \cite[Definition~13.1, free correction]{ERH}.
+
+\begin{example}\label{eg:zero}
+  If \(\pi_1(o_j)\) is known on \(t_jF\) in each lane of
+  \(T_j^{\mathrm{low}}\), as in Example~\ref{c1-eg:zero-digit},
+  the read is free.  The second inequality in \eqref{eq:data}
+  then reduces to \(\varepsilon_j/t_j\ge\Delta\log q\).
+\end{example}
+
+In the construction of Definition~\ref{c1-def:assembly} allow the
+representatives and lengths above.  Recall that the independent
+labels \(Y_0,Y_1\) on \(\{O,a,b\}\) range over \(B_m^n,B_A^n\)
+(Definition~\ref{ts-def:directsum}), with
+\[
+  y=Y_0+\beta_m Y_1,\qquad w=y-\sum_{j=m}^{N-1}z_j .
+\]
+The read of \(\pi_N(w)\) on \(R\) gives three shares with lifts
+\(U^{(h)}\).  The integer carry copied at \(D\) to obtain \(T\) satisfies
+\[
+  w=\sum_{h=1}^3 U^{(h)}+\beta_N C_{\mathrm{int}}.
+\]
+Take a finite
+\(\mathcal{C}\subset\OK\) containing all carry entries on all labels.
+For \(v_*>0\) form \(T_{v_*}^+\) from \(T\) in two steps
+(Definitions~\ref{ex-def:copydata}, \ref{ex-def:Tplus} and~\ref{ex-def:excess}).
+First copy each low residue at its own \(V_i\), \(i\in\bigsqcup_j I_j\),
+indexed by \(\F_q\).  Then copy each exact entry of \(y\) at \(v_*D\),
+indexed by its image.  The excess per output is
+\[
+  e_{v_*}(T):=\frac{J(T_{v_*}^+)-H(T)-\sum_j\mathcal{B}_{\mathrm{low},j}}{n},
+  \qquad e(T)=e_{1/100}(T).
+\]
+
+For finite nonempty \(S\subset\R^2\) and finite nonempty \(B\),
+reindex \(B\) by a bijection with \(\{1,\ldots,\lvert B\rvert\}\).
+For \(p=H,J\), Problem~\ref{gt-pr:ghz-value} gives \cite[\S4.2]{ERH}
+\[
+  p(\GHZ_S(B))=W(S)\log\lvert B\rvert .
+\]
+
+\begin{problem}\label{pr:common}
+  Show that the two shared labels together contribute \(P_0\) and
+  the read of \(\pi_N(w)\) has baseline \(\mathcal{B}\) over both fields,
+  where
+  \[
+    P_0:=n(m+A)(\log q)W(K_y),\qquad
+    \mathcal{B}:=nN(\log q)\int\Bigl(\sum_h h_{R_h}-F\Bigr)\,d\mu .
+  \]
+\end{problem}
+
+For a context \(U\) over \(k\), geometric \(p\) over \(k\) and
+signal \(x\) held at \(O\) with finite nonempty alphabet \(B\),
+pad to include \(D\).  Apply Theorem~\ref{cl-thm:copy}
+\cite[Lemma~6.1]{ERH} from \(\{O\}\) to \(\{O,D\}\) to get
+\[
+  0\le p(U[x\at D])-p(U)\le W(\{O,D\})\log\lvert B\rvert
+  =\log\lvert B\rvert .
+\]
+The lower bound follows by forgetting.  The copy at \(O\) is
+redundant since \(O\) holds \(x\), and \(W(\{O,D\})=\lvert D\rvert\)
+(Problem~\ref{ts-pr:width-segment}).
+
+\begin{problem}\label{pr:upper}
+  Prove the upper bound \cite[(14.7)]{ERH}
+  \[
+    H(T)\le\sum_j H(T_j)+P_0+\mathcal{B}
+    +nNI_F\log q+n\log\lvert\mathcal{C}\rvert .
+  \]
+\end{problem}
+
+\begin{problem}\label{pr:forget}
+  Over \(\F_q\) discard the copy of \(C_{\mathrm{int}}\) from
+  \(T_{v_*}^+\) and replace the final copies of \(y\) by copies
+  of \(Y_1\) alone.  Show that these are local linear maps preserving
+  the injective index at \(O\), even for \(v_*=1\)
+  (compare Problem~\ref{ex-pr:label-forget}).
+\end{problem}
+
+Over \(\F_q\) write \(S\) for the product of all \(T_j^{\mathrm{low}}\)
+with the two shared labels, including the additional copy of \(Y_1\)
+at \(v_*D\).
+
+\begin{problem}\label{pr:diagonals}
+  Show that the result of Problem~\ref{pr:forget} is isomorphic
+  to \(S[\pi_N(w);R]\).  Deduce
+  \[
+    \begin{aligned}
+      J(T_{v_*}^+)&\ge J(S)+\mathcal{B}+I_J^S(\pi_N(w);F),\\
+      J(S)-P_0-\sum_j J(T_j^{\mathrm{low}})
+                  &=nA(\log q)\int(v_*s-h_{K_y})_+\,d\mu
+                    \ge nAv_*\Delta\log q .
+    \end{aligned}
+  \]
+\end{problem}
+
+We do not assume \(\beta_j\mid z_j\).  To isolate the digit in
+position \(j\), write \(w':=\pi_N(y-\sum_j\beta_j o_j)\).
+Here \(w'\) denotes the residue of the vector called \(w'\) in
+Chapter~\ref{c1-chap}.
+
+\begin{problem}\label{pr:change}
+  Show that \(w'-\pi_N(w)\) is known on \(F\) in \(S\) lane by lane.
+  Deduce \(I_J^S(\pi_N(w);F)=I_J^S(w';F)\).
+\end{problem}
+
+\section{Successive congruences}\label{sec:shares}
+
+To apply Lemma~\ref{lem:carry}, we need to express one read of
+\(w'\) as successive reads.  Which signal must the three shares
+sum to at each position?
+
+Take any label of \(S\) and arbitrary \(d_h\in G_N^n\), \(1\le h\le3\).
+At \(O\) we retain the vertex copies of the shares as well as the
+tuple.  Appending them from the tuple and forgetting them are local
+maps, so omitting them as in Chapter~\ref{c2-chap} leaves values unchanged.
+
+\begin{problem}\label{pr:coordinates}
+  For \(m\le j<N\) prove that multiplication by \(\beta_j\)
+  induces an additive isomorphism
+  \(G_1\longrightarrow(\alpha^j)/(\alpha^{j+1})\).
+  Deduce the unique expansions
+  \[
+    d_h=\pi_N\Bigl(U_h^{(0)}+\sum_{j=m}^{N-1}\beta_j u_{h,j}\Bigr),
+  \]
+  with \(U_h^{(0)}\in B_m^n\), \(u_{h,j}\in B_1^n\).
+  Show that this gives a bijection \(G_N^n\to G_m^n\times(G_1^n)^{N-m}\)
+  at each endpoint, including unused indices.  At the center \(O\)
+  give the bijections for the tuple and the separate vertex copies.
+\end{problem}
+
+\begin{definition}[Successive carries]\label{def:carry}
+  For \(m\le j\le N\) write
+  \[
+    U_h^{(<j)}:=U_h^{(0)}+\sum_{m\le i<j}\beta_i u_{h,i},
+    \qquad
+    L_j:=y-\sum_{m\le i<j}\beta_i o_i-\sum_{h=1}^3 U_h^{(<j)} .
+  \]
+  For \(j<N\) and \(L_j\in\beta_j\OK^n\), the \emph{carry at
+    position \(j\)} is \(C_j:=\pi_1(L_j/\beta_j)\).
+\end{definition}
+
+\begin{example}\label{eg:unit}
+  Take \(K=\Q(i)\), \(\alpha=2+i\), \(q=5\), \(m=A=n=1\),
+  \(N=3\), \(\beta_1=\alpha\), \(\beta_2=i\alpha^2\).
+  Choose zero to represent zero.  With \(y=0\), \(o_1=\alpha\)
+  and \(U_h^{(0)}=u_{h,1}=0\) for all \(h\), \(L_2=-\alpha^2\).
+  Thus \(C_2=\pi_1(i)=3\) in \(\F_5\).  Replacing \(o_1\)
+  by zero leaves its residue unchanged but gives \(C_2=0\).
+\end{example}
+
+\begin{problem}\label{pr:chain}
+  Test the congruence first and then the equations in increasing
+  order of \(j\), evaluating \(C_j\) only after all earlier tests pass.
+  \[
+    \sum_h U_h^{(0)}\equiv Y_0\pmod{\alpha^m},\qquad
+    \sum_h\pi_1(u_{h,j})=C_j-\pi_1(o_j)\quad(m\le j<N).
+  \]
+  Show for \(m\le j\le N\) that the initial test and the digit tests
+  before \(j\) amount to \(L_j\in\beta_j\OK^n\).  Deduce that all
+  tests pass exactly when \(\sum_h d_h=w'\).  Under the initial
+  congruence show \(C_m=\pi_1(Y_1+(Y_0-\sum_h U_h^{(0)})/\beta_m)\).
+\end{problem}
+
+\begin{problem}\label{pr:successive}
+  Start in \(S\) and read \(\pi_m(Y_0)\), then
+  \(C_j-\pi_1(o_j)\) in increasing order of \(j\), always on \(R\).
+  Show that \(C_j\) is a signal at the time of its use, and that
+  every choice of shares at each stage extends to a full triple.
+  Prove that the resulting tensor is isomorphic to \(S[w';R]\),
+  with each triple of sum \(w'\) occurring once per original label.
+  Show that the baselines add to \(\mathcal{B}\).
+\end{problem}
+
+\section{Cancellation}\label{sec:cancel}
+
+To compare with the upper allowance \(NI_F\log q\) per lane in
+Problem~\ref{pr:upper}, how far can \(I_J^S(w';F)/n\) fall below
+\(N\Delta\log q\)?
+
+Let \(T\) be a context over \(k\) and \(p\) geometric over \(k\).
+Take an independent diagonal \(X\) with label \(x\) ranging over
+a finite abelian group \(M\), copied precisely at \(O\) and the
+vertices of a polytope \(U\ni O\).  For any profile \(f\),
+Corollary~\ref{rv-cor:fresh} gives \cite[Corollary~6.4]{ERH}
+\[
+  I_p^{T\otimes X}(x;f)=(\log\lvert M\rvert)\int(f-h_U)_+\,d\mu .
+\]
+
+\begin{problem}\label{pr:first}
+  Prove that even with \(Y_1\) copied at \(v_*D\),
+  \[
+    I_J^S(\pi_m(Y_0);F)
+    =nm(\log q)\int(F-h_{K_y})_+\,d\mu
+    \ge nm\Delta\log q .
+  \]
+\end{problem}
+
+\begin{problem}\label{pr:separate}
+  Just before position \(j\) in Problem~\ref{pr:successive},
+  show that \(T_j^{\mathrm{low}}\) is still an independent factor
+  and that \(C_j\) depends only on the other factor.  Account for the
+  full vectors \(o_i\) with \(i<j\) and the earlier share labels.
+\end{problem}
+
+\begin{problem}\label{pr:total}
+  Apply Lemma~\ref{lem:carry} for \(m\le j<N\) to prove
+  \cite[(14.8)]{ERH}
+  \[
+    I_J^S(w';F)\ge nN\Delta\log q
+    -n\sum_{j=m}^{N-1}
+    \Bigl(\frac{\varepsilon_j}{t_j}+t_j I_F\log q\Bigr).
+  \]
+\end{problem}
+
+\begin{problem}\label{pr:subtract}
+  Subtract the upper bound for \(H(T)\) from the lower bound
+  for \(J(T_{v_*}^+)\).  Show that \(P_0+\mathcal{B}\) cancels
+  and the terms from the \(T_j\) contribute at least \(-n\sum_j b_j\)
+  after subtracting the residue allowances.  Divide by \(n\) and
+  collect the losses per lane from the profile outside \(\Omega\),
+  the integer carry and the individual digits.
+\end{problem}
+
+Problems~\ref{pr:common}--\ref{pr:change}, \ref{pr:successive}
+and~\ref{pr:first}--\ref{pr:subtract} give the following finite
+form of \cite[Proposition~14.3, (14.6)]{ERH}.
+
+\begin{proposition}[Assembly estimate]\label{prop:assembly}
+  Under the hypotheses of Section~\ref{sec:cost}, including the
+  free correction and \eqref{eq:data}, for every \(v_*>0\),
+  \[
+    \begin{aligned}
+      e_{v_*}(T)\ge{}&v_*A\Delta\log q-N(I_F-\Delta)\log q
+                       -\log\lvert\mathcal{C}\rvert\\
+                     &-\sum_{j=m}^{N-1}
+                       \Bigl(b_j+\frac{\varepsilon_j}{t_j}+t_j I_F\log q\Bigr).
+    \end{aligned}
+  \]
+\end{proposition}
+
+\begin{leanremark}
+  In \cite{OL} take independent centered label tensors \(U,V\)
+  on finite nonempty sets \(E,E'\) and \(p\) of type
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/Price/Defs.lean}{74}{\nolinkurl{ColdPrice}}
+  over a field.  Under the read and knowledge rules, for
+  \(x\colon E\to G\), \(y\colon E'\to G\) in a finite abelian group,
+  a profile \(F\) and \(0\le t\le1\),
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/DigitSum/Triangular.lean}{67}{\nolinkurl{DigitSum.readCost_add_lower_bound}}
+  gives
+  \[
+    I_p^V(y;tF)\le t\bigl(I_p^{U\otimes V}(x+y;F)+tI_F\log\lvert G\rvert\bigr).
+  \]
+  Take \(p=J\), \(G=\F_q^n\), \(x=u'\), \(y=-o\).  Negating the
+  central tuple and every share copy is a local basis permutation.
+  To obtain Lemma~\ref{lem:carry} for these tensors, insert its
+  hypothesis on \(I_J^V(o;tF)\) and divide by \(t>0\).
+
+  Under the finite read rules take a short exact sequence
+  \(0\to A\xrightarrow{i}B\xrightarrow{g}C\to0\) of finite abelian
+  groups and signals \(x\colon E\to B\), \(y\colon E'\to A\).
+  For a common list \(R\) of profile \(f\),
+  \leansrc{OAI/NumberTheory/ExtendedRiemannHypothesis/DigitSum/ExactSequence.lean}{85}{\nolinkurl{DigitSum.exists_carry_readCost_le}}
+  gives, for some \(A\)-valued signal \(u\) on the labels of
+  \(U[gx;R]\) alone,
+  \[
+    I_p^{U\otimes V}(x+i(y);f)
+    \ge I_p^U(gx;f)+I_p^{U[gx;R]\otimes V}(u+y;f).
+  \]
+  Problem~\ref{pr:successive} gives an isomorphism for our expansions.
+\end{leanremark}
+
+\section{Looking back}\label{sec:back}
+
+The main results are Lemma~\ref{lem:carry} and
+Proposition~\ref{prop:assembly}.
+Attempt these problems without consulting the chapter.
+
+\begin{problem}\label{pr:back-assembly}
+  \emph{Reconstruct.}  Outline the upper and lower bounds giving
+  the assembly estimate.  Use the one-digit bound
+  (Lemma~\ref{lem:carry}), the increment for an independent diagonal
+  (Corollary~\ref{rv-cor:fresh}) and the rules certifying zero
+  joint increment (Definition~\ref{cr-def:known} and
+  Theorem~\ref{cr-thm:knowledge}).  You may look up the construction
+  in Section~\ref{sec:cost}.
+\end{problem}
+
+\begin{problem}\label{pr:back-keep-carry}
+  \emph{Vary it.}  Suppose we keep the copy of the integer carry at
+  \(D\) when estimating \(J\).  Which assertion of independence
+  would then lack justification?  Why do the successive carries
+  pose no such difficulty?
+\end{problem}
+
+\section*{Hints}
+
+\subsection*{\S\ref{sec:scale}}
+\begin{description}
+\item[\ref{pr:chord}] Additivity and the chord from zero.
+\item[\ref{pr:remove}] Order invariance for the lists \(tR\) and \(R\).
+\end{description}
+
+\subsection*{\S\ref{sec:cost}}
+\begin{description}
+\item[\ref{pr:forget}] Reduction modulo \(\alpha^m\) and exact division.
+\item[\ref{pr:change}] Compare the two orders after summing the corrections.
+\end{description}
+
+\subsection*{\S\ref{sec:shares}}
+\begin{description}
+\item[\ref{pr:chain}] Compare \(L_{j+1}\) and \(L_j\) modulo \(\alpha^{j+1}\).
+\item[\ref{pr:successive}] The tuple at the center and the logarithm of the group order.
+\end{description}
+
+\subsection*{\S\ref{sec:back}}
+\begin{description}
+\item[\ref{pr:back-assembly}] Discard the carry copy.  Move the residue and
+  \(Y_1\) copies ahead of the read.  Compare the sums, then expand the shares.
+\item[\ref{pr:back-keep-carry}] Compare the two numerators.  Trace the current digit label.
+\end{description}
+
+\begin{thebibliography}{ERH}
+\bibitem[ERH]{ERH} OpenAI, \emph{The extended Riemann hypothesis for Dedekind zeta functions}, preprint, 11~December 2026, \url{https://github.com/openai/math}, commit \texttt{0a7d702}.
+\bibitem[OL]{OL} OpenAI, Lean formalization accompanying [ERH], \url{https://github.com/openai/math/tree/0a7d702/lean}.
+\end{thebibliography}
+\end{document}
