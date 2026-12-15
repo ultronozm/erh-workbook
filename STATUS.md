@@ -2,6 +2,7 @@
 
 ## What changed
 
+- 15 December 2026: Part VIII, *Spectral spaces*, and Part IX, *Adelic comparison*.  Part VII: cone lemmas stated generally.
 - 15 December 2026: Part V, *The construction*, and Part VI, *The high digits* (S4).
 - 15 December 2026: Part III, *The arithmetic bound* (S3), Part IV, *Pressure and probes*, and Part VII, *The calculus of geometric tensor functionals*.  Part II revised for precision.  Flowchart of the chapters; shared solutions on every problem.
 - 14 December 2026: A flowchart links the sheets and shows where the Parts in preparation enter the proof.
