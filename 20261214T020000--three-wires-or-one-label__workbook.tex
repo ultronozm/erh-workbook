@@ -36,9 +36,9 @@
 
 \paragraph{Prerequisites.}
 From Chapter~\ref{ts-chap} we use placed tensors, restrictions,
-tensor products, direct sums and shared labels
-(Definitions~\ref{ts-def:xtensor}--\ref{ts-def:tensor-product},
-\ref{ts-def:placed} and~\ref{ts-def:directsum}).
+tensor products, pushforwards, direct sums, shared labels and the
+soft maximum (Definitions~\ref{ts-def:xtensor}--\ref{ts-def:directsum}
+and~\ref{ts-def:width}).
 From Chapter~\ref{gt-chap} we use geometric tensor functionals
 (Definition~\ref{gt-def:gtf}).  Let \(k\) be any field.
 
@@ -54,8 +54,8 @@ obtained by local maps from its \(N\)th tensor power has at most
 \section{Ranks across cuts}\label{sec:cuts}
 
 To bound the number of values we first group the factors into two sets
-and use matrix rank.  Can we combine two such bounds by taking the
-geometric mean of the ranks and still have additivity on direct sums?
+and use matrix rank.  If we group the factors in two different ways,
+is the geometric mean of the two ranks additive on direct sums?
 
 Let \(S\subset\R^2\) be finite with \(\lvert S\rvert\ge2\).
 We pad tensors supported in \(S\) to \(S\).
@@ -68,25 +68,24 @@ the shared label before padding is
 For \(\lvert I\rvert=2\) this is a wire.
 
 \begin{definition}\label{def:cut}
-  A \emph{cut} \(C\) of \(S\) is a partition of \(S\) into two
-  nonempty sets.  Choose one part \(A\) for the rows and write \(B\)
-  for the other.  For a tensor \(T\) supported in \(S\), choose a
-  basis at each point after padding.  The \emph{flattening} of \(T\)
-  across \(C\) is its coefficient matrix in these bases, with rows indexed
-  by tuples of basis indices on \(A\) and columns by tuples on \(B\).
-  The \emph{cut rank} \(R_C(T)\) is its rank over \(k\).
+  A \emph{cut} of \(S\) is a pair \(C=(A,B)\) of disjoint nonempty
+  sets with union \(S\).  Write \(f_C\colon S\to\{1,2\}\) for the map
+  sending \(A\) to \(1\) and \(B\) to \(2\).  For \(T\) padded to \(S\),
+  the \emph{flattening} of \(T\) across \(C\) is the pushforward
+  \((f_C)_*T\) (Definition~\ref{ts-def:pushforward}).
+  The \emph{cut rank} \(R_C(T)\) is the rank of this two-point tensor
+  (Definition~\ref{gt-def:two-points}).
 \end{definition}
 
-We use the standard bases in coordinate examples.
-
 \begin{example}\label{eg:cut}
-  For \(\GHZ_S(2)\) on three points, with one point alone
-  on the row side and columns in lexicographic order, the matrix is
+  For \(\GHZ_S(2)\) on three points with \(\lvert A\rvert=1\),
+  the flattening in the standard bases, with columns in
+  lexicographic order, has matrix
   \(\left(\begin{smallmatrix}1&0&0&0\\0&0&0&1\end{smallmatrix}\right)\).
 \end{example}
 
-To bound ordinary sums via direct sums we use the following properties
-of cut rank \cite[\S2.1]{Euclidean}.
+To bound ordinary sums via direct sums we use functions with the
+same five properties as cut rank \cite[\S2.1]{Euclidean}.
 
 \begin{definition}\label{def:spectrum}
   A \emph{spectral point} on \(S\) over \(k\) is a function \(\chi\)
@@ -102,26 +101,32 @@ of cut rank \cite[\S2.1]{Euclidean}.
 \end{definition}
 
 \begin{example}\label{eg:two}
-  On two points matrix rank is a spectral point.  For identity
-  matrices of sizes \(2,3\) on the same pair of points, the tensor
-  product has rank \(6\) and the direct sum rank \(5\).
+  On two points matrix rank is a spectral point
+  (Problem~\ref{gt-pr:matrix-product}).  For identity matrices of
+  sizes \(2,3\) on the same pair of points, the tensor product has
+  rank \(6\) and the direct sum rank \(5\).
 \end{example}
 
 \begin{problem}\label{pr:blocks}
-  For tensors \(T,V\) supported in \(S\), concatenate their chosen
-  bases at each point.  Show that permuting rows and columns
-  of the flattening of \(T\oplus_S V\) gives the two flattenings
-  in diagonal blocks, possibly with extra zero rows and columns.
-  Show that changing bases or interchanging the parts preserves
-  \(R_C\).  Deduce that \(R_C\) is a spectral point for every cut \(C\).
+  For every cut \(C=(A,B)\), show that \(R_C\) is a spectral point
+  on \(S\) and that \(R_{(A,B)}=R_{(B,A)}\).
+  Recall that pushforward preserves restrictions and commutes with
+  tensor products up to isomorphism (Problem~\ref{ts-pr:pushforward-maps})
+  and with direct sums up to mutual restriction
+  (Problem~\ref{ts-pr:pushforward-sum}).
 \end{problem}
 
 \begin{problem}\label{pr:wire}
-  Show that \(R_C(\GHZ_I(r))\) is \(r\) if \(I\) meets both parts
-  of \(C\), and \(1\) otherwise.  For distinct \(x,y\in S\), deduce
+  For a cut \(C\) of \(S\), nonempty \(I\subseteq S\) and an integer
+  \(r\ge1\), show that \(R_C(\GHZ_I(r))\) is \(r\) if \(I\) meets both
+  parts of \(C\), and \(1\) otherwise.  For distinct \(x,y\in S\), deduce
   that \(\log R_C(\GHZ_{\{x,y\}}(2))/\log 2\) is \(1\) or \(0\)
   according as \(C\) separates them or not.
 \end{problem}
+
+For a wire \(X\) with two values, the average of \(\log R_C(X)/\log 2\)
+over a list of cuts is therefore the fraction \(t\) of cuts that
+separate its ends.  Thus the geometric mean of the ranks is \(2^t\).
 
 \begin{problem}\label{pr:square}
   Take \(S:=\{0,1\}^2\) and the cuts \(C,D\) by the vertical
@@ -132,6 +137,7 @@ of cut rank \cite[\S2.1]{Euclidean}.
   \[
     L(X)=L(Y)=\sqrt{2},\qquad L(X\oplus_S Y)=3\ne2\sqrt{2}.
   \]
+  Thus \(L\) is not additive on direct sums.
 \end{problem}
 
 \section{Three wires on a triangle}\label{sec:triangle}
@@ -147,31 +153,32 @@ Recall that the width \(W(I)\) of a nonempty finite planar set is
 half the perimeter of its convex hull, with a segment counted twice
 and a point of perimeter zero (Definitions~\ref{ts-def:width}
 and~\ref{ts-def:perimeter}, Problem~\ref{ts-pr:width-perimeter}).
-We use the following planar consequence of
-\cite[Theorem~1.1 and \S\S2.1--2.2]{Euclidean}, multiplying the values
-by \(\log 2\) to convert binary logarithms.
 
-\begin{theorem}[Euclidean prices]\label{thm:prices}
-  Over every field \(k\) there exists a geometric tensor functional
-  \(p\) on all placed tensors over \(k\) satisfying
-  \textup{(G1)--(G6)} of Definition~\ref{gt-def:gtf}.
-  For every finite \(S\subset\R^2\) with \(\lvert S\rvert\ge2\)
-  there is a spectral point \(\chi_S\) on \(S\) such that
-  \[
-    p(T)=W(S)\log\chi_S(T),\qquad
-    p(\GHZ_I(r))=W(I)\log r
-  \]
-  for all \(T\) supported in \(S\), nonempty \(I\subseteq S\)
-  and integers \(r\ge1\), with \(\log 0:=-\infty\).
+The difficulty is to satisfy the axioms of Definition~\ref{gt-def:gtf}
+for all placements at once.  Parts~VII and~IX construct the functionals
+used in the proof.
+We use the planar case of \cite[Theorem~1.1 and \S\S2.1--2.2]{Euclidean},
+multiplying the values there by \(\log 2\) to convert binary logarithms.
+
+\begin{theorem}\label{thm:prices}
+  Over every field there exists a geometric tensor functional.
 \end{theorem}
 
-Choose such a \(p\).  The \emph{price} of \(T\) is \(p(T)\).
-For each such \(S\), \(W(S)>0\).  Write
-\(\chi_S(T):=\exp(p(T)/W(S))\) for the corresponding spectral point,
-with \(\exp(-\infty):=0\).
-By (G3) and (G5), prices add under tensor products and cannot
-increase under restriction.  The difficulty is to find one \(p\)
-giving the displayed price for every shared label at every placement.
+Let \(p\) be such a functional over \(k\).  Following
+\cite[\S1]{Euclidean}, we call \(p(T)\) the \emph{price} of \(T\).
+Recall that
+\(p(\GHZ_I(r))=W(I)\log r\) for every finite nonempty
+\(I\subset\R^2\) and integer \(r\ge1\) (Problem~\ref{gt-pr:ghz-value}).
+
+\begin{definition}\label{def:chi}
+  For finite \(S\subset\R^2\) with \(\lvert S\rvert\ge2\) and \(T\)
+  supported in \(S\), write
+  \(\chi_S(T):=\exp(p(T)/W(S))\), with \(\exp(-\infty):=0\).
+\end{definition}
+
+\begin{problem}\label{pr:chi}
+  Show that \(W(S)>0\) and that \(\chi_S\) is a spectral point on \(S\).
+\end{problem}
 
 \phantomsection\label{def:rank}%
 The \emph{tensor rank} of a nonzero \(T\) on \(S\), denoted by
@@ -181,6 +188,7 @@ whose sum is \(T\), with \(v_x\) in the space at \(x\).
 \begin{example}\label{eg:rank}
   The defining sum for \(\GHZ_S(2)\) has two terms.  Any single
   product has cut rank at most one, whereas this label has cut rank two.
+  Hence \(\rank\GHZ_S(2)=2\).
 \end{example}
 
 \begin{problem}\label{pr:compare}
@@ -194,8 +202,9 @@ whose sum is \(T\), with \(v_x\) in the space at \(x\).
   \end{enumerate}
 \end{problem}
 
-Let \(x,y,z\) be the vertices of a unit equilateral triangle.
-Use this order for the factors.  For \(S:=\{x,y,z\}\) we have \(W(S)=3/2\).
+From now on let \(x,y,z\) be the vertices of a unit equilateral
+triangle and write \(S:=\{x,y,z\}\).  Use this order for the factors.
+Then \(W(S)=3/2\).
 
 \begin{definition}\label{def:matrix}
   For an integer \(n\ge1\) the \emph{matrix multiplication tensor}
@@ -267,8 +276,7 @@ Write \(U_d=U_x+U_y+U_z\), where
 
 \begin{problem}\label{pr:edge}
   Show that \(U_x\) and \(\GHZ_{\{y,z\}}(d-1)\) are restrictions
-  of each other.  Deduce that each of \(U_x,U_y,U_z\) has price
-  \(\log(d-1)\).
+  of each other.  Deduce that \(p(U_x)=p(U_y)=p(U_z)=\log(d-1)\).
 \end{problem}
 
 To pass from \(U_x,U_y,U_z\) to \(U_d\), recall the folding bound
@@ -297,7 +305,7 @@ ordinary sum.  Hence
   For \(d=28\) show that the upper bound is \(\tfrac{3}{2}\log 27\).
 \end{problem}
 
-By Theorem~\ref{thm:prices}, \(\chi_S(U_d)=\exp(2p(U_d)/3)\).
+By Definition~\ref{def:chi}, \(\chi_S(U_d)=\exp(2p(U_d)/3)\).
 Thus Problems~\ref{pr:compare} and~\ref{pr:gap} give the following result.
 
 \begin{theorem}\label{thm:label}
@@ -325,7 +333,7 @@ the chapter.
 
 \begin{problem}\label{pr:back-wire-sum}
   \emph{Reconstruct.}  You may look up the formula for \(U_d\).
-  From the Euclidean prices of shared labels (Theorem~\ref{thm:prices}),
+  From \(p(\GHZ_I(r))=W(I)\log r\) (Problem~\ref{gt-pr:ghz-value}),
   reconstruct the bound on \(r\) in Theorem~\ref{thm:label}.
   Why does each cut give only \(r\le d^N\)?
 \end{problem}
@@ -343,12 +351,13 @@ the chapter.
 
 \subsection*{\S\ref{sec:cuts}}
 \begin{description}
-\item[\ref{pr:blocks}] Use bases adapted to the sums and matrix normal form.
+\item[\ref{pr:blocks}] Compare ranks under restriction in both directions.
 \item[\ref{pr:wire}] Group the copies of each basis vector on each side.
 \end{description}
 
 \subsection*{\S\ref{sec:triangle}}
 \begin{description}
+\item[\ref{pr:chi}] Expand the soft maximum in (G4).
 \item[\ref{pr:compare}] Use the columns of the local maps and the
   direct sum of \(r\) units.
 \item[\ref{pr:product}] Name each wire by the index common to its ends.
@@ -365,7 +374,7 @@ the chapter.
 \subsection*{\S\ref{sec:back}}
 \begin{description}
 \item[\ref{pr:back-wire-sum}] Separate the three positions of \(e_1\).
-  Apply folding, then compare the prices of the powers.
+  Apply folding, then compare the prices of the tensor powers.
 \item[\ref{pr:back-wire-line}] Find the width.  Compare it with each edge length.
 \end{description}
 
