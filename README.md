@@ -1,3 +1,5 @@
+**Moved.**  ERH via exercises is now part of [GRH and more via exercises](https://ultronozm.github.io/grh-workbook/) ([source](https://github.com/ultronozm/grh-workbook)).  This repository keeps the history and the old site's discussions; the old URLs redirect.
+
 # ERH via exercises
 
 Short exercise sheets presenting OpenAI's proof of the extended Riemann hypothesis for Dedekind zeta functions (<https://github.com/openai/math>, commit `0a7d702`), in the style of Onishchik–Vinberg.  Start with the index `20261214T000000--erh-workbook__guide.org`, which gives the reading order and the sources.
